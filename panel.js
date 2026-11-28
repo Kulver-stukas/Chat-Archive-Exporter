@@ -1523,6 +1523,19 @@
     if(!migrationPlan||!integrityCurrent(migrationBinding)){migrationPlan=null;migrationBinding=null;$('downloadVaultMigration').disabled=true;status('Workspace changed; generate a new plan.');return;}
     exportDiagnosticJson(migrationPlan,'CAE-vault-migration-v2');
   });
+  $('exportWriterTransactions')?.addEventListener('click',async()=>{
+    const button=$('exportWriterTransactions'),line=$('writerTransactionsStatus');button.disabled=true;
+    try{
+      const dir=verifiedClaimDirectory(),account=state.scope.accountId,context=contextGeneration,b={dir,account,context};
+      const check=()=>{if(!integrityCurrent(b))throw Error('Workspace changed; export again.');};
+      check();line.textContent='Reading transaction receipts…';
+      const report=await ChatArchiveVault.inspectTransactions(dir,account,{check});check();
+      const rows=await ChatArchiveVault.inspectWriterClaims(dir);check();
+      report.writer_claims=ChatArchiveVault.writerClaimSummary(rows,account);
+      line.textContent=(report.complete?'Read complete':'Incomplete report')+': '+report.counts.committed+' committed, '+report.counts.aborted+' aborted, '+report.counts.unresolved+' unresolved, '+report.counts.invalid+' invalid. '+(rows.length?'Writer active or claim remains; pause and rescan.':'No writer claims observed.');
+      exportDiagnosticJson(report,'CAE-writer-transactions');
+    }catch(e){line.textContent=e.message||String(e);fail(e);}finally{button.disabled=false;}
+  });
   let diagnosticsText=null;
   async function collectAccessDiagnostics(){
     const local={schema:'cae.connection-diagnostics.v1',extensionVersion:chrome.runtime.getManifest?.().version||'unknown',
