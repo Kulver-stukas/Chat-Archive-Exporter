@@ -76,3 +76,7 @@ cae.vault-migration-plan.v2 contains current account_id, source_prefix, target_p
 ## Activation requirements (rev.7)
 
 Stop all v1 writers in every browser/profile before any migration. A Vault-wide execution must verify all workspaces, target uniqueness, complete file inventories, hashes and references, plus destination capacity. Never write v1 and v2 concurrently. Copy and verify originals before publishing new indexes. Rewrite controlled metadata and check references transactionally. Retain old data and rollback evidence until verified commit. Recover interrupted operations via the common writer. Only then switch normal export, monitoring, Library and settings writers to v2. Older releases cannot be assumed to recognize a v2 marker. Defer remote lifecycle detection and local purge to rev.9.
+
+## Rev.7.1 implementation note
+
+The active format remains v1. See COMMON_VAULT_WRITER_rev7.1.md for the checked write boundary and v1-compatible transaction receipts. Rev.7.2 performs controlled recovery; rev.7.3 implements and activates migration. Migration planning reports unresolved/invalid journal evidence as a blocker.
