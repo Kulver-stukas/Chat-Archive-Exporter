@@ -1,5 +1,7 @@
 # Common Vault Writer — rev.7.1
 
+> Historical implementation record. The current plan is to activate v2 directly in rev.7.2, without repairing or converting v1; generalized maintenance follows in rev.7.3 on v2 only. Provider-authoritative replacement supersedes the old local-edit preservation policy. See VAULT_SCHEMA_V2.md and TODO_v0.2.md.
+
 ## Active format and scope
 
 V1 paths and index formats remain active. Manual export, background chat/source/configuration, Library archive and inventories, preferences and portable activity receipts use a common guarded write boundary in lib/vault.js. The existing global provider index remains a shared mutable dependency, so resource-granular concurrent commits are not activated yet. Local Web Locks are supplemented by the cross-profile writer-claim directory. Do not run mixed versions or clear a live claim. The protocol assumes coherent local filesystem visibility; no OS-wide atomic CAS is claimed. Exclusive writable mode is requested but older Chromium can ignore it. General v2 persistence remains rev.7.3.
