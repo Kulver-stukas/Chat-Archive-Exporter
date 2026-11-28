@@ -107,12 +107,13 @@ const run=async function runCommonWriterFixture(code){
   tx=await V.inspectTransactions(root,A);
   const interrupted=tx.transactions.find(t=>t.path===crashPath);
   ok(interrupted?.phase==='data_verified'&&interrupted.intended.sha256===a.H.hex(encode('durable before index')),'unresolved receipt proves intended bytes');
+  ok(interrupted.index_commit?.previous.sha256&&interrupted.index_commit?.intended.sha256,'journal captures exact index revision before attempted commit');
   ok(await getText(V,crashPath)==='durable before index'&&!(await V.readIndex(root)).metadata[crashKey],'file retained, not falsely committed');
   // Corrupted disk readback must fail prior to index mutation.
   g=await guarded(V,A,PA);
   const corruptPath=PA+'/_personalization.md',corruptKey=A+'|metadata:corrupt';
   corrupt=corruptPath;
-  await rejects(()=>m(g.s,corruptPath,corruptKey,'check readback'),e=>e.code==='VAULT_STALE','corrupted physical readback blocked');
+  await rejects(()=>m(g.s,corruptPath,corruptKey,'check readback'),e=>e.code==='VAULT_DISK_VERIFY','corrupted physical readback blocked');
   await g.release();
   ok(!(await V.readIndex(root)).metadata[corruptKey],'corrupt payload not indexed');
   // Two source files, one interrupted after close but before final record.
@@ -160,6 +161,26 @@ const run=async function runCommonWriterFixture(code){
   idx=await V.readIndex(root);
   ok(idx.metadata[kA]&&idx.metadata[kB]&&idx.metadata[B+'|metadata:sources'],'both workspace records survive guarded alternation');
   ok(!(await W.inspectTransactions(root,B)).transactions.some(t=>t.path.startsWith(PA+'/')),'other workspace report contains no foreign paths');
+  // Simultaneous lock acquisition in different contexts sharing the same
+  // installation ID: at most one may succeed, and no stale claim is stolen.
+  const both=await Promise.allSettled([hold(V,A),hold(W,B)]);
+  ok(both.filter(x=>x.status==='fulfilled').length<=1,'simultaneous shared claim acquisition is exclusive');
+  for(const x of both)if(x.status==='fulfilled')await x.value();else ok(x.reason.code==='VAULT_BUSY','competing lock rejected safely');
+  ok((await V.inspectWriterClaims(root)).length===0,'simultaneous attempt leaves no claims');
+  // Inject an unexpected valid index revision after staging a writable
+  // stream, immediately before its close. The foreign revision must survive.
+  g=await guarded(V,A,PA);
+  const racePath=PA+'/_race.md',raceKey=A+'|metadata:race',foreignKey=B+'|metadata:foreign';
+  hook=async(h,when)=>{if(h.path===V.INDEX_PATH&&when==='write'){
+    hook=null;const fresh=JSON.parse(decode(h.data));fresh.metadata[foreignKey]={path:PB+'/_project.md',bytes:10,sha256:a.H.hex(encode('metadata B'))};
+    fresh.updated_at='2026-11-28T00:00:01Z';h.data=encode(JSON.stringify(fresh)+'\n');h.lastModified=++mtime;
+  }};
+  await rejects(()=>m(g.s,racePath,raceKey,'race payload'),e=>e.code==='VAULT_STALE','index revision changed immediately before close');
+  await g.release();idx=await V.readIndex(root);
+  ok(idx.metadata[foreignKey]&&!idx.metadata[raceKey]&&idx.metadata[kA]&&idx.metadata[kB],'foreign and existing records preserved after refused commit');
+  tx=await V.inspectTransactions(root,A);
+  ok(tx.transactions.find(t=>t.path===racePath)?.phase==='data_verified','raced payload left with unresolved receipt');
+  ok(await getText(V,racePath)==='race payload','raced file preserved, no overwrite or deletion');
   return {assertions,receipt_counts:(await V.inspectTransactions(root,A)).counts};
 };
 run(code).then(r=>console.log('PASS: Common Vault Writer',JSON.stringify(r))).catch(e=>{console.error(e);process.exitCode=1;});
