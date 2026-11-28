@@ -2,7 +2,7 @@
  * Vault and provider remain authoritative; this module cannot change exports. */
 (function(root){
   'use strict';
-  const KEY='cae.ui.chat-list.v1.';
+  const KEY='cae.ui.chat-list.v2.';
   const MAX_ITEMS=15000;
   const isAccount=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{3,120}$/.test(s);
   const validId=id=>typeof id==='string'&&/^[a-z0-9_-]{8,240}$/i.test(id);

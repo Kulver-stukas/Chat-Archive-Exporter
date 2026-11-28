@@ -47,7 +47,7 @@
     let label=String(name||'').trim();
     if(type==='project'&&(!label||/^Project_[a-z0-9]+$/i.test(label)))label='Project';
     if(type==='gpt'&&(!label||/^GPT(?: \[[a-z0-9]+\])+$/i.test(label)))label='GPT';
-    return {type,id,label,token:id.replace(type==='project'?/^g-p-/i:/^g-/i,'').replace(/-/g,''),
+    return {type,id,label,fallback:['Project','GPT','Unnamed'].includes(label),token:id.replace(type==='project'?/^g-p-/i:/^g-/i,'').replace(/-/g,''),
       namespace:type==='gpt'?'_GPTs':'',side:'suffix'};
   }
   function containerSpecs(projects=[],gpts=[],chats=[]){
