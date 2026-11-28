@@ -1,10 +1,10 @@
 /* Presentation-only helpers. Frozen export/job engines remain authoritative. */
 (function(root){
   'use strict';
-  const KEY='cae.ui.preferences.v1';
-  const defaults={theme:'auto',autoClosePanel:true,widgetEnabled:false,monitorOnStart:true};
+  const KEY='cae.ui.preferences.v2';
+  const defaults={theme:'auto',autoClosePanel:true,widgetEnabled:false,monitorOnStart:false};
   function preferences(raw){return {theme:['auto','light','dark'].includes(raw?.theme)?raw.theme:'auto',
-    autoClosePanel:raw?.autoClosePanel!==false,widgetEnabled:raw?.widgetEnabled===true,monitorOnStart:raw?.monitorOnStart!==false};}
+    autoClosePanel:raw?.autoClosePanel!==false,widgetEnabled:raw?.widgetEnabled===true,monitorOnStart:raw?.monitorOnStart===true};}
   const complete=/^(complete|completed|completed_with_warnings|completed_not_saved)$/;
   const wait=/wait|permission|denied|authorization|cooldown|retry|error|failed|conflict|missing|uncertain|paused|cancel|disabled|storage/i;
   function userCanceledDownload(job){

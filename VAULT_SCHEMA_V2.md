@@ -1,6 +1,6 @@
 # Vault Schema v2 — active-format design and initialization contract
 
-Status: rev.6 naming/dry-run preview and rev.7.1 writer are historical implemented stages; active v2 is planned for rev.7.2. The current code still writes v1. This document supersedes the requirement to repair or convert v1 before v2 activation. No new permissions, providers or API endpoints.
+Status: rev.7.2 activates v2 as the ordinary writer format in this test branch; authenticated browser UAT is pending. Rev.6 and rev.7.1 are historical implemented stages. This document supersedes the requirement to repair or convert v1 before v2 activation. No new permissions, providers or API endpoints.
 
 ## Directory layout
 
@@ -8,8 +8,9 @@ Status: rev.6 naming/dry-run preview and rev.7.1 writer are historical implement
 Vault/
   .cae/
     vault.json
-    providers.json
-    migrations/
+    providers/<provider>/<full-account-id>.json
+    writers/<provider>/<full-account-id>/
+    writers/<provider>/$registration/
   ChatGPT/
     Workspace_Example_User_Business_12345678/
       .cae/
@@ -22,7 +23,6 @@ Vault/
         activity-manual.json
         activity-library.json
         transactions/
-        writers/
       Project_Name_abcdef01/
         _project.md
         _sources.md
@@ -47,21 +47,21 @@ The provider name is stable. The workspace folder combines a human-readable labe
 
 | File | Schema identifier | Responsibility |
 | --- | --- | --- |
-| .cae/vault.json | cae.vault.v2 | vault_id, schema_version=2, migration state |
-| .cae/providers.json | cae.providers.v2 | provider IDs, workspace registry and full IDs |
+| .cae/vault.json | cae.vault.v2 | schema_version=2 |
+| .cae/providers/<provider>/<account>.json | cae.workspace-registration.v2 | independent provider/account registration and workspace prefix |
 | workspace/.cae/workspace.json | cae.workspace.v2 | provider_id, account_id, identity/display fields, directory, prior locations, migration commit |
 | workspace/.cae/containers.json | cae.containers.v2 | typed project/GPT IDs, display_name, directory_name, directory, short_id, previous_directories, evidence and lifecycle |
 | workspace/.cae/chats.json | cae.chats.v2 | full conversation ID, typed container ID, actual path, title, remote revision, archive flag, committed bytes/hash |
 | workspace/.cae/resources.json | cae.resources.v2 | logical resource ID, original/provider ID and placement, path, committed bytes/hash, lifecycle |
-| workspace/.cae/sync.json | cae.sync.v2 | opt-in configuration, enrollment baseline and monitoring state |
-| workspace/.cae/preferences.json | cae.preferences.v2 | portable preferences; no handles, tokens or job payloads |
-| workspace/.cae/activity-*.json | cae.activity.v2 | portable receipts; detailed jobs remain browser-local |
-| workspace/.cae/transactions/ | cae.transaction.v2 | recoverable staged/verified/committed operations |
-| workspace/.cae/writers/ | cae.writer-claim.v2 | scoped cooperative writer coordination |
+| workspace/.cae/sync.json | cae.background-config.v1 | opt-in configuration, enrollment baseline and monitoring state |
+| workspace/.cae/preferences.json | cae.workspace-preferences.v1 | portable preferences; no handles, tokens or job payloads |
+| workspace/.cae/activity-*.json | cae.workspace-activity.v1 | portable receipts; detailed jobs remain browser-local |
+| workspace/.cae/transactions/ | cae.write-transaction.v2 | recoverable staged/verified/committed operations |
+| .cae/writers/<provider>/<account>/ | cae.write-operation.v1 | scoped cooperative writer coordination; registration bucket is separate |
 
 On v2 activation, the legacy global index becomes irrelevant to normal operation. Do not read, merge or update it as authority. Leave v1 files physically intact. Routine writes are workspace-local; the root registry is updated only for registration/identity changes under a separate short lock. Global summaries are rebuildable. The old dry-run JSON remains diagnostic evidence, not an executable migration contract.
 
-Canonical identity is provider + account + type + stable full ID. Project attachment placements include the project ID. A shared resource can have separate retained placements. Canonical metadata keys use semantic roles, not old path-derived keys: workspace:configuration, workspace:personalization, workspace:archive-report, library:inventory, library:download-report, project:<id>:project-metadata, project:<id>:source-inventory. Do not import legacy keys as authority. Never adopt an ambiguous identity automatically.
+Canonical identity is provider + account + type + stable full ID. Project attachment placements include the project ID. A shared resource can have separate retained placements. Canonical metadata keys are intended to use semantic roles; rev.7.2 retains some adapter-generated path keys inside the scoped resource index. Target roles: workspace:configuration, workspace:personalization, workspace:archive-report, library:inventory, library:download-report, project:<id>:project-metadata, project:<id>:source-inventory. Do not import legacy keys as authority. Never adopt an ambiguous identity automatically.
 
 ## Identity, revision, placement and lifecycle
 

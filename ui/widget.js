@@ -3,7 +3,7 @@
 (()=>{
   'use strict';
   if(globalThis.__caeWidgetUI){globalThis.__caeWidgetUI.refreshPreferences();return;}
-  const KEY='cae.ui.preferences.v1',ID='cae-monitor-widget',POS='cae.ui.widget.position.v1';
+  const KEY='cae.ui.preferences.v2',ID='cae-monitor-widget',POS='cae.ui.widget.position.v1';
   let host=null,shadow=null,shown=false,manualShow=false,dismissed=false,logsOpen=false,prefs={},lastPath=location.href;
   let pending=false,timer=null,dead=false,position=null,drag=null,lastGood=null;
   const style=`

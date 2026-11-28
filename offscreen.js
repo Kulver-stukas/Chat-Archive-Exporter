@@ -40,7 +40,8 @@
     if (result.state === 'granted' && (!entry.indexProbed || refresh || previous !== 'granted')) {
       try {
         const within=(p)=>ChatArchiveVault.deadline?ChatArchiveVault.deadline(p,4000,'Offscreen index probe'):p;
-        const item = await within(ChatArchiveVault.lookupFile(entry.dir, ChatArchiveVault.INDEX_PATH));
+        const reg = await within(ChatArchiveVault.registeredWorkspace(entry.dir,accountId));
+        const item = reg ? await within(ChatArchiveVault.lookupFile(entry.dir,ChatArchiveVault.workspaceIndexPath(reg.prefix))) : null;
         entry.hasIndex = !!item;
         if (item) {
           const file = await within(item.handle.getFile());

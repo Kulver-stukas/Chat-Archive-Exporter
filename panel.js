@@ -1278,7 +1278,7 @@
     const p=(async()=>{
       const saved=await deadline(CAEPortablePreferences.read(dir,account,display),'Saved preferences',10000);
       if(state.directory!==dir||!providers.verified(state.scope,account)||state.currentContextPending)return;
-      const key='cae.preferences.confirmed.'+account;
+      const key='cae.preferences.confirmed.v2.'+account;
       const local=await chrome.storage.local.get(key);
       if(state.directory!==dir||!providers.verified(state.scope,account))return;
       restoreChecked={dir,account};
@@ -1396,7 +1396,7 @@
         }
         if(pending.saved.export)await patchExportPreferences(pending.saved.export);
         prefs=U.preferences({...prefs,monitorOnStart});
-        await chrome.storage.local.set({[U.KEY]:prefs,['cae.preferences.confirmed.'+binding.account]:true});
+        await chrome.storage.local.set({[U.KEY]:prefs,['cae.preferences.confirmed.v2.'+binding.account]:true});
         restored=null;
         await refreshLibraryState(true);
       }
