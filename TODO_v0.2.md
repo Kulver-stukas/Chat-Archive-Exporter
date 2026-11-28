@@ -99,3 +99,10 @@ Do not implement a v1 repair/garbage-collection engine. The rev.5/6 diagnostic t
 - [ ] Test individual chat/source/library-item deletion, whole-project removal, source detach with other placements intact, archived chat, partial inventory / API error, locally modified file, reappearance, collisions, interrupted move, selective purge, cross-workspace isolation and Obsidian visibility. Preserve history and do not confuse archive status with deletion.
 
 No new providers or extra permissions in the architecture-only v0.2.0 milestone. No account/project Memory extraction.
+
+## After v0.2: preserve local edits when a chat continues (candidate for v0.3 or v0.4)
+
+- [ ] Revisit after the multi-provider v0.2 branch has completed debugging and end-to-end validation. Consider an opt-in mode for full Markdown chat exports. A user can annotate a chat in Obsidian, continue the same conversation at the provider, and receive only the newly completed turns in the edited file. The existing provider-authoritative export remains the default.
+- [ ] Record a provider-branch checkpoint at the last successful export and a separate hash of the last committed local file. Verify the ordered prefix of exported message identities and content before appending. Preserve all earlier local edits, including removals. A local edit timestamp cannot identify the first new message.
+- [ ] Apply the same rule to background updates, manual refresh and buffered writes. Recheck the local file before committing. A retried or interrupted update must not duplicate turns. If the provider rewrites earlier messages, switches to a divergent branch, or a legacy file lacks a verifiable baseline, preserve the edited file and offer the provider version separately.
+- [ ] Evaluate the extra work on long chats when a provider revision changes. A persistent diff for reviewing local edit history is a separate option and would require a recoverable baseline.
