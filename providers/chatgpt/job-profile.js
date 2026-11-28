@@ -14,23 +14,12 @@
       containerObserved:Boolean(x.containerObserved),created:scalar(x.created),updated:scalar(x.updated)};
   }
   function layout(j){
-    const P=root.ChatArchivePaths;
-    // Paths are fixed after first allocation, even if later detail responses
-    // discover more projects or a project is renamed while the job is running.
-    const base=P.createLayout(j.display,j.projects,j.prefix),used=new Set(Object.values(j.folders||{}));j.folders ||= {};
-    function projectPath(id,name){id=P.canonical(id);const k=id||'_Unassigned';if(j.folders[k])return j.folders[k];
-      let path=base.projectPath(id,name),n=1;
-      while(used.has(path))path=base.projectPath(id,name)+' ['+P.safe(String(id).slice(-12),12)+'-'+(++n)+']';
-      used.add(path);j.folders[k]=path;return path;
-    }
-    for(const p of j.projects)projectPath(p.id,p.name);
-    return {prefix:j.prefix,projectPath,chatPath:x=>
-      (P.isGPT(x.gptId)?base.gptPath(x.gptId,x.gptName):projectPath(x.projectId,x.project))+
-      '/'+P.safe(x.title||'Untitled chat',100)+' ['+P.safe(x.id,80)+'].md'};
+    return root.ChatArchivePaths.createLayout(j.display,j.projects,j.prefix,j.container_registry||[]);
   }
+  const containerSpecs=(...args)=>root.ChatArchiveStorageProfile.containerSpecs(...args);
   function addProject(j,id,name){if(!/^g-p-/.test(id||''))return;if(!j.projectIds.includes(id))j.projectIds.push(id);
     if(!j.projects.some(x=>x.id===id))j.projects.push({id,name:name||'Project_'+id.slice(-12)});}
-  async function planManualContext(j,{request,beforeRequest,note}){
+  async function planManualContext(j,{request,beforeRequest,note,register=async()=>{}}){
     const P=root.ChatArchivePaths;
     const fullConfiguration=j.mode==='configuration'||j.mode==='all'||j.destination==='vault';
     if(fullConfiguration||j.projectIds.length){
@@ -46,6 +35,7 @@
     const projects=(j.context.projects||[]).map(root.ChatArchiveMeta.normalizeProject);
     const selectedProjects=new Set(j.projectIds);
     for(const p of projects)addProject(j,p.id,p.name);
+    await register(projects,j.context.gpts);
     if(j.mode==='configuration'){
       // No conversation bodies or Source bytes: this is a metadata-only snapshot.
       j.sourceJobs=[];return false;
@@ -68,5 +58,5 @@
   }
   const wire=Object.freeze({"status":"CAE_STATUS","list":"CAE_LIST","chat":"CAE_GET_CHAT","workspaceSnapshot":"CAE_CONTEXT","backgroundPage":"CAE_BG_PAGE","libraryPage":"CAE_LIBRARY_PAGE","sourceStart":"CAE_SOURCE_START","sourceRead":"CAE_SOURCE_READ","sourceClose":"CAE_SOURCE_CLOSE","attachmentStart":"CAE_ATTACHMENT_START","assetStart":"CAE_ASSET_START"});
   const descriptor=root.ChatArchiveProviders.legacy;
-  root.ChatArchiveJobProfile=Object.freeze({descriptor,wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,planManualContext,manualChat});
+  root.ChatArchiveJobProfile=Object.freeze({descriptor,wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,containerSpecs,planManualContext,manualChat});
 })(globalThis);
