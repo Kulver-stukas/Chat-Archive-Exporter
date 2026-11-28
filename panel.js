@@ -887,7 +887,7 @@
       // Only a live verified binding may load the disk snapshot; a cached
       // workspace name or an old account's directory cannot authorize it.
       if(includeCatalog&&dir&&dir===state.directory&&state.vaultPermission==='granted'&&providers.verified(state.scope,account)&&!state.currentContextPending&&!j?.job?.active&&Number.isInteger(state.tab?.id)){
-        const options={accountId:account,display:state.scope.display,tabId:state.tab.id};
+        const options={accountId:account,display:state.scope.display,identity:state.scope.archiveIdentity||null,tabId:state.tab.id};
         try{
           j=await syncCommand('CAE_LIBRARY_JOB_LOAD_VAULT',{options});
           if(!valid()||dir!==state.directory)return;
@@ -931,7 +931,7 @@
       if(state.scope?.accountId!==scope.accountId||state.tab?.id!==tabId)throw Error('Workspace changed before inventory acceptance.');
       await ChatArchiveLibraryStore.bind(scope.accountId,dir);
       await ChatArchiveVault.rememberWorkspaceDirectory(scope.accountId,dir);
-      state.libraryJob=await syncCommand('CAE_LIBRARY_JOB_START',{options:{accountId:scope.accountId,display:scope.display,tabId,monitor}});
+      state.libraryJob=await syncCommand('CAE_LIBRARY_JOB_START',{options:{accountId:scope.accountId,display:scope.display,identity:scope.archiveIdentity||null,tabId,monitor}});
       status('Library inventory accepted. You may switch sections or close this interface.');
       await refreshLibraryState(true);
     }catch(e){fail(e);}finally{state.librarySubmitting=false;refreshButtons();}
@@ -1188,7 +1188,7 @@
       if(state.scope?.accountId!==boundScope.accountId||state.tab?.id!==boundTab||
         exportMode==='current'&&state.scope?.currentId!==items[0]?.id)throw Error('Workspace or conversation changed before acceptance. Start again in the intended workspace.');
       const j=await syncCommand('CAE_MANUAL_SUBMIT',{options:{requestId,
-        accountId:boundScope.accountId,display:boundScope.display,tabId:boundTab,
+        accountId:boundScope.accountId,display:boundScope.display,identity:boundScope.archiveIdentity||null,tabId:boundTab,
         destination,mode:exportMode,items:items.map(x=>({...x})),projects:projectSnapshot,
         ...(options.exportSelection?{exportSelection:structuredClone(options.exportSelection)}:{}),
         selectedProjectIds:selectedProjects,
@@ -1215,7 +1215,7 @@
       await ChatArchiveManualStore.bind(requestId,dir);
       if(state.scope?.accountId!==scope.accountId||state.tab?.id!==tabId)throw Error('Workspace changed before snapshot acceptance.');
       const j=await syncCommand('CAE_MANUAL_SUBMIT',{options:{requestId,
-        accountId:scope.accountId,display:scope.display,tabId,
+        accountId:scope.accountId,display:scope.display,identity:scope.archiveIdentity||null,tabId,
         destination:'vault',mode:'configuration',items:[],projects:[],fullWorkspace:true}});
       showManual(j);status('Workspace snapshot accepted. See Activity for progress.');
     }catch(e){fail(e);markBusy(false);}
@@ -1447,7 +1447,7 @@
     status('Diagnostic download started. Verify the file in browser Downloads.');
   }
   $('scanVaultIntegrity')?.addEventListener('click',async()=>{
-    if(integrityScan||migrationRun)return;
+    if(integrityScan)return;
     const button=$('scanVaultIntegrity'),cancel=$('cancelVaultIntegrity'),download=$('downloadVaultIntegrity'),line=$('integrityStatus');
     integrityReport=null;integrityBinding=null;download.disabled=true;button.disabled=true;cancel.classList.remove('hidden');
     const token={cancelled:false};integrityScan=token;
@@ -1487,41 +1487,6 @@
       exportDiagnosticJson({schema:'cae.manual-job-diagnostics.v1',account_id:account,extension_version:chrome.runtime.getManifest().version,
         retained_jobs:jobs.length,exported_at:new Date().toISOString(),jobs},'CAE-manual-job-diagnostics');
     }catch(e){fail(e);}finally{button.disabled=false;}
-  });
-  let migrationPlan=null,migrationBinding=null,migrationRun=null;
-  $('planVaultMigration')?.addEventListener('click',async()=>{
-    if(migrationRun||integrityScan)return;
-    const button=$('planVaultMigration'),cancel=$('cancelVaultMigration'),download=$('downloadVaultMigration'),line=$('migrationStatus');
-    migrationPlan=null;migrationBinding=null;download.disabled=true;button.disabled=true;
-    $('scanVaultIntegrity').disabled=true;cancel.classList.remove('hidden');
-    const token={cancelled:false};migrationRun=token;
-    try{
-      const dir=verifiedClaimDirectory(),account=state.scope.accountId,context=contextGeneration,b={dir,account,context};
-      const check=()=>{if(token.cancelled)throw Error('Migration planning cancelled. No files modified.');
-        if(!integrityCurrent(b))throw Error('Workspace changed; generate a new plan.');};
-      check();
-      if(state.sync?.enabled||state.libraryJob?.enabled||manualJob?.active||state.libraryJob?.job?.active)
-        throw Error('Pause chat and Library monitoring and finish manual jobs before migration planning.');
-      const live=state.listSource==='live_api'&&state.listAccountId===account&&state.listLoadedAt?
-        {source:'live_api',account_id:account,captured_at:new Date(state.listLoadedAt).toISOString(),
-          projects:state.projects.map(p=>({id:p.id,name:p.name})),
-          chats:state.chats.map(c=>({id:c.id,title:c.title,projectId:c.projectId,project:c.project,gptId:c.gptId,gptName:c.gptName,containerObserved:c.containerObserved===true}))}:null;
-      line.textContent='Reading and hashing local files; no writes…';
-      const report=await CAEVaultMigrationV2.plan(dir,{accountId:account,display:state.scope.display,
-        preferredPrefix:ChatArchivePaths.createLayout(state.scope.display).prefix,live,check,progress:message=>{line.textContent=message;}});
-      check();migrationPlan=report;migrationBinding=b;
-      const c=report.counts;
-      line.textContent=(report.status==='blocked'?'Review blocked items':'Plan ready for review')+
-        ': '+c.files+' files, '+c.containers+' containers, '+c.blocked_files+' blocked files, '+c.blockers+' blocking findings. Target: '+(report.target_prefix||'unresolved')+
-        '. No files changed.';
-      download.disabled=false;
-    }catch(e){line.textContent=String(e.message||e);if(!token.cancelled)fail(e);}
-    finally{migrationRun=null;button.disabled=false;$('scanVaultIntegrity').disabled=false;cancel.classList.add('hidden');}
-  });
-  $('cancelVaultMigration')?.addEventListener('click',()=>{if(migrationRun)migrationRun.cancelled=true;});
-  $('downloadVaultMigration')?.addEventListener('click',()=>{
-    if(!migrationPlan||!integrityCurrent(migrationBinding)){migrationPlan=null;migrationBinding=null;$('downloadVaultMigration').disabled=true;status('Workspace changed; generate a new plan.');return;}
-    exportDiagnosticJson(migrationPlan,'CAE-vault-migration-v2');
   });
   $('exportWriterTransactions')?.addEventListener('click',async()=>{
     const button=$('exportWriterTransactions'),line=$('writerTransactionsStatus');button.disabled=true;
@@ -1590,7 +1555,7 @@
   for(const id of ['syncEnabled','syncScope','syncEnrollment','syncSources'])
     $(id).addEventListener('change',updateSyncApply);
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&changes['cae.background.v1']){refreshSync().catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});}
+    if(area==='local'&&changes['cae.background.v2']){refreshSync().catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});}
   });
   // Permission revalidation is passive and never opens a dialog on tab focus.
   document.addEventListener('visibilitychange',()=>{
@@ -1687,7 +1652,7 @@
   });
   let libraryStatusTimer=null;
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&changes['cae.library-status.v1']?.newValue?.account_id===libraryAccount()){
+    if(area==='local'&&changes['cae.library-status.v2']?.newValue?.account_id===libraryAccount()){
       clearTimeout(libraryStatusTimer);libraryStatusTimer=setTimeout(()=>{refreshLibraryState().catch(fail);refreshSharedActivity(true).catch(()=>{});},200);
     }
   });
@@ -1721,7 +1686,7 @@
     try{showManual(await syncCommand('CAE_MANUAL_RETRY',{jobId:manualJob.id}));}catch(e){fail(e);}
   });
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&changes['cae.manual-status.v1']){refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});}
+    if(area==='local'&&changes['cae.manual-status.v2']){refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});}
   });
   refreshManual().catch(e=>log('Manual export controller unavailable: '+e.message));
   setPanelModeFromSession().catch(()=>{});

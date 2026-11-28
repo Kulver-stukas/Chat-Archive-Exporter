@@ -150,8 +150,8 @@
   async function icon(){
     if(iconBusy){iconAgain=true;return;}iconBusy=true;
     try{
-      const [m,records,local]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),chrome.storage.local.get('cae.background.v1')]);
-      const sync=Object.values(local['cae.background.v1']?.workspaces||{});
+      const [m,records,local]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),chrome.storage.local.get('cae.background.v2')]);
+      const sync=Object.values(local['cae.background.v2']?.workspaces||{});
       const states=[U.activity(m,null,null),...records.map(c=>U.activity(null,c,null)),...sync.map(c=>U.activity(null,null,c))];
       const busy=states.some(a=>a.busy),blocked=states.some(a=>a.blocked),monitoring=states.some(a=>a.monitoring);
       const label=busy?'REC':blocked?'WARN':'IDLE';
@@ -167,7 +167,7 @@
   }
   function scheduleIcon(){clearTimeout(iconTimer);iconTimer=setTimeout(icon,180);}
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&['cae.manual-status.v1','cae.library-status.v1','cae.background.v1'].some(k=>changes[k]))scheduleIcon();
+    if(area==='local'&&['cae.manual-status.v2','cae.library-status.v2','cae.background.v2'].some(k=>changes[k]))scheduleIcon();
     if(area==='local'&&changes[U.KEY]?.newValue?.widgetEnabled){
       chrome.tabs.query({url:providers.legacy.hostPatterns}).then(async tabs=>{
         for(const tab of tabs)if(tab.id&&!tab.discarded)await ensureWidget(tab.id).catch(()=>{});
