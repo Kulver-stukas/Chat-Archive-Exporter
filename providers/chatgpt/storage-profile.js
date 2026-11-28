@@ -1,25 +1,37 @@
-/* ChatGPT storage policy. Preserve legacy paths, keys and schemas exactly.
- * All old-format writes still conflict on the shared provider index. */
+/* ChatGPT adapter: provider identity, display labels, resource taxonomy and revision policy.
+ * Physical v2 naming/registry and transaction mechanisms are shared. */
 (function(root){
   'use strict';
-  const providerId='chatgpt',folderName='ChatGPT',controlFolder='.chat-archive';
+  const providerId='chatgpt',folderName='ChatGPT',controlFolder='.cae';
+  const L=root.CAEVaultLayout||(typeof require==='function'?require('../../contracts/vault-layout.js'):null);
+  if(!L)throw Error('Vault layout contract unavailable.');
   const validAccount=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{3,120}$/.test(id);
-  const validPrefix=p=>typeof p==='string'&&/^ChatGPT\/[^/\\]+$/.test(p)&&p.toLowerCase()!=='chatgpt/.chat-archive';
-  const indexPath=folderName+'/'+controlFolder+'/index.json';
-  const claimDir=folderName+'/'+controlFolder+'/writers';
-  const workspaceSchema='cae.workspace-chats.v1',indexSchema='cae.vault-index.v1';
+  const validPrefix=p=>typeof p==='string'&&/^ChatGPT\/[^/\\]+$/.test(p)&&!['chatgpt/.cae','chatgpt/.chat-archive'].includes(p.toLowerCase());
+  const claimDir=L.providerClaimRoot(providerId);
+  const workspaceSchema='cae.chats.v2',indexSchema='cae.resources.v2';
+  const registrationPath=account=>L.workspaceRegistration(providerId,account);
+  const resourceIndexPath=prefix=>L.resourceIndex(prefix);
   function resourcePath(prefix,kind){
     if(!validPrefix(prefix))throw Error('Invalid workspace folder.');
-    const names={chats:'.workspace.json',sync:'.sync.json',preferences:'.preferences.json',configuration:'_workspace_configuration.json',personalization:'_personalization.md',library:'_Library/_inventory.json',libraryReport:'_Library/_download_report.json',manualActivity:'.activity-manual.json',libraryActivity:'.activity-library.json'};
+    const names={chats:'.cae/chats.json',sync:'.cae/sync.json',preferences:'.cae/preferences.json',
+      configuration:'_workspace_configuration.json',personalization:'_personalization.md',library:'_Library/_inventory.json',
+      libraryReport:'_Library/_download_report.json',manualActivity:'.cae/activity-manual.json',libraryActivity:'.cae/activity-library.json'};
     if(!Object.hasOwn(names,kind))throw Error('Unknown workspace resource.');return prefix+'/'+names[kind];
   }
   function resourceKeys(account,operation){
     const R=root.CAEResources||(typeof require==='function'?require('../../contracts/resources.js'):null);
-    if(!R)throw Error('Resource contract unavailable.');
-    const keys=[R.key(providerId,null,'index','legacy-global')];
-    if(validAccount(account))keys.push(R.key(providerId,account,'workspace_tree','archive'));
-    else keys.push(R.key(providerId,null,'provider_tree','archive'));
-    return keys;
+    if(!R||!validAccount(account))throw Error('Verified resource scope required.');
+    return [R.key(providerId,account,'workspace_tree','archive')];
+  }
+  function workspaceSpec(account,display,identity){
+    if(!validAccount(account))throw Error('Invalid workspace identity.');
+    const i=identity?.account_id===account?identity:{};
+    const name=String(i.workspace_name||i.user_name||i.display_name||display||'').trim();
+    const label=!name||/^(?:Current workspace|Workspace(?:[ _][a-z0-9-]+)?|ChatGPT workspace)$/i.test(name)?'Unnamed':name;
+    const plans={business:'Business',team:'Business',enterprise:'Enterprise',edu:'Edu',plus:'Plus',pro:'Pro',free:'Free',go:'Go'};
+    const plan=String(i.plan_type||'').toLowerCase();
+    const type=Object.hasOwn(plans,plan)?plans[plan]:i.scope_type==='personal'?'Personal':i.scope_type==='workspace'?'Workspace':'Unknown';
+    return {label,display_name:label,scope_type:i.scope_type||'unknown',type,token:account.replace(/-/g,''),side:'prefix',prefix:'Workspace_',infix:'_'+type};
   }
   const canonical = id => String(id || '').match(/^g-p-[a-f0-9]{32}(?=-|$)/i)?.[0] || String(id || '');
   const isProject = id => /^g-p-[a-f0-9]{32}$/i.test(canonical(id));
@@ -29,31 +41,46 @@
     const value=String(name||'').trim();
     return value || ('GPT ['+String(id).slice(-10)+']');
   }
-  function createLayout(safe,workspaceName, projects = [], existingPrefix = null) {
-    // existingPrefix is a previously verified Vault folder, never remote text.
-    if(existingPrefix!==null&&(!validPrefix(existingPrefix)||(root.ChatArchiveVault&&!root.ChatArchiveVault.validPath(existingPrefix+'/.workspace.json'))))throw Error('Invalid existing workspace folder.');
-    const prefix = existingPrefix || (folderName + '/' + safe(workspaceName || 'Current workspace'));
-    const groups = new Map();
-    const used = new Set(['_unassigned']);
-    // Sort by ID, not selection order, for repeatable collision resolution.
-    const sorted = [...projects].sort((a, b) => String(a.id).localeCompare(String(b.id)));
-    function folder(id, name) {
-      id = canonical(id);
-      if (!id) return '_Unassigned';
-      if (groups.has(id)) return groups.get(id);
-      const base = safe(name || `Project_${id.slice(-12)}`);
-      let value = base;
-      if (used.has(value.toLowerCase())) value = `${base} [${safe(id.slice(-12), 12)}]`;
-      let count = 2;
-      while (used.has(value.toLowerCase())) value = `${base} [${safe(id.slice(-12), 12)}-${count++}]`;
-      groups.set(id, value); used.add(value.toLowerCase()); return value;
-    }
-    for (const p of sorted) if (p.id) folder(p.id, p.name);
-    const projectPath = (id, name) => `${prefix}/${folder(id, name)}`;
-    const gptPath = (id, name) => `${prefix}/_GPTs/${safe(gptLabel(id,name),75)} [${safe(String(id).slice(-12),12)}]`;
-    return { prefix, folder, projectPath, gptPath, chatPath(item) {
-      const base=gptId(item.gptId) ? gptPath(item.gptId,item.gptName) : projectPath(item.projectId,item.project);
-      return `${base}/${safe(item.title || 'Untitled chat', 100)} [${safe(item.id, 80)}].md`;
+  function containerSpec(type,id,name){
+    id=type==='project'?(isProject(id)?canonical(id):''):type==='gpt'?gptId(id):'';
+    if(!id)return null;
+    let label=String(name||'').trim();
+    if(type==='project'&&(!label||/^Project_[a-z0-9]+$/i.test(label)))label='Project';
+    if(type==='gpt'&&(!label||/^GPT(?: \[[a-z0-9]+\])+$/i.test(label)))label='GPT';
+    return {type,id,label,token:id.replace(type==='project'?/^g-p-/i:/^g-/i,'').replace(/-/g,''),
+      namespace:type==='gpt'?'_GPTs':'',side:'suffix'};
+  }
+  function containerSpecs(projects=[],gpts=[],chats=[]){
+    const out=new Map();
+    const add=x=>{if(!x)return;const k=x.type+':'+x.id;if(!out.has(k)||!['Project','GPT'].includes(x.label))out.set(k,x);};
+    for(const p of projects||[])add(containerSpec('project',p.id,p.name));
+    for(const g of gpts||[])add(containerSpec('gpt',g.id,g.name));
+    for(const c of chats||[]){add(containerSpec('project',c.projectId,c.project));add(containerSpec('gpt',c.gptId,c.gptName));}
+    return [...out.values()];
+  }
+  function knownProjects(rows,prefix){return rows.filter(x=>x.type==='project').map(x=>({id:x.id,name:x.display_name,path:prefix+'/'+x.directory}));}
+  function createLayout(safe,workspaceName,projects=[],existingPrefix=null,registry=[]){
+    if(existingPrefix!==null&&!validPrefix(existingPrefix))throw Error('Invalid existing workspace folder.');
+    const prefix=existingPrefix||folderName+'/'+safe(workspaceName||'Current workspace');
+    const map=new Map((registry||[]).map(x=>[x.type+':'+x.id,x]));
+    const used=namespace=>[...map.values()].filter(x=>x.namespace===namespace).map(x=>x.directory_name);
+    const resolve=(type,id,name)=>{
+      const spec=containerSpec(type,id,name);
+      if(!spec)return type==='project'?'_Unassigned':null;
+      const key=type+':'+spec.id;
+      if(!map.has(key)){
+        const n=L.allocate({...spec,occupied:used(spec.namespace)});
+        map.set(key,{...spec,...n,directory:(spec.namespace?spec.namespace+'/':'')+n.directory_name});
+      }
+      return map.get(key).directory;
+    };
+    for(const p of [...projects].sort((a,b)=>String(a.id).localeCompare(String(b.id))))resolve('project',p.id,p.name);
+    const folder=(id,name)=>resolve('project',id,name);
+    const projectPath=(id,name)=>prefix+'/'+folder(id,name);
+    const gptPath=(id,name)=>prefix+'/'+resolve('gpt',id,name);
+    return {prefix,folder,projectPath,gptPath,chatPath(item){
+      const base=gptId(item.gptId)?gptPath(item.gptId,item.gptName):projectPath(item.projectId,item.project);
+      return base+'/'+safe(item.title||'Untitled chat',100)+' ['+safe(item.id,80)+'].md';
     }};
   }
   function chatTimestamp(value) {
@@ -88,7 +115,7 @@
       (!item.gptName||String(item.gptName)===String(previous.gpt_name||''))&&
       (previous.listed_updated_ms===listed||(previous.updated_ms!==null&&previous.updated_ms!==undefined&&listed<=previous.updated_ms));
   }
-  const api=Object.freeze({providerId,folderName,controlFolder,validAccount,validPrefix,indexPath,claimDir,workspaceSchema,indexSchema,
+  const api=Object.freeze({providerId,folderName,controlFolder,validAccount,validPrefix,registrationPath,resourceIndexPath,claimDir,workspaceSchema,indexSchema,workspaceSpec,containerSpec,containerSpecs,knownProjects,
     resourcePath,resourceKeys,canonical,isProject,isGPT,gptId,gptLabel,createLayout,chatTimestamp,chatFingerprint,projectFromHeader,sameChatRevision});
   root.ChatArchiveStorageProfile=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

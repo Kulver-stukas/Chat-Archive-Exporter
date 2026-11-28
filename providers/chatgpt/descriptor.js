@@ -11,9 +11,12 @@
   function accountInfo(session){
     const account=session.account||{};
     const accountId=account.id||session.accountId||'';
-    let display=account.name||account.display_name||'';
-    if(!display&&accountId)display=`Workspace ${accountId.slice(0,8)}`;
-    return {accountId,display:display||'Current workspace',observed:Boolean(account.id)};
+    const userName=typeof session?.user?.name==='string'?session.user.name.slice(0,200):null;
+    const scopeType=['workspace','personal'].includes(account.structure)?account.structure:'unknown';
+    const workspaceName=typeof (account.name||account.display_name)==='string'?(account.name||account.display_name).slice(0,200):null;
+    const plan=typeof account.plan_type==='string'?account.plan_type.slice(0,40):null;
+    const display=workspaceName||userName||(accountId?'Workspace '+accountId.slice(0,8):'Current workspace');
+    return {accountId,display,observed:Boolean(account.id),archiveIdentity:{account_id:accountId,scope_type:scopeType,user_name:userName,workspace_name:workspaceName,plan_type:plan}};
   }
   const conversationId=pathname=>(pathname.match(/\/c\/([0-9a-f-]{36})/i)||[])[1]||'';
   const routeProjectId=pathname=>(pathname.match(/\/g\/(g-p-[a-z0-9-]+)\/c\//i)||[])[1];
