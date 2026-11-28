@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js"];
+const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/library-vault.js","lib/vault-integrity.js"];
 const code=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 const run=async function runCommonWriterFixture(code){
   'use strict';
@@ -104,6 +104,24 @@ const run=async function runCommonWriterFixture(code){
   ok(tx.complete&&tx.counts.unresolved===0&&tx.counts.invalid===0,'normal receipts terminal');
   ok((await W.inspectTransactions(root,B)).transactions.every(x=>x.path.startsWith(PB+'/')),'journal scoped');
   ok((await V.inspectWriterClaims(root)).length===0,'all claims released');
-  return {assertions,counts:tx.counts,PA,PB};
+  
+  a.root.ChatArchiveVault={...V,permissionState:async()=>({state:'granted'})};
+  a.root.ChatArchiveLibraryStore={directory:async()=>root};a.root.ChatArchiveLibraryInventory={goodFile:()=>true};
+  new Function('globalThis',code['lib/library-vault.js'])(a.root);
+  const lib=a.root.ChatArchiveLibraryVault,c={account_id:A,prefix:PA,identity:identity(A)};
+  const catalog={items:[{id:'item-one',file_id:'file_one'}],active_scope:{account_id:A}};
+  let packet=lib.packet(c,catalog,'2026-11-20T00:00:00Z','commit-one');
+  await lib.commit(c,packet,null);
+  ok((await lib.load(c)).commit_id==='commit-one','Library inventory initialized');
+  loc=await V.lookupFile(root,lib.paths(c).inventory);loc.handle.data=encode(JSON.stringify({...packet,catalog:{...catalog,items:[]}}));
+  packet=lib.packet(c,catalog,'2026-11-20T00:00:00Z','commit-two');await lib.commit(c,packet,'commit-one');
+  ok((await lib.load(c)).catalog.items.length===1,'Library refresh regenerates changed inventory');
+  await lib.writeReport(c,{items:1});loc=await V.lookupFile(root,lib.paths(c).report);loc.handle.data=encode('edited report');
+  await lib.writeReport(c,{items:2});ok(JSON.parse(await getText(lib.paths(c).report)).items===2,'Library report regenerates changed file');
+  const im={exports:{}};new Function('globalThis','module',code['lib/vault-integrity.js'])(a.root,im);
+  const report=await im.exports.create(a.root.ChatArchiveVault).scan(root,{accountId:A,full:true});
+  ok(report.complete&&!report.provisional&&report.counts.hash_mismatch===0&&report.counts.missing===0,'active integrity audit clean and scoped');
+  ok(report.prefix===PA,'audit uses registered workspace');
+  return {assertions,counts:(await V.inspectTransactions(root,A)).counts,PA,PB,integrity:report.counts};
 };
 run(code).then(r=>console.log('PASS: active Vault v2',JSON.stringify(r))).catch(e=>{console.error(e);process.exitCode=1;});
