@@ -22,9 +22,8 @@
       P.enqueue(c,{id:'config:identity',kind:'config_identity',notBefore:0});
       c.next_config_scan=now+I.configMs;
     }
-    if(now>=c.next_project_scan){
-      if(!c.queue.some(x=>['projects','connectors'].includes(x.kind)))
-        P.enqueue(c,{id:'projects:first',kind:'projects',cursor:'',page:0,seen:[],notBefore:0});
+    if(now>=c.next_project_scan&&!c.queue.some(x=>['projects','connectors'].includes(x.kind))){
+      P.enqueue(c,{id:'projects:first',kind:'projects',cursor:'',page:0,seen:[],notBefore:0});
       c.next_project_scan=now+I.projectsMs;
     }
     if(c.scope==='workspace'&&now>=c.next_chat_scan){
@@ -197,6 +196,13 @@
           const seen=new Set(c.project_scan_seen||[]);
           c.catalog=c.catalog.filter(x=>seen.has(x.id));
           c.catalog_projects_complete=true;delete c.project_scan_seen;
+          // A missing local object whose parent cannot be enumerated remains
+          // unresolved, not remotely deleted. Surface the reason in Activity.
+          for(const out of Object.values(c.source_outcomes||{})){
+            if(out.status==='awaiting_inventory'&&out.project_id&&!seen.has(out.project_id)){
+              out.status='unavailable';out.reason='Project not returned by the accessible inventory; original retrieval not attempted.';
+            }
+          }
         }
         if(!offline&&!result.cursor){
           const rootPath=c.prefix+'/_workspace_configuration.json';

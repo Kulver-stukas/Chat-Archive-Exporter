@@ -492,7 +492,8 @@
     $('exportAll').disabled=!exportPrefsReady||!!exportPrefsPending;
     for(const node of document.querySelectorAll('[data-export-field]'))node.disabled=!exportPrefsReady||!!exportPrefsPending;
     $('reloadMessages').disabled=messageSelectionLoading||messageLiveRunning||messageExportFrozen||state.busy||state.currentContextPending||!state.scope?.observed||!state.scope?.currentId;
-    for(const node of document.querySelectorAll('[data-message-selection]'))node.disabled=!messageSelection||messageSelectionLoading||state.currentContextPending||(node.dataset.messageSelection==='files'&&!selectionRows().some(r=>r.eligible&&r.attachmentCount>0));
+    for(const box of $('messageRows').querySelectorAll('.message-checkbox'))box.disabled=messageExportFrozen||box.closest('.message-row')?.dataset.eligible!=='true';
+    for(const node of document.querySelectorAll('[data-message-selection]'))node.disabled=messageExportFrozen||!messageSelection||messageSelectionLoading||state.currentContextPending||(node.dataset.messageSelection==='files'&&!selectionRows().some(r=>r.eligible&&r.attachmentCount>0));
     if(messageSelection)refreshMessageSelectionCount();else $('downloadMessages').disabled=true;
     $('exportSelected').disabled=state.busy||!state.port||!state.scope?.observed||!(state.selected.size||state.selectedProjects.size);
     $('snapshotSettings').disabled=state.busy||!state.port||!state.scope?.observed||!state.directory;
@@ -876,7 +877,7 @@
     if(local==='unknown'||local==='unverified')return 'Unverified';
     if(local==='not_indexed')return 'Not indexed';
     if(local==='pending')return 'Pending';
-    if(f.source_copy_verified)return 'Saved Source';
+    if(f.source_copy_verified)return state.vaultPermission==='granted'&&!state.libraryLoadError?'Saved Source':'Source unverified';
     if(libraryArchived(f))return 'Saved';
     return f.managed_by_project_sources?'Source':f.archive?.status==='failed'?'Failed':'';
   }
@@ -901,7 +902,7 @@
       groups.push({id:o+'/'+m,name:label+' - '+mlabel,selectableIds:all.filter(libraryEligible).map(f=>f.id),countText:files.length===all.length?String(files.length):`${files.length}/${all.length}`,
         items:files.map(f=>({id:f.id,title:f.name||f.id,selectable:!!f.archive_eligibility?.selectable,archived:libraryArchived(f),disabled:!libraryEligible(f),
           reason:f.source_copy_verified?'Verified original in Project Sources Vault export':f.source_only?'Project Source reference only':f.managed_by_project_sources?'Project Source linked; no verified Vault copy':f.archive_eligibility?.reason||'Not selectable',badge:libraryBadge(f),
-          note:[libraryLocalState(f)==='missing'?'Indexed local original missing; select to request again':libraryLocalState(f)==='size_mismatch'?'Local size differs from index; select to request again':libraryLocalState(f)==='present'?'Local copy present (size checked)':null,f.format_class,f.origin_status==='inferred'?'inferred':f.origin==='unknown'?'origin unknown':null,
+          note:[libraryLocalState(f)==='missing'?'Indexed local original missing'+(libraryEligible(f)?'; select to request again':'; another placement or availability restriction applies'):libraryLocalState(f)==='size_mismatch'?'Local size differs from index'+(libraryEligible(f)?'; select to request again':''):libraryLocalState(f)==='present'?'Local copy present (size checked)':null,f.format_class,f.origin_status==='inferred'?'inferred':f.origin==='unknown'?'origin unknown':null,
             f.source_copy_verified?'Project Source: verified copy in Vault; library download disabled':f.managed_by_project_sources?'Project Source linked; library original remains selectable until a Vault copy is verified':null,...(f.placements||[]).filter(p=>p.type==='project_source').map(p=>p.project_name),
             f.library_locations?.[0]?.folder_path,f.archive?.http_status?'HTTP '+f.archive.http_status:null].filter(Boolean).join(' - ')}))});
     }
