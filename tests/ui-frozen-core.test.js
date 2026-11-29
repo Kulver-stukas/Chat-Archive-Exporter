@@ -6,7 +6,7 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 // archival modules and permission scope still match the original baseline.
 const approvedChanges=new Set(['lib/manual-jobs.js','lib/manual-store.js','lib/sync-policy.js','lib/sync-spool.js','lib/library-inventory.js','lib/library-jobs.js',
  'lib/library-policy.js','lib/library-vault.js','lib/paths.js','lib/meta.js','lib/sync.js',
- 'lib/vault-transfer.js','lib/vault.js','lib/normalize.js','lib/manual-output.js',
+ 'lib/vault-transfer.js','lib/vault.js','lib/normalize.js','lib/manual-output.js','lib/export-selection.js',
  'lib/api.js','lib/config-inventory.js','lib/source-transfer.js','content.js','lib/tab-bootstrap.js','sync-watch.js','lib/library-store.js','lib/vault-context.js','lib/vault-diagnostics.js','offscreen.js','offscreen.html']);
 for(const [file,sha] of Object.entries(baseline.archive_core)){
   const actual=hash(fs.readFileSync(path.join(root,file)));

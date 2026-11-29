@@ -23,7 +23,8 @@
   let exportPrefs=cleanExportPrefs(),exportPrefsReady=false,exportPrefsPending=0,exportPrefsPromise=null,exportStoredRevision=-1;
   let messageSelection=null,messageSelectorOpen=false,messageSelectionLoading=false,messageLoadGeneration=0,messageLoadBinding=null;
   // Selection follows navigation only within the workspace in which the user opened it.
-  const MESSAGE_FOLLOW_DELAY_MS=300;
+  const MESSAGE_FOLLOW_DELAY_MS=300, MESSAGE_LIVE_MS=15000;
+  let messageLiveTimer=null,messageLiveRunning=false,messageLiveEpoch=0,messageLiveFailures=0,messageExportFrozen=false;
   let messageAutoAccount=null,messageAutoPending=false,messageAutoTimer=null,contextGeneration=0;
   let uiView=SURFACE==='options'?'settings':'export',prefs=U.preferences(),previousView='export';
   let uiWindowId=null,libraryCollapsed=new Set(),libraryVisible=[],uiIntent=null;
@@ -152,8 +153,50 @@
   }
   function selectorVisible(){return selectorActive()&&uiView==='export'&&state.mode==='current';}
   function clearMessageAutoTimer(){clearTimeout(messageAutoTimer);messageAutoTimer=null;}
+  function stopLiveMessages(){
+    clearTimeout(messageLiveTimer);messageLiveTimer=null;messageLiveEpoch++;
+  }
+  function liveMessageEligible(){
+    return selectorVisible()&&document.visibilityState==='visible'&&!messageExportFrozen&&!state.busy&&
+      !state.currentContextPending&&!state.connecting&&!messageSelectionLoading&&exportPrefsReady&&!exportPrefsPending&&
+      !!state.port&&sameSelectionBinding(messageSelection);
+  }
+  function scheduleLiveMessages(delay=MESSAGE_LIVE_MS){
+    if(!liveMessageEligible()){stopLiveMessages();return;}
+    if(messageLiveTimer!==null||messageLiveRunning)return;
+    messageLiveTimer=setTimeout(()=>{messageLiveTimer=null;refreshLiveMessages().catch(()=>{});},delay);
+  }
+  async function refreshLiveMessages(){
+    if(!liveMessageEligible()||messageLiveRunning)return;
+    const previous=messageSelection,binding=selectionBinding(),epoch=messageLiveEpoch;
+    messageLiveRunning=true;
+    try{
+      const chat=await call('CAE_GET_CHAT',{chat:previous.item,expectedAccountId:binding.accountId},null,45000);
+      if(epoch!==messageLiveEpoch||!liveMessageEligible()||messageSelection!==previous||!sameSelectionBinding(binding)||chat?.id!==binding.conversationId)return;
+      if(!Array.isArray(chat.messages)||!chat.messages.length)throw Error('No readable messages returned.');
+      messageLiveFailures=0;
+      if(E.selectorSignature(previous.chat)!==E.selectorSignature(chat)){
+        const kept=E.reconcileRows(previous.chat,chat,previous.selected,previous.expanded);
+        messageSelection={...previous,chat,selected:kept.selected,expanded:kept.expanded};
+        messageStatus(kept.lost?kept.lost+' selected row(s) changed or disappeared; review the selection.':'');
+        renderMessageSelection();
+      }else if(previous.liveError){delete previous.liveError;messageStatus();}
+    }catch(e){
+      if(epoch===messageLiveEpoch&&liveMessageEligible()&&messageSelection===previous){
+        messageLiveFailures=Math.min(3,messageLiveFailures+1);previous.liveError=true;
+        messageStatus('Live refresh unavailable; existing selection retained. Use Refresh to retry.');
+      }
+    }finally{
+      messageLiveRunning=false;
+      refreshButtons();
+      if(messageLiveFailures&&messageLiveTimer!==null){
+        clearTimeout(messageLiveTimer);messageLiveTimer=null;
+        scheduleLiveMessages(MESSAGE_LIVE_MS*2**messageLiveFailures);
+      }else scheduleLiveMessages();
+    }
+  }
   function maybeAutoLoadMessages(){
-    if(!messageAutoPending||!messageAutoAccount||state.currentContextPending||state.connecting)return;
+    if(!messageAutoPending||!messageAutoAccount||state.currentContextPending||state.connecting||messageExportFrozen||document.visibilityState!=='visible')return;
     if(!state.scope?.observed){if(selectorActive())messageStatus(state.scope?'Workspace not verified. Click Refresh when connected.':'Open a ChatGPT conversation to continue.');return;}
     if(state.scope.accountId!==messageAutoAccount){
       clearMessageAutoTimer();messageAutoPending=false;messageAutoAccount=null;
@@ -166,10 +209,10 @@
     if(messageAutoTimer!==null)return;
     messageAutoTimer=setTimeout(()=>{
       messageAutoTimer=null;
-      if(!messageAutoPending||!selectorVisible()||state.busy||state.connecting||state.currentContextPending||!state.port||
+      if(!messageAutoPending||!selectorVisible()||messageExportFrozen||document.visibilityState!=='visible'||state.busy||state.connecting||state.currentContextPending||!state.port||
         !exportPrefsReady||exportPrefsPending||!sameSelectionBinding(binding)||binding.accountId!==messageAutoAccount)return;
       messageAutoPending=false;
-      loadMessageSelection(binding,{verified:true}).catch(fail);
+      loadMessageSelection(binding,{verified:true,autoFollow:true}).catch(fail);
     },MESSAGE_FOLLOW_DELAY_MS);
   }
   function setDownloadLabels(selectedFiles=null){
@@ -200,7 +243,7 @@
       (exportPrefs.completeConversation?' · Complete conversation':' · Choose messages in the side panel');
     $('messageSelector').classList.toggle('hidden',!selectorActive());
     if(exportPrefs.completeConversation){
-      clearMessageAutoTimer();messageAutoPending=false;
+      clearMessageAutoTimer();stopLiveMessages();messageAutoPending=false;
       if(messageSelectionLoading)invalidateMessageSelection('');
     }
     setDownloadLabels();
@@ -237,7 +280,7 @@
     return !!a&&!!b&&a.accountId===b.accountId&&a.conversationId===b.conversationId&&a.tabId===b.tabId;
   }
   function invalidateMessageSelection(message='Conversation changed. Click Refresh to load messages.',follow=false){
-    clearMessageAutoTimer();
+    clearMessageAutoTimer();stopLiveMessages();messageLiveFailures=0;
     messageAutoPending=!!(follow&&messageAutoAccount&&selectorActive());
     messageLoadGeneration++;messageSelectionLoading=false;messageSelection=null;messageLoadBinding=null;
     $('messageRows').replaceChildren();$('messageSelectedCount').textContent='0 selected';
@@ -258,12 +301,15 @@
     }
     $('messageSelectedCount').textContent=`${selected.length} / ${eligible.length} messages selected${files?' · '+files+' files':''}`;
     setDownloadLabels(files);
-    $('downloadMessages').disabled=state.busy||state.currentContextPending||messageSelectionLoading||!exportPrefsReady||!!exportPrefsPending||!sameSelectionBinding(messageSelection)||!selected.length;
+    $('downloadMessages').disabled=messageExportFrozen||state.busy||state.currentContextPending||messageSelectionLoading||!exportPrefsReady||!!exportPrefsPending||!sameSelectionBinding(messageSelection)||!selected.length;
   }
   function renderMessageSelection(){
     if(!messageSelection)return;
     const rendered=messageSelection;
-    const list=$('messageRows');list.replaceChildren();
+    const list=$('messageRows'),scroll=list.scrollTop,pageScroll=document.scrollingElement?.scrollTop||0;
+    const focused=document.activeElement,focusRow=focused?.closest?.('.message-row')?.dataset.rowId;
+    const focusKind=focused?.classList?.contains('message-checkbox')?'input':'summary';
+    list.replaceChildren();
     const rows=selectionRows();
     const messagesById=new Map(messageSelection.chat.messages.map(m=>[m.id,m]));
     for(const row of rows){
@@ -296,11 +342,13 @@
       detail.append(preview);if(meta.textContent)detail.append(meta);wrapper.append(checkbox,detail);list.append(wrapper);
     }
     if(!rows.length){const empty=document.createElement('p');empty.className='empty-state';empty.textContent='No selectable messages were returned.';list.append(empty);}
+    list.scrollTop=scroll;if(document.scrollingElement)document.scrollingElement.scrollTop=pageScroll;
+    if(focusRow){const row=[...list.children].find(node=>node.dataset?.rowId===focusRow);row?.querySelector(focusKind)?.focus({preventScroll:true});}
     refreshMessageSelectionCount();
   }
-  async function loadMessageSelection(expected=null,{verified=false}={}){
-    if(SURFACE!=='panel')return;
-    clearMessageAutoTimer();messageAutoPending=false;
+  async function loadMessageSelection(expected=null,{verified=false,autoFollow=false}={}){
+    if(SURFACE!=='panel'||messageExportFrozen)return;
+    stopLiveMessages();messageLiveFailures=0;clearMessageAutoTimer();messageAutoPending=false;
     const wanted=expected||selectionBinding();
     // An intent from another surface is only trusted after its exact binding
     // has been verified. Do not let a stale popup intent arm auto-follow.
@@ -326,13 +374,15 @@
       if(!Array.isArray(chat.messages)||!chat.messages.length)throw Error('No readable messages were returned. Reload messages to try again.');
       const previous=messageSelection;
       const rows=E.rows(chat,{...exportPrefs,completeConversation:true});
-      const sameBranch=sameSelectionBinding(previous,binding)&&previous.chat.branchNode===chat.branchNode;
-      messageSelection={...binding,chat,item,selected:sameBranch?previous.selected:new Set(rows.map(r=>r.id)),expanded:sameBranch?previous.expanded:new Set()};
-      messageStatus();
+      const same=sameSelectionBinding(previous,binding);
+      const kept=same?E.reconcileRows(previous.chat,chat,previous.selected,previous.expanded):
+        {selected:new Set(autoFollow?[]:rows.map(r=>r.id)),expanded:new Set(),lost:0};
+      messageSelection={...binding,chat,item,selected:kept.selected,expanded:kept.expanded};
+      messageStatus(kept.lost?kept.lost+' selected row(s) changed or disappeared; review the selection.':'');
       renderMessageSelection();
     }catch(error){
       if(generation!==messageLoadGeneration)return;
-      messageSelection=null;$('messageRows').replaceChildren();$('messageSelectedCount').textContent='0 selected';
+      if(!sameSelectionBinding(messageSelection)||state.currentContextPending){messageSelection=null;$('messageRows').replaceChildren();$('messageSelectedCount').textContent='0 selected';}
       messageStatus(error?.message||String(error));fail(error);
     }finally{if(generation===messageLoadGeneration){messageSelectionLoading=false;messageLoadBinding=null;$('messageLoadProgress').classList.add('hidden');$('messageRows').setAttribute('aria-busy','false');refreshButtons();if(messageSelection)refreshMessageSelectionCount();}}
   }
@@ -348,8 +398,10 @@
     renderMessageSelection();
   }
   async function downloadMessageSelection(){
-    if($('downloadMessages').disabled||!messageSelection)return;
+    if($('downloadMessages').disabled||!messageSelection||messageExportFrozen)return;
     const bound=messageSelection,ids=chosenMessageIds();
+    // Freeze selected IDs, categories and branch synchronously before any RPC.
+    messageExportFrozen=true;stopLiveMessages();clearMessageAutoTimer();refreshButtons();
     try{
       const selection={...exportPrefs,completeConversation:false,conversationId:bound.conversationId,
         branchNode:bound.chat.branchNode,messageIds:ids};
@@ -360,6 +412,7 @@
         throw Error('Conversation changed before export. Reload messages in the intended chat.');
       await exportChats([bound.item],{mode:'current',destination:'download',exportSelection:selection});
     }catch(error){fail(error);}
+    finally{messageExportFrozen=false;refreshButtons();}
   }
   const providers=globalThis.ChatArchiveProviders;
   const LIST_MAX_AGE_MS = 5 * 60_000;
@@ -438,7 +491,7 @@
     $('currentSelect').disabled=!exportPrefsReady||!!exportPrefsPending;
     $('exportAll').disabled=!exportPrefsReady||!!exportPrefsPending;
     for(const node of document.querySelectorAll('[data-export-field]'))node.disabled=!exportPrefsReady||!!exportPrefsPending;
-    $('reloadMessages').disabled=messageSelectionLoading||state.busy||state.currentContextPending||!state.scope?.observed||!state.scope?.currentId;
+    $('reloadMessages').disabled=messageSelectionLoading||messageLiveRunning||messageExportFrozen||state.busy||state.currentContextPending||!state.scope?.observed||!state.scope?.currentId;
     for(const node of document.querySelectorAll('[data-message-selection]'))node.disabled=!messageSelection||messageSelectionLoading||state.currentContextPending||(node.dataset.messageSelection==='files'&&!selectionRows().some(r=>r.eligible&&r.attachmentCount>0));
     if(messageSelection)refreshMessageSelectionCount();else $('downloadMessages').disabled=true;
     $('exportSelected').disabled=state.busy||!state.port||!state.scope?.observed||!(state.selected.size||state.selectedProjects.size);
@@ -452,7 +505,7 @@
     const title=state.chats.find(c=>c.id===state.scope?.currentId)?.title||state.tab?.title?.replace(/\s*[-|]\s*ChatGPT$/i,'');
     $('currentTitle').textContent=state.scope?.currentId?(title||'Current conversation'):'Open a ChatGPT conversation';
     $('currentTitle').title=state.scope?.currentId||'';
-    refreshLibraryControls();uiRefresh();maybeAutoLoadMessages();
+    refreshLibraryControls();uiRefresh();maybeAutoLoadMessages();scheduleLiveMessages();
   }
   function applyModeView(name){
     document.body.dataset.uiView=uiView;document.body.dataset.mode=name;
@@ -477,7 +530,7 @@
       $('folderSection').classList.toggle('hidden',SURFACE!=='panel'||name!=='all');
     }
     $('folderControls').classList.remove('hidden');
-    if(!selectorVisible())clearMessageAutoTimer();else maybeAutoLoadMessages();
+    if(!selectorVisible()){clearMessageAutoTimer();stopLiveMessages();}else{maybeAutoLoadMessages();scheduleLiveMessages();}
   }
   function mode(name){
     if(!['current','all','library'].includes(name))return;
@@ -500,6 +553,7 @@
     });
   }
   function disconnect() {
+    stopLiveMessages();
     const old=state.port;state.port=null;
     if (old) try { old.disconnect(); } catch (_err) {}
     for (const pending of state.requests.values()) { clearTimeout(pending.timer); pending.reject(new Error('ChatGPT tab was disconnected.')); }
@@ -645,7 +699,7 @@
       if(state.connecting!==p)return;
       state.connecting=null;
       if(state.reverifyScope&&state.reconnectTimer===null)scheduleReconnect(150,true);
-      maybeAutoLoadMessages();
+      maybeAutoLoadMessages();scheduleLiveMessages();
     });
     state.connecting = p;
     return p;
@@ -808,7 +862,24 @@
     state.listLoading=pending;state.listLoadAccount=account;return pending;
   }
 
-  function libraryEligible(f){return !!f.archive_eligibility?.selectable&&!['saved','already_archived'].includes(f.archive?.status);}
+  function libraryLocalState(f){
+    const hadArchive=!!f.local_archive||['saved','already_archived'].includes(f.archive?.status);
+    if(hadArchive&&(state.vaultPermission!=='granted'||state.libraryLoadError))return 'unknown';
+    return f.local_archive?.state||(hadArchive?'unknown':'not_archived');
+  }
+  const libraryArchived=f=>libraryLocalState(f)==='present';
+  function libraryEligible(f){return !!f.archive_eligibility?.selectable&&!['present','unknown','pending'].includes(libraryLocalState(f));}
+  function libraryBadge(f){
+    const local=libraryLocalState(f);
+    if(local==='missing')return 'Missing';
+    if(local==='size_mismatch')return 'Size mismatch';
+    if(local==='unknown'||local==='unverified')return 'Unverified';
+    if(local==='not_indexed')return 'Not indexed';
+    if(local==='pending')return 'Pending';
+    if(f.source_copy_verified)return 'Saved Source';
+    if(libraryArchived(f))return 'Saved';
+    return f.managed_by_project_sources?'Source':f.archive?.status==='failed'?'Failed':'';
+  }
   function renderLibrary(){
     const catalog=state.libraryAccountId===libraryAccount()?state.library:null;
     if(!catalog){$('libraryGroups').replaceChildren();$('librarySummary').textContent=state.libraryLoadError?'Saved inventory unavailable: '+state.libraryLoadError:state.libraryRefresh?'Loading saved inventory…':'No saved inventory for this workspace.';$('libraryCount').textContent='No inventory loaded.';libraryVisible=[];refreshButtons();return;}
@@ -816,9 +887,9 @@
     $('librarySummary').textContent=`${summary.total||0} records (${summary.library_files||0} in Library, ${summary.project_source_only||0} Source-only) - ${catalog.status||'unknown'} - ${summary.project_source_excluded||0} verified Source copies excluded`;
     const needle=$('librarySearch').value.toLowerCase().trim(),context=$('libraryContextFilter').value,origin=$('libraryOrigin').value,media=$('libraryMedia').value,arch=$('libraryArchiveFilter').value;
     const filtered=(catalog.items||[]).filter(f=>{
-      const saved=['saved','already_archived'].includes(f.archive?.status);
+      const saved=libraryArchived(f);
       if(context!=='all'&&!(f.contexts||[]).includes(context)||origin!=='all'&&f.origin!==origin||media!=='all'&&f.media_class!==media)return false;
-      if(arch==='saved'&&!saved||arch==='ready'&&!libraryEligible(f)||arch==='excluded'&&f.archive_eligibility?.selectable||arch==='failed'&&!['failed','download_failed','error'].includes(f.archive?.status))return false;
+      if(arch==='saved'&&!saved||arch==='missing'&&!['missing','size_mismatch','not_indexed','unverified'].includes(libraryLocalState(f))||arch==='ready'&&!libraryEligible(f)||arch==='excluded'&&f.archive_eligibility?.selectable||arch==='failed'&&!['failed','download_failed','error'].includes(f.archive?.status))return false;
       return !needle||[f.name,f.mime_type,f.format_class,...(f.library_locations||[]).map(l=>l.folder_path),...(f.placements||[]).map(p=>p.project_name)].filter(Boolean).join(' ').toLowerCase().includes(needle);
     });
     libraryVisible=filtered;
@@ -828,9 +899,9 @@
     for(const [o,label] of [['uploaded','Uploaded'],['generated','Generated'],['unknown','Unknown origin']])for(const [m,mlabel] of [['image','Images'],['file','Other files']]){
       const all=catalog.items.filter(f=>f.origin===o&&f.media_class===m),files=filtered.filter(f=>f.origin===o&&f.media_class===m);if(!files.length)continue;
       groups.push({id:o+'/'+m,name:label+' - '+mlabel,selectableIds:all.filter(libraryEligible).map(f=>f.id),countText:files.length===all.length?String(files.length):`${files.length}/${all.length}`,
-        items:files.map(f=>({id:f.id,title:f.name||f.id,selectable:!!f.archive_eligibility?.selectable,archived:['saved','already_archived'].includes(f.archive?.status),disabled:!libraryEligible(f),
-          reason:f.source_copy_verified?'Verified original in Project Sources Vault export':f.source_only?'Project Source reference only':f.managed_by_project_sources?'Project Source linked; no verified Vault copy':f.archive_eligibility?.reason||'Not selectable',badge:f.source_copy_verified?'Saved Source':f.managed_by_project_sources?'Source':f.archive?.status==='saved'?'Saved':f.archive?.status==='failed'?'Failed':'',
-          note:[f.format_class,f.origin_status==='inferred'?'inferred':f.origin==='unknown'?'origin unknown':null,
+        items:files.map(f=>({id:f.id,title:f.name||f.id,selectable:!!f.archive_eligibility?.selectable,archived:libraryArchived(f),disabled:!libraryEligible(f),
+          reason:f.source_copy_verified?'Verified original in Project Sources Vault export':f.source_only?'Project Source reference only':f.managed_by_project_sources?'Project Source linked; no verified Vault copy':f.archive_eligibility?.reason||'Not selectable',badge:libraryBadge(f),
+          note:[libraryLocalState(f)==='missing'?'Indexed local original missing; select to request again':libraryLocalState(f)==='size_mismatch'?'Local size differs from index; select to request again':libraryLocalState(f)==='present'?'Local copy present (size checked)':null,f.format_class,f.origin_status==='inferred'?'inferred':f.origin==='unknown'?'origin unknown':null,
             f.source_copy_verified?'Project Source: verified copy in Vault; library download disabled':f.managed_by_project_sources?'Project Source linked; library original remains selectable until a Vault copy is verified':null,...(f.placements||[]).filter(p=>p.type==='project_source').map(p=>p.project_name),
             f.library_locations?.[0]?.folder_path,f.archive?.http_status?'HTTP '+f.archive.http_status:null].filter(Boolean).join(' - ')}))});
     }
@@ -853,7 +924,8 @@
     $('libraryVaultName').textContent=state.directory?`Vault: ${state.directory.name} (${state.vaultPermission})`:'Choose a Vault before starting.';
     $('libraryArchive').disabled=!verified||active||state.librarySubmitting||!j?.baseline_at||!state.librarySelected.size;
     $('librarySelectAll').disabled=active||!state.library;
-    for(const box of $('libraryGroups').querySelectorAll('.library-file-checkbox'))box.disabled=active||box.dataset.archived==='true';
+    const eligibleIds=new Set(libraryVisible.filter(libraryEligible).map(f=>f.id));
+    for(const box of $('libraryGroups').querySelectorAll('.library-file-checkbox'))box.disabled=active||!eligibleIds.has(box.dataset.fileId);
     const visibleIds=libraryVisible.filter(libraryEligible).map(f=>f.id),sel=U.selection(visibleIds,state.librarySelected);
     $('librarySelectAll').checked=sel.checked;$('librarySelectAll').indeterminate=sel.mixed;
     const hiddenCount=[...state.librarySelected].filter(id=>!visibleIds.includes(id)).length;
@@ -869,7 +941,7 @@
     if(!j||j.catalog===null){state.library=null;state.libraryAccountId=null;state.librarySelected.clear();state.libraryCatalogRevision=-1;renderLibrary();}
     if(j?.catalog){
       state.library=j.catalog;state.libraryAccountId=account;state.libraryCatalogRevision=j.catalog_revision;
-      const archived=new Set(j.catalog.items.filter(x=>['saved','already_archived'].includes(x.archive?.status)).map(x=>x.id));
+      const archived=new Set(j.catalog.items.filter(libraryArchived).map(x=>x.id));
       for(const id of archived)state.librarySelected.delete(id);renderLibrary();
     }
     refreshButtons();refreshLibraryControls();
@@ -1361,8 +1433,9 @@
       ? `Last access check: writer ${c.access.worker}; holder ${c.access.offscreen}`+
         (c.access.retained?' (handle retained)':' (not retained)')
       : 'Permission checks run for enabled workspaces. No content is stored in the access log.';
-    $('syncLog').textContent=(c.logs||[]).map(x=>`[${new Date(x.at).toLocaleTimeString()}] ${x.level}: ${x.message}`).join('\n');
-    $('syncLog').classList.toggle('hidden',!(c.logs||[]).length);
+    const sourceLines=(c.sourceOutcomes||[]).map(x=>'Source '+x.status+': '+x.name+(x.http_status?' (HTTP '+x.http_status+')':'')+(x.reason?' — '+x.reason:''));
+    $('syncLog').textContent=[...(c.logs||[]).map(x=>`[${new Date(x.at).toLocaleTimeString()}] ${x.level}: ${x.message}`),...(sourceLines.length?['Recent Source outcomes:',...sourceLines]:[])].join('\n');
+    $('syncLog').classList.toggle('hidden',!$('syncLog').textContent);
     updateSyncApply();uiRefresh();
     refreshVaultStatus().then(()=>discoverPreferences()).catch(()=>{});
   }
@@ -1563,7 +1636,8 @@
       refreshVaultStatus().catch(()=>{});
       scheduleReconnect();
       if (state.scope){refreshSync().catch(()=>{});refreshSharedActivity().catch(()=>{});if(state.mode==='library'&&uiView==='export')refreshLibraryState(true,true).catch(()=>{});}
-    }
+      maybeAutoLoadMessages();scheduleLiveMessages(0);
+    }else{stopLiveMessages();clearMessageAutoTimer();}
   });
   window.addEventListener('focus',()=>{refreshVaultStatus().catch(()=>{});if(!providers.verified(state.scope)&&state.autoFailures>5){state.autoFailures=0;state.nextAutoAttempt=0;}scheduleReconnect();});
   // Remote profile writes do not emit chrome.storage.onChanged in this
