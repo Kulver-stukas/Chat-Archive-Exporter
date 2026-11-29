@@ -169,7 +169,7 @@
   async function refreshLiveMessages(){
     if(!liveMessageEligible()||messageLiveRunning)return;
     const previous=messageSelection,binding=selectionBinding(),epoch=messageLiveEpoch;
-    messageLiveRunning=true;
+    messageLiveRunning=true;refreshButtons();
     try{
       const chat=await call('CAE_GET_CHAT',{chat:previous.item,expectedAccountId:binding.accountId},null,45000);
       if(epoch!==messageLiveEpoch||!liveMessageEligible()||messageSelection!==previous||!sameSelectionBinding(binding)||chat?.id!==binding.conversationId)return;
