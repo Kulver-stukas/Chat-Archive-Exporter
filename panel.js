@@ -1213,6 +1213,7 @@
     const sourcePhase = j.phase === 'sources';
     $('progress').max = Math.max(1, sourcePhase ? j.totalSources : j.totalChats);
     $('progress').value = sourcePhase ? j.sourcesDone : j.chatsDone;
+    if(j.migration){$('progress').max=Math.max(1,j.migration.total);$('progress').value=j.migration.done;}
     const word = j.destination === 'vault' ? 'saved' : 'prepared';
     const userCanceled=U.userCanceledDownload(j);
     const unsaved=j.destination==='download'&&j.status==='completed_not_saved';
@@ -1220,6 +1221,7 @@
       ` Chats: ${j.counts.saved} ${word}, ${j.counts.skipped} skipped, ${j.counts.failed} failed.` +
       (j.counts.conflict ? ` ${j.counts.conflict} local conflicts preserved.` : '') +
       (j.sources ? ` Sources: ${j.sources.saved} ${word}, ${j.sources.skipped} skipped, ${j.sources.failed} failed.` : ''));
+    if(j.migration)$('manualSummary').textContent=j.status+' - '+j.workspace+' - '+(j.message||'')+' Records: '+j.migration.done+'/'+j.migration.total+'. Originals copied: '+(j.migration.counts.copied_original||0)+'. '+(j.migration.reportPath?'Report: '+j.migration.reportPath:'Legacy files retained.');
     $('cancel').classList.toggle('hidden', !busy);
     $('cancel').disabled = !!j.cancelRequested;
     $('retryManual').classList.toggle('hidden', !['download_failed','delivery_uncertain','storage_error','error'].includes(j.status));
@@ -1575,6 +1577,55 @@
       line.textContent=(report.complete?'Read complete':'Incomplete report')+': '+report.counts.committed+' committed, '+report.counts.aborted+' aborted, '+report.counts.unresolved+' unresolved, '+report.counts.invalid+' invalid. '+(rows.length?'Writer active or claim remains; pause and rescan.':'No writer claims observed.');
       exportDiagnosticJson(report,'CAE-writer-transactions');
     }catch(e){line.textContent=e.message||String(e);fail(e);}finally{button.disabled=false;}
+  });
+  let legacyPlan=null,legacyBinding=null,legacyReview=null;
+  function legacyReady(){return !!(legacyPlan?.execution_enabled&&integrityCurrent(legacyBinding)&&$('legacyImportConfirmed')?.checked&&!manualJob?.active&&!manualSubmitting);}
+  function refreshLegacyButtons(){if($('startLegacyImport'))$('startLegacyImport').disabled=!legacyReady();}
+  async function importIdle(account){
+    const [manual,sync,library]=await Promise.all([syncCommand('CAE_MANUAL_STATUS'),syncCommand('CAE_SYNC_STATUS',{accountId:account}),syncCommand('CAE_LIBRARY_JOB_STATUS',{accountId:account,withCatalog:false})]);
+    if(manual?.active||sync?.enabled||library?.enabled||library?.job?.active)throw Error('Pause chat and Library monitoring and finish all active jobs before reviewing or importing.');
+  }
+  $('reviewLegacyImport')?.addEventListener('click',async()=>{
+    if(legacyReview)return;
+    const token={cancelled:false},button=$('reviewLegacyImport'),line=$('legacyImportStatus');
+    legacyReview=token;legacyPlan=null;legacyBinding=null;button.disabled=true;
+    $('cancelLegacyReview').classList.remove('hidden');$('downloadLegacyPlan').disabled=true;$('legacyImportConfirmed').checked=false;$('legacyImportConfirmed').disabled=true;refreshLegacyButtons();
+    try{
+      const dir=verifiedClaimDirectory(),account=state.scope.accountId,b={dir,account,context:contextGeneration};
+      const check=()=>{if(token.cancelled)throw Error('Review cancelled. No archive files modified.');if(!integrityCurrent(b))throw Error('Workspace changed; review again.');};
+      check();await importIdle(account);check();
+      const started=Date.now();line.textContent='Refreshing the current Workspace chat list…';
+      await ensureListLoaded(true);check();
+      const live=state.listAccountId===account&&state.listSource==='live_api'&&state.listLoadedAt>=started;
+      line.textContent='Verifying legacy index records and local checksums…';
+      const plan=await ChatArchiveVaultImport.plan(dir,{accountId:account,display:state.scope.display,identity:state.scope.archiveIdentity||null,
+        liveChats:live?state.chats:[],projects:live?state.projects:[],check,progress:s=>{line.textContent=s;}});
+      check();await importIdle(account);check();legacyPlan=plan;legacyBinding=b;
+      const c=plan.counts;
+      line.textContent='Target: '+plan.target_prefix+'. '+c.reuse_originals+' verified originals ('+Math.round(c.reuse_bytes/1048576)+' MiB), '+c.refresh_chats+' chats to refresh, '+c.copy_chats+' historical chats to copy, '+c.already_v2+' already in v2, '+c.retained+' retained records, '+c.unindexed+' unindexed files. '+plan.issues.length+' findings. '+(!live?'Live list unavailable; only verified local copies proposed. ':'')+(plan.execution_enabled?'Review complete. No files written.':'No executable import. Review findings and writer claims.');
+      $('downloadLegacyPlan').disabled=false;$('legacyImportConfirmed').disabled=!plan.execution_enabled;
+    }catch(e){line.textContent=e.message;if(!token.cancelled)fail(e);}
+    finally{legacyReview=null;button.disabled=false;$('cancelLegacyReview').classList.add('hidden');refreshLegacyButtons();}
+  });
+  $('cancelLegacyReview')?.addEventListener('click',()=>{if(legacyReview)legacyReview.cancelled=true;});
+  $('legacyImportConfirmed')?.addEventListener('change',refreshLegacyButtons);
+  $('downloadLegacyPlan')?.addEventListener('click',()=>{if(legacyPlan&&integrityCurrent(legacyBinding))exportDiagnosticJson(legacyPlan,'CAE-legacy-import-plan');else status('Workspace changed; review the archive again.');});
+  $('startLegacyImport')?.addEventListener('click',async()=>{
+    if(!legacyReady())return;
+    const plan=legacyPlan,b=legacyBinding,tabId=state.tab?.id,scope={...state.scope},requestId=crypto.randomUUID();
+    manualSubmitting=true;markBusy(true);refreshLegacyButtons();
+    try{
+      if(!(await ChatArchiveVault.hasPermission(b.dir,true)))throw Error('Vault write permission required.');
+      await importIdle(b.account);
+      if(!integrityCurrent(b)||state.tab?.id!==tabId||!$('legacyImportConfirmed').checked)throw Error('Workspace or confirmation changed. Review again.');
+      await ChatArchiveManualStore.bind(requestId,b.dir);
+      const j=await syncCommand('CAE_MANUAL_SUBMIT',{options:{requestId,accountId:b.account,display:scope.display,identity:scope.archiveIdentity||null,
+        tabId,mode:'migration',destination:'vault',items:[],projects:plan.projects,confirmLegacy:true,migrationPlan:plan}});
+      legacyPlan=null;legacyBinding=null;$('legacyImportConfirmed').checked=false;$('legacyImportConfirmed').disabled=true;$('downloadLegacyPlan').disabled=true;
+      $('legacyImportStatus').textContent='Import accepted. Follow manual job progress. All v1 files are retained.';
+      showManual(j);
+    }catch(e){fail(e);markBusy(false);}
+    finally{manualSubmitting=false;refreshLegacyButtons();refreshManual().catch(()=>{});}
   });
   let diagnosticsText=null;
   async function collectAccessDiagnostics(){
