@@ -1,3 +1,10 @@
+## v0.2.0 rev.7.2.2 RC1 (0.2.0.12) — store replacement candidate
+
+- Add optional verified current-workspace v1 import, durable manual checkpoints and local original reuse; retain legacy archive and disable cleanup.
+- Restrict Chats ZIP to selected conversations, category-filtered attachments and reports. Validate frozen selected content instead of refusing every appended branch tip.
+- Resolve multi-source citations and URL markers by identity and occurrence, retain ambiguity, preserve code; separate visible work logs and distinguish request-context file references.
+- Keep permissions unchanged; require native regression and authenticated migration/lock UAT before publication.
+
 ## v0.2.0 rev.4 (0.2.0.6) — architecture preview
 
 - Extract provider-specific job planning and inventory phases, semantic transport and legacy storage profile. Add logical resource identities; retain conservative shared-index guard and all existing schemas.

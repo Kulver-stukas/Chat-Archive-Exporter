@@ -1,3 +1,5 @@
+> **v0.2.0 rev.7.2.2 RC1 (0.2.0.12):** First v0.2 candidate. Active Vault Schema v2, explicit verified import of legacy originals and fresh Markdown, scoped Chats ZIP with originals, citation/work-log improvements. All v1 files remain untouched. Candidate only, not a Web Store release. See RELEASE_NOTES_v0.2.0-rev7.2.2.md for upgrade and acceptance gates.
+
 > **v0.2.0 rev.7.1 (0.2.0.9, writer preview):** Fresh per-record merge and guarded verified writes with on-disk transaction receipts. Tools → Writer transactions. No Schema v2 activation or repair of old indexes. Stop all older writers before testing. See UAT_v0.2.0-rev7.1.md. Not a store release.
 
 > **v0.2.0 rev.6 (0.2.0.8, schema preview):** Vault Schema v2 naming/registry contract and full, read-only migration plan in Tools. Existing Vault remains v1; no migration execution. Project Sources setting follows background monitoring. See VAULT_SCHEMA_V2.md and UAT_v0.2.0-rev6.md. Not a store release.
