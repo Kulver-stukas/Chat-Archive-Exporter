@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/library-vault.js","lib/vault-integrity.js","providers/chatgpt/legacy-v1.js","lib/vault-import-v1.js","lib/portable-preferences.js","lib/export-selection.js","providers/chatgpt/job-profile.js","lib/markdown-primitives.js","providers/chatgpt/markdown-profile.js","lib/markdown.js","lib/normalize.js"];
+const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/library-vault.js","lib/vault-integrity.js","providers/chatgpt/legacy-v1.js","lib/vault-import-v1.js","lib/portable-preferences.js","lib/export-selection.js","providers/chatgpt/job-profile.js","lib/markdown-primitives.js","providers/chatgpt/markdown-profile.js","lib/markdown.js","lib/normalize.js","providers/chatgpt/library-inventory.js","lib/library-policy.js","lib/vault-onboarding.js"];
 const code=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 const run=async function runCommonWriterFixture(code){
   'use strict';
@@ -180,6 +180,94 @@ const run=async function runCommonWriterFixture(code){
   ok(await getText(legacySource)==='original payload'&&await getText(legacyChat)===historical&&await getText(legacyOther)==='other bytes','legacy bytes and other workspace preserved');
   const final=await V.inspectTransactions(root,A);
   ok(final.counts.unresolved===0&&final.counts.invalid===0,'interrupted new-copy receipt closed');
+
+  // RC4: real common writer, legacy catalog, verified local originals and
+  // completed-import recovery. The catalog contains non-archived items too.
+  load('providers/chatgpt/library-inventory.js');load('lib/library-policy.js');
+  new Function('globalThis',code['lib/library-vault.js'])(a.root);
+  const LV=a.root.ChatArchiveLibraryVault;
+  const C='c1234567-3333-4000-8000-000000000003',oldC='ChatGPT/Workspace '+C.slice(0,8);
+  const f1='file_1111111111111111',f2='file_2222222222222222',f3='file_3333333333333333',f4='file_4444444444444444',f5='file_5555555555555555';
+  const baseAt='2026-10-01T00:00:00Z',captured='2026-11-25T00:00:00Z';
+  const item=(fid,oldPath=null)=>({id:'file:'+fid,file_id:fid,name:fid+'.png',mime_type:'image/png',origin:'generated',media_class:'image',format_class:'image',sources:['library','images'],gallery_ids:['s_'+fid],library_locations:[],placements:[{type:'generated_image_gallery',gallery_id:'s_'+fid}],contexts:['generated_image_gallery'],created_at:baseAt,
+    ...(oldPath?{archive:{status:'saved',local_path:oldPath,bytes:999,sha256:'untrusted-old-receipt'}}:{})});
+  const old1=oldC+'/_Library/Generated/Images/one.png',old2=oldC+'/Project/Sources/two.png',old5=oldC+'/_Library/Generated/Images/five.png';
+  const catC={schema:'cae.library-inventory.v3',active_scope:{account_id:C,workspace_name:'Test C'},status:'complete',captured_at:captured,
+    items:[item(f1,old1),item(f2,old2),item(f3,oldC+'/_Library/Generated/Images/missing.png'),item(f4),item(f5,old5)],
+    folders:[],project_references:[{type:'project_source',project_id:id,file_id:f2,name:'two.png'}],message_references:[]};
+  const packetC={schema:'cae.library-vault.v1',account_id:C,baseline_at:baseAt,saved_at:captured,commit_id:'v1-commit-c',catalog:catC};
+  const textC=JSON.stringify(packetC,null,2)+'\n',catalogC=oldC+'/_Library/_inventory.json';
+  await V.writeFile(root,catalogC,textC);
+  const jC=JSON.parse(await getText('ChatGPT/.chat-archive/index.json'));
+  for(const [fid,src,body,project] of [[f1,old1,'one bytes',null],[f2,old2,'two bytes',id],[f5,old5,'five bytes',null]]){
+    await V.writeFile(root,src,body);
+    jC.sources[C+'|'+(project?project+':'+fid:'library:'+fid)]=mk(src,body,{file_id:fid,project_id:project,name:src.split('/').at(-1)});
+  }
+  jC.metadata[C+'|library:inventory']=mk(catalogC,textC);
+  await V.writeFile(root,'ChatGPT/.chat-archive/index.json',JSON.stringify(jC));
+  const oc={accountId:C,display:'Test C',identity:identity(C),projects:[{id,name:'Project'}]};
+  const pc=await imp.plan(root,oc);
+  ok(pc.library.status==='verified'&&pc.library.items===5&&pc.library.baseline_at===baseAt,'review detects verified catalog and original cutoff');
+  const ac=imp.accept(pc,C),cc={...oc,prefix:pc.target_prefix};
+  const acquireFor=async(account,prefix,identity)=>{const lock=await V.acquireLock(true);const shared=await V.acquireVaultGuard(root,lock,{workspaceId:account,operation:'legacy_import'});const store=await V.openStore(root,{requireGuard:true});await store.useWorkspace(prefix,account,identity);return {store,release:async()=>{await shared();await lock();}}};
+  let gc=await acquireFor(C,cc.prefix,cc.identity),binary=[];
+  for(const row of ac.entries)binary.push(await imp.runEntry(root,gc.store,row,cc,{requestChat:()=>{throw Error('unexpected chat request');}}));
+  ok(binary.every(x=>x.status==='copied_original'),'all three original bytes copied through writer');
+  const f5record=gc.store.index.sources[C+'|library:'+f5];
+  (await V.lookupFile(root,f5record.path)).handle.data=encode('FIVE bytes');
+  const resultC=await imp.restoreLibrary(root,gc.store,pc,cc);
+  ok(resultC.status==='imported'&&resultC.items===5&&resultC.archived===2&&resultC.unverified===2,'catalog imported; only verified originals archived');
+  const catalogTarget=V.storage.resourcePath(cc.prefix,'library');
+  const savedC=await LV.readSnapshot({account_id:C,prefix:cc.prefix},root);
+  ok(savedC.baseline_at===baseAt&&savedC.catalog.captured_at===captured&&savedC.catalog.items.length===5,'preserve provider inventory and monitoring cutoff');
+  const byC=Object.fromEntries(savedC.catalog.items.map(x=>[x.file_id,x]));
+  ok(byC[f1].archive.local_path.startsWith(cc.prefix+'/')&&byC[f2].archive.local_path.includes('/Sources/'),'Library and alternate Source paths remapped');
+  ok(byC[f2].source_copy_verified&&!byC[f2].archive_eligibility.selectable,'alternate original not requested twice');
+  ok(byC[f3].local_archive.state==='not_indexed'&&byC[f4].archive===undefined,'missing and never archived distinct');
+  ok(byC[f5].local_archive.state==='hash_mismatch'&&byC[f5].archive.status==='not_migrated','same-size corrupt file not saved');
+  await LV.reconcileLocal({account_id:C,prefix:cc.prefix},savedC.catalog,root);
+  ok(byC[f5].local_archive.state==='hash_mismatch','hydration retains established hash mismatch');
+  ok(byC[f2].local_archive.state==='present','alternate original remains visible after hydration');
+  ok(!JSON.stringify(savedC.catalog).includes(oldC+'/'),'no v1 archive paths carried into catalog');
+  ok(gc.store.index.metadata[C+'|library:inventory'].path===catalogTarget,'catalog committed to v2 metadata index');
+  const beforeC=await getText(catalogTarget);
+  ok((await imp.restoreLibrary(root,gc.store,pc,cc)).status==='existing_v2_preserved'&&await getText(catalogTarget)===beforeC,'retry preserves existing v2 catalog');
+  await gc.release();
+  ok(await getText(catalogC)===textC,'v1 catalog byte-for-byte unchanged');
+
+  // B has a registered v2 archive but no Library inventory. A completed
+  // RC2 receipt is the authorization for automatic catalog-only recovery.
+  const fb='file_6666666666666666',oldBP=oldB+'/_Library/Generated/Images/b.png',oldBC=oldB+'/_Library/_inventory.json';
+  const packetB={...packetC,account_id:B,catalog:{...catC,active_scope:{account_id:B},items:[item(fb,oldBP)],project_references:[]}};
+  const textB=JSON.stringify(packetB,null,2)+'\n';
+  await V.writeFile(root,oldBC,textB);await V.writeFile(root,oldBP,'B payload');
+  const jB=JSON.parse(await getText('ChatGPT/.chat-archive/index.json'));
+  delete jB.sources[B+'|library:file_other'];
+  jB.sources[B+'|library:'+fb]=mk(oldBP,'B payload',{file_id:fb,project_id:null,name:'b.png'});
+  jB.metadata[B+'|library:inventory']=mk(oldBC,textB);
+  await V.writeFile(root,'ChatGPT/.chat-archive/index.json',JSON.stringify(jB));
+  const ob={accountId:B,display:'Test User',identity:identity(B),projects:[]};
+  const pb=await imp.plan(root,ob),cb={...ob,prefix:PB};
+  let gb=await acquireFor(B,PB,cb.identity);
+  await imp.runEntry(root,gb.store,imp.accept(pb,B).entries[0],cb,{requestChat:()=>{throw Error('unexpected chat request');}});
+  const receiptId=uuid();
+  await V.writeFile(root,PB+'/.cae/migrations/'+receiptId+'.json',JSON.stringify({schema:'cae.legacy-import-report.v1',account_id:B,target_prefix:PB,job_id:receiptId,complete:true,total:1,processed:1}),{requireGuard:true,accountId:B});
+  await gb.release();
+  new Function('globalThis','chrome',code['lib/vault-onboarding.js'])(a.root,a.root.chrome);
+  a.root.ChatArchiveProviders.verified=(s,account)=>s.accountId===account;
+  let verifiedCalls=0;
+  a.root.ChatArchiveJobTransport={legacy:()=>({connect:()=>({call:async op=>{if(op!=='status')throw Error('unexpected provider call');verifiedCalls++;return {accountId:B};},close(){}})})};
+  ok((await a.root.ChatArchiveVaultOnboarding.detect(root,B)).state==='completed','recognize RC2 completed receipt');
+  const repair=await imp.recoverLibrary(root,cb,1);
+  ok(repair?.status==='imported'&&repair.archived===1&&verifiedCalls===1,'old completed import restores catalog without content requests');
+  ok((await LV.readSnapshot({account_id:B,prefix:PB},root)).catalog.items.length===1,'restored catalog immediately readable');
+  ok(await imp.recoverLibrary(root,cb,1)===null&&verifiedCalls===1,'upgrade recovery idempotent and existing v2 preserved');
+  ok(await getText(oldBC)===textB,'old catalog retained after repair');
+  const btx=await V.inspectTransactions(root,B);
+  ok(btx.counts.unresolved===0&&btx.counts.invalid===0,'catalog recovery has committed writer receipts');
+  const cReport=await im.exports.create(a.root.ChatArchiveVault).scan(root,{accountId:C,full:true});
+  ok(cReport.counts.hash_mismatch===1&&cReport.records.some(x=>x.path===catalogTarget&&x.status==='hash_verified'),'integrity recognizes catalog and independently detects corrupt original');
+
   return {assertions,counts:final.counts,import_results:results.map(x=>x.status)};
 
 };
