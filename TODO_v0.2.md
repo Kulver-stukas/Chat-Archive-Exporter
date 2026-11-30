@@ -16,6 +16,16 @@ The current release work is Markdown conversation archival in Vault. Rev.7.3 Sta
 
 **Dependency.** Agree the minimum normalized record with the first real adapters. Grow it when a provider supplies a capability the archive needs. ChatGPT citation markers, Work-specific event names and Library URLs are decoded inside the ChatGPT adapter; other providers supply equivalent information only where available. Provider research and renderer prototypes can run alongside Vault work. The Stage A store candidate can ship with the current ChatGPT adapter and Markdown.
 
+### Stage A implementation log (Issue #11)
+
+Current development branch, not an additional user-test release. Manifest remains Preview 1 until the integrated candidate is ready.
+
+- [x] Fix same-position citation-ID ambiguity and mixed-ID unbound URLs. Preserve explicit alternatives/unresolved IDs and warning text in both full and selected Markdown. Seven synthetic scenarios, 63 assertions, including reversed order and duplicate destinations.
+- [x] Replace outdated Thinking/file headings in the three identified test suites with Work log/content/attachment-identity checks (all 31 category masks). Focused JS fixtures: normalize 19, message headers 18, selection 600, existing export regression 55 assertions. The fixture environment emulates Node assertions/URL, not a full native Node run. Historical five-turn sample, interleaved Work log and Library revision evidence still require browser/sample UAT.
+- [x] Cooperative root maintenance barrier in Common Vault Writer: publish intent, exclude new v2 writer admissions (including migration), drain all provider/workspace and registration buckets, verify exact maintenance claim before every write, explicitly review a stranded claim. It does not exclude older v2 builds or old v1 writers. No automatic claim expiration. Full controller, durable repair, compaction and UI integration remain open; no destructive path is enabled.
+- [x] Suppress timestamp-only background project/source snapshots through a provider-specific exact regeneration comparison, only after indexed local bytes verify. Missing/edited files and changed content still follow the normal writer. Preserve the existing semantic sync.json comparison. Focused combined real writer/maintenance/metadata fixture: 27 assertions.
+- [ ] Native full-suite triage, package verification, real Chrome/Edge tests and provider-neutral second adapter fixture remain release gates. Do not equate synthetic assertion counts with passing all native suites.
+
 ## Storage and jobs (issue #7)
 
 - [x] Introduce a logical provider / workspace / resource identity and overlap contract (`contracts/resources.js`), and include scoped resource keys in writer-claim metadata.
