@@ -146,6 +146,18 @@
       fenced(JSON.stringify(record, null, 2), 'json'), ''
     ].join('\n');
   }
+  // Match exactly a previous generated document with its original capture
+  // date. Do not regex-strip arbitrary dates in instructions/source contents.
+  function sameProjectSnapshot(name,previous,project){
+    if(typeof previous!=='string')return false;
+    const lines=previous.split('\n'),projectDoc=name==='_project.md',sourcesDoc=name==='_sources.md';
+    if(!projectDoc&&!sourcesDoc)return false;
+    const row=lines[projectDoc?9:2]||'',m=projectDoc?
+      /^\| Snapshot captured \| (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z) \|$/.exec(row):
+      /^Snapshot captured: (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)$/.exec(row);
+    if(!m||!Number.isFinite(Date.parse(m[1])))return false;
+    return previous===(projectDoc?renderProject(project,m[1]):renderSources(project,m[1]));
+  }
   function renderPersonalization(raw, capturedAt) {
     const keys = ['about_user_message', 'about_model_message', 'name_user_message',
       'role_user_message', 'traits_model_message', 'other_user_message',
@@ -336,7 +348,7 @@
   }
 
   const api = { normalizeProject, sourceFile, sourceConnector, renderProject, renderSources,
-    renderPersonalization, renderWorkspaceConfiguration, mergeWorkspaceConfiguration, sameConfiguration, renderReport, entries, fenced, applyDownloads };
+    renderPersonalization, renderWorkspaceConfiguration, mergeWorkspaceConfiguration, sameConfiguration, sameProjectSnapshot, renderReport, entries, fenced, applyDownloads };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ChatArchiveMeta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : self);

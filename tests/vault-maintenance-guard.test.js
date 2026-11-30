@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js"];
+const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","providers/chatgpt/project-metadata.js"];
 const code=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 const run=async function runMaintenanceFixture(code){
   'use strict';
@@ -99,6 +99,26 @@ const run=async function runMaintenanceFixture(code){
   ok(await V.readJson(root,PA+'/.cae/maintenance-test.json')!==null,'maintenance can commit within its verified workspace');
   await maint.release();
   ok((await W.inspectMaintenanceClaims(root)).length===0,'maintenance released');
+  // Exercise the real metadata renderer and writer together. Capture times
+  // differ; only actual semantic changes or missing/divergent bytes write.
+  new Function('globalThis',code['providers/chatgpt/project-metadata.js'])(a.root);
+  const M=a.root.ChatArchiveMeta;
+  const g=await open(V,A);
+  const project={name:'Test',id:'g-p-test',workspace_id:A,instructions:'Preserve instructions',files:[{name:'a.txt',file_id:'file_a',category:'uploaded',download_status:'saved',local_path:'local/a.txt'}],connectors:[],connector_scopes_complete:true};
+  const oldDate='2026-11-25T01:00:00.000Z',newDate='2026-11-26T01:00:00.000Z';
+  for(const [name,render] of [['_project.md',M.renderProject],['_sources.md',M.renderSources]]){
+    const path=PA+'/'+name,key=A+'|'+path;
+    await g.s.writeText(path,render(project,oldDate),{kind:'metadata',key});
+    const before=(await V.inspectTransactions(root,A)).counts.committed;
+    const out=await g.s.writeText(path,render(project,newDate),{kind:'metadata',key,equivalent:prev=>M.sameProjectSnapshot(name,prev,project)});
+    ok(out.status==='skipped'&&out.reason==='Unchanged snapshot.','timestamp-only snapshot is suppressed '+name);
+    ok((await V.inspectTransactions(root,A)).counts.committed===before,'no new journal receipt '+name);
+    const file=await V.lookupFile(root,path);file.handle.data=encode(render(project,oldDate)+'\nmodified');
+    ok((await g.s.writeText(path,render(project,newDate),{kind:'metadata',key,equivalent:prev=>M.sameProjectSnapshot(name,prev,project)})).status==='saved','modified local metadata repaired '+name);
+    const revised={...project,instructions:'Changed',files:[{...project.files[0],download_status:'unavailable'}]};
+    ok((await g.s.writeText(path,render(revised,newDate),{kind:'metadata',key,equivalent:prev=>M.sameProjectSnapshot(name,prev,revised)})).status==='saved','changed semantic snapshot committed '+name);
+  }
+  await g.release();
   const b2=await acquire(W,B);await b2.release();
   maint=await acquire(V,A,'maintenance');
   // Simulate process loss: disk claim stays, local lock disappears.
