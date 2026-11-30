@@ -135,7 +135,6 @@
     for(const ref of entries)for(const item of (Array.isArray(ref?.items)&&ref.items.length?ref.items:[ref]))
       if(item&&typeof item==='object')add(item.ref_id,item);
     const idsOf=m=>m.startsWith(OPEN+'cite'+SEP)?m.slice((OPEN+'cite'+SEP).length,-1).split(SEP).flatMap(id=>components.get(id)||[id]):[];
-    const knownLink=id=>{const set=byId.get(id);return set?.size===1?[...set.values()][0]:null;};
     const changes=new Map(),conflicts=new Set(),points=[0];
     for(const ch of text)points.push(points.at(-1)+ch.length);
     function locate(ref){
@@ -165,27 +164,54 @@
     }
     function citeResult(marker,ref){
       const ids=idsOf(marker),direct=ref?referenceLinks(ref):[];
-      const explicit=new Map();
+      const explicit=new Map(),unbound=new Map();
       for(const item of (Array.isArray(ref?.items)&&ref.items.length?ref.items:ref?[ref]:[])){
-        if(item?.ref_id){const link=markdownLink(item.source_label||item.attribution||item.title||item.name||item.url,item.url||item.href||item.uri);if(link)explicit.set(item.ref_id,link);}
+        if(!item||typeof item!=='object')continue;
+        const url=urlString(item.url||item.href||item.uri);
+        const link=markdownLink(item.source_label||item.attribution||item.title||item.name||item.url,url);
+        if(!link)continue;
+        if(typeof item.ref_id==='string'&&item.ref_id){
+          if(!explicit.has(item.ref_id))explicit.set(item.ref_id,new Map());
+          explicit.get(item.ref_id).set(url,link);
+        }else unbound.set(url,link);
       }
       if(!ids.length)return direct.length?'('+direct.join('; ')+')':null;
-      // Ordered positional lists with no ref IDs are supported when their
-      // cardinality covers the entire group. Otherwise resolve each ID.
+      // Preserve the existing complete ordered positional-list contract, but
+      // only when none of the items provides an explicit source identity.
       if(direct.length===ids.length&&!explicit.size)return '('+direct.join('; ')+')';
-      const links=[],unresolved=[];
-      for(const id of ids){const link=explicit.get(id)||knownLink(id);if(link)links.push(link);else unresolved.push(id);}
-      if(direct.length&&!explicit.size&&direct.length!==ids.length){
-        // A partial positional list without IDs has unknown attribution.
-        // Retain every supplied destination even if a separate DIL mapping
-        // resolves some of the IDs.
-        const destination=link=>link.match(/\(<([^>]*)>\)$/)?.[1]||link;
-        const seen=new Set(links.map(destination));
-        for(const link of direct)if(!seen.has(destination(link))){links.push(link);seen.add(destination(link));}
-        if(unresolved.length)warnings.push('Partial web citation: '+ids.join(', ')+' (source attribution incomplete).');
+      const links=[],unresolved=[],ambiguousIds=[],unattributed=new Map(),attributed=new Set();
+      for(const id of ids){
+        // Position-specific bindings take precedence. Never silently choose
+        // between conflicting destinations within that position.
+        const candidates=explicit.get(id)||byId.get(id);
+        if(candidates?.size===1){
+          const [url,link]=candidates.entries().next().value;
+          links.push(link);attributed.add(url);
+        }else{
+          unresolved.push(id);
+          if(candidates?.size>1){
+            ambiguousIds.push(id);
+            for(const [url,link] of candidates)unattributed.set(url,link);
+          }
+        }
+      }
+      for(const [url,link] of unbound)if(!attributed.has(url)&&!unattributed.has(url))unattributed.set(url,link);
+      for(const [id,candidates] of explicit)if(!ids.includes(id))
+        for(const [url,link] of candidates)if(!unattributed.has(url))unattributed.set(url,link);
+      if(ambiguousIds.length){
+        warnings.push('Ambiguous web citation IDs: '+ambiguousIds.join(', ')+' (conflicting destinations).');
+        links.push('Ambiguous citation: '+ambiguousIds.join(', '));
+      }
+      if(unattributed.size){
+        const alternatives=[...unattributed.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([,link])=>link);
+        links.push('Unattributed sources: '+alternatives.join('; '));
+        warnings.push('Partial web citation: '+ids.join(', ')+' (source attribution incomplete).');
       }
       if(!links.length)return null;
-      if(unresolved.length){warnings.push('Unresolved web citation IDs: '+unresolved.join(', ')+'.');links.push(OPEN+'cite'+SEP+unresolved.join(SEP)+CLOSE);}
+      if(unresolved.length){
+        warnings.push('Unresolved web citation IDs: '+unresolved.join(', ')+'.');
+        links.push(OPEN+'cite'+SEP+unresolved.join(SEP)+CLOSE);
+      }
       return '('+links.join('; ')+')';
     }
     const ambiguous=new Set();
