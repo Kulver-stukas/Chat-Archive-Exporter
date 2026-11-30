@@ -42,8 +42,8 @@ const raw = { mapping, current_node: 'final2', id: 'eeefefd0-8e20-83e9-b455-f1d3
 const chat = normalizeChat(raw);
 const markdown = renderMarkdown(chat, { workspace: 'Workspace', project: 'PC' });
 assert.equal(markdown.match(/^## Response:/gm)?.length, 2, 'one heading per assistant turn');
-assert.equal(markdown.match(/### Thinking/g)?.length, 1, 'one thinking section per run');
-assert(markdown.includes('I will look into it.'));
+assert.equal(markdown.match(/> \[!info\]- Work log/g)?.length, 1, 'one thinking section per run');
+assert(markdown.includes('> I will look into it.'));
 assert(markdown.includes('**Check references**'));
 assert(markdown.includes('**Summarize**'));
 assert(markdown.includes(' \u00b7 Worked for 2m 25s'));
@@ -75,4 +75,46 @@ assert.equal(rewriteReferences('Text **bold** and a \\[a=b\\] formula.', { metad
 assert.equal(rewriteReferences('```md\n\\(do not alter\\)\n```\n\\(convert\\)', {metadata:{}}), '```md\n\\(do not alter\\)\n```\n$convert$');
 assert.equal(rewriteReferences('~~\\(do not alter\\)~~', {metadata:{}}), '~~$do not alter$~~');
 assert.equal(rewriteReferences('<CodeBlock language="latex">\\(leave alone\\)</CodeBlock> outside \\(change\\)', {metadata:{}}), '<CodeBlock language="latex">\\(leave alone\\)</CodeBlock> outside $change$');
+// Clean provider-generated link targets without rewriting the conversation text.
+const bare = 'https://example.org/paper', tracking = 'utm_source=chatgpt.com';
+const cases = [
+  [bare + '?' + tracking, bare],
+  [bare + '?' + tracking + '&x=a%20b&x=c+d&' + tracking + '#p', bare + '?x=a%20b&x=c+d#p'],
+  [bare + '?v=%2f&' + tracking + '&page=2', bare + '?v=%2f&page=2'],
+  [bare + '?utm_source=other#p', bare + '?utm_source=other#p'],
+  [bare + '?utm_source=chatgpt.com.example', bare + '?utm_source=chatgpt.com.example'],
+  [bare + '#?' + tracking, bare + '#?' + tracking],
+  [bare + '?X-Amz-Signature=abc&' + tracking, bare + '?X-Amz-Signature=abc&' + tracking],
+];
+const ref = '\uE200cite\uE202turn0search0\uE201';
+for (const [url, expected] of cases) {
+  const msg = {metadata:{content_references:[{matched_text:ref, items:[{url, title:url}]}]}};
+  assert.equal(rewriteReferences(ref, msg), '([' + expected + '](<' + expected + '>))');
+  const direct = ['\uE200url', url, 'Source\uE201'].join('\uE202');
+  assert.equal(rewriteReferences(direct, msg), '[Source](<' + expected + '>)');
+}
+const literal = '[Authored](' + bare + '?' + tracking + ')';
+assert.equal(rewriteReferences(literal + '\n\n`' + ref + '`', {}), literal + '\n\n`' + ref + '`');
+
 console.log('PASS: grouped response, thinking, no tool traffic, citation URLs, math, code, attachments, source');
+
+
+const swapped=['\uE200url','Internal chat','https://chatgpt.com/c/abc?x=1&utm_source=chatgpt.com#node\uE201'].join('\uE202');
+assert.equal(rewriteReferences(swapped,{}),'[Internal chat](<https://chatgpt.com/c/abc?x=1#node>)');
+const repeated='\uE200cite\uE202turn0search0\uE201';
+const text='😀 '+repeated+' and '+repeated+' and \x60'+repeated+'\x60';
+const a=text.indexOf(repeated),b=text.indexOf(repeated,a+repeated.length);
+const refs=[{matched_text:repeated,start_idx:a,end_idx:a+repeated.length,url:'https://example.org/a',title:'A'},
+ {matched_text:repeated,start_idx:Array.from(text.slice(0,b)).length,end_idx:Array.from(text.slice(0,b+repeated.length)).length,url:'https://example.org/b',title:'B'}];
+assert.equal(rewriteReferences(text,{metadata:{content_references:refs}}),'😀 ([A](<https://example.org/a>)) and ([B](<https://example.org/b>)) and \x60'+repeated+'\x60');
+const newer={fallbackMarkdown:cite,appData:{opGenui:{componentResults:{r:{status:'resolved',state:{items:[
+ {ref_id:'turn123search0',url:'https://example.org/1',source_label:'First'},
+ {ref_id:'turn123search1',url:'https://example.org/2',source_label:'Second'}]}}}}}};
+assert.equal(rewriteReferences(cite,{metadata:{model_dil_v3:newer}}),'([First](<https://example.org/1>); [Second](<https://example.org/2>))');
+const partial=JSON.parse(JSON.stringify(newer));partial.appData.opGenui.componentResults.r.state.items.pop();
+const warnings=[];const part=rewriteReferences(cite,{metadata:{model_dil_v3:partial}},warnings);
+assert(part.includes('[First](<https://example.org/1>)')&&part.includes('turn123search1')&&warnings.length);
+const codeWarnings=[];assert.equal(rewriteReferences('\x60'+repeated+'\x60',{},codeWarnings),'\x60'+repeated+'\x60');assert.equal(codeWarnings.length,0);
+const positional={metadata:{content_references:[{start_idx:0,end_idx:repeated.length,url:'https://example.org/only',title:'Only'}]}};
+assert.equal(rewriteReferences(repeated,positional),'([Only](<https://example.org/only>))');
+assert.equal(normalizeChat({...raw,mapping:{...raw.mapping,final2:{...raw.mapping.final2,message:{...raw.mapping.final2.message,metadata:{model_dil_v2:{fallbackMarkdown:'old'},model_dil_v3:newer}}}}}).messages.at(-1).content,'([First](<https://example.org/1>); [Second](<https://example.org/2>))');
