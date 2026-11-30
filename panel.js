@@ -33,6 +33,7 @@
     if(!['export','activity','settings','tools'].includes(view))return;
     // Settings and Tools are local views on every surface, including Side Panel.
     previousView=uiView==='tools'?previousView:uiView;uiView=view;applyModeView(state.mode);
+    if(view==='tools')refreshOnboarding(state.directory,state.scope?.accountId,true).catch(fail);
     if(view==='activity'||view==='tools'||view==='settings'){
       refreshManual().catch(fail);refreshSync().catch(fail);refreshLibraryState(true).catch(fail);refreshSharedActivity(true).catch(()=>{});
     }
@@ -74,21 +75,30 @@
     return bad.includes(state.vaultPermission)||state.vaultPermission==='prompt'||!!state.sync?.enabled&&bad.includes(state.sync?.access?.worker);
   }
   let onboarding=null, onboardingDir=null, onboardingAccount=null, onboardingAt=0;
-  function onboardingCurrent(){return onboardingDir===state.directory&&onboardingAccount===state.scope?.accountId?onboarding:null;}
+  const offeredVaults=new Map();
+  function onboardingCurrent(){return state.directory&&state.vaultPermission==='granted'&&providers.verified(state.scope)&&!state.currentContextPending&&
+    onboardingDir===state.directory&&onboardingAccount===state.scope?.accountId?onboarding:null;}
+  function onboardingUI(){return ChatArchiveVaultOnboarding.uiPolicy(onboardingCurrent());}
   function onboardingBlocked(){const o=onboardingCurrent();return !!state.directory&&(!o||o.session||!['new','v2','completed','fresh'].includes(o.state));}
   function migrationHeld(){return !!onboardingCurrent()?.session;}
   function onboardingOptions(){return {accountId:state.scope?.accountId,tabId:state.tab?.id,display:state.scope?.display,identity:state.scope?.archiveIdentity||null};}
   function renderOnboarding(){
     const o=onboardingCurrent(),box=$('vaultOnboarding');if(!box)return;
-    const show=!!o&&(o.session||!['new','v2','completed','fresh'].includes(o.state));
+    const policy=onboardingUI(),show=policy.prompt;
+    // applyModeView initially reveals every Tools card. Override it using
+    // verified, current workspace evidence, including after permission loss.
+    $('toolsMigration')?.classList.toggle('hidden',uiView!=='tools'||!policy.tools);
     box.classList.toggle('hidden',!show);
     $('vaultOnboardingNotice')?.classList.toggle('hidden',!show||uiView==='settings'||uiView==='tools');
-    $('postMigrationHint')?.classList.toggle('hidden',!(o?.state==='completed'&&!o.session));
+    $('postMigrationHint')?.classList.toggle('hidden',!(o?.state==='completed'&&!o.session&&policy.review));
+    refreshLegacyButtons();
     if(!show)return;
     $('vaultOnboardingStatus').textContent=o.reason|| (o.session?'Migration prepared or pending. Local monitoring remains paused.':o.state==='mixed'?'Legacy v1 and v2 archives detected. Review the existing import before continuing.':'Legacy Vault v1 detected for this workspace.');
-    const known=['legacy','mixed'].includes(o.state);
-    $('reviewDetectedLegacy').disabled=!!manualJob?.active||!known;
-    $('freshVault').disabled=!!manualJob?.active||!known;
+    const known=policy.review&&['legacy','mixed'].includes(o.state);
+    $('reviewDetectedLegacy').disabled=!!manualJob?.active||!policy.review;
+    $('reviewDetectedLegacy').classList.toggle('hidden',!policy.review);
+    $('freshVault').disabled=!!manualJob?.active||!!o.session||!known;
+    $('freshVault').classList.toggle('hidden',!known);
     if($('vaultOnboardingNotice'))$('vaultOnboardingNotice').textContent=o.session?'Vault migration pending — open Settings':'Vault needs review — open Settings';
     $('restoreMigrationMonitoring').classList.toggle('hidden',!(o.session&&['new','v2','completed','fresh'].includes(o.state)&&!manualJob?.active));
     if(o.session){$('syncEnabled').checked=false;$('syncSources').checked=false;$('libraryMonitor').checked=false;$('libraryMonitorOnStart').checked=false;}
@@ -102,6 +112,19 @@
     onboarding=result;onboardingDir=dir;onboardingAccount=account;onboardingAt=Date.now();
     if(wasHeld&&!result.session)$('libraryMonitorOnStart').checked=prefs.monitorOnStart;
     renderOnboarding();updateSyncApply();refreshButtons();
+    // Open the proposal once per physical Vault/workspace on a persistent
+    // surface. A popup displays the notice without navigating away. Decide
+    // later leaves the notice but does not reopen Settings on every poll.
+    if(SURFACE!=='popup'&&onboardingUI().offer){
+      const previous=offeredVaults.get(account);
+      const same=previous&&(previous===dir||await ChatArchiveVault.deadline(dir.isSameEntry(previous),5000,'Vault identity').catch(()=>true));
+      if(!same&&state.directory===dir&&state.scope?.accountId===account&&onboardingUI().offer){
+        if(uiView==='settings'||uiView==='tools')offeredVaults.set(account,dir);
+        else if(uiView==='export'&&!state.busy&&!manualJob?.active&&!selectorActive()){
+          offeredVaults.set(account,dir);route('settings');
+        }
+      }
+    }
   }
   function vaultBindingActive(){return !!(migrationHeld()||manualJob?.active||state.sync?.enabled||state.libraryJob?.enabled||state.libraryJob?.job?.active);}
   function canReselectVault(){return vaultBindingActive()?!!state.directory&&providers.verified(state.scope)&&!state.currentContextPending&&vaultRepairNeeded():!state.busy;}
@@ -1141,7 +1164,7 @@
       }
     })().finally(()=>{
       if(vaultStatusRun===operation)vaultStatusRun=null;
-      uiRefresh();
+      uiRefresh();renderOnboarding();
       if(state.mode==='all'&&uiView==='export'&&state.chats.length){renderChats();if(!state.currentContextPending)refreshChatVault().catch(()=>{});}
       if(dir!==state.directory||account!==state.scope?.accountId)refreshVaultStatus().catch(()=>{});
     });
@@ -1615,14 +1638,17 @@
     }catch(e){line.textContent=e.message||String(e);fail(e);}finally{button.disabled=false;}
   });
   let legacyPlan=null,legacyBinding=null,legacyReview=null;
-  function legacyReady(){return !!(legacyPlan?.execution_enabled&&integrityCurrent(legacyBinding)&&$('legacyImportConfirmed')?.checked&&!manualJob?.active&&!manualSubmitting);}
-  function refreshLegacyButtons(){if($('startLegacyImport'))$('startLegacyImport').disabled=!legacyReady();}
+  function legacyReady(){return !!(onboardingUI().review&&legacyPlan?.execution_enabled&&integrityCurrent(legacyBinding)&&$('legacyImportConfirmed')?.checked&&!manualJob?.active&&!manualSubmitting);}
+  function refreshLegacyButtons(){
+    if($('reviewLegacyImport'))$('reviewLegacyImport').disabled=!onboardingUI().review||!!legacyReview||!!manualJob?.active||manualSubmitting;
+    if($('startLegacyImport'))$('startLegacyImport').disabled=!legacyReady();
+  }
   async function importIdle(account){
     const [manual,sync,library]=await Promise.all([syncCommand('CAE_MANUAL_STATUS'),syncCommand('CAE_SYNC_STATUS',{accountId:account}),syncCommand('CAE_LIBRARY_JOB_STATUS',{accountId:account,withCatalog:false})]);
     if(manual?.active||sync?.enabled||library?.enabled||library?.job?.active)throw Error('Pause chat and Library monitoring and finish all active jobs before reviewing or importing.');
   }
   $('reviewLegacyImport')?.addEventListener('click',async()=>{
-    if(legacyReview)return;
+    if(legacyReview||!onboardingUI().review)return;
     const token={cancelled:false},button=$('reviewLegacyImport'),line=$('legacyImportStatus');
     legacyReview=token;legacyPlan=null;legacyBinding=null;button.disabled=true;
     $('cancelLegacyReview').classList.remove('hidden');$('downloadLegacyPlan').disabled=true;$('legacyImportConfirmed').checked=false;$('legacyImportConfirmed').disabled=true;refreshLegacyButtons();

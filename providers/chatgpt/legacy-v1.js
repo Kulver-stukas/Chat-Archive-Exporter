@@ -61,15 +61,23 @@ async function probe(dir,account){
   const global=await read(dir,INDEX);
   if(global&&(global.schema!=='cae.vault-index.v1'||!['sources','chats','metadata'].every(k=>dict(global[k]))))
     throw Error('Legacy global index has an unknown schema.');
-  const expected='ChatGPT/Workspace '+account.slice(0,8),prefixes=new Set([expected]),scoped=new Set();
+  const expected='ChatGPT/Workspace '+account.slice(0,8),prefixes=new Set([expected]),scoped=new Set(),foreignClaims=new Set();
   for(const kind of ['sources','chats','metadata'])for(const [key,r] of Object.entries(global?.[kind]||{})){
-    if(!key.startsWith(account+'|'))continue;
     const prefix=prefixOf(r?.path);
+    if(!key.startsWith(account+'|')){
+      if(inside(r?.path,prefix))foreignClaims.add(prefix);
+      continue;
+    }
     if(!inside(r?.path,prefix))throw Error('Invalid scoped legacy index path.');
     prefixes.add(prefix);scoped.add(prefix);
   }
   let owned=false;
   for(const prefix of prefixes){
+    // Historical records remain in the provider-global v1 index even after
+    // an explicitly retired workspace directory is removed. Physical absence
+    // is not an import candidate, and does not justify mutating that index.
+    try{await V().parentDirectory(dir,prefix+'/placeholder',false);}
+    catch(e){if(e?.name==='NotFoundError')continue;throw e;}
     const ledger=await read(dir,oldLedger(prefix)),cfg=await read(dir,prefix+'/_workspace_configuration.json');
     const owner=cfg?.active_scope?.account_id||cfg?.identity?.account_id;
     const foreign=ledger?.account_id&&ledger.account_id!==account||owner&&owner!==account;
@@ -79,11 +87,12 @@ async function probe(dir,account){
     }
     const validLedger=ledger?.schema===WS&&ledger.account_id===account&&dict(ledger.chats);
     if(ledger&&!validLedger)throw Error('Legacy workspace ledger has an unknown schema.');
-    if(validLedger||owner===account||scoped.has(prefix)){owned=true;continue;}
-    // A name alone never establishes ownership. An unindexed expected folder
-    // is ambiguous, not proof that the selected Vault is empty.
-    try{await V().parentDirectory(dir,prefix+'/placeholder',false);throw Error('Possible legacy workspace has no verified owner.');}
-    catch(e){if(e?.name!=='NotFoundError')throw e;}
+    if(validLedger||owner===account||scoped.has(prefix)){
+      if(foreignClaims.has(prefix))throw Error('Legacy folder contains claims from another workspace.');
+      owned=true;continue;
+    }
+    if(foreignClaims.has(prefix))continue;
+    throw Error('Possible legacy workspace has no verified owner.');
   }
   return owned;
 }

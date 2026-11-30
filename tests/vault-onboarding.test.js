@@ -103,6 +103,38 @@ async function run(sources){
   disk.delete(marker);registered=null;disk.delete(ledger);disk.set(L+'/unindexed.md',{});
   ok((await O.detect(dir,A)).state==='unknown','unowned folder never treated as new');
   await rejects(()=>O.assertAllowed(dir,A),'VAULT_ONBOARDING','ambiguous gate');
+  // A stale provider-global index is not a physical legacy Workspace.
+  disk.delete(L+'/unindexed.md');
+  disk.set(index,{schema:'cae.vault-index.v1',chats:{[A+'|chat']:{path:L+'/chat.md'},[B+'|chat']:{path:'ChatGPT/Workspace foreign-/chat.md'}},sources:{},metadata:{}});
+  disk.set('ChatGPT/Workspace foreign-/chat.md',{});
+  ok((await O.detect(dir,A)).state==='new','stale scoped rows do not imply a physical v1 directory');
+  let ui=O.uiPolicy(await O.inspect(dir,A));
+  ok(!ui.tools&&!ui.offer&&!ui.prompt,'clean installation hides migration tools');
+  ok(!O.uiPolicy(null).tools,'unverified binding hides migration tools');
+  await rejects(()=>O.begin(options),'VAULT_ONBOARDING','no legacy review can be started without a verified folder');
+  ok(state().enabled&&library.enabled,'rejected review does not pause monitoring');
+  registered={prefix:P};
+  ui=O.uiPolicy(await O.inspect(dir,A));
+  ok(!ui.tools&&!ui.offer,'existing v2 with stale v1 records hides migration');
+  disk.set(marker,{schema:'cae.vault-onboarding.v1',account_id:A,prefix:P,decision:'completed'});
+  ok((await O.inspect(dir,A)).legacy_state==='absent'&&!O.uiPolicy(await O.inspect(dir,A)).tools,'completed v2 after v1 folder removal hides migration');
+  // Simulate another profile still on v1 recreating and writing its folder.
+  disk.set(ledger,{schema:'cae.workspace-chats.v1',account_id:A,chats:{}});
+  ui=O.uiPolicy(await O.inspect(dir,A));
+  ok(ui.tools&&ui.review&&!ui.offer,'retained/recreated v1 is reviewable without restarting onboarding');
+  disk.set(marker,{schema:'cae.vault-onboarding.v1',account_id:A,prefix:P,decision:'fresh'});
+  ui=O.uiPolicy(await O.inspect(dir,A));
+  ok(ui.tools&&ui.review&&!ui.offer,'explicit fresh decision preserves optional later import');
+  disk.delete(marker);registered=null;
+  ui=O.uiPolicy(await O.inspect(dir,A));
+  ok(ui.tools&&ui.review&&ui.offer&&ui.prompt,'actual v1-only workspace auto offers migration');
+  const shared=disk.get(index);shared.chats[B+'|collision']={path:L+'/foreign.md'};disk.set(index,shared);
+  const conflict=await O.inspect(dir,A);
+  ok(conflict.state==='unknown'&&conflict.legacy_state==='unknown'&&!O.uiPolicy(conflict).tools&&O.uiPolicy(conflict).prompt,'cross-workspace ownership conflict disables migration and exposes diagnostic');
+  ok(disk.has(index)&&disk.has('ChatGPT/Workspace foreign-/chat.md'),'probe never changes shared index or foreign data');
+  registered={prefix:P};disk.set(marker,{schema:'cae.vault-onboarding.v1',account_id:A,prefix:P,decision:'completed'});
+  ok((await O.inspect(dir,A)).state==='completed'&&(await O.inspect(dir,A)).legacy_state==='unknown','legacy conflict does not revoke a completed v2 decision');
+  await O.assertAllowed(dir,A);
   return {assertions};
 }
 const fs=require('node:fs'),path=require('node:path');
