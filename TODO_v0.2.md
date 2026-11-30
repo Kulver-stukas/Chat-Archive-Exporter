@@ -156,6 +156,10 @@ RC2 field acceptance: the stopped RC1 migration resumed; clean 0.1.9.10 migratio
 
 RC3 adds read-only scoped v1/v2 discovery, a normal-writer gate, explicit fresh-v2 choice, durable migration preparation and restoration of the previously active local monitoring state. A clean install does not silently activate legacy settings from a different browser. Pending accepted work and original enrollment policy remain local. Verify actual Chrome update/reinstall, pause/restore across worker restart, cancellation, mixed Vaults and original retention before release.
 
+### RC4 — Library catalog migration and recovery
+
+RC3 field report: copied originals were present but Library displayed No saved inventory. The v1 catalog is a separate indexed metadata object. Preserve its verified catalog, original baseline and provider metadata; rebuild archive receipts and local paths from the committed v2 resource index. Include the catalog outcome in the migration report. Recover the missing catalog on ordinary connection to a previously completed RC1–RC3 migration, without re-exporting conversations or downloading originals. Never overwrite an existing v2 catalog or recreate a missing indexed newer catalog from v1. Missing, modified, ambiguous or unavailable legacy catalogs remain a reported limitation. Browser UAT and full regression pending.
+
 ## Deleted objects / local archive cleanup (rev.9; deferred implementation)
 
 - [ ] Reserve a visible `Deleted/` directory in every workspace in Schema v2, with original container/resource hierarchy inside (e.g. `Deleted/Projects/{ProjectName}_{ShortID}/Sources/`, `Deleted/Chats/_Unassigned/`, `Deleted/Library/Generated/Images/`). Exact static subdirectory names are a design detail; ensure a removed project and a removed individual source can coexist without overwriting one another. No automatic purging.

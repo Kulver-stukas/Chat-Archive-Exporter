@@ -144,7 +144,7 @@
     $('pickFolder').textContent=state.directory&&vaultBindingActive()&&vaultRepairNeeded()?'Reselect original Vault…':state.directory?'Change Vault…':'Choose Vault…';
     const summary=state.library?.summary;
     $('inventoryBrief').textContent=state.libraryJob?.job?.active?U.humanStatus(state.libraryJob.job)+': '+(state.libraryJob.job.detail||''):
-      summary?`${summary.total||0} files in saved inventory. ${summary.selectable??0} originals requestable.`:'No saved inventory. Choose a Vault before starting.';
+      summary?`${summary.total||0} files in saved inventory. ${summary.selectable??0} originals requestable.`:(state.directory?'No saved inventory. Start inventory if no legacy catalog is available.':'No saved inventory. Choose a Vault before starting.');
     $('catalogStamp').textContent=state.library?.captured_at?'Saved catalog: '+new Date(state.library.captured_at).toLocaleString():'No saved catalog for this workspace.';
     $('panelCloseHint').textContent=$('keepPanelOpen').checked||!prefs.autoClosePanel?'Panel stays open for monitoring.':
       typeof chrome.sidePanel?.close==='function'?'Closes after export is accepted.':'Auto-close is unavailable in this Chrome version.';
@@ -921,7 +921,7 @@
     const filtered=(catalog.items||[]).filter(f=>{
       const saved=libraryArchived(f);
       if(context!=='all'&&!(f.contexts||[]).includes(context)||origin!=='all'&&f.origin!==origin||media!=='all'&&f.media_class!==media)return false;
-      if(arch==='saved'&&!saved||arch==='missing'&&!['missing','size_mismatch','not_indexed','unverified'].includes(libraryLocalState(f))||arch==='ready'&&!libraryEligible(f)||arch==='excluded'&&f.archive_eligibility?.selectable||arch==='failed'&&!['failed','download_failed','error'].includes(f.archive?.status))return false;
+      if(arch==='saved'&&!saved||arch==='missing'&&!['missing','size_mismatch','hash_mismatch','not_indexed','unverified'].includes(libraryLocalState(f))||arch==='ready'&&!libraryEligible(f)||arch==='excluded'&&f.archive_eligibility?.selectable||arch==='failed'&&!['failed','download_failed','error'].includes(f.archive?.status))return false;
       return !needle||[f.name,f.mime_type,f.format_class,...(f.library_locations||[]).map(l=>l.folder_path),...(f.placements||[]).map(p=>p.project_name)].filter(Boolean).join(' ').toLowerCase().includes(needle);
     });
     libraryVisible=filtered;
@@ -1851,7 +1851,7 @@
     try{showManual(await syncCommand('CAE_MANUAL_RETRY',{jobId:manualJob.id}));}catch(e){fail(e);}
   });
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&changes['cae.manual-status.v2']){refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});}
+    if(area==='local'&&changes['cae.manual-status.v2']){refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});const j=changes['cae.manual-status.v2'].newValue;if(j?.mode==='migration'&&!j.active&&j.accountId===state.scope?.accountId)refreshVaultStatus().then(()=>refreshOnboarding(state.directory,state.scope?.accountId,true)).then(()=>refreshLibraryState(true)).catch(()=>{});}
   });
   refreshManual().catch(e=>log('Manual export controller unavailable: '+e.message));
   setPanelModeFromSession().catch(()=>{});
@@ -1902,7 +1902,7 @@
   });
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area==='local'&&Object.keys(changes).some(k=>k===ChatArchiveVaultOnboarding.key(state.scope?.accountId))){
-      onboardingAt=0;refreshOnboarding(state.directory,state.scope?.accountId,true).then(()=>refreshSync(true)).catch(()=>{});
+      onboardingAt=0;refreshOnboarding(state.directory,state.scope?.accountId,true).then(()=>Promise.all([refreshSync(true),refreshLibraryState(true)])).catch(()=>{});
     }
   });
   for(const id of ['themeSelect','autoClosePanel','widgetEnabled','libraryMonitorOnStart'])$(id).addEventListener('change',()=>{if(id==='libraryMonitorOnStart'&&pendingRestore()){updateSyncApply();return;}savePreferences().then(()=>id==='libraryMonitorOnStart'?persistPortable({library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:prefs.monitorOnStart}}):null).catch(fail);});

@@ -87,6 +87,45 @@ async function probe(dir,account){
   }
   return owned;
 }
+// The v1 Library catalog is independent of the original-file index. Accept
+// only the exact, account-scoped metadata record and its verified bytes.
+function validLibraryPacket(packet,account){
+  const c=packet?.catalog;
+  if(packet?.schema!=='cae.library-vault.v1'||packet.account_id!==account||
+     !Number.isFinite(Date.parse(packet.baseline_at||''))||
+     c?.schema!=='cae.library-inventory.v3'||c.active_scope?.account_id!==account||
+     c.status!=='complete'||!Array.isArray(c.items)||c.items.length>15000||
+     !Array.isArray(c.folders)||!Array.isArray(c.project_references)||!Array.isArray(c.message_references))return false;
+  const ids=new Set();
+  for(const item of c.items){
+    if(!dict(item)||!idOK(item.id?.replaceAll(':','_'))||ids.has(item.id)||
+       item.file_id!=null&&(!fileOK(item.file_id)||item.id!=='file:'+item.file_id)||
+       !Array.isArray(item.sources)||!Array.isArray(item.library_locations)||!Array.isArray(item.placements))return false;
+    ids.add(item.id);
+  }
+  return true;
+}
+async function librarySnapshot(dir,account,sourcePrefixes=null){
+  if(!V().storage.validAccount(account))throw Error('Verified workspace required.');
+  let global;
+  try{global=await read(dir,INDEX);}catch(e){if(e.name==='SyntaxError')return {status:'legacy_invalid'};throw e;}
+  if(!global)return {status:'not_found'};
+  if(global.schema!=='cae.vault-index.v1'||!dict(global.metadata))return {status:'legacy_invalid'};
+  const r=global.metadata[account+'|library:inventory'];
+  if(!r)return {status:'not_found'};
+  const prefix=prefixOf(r.path),ev=evidence(r);
+  if(!inside(r.path,prefix)||r.path!==prefix+'/_Library/_inventory.json'||
+     sourcePrefixes&&!sourcePrefixes.includes(prefix)||!ev.sha256||ev.bytes==null||ev.bytes>16*1024*1024)
+    return {status:'legacy_invalid'};
+  if(!await probe(dir,account))return {status:'legacy_invalid'};
+  const loc=await V().lookupFile(dir,r.path);
+  if(!loc)return {status:'legacy_missing'};
+  const file=await loc.handle.getFile();
+  if(file.size!==ev.bytes||await V().digestStream(file)!==ev.sha256)return {status:'legacy_modified'};
+  let packet;try{packet=JSON.parse(await file.text());}catch{return {status:'legacy_invalid'};}
+  if(!validLibraryPacket(packet,account))return {status:'legacy_invalid'};
+  return {status:'verified',record:{path:r.path,...ev},packet};
+}
 async function inventory(dir,account,{check=()=>{},progress=()=>{}}={}){
   if(!V().storage.validAccount(account))throw Error('Verified workspace required.');
   const issues=[],prefixes=new Set(),candidates=[],claimed=new Set(),names=new Map(),settings=[];
@@ -226,5 +265,5 @@ async function preferences(dir,record,account){
   const raw={schema:old.schema,account_id:account,chat:{...old.chat,enabled:false,sources:false},library:{enabled:false,monitorOnStart:false},export:old.export};
   return root.CAEPortablePreferences.clean(raw,account);
 }
-root.ChatArchiveLegacyV1=Object.freeze({probe,inventory,confirm,assertQuiet,chatItem,specs,target,freshChat,preferences,providerId:'chatgpt'});
+root.ChatArchiveLegacyV1=Object.freeze({probe,inventory,confirm,assertQuiet,librarySnapshot,validLibraryPacket,chatItem,specs,target,freshChat,preferences,providerId:'chatgpt'});
 })(globalThis);
