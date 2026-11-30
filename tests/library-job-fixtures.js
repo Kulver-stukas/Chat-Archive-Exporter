@@ -7,7 +7,7 @@ const pid='g-p-11111111111111111111111111111111';
 function createLibraryEnvironment(){
   const e=createEnvironment(),reload=e.reload;
   e.libHandles=new Map();e.rootRows=[];e.folders={};e.projectRefs=[];e.gallery=[];e.detailMap={};e.assetErrors={};e.assetMime={};e.libCalls=[];
-  e.prefix='ChatGPT/Workspace test';
+  e.prefix=null;
   e.reload=()=>{
     reload();
     for(const f of ['../providers/chatgpt/library-inventory','library-policy','library-store','library-vault'])
@@ -57,9 +57,11 @@ function createLibraryEnvironment(){
   e.image=(n)=>({id:'s_'+String(n).padStart(20,'0'),file_id:fid(n),title:'Image '+n,created_at:'2026-11-01T12:00:00Z'});
   e.ref=(n)=>({type:'project_source',project_id:pid,project_name:'Project test',source_record_id:'source_'+n,
     file_id:fid(n),library_file_id:'libfile_'+String(n).padStart(20,'0')});
-  e.start=async(monitor=false)=>{await e.LS.bind(e.account,e.root);return e.L.start({accountId:e.account,display:'Workspace test',tabId:1,monitor});};
+  e.start=async(monitor=false)=>{await e.LS.bind(e.account,e.root);const result=await e.L.start({accountId:e.account,display:'Workspace test',tabId:1,monitor});
+    const reg=await e.box.ChatArchiveVault.registeredWorkspace(e.root,e.account);if(reg)e.prefix=reg.prefix;return result;};
   e.drainLib=async(n=20)=>{for(let i=0;i<n;i++){await e.L.tick();const v=await e.L.inspect(e.account);
-    if(!v?.job?.active||['waiting_for_tab','permission_required','retry_wait','cooldown'].includes(v.job.status))return v;}
+    if(!v?.job?.active||['waiting_for_tab','permission_required','retry_wait','cooldown'].includes(v.job.status)){
+      const reg=await e.box.ChatArchiveVault.registeredWorkspace(e.root,e.account);if(reg)e.prefix=reg.prefix;return v;}}
     return e.L.inspect(e.account);
   };
   e.reload();return e;

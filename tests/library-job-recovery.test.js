@@ -25,6 +25,6 @@ const {createLibraryEnvironment,fid}=require('./library-job-fixtures');
  t.blobs.set(fid(2),new TextEncoder().encode('abcdef'));t.assetMime[fid(2)]='text/plain';
  await t.start(false);await t.drainLib();await t.L.submitArchive({accountId:t.account,tabId:1,ids:['file:'+fid(2)]});
  const failed=await t.drainLib();assert.equal(failed.report.results[0].error_code,'SIZE_MISMATCH');
- assert.equal(Object.values((await t.box.ChatArchiveVault.readIndex(t.root)).sources).length,0);
+ assert.equal(Object.values((await t.box.ChatArchiveVault.readIndex(t.root,await t.workspacePrefix(),t.account)).sources).length,0);
  console.log('PASS: interrupted original commit recovered by checksum without re-download; byte budget preserved; wrong-size stream rejected');
 })().catch(e=>{console.error(e);process.exitCode=1;});

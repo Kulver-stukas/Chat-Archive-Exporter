@@ -21,11 +21,12 @@ const {createLibraryEnvironment,fid,pid}=require('./library-job-fixtures');
  assert.equal(shared.archive_eligibility.selectable,true,'membership alone never excludes Library original');
  // Add a *completed* Project Source copy in the same Vault, verified by bytes.
  const bytes=new TextEncoder().encode('src'),sha=crypto.createHash('sha256').update(bytes).digest('hex');
- const v=await e.box.ChatArchiveVault.openStore(e.root);await v.useWorkspace(e.prefix,e.account);
+ const guarded=await e.guardedStore(),v=guarded.v;
+ await v.registerContainers(e.box.ChatArchiveVault.storage.containerSpecs([{id:pid,name:'Project test'}]));
  const job={key:pid+':'+fid(2),projectId:pid,fileId:fid(2),name:'shared-source.txt',
-   expectedBytes:bytes.length,path:e.prefix+'/Project test/Sources/shared-source.txt',sourceIdentity:'test-library-source'};
- const decision=await v.decideSource(job,e.account),target=await v.beginSource(decision);
- await target.stream.write(bytes);await target.stream.close();await v.completeSource(job,decision,target,sha,bytes.length);
+   expectedBytes:bytes.length,path:(await e.containerPath('project',pid))+'/Sources/shared-source.txt',sourceIdentity:'test-library-source'};
+ const decision=await v.decideSource(job,e.account),target=await v.beginSource(decision,job);
+ await target.stream.write(bytes);await v.stageSourceCommit(job,decision,sha,bytes.length);await target.stream.close();await v.completeSource(job,decision,target,sha,bytes.length);await guarded.release();
  await e.start(false);r=await e.drainLib();
  let saved=r.catalog.items.find(x=>x.file_id===fid(2));
  assert.equal(saved.source_copy_verified,true);

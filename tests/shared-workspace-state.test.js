@@ -16,7 +16,7 @@ const plain=x=>JSON.parse(JSON.stringify(x));
  const b=createLibraryEnvironment(),B=add(b);await b.box.ChatArchiveVault.rememberWorkspaceDirectory(b.account,a.root);
  const o={accountId:b.account,display:'Changed workspace label',tabId:1};
  assert.equal(await b.L.inspect(b.account),null);
- const guard=await a.box.ChatArchiveVault.acquireLock(true),held=await a.box.ChatArchiveVault.acquireVaultGuard(a.root,guard);
+ const guard=await a.box.ChatArchiveVault.acquireLock(true),held=await a.box.ChatArchiveVault.acquireVaultGuard(a.root,guard,{workspaceId:a.account,operation:'manual_export'});
  const adopted=await b.L.hydrate(o);assert.equal(adopted.catalog.items.length,1);assert.equal(adopted.baseline_at,initial.baseline_at);assert.equal(adopted.enabled,false);assert.equal(adopted.job,null);assert.equal(b.libCalls.length,0);
  assert.equal(await a.read(inventory),original,'passive adoption does not write archive');
  assert.equal((await B.read(b.account,o.display,true)).manual.operation_id,originalManual);
