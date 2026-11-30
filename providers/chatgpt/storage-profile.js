@@ -115,8 +115,19 @@
       (!item.gptName||String(item.gptName)===String(previous.gpt_name||''))&&
       (previous.listed_updated_ms===listed||(previous.updated_ms!==null&&previous.updated_ms!==undefined&&listed<=previous.updated_ms));
   }
+  // Reconstruct identity only from a scoped committed receipt's opaque key,
+  // never from a filename or the current contents of a Library document.
+  function maintenanceSourceIdentity(key,path,prefix,account,containers){
+    if(!key.startsWith(account+'|')||!path.startsWith(prefix+'/'))return null;
+    const rest=key.slice(account.length+1),m=/^(library|g-p-[a-f0-9]{32}):(file[_-][a-zA-Z0-9_-]{1,120})$/i.exec(rest);
+    if(!m)return null;
+    const project=m[1]==='library'?null:canonical(m[1]);
+    const rel=path.slice(prefix.length+1),dir=project?containers.find(r=>r.type==='project'&&r.id===project)?.directory:null;
+    if(project?(!dir||!rel.startsWith(dir+'/Sources/')):!rel.startsWith('_Library/'))return null;
+    return {project_id:project,file_id:m[2]};
+  }
   const api=Object.freeze({providerId,folderName,controlFolder,validAccount,validPrefix,registrationPath,resourceIndexPath,claimDir,workspaceSchema,indexSchema,workspaceSpec,containerSpec,containerSpecs,knownProjects,
-    resourcePath,resourceKeys,canonical,isProject,isGPT,gptId,gptLabel,createLayout,chatTimestamp,chatFingerprint,projectFromHeader,sameChatRevision});
+    resourcePath,resourceKeys,maintenanceSourceIdentity,canonical,isProject,isGPT,gptId,gptLabel,createLayout,chatTimestamp,chatFingerprint,projectFromHeader,sameChatRevision});
   root.ChatArchiveStorageProfile=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);
