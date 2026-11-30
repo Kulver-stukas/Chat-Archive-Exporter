@@ -21,7 +21,8 @@
     if(!j.projects.some(x=>x.id===id))j.projects.push({id,name:name||'Project_'+id.slice(-12)});}
   async function planManualContext(j,{request,beforeRequest,note,register=async()=>{}}){
     const P=root.ChatArchivePaths;
-    const fullConfiguration=j.mode==='configuration'||j.mode==='all'||j.destination==='vault';
+    if(j.destination!=='vault')throw Error('Workspace snapshot is not part of conversation download.');
+    const fullConfiguration=j.mode==='configuration'||j.destination==='vault';
     if(fullConfiguration||j.projectIds.length){
       await beforeRequest('Reading current workspace configuration.');
       j.context=await request('workspaceSnapshot',{projectIds:fullConfiguration?null:j.projectIds,

@@ -404,7 +404,7 @@
     messageExportFrozen=true;stopLiveMessages();clearMessageAutoTimer();refreshButtons();
     try{
       const selection={...exportPrefs,completeConversation:false,conversationId:bound.conversationId,
-        branchNode:bound.chat.branchNode,messageIds:ids};
+        branchNode:bound.chat.branchNode,messageIds:ids,snapshot_sha256:E.selectionFingerprint(bound.chat,ids)};
       E.validate(bound.chat,selection);
       const fresh=await call('CAE_STATUS',{force:true},null,25000);
       const active=sourceTabId?await chrome.tabs.get(sourceTabId):(await chrome.tabs.query({active:true,currentWindow:true}))[0];
@@ -1264,6 +1264,7 @@
         accountId:boundScope.accountId,display:boundScope.display,identity:boundScope.archiveIdentity||null,tabId:boundTab,
         destination,mode:exportMode,items:items.map(x=>({...x})),projects:projectSnapshot,
         ...(options.exportSelection?{exportSelection:structuredClone(options.exportSelection)}:{}),
+        ...(exportMode==='all'&&destination==='download'?{batchPreferences:{...exportPrefs,completeConversation:true}}:{}),
         selectedProjectIds:selectedProjects,
         ...(Number.isSafeInteger(options.selectionCount)?{selectionCount:options.selectionCount,listCount:totalChats}:{}),
         fullWorkspace:exportMode==='all'&&totalChats>0&&items.length===totalChats}});
