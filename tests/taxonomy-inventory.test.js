@@ -7,7 +7,7 @@ const pid='g-p-11111111111111111111111111111111',gid='g-EngflyTutor123456',accou
 const cid='aaaaaaaa-1111-2222-3333-444444444444';
 assert(P.isProject(pid));assert(!P.isProject(gid));assert(P.isGPT(gid));assert(!P.isGPT(pid));
 const layout=P.createLayout('Business',[{id:pid,name:'Project'}]);
-assert(layout.chatPath({id:cid,title:'Chat',gptId:gid,gptName:'Tutor'}).includes('/_GPTs/Tutor ['));
+assert(layout.chatPath({id:cid,title:'Chat',gptId:gid,gptName:'Tutor'}).includes('/_GPTs/Tutor_'));
 assert(layout.chatPath({id:cid,title:'Chat',projectId:pid,project:'Project'}).includes('/Project/'));
 const requests=[];
 const testContext={window:{},location:{origin:'https://chatgpt.com',pathname:'/c/'+cid},document:{cookie:''},

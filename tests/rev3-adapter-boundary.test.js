@@ -9,7 +9,7 @@ assert.equal(context.ChatArchiveChatGPTHttp,undefined);
 const renderer=context.ChatArchiveMarkdown.createRenderer({providerId:'fixture',displayName:'Fixture',defaultSource:c=>'https://fixture.invalid/'+c.id,mapSandboxLinks:s=>s});
 const chat={id:'opaque-id',title:'Example',created:'2026-11-01T00:00:00Z',updated:'2026-11-02T00:00:00Z',messages:[{id:'q',role:'user',content:'Question',time:'2026-11-01T00:00:00Z'},{id:'t',role:'thinking',content:'Visible summary'},{id:'a',role:'assistant',content:'Answer'}],warnings:[]};
 const md=renderer.renderMarkdown(chat,{exportedAt:'2026-11-03T00:00:00Z',timeZone:'UTC'});
-assert(md.includes('provider: fixture'));assert(md.includes('https://fixture.invalid/opaque-id'));assert(md.includes('Thinking (provided by Fixture)'));assert(!md.includes('ChatGPT'));
+assert(md.includes('provider: fixture'));assert(md.includes('https://fixture.invalid/opaque-id'));assert(md.includes('> [!info]- Work log (provided by Fixture)'));assert(!md.includes('ChatGPT'));
 assert.throws(()=>context.ChatArchiveSourceTransfer.createTransport(),e=>e.code==='SOURCE_POLICY_REQUIRED');
 for(const f of ['lib/markdown.js','lib/markdown-primitives.js','lib/source-transfer.js'])assert(!/chatgpt\.com|backend-api|oaiusercontent|ChatGPT-Account-Id|chrome\.|document\./i.test(read(f)),f+' contains provider/browser-specific code');
 const manifest=require('../manifest.json'),scripts=manifest.content_scripts[0].js;
