@@ -36,6 +36,11 @@ def main():
                    seconds=round(time.monotonic()-start, 3))
         rows.append(row)
         print(f"{status:7} {suite.name}", flush=True)
+        if status != "passed":
+            lines = body.decode("utf-8", errors="replace").splitlines()
+            print("\n".join(lines[:20]), flush=True)
+            if len(lines) > 20:
+                print(f"... {len(lines)-20} more lines in suite log", flush=True)
     counts = {status: sum(r["status"] == status for r in rows)
               for status in ("passed", "failed", "timeout")}
     report = dict(node=node, total=len(rows), counts=counts, suites=rows)
