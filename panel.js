@@ -82,11 +82,14 @@
     const o=onboardingCurrent(),box=$('vaultOnboarding');if(!box)return;
     const show=!!o&&(o.session||!['new','v2','completed','fresh'].includes(o.state));
     box.classList.toggle('hidden',!show);
+    $('vaultOnboardingNotice')?.classList.toggle('hidden',!show||uiView==='settings'||uiView==='tools');
+    $('postMigrationHint')?.classList.toggle('hidden',!(o?.state==='completed'&&!o.session));
     if(!show)return;
     $('vaultOnboardingStatus').textContent=o.reason|| (o.session?'Migration prepared or pending. Local monitoring remains paused.':o.state==='mixed'?'Legacy v1 and v2 archives detected. Review the existing import before continuing.':'Legacy Vault v1 detected for this workspace.');
     const known=['legacy','mixed'].includes(o.state);
     $('reviewDetectedLegacy').disabled=!!manualJob?.active||!known;
     $('freshVault').disabled=!!manualJob?.active||!known;
+    if($('vaultOnboardingNotice'))$('vaultOnboardingNotice').textContent=o.session?'Vault migration pending — open Settings':'Vault needs review — open Settings';
     $('restoreMigrationMonitoring').classList.toggle('hidden',!(o.session&&['new','v2','completed','fresh'].includes(o.state)&&!manualJob?.active));
     if(o.session){$('syncEnabled').checked=false;$('syncSources').checked=false;$('libraryMonitor').checked=false;$('libraryMonitorOnStart').checked=false;}
   }
@@ -558,7 +561,7 @@
       $('inventorySection').classList.toggle('hidden',SURFACE==='panel'&&name!=='library');
       $('folderSection').classList.toggle('hidden',SURFACE!=='panel'||name!=='all');
     }
-    $('folderControls').classList.remove('hidden');
+    $('folderControls').classList.remove('hidden');renderOnboarding();
     if(!selectorVisible()){clearMessageAutoTimer();stopLiveMessages();}else{maybeAutoLoadMessages();scheduleLiveMessages();}
   }
   function mode(name){
@@ -988,7 +991,7 @@
       applyLibraryState(j,account);
       // Only a live verified binding may load the disk snapshot; a cached
       // workspace name or an old account's directory cannot authorize it.
-      if(includeCatalog&&dir&&dir===state.directory&&state.vaultPermission==='granted'&&providers.verified(state.scope,account)&&!state.currentContextPending&&!j?.job?.active&&Number.isInteger(state.tab?.id)){
+      if(!onboardingBlocked()&&includeCatalog&&dir&&dir===state.directory&&state.vaultPermission==='granted'&&providers.verified(state.scope,account)&&!state.currentContextPending&&!j?.job?.active&&Number.isInteger(state.tab?.id)){
         const options={accountId:account,display:state.scope.display,identity:state.scope.archiveIdentity||null,tabId:state.tab.id};
         try{
           j=await syncCommand('CAE_LIBRARY_JOB_LOAD_VAULT',{options});
@@ -1006,7 +1009,9 @@
       }
       if(j?.job?.active||j?.enabled){
         const bound=await ChatArchiveLibraryStore.directory(account);
-        if(bound&&valid())state.directory=bound;
+        if(bound&&valid()&&(!state.directory||!await ChatArchiveVault.deadline(bound.isSameEntry(state.directory),5000,'Library Vault identity').catch(()=>false))){
+          state.directory=bound;await refreshVaultStatus();
+        }
       }
       if(valid()){refreshButtons();refreshLibraryControls();}
     })().finally(()=>{if(state.libraryRefresh===operation){state.libraryRefresh=null;if(valid()&&!state.library)renderLibrary();}});
@@ -1879,6 +1884,8 @@
     if(id==='headerReconnect'&&SURFACE==='popup'&&!state.directory){openPanel('settings');return;}
     grantVaultAccess().catch(fail);
   });
+  $('vaultOnboardingNotice')?.addEventListener('click',()=>SURFACE==='popup'?openPanel('settings'):route('settings'));
+  $('deferMigration')?.addEventListener('click',()=>route('export'));
   $('reviewDetectedLegacy')?.addEventListener('click',()=>{
     if(SURFACE==='popup'){openPanel('settings');return;}
     route('tools');$('reviewLegacyImport')?.click();

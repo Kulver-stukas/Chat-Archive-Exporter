@@ -155,8 +155,8 @@ const startBackground=async()=>{
   // Never resume v1 jobs after this storage epoch change.
   await Promise.allSettled(['cae-background-v1','cae-manual-exports-v1','cae-library-maintenance-v1'].map(name=>chrome.alarms.clear(name)));
   // A failed controller must not suppress recovery of the other two.
+  await globalThis.ChatArchiveVaultOnboarding?.startup().catch(console.warn);
   await Promise.allSettled([ChatArchiveSync.startup(),ChatArchiveManualJobs.startup(),globalThis.ChatArchiveLibraryJobs?.startup()]);
-  await globalThis.ChatArchiveVaultOnboarding?.recover().catch(console.warn);
 };
 chrome.runtime.onStartup.addListener(()=>startBackground().catch(console.warn));
 chrome.runtime.onInstalled.addListener(info=>{
