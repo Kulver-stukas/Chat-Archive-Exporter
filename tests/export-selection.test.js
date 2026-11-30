@@ -63,8 +63,15 @@ for(let mask=1;mask<32;mask++){
   assert.equal(md.includes('SECOND ANSWER'),prefs.answers,'second answer mask '+mask);
   assert.equal(md.includes('FIRST THOUGHT'),prefs.thinking,'thinking mask '+mask);
   assert.equal(md.includes('SECOND THOUGHT'),prefs.thinking,'second thinking mask '+mask);
-  assert.equal(md.includes('### Uploaded files'),prefs.uploadedFiles,'upload mask '+mask);
-  assert.equal(md.includes('### Generated files'),prefs.generatedFiles,'generated mask '+mask);
+  assert.equal(md.includes('### Files in request context'),prefs.uploadedFiles,'request-context mask '+mask);
+  assert.equal(md.includes('### Response file references'),prefs.generatedFiles,'response-reference mask '+mask);
+  assert.equal(md.includes('input.txt'),prefs.uploadedFiles,'input name mask '+mask);
+  assert.equal(md.includes('- result.txt — unavailable'),prefs.generatedFiles,'result entry mask '+mask);
+  const selectedFiles=E.attachments(chat,prefs);
+  assert.equal(selectedFiles.some(a=>a.fileId==='file_upload'&&a.relationship==='request_context'),prefs.uploadedFiles,'request identity mask '+mask);
+  assert.equal(selectedFiles.some(a=>a.sandboxPath==='/mnt/data/result.txt'&&a.relationship==='result_reference'),prefs.generatedFiles,'result identity mask '+mask);
+  assert.equal(selectedFiles.some(a=>a.fileId==='file_generated'),prefs.generatedFiles,'image identity mask '+mask);
+  assert.equal(selectedFiles.length,Number(prefs.uploadedFiles)+2*Number(prefs.generatedFiles),'no extra attachments mask '+mask);
   assert(!md.includes('](sandbox:'),'no active sandbox links');
   assert(!md.includes('Image omitted'),'file placeholders do not substitute original metadata');
   if(prefs.answers)assert.equal((md.match(/^## Response:/gm)||[]).length,2,'omitted questions do not merge answers');

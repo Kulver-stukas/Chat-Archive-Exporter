@@ -22,7 +22,7 @@ assert.equal((md.match(/Worked for 32s/g)||[]).length,1);
 assert.equal((md.match(/1m 36s/g)||[]).length,1);
 assert(!md.includes('> Worked for'));
 assert(md.includes('> A summary.'));
-assert.equal((md.match(/^### Thinking/gm)||[]).length,1,'no empty thinking block for duration-only recap');
+assert.equal((md.match(/^> \[!info\]- Work log/gm)||[]).length,1,'no empty Work log for duration-only recap');
 assert(md.indexOf('Preamble') < md.indexOf('**Inspecting**') && md.indexOf('**Inspecting**') < md.indexOf('Final answer'));
 assert.equal(N.cleanThinking('An explanation of Worked for 32s.\n\nWorked for 32s'), 'An explanation of Worked for 32s.');
 assert.equal(N.cleanThinking('```text\nWorked for 32s\n```'), '```text\nWorked for 32s\n```');
