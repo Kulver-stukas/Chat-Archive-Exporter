@@ -175,11 +175,14 @@
       if(direct.length===ids.length&&!explicit.size)return '('+direct.join('; ')+')';
       const links=[],unresolved=[];
       for(const id of ids){const link=explicit.get(id)||knownLink(id);if(link)links.push(link);else unresolved.push(id);}
-      if(direct.length&&!explicit.size&&unresolved.length===ids.length){
-        // A partial positional group without IDs has unknown attribution.
-        // Preserve the known destinations but do not claim which ref resolved.
-        warnings.push('Partial web citation: '+ids.join(', ')+' (source attribution incomplete).');
-        return '('+direct.join('; ')+'; '+marker+')';
+      if(direct.length&&!explicit.size&&direct.length!==ids.length){
+        // A partial positional list without IDs has unknown attribution.
+        // Retain every supplied destination even if a separate DIL mapping
+        // resolves some of the IDs.
+        const destination=link=>link.match(/\(<([^>]*)>\)$/)?.[1]||link;
+        const seen=new Set(links.map(destination));
+        for(const link of direct)if(!seen.has(destination(link))){links.push(link);seen.add(destination(link));}
+        if(unresolved.length)warnings.push('Partial web citation: '+ids.join(', ')+' (source attribution incomplete).');
       }
       if(!links.length)return null;
       if(unresolved.length){warnings.push('Unresolved web citation IDs: '+unresolved.join(', ')+'.');links.push(OPEN+'cite'+SEP+unresolved.join(SEP)+CLOSE);}
