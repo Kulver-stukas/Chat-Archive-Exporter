@@ -98,7 +98,7 @@ function validLibraryPacket(packet,account){
      !Array.isArray(c.folders)||!Array.isArray(c.project_references)||!Array.isArray(c.message_references))return false;
   const ids=new Set();
   for(const item of c.items){
-    if(!dict(item)||!idOK(item.id?.replaceAll(':','_'))||ids.has(item.id)||
+    if(!dict(item)||typeof item.id!=='string'||!/^[a-zA-Z0-9_:-]{3,400}$/.test(item.id)||ids.has(item.id)||
        item.file_id!=null&&(!fileOK(item.file_id)||item.id!=='file:'+item.file_id)||
        !Array.isArray(item.sources)||!Array.isArray(item.library_locations)||!Array.isArray(item.placements))return false;
     ids.add(item.id);

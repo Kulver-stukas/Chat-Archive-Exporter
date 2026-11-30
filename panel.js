@@ -905,6 +905,7 @@
     const local=libraryLocalState(f);
     if(local==='missing')return 'Missing';
     if(local==='size_mismatch')return 'Size mismatch';
+    if(local==='hash_mismatch')return 'Hash mismatch';
     if(local==='unknown'||local==='unverified')return 'Unverified';
     if(local==='not_indexed')return 'Not indexed';
     if(local==='pending')return 'Pending';
@@ -933,7 +934,7 @@
       groups.push({id:o+'/'+m,name:label+' - '+mlabel,selectableIds:all.filter(libraryEligible).map(f=>f.id),countText:files.length===all.length?String(files.length):`${files.length}/${all.length}`,
         items:files.map(f=>({id:f.id,title:f.name||f.id,selectable:!!f.archive_eligibility?.selectable,archived:libraryArchived(f),disabled:!libraryEligible(f),
           reason:f.source_copy_verified?'Verified original in Project Sources Vault export':f.source_only?'Project Source reference only':f.managed_by_project_sources?'Project Source linked; no verified Vault copy':f.archive_eligibility?.reason||'Not selectable',badge:libraryBadge(f),
-          note:[libraryLocalState(f)==='missing'?'Indexed local original missing'+(libraryEligible(f)?'; select to request again':'; another placement or availability restriction applies'):libraryLocalState(f)==='size_mismatch'?'Local size differs from index'+(libraryEligible(f)?'; select to request again':''):libraryLocalState(f)==='present'?'Local copy present (size checked)':null,f.format_class,f.origin_status==='inferred'?'inferred':f.origin==='unknown'?'origin unknown':null,
+          note:[libraryLocalState(f)==='missing'?'Indexed local original missing'+(libraryEligible(f)?'; select to request again':'; another placement or availability restriction applies'):libraryLocalState(f)==='size_mismatch'?'Local size differs from index'+(libraryEligible(f)?'; select to request again':''):libraryLocalState(f)==='hash_mismatch'?'Local checksum differs from index':libraryLocalState(f)==='present'?'Local copy present (size checked)':null,f.format_class,f.origin_status==='inferred'?'inferred':f.origin==='unknown'?'origin unknown':null,
             f.source_copy_verified?'Project Source: verified copy in Vault; library download disabled':f.managed_by_project_sources?'Project Source linked; library original remains selectable until a Vault copy is verified':null,...(f.placements||[]).filter(p=>p.type==='project_source').map(p=>p.project_name),
             f.library_locations?.[0]?.folder_path,f.archive?.http_status?'HTTP '+f.archive.http_status:null].filter(Boolean).join(' - ')}))});
     }
@@ -1640,7 +1641,7 @@
         liveChats:live?state.chats:[],projects:live?state.projects:[],check,progress:s=>{line.textContent=s;}});
       check();await importIdle(account);check();legacyPlan=plan;legacyBinding=b;
       const c=plan.counts;
-      line.textContent='Target: '+plan.target_prefix+'. '+c.reuse_originals+' verified originals ('+Math.round(c.reuse_bytes/1048576)+' MiB), '+c.refresh_chats+' chats to refresh, '+c.copy_chats+' historical chats to copy, '+c.already_v2+' already in v2, '+c.retained+' retained records, '+c.unindexed+' unindexed files. '+plan.issues.length+' findings. '+(!live?'Live list unavailable; only verified local copies proposed. ':'')+(plan.execution_enabled?'Review complete. No files written.':'No executable import. Review findings and writer claims.');
+      line.textContent='Target: '+plan.target_prefix+'. '+c.reuse_originals+' verified originals ('+Math.round(c.reuse_bytes/1048576)+' MiB), '+c.refresh_chats+' chats to refresh, '+c.copy_chats+' historical chats to copy, '+c.already_v2+' already in v2, '+c.retained+' retained records, '+c.unindexed+' unindexed files. '+plan.issues.length+' findings. '+(plan.library?.status==='verified'?'Library catalog: '+plan.library.items+' records; existing cutoff retained. ':plan.library?.status&&plan.library.status!=='not_found'?'Library catalog: '+plan.library.status+'; retained for review. ':'')+(!live?'Live list unavailable; only verified local copies proposed. ':'')+(plan.execution_enabled?'Review complete. No files written.':'No executable import. Review findings and writer claims.');
       $('downloadLegacyPlan').disabled=false;$('legacyImportConfirmed').disabled=!plan.execution_enabled;
     }catch(e){line.textContent=e.message;if(!token.cancelled)fail(e);}
     finally{if(token.cancelled)await syncCommand('CAE_ONBOARDING_CANCEL',{options:onboardingOptions()}).catch(()=>{});await refreshOnboarding(state.directory,state.scope?.accountId,true).catch(()=>{});legacyReview=null;button.disabled=false;$('cancelLegacyReview').classList.add('hidden');refreshLegacyButtons();}
