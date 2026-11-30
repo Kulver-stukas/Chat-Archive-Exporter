@@ -18,7 +18,7 @@ The current release work is Markdown conversation archival in Vault. Rev.7.3 Sta
 
 ### Stage A implementation log (Issue #11)
 
-Current development branch, not an additional user-test release. Manifest remains Preview 1 until the integrated candidate is ready.
+Stage A RC1 (manifest `0.2.0.17`) integrates the work below. Intended successor to 0.1.9.10; runtime ZIP for UAT, not publication approval. CI failure must remain visible and blocks promotion.
 
 - [x] Fix same-position citation-ID ambiguity and mixed-ID unbound URLs. Preserve explicit alternatives/unresolved IDs and warning text in both full and selected Markdown. Seven synthetic scenarios, 63 assertions, including reversed order and duplicate destinations.
 - [x] Replace outdated Thinking/file headings in the three identified test suites with Work log/content/attachment-identity checks (all 31 category masks). Focused JS fixtures: normalize 19, message headers 18, selection 600, existing export regression 55 assertions. The fixture environment emulates Node assertions/URL, not a full native Node run. Historical five-turn sample, interleaved Work log and Library revision evidence still require browser/sample UAT.
@@ -27,6 +27,11 @@ Current development branch, not an additional user-test release. Manifest remain
 - [x] Add full native CI runner and retain all suite logs instead of stopping at first failure. First Stage A run (commit `d646f33`, Actions run 46534008803): **53 passed, 44 failed, 0 timeout / 97 suites**. Both new suites and all three corrected Work log/selection suites passed; import, onboarding, migration guard and active v2 writer fixtures passed. Package gate correctly skipped.
 - [x] Update Vault Integrity fixture to the registered workspace/resource/container v2 contracts, retaining missing, duplicate, split, misplaced, pending and hash-mismatch checks and adding wrong-owner, unreadable index, absent registration and unrelated writer cases. Verify no legacy-global-index reads. Ten fixture scenarios passed before commit.
 - [ ] Triage remaining native suite failures. Several older fixtures still use v1 workspace paths, unguarded stores and legacy global-index semantics; distinguish obsolete expectations from real defects. Do not remove coverage or bypass failures. Native full regression, package verification, real Chrome/Edge tests and provider-neutral second adapter fixture remain release gates. Do not equate synthetic assertion counts with passing all native suites.
+
+- [x] Implement reviewed v2 Maintenance plan, exclusive execution, staged control backups/receipts, exact read-back, recovery of prepared/already-applied repairs, and lossless packing of superseded terminal receipts. Reconstruct only from scoped verified manifests, committed payload evidence, headers and provider-specific identities. Preserve unresolved data and refuse conflicting ownership; a source recovered only from receipts does not have a proven current remote fingerprint. No v1 deletion, and no fabricated provider inventory or Library version.
+- [x] Tools UI in panel and Settings: review/export exact plan, explicit confirmation, apply/export result, explicit stranded maintenance lock review and release. Cooperating monitors resume without changing enabled preferences. Earlier v2 builds must be upgraded or stopped.
+- [x] Focused real writer / emulated filesystem repair test: 29 checks, including four broken controls, before/after replacement interruption, stale plan, preservation of bytes and other Workspaces, exact packed receipts and scope conflicts.
+- [ ] Browser acceptance and native CI remain mandatory before Store submission. Repair of a missing/ambiguous workspace manifest or a missing provider-backed catalog requires independently verified evidence/refresh; no guessed recovery. Validate 0.1.9.10 in-place upgrade with the original extension ID.
 
 ## Storage and jobs (issue #7)
 

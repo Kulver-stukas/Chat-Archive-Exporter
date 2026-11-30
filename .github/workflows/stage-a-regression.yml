@@ -15,13 +15,13 @@ jobs:
           node-version: '24'
       - name: Run every native test suite
         run: python3 tools/run_regression.py
-      - name: Syntax and candidate package validation
-        if: success()
+      - name: Syntax and RC package validation
+        if: always()
         run: |
           set -euo pipefail
           find . -path './.git' -prune -o -path './dist' -prune -o -name '*.js' -print0 | xargs -0 -n 1 node --check
-          python3 tools/package_extension.py dist/chat-archive-exporter-stage-a-test.zip
-          python3 tools/package_store.py dist/chat-archive-exporter-stage-a-store-candidate.zip
+          python3 tools/package_extension.py dist/chat-archive-exporter-stage-a-rc1-source.zip
+          python3 tools/package_store.py dist/chat-archive-exporter-stage-a-rc1-runtime.zip
       - uses: actions/upload-artifact@v4
         if: always()
         with:

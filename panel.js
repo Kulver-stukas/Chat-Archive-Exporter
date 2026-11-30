@@ -1582,6 +1582,109 @@
     downloadBlob(new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/json'}),base+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json');
     status('Diagnostic download started. Verify the file in browser Downloads.');
   }
+  // Bind the in-memory review to the same physical handle, account and
+  // navigation generation. The writer also re-derives the plan under its
+  // shared barrier before performing any mutation.
+  let maintenancePlan=null,maintenanceBinding=null,maintenanceReport=null,maintenanceBusy=false,maintenanceClaimReview=null;
+  function resetMaintenanceReview(){
+    maintenancePlan=null;maintenanceBinding=null;maintenanceReport=null;
+    for(const id of ['downloadMaintenancePlan','downloadMaintenanceReport','applyMaintenance','maintenanceConfirmed'])
+      if($(id))$(id).disabled=true;
+    if($('maintenanceConfirmed'))$('maintenanceConfirmed').checked=false;
+  }
+  function maintenanceCurrent(){
+    return maintenancePlan&&integrityCurrent(maintenanceBinding)&&!maintenanceBusy&&
+      (maintenancePlan.counts.repairs||maintenancePlan.counts.finalizations||maintenancePlan.counts.compact);
+  }
+  function maintenanceBindingNow(){
+    const dir=verifiedClaimDirectory(),b={dir,account:state.scope.accountId,context:contextGeneration};
+    if(!integrityCurrent(b))throw Error('Verify the current Workspace first.');
+    return b;
+  }
+  function maintenanceCheck(b){
+    if(!integrityCurrent(b))throw Error('Workspace or Vault changed. Review again.');
+  }
+  function maintenanceActions(busy){
+    maintenanceBusy=busy;
+    $('reviewMaintenance').disabled=busy;
+    $('reviewMaintenanceClaims').disabled=busy;
+    $('applyMaintenance').disabled=!maintenanceCurrent()||!$('maintenanceConfirmed').checked;
+    $('clearMaintenanceClaims').disabled=busy||!maintenanceClaimReview||!$('maintenanceClaimsConfirmed').checked;
+  }
+  $('reviewMaintenance')?.addEventListener('click',async()=>{
+    if(maintenanceBusy)return;
+    resetMaintenanceReview();maintenanceActions(true);
+    const line=$('maintenanceStatus');
+    try{
+      const b=maintenanceBindingNow();line.textContent='Reviewing v2 files and SHA-256 evidence…';
+      const plan=await ChatArchiveVaultMaintenance.build(b.dir,b.account,{
+        check:()=>maintenanceCheck(b),progress:m=>{line.textContent=m;}});
+      maintenanceCheck(b);maintenancePlan=plan;maintenanceBinding=b;
+      const c=plan.counts;
+      line.textContent=c.files+' archive files; '+c.receipts+' transaction receipts ('+c.packed_receipts+' packed); '+
+        c.repairs+' control replacements, '+c.finalizations+' interrupted repairs to finalize, '+c.compact+
+        ' redundant receipts to pack, '+c.unresolved+' unresolved findings. No files modified. '+
+        (c.unresolved?'Export the plan to review unresolved evidence. ':'')+
+        (c.repairs?'Repair and verify before reviewing compaction.':'');
+      $('downloadMaintenancePlan').disabled=false;
+      $('maintenanceConfirmed').disabled=!(c.repairs||c.finalizations||c.compact);
+    }catch(e){line.textContent=e.message;fail(e);}finally{maintenanceActions(false);}
+  });
+  $('maintenanceConfirmed')?.addEventListener('change',()=>maintenanceActions(false));
+  $('downloadMaintenancePlan')?.addEventListener('click',()=>{
+    if(maintenancePlan&&integrityCurrent(maintenanceBinding))
+      exportDiagnosticJson(ChatArchiveVaultMaintenance.summary(maintenancePlan),'CAE-vault-maintenance-plan');
+    else{resetMaintenanceReview();status('Workspace changed; review again.');}
+  });
+  $('applyMaintenance')?.addEventListener('click',async()=>{
+    if(!maintenanceCurrent()||!$('maintenanceConfirmed').checked)return;
+    const plan=maintenancePlan,b=maintenanceBinding,line=$('maintenanceStatus');
+    maintenanceActions(true);$('maintenanceConfirmed').disabled=true;
+    try{
+      maintenanceCheck(b);line.textContent='Acquiring exclusive Vault maintenance barrier…';
+      const result=await ChatArchiveVaultMaintenance.run(b.dir,b.account,plan,{
+        check:()=>maintenanceCheck(b),progress:m=>{line.textContent=m;}});
+      resetMaintenanceReview();maintenanceReport=result;maintenanceBinding=b;
+      $('downloadMaintenanceReport').disabled=false;
+      line.textContent=(result.complete?'Maintenance verified.':'Maintenance incomplete; review remaining evidence.')+
+        ' '+result.repairs.length+' controls repaired, '+result.finalized.length+' interrupted receipts finalized, '+
+        result.packs.reduce((n,x)=>n+x.removed,0)+' redundant receipts packed. '+(result.error||'')+
+        ' Report: '+result.report;
+      await syncCommand('CAE_SYNC_WAKE',{accountId:b.account}).catch(()=>{});
+      await syncCommand('CAE_MANUAL_WAKE',{accountId:b.account}).catch(()=>{});
+      // No preference changes: previously enabled monitors remain enabled.
+    }catch(e){line.textContent=e.message;resetMaintenanceReview();fail(e);}
+    finally{maintenanceActions(false);}
+  });
+  $('downloadMaintenanceReport')?.addEventListener('click',()=>{
+    if(maintenanceReport&&integrityCurrent(maintenanceBinding))exportDiagnosticJson(maintenanceReport,'CAE-vault-maintenance-report');
+    else status('Workspace changed; review again.');
+  });
+  $('reviewMaintenanceClaims')?.addEventListener('click',async()=>{
+    if(maintenanceBusy)return;
+    maintenanceClaimReview=null;$('maintenanceClaimsConfirmed').checked=false;$('maintenanceClaimsConfirmed').disabled=true;
+    maintenanceActions(true);const line=$('maintenanceClaimsStatus');
+    try{
+      const b=maintenanceBindingNow(),rows=await ChatArchiveVault.inspectMaintenanceClaims(b.dir);
+      maintenanceCheck(b);
+      if(rows.length){maintenanceClaimReview={b,rows};$('maintenanceClaimsConfirmed').disabled=false;}
+      line.textContent=rows.length?rows.length+' maintenance lock(s). Age does not prove a process has stopped.':'No maintenance locks found.';
+    }catch(e){line.textContent=e.message;fail(e);}finally{maintenanceActions(false);}
+  });
+  $('maintenanceClaimsConfirmed')?.addEventListener('change',()=>maintenanceActions(false));
+  $('clearMaintenanceClaims')?.addEventListener('click',async()=>{
+    if(maintenanceBusy||!maintenanceClaimReview||!$('maintenanceClaimsConfirmed').checked)return;
+    const {b,rows}=maintenanceClaimReview,line=$('maintenanceClaimsStatus');
+    maintenanceClaimReview=null;$('maintenanceClaimsConfirmed').checked=false;$('maintenanceClaimsConfirmed').disabled=true;
+    maintenanceActions(true);
+    try{
+      maintenanceCheck(b);const count=await ChatArchiveVault.clearMaintenanceClaims(b.dir,rows,true);
+      line.textContent=count+' reviewed lock(s) cleared. Review maintenance again before any repair.';
+      resetMaintenanceReview();
+      await syncCommand('CAE_SYNC_WAKE',{accountId:b.account}).catch(()=>{});
+      await syncCommand('CAE_MANUAL_WAKE',{accountId:b.account}).catch(()=>{});
+    }catch(e){line.textContent=e.message;fail(e);}finally{maintenanceActions(false);}
+  });
   $('scanVaultIntegrity')?.addEventListener('click',async()=>{
     if(integrityScan)return;
     const button=$('scanVaultIntegrity'),cancel=$('cancelVaultIntegrity'),download=$('downloadVaultIntegrity'),line=$('integrityStatus');
