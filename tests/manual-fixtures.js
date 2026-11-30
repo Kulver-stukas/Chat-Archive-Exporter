@@ -88,7 +88,30 @@ function createEnvironment(){
      if(['permission_required','workspace_changed','waiting_for_tab','download_pending','download_failed','delivery_uncertain','error','storage_error','authorization_required','cooldown'].includes(j.status))return j;
      now+=3000;
    }return controller.inspect();};
- env.read=async p=>(await (await box.ChatArchiveVault.lookupFile(root,p)).handle.getFile()).text();
+ env.read=async p=>{const loc=await box.ChatArchiveVault.lookupFile(root,p);if(!loc)throw Error('Missing fixture file: '+p);return (await loc.handle.getFile()).text();};
+ env.workspacePrefix=async(accountId=env.account)=>{
+   const r=await box.ChatArchiveVault.registeredWorkspace(root,accountId);
+   if(!r)throw Error('Fixture workspace not initialized: '+accountId);
+   return r.prefix;
+ };
+ env.workspacePath=async rel=>(await env.workspacePrefix())+'/'+rel;
+ env.containerPath=async(type,id)=>{
+   const p=await env.workspacePrefix(),registry=await box.ChatArchiveVault.readJson(root,p+'/.cae/containers.json');
+   const row=registry.items.find(x=>x.type===type&&x.id===id);
+   if(!row)throw Error('Fixture container not registered: '+id);
+   return p+'/'+row.directory;
+ };
+ env.guardedStore=async(accountId=env.account)=>{
+   const V=box.ChatArchiveVault,lock=await V.acquireLock(true);
+   if(!lock)throw Error('Fixture writer unavailable.');
+   let shared;
+   try{
+     shared=await V.acquireVaultGuard(root,lock,{workspaceId:accountId,operation:'manual_export'});
+     const prefix=await V.resolveWorkspacePrefix(root,'ChatGPT/Workspace test',accountId);
+     const v=await V.openStore(root,{requireGuard:true});await v.useWorkspace(prefix,accountId);
+     return {v,prefix,release:async()=>{try{await shared();}finally{await lock();}}};
+   }catch(e){try{await shared?.();}finally{await lock();}throw e;}
+ };
  env.reload();return env;
 }
 module.exports={createEnvironment,Dir};

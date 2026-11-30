@@ -25,16 +25,16 @@ const assert=require('node:assert/strict');const {createEnvironment}=require('./
  assert.equal((await e.S.entries(o.requestId)).length,1);
  e.reload();e.advance(70000);j=await e.drain();assert.equal(j.active,false);assert.equal(j.counts.skipped,1);
  assert.equal(e.calls.filter(x=>x.type==='CAE_GET_CHAT').length,1,'recovery reuses staged bytes, not server');
- const idx=JSON.parse(await e.read('ChatGPT/Workspace test/.workspace.json'));assert.equal(Object.keys(idx.chats).length,1);
+ const idx=JSON.parse(await e.read(await e.workspacePath('.cae/chats.json')));assert.equal(Object.keys(idx.chats).length,1);
  // A newer on-disk revision must not be replaced by an older delayed manual payload.
  e=createEnvironment();o=e.opts('job-newer-12345',[e.chat(1)],'vault','current');await e.submit(o);
  const realOpen=e.box.ChatArchiveVault.openStore;e.box.ChatArchiveVault.openStore=async dir=>{
    const v=await realOpen(dir);v.writeText=async()=>{throw Error('Transient write failure');};return v;
  };
  await e.C.tick();const staged=(await e.S.entries(o.requestId))[0];assert(staged);
- e.reload();const v=await e.box.ChatArchiveVault.openStore(e.root);await v.useWorkspace('ChatGPT/Workspace test',e.account);
+ e.reload();const guarded=await e.guardedStore(),v=guarded.v;
  const newer=(await staged.blob.text()).replace('updated: "2026-11-02T12:00:00Z"','updated: "2026-11-11T12:00:00Z"')+'\nNEWER';
- await v.writeText(staged.path,newer,{kind:'chats',key:e.account+'|'+e.chat(1).id,remoteChat:{...e.chat(1),updated:'2026-11-11T12:00:00Z'}});
+ await v.writeText(staged.path,newer,{kind:'chats',key:e.account+'|'+e.chat(1).id,remoteChat:{...e.chat(1),updated:'2026-11-11T12:00:00Z'}});await guarded.release();
  e.advance(70000);j=await e.drain();assert.equal(j.counts.skipped,1);assert((await e.read(staged.path)).endsWith('NEWER'));
  console.log('PASS: manual permission/workspace waits, shared cooldown, staged orphan recovery, no detail refetch and no stale downgrade');
 })().catch(e=>{console.error(e);process.exitCode=1;});
