@@ -46,14 +46,25 @@
     if (typeof candidate !== 'string' || !candidate.trim()) return '';
     try {
       const url = new URL(candidate.trim());
-      return (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : '';
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+      // Keep the original encoding and order of all unrelated query components.
+      // A signed download may cover the entire query, including tracking fields.
+      if (url.search.includes('utm_source=chatgpt.com') &&
+          !/[?&](?:[^&=]*signature|sig|policy|key-pair-id)=/i.test(url.search)) {
+        const parts = url.search.slice(1).split('&');
+        const kept = parts.filter(part => part !== 'utm_source=chatgpt.com');
+        if (kept.length !== parts.length) url.search = kept.join('&');
+      }
+      return url.href;
     } catch (_error) { return ''; }
   }
 
   function markdownLink(label, url) {
     const href = urlString(url);
     if (!href) return '';
-    const display = asString(label).trim().replace(/[\r\n]+/g, ' ').replace(/\\/g, '\\\\')
+    const title = asString(label).trim();
+    const visible = title.includes('utm_source=chatgpt.com') && urlString(title) === href ? href : title;
+    const display = visible.replace(/[\r\n]+/g, ' ').replace(/\\/g, '\\\\')
       .replace(/\[/g, '\\[').replace(/\]/g, '\\]') || href;
     // Angle-bracket form safely handles parentheses in URLs.
     return `[${display}](<${href.replace(/>/g, '%3E')}>)`;

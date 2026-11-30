@@ -75,4 +75,25 @@ assert.equal(rewriteReferences('Text **bold** and a \\[a=b\\] formula.', { metad
 assert.equal(rewriteReferences('```md\n\\(do not alter\\)\n```\n\\(convert\\)', {metadata:{}}), '```md\n\\(do not alter\\)\n```\n$convert$');
 assert.equal(rewriteReferences('~~\\(do not alter\\)~~', {metadata:{}}), '~~$do not alter$~~');
 assert.equal(rewriteReferences('<CodeBlock language="latex">\\(leave alone\\)</CodeBlock> outside \\(change\\)', {metadata:{}}), '<CodeBlock language="latex">\\(leave alone\\)</CodeBlock> outside $change$');
+// Clean provider-generated link targets without rewriting the conversation text.
+const bare = 'https://example.org/paper', tracking = 'utm_source=chatgpt.com';
+const cases = [
+  [bare + '?' + tracking, bare],
+  [bare + '?' + tracking + '&x=a%20b&x=c+d&' + tracking + '#p', bare + '?x=a%20b&x=c+d#p'],
+  [bare + '?v=%2f&' + tracking + '&page=2', bare + '?v=%2f&page=2'],
+  [bare + '?utm_source=other#p', bare + '?utm_source=other#p'],
+  [bare + '?utm_source=chatgpt.com.example', bare + '?utm_source=chatgpt.com.example'],
+  [bare + '#?' + tracking, bare + '#?' + tracking],
+  [bare + '?X-Amz-Signature=abc&' + tracking, bare + '?X-Amz-Signature=abc&' + tracking],
+];
+const ref = '\uE200cite\uE202turn0search0\uE201';
+for (const [url, expected] of cases) {
+  const msg = {metadata:{content_references:[{matched_text:ref, items:[{url, title:url}]}]}};
+  assert.equal(rewriteReferences(ref, msg), '([' + expected + '](<' + expected + '>))');
+  const direct = ['\uE200url', url, 'Source\uE201'].join('\uE202');
+  assert.equal(rewriteReferences(direct, msg), '[Source](<' + expected + '>)');
+}
+const literal = '[Authored](' + bare + '?' + tracking + ')';
+assert.equal(rewriteReferences(literal + '\n\n`' + ref + '`', {}), literal + '\n\n`' + ref + '`');
+
 console.log('PASS: grouped response, thinking, no tool traffic, citation URLs, math, code, attachments, source');
