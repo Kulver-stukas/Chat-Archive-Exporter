@@ -113,6 +113,9 @@ async function inventory(dir,account,{check=()=>{},progress=()=>{}}={}){
     if(!row){issue('unsupported_or_deleted_legacy_resource',r?.path);continue;}
     candidates.push(row);
   }
+  const sourceClaims=new Map();
+  for(const row of candidates){const peers=sourceClaims.get(row.source)||[];peers.push(row);sourceClaims.set(row.source,peers);}
+  for(const [path,peers] of sourceClaims)if(peers.length>1){for(const row of peers)row.ambiguous=true;issue('ambiguous_legacy_physical_path',path);}
   for(const [,r] of scoped('metadata'))if(owned.has(prefixOf(r?.path))&&inside(r.path,prefixOf(r.path)))claimed.add(r.path);
   // Preserve all unclaimed originals, not merely files listed by a stale index.
   // Never infer identity from a filename or import unindexed bytes.
