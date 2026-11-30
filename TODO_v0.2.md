@@ -150,6 +150,12 @@ Primary legacy compatibility target: a Vault created by Chat Archive Exporter **
 
 The first browser-testable deliverable covers preview, verified local reuse of originals, scoped chat re-export and resume. Report verified original bytes reused and chats regenerated, with separate counts for fallback, retry and review. A regenerated chat with different bytes does not qualify its v1 Markdown for byte-equivalent cleanup. The final report provides the remaining review/recovery items even after a partially successful import. General v2 repair and journal compaction stay with rev.7.3. Independent Source enrollment/export stays with rev.8.
 
+### RC3 migration-first onboarding (2026-11-30)
+
+RC2 field acceptance: the stopped RC1 migration resumed; clean 0.1.9.10 migration refreshed 21 chats and copied 28 verified originals (30,144,459 bytes), all 49 targets hash verified, no integrity findings. No deletion of v1. Real multi-profile contention and full regression remain release gates.
+
+RC3 adds read-only scoped v1/v2 discovery, a normal-writer gate, explicit fresh-v2 choice, durable migration preparation and restoration of the previously active local monitoring state. A clean install does not silently activate legacy settings from a different browser. Pending accepted work and original enrollment policy remain local. Verify actual Chrome update/reinstall, pause/restore across worker restart, cancellation, mixed Vaults and original retention before release.
+
 ## Deleted objects / local archive cleanup (rev.9; deferred implementation)
 
 - [ ] Reserve a visible `Deleted/` directory in every workspace in Schema v2, with original container/resource hierarchy inside (e.g. `Deleted/Projects/{ProjectName}_{ShortID}/Sources/`, `Deleted/Chats/_Unassigned/`, `Deleted/Library/Generated/Images/`). Exact static subdirectory names are a design detail; ensure a removed project and a removed individual source can coexist without overwriting one another. No automatic purging.

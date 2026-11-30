@@ -55,6 +55,38 @@ async function assertQuiet(dir){
       throw Object.assign(Error('Legacy writer claim exists. Stop all v1 writers and review it before importing.'),{code:'VAULT_BUSY'});
   }catch(e){if(e?.name!=='NotFoundError')throw e;}
 }
+// Lightweight ownership probe for onboarding; no payload enumeration or hashing.
+async function probe(dir,account){
+  if(!V().storage.validAccount(account))throw Error('Verified workspace required.');
+  const global=await read(dir,INDEX);
+  if(global&&(global.schema!=='cae.vault-index.v1'||!['sources','chats','metadata'].every(k=>dict(global[k]))))
+    throw Error('Legacy global index has an unknown schema.');
+  const expected='ChatGPT/Workspace '+account.slice(0,8),prefixes=new Set([expected]),scoped=new Set();
+  for(const kind of ['sources','chats','metadata'])for(const [key,r] of Object.entries(global?.[kind]||{})){
+    if(!key.startsWith(account+'|'))continue;
+    const prefix=prefixOf(r?.path);
+    if(!inside(r?.path,prefix))throw Error('Invalid scoped legacy index path.');
+    prefixes.add(prefix);scoped.add(prefix);
+  }
+  let owned=false;
+  for(const prefix of prefixes){
+    const ledger=await read(dir,oldLedger(prefix)),cfg=await read(dir,prefix+'/_workspace_configuration.json');
+    const owner=cfg?.active_scope?.account_id||cfg?.identity?.account_id;
+    const foreign=ledger?.account_id&&ledger.account_id!==account||owner&&owner!==account;
+    if(foreign){
+      if(scoped.has(prefix)||ledger?.account_id===account||owner===account)throw Error('Conflicting legacy workspace ownership.');
+      continue;
+    }
+    const validLedger=ledger?.schema===WS&&ledger.account_id===account&&dict(ledger.chats);
+    if(ledger&&!validLedger)throw Error('Legacy workspace ledger has an unknown schema.');
+    if(validLedger||owner===account||scoped.has(prefix)){owned=true;continue;}
+    // A name alone never establishes ownership. An unindexed expected folder
+    // is ambiguous, not proof that the selected Vault is empty.
+    try{await V().parentDirectory(dir,prefix+'/placeholder',false);throw Error('Possible legacy workspace has no verified owner.');}
+    catch(e){if(e?.name!=='NotFoundError')throw e;}
+  }
+  return owned;
+}
 async function inventory(dir,account,{check=()=>{},progress=()=>{}}={}){
   if(!V().storage.validAccount(account))throw Error('Verified workspace required.');
   const issues=[],prefixes=new Set(),candidates=[],claimed=new Set(),names=new Map(),settings=[];
@@ -194,5 +226,5 @@ async function preferences(dir,record,account){
   const raw={schema:old.schema,account_id:account,chat:{...old.chat,enabled:false,sources:false},library:{enabled:false,monitorOnStart:false},export:old.export};
   return root.CAEPortablePreferences.clean(raw,account);
 }
-root.ChatArchiveLegacyV1=Object.freeze({inventory,confirm,assertQuiet,chatItem,specs,target,freshChat,preferences,providerId:'chatgpt'});
+root.ChatArchiveLegacyV1=Object.freeze({probe,inventory,confirm,assertQuiet,chatItem,specs,target,freshChat,preferences,providerId:'chatgpt'});
 })(globalThis);
