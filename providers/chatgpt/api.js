@@ -174,6 +174,7 @@
     return {
           gizmo: {
             id: p.id, workspace_id: p.workspace_id, instructions: p.instructions || '',
+            field_presence:Object.fromEntries(['instructions','created_at','updated_at','is_archived'].map(k=>[k,Object.hasOwn(p,k)]).concat(['description','theme','emoji'].map(k=>[k,!!p.display&&Object.hasOwn(p.display,k)]))),
             display: {name: p.display?.name || p.name || 'Unnamed project',
               description: p.display?.description || '', theme: p.display?.theme || null,
               emoji: p.display?.emoji || null},

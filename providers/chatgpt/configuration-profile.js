@@ -7,7 +7,7 @@ const {field:f,section:s,doc,has,scalar}=C;
 const providerId='chatgpt';
 const accountKeys=['about_user_message','about_model_message','name_user_message','role_user_message','traits_model_message','other_user_message',
   'personality_type_selection','personality_traits','enabled','traits_enabled','disabled_tools'];
-const traitLabels={warmth:'Warm',enthusiasm:'Enthusiastic',headers_and_lists:'Headers & lists',emojis:'Emojis',verbosity:'Verbosity'};
+const traitLabels={warmth:'Warm',warm:'Warm',enthusiasm:'Enthusiastic',enthusiastic:'Enthusiastic',headers_and_lists:'Headers & lists',headers_lists:'Headers & lists',emojis:'Emojis',emoji:'Emojis',verbosity:'Verbosity'};
 function sanitizeAccount(raw){
   const out={};
   for(const k of accountKeys){
@@ -59,13 +59,14 @@ function accountModel(r,account,original=null){
   const a=(key,label,verbatim=false,display=null)=>f(label,v[key],{verbatim,display,note:retained.has(key)?'Retained from an earlier capture; date not established.':null});
   const traits=v.personality_traits,characteristics=[];
   if(traits&&typeof traits==='object'&&!Array.isArray(traits)){
-    for(const [key,label] of Object.entries(traitLabels)){
+    for(const [key,label] of Object.entries(traitLabels).filter(([key])=>has(traits,key))){
       // Only literal enumerations with a verified textual meaning are mapped;
       // numeric or other provider encodings remain literal.
       const value=traits[key],labels={more:'More',default:'Default',less:'Less'};
       characteristics.push(f(label,value,{display:has(labels,value)?labels[value]:null,
         note:retained.has('personality_traits')?'This group includes retained choices.':null}));
     }
+    if(!characteristics.length)characteristics.push(a('personality_traits','Characteristics'));
   }else characteristics.push(a('personality_traits','Characteristics'));
   const personalities={default:'Default',professional:'Professional',friendly:'Friendly',candid:'Candid',quirky:'Quirky',efficient:'Efficient',nerdy:'Nerdy',cynical:'Cynical'};
   return doc('Account personalization',account,r.captured_at,[
@@ -96,7 +97,7 @@ function parseProject(text,id,account){
   const typed=C.terminalJSON(text,'Project configuration (JSON)');
   if(typed){
     if(typed.schema!=='cae.project-configuration.v1'||typed.id!==id||typed.workspace_id&&typed.workspace_id!==account)return null;
-    return {...projectRecord({id,workspace_id:typed.workspace_id,name:typed.name||h.name,...typed.values},typed.captured_at||h.captured),
+    return {...projectRecord({id,workspace_id:typed.workspace_id,name:typed.name||h.name,...Object.fromEntries(projectFields.filter(k=>has(typed.values,k)).map(k=>[k,typed.values[k]]))},typed.captured_at||h.captured),
       retained_fields:(Array.isArray(typed.retained_fields)?typed.retained_fields:[]).filter(x=>projectFields.includes(x))};
   }
   // Old Markdown used unescaped section delimiters and merged missing with
@@ -117,10 +118,10 @@ function parseProject(text,id,account){
   }
   for(const [k,l] of [['created_at','Created'],['updated_at','Updated'],['is_archived','Archived']]){
     const x=new RegExp('^\\| '+l+' \\| ([^\\r\\n|]+) \\|$','m').exec(text.split('\n').slice(0,12).join('\n'))?.[1];
-    if(x&&x!=='unknown')values[k]=k==='is_archived'?x==='yes':x;
+    if(x&&x!=='unknown')values[k]=k==='is_archived'?(x==='yes'?true:x==='no'?false:null):x;
   }
   return {schema:'cae.project-configuration.v1',id,workspace_id:h.owner,name:h.name,captured_at:h.captured,values,legacy:true,
-    retained_fields:[],original:ok?null:text};
+    retained_fields:[],ambiguous:!ok,original:text};
 }
 function mergeProject(old,fresh){
   if(!old)return fresh;

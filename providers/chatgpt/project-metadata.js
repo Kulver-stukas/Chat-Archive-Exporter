@@ -1,6 +1,8 @@
 /* Metadata rendering, with observed source download outcomes. No network calls. */
 (function (root) {
   'use strict';
+  const C=root.CAEConfigurationDocument||(typeof require==='function'?require('../../lib/configuration-document.js'):null);
+  const F=root.CAEConfigurationProfiles?.chatgpt||(typeof require==='function'?require('./configuration-profile.js'):null);
   const safe = value => ChatArchiveNormalize.safeFilename(String(value || 'Unknown'), 75);
   const q = value => JSON.stringify(value ?? null);
   const isDefined = v => v !== undefined && v !== null && v !== '';
@@ -77,31 +79,14 @@
       created_at: p.created_at || null,
       updated_at: p.updated_at || null,
       is_archived: Boolean(p.is_archived),
+      field_presence:p.field_presence||Object.fromEntries(['instructions','created_at','updated_at','is_archived'].map(k=>[k,Object.hasOwn(p,k)]).concat(['description','theme','emoji'].map(k=>[k,!!p.display&&Object.hasOwn(p.display,k)]))),
       connector_scopes_complete: raw?.connector_scopes_complete !== false,
       files: files.map(sourceFile),
       connectors: (raw?.connectors || []).map(sourceConnector)
     };
   }
-  function renderProject(p, capturedAt) {
-    const lines = [
-      `# Project: ${p.name}`,
-      '',
-      '| Property | Value |', '|---|---|',
-      `| Project ID | \`${p.id || ''}\` |`,
-      `| Workspace ID | \`${p.workspace_id || ''}\` |`,
-      `| Created | ${p.created_at || 'unknown'} |`,
-      `| Updated | ${p.updated_at || 'unknown'} |`,
-      `| Archived | ${p.is_archived ? 'yes' : 'no'} |`,
-      `| Snapshot captured | ${capturedAt} |`,
-      '',
-      '## Description', '', p.description || '(empty)', '',
-      '## Instructions', '', p.instructions || '(empty)', '',
-      '## Display settings', '',
-      fenced(JSON.stringify({ emoji: p.emoji, theme: p.theme }, null, 2), 'json'), '',
-      'The snapshot records the project configuration at export time, not the historical instructions for individual chats.',
-      'Project and account Memory content is intentionally excluded.', ''
-    ];
-    return lines.join('\n');
+  function renderProject(p,capturedAt){
+    return F.renderProjectRecord(F.projectRecord(p,capturedAt));
   }
   function compactText(value) {
     return String(value == null || value === '' ? 'unknown' : value)
@@ -158,26 +143,42 @@
     if(!m||!Number.isFinite(Date.parse(m[1])))return false;
     return previous===(projectDoc?renderProject(project,m[1]):renderSources(project,m[1]));
   }
-  function renderPersonalization(raw, capturedAt) {
-    const keys = ['about_user_message', 'about_model_message', 'name_user_message',
-      'role_user_message', 'traits_model_message', 'other_user_message',
-      'personality_type_selection', 'personality_traits', 'enabled', 'traits_enabled', 'disabled_tools'];
-    const personal = Object.fromEntries(keys.filter(k => Object.prototype.hasOwnProperty.call(raw || {}, k)).map(k => [k, raw[k]]));
-    const fields = [
-      ['about_model_message', 'Instructions for ChatGPT'],
-      ['about_user_message', 'About the user'],
-      ['other_user_message', 'Other custom instructions'],
-      ['traits_model_message', 'Model traits instructions']
-    ];
-    const lines = [
-      '# ChatGPT user personalization', '', `Snapshot captured: ${capturedAt}`, '',
-      'Only user personalization fields available from the active ChatGPT account are included. Memory is excluded.', ''
-    ];
-    for (const [key, title] of fields) {
-      if (isDefined(personal[key])) lines.push(`## ${title}`, '', fenced(personal[key], 'text'), '');
+  function renderPersonalization(raw,capturedAt,account='Current saved account'){
+    return F.renderAccount(F.accountRecord(raw,capturedAt),account);
+  }
+  // Existing v2 metadata may use either legacy Markdown or the typed appendix.
+  // Never infer values from edited or unverified files; the writer checks
+  // bytes before this merger is called.
+  function mergeReadableMetadata(path,previous,incoming,account){
+    if(path.endsWith('/_workspace_configuration.json')){
+      const merged=mergeWorkspaceConfiguration(previous,incoming,account);
+      return previous&&sameConfiguration(previous,merged)?previous:merged;
     }
-    lines.push('## Available settings (JSON)', '', fenced(JSON.stringify(personal, null, 2), 'json'), '');
-    return lines.join('\n');
+    const comparable=r=>{const x={...r};delete x.captured_at;delete x.original;delete x.legacy;delete x.ambiguous;return JSON.stringify(x);};
+    if(path.endsWith('/_personalization.md')){
+      const next=F.parseAccount(incoming),old=previous?F.parseAccount(previous):null;
+      if(!next||previous&&!old)throw Error('Personalization snapshot could not be decoded safely; preserved for review.');
+      const merged=F.mergeAccount(old,next);
+      if(previous&&old&&comparable(old)===comparable(merged)&&C.terminalJSON(previous,'Available settings (JSON)')?.schema==='cae.account-configuration.v1')return previous;
+      return F.renderAccount(merged,account);
+    }
+    if(path.endsWith('/_project.md')){
+      const typed=C.terminalJSON(incoming,'Project configuration (JSON)'),id=typed?.id;
+      if(!id)throw Error('Project configuration identity missing.');
+      const next=F.parseProject(incoming,id,account),old=previous?F.parseProject(previous,id,account):null;
+      if(!next||previous&&!old||old?.ambiguous&&!['instructions','description'].every(k=>C.has(next.values,k)))
+        throw Error('Project configuration could not be merged safely; previous snapshot retained.');
+      const merged=F.mergeProject(old,next);
+      if(previous&&old&&!old.legacy&&comparable(old)===comparable(merged))return previous;
+      return F.renderProjectRecord(merged);
+    }
+    if(path.endsWith('/_sources.md')){
+      const read=t=>C.terminalJSON(t,'Machine-readable inventory'),next=read(incoming),old=previous?read(previous):null;
+      if(!next||previous&&(!old||old.project_id!==next.project_id))throw Error('Source inventory identity could not be verified; previous snapshot retained.');
+      if(old?.connector_scopes_complete===true&&next.connector_scopes_complete!==true)return previous;
+      if(old&&comparable(old)===comparable(next))return previous;
+    }
+    return incoming;
   }
   function applyDownloads(project, report) {
     const map = new Map((report?.results || []).filter(r => r.project_id === project.id && r.file_id).map(r => [r.file_id, r]));
@@ -343,12 +344,12 @@
     }
     out.push({ path: `${prefix}/_workspace_configuration.json`, content: renderWorkspaceConfiguration(context,time) });
     out.push({ path: `${prefix}/_archive_report.md`, content: renderReport(context) });
-    if (context.personalization) out.push({ path: `${prefix}/_personalization.md`, content: renderPersonalization(context.personalization, time) });
+    if (context.personalization) out.push({ path: `${prefix}/_personalization.md`, content: renderPersonalization(context.personalization,time,context.active_scope?.account_id||'Current saved account') });
     return out;
   }
 
   const api = { normalizeProject, sourceFile, sourceConnector, renderProject, renderSources,
-    renderPersonalization, renderWorkspaceConfiguration, mergeWorkspaceConfiguration, sameConfiguration, sameProjectSnapshot, renderReport, entries, fenced, applyDownloads };
+    renderPersonalization, renderWorkspaceConfiguration, mergeWorkspaceConfiguration, sameConfiguration, sameProjectSnapshot, mergeReadableMetadata, renderReport, entries, fenced, applyDownloads };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ChatArchiveMeta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : self);

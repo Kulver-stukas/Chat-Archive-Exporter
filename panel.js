@@ -1396,12 +1396,14 @@
   }
   function configurationReset(message){
     configurationLoadToken++;configurationLoading=false;configurationSnapshot=null;configurationBinding=null;
-    configurationAttempt=null;configurationRefreshJob=null;configurationProjectId=null;
+    configurationAttempt=null;
+    if(configurationRefreshJob?.account!==(configurationLive()?state.scope?.accountId:state.lastVerifiedWorkspace?.accountId))configurationRefreshJob=null;
+    configurationProjectId=null;
     $('configurationContent')?.replaceChildren();$('configurationWarningText').textContent='';
     $('configurationWarnings').classList.add('hidden');
     $('configurationOwner').textContent='Saved workspace configuration · read only';
     $('configurationReadStatus').textContent=message||'Read archived settings from the connected Vault. No provider requests.';
-    $('configurationRefreshStatus').textContent='';
+    if(!configurationRefreshJob)$('configurationRefreshStatus').textContent='';
     $('configurationProject').replaceChildren(new Option('Choose a project',''));
     $('configurationSearch').value='';
   }
@@ -1411,16 +1413,16 @@
     if(configurationRefreshJob&&configurationRefreshJob.account!==(configurationLive()?state.scope.accountId:state.lastVerifiedWorkspace?.accountId)){
       configurationRefreshJob=null;$('configurationRefreshStatus').textContent='';
     }
-    const snap=configurationSnapshot,valid=!!snap&&configurationCurrent(configurationBinding),live=configurationLive(),remembered=state.lastVerifiedWorkspace;
+    const snap=configurationSnapshot,valid=!!snap&&snap.account===configurationBinding?.account&&configurationCurrent(configurationBinding),live=configurationLive(),remembered=state.lastVerifiedWorkspace;
     $('configurationOffline').classList.toggle('hidden',live||!remembered);
     if(remembered)$('configurationOffline').textContent='Read last verified workspace: '+remembered.display;
     $('configurationOffline').disabled=configurationLoading;
     $('configurationReload').disabled=configurationLoading||!live||!state.directory;
     $('configurationRefresh').disabled=!live||!state.directory||onboardingBlocked()||state.busy||manualSubmitting||configurationLoading||!!configurationRefreshJob?.active;
     const project=valid&&globalThis.CAEConfigurationReader?.projectFor(snap,configurationProjectId);
-    $('configurationDownload').disabled=!valid||configurationDownloadBusy||(configurationScope==='account'?!snap.accountData&&!snap.accountDoc.original:
+    $('configurationDownload').disabled=!valid||configurationLoading||configurationDownloadBusy||(configurationScope==='account'?!snap.accountData&&!snap.accountDoc.original:
       configurationScope==='workspace'?!snap.workspaceAvailable&&!snap.projects.some(p=>p.doc):!project?.doc);
-    $('configurationDownloadAll').disabled=!valid||configurationDownloadBusy||(!snap.workspaceAvailable&&!snap.accountData&&!snap.accountDoc.original&&!snap.projects.some(p=>p.doc||p.sourceText));
+    $('configurationDownloadAll').disabled=!valid||configurationLoading||configurationDownloadBusy||(!snap.workspaceAvailable&&!snap.accountData&&!snap.accountDoc.original&&!snap.projects.some(p=>p.doc||p.sourceText));
     if(uiView==='configuration'&&live&&state.directory&&!configurationLoading&&!valid&&
        (auto||!configurationAttempt||configurationAttempt.context!==contextGeneration||configurationAttempt.dir!==state.directory||configurationAttempt.account!==state.scope.accountId)){
       loadConfiguration(false).catch(fail);
@@ -1493,7 +1495,7 @@
   }
   function renderConfiguration(){
     if(!$('configurationSection'))return;
-    const snap=configurationSnapshot,valid=snap&&configurationCurrent(configurationBinding),target=$('configurationContent');
+    const snap=configurationSnapshot,valid=snap&&snap.account===configurationBinding?.account&&configurationCurrent(configurationBinding),target=$('configurationContent');
     for(const [id,value] of [['configurationAccount','account'],['configurationWorkspace','workspace'],['configurationProjects','projects']]){
       $(id).classList.toggle('selected',configurationScope===value);$(id).setAttribute('aria-pressed',String(configurationScope===value));
     }
@@ -1533,6 +1535,7 @@
     if(!ChatArchivePaths.isProject(id))return;
     configurationScope='projects';configurationProjectId=id;$('configurationSearch').value='';
     route('configuration');
+    configurationProjectId=id;
     if(configurationSnapshot)renderConfiguration();
   }
   function configurationObserveJob(job){
@@ -1568,7 +1571,7 @@
   });
   $('configurationDownload')?.addEventListener('click',()=>{
     try{
-      if(!configurationCurrent(configurationBinding)||!configurationSnapshot)throw Error('Reload the saved snapshot for this workspace.');
+      if(configurationLoading||!configurationCurrent(configurationBinding)||!configurationSnapshot||configurationSnapshot.account!==configurationBinding.account)throw Error('Reload the saved snapshot for this workspace.');
       const d=globalThis.CAEConfigurationReader.single(configurationSnapshot,configurationScope,configurationProjectId);
       downloadBlob(new Blob([d.text],{type:'text/markdown;charset=utf-8'}),d.name);
       status('Configuration Markdown download started.');
@@ -1577,7 +1580,7 @@
   $('configurationDownloadAll')?.addEventListener('click',async()=>{
     if(configurationDownloadBusy)return;
     const b=configurationBinding,snap=configurationSnapshot;
-    if(!snap||!configurationCurrent(b)){fail(Error('Reload the saved configuration first.'));return;}
+    if(configurationLoading||!snap||snap.account!==b?.account||!configurationCurrent(b)){fail(Error('Reload the saved configuration first.'));return;}
     configurationDownloadBusy=true;configurationControls();
     try{
       const zip=await ChatArchiveZip.makeZip(globalThis.CAEConfigurationReader.bundle(snap));

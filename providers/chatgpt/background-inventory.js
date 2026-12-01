@@ -70,7 +70,7 @@
           archived:chat.archiveObserved===true?chat.archived===true:Boolean(item.archived)};
     return {output,projectId,project,gptId,gptName};
   }
-  async function process(c,task,{page,ledger,known,offline,P,readMetadata,writeMetadata,hasMetadata,projectResult,candidate,note,wake}){
+  async function process(c,task,{page,ledger,known,offline,P,readMetadata,writeMetadata,writeOverview=async()=>({status:'skipped'}),hasMetadata,projectResult,candidate,note,wake}){
     switch(task.kind){
       case 'config_identity':{
         const result=await page({kind:'config_identity'});
@@ -173,6 +173,7 @@
         const unchanged=ChatArchiveMeta.sameConfiguration(previous,merged);
         const result=unchanged?{status:'skipped'}:await writeMetadata(path,merged);
         if(result.status==='conflict')note(c,'Workspace configuration local edit preserved.','warning');
+        else {const overview=await writeOverview();if(overview.status==='conflict')note(c,'Configuration overview local edit preserved.','warning');}
         c.config_run=null;
         P.enqueue(c,{id:'personalization',kind:'personalization',notBefore:0});
         return 'Active workspace configuration '+result.status+'; '+run.warnings.length+' inventory warnings.';
@@ -215,6 +216,7 @@
           const result=ChatArchiveMeta.sameConfiguration(prior,merged)?{status:'skipped'}:
             await writeMetadata(rootPath,merged);
           if(result.status==='conflict')note(c,'Workspace configuration local edit preserved.','warning');
+          else {const overview=await writeOverview();if(overview.status==='conflict')note(c,'Configuration overview local edit preserved.','warning');}
           if(hasMetadata(c.prefix+'/_personalization.md'))
             P.enqueue(c,{id:'personalization',kind:'personalization'});
         }
@@ -229,7 +231,8 @@
       }
       case 'personalization':{
         const p=await page({kind:'personalization'}),path=c.prefix+'/_personalization.md';
-        await writeMetadata(path,ChatArchiveMeta.renderPersonalization(p,new Date().toISOString()));
+        const r=await writeMetadata(path,ChatArchiveMeta.renderPersonalization(p,new Date().toISOString(),c.account_id));
+        if(r.status==='conflict')note(c,'Personalization local edit preserved.','warning');
         return 'Existing personalization snapshot updated.';
       }
       case 'hint':{
