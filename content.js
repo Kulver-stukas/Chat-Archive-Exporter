@@ -13,7 +13,7 @@
   });
   const providerApi=globalThis.ChatArchiveProviders.legacyApi(()=>globalThis.ChatArchiveApi);
   const allowedTypes = new Set(['CAE_STATUS', 'CAE_LIST', 'CAE_GET_CHAT', 'CAE_CONTEXT',
-    'CAE_SOURCE_START', 'CAE_SOURCE_READ', 'CAE_SOURCE_CLOSE', 'CAE_BG_PAGE', 'CAE_LIBRARY_INVENTORY', 'CAE_LIBRARY_PAGE', 'CAE_LIBRARY_CANCEL', 'CAE_ASSET_START', 'CAE_ATTACHMENT_START']);
+    'CAE_SOURCE_START', 'CAE_SOURCE_READ', 'CAE_SOURCE_CLOSE', 'CAE_BG_PAGE', 'CAE_LIBRARY_INVENTORY', 'CAE_LIBRARY_PAGE', 'CAE_LIBRARY_CANCEL', 'CAE_ASSET_START', 'CAE_ATTACHMENT_START','CAE_CONVERSATION_LIFECYCLE']);
   let sourceOwner = null;
   chrome.runtime.onConnect.addListener(port => {
     if (port.name !== 'CAE_API' || (port.sender?.id && port.sender.id !== chrome.runtime.id)) return;
@@ -81,6 +81,8 @@
               includeConfiguration: msg.includeConfiguration !== false,
               observedGpts: Array.isArray(msg.observedGpts) ? msg.observedGpts : []
             }) });
+        } else if(msg.type==='CAE_CONVERSATION_LIFECYCLE') {
+          send(msg.id,{result:await providerApi.conversationLifecycle(msg.chatId,msg.expectedAccountId)});
         } else if (msg.type === 'CAE_GET_CHAT') {
           if (!msg.chat?.id || !/^[a-zA-Z0-9-]{10,100}$/.test(msg.chat.id)) throw new Error('Invalid chat identifier.');
           send(msg.id, { result: await providerApi.getChat(msg.chat, msg.expectedAccountId, {background:Boolean(msg.background)}) });

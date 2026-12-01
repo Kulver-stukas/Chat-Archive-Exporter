@@ -788,11 +788,11 @@
     for(const [id,r] of Object.entries(e.value.records)){
       if(!r||listed.has(id))continue;
       retained.push({id,title:r.title,projectId:r.project_id,project:r.project_id?state.projects.find(p=>p.id===r.project_id)?.name||r.path.slice(e.value.prefix.length+1).split('/')[0]:'',
-        gptId:r.gpt_id,gptName:r.gpt_name,created:r.created,updated:r.updated,archived:r.archived,localOnly:true});
+        gptId:r.gpt_id,gptName:r.gpt_name,created:r.created,updated:r.updated,archived:r.archived,localOnly:true,deleted:r.deleted===true});
     }
     return [...state.chats,...retained];
   }
-  function providerState(c){return c.localOnly?'unavailable':state.listSource!=='live_api'?'unknown':c.archived?'archived':'active';}
+  function providerState(c){return c.localOnly?(c.deleted?'deleted':'unavailable'):state.listSource!=='live_api'?'unknown':c.archived?'archived':'active';}
   function filteredChats(){
     const query=$('search').value.toLocaleLowerCase().trim(),container=$('chatContainer').value,archived=$('chatArchived').value;
     const remote=$('chatProviderState')?.value||'all';
@@ -810,9 +810,9 @@
     $('chatArchiveHint').textContent='Vault currency and ChatGPT archive status are independent.'+(retained?' '+retained+' saved chat(s) not listed by ChatGPT; retained without inferring deletion.':'')+(!state.listComplete&&state.listSource==='live_api'?' Provider inventory incomplete.':'');
     $('chatArchiveHint').classList.toggle('hidden',!rows.length);
     for(const c of rows){
-      const kind=chatKind(c),id=kind==='project'?ChatArchivePaths.canonical(c.projectId):kind==='gpt'?ChatArchivePaths.gptId(c.gptId||c.projectId):'unassigned';
+      const kind=c.deleted?'trash':chatKind(c),id=kind==='trash'?'trash':kind==='project'?ChatArchivePaths.canonical(c.projectId):kind==='gpt'?ChatArchivePaths.gptId(c.gptId||c.projectId):'unassigned';
       const key=kind+':'+id;
-      if(!all.has(key))all.set(key,{id:key,name:kind==='project'?'Project - '+(c.project||id):kind==='gpt'?'GPT - '+ChatArchivePaths.gptLabel(id,c.gptName):'Without Project',entries:[]});
+      if(!all.has(key))all.set(key,{id:key,name:kind==='trash'?'Trash — confirmed deleted':kind==='project'?'Project - '+(c.project||id):kind==='gpt'?'GPT - '+ChatArchivePaths.gptLabel(id,c.gptName):'Without Project',entries:[]});
       all.get(key).entries.push(c);
     }
     for(const p of state.projects){
@@ -828,7 +828,7 @@
         hint:g.emptyProjectId?'No conversations. Selection exports this Project configuration and Sources.':null,
         countText:visible.length===g.entries.length?String(visible.length):`${visible.length}/${g.entries.length}`,
         items:visible.map(c=>{const a=chatArchiveStatus(c);return {id:c.id,title:c.title,
-          note:[c.updated?'Updated '+new Date(typeof c.updated==='number'?c.updated*1000:c.updated).toLocaleDateString():'',c.localOnly?'Not listed; deletion unverified':c.archived?'ChatGPT archive':''].filter(Boolean).join(' · '),
+          note:[c.updated?'Updated '+new Date(typeof c.updated==='number'?c.updated*1000:c.updated).toLocaleDateString():'',c.deleted?'Deleted at provider; local copy retained':c.localOnly?'Not listed; deletion unverified':c.archived?'ChatGPT archive':''].filter(Boolean).join(' · '),
           selectable:!c.localOnly,archived:a==='current',badge:a==='current'?'up to date':a==='outdated'?'update pending':a==='saved'?'saved':'',
           reason:a==='current'?'Current revision in the saved Vault index; not a live file-integrity audit.':a==='outdated'?'Saved revision differs from the last conversation list.':undefined};})});
     }
@@ -1606,6 +1606,7 @@
   let reconciliation=null;
   $('reviewReconciliation')?.addEventListener('click',async()=>{
     reconciliation=null;$('refreshReviewedChats').disabled=true;$('downloadReconciliation').disabled=true;
+    $('trashCandidates')?.replaceChildren();if($('moveConfirmedChats'))$('moveConfirmedChats').disabled=true;
     const btn=$('reviewReconciliation');btn.disabled=true;
     try{
       const b=maintenanceBindingNow();
@@ -1619,13 +1620,23 @@
       for(const [id,r] of Object.entries(e.value.records)){
         if(!r){rows.push({id,state:'invalid_index'});continue;}
         const live=ids.get(id);
-        rows.push({id,title:r.title,path:r.path,state:live?(live.archived?'archived':'active'):'not_listed',vault:live?chatArchiveStatus(live):'retained'});
+        rows.push({id,title:r.title,path:r.path,state:live?(live.archived?'archived':'active'):r.deleted?'deleted':'not_listed',vault:live?chatArchiveStatus(live):'retained'});
       }
       const items=state.chats.filter(c=>e.value.records[c.id]).map(c=>({...c}));
       const report={schema:'cae.reconciliation.v1',account_id:b.account,observed_at:new Date().toISOString(),
         inventory_complete:state.listComplete===true,warnings:state.warnings||[],rows,
         unsaved:state.chats.filter(c=>!Object.hasOwn(e.value.records,c.id)).map(c=>({id:c.id,title:c.title,archived:c.archived===true}))};
-      reconciliation={b,items,report};
+      reconciliation={b,items,report,candidates:[]};
+      const target=$('trashCandidates');
+      if(target&&report.inventory_complete){
+        for(const row of rows.filter(x=>x.state==='not_listed')){
+          const label=document.createElement('label'),box=document.createElement('input'),caption=document.createElement('span');
+          label.className='inline-option';box.type='checkbox';caption.textContent='I verified deletion in ChatGPT: '+row.title+' ['+row.id.slice(0,8)+']';
+          label.append(box,caption);target.append(label);
+          reconciliation.candidates.push({id:row.id,record:{...e.value.records[row.id]},box});
+          box.addEventListener('change',()=>{$('moveConfirmedChats').disabled=!reconciliation?.candidates.some(x=>x.box.checked);});
+        }
+      }
       const missing=rows.filter(r=>r.state==='not_listed').length;
       $('reconciliationStatus').textContent=items.length+' indexed chats available for recheck; '+missing+' retained, not listed; '+report.unsaved.length+' unsaved provider chats. '+(report.inventory_complete?'Inventory complete.':'Inventory incomplete; absence cannot be evaluated.');
       $('refreshReviewedChats').disabled=!items.length;$('downloadReconciliation').disabled=false;
@@ -1637,6 +1648,38 @@
       $('refreshReviewedChats').disabled=true;
       await exportChats(r.items,{destination:'vault',mode:'all',forceRefresh:true,selectionCount:r.items.length});
     }catch(e){fail(e);}
+  });
+  $('moveConfirmedChats')?.addEventListener('click',async()=>{
+    const r=reconciliation,button=$('moveConfirmedChats'),line=$('trashStatus');
+    if(!r||!integrityCurrent(r.b)||!r.report.inventory_complete||state.busy||manualJob?.active||onboardingBlocked())return;
+    const selected=r.candidates.filter(x=>x.box.checked);if(!selected.length)return;
+    button.disabled=true;const V=ChatArchiveVault,results=[];
+    try{
+      const before=Date.now();await ensureListLoaded(true);maintenanceCheck(r.b);
+      if(!state.listComplete||state.listLoadedAt<before)throw Error('Fresh complete provider inventory required.');
+      for(const row of selected){
+        maintenanceCheck(r.b);
+        if(state.chats.some(c=>c.id===row.id)){results.push({id:row.id,state:'listed_again'});continue;}
+        const response=await call('CAE_CONVERSATION_LIFECYCLE',{chatId:row.id,expectedAccountId:r.b.account});
+        maintenanceCheck(r.b);
+        if(response?.id!==row.id||!['deleted','unavailable'].includes(response.state)){results.push({id:row.id,state:'provider_available'});continue;}
+        const at=new Date().toISOString(),unlock=await V.acquireLock(true);if(!unlock)throw Error('Vault busy; retry after writers release.');
+        let release;
+        try{
+          maintenanceCheck(r.b);release=await V.acquireVaultGuard(r.b.dir,unlock,{workspaceId:r.b.account,operation:'manual_export'});
+          maintenanceCheck(r.b);const reg=await V.registeredWorkspace(r.b.dir,r.b.account);
+          if(!reg?.prefix)throw Error('Vault registration changed.');
+          const store=await V.openStore(r.b.dir,{requireGuard:true});
+          await store.useWorkspace(reg.prefix,r.b.account);maintenanceCheck(r.b);
+          const outcome=await store.trashChat(row.id,row.record,{at,evidence:response.state==='deleted'?'provider_flag':'user_confirmed'});
+          results.push({id:row.id,observation:response,outcome});
+        }finally{try{await release?.();}finally{await unlock();}}
+      }
+      line.textContent=results.filter(x=>['saved','recovered'].includes(x.outcome?.status)).length+' chat(s) moved to Trash. Remaining selections retained.';
+    }catch(e){line.textContent=e.message;fail(e);}finally{
+      r.report.trash_results=results;for(const x of selected)x.box.checked=false;
+      await refreshChatVault(true);renderChats();
+    }
   });
   $('downloadReconciliation')?.addEventListener('click',()=>{if(reconciliation&&integrityCurrent(reconciliation.b))exportDiagnosticJson(reconciliation.report,'CAE-reconciliation');});
   $('downloadLibraryDiagnostics')?.addEventListener('click',async()=>{

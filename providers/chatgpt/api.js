@@ -433,6 +433,20 @@
       personalization_requested: includePersonalization, warnings };
   }
 
+  // A 403/404/410 is evidence of unavailability, never a deletion flag.
+  async function conversationLifecycle(id,expectedAccountId){
+    if(!/^[a-zA-Z0-9-]{10,100}$/.test(id||'')||!expectedAccountId)throw Error('Verified conversation and workspace required.');
+    const check=async()=>{const s=await status(true);if(!s.observed||s.accountId!==expectedAccountId)throw Error('Workspace changed during lifecycle check.');};
+    await check();
+    let raw,http=200;
+    try{raw=await getJSON('/backend-api/conversation/'+encodeURIComponent(id),0,{expectedAccountId});}
+    catch(e){if(![403,404,410].includes(e.httpStatus))throw e;http=e.httpStatus;}
+    await check();
+    if(http!==200)return {id,state:'unavailable',http_status:http};
+    if(raw?.conversation_id!==id&&raw?.id!==id)throw Error('Conversation identity could not be verified.');
+    if(raw.is_deleted===true)return {id,state:'deleted',http_status:200};
+    return {id,state:raw.is_archived===true?'archived':'active',http_status:200};
+  }
   async function getChat(item, expectedAccountId = '', options = {}) {
     const s = await status();
     if (expectedAccountId && expectedAccountId !== s.accountId) throw new Error('Workspace changed; export stopped.');
@@ -963,7 +977,7 @@
     }
   }
 
-  const operations = { status, listAll, getChat, getWorkspaceSnapshot, sourceLocation, backgroundPage, libraryInventory, libraryPage, assetLocation, attachmentLocation };
+  const operations = { status, listAll, getChat, getWorkspaceSnapshot, sourceLocation, backgroundPage, libraryInventory, libraryPage, assetLocation, attachmentLocation, conversationLifecycle };
   // Legacy wire facade; no HTTP client or credential is exposed by it.
   window.ChatArchiveApi = operations;
 })();
