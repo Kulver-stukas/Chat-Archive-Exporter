@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/library-vault.js","lib/vault-integrity.js","lib/library-policy.js","lib/sync-policy.js","lib/vault-transfer.js","lib/export-selection.js","lib/sync.js","providers/chatgpt/background-inventory.js"];
+const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/library-vault.js","lib/vault-integrity.js","lib/library-policy.js","lib/sync-policy.js","lib/vault-transfer.js","lib/export-selection.js","lib/sync.js","lib/configuration-writer.js","providers/chatgpt/background-inventory.js"];
 const code=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 const run=async function runCommonWriterFixture(code){
   'use strict';
@@ -167,11 +167,12 @@ const run=async function runCommonWriterFixture(code){
   const Source={plan:()=>[sp],decode:(_b,len)=>{if(len!==payload.length)throw Error('bad chunk');return payload;}};
   const transfer={};new Function('globalThis','ChatArchiveHash','ChatArchiveSources',code['lib/vault-transfer.js'])(transfer,a.H,Source);
   const layout={projectPath:()=>PA+'/'+dir};
-  const meta={normalizeProject:p=>p,applyDownloads:(p,r)=>{p.downloads=r.results;},renderProject:()=> '# Project',renderSources:p=>JSON.stringify(p.downloads)};
+  const meta={normalizeProject:p=>p,applyDownloads:(p,r)=>{p.downloads=r.results;},renderProject:()=> '# Project',renderSources:p=>JSON.stringify(p.downloads),mergeReadableMetadata:(_path,_previous,incoming)=>incoming};
+  a.root.ChatArchiveMeta=meta;new Function('globalThis',code['lib/configuration-writer.js'])(a.root);
   const sync=code['lib/sync.js'];const begin=sync.indexOf('  function rememberSource('),end=sync.indexOf('  async function drainBuffered(',begin);
   if(begin<0||end<0)throw Error('fixture anchors changed');
   const funcs=new Function('P','I','V','root','ChatArchiveMeta','ChatArchiveSources','ChatArchiveVaultTransfer','layoutFor','note','has','wake',sync.slice(begin,end)+'\nreturn {projectResult,process};')(
-    P,P.INTERVALS,V,{ChatArchiveBackgroundInventory:{process:async()=>null}},meta,Source,transfer.ChatArchiveVaultTransfer,()=>layout,()=>{},(o,k)=>Object.hasOwn(o||{},k),()=>{});
+    P,P.INTERVALS,V,{ChatArchiveBackgroundInventory:{process:async()=>null},CAEConfigurationWriter:a.root.CAEConfigurationWriter},meta,Source,transfer.ChatArchiveVaultTransfer,()=>layout,()=>{},(o,k)=>Object.hasOwn(o||{},k),()=>{});
   cfg.queue=[];await funcs.projectResult(cfg,{id,name:'My Project',workspace_id:A,connectors:[],connector_scopes_complete:false},g.s,[],layout);
   const task=cfg.queue.find(x=>x.kind==='source');
   ok(task?.job.key===sp.key&&task.repair&&cfg.source_outcomes[sp.key].status==='queued','real projectResult queues missing tracked source');

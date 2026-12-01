@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/vault-maintenance.js","providers/chatgpt/project-metadata.js"];
+const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/vault-maintenance.js","lib/configuration-document.js","providers/chatgpt/configuration-profile.js","providers/chatgpt/project-metadata.js"];
 const code=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 const run=async function runRepairFixture(code){
   'use strict';
@@ -66,7 +66,7 @@ const run=async function runRepairFixture(code){
     return {p,s,release:async()=>{try{await shared();}finally{await lock();}}};
   };
   new Function('globalThis','TextEncoder','TextDecoder',code['lib/vault-maintenance.js'])(a.root,Enc,Dec);
-  new Function('globalThis',code['providers/chatgpt/project-metadata.js'])(a.root);
+  for(const path of ['lib/configuration-document.js','providers/chatgpt/configuration-profile.js','providers/chatgpt/project-metadata.js'])new Function('globalThis',code[path])(a.root);
   const M=a.root.ChatArchiveVaultMaintenance,Meta=a.root.ChatArchiveMeta;
   const get=async path=>{const loc=await V.lookupFile(root,path);return loc?(await loc.handle.getFile()).text():null;};
   const seed=(path,text)=>V.writeFile(root,path,text); // fixture only, outside runtime guard

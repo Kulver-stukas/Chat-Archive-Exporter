@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","providers/chatgpt/project-metadata.js"];
+const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/configuration-document.js","providers/chatgpt/configuration-profile.js","providers/chatgpt/project-metadata.js"];
 const code=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 const run=async function runMaintenanceFixture(code){
   'use strict';
@@ -101,7 +101,7 @@ const run=async function runMaintenanceFixture(code){
   ok((await W.inspectMaintenanceClaims(root)).length===0,'maintenance released');
   // Exercise the real metadata renderer and writer together. Capture times
   // differ; only actual semantic changes or missing/divergent bytes write.
-  new Function('globalThis',code['providers/chatgpt/project-metadata.js'])(a.root);
+  for(const path of ['lib/configuration-document.js','providers/chatgpt/configuration-profile.js','providers/chatgpt/project-metadata.js'])new Function('globalThis',code[path])(a.root);
   const M=a.root.ChatArchiveMeta;
   const g=await open(V,A);
   const project={name:'Test',id:'g-p-test',workspace_id:A,instructions:'Preserve instructions',files:[{name:'a.txt',file_id:'file_a',category:'uploaded',download_status:'saved',local_path:'local/a.txt'}],connectors:[],connector_scopes_complete:true};
