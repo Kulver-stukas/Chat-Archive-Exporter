@@ -38,6 +38,17 @@ The current release work is Markdown conversation archival in Vault. Rev.7.3 Sta
 
 **Dependency.** Agree the minimum normalized record with the first real adapters. Grow it when a provider supplies a capability the archive needs. ChatGPT citation markers, Work-specific event names and Library URLs are decoded inside the ChatGPT adapter; other providers supply equivalent information only where available. Provider research and renderer prototypes can run alongside Vault work. The Stage A store candidate can ship with the current ChatGPT adapter and Markdown.
 
+### Archived personalization and configuration
+
+CAE archives the settings that accompany conversations as well as the conversations themselves. In v0.2, make these settings discoverable in the side panel and readable in the Vault and in standalone downloads. The two work packages below share a scoped snapshot model and can progress alongside the existing three tracks. Issue #12 retains its existing release priority.
+
+| Work package | User outcome | Deliverable |
+| --- | --- | --- |
+| Configuration reader (#13) | Open the saved account personalization or the instructions of a specific project, copy the exact value and identify which capture it came from. | A Configuration tab with Account, Workspace and Projects views. ChatGPT supplies familiar field groups, labels and values. The shared viewer also works with other providers' supported sections. |
+| Readable metadata export (#14) | Read the archived configuration directly in Obsidian, or download a section, a project or the complete workspace configuration. | Markdown generated from the same fields as the reader. A complete configuration download contains an overview and linked documents in a ZIP. |
+
+The baseline already includes account `_personalization.md`, per-project `_project.md` and `_sources.md`, and `_workspace_configuration.json`. Tools → Workspace & Vault → Snapshot workspace to Vault is the existing manual capture entry point. Global instructions and instructions saved for a particular project have distinct owners. A snapshot describes values at its capture time. Account and project Memory remain excluded.
+
 ### Stage A implementation log (Issue #11)
 
 Stage A RC1 (manifest `0.2.0.17`) integrates the work below. Intended successor to 0.1.9.10; runtime ZIP for UAT, not publication approval. CI failure must remain visible and blocks promotion.
@@ -68,6 +79,9 @@ Stage A RC1 (manifest `0.2.0.17`) integrates the work below. Intended successor 
 - [ ] Test clean v2 initialization and re-export, ordinary authenticated Chrome/Edge workflows, provider/workspace isolation, cross-profile contention and interrupted writes. Test maintenance after v2 activation; do not require backward-compatible migration/rollback of v1 indexes.
 
 ## UI (after storage prerequisites; issues #5, #9, #10)
+
+- [ ] **Configuration reader (#13).** Add a top-level panel tab with the verified workspace and last successful capture. Account shows profile, response style/characteristics and custom instructions. Workspace shows the recorded inventories with coverage. Projects opens a searchable project list, with a shortcut from each project in Chats. Show project instructions first, followed by description, appearance and sources. Resolve by provider/workspace/project ID.
+- [ ] Use adapter-declared labels, ordering, supported options and value types in a shared read-only viewer. Preserve complete multiline instructions for copying, show named option values in the provider's terminology, and distinguish explicit false, empty, absent and partial data. Open existing scoped snapshots offline. Refresh is explicit; retain verified data and its date when a refresh fails. When archives lack typed values, use the saved evidence and expose the existing file. Test narrow-panel use, two equal project names, account switching during refresh, older Vaults, and a second provider fixture.
 
 - [x] Chats: derive `archived` from the saved current Vault revision, including background exports, independently of the provider archive flag. Keep uncertain results in All chats; show older revisions as update pending.
 - [ ] Confirm Chats behavior on existing archives in two real profiles (issue #9).
@@ -244,6 +258,9 @@ RC3 field report: copied originals were present but Library displayed No saved i
 No new providers or extra permissions in the architecture-only v0.2.0 milestone. No account/project Memory extraction.
 
 ## Manual download formats (track 3)
+
+- [ ] **Readable configuration export (#14).** Enrich the existing `_personalization.md` and `_project.md`. Add a linked `_workspace_configuration.md` next to the machine-readable workspace JSON. Use short property/value rows for scalar options, lists for traits, tools and inventories, and dedicated verbatim sections for user-entered text. Link existing `_sources.md` from its own project. Use actual registered paths and preserve field values, coverage and scope.
+- [ ] Support Download Markdown for a section or a project and a linked Markdown ZIP for the complete configuration. A project-only download includes only its project. Opening or downloading a saved snapshot requires no chat bodies, original binaries or Vault writes. Apply the same rendering to manual/background configuration saves, retain verified data across partial refreshes and avoid timestamp-only rewrites. Test UI/Markdown parity, exact instruction text including fences and Unicode, old snapshots, complete offline links and distinct project IDs.
 
 Future scope; delivery revision open. Add a format choice to manual download of the current chat or selected messages. When several chats are selected, the ZIP can contain one document per chat and the requested companion originals. The Vault archival path always uses Markdown. Test the download path independently of archive enrollment and synchronization.
 
