@@ -132,7 +132,7 @@
     try { await listMain(false); }
     catch (e) { warnings.push('Main conversation list incomplete: ' + e.message); }
     try { await listMain(true); }
-    catch (e) { if (e.httpStatus !== 404 && e.httpStatus !== 405) warnings.push('Archived conversation list incomplete: ' + e.message); }
+    catch (e) { warnings.push('Archived conversation list incomplete: ' + e.message); }
     if (!chats.size && !projects.size) throw new Error(`No chats or projects were listed. ${warnings.join(' ')}`);
     // Resolve UI labels without retrieving hidden GPT instructions, Knowledge,
     // neighboring accounts, or other configuration. Never block chat listing.
@@ -155,8 +155,8 @@
         warnings.push('Some GPT display names could not be resolved.');}
     }
     const endScope = await status(true);
-    if (startingScope.accountId && endScope.accountId && startingScope.accountId !== endScope.accountId)
-      throw new Error('Workspace changed during listing. Reload ChatGPT and try again.');
+    if (!endScope.observed || startingScope.accountId !== endScope.accountId)
+      throw new Error('Workspace changed or could not be verified during listing. Reload ChatGPT and try again.');
     return { scope: startingScope, items: [...chats.values()], projects: [...projects.values()], warnings };
   }
   function canonicalProjectId(value) {

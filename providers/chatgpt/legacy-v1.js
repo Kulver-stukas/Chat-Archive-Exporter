@@ -169,12 +169,9 @@ async function inventory(dir,account,{check=()=>{},progress=()=>{}}={}){
     try{
       const prefs=await read(dir,prefix+'/.preferences.json');
       if(prefs?.schema==='cae.workspace-preferences.v1'&&prefs.account_id===account){
-        const clean={schema:prefs.schema,account_id:account};
-        if(['active','workspace'].includes(prefs.chat?.scope)&&['tracked','tracked_and_new'].includes(prefs.chat?.enrollment))
-          clean.chat={enabled:false,sources:false,scope:prefs.chat.scope,enrollment:prefs.chat.enrollment};
-        if(prefs.library)clean.library={enabled:false,monitorOnStart:false};
-        if(prefs.export&&Object.keys(root.ChatArchiveExportSelection.DEFAULTS).every(k=>typeof prefs.export[k]==='boolean'))
-          clean.export=root.ChatArchiveExportSelection.preferences(prefs.export);
+        // Portable preferences are user choices, not running controller state.
+        // Onboarding independently holds both writers until import is complete.
+        const clean=root.CAEPortablePreferences.clean(prefs,account);
         settings.push({path:prefix+'/.preferences.json',token:hash(prefs),value:clean});
       }
     }catch{issue('legacy_preferences_unreadable',prefix);}
@@ -271,8 +268,7 @@ async function preferences(dir,record,account){
   if(!record||!legacyPrefix(prefixOf(record.path))||record.path!==prefixOf(record.path)+'/.preferences.json')return null;
   const old=await read(dir,record.path);
   if(old?.schema!=='cae.workspace-preferences.v1'||old.account_id!==account||hash(old)!==record.token)return null;
-  const raw={schema:old.schema,account_id:account,chat:{...old.chat,enabled:false,sources:false},library:{enabled:false,monitorOnStart:false},export:old.export};
-  return root.CAEPortablePreferences.clean(raw,account);
+  return root.CAEPortablePreferences.clean(old,account);
 }
 root.ChatArchiveLegacyV1=Object.freeze({probe,inventory,confirm,assertQuiet,librarySnapshot,validLibraryPacket,chatItem,specs,target,freshChat,preferences,providerId:'chatgpt'});
 })(globalThis);

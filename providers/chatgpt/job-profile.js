@@ -51,9 +51,9 @@
       const projectId=P.isProject(rawPid)?rawPid:'',project=projectId?(item.project||chat.projectName||'Project_'+projectId.slice(-12)):'';
       const gptId=P.gptId(item.gptId||chat.gptId),gptName=item.gptName||chat.gptName||'';
       addProject(j,projectId,project);
-      const out={...item,title:chat.title,project,projectId,gptId,gptName,
+      const out={...item,title:chat.title,project,projectId,gptId,gptName,archived:chat.archived===true,
         ...(j.mode==='current'?{created:chat.created,updated:chat.updated}:{})};const path=layout(j).chatPath(out);
-      const text=root.ChatArchiveNormalize.renderMarkdown({...chat,projectId,archived:item.archived},
+      const text=root.ChatArchiveNormalize.renderMarkdown({...chat,projectId,archived:out.archived},
         {workspace:j.display,project,gptId,gptName});
     return {out,path,text};
   }

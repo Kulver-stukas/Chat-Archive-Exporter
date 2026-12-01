@@ -46,7 +46,7 @@
             const location = msg.type === 'CAE_ATTACHMENT_START'
               ? await providerApi.attachmentLocation(msg.attachment, msg.expectedAccountId || '', abort.signal)
               : msg.type === 'CAE_ASSET_START'
-              ? await providerApi.assetLocation(msg.fileId, msg.expectedAccountId || '', abort.signal)
+              ? await providerApi.assetLocation(msg.fileId, msg.expectedAccountId || '', abort.signal, msg.conversationId || '')
               : await providerApi.sourceLocation(msg.fileId, msg.projectId, msg.expectedAccountId || '', abort.signal, Boolean(msg.background));
             if (abort.signal.aborted || disconnected) throw new Error('Source transfer cancelled.');
             transfer = ChatArchiveSourceTransfer.createTransport({ authorize: globalThis.ChatArchiveChatGPTOriginalPolicy, timeoutMs: vaultTransfer ? 20 * 60_000 : 120000 });
