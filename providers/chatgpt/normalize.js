@@ -388,6 +388,102 @@
     return images;
   }
 
+
+  // Decode only the provider's document structures on the selected branch.
+  function documentBlock(kind,body,title='') {
+    const label=String(title||'').replace(/[\r\n]/g,' ').slice(0,250).trim();
+    return ['***','','**=== '+kind+' ===**','',...(label?['**'+label.replace(/[*_]/g,'')+'**','']:[]),
+      String(body||'').trim(),'','**=== End of '+kind.toLowerCase()+' ===**','','***'].join('\n');
+  }
+  function fenceStep(line,prior){
+    if(prior){
+      const close=/^ {0,3}([~\x60]+)[ \t]*\r?$/.exec(line);
+      return close&&close[1][0]===prior[0]&&close[1].length>=prior.length?null:prior;
+    }
+    return /^ {0,3}(\x60{3,}|~{3,})/.exec(line)?.[1]||null;
+  }
+  function writingDocuments(text,message){
+    const lines=String(text||'').split('\n'),out=[];
+    let fence=null;
+    for(let i=0;i<lines.length;i++){
+      const line=lines[i],m=!fence&&/^ {0,3}:::writing\{([^}\r\n]*)\}[ \t]*\r?$/.exec(line);
+      if(!m){out.push(line);fence=fenceStep(line,fence);continue;}
+      let close=i+1,innerFence=null;
+      for(;close<lines.length;close++){
+        if(!innerFence&&/^ {0,3}:::[ \t]*\r?$/.test(lines[close]))break;
+        innerFence=fenceStep(lines[close],innerFence);
+      }
+      if(close===lines.length){out.push(line);continue;}
+      const attr=k=>new RegExp('(?:^|\\s)'+k+'="([^"\\r\\n]*)"').exec(m[1])?.[1]||'';
+      const id=attr('id'),map=message.metadata?.writing_blocks;
+      const edited=id&&map&&Object.hasOwn(map,id)?map[id]?.content:null;
+      const draft=lines.slice(i+1,close).join('\n');
+      out.push(documentBlock('Writing block',typeof edited==='string'?normalizeMath(edited):draft,attr('subject')||attr('title')));
+      i=close;
+    }
+    return out.join('\n');
+  }
+  function parseDocumentJSON(value){
+    if(value&&typeof value==='object'&&!Array.isArray(value))return value;
+    if(typeof value!=='string'||value.length>12*1024*1024)return null;
+    try{const x=JSON.parse(value);return x&&typeof x==='object'&&!Array.isArray(x)?x:null;}catch{return null;}
+  }
+  // No evaluation of arbitrary provider-supplied regex patterns. Unsupported
+  // revisions remain explicit warnings instead of guessed document bodies.
+  function canvasReplacement(body,update){
+    const p=update?.pattern,r=update?.replacement;
+    if(typeof p!=='string'||typeof r!=='string'||r.length>8*1024*1024||p.length>10000)return null;
+    if(['(?s).*','(?s)^.*$','[\\s\\S]*','^[\\s\\S]*$'].includes(p)||p==='.*'&&!body.includes('\n'))return r;
+    if(!p||/[.*+?^$(){}[\]|\\]/.test(p))return null;
+    const at=body.indexOf(p);
+    if(at<0)return null;
+    return update.multiple===true?body.split(p).join(r):body.slice(0,at)+r+body.slice(at+p.length);
+  }
+  function turnDocuments(nodes,canvas,addWarning){
+    const docs=[],research=new Map(),canvasInTurn=new Map();
+    const sdk=nodes.map(n=>n?.message?.metadata?.chatgpt_sdk);
+    if(sdk.some(x=>x?.attribution_id==='connector_openai_deep_research')){
+      for(const [i,n] of nodes.entries()){
+        const state=parseDocumentJSON(sdk[i]?.widget_state);
+        if(state?.status!=='completed'||!state.report_message)continue;
+        const report=state.report_message;
+        if(report.author?.role&&report.author.role!=='assistant')continue;
+        const body=payloadText(report);
+        if(!body)continue;
+        const key=String(report.id||state.task_id||'research-report');
+        const warnings=[];
+        const content=rewriteReferences(body,report,warnings);
+        for(const warning of warnings)addWarning(warning);
+        research.set(key,{kind:'Research report',content,node:n});
+      }
+      if(!research.size)addWarning('Deep Research report body unavailable in the selected branch; incomplete report not fabricated.');
+      docs.push(...research.values());
+    }
+    for(let i=0;i<nodes.length-1;i++){
+      const n=nodes[i],msg=n?.message,next=nodes[i+1]?.message;
+      if(msg?.author?.role!=='assistant'||!['canmore.create_textdoc','canmore.update_textdoc'].includes(msg.recipient)||next?.author?.role!=='tool')continue;
+      const ack=next.metadata?.canvas;
+      if(!ack||ack.is_failure===true||typeof ack.textdoc_id!=='string'||!ack.textdoc_id||ack.textdoc_id.length>240)continue;
+      const data=parseDocumentJSON(msg.content?.text??(msg.content?.parts?.length===1?msg.content.parts[0]:null));
+      if(!data)continue;
+      const id=ack.textdoc_id,old=canvas.get(id);
+      let body=null,title=String(data.name||ack.title||old?.title||'Canvas document');
+      if(msg.recipient==='canmore.create_textdoc'&&typeof data.content==='string')body=data.content;
+      else if(old&&Array.isArray(data.updates)&&data.updates.length<=100){
+        body=old.content;
+        for(const u of data.updates){body=canvasReplacement(body,u);if(body===null||body.length>8*1024*1024){body=null;break;}}
+      }
+      if(body===null||body.length>8*1024*1024){
+        addWarning('Canvas revision unavailable or uses an unsupported edit pattern; prior document versions retained.');
+        canvas.delete(id);canvasInTurn.delete(id);continue;
+      }
+      const doc={kind:'Canvas document',title,content:body,node:n};
+      canvas.set(id,doc);canvasInTurn.set(id,doc);
+    }
+    docs.push(...canvasInTurn.values());
+    return docs;
+  }
+
   function normalizeChat(raw, hints = {}) {
     if (!raw || !raw.mapping || typeof raw.mapping !== 'object' || !Object.keys(raw.mapping).length)
       throw new Error('Conversation has no readable mapping; refusing to export an empty document.');
@@ -411,8 +507,20 @@
     const addWarning = warning => { if (!warningSet.has(warning)) { warnings.push(warning); warningSet.add(warning); } };
     let droppedToolMessages = 0;
     const knownFileOrigins=new Map();
+    const canvas=new Map();let turn=[],turnStart=0;
+    const flushDocuments=()=>{
+      for(const doc of turnDocuments(turn,canvas,addWarning)){
+        const block=documentBlock(doc.kind,doc.content,doc.title);
+        const prior=messages.slice(turnStart).reverse().find(x=>x.role==='assistant'&&!x.selectionOnly);
+        if(prior){prior.content=[prior.content,block].filter(Boolean).join('\n\n');prior.textContent=[prior.textContent,block].filter(Boolean).join('\n\n');prior.legacyOmitted=false;}
+        else if(doc.node?.id&&!messages.some(x=>x.id===doc.node.id))messages.push({role:'assistant',blockType:'document',content:block,textContent:block,attachments:[],id:doc.node.id,time:iso(doc.node.message?.create_time),model:''});
+      }
+      turn=[];turnStart=messages.length;
+    };
     for (const node of path) {
       const msg = node?.message;
+      if(msg?.author?.role==='user'&&!msg.metadata?.is_visually_hidden_from_conversation){flushDocuments();turnStart=messages.length;}
+      else if(msg)turn.push(node);
       if (!msg || msg.metadata?.is_visually_hidden_from_conversation) continue;
       const role = msg.author?.role;
       const channel = msg.channel || msg.author?.metadata?.channel || msg.metadata?.channel || msg.metadata?.message_type;
@@ -460,7 +568,8 @@
       if (!body && type && !['text', 'multimodal_text'].includes(type))
         addWarning(`Unsupported ${role} content type: ${type} (${node.id}).`);
       if (body) body = rewriteReferences(body, msg, warnings);
-      const textContent = rewriteReferences(payloadTextWithoutFiles(msg), msg, []);
+      let textContent = rewriteReferences(payloadTextWithoutFiles(msg), msg, []);
+      if(role==='assistant'){body=writingDocuments(body,msg);textContent=writingDocuments(textContent,msg);}
       const attachments = attachmentReferences(msg, node.id, asString(raw.conversation_id || raw.id || hints.id), knownFileOrigins);
       if (role === 'user') body = attachmentsMarkdown(msg, body);
       if (!body && !attachments.length) continue;
@@ -471,6 +580,7 @@
           && Number.isFinite(Number(msg.metadata.finished_duration_sec))
           ? Number(msg.metadata.finished_duration_sec) : undefined });
     }
+    flushDocuments();
     // Dropped tool traffic is intentional and should not pollute the output document.
     if (!messages.some(message => message.role === 'user' || message.role === 'assistant' || message.blockType==='commentary'))
       throw new Error('No visible user/assistant text found in selected branch.');
@@ -495,7 +605,7 @@
   }
 
   const api=Object.freeze({normalizeChat,iso,payloadText,normalizeMath,rewriteReferences,outsideCode,attachmentsMarkdown,
-    attachmentReferences,safeSandboxPath,mapSandboxLinks,payloadTextWithoutFiles});
+    attachmentReferences,safeSandboxPath,mapSandboxLinks,payloadTextWithoutFiles,writingDocuments,turnDocuments});
   root.ChatArchiveChatGPTNormalize=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);
