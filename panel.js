@@ -1322,7 +1322,8 @@
     manualRefresh=p;return p;
   }
   async function exportChats(items,options={}) {
-    if (state.busy || manualSubmitting) return;
+    if(options.reviewBinding)maintenanceCheck(options.reviewBinding);
+    if (state.busy || manualSubmitting){if(options.reviewBinding)throw Error('Finish the current export first.');return;}
     if (!items.length&&!state.selectedProjects.size) { status('No conversations or Projects selected.'); return; }
     if (!state.scope?.observed || !state.scope?.accountId) { status('Connect to a verified workspace first.'); return; }
     manualSubmitting=true;markBusy(true);
@@ -1335,7 +1336,9 @@
       if (destination==='vault') {
         if (!boundDirectory) throw new Error('Choose a Vault first.');
         if (!(await ChatArchiveVault.hasPermission(boundDirectory,true))) throw new Error('Vault write permission required.');
+        if(options.reviewBinding)maintenanceCheck(options.reviewBinding);
         await ChatArchiveManualStore.bind(requestId,boundDirectory);
+        if(options.reviewBinding)maintenanceCheck(options.reviewBinding);
       }
       if(state.scope?.accountId!==boundScope.accountId||state.tab?.id!==boundTab||
         exportMode==='current'&&state.scope?.currentId!==items[0]?.id)throw Error('Workspace or conversation changed before acceptance. Start again in the intended workspace.');
@@ -1348,8 +1351,11 @@
         ...(Number.isSafeInteger(options.selectionCount)?{selectionCount:options.selectionCount,listCount:totalChats}:{}),
         fullWorkspace:!options.forceRefresh&&exportMode==='all'&&totalChats>0&&items.length===totalChats}});
       showManual(j);
-      if(exportMode!=='configuration')await acceptedExport();
-    }catch(e){fail(e);markBusy(false);}
+      // Reconciliation is a multi-step Tools workflow. Keep its reviewed
+      // snapshot on screen; the accepted worker job runs independently.
+      if(exportMode!=='configuration'&&!options.reviewBinding)await acceptedExport();
+      return j;
+    }catch(e){fail(e);markBusy(false);if(options.reviewBinding)throw e;}
     finally{manualSubmitting=false;refreshManual().catch(()=>{});}
   }
 
@@ -1603,16 +1609,58 @@
   // Bind the in-memory review to the same physical handle, account and
   // navigation generation. The writer also re-derives the plan under its
   // shared barrier before performing any mutation.
-  let reconciliation=null;
+  let reconciliation=null,reconciliationBusy=false;
+  // A new IndexedDB read can return a different handle for the SAME Vault.
+  // Rebind a reviewed snapshot only after proving the physical directory and
+  // account. Never change the exact handle of an acquired writer guard.
+  function requireReviewedComparison(r){
+    if(!r||r!==reconciliation)throw Error('Review provider inventory first.');
+    if(state.currentContextPending||!providers.verified(state.scope,r.b.account)||state.scope?.accountId!==r.b.account)
+      throw Error('Return to the reviewed Workspace, or review the current Workspace again.');
+  }
+  async function bindReconciliation(r){
+    requireReviewedComparison(r);
+    const b=maintenanceBindingNow();
+    if(b.dir!==r.b.dir)await ChatArchiveVault.verifySameDirectory(r.b.dir,b.dir);
+    maintenanceCheck(b);requireReviewedComparison(r);
+    if(state.busy||manualSubmitting||manualJob?.active||onboardingBlocked()||maintenanceBusy)
+      throw Error('Finish the active export, migration or maintenance operation first.');
+    const reg=await ChatArchiveVault.registeredWorkspace(b.dir,b.account);
+    maintenanceCheck(b);requireReviewedComparison(r);
+    if(!reg||reg.prefix!==r.report.workspace_prefix)throw Error('Workspace registration changed. Review provider inventory again.');
+    return b;
+  }
+  function reconciliationControls(){
+    const r=reconciliation;
+    $('reviewReconciliation').disabled=reconciliationBusy;
+    $('refreshReviewedChats').disabled=reconciliationBusy||!r?.items.length;
+    $('downloadReconciliation').disabled=!r;
+    if($('moveConfirmedChats'))$('moveConfirmedChats').disabled=reconciliationBusy||!r?.report.inventory_complete||
+      !r.candidates.some(x=>x.box.checked&&!x.resolved);
+    for(const c of r?.candidates||[])c.box.disabled=reconciliationBusy||!!c.resolved;
+  }
+  function reconciliationError(line,error){
+    line.textContent=error?.message||String(error);
+    fail(error);
+  }
+  function inventoryIsFresh(account,started){
+    if(state.listSource!=='live_api'||state.listLoadedAt<started||state.listAccountId!==account)
+      throw Error('A fresh provider list is required. Review again when connected.');
+  }
   $('reviewReconciliation')?.addEventListener('click',async()=>{
-    reconciliation=null;$('refreshReviewedChats').disabled=true;$('downloadReconciliation').disabled=true;
-    $('trashCandidates')?.replaceChildren();if($('moveConfirmedChats'))$('moveConfirmedChats').disabled=true;
-    const btn=$('reviewReconciliation');btn.disabled=true;
+    if(reconciliationBusy)return;
+    reconciliation=null;reconciliationBusy=true;
+    $('trashCandidates')?.replaceChildren();
+    $('trashStatus').textContent='';
+    reconciliationControls();
+    const line=$('reconciliationStatus');
     try{
       const b=maintenanceBindingNow();
-      if(state.busy||manualJob?.active||onboardingBlocked())throw Error('Finish the current operation or migration first.');
+      if(state.busy||manualSubmitting||manualJob?.active||onboardingBlocked()||maintenanceBusy)
+        throw Error('Finish the current operation or migration first.');
+      line.textContent='Reviewing provider inventory and saved chat index…';
       const before=Date.now();await ensureListLoaded(true);maintenanceCheck(b);
-      if(state.listSource!=='live_api'||state.listLoadedAt<before||state.listAccountId!==b.account)throw Error('A fresh provider list is required.');
+      inventoryIsFresh(b.account,before);
       await refreshChatVault(true);maintenanceCheck(b);
       const e=state.chatVaultEvidence;
       if(!e||e.context!==b.context||e.dir!==b.dir||e.value.account_id!==b.account)throw Error('The saved chat index could not be verified.');
@@ -1623,7 +1671,7 @@
         rows.push({id,title:r.title,path:r.path,state:live?(live.archived?'archived':'active'):r.deleted?'deleted':'not_listed',vault:live?chatArchiveStatus(live):'retained'});
       }
       const items=state.chats.filter(c=>e.value.records[c.id]).map(c=>({...c}));
-      const report={schema:'cae.reconciliation.v1',account_id:b.account,observed_at:new Date().toISOString(),
+      const report={schema:'cae.reconciliation.v1',account_id:b.account,workspace_prefix:e.value.prefix,observed_at:new Date().toISOString(),
         inventory_complete:state.listComplete===true,warnings:state.warnings||[],rows,
         unsaved:state.chats.filter(c=>!Object.hasOwn(e.value.records,c.id)).map(c=>({id:c.id,title:c.title,archived:c.archived===true}))};
       reconciliation={b,items,report,candidates:[]};
@@ -1633,55 +1681,95 @@
           const label=document.createElement('label'),box=document.createElement('input'),caption=document.createElement('span');
           label.className='inline-option';box.type='checkbox';caption.textContent='I verified deletion in ChatGPT: '+row.title+' ['+row.id.slice(0,8)+']';
           label.append(box,caption);target.append(label);
-          reconciliation.candidates.push({id:row.id,record:{...e.value.records[row.id]},box});
-          box.addEventListener('change',()=>{$('moveConfirmedChats').disabled=!reconciliation?.candidates.some(x=>x.box.checked);});
+          reconciliation.candidates.push({id:row.id,record:{...e.value.records[row.id]},box,caption,resolved:false});
+          box.addEventListener('change',reconciliationControls);
         }
       }
       const missing=rows.filter(r=>r.state==='not_listed').length;
-      $('reconciliationStatus').textContent=items.length+' indexed chats available for recheck; '+missing+' retained, not listed; '+report.unsaved.length+' unsaved provider chats. '+(report.inventory_complete?'Inventory complete.':'Inventory incomplete; absence cannot be evaluated.');
-      $('refreshReviewedChats').disabled=!items.length;$('downloadReconciliation').disabled=false;
-    }catch(e){$('reconciliationStatus').textContent=e.message;fail(e);}finally{btn.disabled=false;}
+      line.textContent=items.length+' indexed chats available for recheck; '+missing+' retained, not listed; '+report.unsaved.length+' unsaved provider chats. '+(report.inventory_complete?'Inventory complete.':'Inventory incomplete; absence cannot be evaluated.');
+    }catch(e){reconciliationError(line,e);}
+    finally{reconciliationBusy=false;reconciliationControls();}
   });
   $('refreshReviewedChats')?.addEventListener('click',async()=>{
+    if(reconciliationBusy)return;
+    const r=reconciliation,line=$('reconciliationStatus');
+    reconciliationBusy=true;reconciliationControls();
     try{
-      const r=reconciliation;if(!r||!integrityCurrent(r.b))throw Error('Review the current workspace again.');
-      $('refreshReviewedChats').disabled=true;
-      await exportChats(r.items,{destination:'vault',mode:'all',forceRefresh:true,selectionCount:r.items.length});
-    }catch(e){fail(e);}
+      const b=await bindReconciliation(r);
+      if(!r.items.length)throw Error('No indexed chats are available for recheck.');
+      line.textContent='Accepting a recheck of '+r.items.length+' saved chats…';
+      const job=await exportChats(r.items,{destination:'vault',mode:'all',forceRefresh:true,selectionCount:r.items.length,reviewBinding:b});
+      if(!job)throw Error('Recheck was not accepted. Check the current export status and retry.');
+      r.report.recheck_job_id=job.id;
+      line.textContent='Recheck accepted for '+r.items.length+' saved chats. See Monitor for progress. Export comparison remains available.';
+    }catch(e){reconciliationError(line,e);}
+    finally{reconciliationBusy=false;reconciliationControls();}
   });
   $('moveConfirmedChats')?.addEventListener('click',async()=>{
-    const r=reconciliation,button=$('moveConfirmedChats'),line=$('trashStatus');
-    if(!r||!integrityCurrent(r.b)||!r.report.inventory_complete||state.busy||manualJob?.active||onboardingBlocked())return;
-    const selected=r.candidates.filter(x=>x.box.checked);if(!selected.length)return;
-    button.disabled=true;const V=ChatArchiveVault,results=[];
+    if(reconciliationBusy)return;
+    const r=reconciliation,line=$('trashStatus'),V=ChatArchiveVault,results=[];
+    let selected=[],error=null;
+    reconciliationBusy=true;reconciliationControls();
     try{
-      const before=Date.now();await ensureListLoaded(true);maintenanceCheck(r.b);
-      if(!state.listComplete||state.listLoadedAt<before||state.listAccountId!==r.b.account||state.listSource!=='live_api')throw Error('Fresh complete provider inventory required.');
+      const b=await bindReconciliation(r);
+      if(!r.report.inventory_complete)throw Error('Review a complete provider inventory before moving any chat.');
+      selected=r.candidates.filter(x=>x.box.checked&&!x.resolved);
+      if(!selected.length)throw Error('Confirm the deleted chats first.');
+      line.textContent='Rechecking provider inventory before moving '+selected.length+' confirmed chat(s)…';
+      const before=Date.now();await ensureListLoaded(true);maintenanceCheck(b);
+      inventoryIsFresh(b.account,before);
+      if(!state.listComplete)throw Error('Fresh complete provider inventory required. Nothing moved.');
       for(const row of selected){
-        maintenanceCheck(r.b);
-        if(state.chats.some(c=>c.id===row.id)){results.push({id:row.id,state:'listed_again'});continue;}
-        const response=await call('CAE_CONVERSATION_LIFECYCLE',{chatId:row.id,expectedAccountId:r.b.account});
-        maintenanceCheck(r.b);
-        if(response?.id!==row.id||!['deleted','unavailable'].includes(response.state)){results.push({id:row.id,state:'provider_available'});continue;}
-        const at=new Date().toISOString(),unlock=await V.acquireLock(true);if(!unlock)throw Error('Vault busy; retry after writers release.');
+        maintenanceCheck(b);requireReviewedComparison(r);
+        const resolveRow=(message)=>{row.resolved=true;row.box.checked=false;row.caption.textContent+=' — '+message;};
+        if(state.chats.some(c=>c.id===row.id)){results.push({id:row.id,state:'listed_again'});resolveRow('Listed again; retained');continue;}
+        line.textContent='Checking and moving chat '+(results.length+1)+' of '+selected.length+'…';
+        const response=await call('CAE_CONVERSATION_LIFECYCLE',{chatId:row.id,expectedAccountId:b.account});
+        maintenanceCheck(b);
+        if(response?.id!==row.id)throw Error('Provider did not verify the requested conversation ID. Nothing further moved.');
+        if(!['deleted','unavailable'].includes(response.state)){
+          results.push({id:row.id,state:'provider_available',observation:response});resolveRow('Still available; retained');continue;
+        }
+        const at=new Date().toISOString(),unlock=await V.acquireLock(true);
+        if(!unlock)throw Error('Vault busy; retry after writers release.');
         let release;
         try{
-          maintenanceCheck(r.b);release=await V.acquireVaultGuard(r.b.dir,unlock,{workspaceId:r.b.account,operation:'manual_export'});
-          maintenanceCheck(r.b);const reg=await V.registeredWorkspace(r.b.dir,r.b.account);
-          if(!reg?.prefix)throw Error('Vault registration changed.');
-          const store=await V.openStore(r.b.dir,{requireGuard:true});
-          await store.useWorkspace(reg.prefix,r.b.account);maintenanceCheck(r.b);
+          maintenanceCheck(b);release=await V.acquireVaultGuard(b.dir,unlock,{workspaceId:b.account,operation:'manual_export'});
+          maintenanceCheck(b);const reg=await V.registeredWorkspace(b.dir,b.account);
+          if(reg?.prefix!==r.report.workspace_prefix)throw Error('Vault registration changed; review again.');
+          const store=await V.openStore(b.dir,{requireGuard:true});
+          await store.useWorkspace(reg.prefix,b.account);maintenanceCheck(b);
           const outcome=await store.trashChat(row.id,row.record,{at,evidence:response.state==='deleted'?'provider_flag':'user_confirmed'});
           results.push({id:row.id,observation:response,outcome});
+          if(['saved','recovered'].includes(outcome?.status))resolveRow('Moved to Trash');
+          else row.caption.textContent+=' — '+(outcome?.reason||'Not moved; review the comparison');
         }finally{try{await release?.();}finally{await unlock();}}
       }
-      line.textContent=results.filter(x=>['saved','recovered'].includes(x.outcome?.status)).length+' chat(s) moved to Trash. Remaining selections retained.';
-    }catch(e){line.textContent=e.message;fail(e);}finally{
-      r.report.trash_results=results;for(const x of selected)x.box.checked=false;
-      await refreshChatVault(true);renderChats();
+    }catch(e){error=e;fail(e);}
+    finally{
+      if(r){
+        const moved=results.filter(x=>['saved','recovered'].includes(x.outcome?.status)).length;
+        if(selected.length||results.length){
+          r.report.trash_attempts=(r.report.trash_attempts||[]).concat({at:new Date().toISOString(),selected_ids:selected.map(x=>x.id),results,error:error?.message||null});
+          r.report.trash_results=results;
+        }
+        line.textContent=(selected.length?moved+' of '+selected.length+' confirmed chat(s) moved to Trash. ':'')+
+          (error?error.message+' Unprocessed selections retained.':results.some(x=>!['saved','recovered'].includes(x.outcome?.status))?'Review remaining or retained records.':'All selected records processed.');
+      }else if(error)line.textContent=error.message;
+      // Do not discard failed or unprocessed confirmations. A subsequent
+      // attempt must verify current provider state and the original index.
+      try{await refreshChatVault(true);renderChats();}catch(e){log('WARNING: Vault status refresh: '+e.message);}
+      reconciliationBusy=false;reconciliationControls();
     }
   });
-  $('downloadReconciliation')?.addEventListener('click',()=>{if(reconciliation&&integrityCurrent(reconciliation.b))exportDiagnosticJson(reconciliation.report,'CAE-reconciliation');});
+  $('downloadReconciliation')?.addEventListener('click',()=>{
+    try{
+      // This is the explicitly reviewed, dated report, not a fresh disk
+      // read or write. Do not require the old FileSystemHandle object.
+      requireReviewedComparison(reconciliation);
+      exportDiagnosticJson(reconciliation.report,'CAE-reconciliation');
+    }catch(e){reconciliationError($('reconciliationStatus'),e);}
+  });
   $('downloadLibraryDiagnostics')?.addEventListener('click',async()=>{
     try{
       const b=maintenanceBindingNow();await refreshLibraryState(true);maintenanceCheck(b);

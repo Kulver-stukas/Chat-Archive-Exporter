@@ -20,8 +20,8 @@ jobs:
         run: |
           set -euo pipefail
           find . -path './.git' -prune -o -path './dist' -prune -o -name '*.js' -print0 | xargs -0 -n 1 node --check
-          python3 tools/package_extension.py dist/chat-archive-exporter-stage-a-rc3-source.zip
-          python3 tools/package_store.py dist/chat-archive-exporter-stage-a-rc3-store.zip
+          python3 tools/package_extension.py dist/chat-archive-exporter-stage-a-rc3.1-source.zip
+          python3 tools/package_store.py dist/chat-archive-exporter-stage-a-rc3.1-store.zip
       - uses: actions/upload-artifact@v4
         if: always()
         with:
