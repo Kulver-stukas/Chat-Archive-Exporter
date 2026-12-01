@@ -599,7 +599,7 @@
     const title=genericTitle(raw.title)&&!genericTitle(hints.title)?hints.title:raw.title||hints.title;
     return { id, title: asString(title || 'Untitled chat'),
       created: iso(raw.create_time), updated: iso(raw.update_time),
-      archived:typeof raw.is_archived==='boolean'?raw.is_archived:Boolean(hints.archived),
+      archived:typeof raw.is_archived==='boolean'?raw.is_archived:Boolean(hints.archived),archiveObserved:typeof raw.is_archived==='boolean',
       projectId, projectName, gptId, gptName, source, messages, warnings: [...new Set(warnings)], branchNode: leaf,
       stats: { droppedToolMessages } };
   }

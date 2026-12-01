@@ -22,7 +22,7 @@ const run=function testFixture(create){
  let claims=[],hashes=0,snap=0,change=false,readFailure=false,foreign=false,unregistered=false,legacyReads=0,badScope=false;
  const storage={folderName:'ChatGPT',validAccount:x=>x===A||x===B,validPrefix:x=>/^ChatGPT\/[^/]+$/.test(x),workspaceSchema:'cae.chats.v2',indexSchema:'cae.resources.v2',
  resourceIndexPath:p=>p+'/.cae/resources.json',resourcePath:(p,k)=>p+'/'+(k==='chats'?'.cae/chats.json':'_workspace_configuration.json'),isProject:x=>/^g-p-[a-f0-9]{32}$/.test(x||''),canonical:x=>x,gptId:x=>/^g-(?!p-)/.test(x||'')?x:''};
- const V={storage,validPath:x=>typeof x==='string'&&x.startsWith('ChatGPT/')&&!x.includes('..'),
+ const V={storage,trashInfo:()=>null,validPath:x=>typeof x==='string'&&x.startsWith('ChatGPT/')&&!x.includes('..'),
  registeredWorkspace:async(_dir,account)=>!unregistered&&account===A?{account_id:A,prefix}:null,
  readJson:async(_dir,p)=>{
    if(p==='ChatGPT/.chat-archive/index.json'){legacyReads++;return legacyIndex;}

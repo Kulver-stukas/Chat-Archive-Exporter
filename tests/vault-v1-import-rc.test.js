@@ -168,9 +168,10 @@ const run=async function runCommonWriterFixture(code){
   ok(results.some(x=>x.status==='copied_original')&&await getText(r.target)==='original payload','interrupted empty import resumes and copies exact bytes');
   ok(results.some(x=>x.status==='copied_chat')&&results.some(x=>x.status==='refreshed_chat')&&requests===1,'historical and live chat paths');
   ok(results.find(x=>x.status==='copied_original').network_original_requests===0,'binary copy requires no network original');
-  ok((await imp.restorePreferences(root,p,ctx))==='imported_disabled','safe preferences imported');
+  ok((await imp.restorePreferences(root,p,ctx))==='imported_preferences','portable preferences imported separately from controller state');
   const restored=await V.readJson(root,PA+'/.cae/preferences.json');
-  ok(!restored.chat.enabled&&!restored.chat.sources&&!restored.library.enabled,'monitoring remains off');
+  ok(restored.chat.enabled&&restored.chat.sources&&restored.library.enabled&&restored.library.monitorOnStart,'original portable policy preserved');
+  ok(!await V.lookupFile(root,PA+'/.cae/sync.json'),'preference import does not enable a controller or write sync configuration');
   const repeat=await imp.runEntry(root,mig.store,r,ctx,{requestChat});
   ok(repeat.status==='already_v2'&&requests===1,'binary import is idempotent');
   const changed=JSON.parse(await getText('ChatGPT/.chat-archive/index.json'));changed.sources[A+'|library:file_legacy'].name='changed after review';

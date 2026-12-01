@@ -67,7 +67,7 @@
         const gptName=item.gptName||chat.gptName||
           (c.catalog_gpts||[]).find(x=>x.id===gptId)?.name||prior?.gpt_name||'';
         const output={...item,title:chat.title,projectId,project,gptId,gptName,
-          archived:typeof chat.archived==='boolean'?chat.archived:Boolean(item.archived)};
+          archived:chat.archiveObserved===true?chat.archived===true:Boolean(item.archived)};
     return {output,projectId,project,gptId,gptName};
   }
   async function process(c,task,{page,ledger,known,offline,P,readMetadata,writeMetadata,hasMetadata,projectResult,candidate,note,wake}){

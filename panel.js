@@ -952,7 +952,7 @@
     if(local==='pending')return 'Pending';
     if(f.source_copy_verified)return state.vaultPermission==='granted'&&!state.libraryLoadError?'Saved Source':'Source unverified';
     if(libraryArchived(f))return 'Saved';
-    return f.managed_by_project_sources?'Source':f.archive?.status==='failed'?'Failed':'';
+    return f.archive?.status==='failed'?'Failed':libraryEligible(f)?'Not saved':f.managed_by_project_sources?'Source':'';
   }
   function renderLibrary(){
     const catalog=state.libraryAccountId===libraryAccount()?state.library:null;
@@ -1438,8 +1438,8 @@
       if(local[key]||!saved.chat&&!saved.library&&!saved.export)return;
       restored={dir,account,saved};
       if(saved.chat){$('syncEnabled').checked=saved.chat.enabled;$('syncScope').value=saved.chat.scope;$('syncEnrollment').value=saved.chat.enrollment;$('syncSources').checked=saved.chat.sources;}
-      if(saved.library){$('libraryMonitorOnStart').checked=saved.library.monitorOnStart;$('libraryMonitor').checked=saved.library.enabled&&saved.hasInventory;}
-      $('restoreHint').textContent='Saved workspace settings restored. Confirm to activate monitoring in this browser. Stop other writers to the same Vault first.';
+      if(saved.library){$('libraryMonitorOnStart').checked=saved.library.monitorOnStart||saved.library.enabled&&!saved.hasInventory;$('libraryMonitor').checked=saved.library.enabled&&saved.hasInventory;}
+      $('restoreHint').textContent='Saved workspace settings restored. Confirm to activate monitoring in this browser. Stop other writers to the same Vault first.'+(saved.library?.enabled&&!saved.hasInventory?' Library monitoring requires a new baseline; the start-inventory monitoring choice is enabled.':'');
       $('restoreHint').classList.remove('hidden');updateSyncApply();refreshLibraryControls();
     })().catch(e=>log('WARNING: Saved preferences unavailable: '+e.message)).finally(()=>{if(restoreLoading===p)restoreLoading=null;});
     restoreLoading=p;return p;
@@ -1656,7 +1656,7 @@
     button.disabled=true;const V=ChatArchiveVault,results=[];
     try{
       const before=Date.now();await ensureListLoaded(true);maintenanceCheck(r.b);
-      if(!state.listComplete||state.listLoadedAt<before)throw Error('Fresh complete provider inventory required.');
+      if(!state.listComplete||state.listLoadedAt<before||state.listAccountId!==r.b.account||state.listSource!=='live_api')throw Error('Fresh complete provider inventory required.');
       for(const row of selected){
         maintenanceCheck(r.b);
         if(state.chats.some(c=>c.id===row.id)){results.push({id:row.id,state:'listed_again'});continue;}
