@@ -779,24 +779,37 @@
   function chatArchiveStatus(c){
     const e=state.chatVaultEvidence;
     if(!e||e.dir!==state.directory||state.currentContextPending||e.context!==contextGeneration)return 'unknown';
-    return CAEUIChatListCache.archiveStatus(c,e.value,state.scope?.accountId,state.listSource==='live_api'||state.listSource==='last ChatGPT list');
+    return CAEUIChatListCache.archiveStatus(c,e.value,state.scope?.accountId,!c.localOnly&&(state.listSource==='live_api'||state.listSource==='last ChatGPT list'));
   }
+  function visibleWorkspaceChats(){
+    const e=state.chatVaultEvidence;
+    if(!e||e.dir!==state.directory||state.currentContextPending||e.context!==contextGeneration||e.value.account_id!==state.scope?.accountId||state.listAccountId!==state.scope?.accountId||state.listSource!=='live_api')return state.chats;
+    const listed=new Set(state.chats.map(c=>c.id)),retained=[];
+    for(const [id,r] of Object.entries(e.value.records)){
+      if(!r||listed.has(id))continue;
+      retained.push({id,title:r.title,projectId:r.project_id,project:r.project_id?state.projects.find(p=>p.id===r.project_id)?.name||r.path.slice(e.value.prefix.length+1).split('/')[0]:'',
+        gptId:r.gpt_id,gptName:r.gpt_name,created:r.created,updated:r.updated,archived:r.archived,localOnly:true});
+    }
+    return [...state.chats,...retained];
+  }
+  function providerState(c){return c.localOnly?'unavailable':state.listSource!=='live_api'?'unknown':c.archived?'archived':'active';}
   function filteredChats(){
     const query=$('search').value.toLocaleLowerCase().trim(),container=$('chatContainer').value,archived=$('chatArchived').value;
-    return state.chats.filter(c=>(container==='all'||chatKind(c)===container)&&(archived==='all'||(archived==='archived'?chatArchiveStatus(c)==='current':['missing','outdated'].includes(chatArchiveStatus(c))))&&
+    const remote=$('chatProviderState')?.value||'all';
+    return visibleWorkspaceChats().filter(c=>(remote==='all'||providerState(c)===remote)&&(container==='all'||chatKind(c)===container)&&(archived==='all'||(archived==='archived'?chatArchiveStatus(c)==='current':['missing','outdated'].includes(chatArchiveStatus(c))))&&
       (!query||`${c.title} ${c.project||''} ${c.gptName||''}`.toLocaleLowerCase().includes(query)));
   }
   function refreshSelectionUi(){
-    const ids=filteredChats().map(c=>c.id),v=U.selection(ids,state.selected);
+    const ids=filteredChats().filter(c=>!c.localOnly).map(c=>c.id),v=U.selection(ids,state.selected);
     $('selectAll').checked=v.checked;$('selectAll').indeterminate=v.mixed;$('selectAll').disabled=!ids.length;
     refreshButtons();
   }
   function renderChats(){
     const all=new Map(),visibleIds=new Set(filteredChats().map(c=>c.id));
-    const unknown=state.chats.filter(c=>['unknown','saved'].includes(chatArchiveStatus(c))).length;
-    $('chatArchiveHint').textContent=unknown?`${unknown} chat(s) without confirmed Vault currency. Unknown rows are shown in All chats only. Currency is compared with the latest available conversation list.`:'Archived = indexed current Vault revision; older copies need an update.';
-    $('chatArchiveHint').classList.toggle('hidden',!state.chats.length);
-    for(const c of state.chats){
+    const rows=visibleWorkspaceChats(),retained=rows.filter(c=>c.localOnly).length;
+    $('chatArchiveHint').textContent='Vault currency and ChatGPT archive status are independent.'+(retained?' '+retained+' saved chat(s) not listed by ChatGPT; retained without inferring deletion.':'')+(!state.listComplete&&state.listSource==='live_api'?' Provider inventory incomplete.':'');
+    $('chatArchiveHint').classList.toggle('hidden',!rows.length);
+    for(const c of rows){
       const kind=chatKind(c),id=kind==='project'?ChatArchivePaths.canonical(c.projectId):kind==='gpt'?ChatArchivePaths.gptId(c.gptId||c.projectId):'unassigned';
       const key=kind+':'+id;
       if(!all.has(key))all.set(key,{id:key,name:kind==='project'?'Project - '+(c.project||id):kind==='gpt'?'GPT - '+ChatArchivePaths.gptLabel(id,c.gptName):'Without Project',entries:[]});
@@ -811,12 +824,12 @@
       const visible=g.entries.filter(c=>visibleIds.has(c.id)).sort(ChatArchiveSort.compareChats);
       if(g.entries.length&&!visible.length)continue;
       if(g.emptyProjectId&&(($('chatContainer').value!=='all'&&$('chatContainer').value!=='project')||($('search').value&&!g.name.toLowerCase().includes($('search').value.toLowerCase()))))continue;
-      groups.push({id:key,name:g.name,selectableIds:g.emptyProjectId?['project:'+g.emptyProjectId]:g.entries.map(c=>c.id),
+      groups.push({id:key,name:g.name,selectableIds:g.emptyProjectId?['project:'+g.emptyProjectId]:g.entries.filter(c=>!c.localOnly).map(c=>c.id),
         hint:g.emptyProjectId?'No conversations. Selection exports this Project configuration and Sources.':null,
         countText:visible.length===g.entries.length?String(visible.length):`${visible.length}/${g.entries.length}`,
         items:visible.map(c=>{const a=chatArchiveStatus(c);return {id:c.id,title:c.title,
-          note:[c.updated?'Updated '+new Date(typeof c.updated==='number'?c.updated*1000:c.updated).toLocaleDateString():'',c.archived?'ChatGPT archive':''].filter(Boolean).join(' · '),
-          archived:a==='current',badge:a==='current'?'archived':a==='outdated'?'update pending':a==='saved'?'saved':'',
+          note:[c.updated?'Updated '+new Date(typeof c.updated==='number'?c.updated*1000:c.updated).toLocaleDateString():'',c.localOnly?'Not listed; deletion unverified':c.archived?'ChatGPT archive':''].filter(Boolean).join(' · '),
+          selectable:!c.localOnly,archived:a==='current',badge:a==='current'?'up to date':a==='outdated'?'update pending':a==='saved'?'saved':'',
           reason:a==='current'?'Current revision in the saved Vault index; not a live file-integrity audit.':a==='outdated'?'Saved revision differs from the last conversation list.':undefined};})});
     }
     CAEUITree.render($('groupList'),{groups,selected,collapsed:state.collapsed,onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},
@@ -866,6 +879,7 @@
     await refreshChatVault(true);
   }
   async function loadList() {
+    state.listComplete=false;
     // Refresh is independent of export jobs: the saved list stays interactive
     // while metadata is loaded in the background.
     const account=state.scope?.accountId;
@@ -879,7 +893,7 @@
         throw Error('Workspace changed. Discarded the old chat list.');
       state.scope=data.scope;state.warnings=data.warnings||[];
       state.chats=data.items||[];state.projects=data.projects||[];
-      state.listAccountId=listScope;state.listLoadedAt=Date.now();state.listSource='live_api';
+      state.listAccountId=listScope;state.listLoadedAt=Date.now();state.listSource='live_api';state.listComplete=data.inventory_complete===true;
       const current=new Set(state.chats.map(c=>c.id));
       state.selected=new Set([...state.selected].filter(id=>current.has(id)));
       const projects=new Set(state.projects.map(p=>p.id));
@@ -1314,7 +1328,7 @@
     manualSubmitting=true;markBusy(true);
     const destination=options.destination||($('outputFolder').checked?'vault':'download'),exportMode=options.mode||state.mode;
     const boundScope={...state.scope},boundTab=state.tab?.id,boundDirectory=state.directory;
-    const selectedProjects=exportMode==='all'?[...state.selectedProjects]:[],projectSnapshot=state.projects.map(p=>({...p})),totalChats=state.chats.length;
+    const selectedProjects=exportMode==='all'&&!options.forceRefresh?[...state.selectedProjects]:[],projectSnapshot=state.projects.map(p=>({...p})),totalChats=state.chats.length;
     const requestId=crypto.randomUUID();
     try {
       // Permission comes from this user action; never from a hidden controller.
@@ -1330,9 +1344,9 @@
         destination,mode:exportMode,items:items.map(x=>({...x})),projects:projectSnapshot,
         ...(options.exportSelection?{exportSelection:structuredClone(options.exportSelection)}:{}),
         ...(exportMode==='all'&&destination==='download'?{batchPreferences:{...exportPrefs,completeConversation:true}}:{}),
-        selectedProjectIds:selectedProjects,
+        selectedProjectIds:selectedProjects,forceRefresh:options.forceRefresh===true,
         ...(Number.isSafeInteger(options.selectionCount)?{selectionCount:options.selectionCount,listCount:totalChats}:{}),
-        fullWorkspace:exportMode==='all'&&totalChats>0&&items.length===totalChats}});
+        fullWorkspace:!options.forceRefresh&&exportMode==='all'&&totalChats>0&&items.length===totalChats}});
       showManual(j);
       if(exportMode!=='configuration')await acceptedExport();
     }catch(e){fail(e);markBusy(false);}
@@ -1589,6 +1603,51 @@
   // Bind the in-memory review to the same physical handle, account and
   // navigation generation. The writer also re-derives the plan under its
   // shared barrier before performing any mutation.
+  let reconciliation=null;
+  $('reviewReconciliation')?.addEventListener('click',async()=>{
+    reconciliation=null;$('refreshReviewedChats').disabled=true;$('downloadReconciliation').disabled=true;
+    const btn=$('reviewReconciliation');btn.disabled=true;
+    try{
+      const b=maintenanceBindingNow();
+      if(state.busy||manualJob?.active||onboardingBlocked())throw Error('Finish the current operation or migration first.');
+      const before=Date.now();await ensureListLoaded(true);maintenanceCheck(b);
+      if(state.listSource!=='live_api'||state.listLoadedAt<before||state.listAccountId!==b.account)throw Error('A fresh provider list is required.');
+      await refreshChatVault(true);maintenanceCheck(b);
+      const e=state.chatVaultEvidence;
+      if(!e||e.context!==b.context||e.dir!==b.dir||e.value.account_id!==b.account)throw Error('The saved chat index could not be verified.');
+      const ids=new Map(state.chats.map(c=>[c.id,c])),rows=[];
+      for(const [id,r] of Object.entries(e.value.records)){
+        if(!r){rows.push({id,state:'invalid_index'});continue;}
+        const live=ids.get(id);
+        rows.push({id,title:r.title,path:r.path,state:live?(live.archived?'archived':'active'):'not_listed',vault:live?chatArchiveStatus(live):'retained'});
+      }
+      const items=state.chats.filter(c=>e.value.records[c.id]).map(c=>({...c}));
+      const report={schema:'cae.reconciliation.v1',account_id:b.account,observed_at:new Date().toISOString(),
+        inventory_complete:state.listComplete===true,warnings:state.warnings||[],rows,
+        unsaved:state.chats.filter(c=>!Object.hasOwn(e.value.records,c.id)).map(c=>({id:c.id,title:c.title,archived:c.archived===true}))};
+      reconciliation={b,items,report};
+      const missing=rows.filter(r=>r.state==='not_listed').length;
+      $('reconciliationStatus').textContent=items.length+' indexed chats available for recheck; '+missing+' retained, not listed; '+report.unsaved.length+' unsaved provider chats. '+(report.inventory_complete?'Inventory complete.':'Inventory incomplete; absence cannot be evaluated.');
+      $('refreshReviewedChats').disabled=!items.length;$('downloadReconciliation').disabled=false;
+    }catch(e){$('reconciliationStatus').textContent=e.message;fail(e);}finally{btn.disabled=false;}
+  });
+  $('refreshReviewedChats')?.addEventListener('click',async()=>{
+    try{
+      const r=reconciliation;if(!r||!integrityCurrent(r.b))throw Error('Review the current workspace again.');
+      $('refreshReviewedChats').disabled=true;
+      await exportChats(r.items,{destination:'vault',mode:'all',forceRefresh:true,selectionCount:r.items.length});
+    }catch(e){fail(e);}
+  });
+  $('downloadReconciliation')?.addEventListener('click',()=>{if(reconciliation&&integrityCurrent(reconciliation.b))exportDiagnosticJson(reconciliation.report,'CAE-reconciliation');});
+  $('downloadLibraryDiagnostics')?.addEventListener('click',async()=>{
+    try{
+      const b=maintenanceBindingNow();await refreshLibraryState(true);maintenanceCheck(b);
+      const j=state.libraryJob;
+      if(!j)throw Error('No Library job state is available.');
+      exportDiagnosticJson({schema:'cae.library-diagnostics.v1',account_id:b.account,job:j.job||null,report:j.report||null,
+        baseline_at:j.baseline_at||null,enabled:!!j.enabled},'CAE-library-job');
+    }catch(e){fail(e);}
+  });
   let maintenancePlan=null,maintenanceBinding=null,maintenanceReport=null,maintenanceBusy=false,maintenanceClaimReview=null;
   function resetMaintenanceReview(){
     maintenancePlan=null;maintenanceBinding=null;maintenanceReport=null;
@@ -2104,7 +2163,7 @@
   $('snapshotSettings').addEventListener('click',()=>snapshotSettings().catch(fail));
   $('search').addEventListener('input', renderChats);
   $('selectAll').addEventListener('change', e => {
-    for (const item of filteredChats()) e.target.checked ? state.selected.add(item.id) : state.selected.delete(item.id);
+    for (const item of filteredChats().filter(c=>!c.localOnly)) e.target.checked ? state.selected.add(item.id) : state.selected.delete(item.id);
     renderChats();
   });
   $('clearSelection').addEventListener('click', () => { state.selected.clear();state.selectedProjects.clear(); renderChats(); });
@@ -2169,7 +2228,7 @@
     }
   });
   for(const id of ['themeSelect','autoClosePanel','widgetEnabled','libraryMonitorOnStart'])$(id).addEventListener('change',()=>{if(id==='libraryMonitorOnStart'&&pendingRestore()){updateSyncApply();return;}savePreferences().then(()=>id==='libraryMonitorOnStart'?persistPortable({library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:prefs.monitorOnStart}}):null).catch(fail);});
-  for(const id of ['chatContainer','chatArchived'])$(id).addEventListener('change',renderChats);
+  for(const id of ['chatContainer','chatArchived','chatProviderState'])$(id)?.addEventListener('change',renderChats);
   for(const id of ['libraryOrigin','libraryMedia','libraryArchiveFilter'])$(id).addEventListener('change',renderLibrary);
   $('keepPanelOpen').addEventListener('change',uiRefresh);
   $('refreshStatus').addEventListener('click',()=>Promise.all([refreshManual(),refreshSync(),refreshVaultStatus(),refreshLibraryState(true),refreshSharedActivity(true)]).then(()=>status('Cached job and Vault status refreshed. No inventory scan.')).catch(fail));

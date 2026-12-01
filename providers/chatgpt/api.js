@@ -89,7 +89,7 @@
     async function listMain(archived) {
       const base = `/backend-api/conversations${archived ? '?is_archived=true' : ''}`;
       const limit = 100;
-      let count = 0;
+      let count = 0;const observedIds=new Set();
       for (let offset = 0; offset < 100_000; offset += limit) {
         const path = `${base}${base.includes('?') ? '&' : '?'}offset=${offset}&limit=${limit}&order=updated`;
         const j = await scopedJSON(path);
@@ -123,9 +123,14 @@
               archived: archived || Boolean(item.is_archived), updated: item.update_time ?? item.updated_at ?? '', created: item.create_time ?? item.created_at ?? '' });
           }
         }
+        for(const item of items){
+          if(!item?.id||observedIds.has(item.id))throw Error('Conversation pagination repeated or contained an invalid identity.');
+          observedIds.add(item.id);
+        }
         count += items.length;
+        if(Number.isFinite(j.total)&&items.length<limit&&count<j.total)throw Error('Conversation list ended before its reported total.');
         emit(`Loaded ${archived ? 'archived' : 'main'} chats: ${count}`);
-        if (items.length < limit || (Number.isFinite(j.total) && offset + limit >= j.total)) return;
+        if (items.length < limit || (Number.isFinite(j.total) && count >= j.total)) return;
       }
       warnings.push(`${archived ? 'Archived' : 'Main'} list reached the pagination safety limit.`);
     }
@@ -133,7 +138,8 @@
     catch (e) { warnings.push('Main conversation list incomplete: ' + e.message); }
     try { await listMain(true); }
     catch (e) { warnings.push('Archived conversation list incomplete: ' + e.message); }
-    if (!chats.size && !projects.size) throw new Error(`No chats or projects were listed. ${warnings.join(' ')}`);
+    const inventoryComplete=warnings.length===0;
+    if (!chats.size && !projects.size && !inventoryComplete) throw new Error(`No chats or projects were listed. ${warnings.join(' ')}`);
     // Resolve UI labels without retrieving hidden GPT instructions, Knowledge,
     // neighboring accounts, or other configuration. Never block chat listing.
     const unknown=new Set([...chats.values()].filter(x=>x.gptId).map(x=>x.gptId));
@@ -157,7 +163,7 @@
     const endScope = await status(true);
     if (!endScope.observed || startingScope.accountId !== endScope.accountId)
       throw new Error('Workspace changed or could not be verified during listing. Reload ChatGPT and try again.');
-    return { scope: startingScope, items: [...chats.values()], projects: [...projects.values()], warnings };
+    return { scope: startingScope, items: [...chats.values()], projects: [...projects.values()], warnings, inventory_complete:inventoryComplete };
   }
   function canonicalProjectId(value) {
     const s = String(value || '');

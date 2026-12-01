@@ -45,7 +45,7 @@
       selectedProjects.has(p.id)),layout(j));
     return true;
   }
-  function manualChat(j,item,chat){
+  function manualChat(j,item,chat,exportedAt){
     const P=root.ChatArchivePaths;
       const rawPid=P.canonical(item.projectId||chat.projectId);
       const projectId=P.isProject(rawPid)?rawPid:'',project=projectId?(item.project||chat.projectName||'Project_'+projectId.slice(-12)):'';
@@ -54,7 +54,7 @@
       const out={...item,title:chat.title,project,projectId,gptId,gptName,archived:chat.archived===true,
         ...(j.mode==='current'?{created:chat.created,updated:chat.updated}:{})};const path=layout(j).chatPath(out);
       const text=root.ChatArchiveNormalize.renderMarkdown({...chat,projectId,archived:out.archived},
-        {workspace:j.display,project,gptId,gptName});
+        {workspace:j.display,project,gptId,gptName,exportedAt});
     return {out,path,text};
   }
   const wire=Object.freeze({"status":"CAE_STATUS","list":"CAE_LIST","chat":"CAE_GET_CHAT","workspaceSnapshot":"CAE_CONTEXT","backgroundPage":"CAE_BG_PAGE","libraryPage":"CAE_LIBRARY_PAGE","sourceStart":"CAE_SOURCE_START","sourceRead":"CAE_SOURCE_READ","sourceClose":"CAE_SOURCE_CLOSE","attachmentStart":"CAE_ATTACHMENT_START","assetStart":"CAE_ASSET_START"});
