@@ -30,10 +30,11 @@
   let uiWindowId=null,libraryCollapsed=new Set(),libraryVisible=[],uiIntent=null;
   const sourceTabId=Number(new URLSearchParams(location.search).get('tab'))||null;
   function route(view){
-    if(!['export','activity','settings','tools','migration'].includes(view))return;
+    if(!['export','activity','settings','tools','migration','configuration'].includes(view))return;
     // Settings and Tools are local views on every surface, including Side Panel.
     previousView=uiView==='tools'||uiView==='migration'?previousView:uiView;uiView=view;applyModeView(state.mode);
-    if(view==='migration')document.querySelector('main')?.scrollTo(0,0);
+    if(view==='migration'||view==='configuration')document.querySelector('main')?.scrollTo(0,0);
+    if(view==='configuration')configurationControls(true);
     if(view==='tools'||view==='migration')refreshOnboarding(state.directory,state.scope?.accountId,true).catch(fail);
     if(view==='activity'||view==='tools'||view==='settings'||view==='migration'){
       refreshManual().catch(fail);refreshSync().catch(fail);refreshLibraryState(true).catch(fail);refreshSharedActivity(true).catch(()=>{});
@@ -564,7 +565,7 @@
     const title=state.chats.find(c=>c.id===state.scope?.currentId)?.title||state.tab?.title?.replace(/\s*[-|]\s*ChatGPT$/i,'');
     $('currentTitle').textContent=state.scope?.currentId?(title||'Current conversation'):'Open a ChatGPT conversation';
     $('currentTitle').title=state.scope?.currentId||'';
-    refreshLibraryControls();uiRefresh();renderOnboarding();maybeAutoLoadMessages();scheduleLiveMessages();
+    refreshLibraryControls();uiRefresh();renderOnboarding();configurationControls();maybeAutoLoadMessages();scheduleLiveMessages();
   }
   function applyModeView(name){
     document.body.dataset.uiView=uiView;document.body.dataset.mode=name;
@@ -581,6 +582,7 @@
     }
     for(const [id,value] of [['modeCurrent','current'],['modeAll','all'],['modeLibrary','library']])$(id).classList.toggle('selected',uiView==='export'&&name===value);
     $('modeMonitor').classList.toggle('selected',uiView==='activity');
+    $('modeConfiguration')?.classList.toggle('selected',uiView==='configuration');
     if(uiView==='export'){
       $('currentSection').classList.toggle('hidden',SURFACE==='panel'&&name!=='current');
       $('allSection').classList.toggle('hidden',SURFACE!=='panel'||name!=='all');
@@ -832,7 +834,8 @@
           selectable:!c.localOnly,archived:a==='current',badge:a==='current'?'up to date':a==='outdated'?'update pending':a==='saved'?'saved':'',
           reason:a==='current'?'Current revision in the saved Vault index; not a live file-integrity audit.':a==='outdated'?'Saved revision differs from the last conversation list.':undefined};})});
     }
-    CAEUITree.render($('groupList'),{groups,selected,collapsed:state.collapsed,onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},
+    for(const g of groups)if(g.id.startsWith('project:'))g.actionLabel='Configuration';
+    CAEUITree.render($('groupList'),{groups,selected,collapsed:state.collapsed,onGroupAction:id=>openConfigurationProject(id.slice(8)),onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},
       onSelect:(ids,on)=>{for(const id of ids){if(id.startsWith('project:')){on?state.selectedProjects.add(id.slice(8)):state.selectedProjects.delete(id.slice(8));}else{on?state.selected.add(id):state.selected.delete(id);}}renderChats();}});
     refreshSelectionUi();
   }
@@ -1281,7 +1284,7 @@
     manualBindingId=j.id;manualDirectory=dir;state.directory=dir;await refreshVaultStatus();
   }
   function showManual(j) {
-    manualJob = j;
+    manualJob = j;configurationObserveJob(j);
     if (!j||j.accountId!==libraryAccount()) {if(!state.listLoading)markBusy(!!j?.active);uiRefresh();return;}
     if(j.active&&j.destination==='vault'&&j.accountId===state.scope?.accountId)restoreManualBinding(j).then(()=>refreshVaultStatus()).catch(e=>log('Could not restore manual Vault binding: '+e.message));
     const busy = !!j.active;
@@ -1376,10 +1379,213 @@
       const j=await syncCommand('CAE_MANUAL_SUBMIT',{options:{requestId,
         accountId:scope.accountId,display:scope.display,identity:scope.archiveIdentity||null,tabId,
         destination:'vault',mode:'configuration',items:[],projects:[],fullWorkspace:true}});
-      showManual(j);status('Workspace snapshot accepted. See Activity for progress.');
+      showManual(j);status('Workspace snapshot accepted. See Activity for progress.');return j;
     }catch(e){fail(e);markBusy(false);}
     finally{manualSubmitting=false;refreshManual().catch(()=>{});}
   }
+
+  // Configuration is an archive reader, not the extension Settings form.
+  let configurationSnapshot=null,configurationBinding=null,configurationLoadToken=0,configurationLoading=false,
+      configurationAttempt=null,configurationScope='account',configurationProjectId=null,configurationRefreshJob=null,
+      configurationDownloadBusy=false;
+  function configurationLive(){return !state.currentContextPending&&providers.verified(state.scope);}
+  function configurationCurrent(b){
+    if(!b||b.context!==contextGeneration)return false;
+    if(b.offline)return state.lastVerifiedWorkspace?.accountId===b.account&&(!configurationLive()||state.scope.accountId===b.account);
+    return configurationLive()&&state.scope.accountId===b.account&&state.directory===b.dir;
+  }
+  function configurationReset(message){
+    configurationLoadToken++;configurationLoading=false;configurationSnapshot=null;configurationBinding=null;
+    configurationAttempt=null;configurationRefreshJob=null;configurationProjectId=null;
+    $('configurationContent')?.replaceChildren();$('configurationWarningText').textContent='';
+    $('configurationWarnings').classList.add('hidden');
+    $('configurationOwner').textContent='Saved workspace configuration · read only';
+    $('configurationReadStatus').textContent=message||'Read archived settings from the connected Vault. No provider requests.';
+    $('configurationRefreshStatus').textContent='';
+    $('configurationProject').replaceChildren(new Option('Choose a project',''));
+    $('configurationSearch').value='';
+  }
+  function configurationControls(auto=false){
+    if(!$('configurationSection'))return;
+    if(configurationBinding&&!configurationCurrent(configurationBinding))configurationReset('Workspace or Vault changed. Reload the appropriate saved snapshot.');
+    if(configurationRefreshJob&&configurationRefreshJob.account!==(configurationLive()?state.scope.accountId:state.lastVerifiedWorkspace?.accountId)){
+      configurationRefreshJob=null;$('configurationRefreshStatus').textContent='';
+    }
+    const snap=configurationSnapshot,valid=!!snap&&configurationCurrent(configurationBinding),live=configurationLive(),remembered=state.lastVerifiedWorkspace;
+    $('configurationOffline').classList.toggle('hidden',live||!remembered);
+    if(remembered)$('configurationOffline').textContent='Read last verified workspace: '+remembered.display;
+    $('configurationOffline').disabled=configurationLoading;
+    $('configurationReload').disabled=configurationLoading||!live||!state.directory;
+    $('configurationRefresh').disabled=!live||!state.directory||onboardingBlocked()||state.busy||manualSubmitting||configurationLoading||!!configurationRefreshJob?.active;
+    const project=valid&&globalThis.CAEConfigurationReader?.projectFor(snap,configurationProjectId);
+    $('configurationDownload').disabled=!valid||configurationDownloadBusy||(configurationScope==='account'?!snap.accountData&&!snap.accountDoc.original:
+      configurationScope==='workspace'?!snap.workspaceAvailable&&!snap.projects.some(p=>p.doc):!project?.doc);
+    $('configurationDownloadAll').disabled=!valid||configurationDownloadBusy||(!snap.workspaceAvailable&&!snap.accountData&&!snap.accountDoc.original&&!snap.projects.some(p=>p.doc||p.sourceText));
+    if(uiView==='configuration'&&live&&state.directory&&!configurationLoading&&!valid&&
+       (auto||!configurationAttempt||configurationAttempt.context!==contextGeneration||configurationAttempt.dir!==state.directory||configurationAttempt.account!==state.scope.accountId)){
+      loadConfiguration(false).catch(fail);
+    }
+  }
+  async function loadConfiguration(offline=false,projectId=null){
+    if(configurationLoading)return;
+    const scope=offline?state.lastVerifiedWorkspace:configurationLive()?state.scope:null;
+    if(!scope?.accountId){
+      $('configurationReadStatus').textContent='Verify a workspace, or explicitly open its last verified local archive.';
+      return;
+    }
+    const token=++configurationLoadToken,context=contextGeneration,account=scope.accountId;
+    configurationLoading=true;
+    const desired=projectId||configurationProjectId;
+    $('configurationReadStatus').textContent='Reading indexed configuration from the Vault…';
+    $('configurationOwner').textContent=(offline?'Last verified workspace (offline): ':'ChatGPT · ')+(scope.display||account)+' · '+account.slice(0,8);
+    try{
+      const dir=offline?await ChatArchiveVault.restoreWorkspaceDirectory(account):state.directory;
+      if(token!==configurationLoadToken||context!==contextGeneration)return;
+      if(!dir)throw Error('No readable Vault binding for this workspace.');
+      const b={account,dir,context,offline};
+      configurationBinding=b;configurationAttempt={account,dir,context};
+      const check=()=>{if(token!==configurationLoadToken||!configurationCurrent(b))throw Error('Workspace changed during reading.');};
+      check();
+      const profile=globalThis.CAEConfigurationProfiles?.[providers.legacy.id];
+      const snapshot=await globalThis.CAEConfigurationReader.load(dir,account,profile,{check});check();
+      configurationSnapshot=snapshot;configurationProjectId=desired;
+      $('configurationReadStatus').textContent='Saved snapshot loaded. No provider request or Vault write.';
+      $('configurationWarningText').textContent=snapshot.warnings.join('\n');
+      $('configurationWarnings').classList.toggle('hidden',!snapshot.warnings.length);
+      renderConfiguration();
+    }catch(e){
+      if(token!==configurationLoadToken||context!==contextGeneration)return;
+      // Preserve the last successfully read snapshot only when its original
+      // scope is still valid. Never use a previous scope's content as fallback.
+      if(!configurationSnapshot||!configurationCurrent(configurationBinding)){
+        configurationSnapshot=null;$('configurationContent').replaceChildren();
+      }
+      $('configurationReadStatus').textContent='Saved configuration unavailable: '+e.message;
+    }finally{
+      if(token===configurationLoadToken){configurationLoading=false;configurationControls();}
+    }
+  }
+  function configurationNode(tag,cls,value){
+    const node=document.createElement(tag);if(cls)node.className=cls;if(value!=null)node.textContent=value;return node;
+  }
+  function configurationFields(target,fields){
+    const C=globalThis.CAEConfigurationDocument;
+    for(const f of fields){
+      const row=configurationNode('div','configuration-field');
+      row.append(configurationNode('div','configuration-label',f.label));
+      if(f.verbatim&&typeof f.value==='string'&&f.state!=='unknown'&&f.state!=='empty'){
+        const body=configurationNode('pre','configuration-text',f.value);
+        const copy=configurationNode('button','small configuration-copy','Copy text');copy.type='button';
+        copy.addEventListener('click',async()=>{
+          if(!configurationCurrent(configurationBinding))return;
+          try{await navigator.clipboard.writeText(f.value);copy.textContent='Copied';}
+          catch{const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(body);selection.removeAllRanges();selection.addRange(range);copy.textContent='Selected for copying';}
+        });
+        row.append(body,copy);
+      }else if(Array.isArray(f.value)&&f.value.length){
+        const list=configurationNode('ul','configuration-list');
+        for(const x of f.value)list.append(configurationNode('li','',String(x)));
+        row.append(list);
+      }else row.append(configurationNode('div','configuration-value'+(['unknown','unavailable','empty'].includes(f.state)?' configuration-unavailable':''),C.labelValue(f)));
+      if(f.note)row.append(configurationNode('p','hint',f.note));
+      target.append(row);
+    }
+  }
+  function renderConfiguration(){
+    if(!$('configurationSection'))return;
+    const snap=configurationSnapshot,valid=snap&&configurationCurrent(configurationBinding),target=$('configurationContent');
+    for(const [id,value] of [['configurationAccount','account'],['configurationWorkspace','workspace'],['configurationProjects','projects']]){
+      $(id).classList.toggle('selected',configurationScope===value);$(id).setAttribute('aria-pressed',String(configurationScope===value));
+    }
+    $('configurationProjectPicker').classList.toggle('hidden',configurationScope!=='projects');
+    target.replaceChildren();
+    if(!valid){configurationControls();return;}
+    let model=configurationScope==='account'?snap.accountDoc:snap.workspaceDoc;
+    if(configurationScope==='projects'){
+      const input=$('configurationSearch').value.trim().toLocaleLowerCase(),picker=$('configurationProject');
+      const matches=snap.projects.filter(p=>(p.name+' '+p.id).toLocaleLowerCase().includes(input));
+      picker.replaceChildren(new Option('Choose a project',''));
+      for(const p of matches)picker.append(new Option(p.name+' · '+p.id.slice(-8)+(p.doc?'':' (no saved document)'),p.id));
+      if(!matches.some(p=>p.id===configurationProjectId))configurationProjectId=null;
+      if(!configurationProjectId&&matches.length===1)configurationProjectId=matches[0].id;
+      picker.value=configurationProjectId||'';
+      const p=globalThis.CAEConfigurationReader.projectFor(snap,configurationProjectId);
+      model=p?.display||null;
+      if(!model){target.append(configurationNode('p','hint',matches.length?'Select a project to view its saved configuration.':'No matching saved projects.'));configurationControls();return;}
+    }
+    target.append(configurationNode('h3','configuration-title',model.title),configurationNode('p','hint','Snapshot captured: '+(model.captured||'unknown')+' · '+model.status));
+    for(const s of model.sections){
+      const group=configurationNode('section','configuration-group');
+      group.append(configurationNode('h3','',s.title));
+      if(s.note)group.append(configurationNode('p','hint',s.note));
+      configurationFields(group,s.fields);
+      for(const c of s.cards||[]){
+        const details=configurationNode('details','configuration-item');
+        details.append(configurationNode('summary','',c.title));configurationFields(details,c.fields);group.append(details);
+      }
+      target.append(group);
+    }
+    if(model.notes?.length){const notes=configurationNode('p','hint',model.notes.join('\n'));target.append(notes);}
+    if(model.original){const original=configurationNode('details','configuration-group');original.append(configurationNode('summary','','Original archived snapshot'),configurationNode('pre','configuration-text',model.original));target.append(original);}
+    configurationControls();
+  }
+  function openConfigurationProject(id){
+    if(!ChatArchivePaths.isProject(id))return;
+    configurationScope='projects';configurationProjectId=id;$('configurationSearch').value='';
+    route('configuration');
+    if(configurationSnapshot)renderConfiguration();
+  }
+  function configurationObserveJob(job){
+    const pending=configurationRefreshJob;
+    if(!pending||job?.id!==pending.id||job.accountId!==pending.account)return;
+    $('configurationRefreshStatus').textContent='Latest refresh attempt: '+job.status+' · '+(job.message||'');
+    if(job.active){pending.active=true;return;}
+    if(!pending.active)return;
+    pending.active=false;
+    if(uiView==='configuration'&&configurationLive()&&state.scope.accountId===pending.account)
+      loadConfiguration(false).catch(fail);
+  }
+  $('modeConfiguration')?.addEventListener('click',()=>SURFACE==='popup'?openPanel('configuration'):route('configuration'));
+  $('openConfiguration')?.addEventListener('click',()=>SURFACE==='popup'?openPanel('configuration'):route('configuration'));
+  for(const [id,value] of [['configurationAccount','account'],['configurationWorkspace','workspace'],['configurationProjects','projects']])
+    $(id)?.addEventListener('click',()=>{configurationScope=value;renderConfiguration();});
+  $('configurationSearch')?.addEventListener('input',renderConfiguration);
+  $('configurationProject')?.addEventListener('change',()=>{configurationProjectId=$('configurationProject').value||null;renderConfiguration();});
+  $('configurationReload')?.addEventListener('click',()=>loadConfiguration(false).catch(fail));
+  $('configurationOffline')?.addEventListener('click',()=>loadConfiguration(true).catch(fail));
+  $('configurationRefresh')?.addEventListener('click',async()=>{
+    if($('configurationRefresh').disabled)return;
+    const account=state.scope.accountId;
+    $('configurationRefreshStatus').textContent='Requesting a new configuration snapshot…';
+    try{
+      const job=await snapshotSettings();
+      if(!job)throw Error('Snapshot not accepted. Check Activity and Vault access.');
+      if(state.scope?.accountId!==account)return;
+      configurationRefreshJob={id:job.id,account,active:true};
+      configurationObserveJob(job);
+    }catch(e){$('configurationRefreshStatus').textContent='Latest refresh attempt: '+e.message;}
+    finally{configurationControls();}
+  });
+  $('configurationDownload')?.addEventListener('click',()=>{
+    try{
+      if(!configurationCurrent(configurationBinding)||!configurationSnapshot)throw Error('Reload the saved snapshot for this workspace.');
+      const d=globalThis.CAEConfigurationReader.single(configurationSnapshot,configurationScope,configurationProjectId);
+      downloadBlob(new Blob([d.text],{type:'text/markdown;charset=utf-8'}),d.name);
+      status('Configuration Markdown download started.');
+    }catch(e){fail(e);}
+  });
+  $('configurationDownloadAll')?.addEventListener('click',async()=>{
+    if(configurationDownloadBusy)return;
+    const b=configurationBinding,snap=configurationSnapshot;
+    if(!snap||!configurationCurrent(b)){fail(Error('Reload the saved configuration first.'));return;}
+    configurationDownloadBusy=true;configurationControls();
+    try{
+      const zip=await ChatArchiveZip.makeZip(globalThis.CAEConfigurationReader.bundle(snap));
+      if(!configurationCurrent(b)||configurationSnapshot!==snap)throw Error('Workspace changed during ZIP preparation.');
+      downloadBlob(zip,'configuration-'+snap.account.slice(0,8)+'.zip');status('Configuration ZIP download started.');
+    }catch(e){fail(e);}
+    finally{configurationDownloadBusy=false;configurationControls();}
+  });
 
   async function currentChat(destination='download') {
     if (state.busy || destination==='download'&&$('exportCurrent').disabled||destination==='vault'&&$('quickVault').disabled) return;
@@ -2235,7 +2441,7 @@
       if(Date.now()-Number(intent.at)>5*60_000)return;
       legacyIntent={account:intent.accountId,at:Number(intent.at),review:intent.migrationReview===true};
       route('migration');maybeStartLegacyIntent();
-    }else if(intent.mode==='settings')route('settings');else if(intent.mode==='monitor')route('activity');else if(['all','current','library'].includes(intent.mode)){mode(intent.mode);if(intent.mode==='all'&&intent.refresh)ensureListLoaded(true).catch(fail);}
+    }else if(intent.mode==='configuration')route('configuration');else if(intent.mode==='settings')route('settings');else if(intent.mode==='monitor')route('activity');else if(['all','current','library'].includes(intent.mode)){mode(intent.mode);if(intent.mode==='all'&&intent.refresh)ensureListLoaded(true).catch(fail);}
     if(intent.mode==='current'&&intent.selectMessages===true){
       // A stale intent must never select messages from whichever tab happened
       // to become active later. Scope and conversation are checked after load.
@@ -2377,6 +2583,6 @@
   });
   chrome.storage.local.get(U.KEY).then(r=>{prefs=U.preferences(r[U.KEY]);applyPreferences();}).catch(()=>{});
   ensureExportPreferences().catch(error=>fail(Error('Export settings unavailable: '+(error?.message||error))));
-  if(['settings','tools','activity','migration'].includes(location.hash.slice(1))&&SURFACE!=='panel')uiView=location.hash.slice(1);
+  if(['settings','tools','activity','migration','configuration'].includes(location.hash.slice(1))&&SURFACE!=='panel')uiView=location.hash.slice(1);
   applyModeView(state.mode);
 })();

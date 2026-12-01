@@ -54,3 +54,26 @@ button.required-action:not(:disabled){background:#a65300;border-color:#a65300;co
 
 /* Guided migration: only the next required action is prominent. */
 #migrationWizard .row{align-items:center;gap:8px}#migrationWizard h2{margin:0;flex:1}#migrationWizard button.wide{margin-top:7px}#migrationWizard .migration-step{margin:12px 0 4px;font-size:13px;font-weight:650;color:var(--accent)}#migrationWizard .migration-description{white-space:pre-line;overflow-wrap:anywhere}#migrationWizard .migration-confirm{display:flex;gap:10px;align-items:flex-start;margin:9px 0;padding:12px;border:1px solid var(--border);border-radius:8px;cursor:pointer}#migrationWizard .migration-confirm.awaiting{background:#a65300;color:#fff;border-color:#a65300;font-weight:600}#migrationWizard .migration-confirm.awaiting input{accent-color:#a65300}#migrationWizard .migration-confirm:has(input:disabled){cursor:default}#migrationWizard details{border-top:1px solid var(--border);padding-top:8px;margin-top:14px}#migrationWizard progress{margin:7px 0 4px}#migrationWizard .actions{margin-top:8px}
+
+/* Read-only Configuration viewer, narrow side-panel safe. */
+.tabs #modeConfiguration{font-size:11px;flex:1.45;min-width:0;padding-inline:1px}
+.configuration-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px 0}
+.configuration-tabs button{font-size:12px;padding:8px 3px}
+.configuration-tabs button.selected{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:650}
+#configurationProjectPicker{margin:8px 0 12px}
+#configurationProjectPicker select,#configurationProjectPicker input{width:100%;min-width:0}
+.configuration-title{font-size:14px;margin:16px 0 4px;overflow-wrap:anywhere}
+.configuration-group{margin:12px 0;padding:10px;border:1px solid var(--border);border-radius:8px;min-width:0}
+.configuration-group h3{font-size:12px;margin:0 0 8px}
+.configuration-field{padding:7px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.configuration-label{font-size:11px;font-weight:650;color:var(--muted);margin:0 0 4px}
+.configuration-value{white-space:pre-wrap;overflow-wrap:anywhere}
+.configuration-unavailable{color:var(--muted)}
+.configuration-text{font:12px/1.5 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-height:420px;overflow:auto;background:var(--bg);padding:9px;border-radius:6px;margin:5px 0;user-select:text}
+.configuration-copy{margin:3px 0 0}
+.configuration-item{margin:6px 0;border:1px solid var(--border);border-radius:6px;padding:8px}
+.configuration-item summary{font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.configuration-list{margin:3px 0;padding-left:18px}
+.configuration-footer{margin:14px 0 8px;border-top:1px solid var(--border);padding-top:10px}
+.group-config-action{font-size:10px;padding:3px 5px;flex:none;white-space:nowrap}
+@media(max-width:340px){.tabs #modeConfiguration{font-size:10px}.configuration-group{padding:8px}.group-config-action{font-size:9px;padding:3px}}
