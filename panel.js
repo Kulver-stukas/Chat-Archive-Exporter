@@ -1769,7 +1769,9 @@
   function refreshLegacyButtons(){
     if(!$('migrationWizard'))return;
     const o=onboardingCurrent(),bound=!!legacyPlan&&integrityCurrent(legacyBinding)&&state.tab?.id===legacyBinding.tabId,stage=legacyStage(),j=migrationJob();
+    const previousStage=$('migrationWizard').dataset.stage;
     $('migrationWizard').dataset.stage=stage;
+    if(j?.active)legacyProgressId=j.id;
     const review=!['importing','complete'].includes(stage);
     const confirmation=['confirm','preparing','ready','submitting'].includes(stage);
     const job=['importing','complete','interrupted'].includes(stage)&&!!j;
@@ -1797,8 +1799,9 @@
     setLegacyVisible('migrationJobStep',job);
     if(stage==='waiting'&&!legacyReview&&!legacyPreparing){
       $('legacyImportStatus').textContent=manualJob?.active?'Finish the active export first.':o&&!onboardingUI().review?'No verified legacy archive for this Workspace.':'Reconnect the original Vault and verify the Workspace.';
-    }else if(stage==='review'&&!legacyReview&&!legacyPreparing&&legacyPlan&&!bound){
-      $('legacyImportStatus').textContent='Workspace or Vault changed. Review again.';
+    }else if(stage==='review'&&!legacyReview&&!legacyPreparing){
+      if(legacyPlan&&!bound)$('legacyImportStatus').textContent='Workspace or Vault changed. Review again.';
+      else if(previousStage==='waiting')$('legacyImportStatus').textContent='Review the existing archive. No archive files will be written or removed.';
     }
     if(job){
       const m=j.migration||{},complete=stage==='complete',restored=!!o&&!o.session&&['completed','fresh'].includes(o.state);
@@ -1885,7 +1888,9 @@
       check();restored=null;restoreChecked=null;
       await refreshOnboarding(b.dir,b.account,true);await refreshSync(true);await refreshLibraryState(true);
       check();await importIdle(b.account);check();
-      line.textContent='Local operations paused. Rechecking the exact reviewed records…';
+      if((await ChatArchiveVault.inspectMaintenanceClaims(b.dir)).length)
+        throw Error('Vault maintenance is active or a maintenance lock remains. Finish maintenance before confirming.');
+      check();line.textContent='Local operations paused. Rechecking the exact reviewed records…';
       const current=await ChatArchiveVaultImport.plan(b.dir,{...b.options,check,progress:s=>{line.textContent=s;}});
       check();await importIdle(b.account);check();
       const changed=MF.fingerprint(current)!==MF.fingerprint(plan);
@@ -1908,6 +1913,7 @@
     try{
       if(!(await ChatArchiveVault.hasPermission(b.dir,true)))throw Error('Vault write permission required.');
       await importIdle(b.account);
+      if((await ChatArchiveVault.inspectMaintenanceClaims(b.dir)).length)throw Error('Vault maintenance is active or a maintenance lock remains. Confirm again after maintenance.');
       if(!integrityCurrent(b)||state.tab?.id!==tabId||b.tabId!==tabId||!$('legacyImportConfirmed').checked||!legacyPrepared)
         throw Error('Workspace or confirmation changed. Review again.');
       await ChatArchiveManualStore.bind(requestId,b.dir);
