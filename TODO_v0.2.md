@@ -282,3 +282,9 @@ Future scope; delivery revision open. Add a format choice to manual download of 
 ### Stage A RC2 — guided legacy migration
 - [x] Dedicated migration view, separate from Tools. Initial review is read-only; confirmation automatically suspends local controllers with their existing durable hold and rechecks reviewed evidence. Foreign writers must be stopped by the user. The import action is enabled only after a verified unchanged executable plan and confirmed suspension. Progress, retry/stop and monitoring restoration remain accessible from the same view. Non-blocking retained records and unindexed files do not require individual decisions.
 - [ ] Browser UAT: initial setup, popup-to-panel intent, 45 originals / 28 refreshed chats / retained modified catalog, active local monitoring, external lock, plan changes, interruption and automatic restore.
+
+### Stage A RC4 — Configuration (#13, #14)
+- RC3.1 field UAT (2026-12-02): user reports checked scenarios passed; verified logs: three chat Trash moves, matching saved generated PNG receipt, 150 committed, no unresolved/invalid transactions. Do not equate field UAT with the still-red native suite.
+- [x] Shared configuration document model and provider profile; scope-verified indexed Vault reader, Account/Workspace/Projects tab, project-ID shortcut, Markdown and metadata-only ZIP; typed new account/project captures and guarded derived workspace overview. No Memory or provider mutation.
+- [ ] Authenticated browser UAT of the new Configuration tab, including actual provider trait enum/locale mapping, legacy project display, narrow panel, copy/export, offline access and account switch during capture. Verify derived snapshots and links from manual and background controllers.
+- [ ] Full native regression and existing-Store-ID update gate; complete deferred project/Library Trash and permanent local purge work separately. Stage B remains legacy v1 retirement only.

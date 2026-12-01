@@ -1450,7 +1450,7 @@
       check();
       const profile=globalThis.CAEConfigurationProfiles?.[providers.legacy.id];
       const snapshot=await globalThis.CAEConfigurationReader.load(dir,account,profile,{check});check();
-      configurationSnapshot=snapshot;configurationProjectId=desired;
+      configurationSnapshot=snapshot;configurationProjectId=configurationProjectId||desired;
       $('configurationReadStatus').textContent='Saved snapshot loaded. No provider request or Vault write.';
       $('configurationWarningText').textContent=snapshot.warnings.join('\n');
       $('configurationWarnings').classList.toggle('hidden',!snapshot.warnings.length);
@@ -1533,6 +1533,7 @@
   }
   function openConfigurationProject(id){
     if(!ChatArchivePaths.isProject(id))return;
+    if(configurationBinding&&!configurationCurrent(configurationBinding))configurationReset('Loading the current workspace.');
     configurationScope='projects';configurationProjectId=id;$('configurationSearch').value='';
     route('configuration');
     configurationProjectId=id;

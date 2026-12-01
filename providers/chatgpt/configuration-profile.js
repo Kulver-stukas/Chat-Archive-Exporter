@@ -82,7 +82,14 @@ function renderAccount(r,account='Current saved account'){
 const projectFields=['instructions','description','emoji','theme','created_at','updated_at','is_archived'];
 function projectRecord(p,time){
   const values={};
-  for(const k of projectFields)if((!p.field_presence||p.field_presence[k]===true)&&has(p,k)&&(scalar(p[k])||p[k]===null))values[k]=p[k];
+  for(const k of projectFields){
+    if((p.field_presence&&p.field_presence[k]!==true)||!has(p,k))continue;
+    if(scalar(p[k])||p[k]===null){values[k]=p[k];continue;}
+    if(k==='theme'&&p[k]&&typeof p[k]==='object'){
+      const appearance=Object.fromEntries(['color','name','id','theme','background_color','text_color','accent_color'].filter(x=>has(p[k],x)&&scalar(p[k][x])).map(x=>[x,p[k][x]]));
+      if(Object.keys(appearance).length)values[k]=JSON.stringify(appearance,null,2);
+    }
+  }
   return {schema:'cae.project-configuration.v1',id:p.id,workspace_id:p.workspace_id||null,name:p.name,captured_at:time,values,retained_fields:[],legacy:false};
 }
 function projectHeader(text){

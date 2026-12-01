@@ -19,5 +19,6 @@ const assert=require('node:assert/strict'),{createEnvironment}=require('./manual
  assert.equal(config.plugins.items.length,1);assert.equal(config.skills.items.length,1);
  assert.equal(config.active_scope.account_id,e.account);
  assert((await e.read(await e.workspacePath('_personalization.md'))).includes('Settings'));
+ assert((await e.read(await e.workspacePath('_workspace_configuration.md'))).includes('Plugin example'));
  console.log('PASS: durable manual configuration-only export to the existing Vault with zero chat/Source downloads');
 })().catch(e=>{console.error(e);process.exitCode=1;});

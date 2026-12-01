@@ -72,10 +72,10 @@
       id: p.id || null,
       workspace_id: p.workspace_id || null,
       name: p.display?.name || p.name || 'Unnamed project',
-      description: p.display?.description || '',
-      instructions: p.instructions || '',
-      theme: p.display?.theme || null,
-      emoji: p.display?.emoji || null,
+      description: typeof p.display?.description==='string'?p.display.description:null,
+      instructions: typeof p.instructions==='string'?p.instructions:null,
+      theme: p.display?.theme??null,
+      emoji: p.display?.emoji??null,
       created_at: p.created_at || null,
       updated_at: p.updated_at || null,
       is_archived: Boolean(p.is_archived),
@@ -154,7 +154,8 @@
       const merged=mergeWorkspaceConfiguration(previous,incoming,account);
       return previous&&sameConfiguration(previous,merged)?previous:merged;
     }
-    const comparable=r=>{const x={...r};delete x.captured_at;delete x.original;delete x.legacy;delete x.ambiguous;return JSON.stringify(x);};
+    const ordered=x=>Array.isArray(x)?x.map(ordered):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,ordered(x[k])])):x;
+    const comparable=r=>{const x={...r};delete x.captured_at;delete x.original;delete x.legacy;delete x.ambiguous;return JSON.stringify(ordered(x));};
     if(path.endsWith('/_personalization.md')){
       const next=F.parseAccount(incoming),old=previous?F.parseAccount(previous):null;
       if(!next||previous&&!old)throw Error('Personalization snapshot could not be decoded safely; preserved for review.');
@@ -168,7 +169,7 @@
       const next=F.parseProject(incoming,id,account),old=previous?F.parseProject(previous,id,account):null;
       if(!next||previous&&!old||old?.ambiguous&&!['instructions','description'].every(k=>C.has(next.values,k)))
         throw Error('Project configuration could not be merged safely; previous snapshot retained.');
-      const merged=F.mergeProject(old,next);
+      const merged=F.mergeProject(old,next);merged.workspace_id=account;
       if(previous&&old&&!old.legacy&&comparable(old)===comparable(merged))return previous;
       return F.renderProjectRecord(merged);
     }
