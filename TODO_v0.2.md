@@ -2,6 +2,12 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
+### First priority for the next release — inline documents and existing Vaults (#12)
+
+- [ ] Extend the ChatGPT adapter to recover completed Deep Research reports, saved Writing Block edits and native Canvas documents on the active branch. Pass ordered document blocks to the shared Markdown renderer. Current, full downloads, Save to Vault and background archival must place the text within the owning response in the existing conversation Markdown. Preserve surrounding prose, the document title, inner Markdown and code. Use `***` on separate lines outside the paired bold labels, e.g. `**=== Research report ===**` and `**=== End of research report ===**`. The Writing block and Canvas labels follow the same convention.
+- [ ] Bring existing Vaults up to the new export revision. Enumerate the complete saved-chat index per ChatGPT workspace, including old, archived and project chats, as each account becomes available. Refetch older or unversioned exports even at an unchanged provider timestamp. Regenerate full Markdown with stable export metadata, compare SHA-256 and verify the actual local bytes. Replace divergent or missing chat Markdown through the guarded writer; record verified matches without rewriting the file. Reuse existing originals. Keep interrupted or unavailable records pending and make the full comparison repeatable on demand.
+- [ ] Release acceptance covers an omitted report at an unchanged provider revision, a same-length edit, an unchanged file, an already archived chat outside the recent list, and interruption/reconnect across workspaces. Verify the archived bodies, completed/pending counts, equivalent document boundaries in manual and background Markdown and zero redundant writes on a second pass. See #12 for fixtures and exact labels.
+
 ## Development roadmap — three parallel tracks
 
 The current release work is Markdown conversation archival in Vault. Rev.7.3 Stage A is the store candidate for upgrading 0.1.9.10; Stage B covers optional cleanup of verified v1 workspace files. Those are two deliveries within the Vault work. The three product tracks below can progress independently as their shared interfaces become available.
