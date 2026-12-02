@@ -9,10 +9,12 @@ assert.equal(R.overlaps(key('chatgpt','A','workspace_tree','archive'),key('chatg
 assert.equal(R.overlaps(key('chatgpt',null,'provider_tree','archive'),key('chatgpt','B')),true);
 assert.equal(R.conflicts([], [key('chatgpt','A')]),true);
 assert.equal(R.conflicts(['invalid'],[key('claude','B')]),true);
-assert.equal(R.conflicts(P.resourceKeys('workspace-A','library'),P.resourceKeys('workspace-B','manual_export')),true,'shared legacy index remains a conflict');
+assert.equal(R.conflicts(P.resourceKeys('workspace-A','library'),P.resourceKeys('workspace-B','manual_export')),false,'v2 workspaces use disjoint indexes');
+assert.equal(R.conflicts(P.resourceKeys('workspace-A','library'),P.resourceKeys('workspace-A','manual_export')),true,'same workspace remains exclusive');
 assert.equal(R.conflicts(P.resourceKeys('workspace-A','library'),[key('claude','workspace-A')]),false,'logical identity is provider scoped');
 assert.equal(P.resourcePath('ChatGPT/Test','library'),'ChatGPT/Test/_Library/_inventory.json');
-assert.equal(P.indexPath,'ChatGPT/.chat-archive/index.json');
+assert.equal(P.resourceIndexPath('ChatGPT/Workspace_Test'),'ChatGPT/Workspace_Test/.cae/resources.json');
+assert.equal(P.workspaceSchema,'cae.chats.v2');
 (async()=>{
  const calls=[],closed=[];
  const fake={descriptor:{displayName:'Fixture'},wire:{status:'WHO',read:'FETCH'},matches:u=>u.startsWith('fixture:'),verified:(s,w)=>s.workspace===w};
@@ -20,5 +22,5 @@ assert.equal(P.indexPath,'ChatGPT/.chat-archive/index.json');
  const result=await transport.findVerified({tabId:1,accountId:'good',timeout:42});
  assert.equal(result.tabId,2);assert.deepEqual(closed,[1]);assert.deepEqual(await result.rpc.call('read',{id:7}),{value:42});assert.throws(()=>result.rpc.call('unknown'),/Unknown job operation/);result.rpc.close();
  assert.deepEqual(calls,[[1,'WHO',{force:true}],[2,'WHO',{force:true}],[2,'FETCH',{id:7}]]);
- console.log('PASS: provider/workspace/resource identity, overlap contract, legacy global conflict, injected non-ChatGPT transport');
+ console.log('PASS: provider/workspace/resource identity, overlap contract, v2 scoped conflicts, injected non-ChatGPT transport');
 })().catch(e=>{console.error(e);process.exitCode=1;});

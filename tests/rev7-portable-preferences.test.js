@@ -7,13 +7,13 @@ const load=e=>{vm.runInContext(fs.readFileSync(__dirname+'/../lib/portable-prefe
   const baseline=await old.drainLib();assert.equal(baseline.job.status,'complete');assert.equal(baseline.enabled,true);
   const V=old.box.ChatArchiveVault,p=old.prefix;
   const chat={enabled:true,scope:'workspace',enrollment:'tracked_and_new',sources:true};
-  await V.writeFile(old.root,p+'/.sync.json',JSON.stringify({schema:'cae.background-config.v1',account_id:old.account,...chat,started_at:'2026-11-10T00:00:00Z'}));
+  await V.writeFile(old.root,V.storage.resourcePath(p,'sync'),JSON.stringify({schema:'cae.background-config.v1',account_id:old.account,...chat,started_at:'2026-11-10T00:00:00Z'}));
   const pref=load(old),exports={...old.box.ChatArchiveExportSelection.DEFAULTS,thinking:false};
   const before=await pref.read(old.root,old.account,'Fallback display');
   assert.equal(before.chat.enabled,true);assert.equal(before.chat.scope,'workspace');assert.equal(before.hasInventory,true);
-  assert.equal(await V.lookupFile(old.root,p+'/.preferences.json'),null,'reading never writes settings');
+  assert.equal(await V.lookupFile(old.root,V.storage.resourcePath(p,'preferences')),null,'reading never writes settings');
   await pref.write(old.root,old.account,'Fallback display',{chat,library:{enabled:true,monitorOnStart:false},export:exports,permission:'granted',token:'must-not-copy',queue:[1]});
-  const disk=JSON.parse(await old.read(p+'/.preferences.json'));
+  const disk=JSON.parse(await old.read(V.storage.resourcePath(p,'preferences')));
   assert.equal(disk.library.monitorOnStart,false);assert.equal(disk.export.thinking,false);
   assert(!('permission' in disk)&&!('token' in disk)&&!('queue' in disk));
   const fresh=createLibraryEnvironment();const freshPref=load(fresh);
@@ -30,8 +30,8 @@ const load=e=>{vm.runInContext(fs.readFileSync(__dirname+'/../lib/portable-prefe
   const other=createLibraryEnvironment();await other.LS.bind(other.account,old.root);
   other.scopeAccount='other-workspace';await assert.rejects(other.L.restore(o),/authenticated ChatGPT tab/);
   assert.equal(await other.L.inspect(other.account),null);
-  await V.writeFile(old.root,p+'/.preferences.json',JSON.stringify({...disk,account_id:'other-workspace'}));
+  await V.writeFile(old.root,V.storage.resourcePath(p,'preferences'),JSON.stringify({...disk,account_id:'other-workspace'}));
   await assert.rejects(pref.read(old.root,old.account,'Fallback display'),/Invalid workspace preferences/);
   await assert.rejects(pref.write(old.root,old.account,'Fallback display',{chat}),/Invalid workspace preferences/);
-  console.log('PASS: portable preference allowlist, legacy sync settings, read-only recovery, explicit Library restore, baseline retention and foreign-workspace rejection');
+  console.log('PASS: portable preference allowlist, scoped sync settings, read-only recovery, explicit Library restore, baseline retention and foreign-workspace rejection');
 })().catch(e=>{console.error(e);process.exitCode=1;});

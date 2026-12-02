@@ -18,9 +18,10 @@ const base=path.resolve(__dirname,'..'),source=p=>fs.readFileSync(path.join(base
   dirs.set('account-one',r1);dirs.set('account-two',r2);
   const V=require('../lib/vault.js');
   const w={chrome:{runtime:{id:'self',onMessage:{addListener:fn=>{handler=fn;}}}},ChatArchiveVault:{
-    permissionState:V.permissionState,INDEX_PATH:V.INDEX_PATH,
+    permissionState:V.permissionState,workspaceIndexPath:V.workspaceIndexPath,
+    registeredWorkspace:async (h,id)=>{assert.equal(h,id==='account-one'?r1:r2);return {prefix:'ChatGPT/Workspace_'+id};},
     restoreWorkspaceDirectory:async id=>{restores++;return dirs.get(id)||null;},
-    lookupFile:async h=>{assert([r1,r2].includes(h));return {handle:{getFile:async()=>{reads++;return new Blob(['index fixture']);}}};}
+    lookupFile:async (h,path)=>{assert([r1,r2].includes(h));assert.equal(path,V.workspaceIndexPath('ChatGPT/Workspace_'+(h===r1?'account-one':'account-two')));return {handle:{getFile:async()=>{reads++;return new Blob(['index fixture']);}}};}
   },Blob,console};
   vm.runInNewContext(source('offscreen.js'),w);
   const call=msg=>new Promise(resolve=>assert.equal(handler({target:'cae-vault-context',...msg},{id:'self'},resolve),true));

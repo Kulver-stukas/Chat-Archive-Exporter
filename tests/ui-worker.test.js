@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const event=()=>({f:[],addListener(fn){this.f.push(fn)},fire(...args){this.f.forEach(fn=>fn(...args))}});
 let lastIntent=null,manual=null,library=[],background={workspaces:{}},icons=[],badges=[],colors=[],titles=[],opens=[],remote=0,widgetMessages=[];
-const chrome={runtime:{id:'ext',onMessage:event(),getURL:p=>'chrome-extension://ext/'+p},storage:{onChanged:event(),local:{get:async()=>({'cae.background.v1':background})},session:{set:async x=>{opens.push('intent');lastIntent=x;}}},
+const chrome={runtime:{id:'ext',onMessage:event(),getURL:p=>'chrome-extension://ext/'+p},storage:{onChanged:event(),local:{get:async()=>({'cae.background.v2':background})},session:{set:async x=>{opens.push('intent');lastIntent=x;}}},
  tabs:{get:async id=>({id,windowId:1,url:'https://chatgpt.com/c/aaaaaaaa-1111-2222-3333-444444444444'}),onUpdated:event(),onRemoved:event(),
   sendMessage:async (id,m)=>{widgetMessages.push(m.type);return {shown:m.type==='CAE_UI_WIDGET_SHOW'}},query:async()=>[],create:async()=>{}},
  scripting:{executeScript:async()=>{}},windows:{update:async()=>{}},
@@ -22,13 +22,13 @@ const wait=()=>new Promise(r=>setTimeout(r,250));
 const send=(m,sender)=>new Promise(resolve=>{const ret=chrome.runtime.onMessage.f[0](m,sender,resolve);if(ret!==true)resolve(null);});
 (async()=>{
  await wait();assert(icons.at(-1).includes('base'));assert.equal(badges.at(-1),'IDLE');assert.equal(colors.at(-1),'#227e49');assert.equal(remote,0);
- background={workspaces:{w:{enabled:true,status:'idle'}}};chrome.storage.onChanged.fire({'cae.background.v1':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE');assert.equal(remote,0);
- library=[{job:{status:'running'},enabled:true}];chrome.storage.onChanged.fire({'cae.library-status.v1':{}},'local');await wait();assert.equal(badges.at(-1),'REC');assert.equal(colors.at(-1),'#bd3030');
- library=[];manual={active:true,status:'permission_required'};chrome.storage.onChanged.fire({'cae.manual-status.v1':{}},'local');await wait();assert.equal(badges.at(-1),'WARN');
+ background={workspaces:{w:{enabled:true,status:'idle'}}};chrome.storage.onChanged.fire({'cae.background.v2':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE');assert.equal(remote,0);
+ library=[{job:{status:'running'},enabled:true}];chrome.storage.onChanged.fire({'cae.library-status.v2':{}},'local');await wait();assert.equal(badges.at(-1),'REC');assert.equal(colors.at(-1),'#bd3030');
+ library=[];manual={active:true,status:'permission_required'};chrome.storage.onChanged.fire({'cae.manual-status.v2':{}},'local');await wait();assert.equal(badges.at(-1),'WARN');
  manual={accountId:'workspace',active:true,status:'download_failed',message:'Browser download interrupted: USER_CANCELED. Staged bytes retained.'};
- chrome.storage.onChanged.fire({'cae.manual-status.v1':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE','explicit Save cancellation must not set an error badge');
+ chrome.storage.onChanged.fire({'cae.manual-status.v2':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE','explicit Save cancellation must not set an error badge');
  manual={accountId:'workspace',destination:'download',active:false,status:'completed_not_saved',deliveryOutcome:'user_cancelled_save',message:'Browser Save was canceled by the user.'};
- chrome.storage.onChanged.fire({'cae.manual-status.v1':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE');
+ chrome.storage.onChanged.fire({'cae.manual-status.v2':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE');
  assert.equal(await send({type:'CAE_UI_WIDGET_BIND'},{id:'evil',tab:{id:11,url:'https://chatgpt.com/'},frameId:0}),null);
  assert.equal(await send({type:'CAE_UI_WIDGET_BIND'},{id:'ext',tab:{id:11,url:'https://example.com/'},frameId:0}),null);
  const sender={id:'ext',url:'https://chatgpt.com/c/aaaaaaaa-1111-2222-3333-444444444444',tab:{id:11,windowId:1,url:'https://chatgpt.com/c/aaaaaaaa-1111-2222-3333-444444444444'},frameId:0};
@@ -58,8 +58,8 @@ const send=(m,sender)=>new Promise(resolve=>{const ret=chrome.runtime.onMessage.
  assert.equal(stored.items[0].title,'Stored in Vault');assert.equal(stored.source,'Vault mirror');
  assert.equal(await send({type:'CAE_UI_CHAT_CACHE',accountId:'workspace',display:'Workspace'},sender),null,'page cannot access arbitrary workspace cache');
  const V=ctx.ChatArchiveVault,dir={name:'Test Vault',isSameEntry:async d=>d===dir};
- V.restoreWorkspaceDirectory=async()=>dir;V.permissionState=async()=>({state:'granted'});V.resolveWorkspacePrefix=async()=> 'ChatGPT/Workspace';V.workspaceIndexPath=p=>p+'/.workspace.json';V.deadline=async p=>p;
- const id='aaaaaaaa-1111-2222-3333-444444444444';V.readJson=async()=>({schema:'cae.workspace-chats.v1',account_id:'workspace',chats:{[id]:{conversation_id:id,path:'ChatGPT/Workspace/stored.md',title:'Disk saved',updated_ms:Date.parse('2026-11-18T12:00:00Z'),sha256:'a'.repeat(64),bytes:128}}});
+ V.restoreWorkspaceDirectory=async()=>dir;V.permissionState=async()=>({state:'granted'});V.resolveWorkspacePrefix=async()=> 'ChatGPT/Workspace';V.workspaceIndexPath=p=>p+'/.cae/chats.json';V.deadline=async p=>p;
+ const id='aaaaaaaa-1111-2222-3333-444444444444';V.readJson=async()=>({schema:'cae.chats.v2',account_id:'workspace',chats:{[id]:{conversation_id:id,path:'ChatGPT/Workspace/stored.md',title:'Disk saved',updated_ms:Date.parse('2026-11-18T12:00:00Z'),sha256:'a'.repeat(64),bytes:128}}});
  const disk=(await send({type:'CAE_UI_CHAT_CACHE',accountId:'workspace',display:'Workspace'},ui)).result;assert.equal(disk.source,'Vault workspace index');assert.equal(disk.vault.records[id].title,'Disk saved');
  dir.isSameEntry=async()=>false;const changed=(await send({type:'CAE_UI_CHAT_CACHE',accountId:'workspace',display:'Workspace'},ui)).result;assert.equal(changed.vault,null,'changed binding cannot attest current archive');
  V.restoreWorkspaceDirectory=async()=>null;

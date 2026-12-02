@@ -2,9 +2,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 (async()=>{
  const source=n=>fs.readFileSync(__dirname+'/../lib/'+n+'.js','utf8');
- const key='cae.background.v1', cut='2026-11-09T20:00:00Z';
+ const key='cae.background.v2', cut='2026-11-09T20:00:00Z';
  let time=Date.now(),restores=[],reconciles=[],checks=[],released=[],diskWrites=0,apiCalls=0;
- const config=id=>({account_id:id,enabled:true,status:'idle',prefix:'ChatGPT/Workspace '+id,started_at:cut,new_since:cut,scope:'active',enrollment:'tracked',queue:[{id:'hint:abc',kind:'hint',attempts:2}],blocked_until:0,tracked_chats:1});
+ const config=id=>({account_id:id,enabled:true,status:'idle',prefix:'ChatGPT/Workspace_'+id,started_at:cut,new_since:cut,scope:'active',enrollment:'tracked',queue:[{id:'hint:abc',kind:'hint',attempts:2}],blocked_until:0,tracked_chats:1});
  const store={[key]:{schema:key,workspaces:{one:config('one'),two:config('two')},cooldown_until:0}};
  const dirs=new Map([['one',{queryPermission:async()=> 'granted'}],['two',{queryPermission:async()=> 'prompt'}]]);
  const holders=new Map(),policy=require('../lib/sync-policy.js'),V=require('../lib/vault.js');
