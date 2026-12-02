@@ -34,7 +34,7 @@
     // Settings and Tools are local views on every surface, including Side Panel.
     previousView=uiView==='tools'||uiView==='migration'?previousView:uiView;uiView=view;applyModeView(state.mode);
     if(view==='migration'||view==='configuration')document.querySelector('main')?.scrollTo(0,0);
-    if(view==='configuration')configurationControls(true);
+    if(view==='configuration'){configurationControls();if(configurationLive()&&state.directory)requestConfigurationReload();}
     if(view==='tools'||view==='migration')refreshOnboarding(state.directory,state.scope?.accountId,true).catch(fail);
     if(view==='activity'||view==='tools'||view==='settings'||view==='migration'){
       refreshManual().catch(fail);refreshSync().catch(fail);refreshLibraryState(true).catch(fail);refreshSharedActivity(true).catch(()=>{});
@@ -1387,7 +1387,7 @@
   // Configuration is an archive reader, not the extension Settings form.
   let configurationSnapshot=null,configurationBinding=null,configurationLoadToken=0,configurationLoading=false,
       configurationAttempt=null,configurationScope='account',configurationProjectId=null,configurationRefreshJob=null,
-      configurationDownloadBusy=false;
+      configurationDownloadBusy=false,configurationReadQueued=null,configurationLastJob=null;
   function configurationLive(){return !state.currentContextPending&&providers.verified(state.scope);}
   function configurationCurrent(b){
     if(!b||b.context!==contextGeneration)return false;
@@ -1396,8 +1396,9 @@
   }
   function configurationReset(message){
     configurationLoadToken++;configurationLoading=false;configurationSnapshot=null;configurationBinding=null;
-    configurationAttempt=null;
+    configurationAttempt=null;configurationReadQueued=null;
     if(configurationRefreshJob?.account!==(configurationLive()?state.scope?.accountId:state.lastVerifiedWorkspace?.accountId))configurationRefreshJob=null;
+    if(configurationLastJob?.account!==(configurationLive()?state.scope?.accountId:state.lastVerifiedWorkspace?.accountId))configurationLastJob=null;
     configurationProjectId=null;
     $('configurationContent')?.replaceChildren();$('configurationWarningText').textContent='';
     $('configurationWarnings').classList.add('hidden');
@@ -1416,6 +1417,10 @@
     const snap=configurationSnapshot,valid=!!snap&&snap.account===configurationBinding?.account&&configurationCurrent(configurationBinding),live=configurationLive(),remembered=state.lastVerifiedWorkspace;
     $('configurationOffline').classList.toggle('hidden',live||!remembered);
     if(remembered)$('configurationOffline').textContent='Read last verified workspace: '+remembered.display;
+    const reading=configurationLoading,refreshing=!!configurationRefreshJob?.active;
+    $('configurationReadProgress')?.classList.toggle('hidden',!reading);
+    $('configurationProviderProgress')?.classList.toggle('hidden',!refreshing);
+    $('configurationContent').setAttribute('aria-busy',String(reading));
     $('configurationOffline').disabled=configurationLoading;
     $('configurationReload').disabled=configurationLoading||!live||!state.directory;
     $('configurationRefresh').disabled=!live||!state.directory||onboardingBlocked()||state.busy||manualSubmitting||configurationLoading||!!configurationRefreshJob?.active;
@@ -1427,6 +1432,16 @@
        (auto||!configurationAttempt||configurationAttempt.context!==contextGeneration||configurationAttempt.dir!==state.directory||configurationAttempt.account!==state.scope.accountId)){
       loadConfiguration(false).catch(fail);
     }
+  }
+  // Keep a single scoped follow-up read when an accepted refresh completes
+  // during an older disk read. Never discard that notification or retarget it.
+  function requestConfigurationReload(){
+    if(uiView!=='configuration'||!configurationLive()||!state.directory)return;
+    if(configurationLoading){
+      configurationReadQueued={account:state.scope.accountId,context:contextGeneration,dir:state.directory};
+      return;
+    }
+    return loadConfiguration(false).catch(fail);
   }
   async function loadConfiguration(offline=false,projectId=null){
     if(configurationLoading)return;
@@ -1440,6 +1455,11 @@
     const desired=projectId||configurationProjectId;
     $('configurationReadStatus').textContent='Reading indexed configuration from the Vault…';
     $('configurationOwner').textContent=(offline?'Last verified workspace (offline): ':'ChatGPT · ')+(scope.display||account)+' · '+account.slice(0,8);
+    // Immediately expose progress and disable conflicting actions, but do not
+    // invoke the automatic load branch while acquiring a new binding.
+    $('configurationReadProgress')?.classList.remove('hidden');
+    $('configurationContent').setAttribute('aria-busy','true');
+    for(const id of ['configurationReload','configurationRefresh','configurationOffline','configurationDownload','configurationDownloadAll'])$(id).disabled=true;
     try{
       const dir=offline?await ChatArchiveVault.restoreWorkspaceDirectory(account):state.directory;
       if(token!==configurationLoadToken||context!==contextGeneration)return;
@@ -1464,7 +1484,13 @@
       }
       $('configurationReadStatus').textContent='Saved configuration unavailable: '+e.message;
     }finally{
-      if(token===configurationLoadToken){configurationLoading=false;configurationControls();}
+      if(token===configurationLoadToken){
+        configurationLoading=false;
+        const queued=configurationReadQueued;configurationReadQueued=null;
+        configurationControls();
+        if(queued&&uiView==='configuration'&&configurationLive()&&queued.account===state.scope.accountId&&
+           queued.context===contextGeneration&&queued.dir===state.directory)requestConfigurationReload();
+      }
     }
   }
   function configurationNode(tag,cls,value){
@@ -1540,14 +1566,24 @@
     if(configurationSnapshot)renderConfiguration();
   }
   function configurationObserveJob(job){
-    const pending=configurationRefreshJob;
-    if(!pending||job?.id!==pending.id||job.accountId!==pending.account)return;
+    // The same configuration capture can be started from Settings or from
+    // Configuration. Its terminal notification is independent of the view.
+    if(!job||job.mode!=='configuration'||job.destination!=='vault'||!configurationLive()||
+       job.accountId!==state.scope.accountId)return;
+    const key=job.id+'|'+(job.finishedAt||job.status);
+    if(job.active){
+      if(configurationLastJob?.account===job.accountId&&configurationLastJob.id===job.id&&
+         configurationLastJob.finishedAt&&(!job.updatedAt||job.updatedAt<=configurationLastJob.finishedAt))return;
+      configurationRefreshJob={id:job.id,account:job.accountId,active:true};
+      $('configurationRefreshStatus').textContent='Provider refresh: '+job.status+' · '+(job.message||'');
+      configurationControls();return;
+    }
+    if(configurationLastJob?.account===job.accountId&&configurationLastJob.key===key)return;
+    configurationLastJob={account:job.accountId,id:job.id,key,status:job.status,finishedAt:job.finishedAt||job.updatedAt||'9999'};
+    configurationRefreshJob={id:job.id,account:job.accountId,active:false};
     $('configurationRefreshStatus').textContent='Latest refresh attempt: '+job.status+' · '+(job.message||'');
-    if(job.active){pending.active=true;return;}
-    if(!pending.active)return;
-    pending.active=false;
-    if(uiView==='configuration'&&configurationLive()&&state.scope.accountId===pending.account)
-      loadConfiguration(false).catch(fail);
+    configurationControls();
+    requestConfigurationReload();
   }
   $('modeConfiguration')?.addEventListener('click',()=>SURFACE==='popup'?openPanel('configuration'):route('configuration'));
   $('openConfiguration')?.addEventListener('click',()=>SURFACE==='popup'?openPanel('configuration'):route('configuration'));
@@ -1555,17 +1591,17 @@
     $(id)?.addEventListener('click',()=>{configurationScope=value;renderConfiguration();});
   $('configurationSearch')?.addEventListener('input',renderConfiguration);
   $('configurationProject')?.addEventListener('change',()=>{configurationProjectId=$('configurationProject').value||null;renderConfiguration();});
-  $('configurationReload')?.addEventListener('click',()=>loadConfiguration(false).catch(fail));
+  $('configurationReload')?.addEventListener('click',()=>requestConfigurationReload());
   $('configurationOffline')?.addEventListener('click',()=>loadConfiguration(true).catch(fail));
   $('configurationRefresh')?.addEventListener('click',async()=>{
     if($('configurationRefresh').disabled)return;
     const account=state.scope.accountId;
     $('configurationRefreshStatus').textContent='Requesting a new configuration snapshot…';
+    $('configurationProviderProgress')?.classList.remove('hidden');
     try{
       const job=await snapshotSettings();
       if(!job)throw Error('Snapshot not accepted. Check Activity and Vault access.');
       if(state.scope?.accountId!==account)return;
-      configurationRefreshJob={id:job.id,account,active:true};
       configurationObserveJob(job);
     }catch(e){$('configurationRefreshStatus').textContent='Latest refresh attempt: '+e.message;}
     finally{configurationControls();}
@@ -2517,7 +2553,12 @@
     try{showManual(await syncCommand('CAE_MANUAL_RETRY',{jobId:manualJob.id}));}catch(e){fail(e);}
   });
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&changes['cae.manual-status.v2']){refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});const j=changes['cae.manual-status.v2'].newValue;if(j?.mode==='migration'&&!j.active&&j.accountId===state.scope?.accountId)refreshVaultStatus().then(()=>refreshOnboarding(state.directory,state.scope?.accountId,true)).then(()=>refreshLibraryState(true)).catch(()=>{});}
+    if(area==='local'&&changes['cae.background.v2']&&uiView==='configuration'&&configurationLive()){
+      const account=state.scope.accountId,change=changes['cae.background.v2'];
+      const before=change.oldValue?.workspaces?.[account]?.configuration_revision||0,after=change.newValue?.workspaces?.[account]?.configuration_revision||0;
+      if(after!==before&&after>0)requestConfigurationReload();
+    }
+    if(area==='local'&&changes['cae.manual-status.v2']){configurationObserveJob(changes['cae.manual-status.v2'].newValue);refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});const j=changes['cae.manual-status.v2'].newValue;if(j?.mode==='migration'&&!j.active&&j.accountId===state.scope?.accountId)refreshVaultStatus().then(()=>refreshOnboarding(state.directory,state.scope?.accountId,true)).then(()=>refreshLibraryState(true)).catch(()=>{});}
   });
   refreshManual().catch(e=>log('Manual export controller unavailable: '+e.message));
   setPanelModeFromSession().catch(()=>{});

@@ -77,7 +77,9 @@
   <div class="configuration-tabs" role="group" aria-label="Configuration scope"><button id="configurationAccount" class="selected" aria-pressed="true">Account</button><button id="configurationWorkspace" aria-pressed="false">Workspace</button><button id="configurationProjects" aria-pressed="false">Projects</button></div>
   <div id="configurationProjectPicker" class="stack hidden"><label for="configurationSearch">Find a saved project</label><input id="configurationSearch" type="search" placeholder="Search name or ID"><label for="configurationProject">Project</label><select id="configurationProject"><option value="">Choose a project</option></select></div>
   <p id="configurationReadStatus" class="hint" role="status" aria-live="polite">Read archived settings from the connected Vault. No provider requests.</p>
-  <p id="configurationRefreshStatus" class="hint" role="status"></p>
+  <progress id="configurationReadProgress" class="hidden" aria-label="Reading saved configuration"></progress>
+  <p id="configurationRefreshStatus" class="hint" role="status" aria-live="polite"></p>
+  <progress id="configurationProviderProgress" class="hidden" aria-label="Refreshing configuration from provider"></progress>
   <div id="configurationContent"></div>
   <div class="configuration-footer stack"><button id="configurationDownload" class="primary" disabled>Download Markdown</button><button id="configurationDownloadAll" disabled>Download all configuration ZIP</button><button id="configurationReload">Reload saved snapshot</button><button id="configurationOffline" class="hidden">Read last verified workspace</button><button id="configurationRefresh" disabled>Refresh from provider</button></div>
   <details id="configurationWarnings" class="hidden"><summary>Read diagnostics</summary><pre id="configurationWarningText" class="configuration-text"></pre></details>
