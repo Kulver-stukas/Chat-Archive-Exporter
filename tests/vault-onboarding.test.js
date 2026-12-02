@@ -122,6 +122,16 @@ async function run(sources){
   disk.set(ledger,{schema:'cae.workspace-chats.v1',account_id:A,chats:{}});
   ui=O.uiPolicy(await O.inspect(dir,A));
   ok(ui.tools&&ui.review&&!ui.offer,'retained/recreated v1 is reviewable without restarting onboarding');
+  const snapshot={schema:'cae.legacy-snapshot.v1',digest:'a'.repeat(64),index:'b'.repeat(64),entries:3};
+  await O.recordSnapshot(dir,A,P,snapshot);
+  ok((await O.inspect(dir,A)).snapshot.digest===snapshot.digest,'older completed import records first baseline');
+  const changed={...snapshot,digest:'c'.repeat(64)};
+  await O.recordSnapshot(dir,A,P,changed,snapshot.digest);
+  ok((await O.inspect(dir,A)).lastChanged&&disk.get(marker).source_snapshot.digest===snapshot.digest,'changed result survives without replacing baseline');
+  await O.recordSnapshot(dir,A,P,snapshot,snapshot.digest);
+  ok(!(await O.inspect(dir,A)).lastChanged,'reverted bytes clear persisted difference');
+  await rejects(()=>O.recordSnapshot(dir,A,P,changed,'d'.repeat(64)),'VAULT_ONBOARDING','stale comparison point');
+  await rejects(()=>O.recordSnapshot(dir,A,P+'-other',snapshot),'VAULT_ONBOARDING','different workspace branch');
   disk.set(marker,{schema:'cae.vault-onboarding.v1',account_id:A,prefix:P,decision:'fresh'});
   ui=O.uiPolicy(await O.inspect(dir,A));
   ok(ui.tools&&ui.review&&!ui.offer,'explicit fresh decision preserves optional later import');

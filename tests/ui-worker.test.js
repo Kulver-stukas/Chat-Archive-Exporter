@@ -21,10 +21,12 @@ for(const f of ['state.js','chat-list-cache.js','worker-ui.js'])vm.runInContext(
 const wait=()=>new Promise(r=>setTimeout(r,250));
 const send=(m,sender)=>new Promise(resolve=>{const ret=chrome.runtime.onMessage.f[0](m,sender,resolve);if(ret!==true)resolve(null);});
 (async()=>{
- await wait();assert(icons.at(-1).includes('base'));assert.equal(badges.at(-1),'IDLE');assert.equal(colors.at(-1),'#227e49');assert.equal(remote,0);
+ await wait();assert(icons.at(-1).includes('base'));assert.equal(badges.at(-1),'IDLE');assert.equal(colors.at(-1),'#58636b');assert.equal(remote,0);
  background={workspaces:{w:{enabled:true,status:'idle'}}};chrome.storage.onChanged.fire({'cae.background.v2':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE');assert.equal(remote,0);
  library=[{job:{status:'running'},enabled:true}];chrome.storage.onChanged.fire({'cae.library-status.v2':{}},'local');await wait();assert.equal(badges.at(-1),'REC');assert.equal(colors.at(-1),'#bd3030');
- library=[];manual={active:true,status:'permission_required'};chrome.storage.onChanged.fire({'cae.manual-status.v2':{}},'local');await wait();assert.equal(badges.at(-1),'WARN');
+ library=[];manual={active:true,status:'permission_required'};chrome.storage.onChanged.fire({'cae.manual-status.v2':{}},'local');await wait();assert.equal(badges.at(-1),'ATT');
+ background={workspaces:{w:{enabled:true,status:'manual_export',writerIssue:'busy',buffer:{pending:1}}}};manual=null;chrome.storage.onChanged.fire({'cae.background.v2':{}},'local');await wait();assert.equal(badges.at(-1),'STOP');assert(icons.at(-1).includes('stop'));
+ background={workspaces:{w:{enabled:true,status:'idle'}}};
  manual={accountId:'workspace',active:true,status:'download_failed',message:'Browser download interrupted: USER_CANCELED. Staged bytes retained.'};
  chrome.storage.onChanged.fire({'cae.manual-status.v2':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE','explicit Save cancellation must not set an error badge');
  manual={accountId:'workspace',destination:'download',active:false,status:'completed_not_saved',deliveryOutcome:'user_cancelled_save',message:'Browser Save was canceled by the user.'};

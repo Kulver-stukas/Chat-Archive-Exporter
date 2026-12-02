@@ -12,7 +12,7 @@
 button:hover{background:#e7f3ef}button:focus-visible{outline:2px solid #168674;outline-offset:2px}button:disabled{opacity:.5;cursor:not-allowed}
 .box{width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 12px);display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;background:#fff;border:1px solid #d5dede;border-radius:11px;box-shadow:0 4px 24px #0003}
 .head{flex:none;display:flex;align-items:center;gap:5px;background:#f1f6f4;padding:6px}.drag{flex:1;text-align:left;border:0;background:transparent;cursor:move;font-weight:650;touch-action:none}
-.body{padding:8px;min-height:0;overflow:auto;scrollbar-width:thin}.workspace{font-size:11px;color:#65757d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.state{font-size:12.5px;font-weight:700;margin:3px 0}.muted{color:#627278;font-size:11px}
+#widgetBadge{font:700 10px/1.4 system-ui,sans-serif;padding:2px 4px;color:white;border-radius:4px}.body{padding:8px;min-height:0;overflow:auto;scrollbar-width:thin}.workspace{font-size:11px;color:#65757d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.state{font-size:12.5px;font-weight:700;margin:3px 0}.muted{color:#627278;font-size:11px}
 .field{margin-top:5px;line-height:1.3;overflow-wrap:anywhere;white-space:pre-line}.field b{color:inherit;font-weight:650}.divider{height:1px;background:#e2e7e9;margin:6px 0}
 .log-button{width:100%;margin-top:6px;text-align:center;font-weight:600;background:#eef4f2}.logs{margin-top:5px}.log-group{margin-top:5px}.log-title{font-size:10.5px;font-weight:700;margin-bottom:2px}
 .log{background:#f3f5f6;border:1px solid #dce2e4;padding:5px;border-radius:7px;font:10px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:72px;min-height:30px;overflow:auto;margin:0}
@@ -26,7 +26,7 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
 `;
   const markup=`
 <section id="box" class="box" aria-label="Chat Archive monitor">
-  <div class="head"><button id="drag" class="drag" title="Drag to move; arrow keys reposition">Chat Archive Exporter</button><button id="dismiss" aria-label="Close widget and turn it off" title="Close the widget and turn off automatic display.">×</button></div>
+  <div class="head"><span id="widgetBadge" hidden></span><button id="drag" class="drag" title="Drag to move; arrow keys reposition">Chat Archive Exporter</button><button id="dismiss" aria-label="Close widget and turn it off" title="Close the widget and turn off automatic display.">×</button></div>
   <div class="body">
     <div id="workspace" class="workspace">Workspace not verified</div><div id="state" class="state" role="status">Checking status…</div>
     <div id="monitoring" class="field muted">Monitoring status unavailable.</div>
@@ -83,6 +83,8 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
     if(!shadow)return;
     const verified=!!v?.verified;
     put('workspace',verified?v.workspace:v?.scope_stale?v.workspace+' (last verified)':'Workspace not verified');
+    const badge=get('widgetBadge');badge.hidden=!verified||!v.badge;
+    if(!badge.hidden){badge.textContent=[v.symbol,v.badge].filter(Boolean).join(' ');badge.style.backgroundColor=v.badgeColor;badge.title=v.label;}
     put('state',v?.label||'Idle');put('monitoring',v?.monitoringSummary||'Monitoring status unavailable.');
     put('vault','Vault: '+(v?.vault||'Not verified'));
     put('manual',v?.manualSummary||(verified?'No manual export recorded.':'Unknown'));put('library',v?.librarySummary||(verified?'No Library task recorded.':'Unknown'));

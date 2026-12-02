@@ -28,14 +28,30 @@
     if(wait.test(job.status||''))return String(job.status||'Waiting').replaceAll('_',' ');
     return String(job.status||'Idle').replaceAll('_',' ');
   }
+  const indicators={
+    IDLE:{icon:'base',symbol:'',color:'#58636b',label:'Idle'},
+    REC:{icon:'running',symbol:'●',color:'#bd3030',label:'Recording'},
+    STOP:{icon:'stop',symbol:'■',color:'#a32429',label:'Waiting for the Vault writer; retrying automatically'},
+    ATT:{icon:'attention',symbol:'!',color:'#a34c00',label:'Needs attention'}
+  };
+  function indicator(states){
+    const code=states.some(x=>x.blocked)?'ATT':states.some(x=>x.waiting)?'STOP':states.some(x=>x.busy)?'REC':'IDLE';
+    const result=indicators[code];
+    return {...result,code,label:code==='IDLE'&&states.some(x=>x.monitoring)?'Idle - monitoring enabled':result.label};
+  }
   function activity(manual,library,sync){
-    const busy=running(manual)||running(library?.job)||sync?.status==='running'||sync?.status==='buffering';
-    const blocked=[manual,library?.job,sync].some(needsAttention);
-    const monitoring=!!(library?.enabled||sync?.enabled);
-    return {busy,blocked,monitoring,icon:busy?'running':blocked?'base':'idle',
-      label:busy?'Recording':blocked?'Needs attention':monitoring?'Idle - monitoring enabled':'Idle'};
+    const jobs=[manual,library?.migration_hold?null:library?.job];
+    const pending=sync?.pendingWrites??(sync?.buffer?.pending>0||(Array.isArray(sync?.queue)&&sync.queue.some(t=>['chat','source'].includes(t.kind))));
+    const contention=j=>j?.active!==false&&j?.status==='queued'&&j?.writerIssue==='busy';
+    const waiting=jobs.some(contention)||!!(sync?.enabled&&sync.status==='manual_export'&&sync.writerIssue==='busy'&&pending);
+    const busy=jobs.some(j=>running(j)&&j.status!=='queued')||sync?.status==='running'||sync?.status==='buffering';
+    const blocked=[...jobs,sync].some(needsAttention)||jobs.some(j=>j?.writerIssue==='review'&&['queued','error','retry_wait','storage_error'].includes(j.status))||
+      !!(sync?.enabled&&(sync.writerIssue==='review'&&['manual_export','error','vault_error'].includes(sync.status)||
+        ['buffered_waiting_for_vault','buffer_full','migration_required','workspace_changed'].includes(sync.status)||sync.buffer?.conflicts>0));
+    const state={busy,blocked,waiting,monitoring:!!(library?.enabled||sync?.enabled)};
+    return {...state,...indicator([state])};
   }
   function selection(ids,selected){const count=ids.filter(id=>selected.has(id)).length;return {count,checked:ids.length>0&&count===ids.length,mixed:count>0&&count<ids.length};}
-  const api={KEY,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,selection};root.CAEUIState=api;
+  const api={KEY,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,indicator,selection};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

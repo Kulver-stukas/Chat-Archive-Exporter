@@ -78,6 +78,7 @@
   }
   let onboarding=null, onboardingDir=null, onboardingAccount=null, onboardingAt=0;
   const offeredVaults=new Map();
+  let retainedCheck=null,trashViewBinding=null;
   function onboardingCurrent(){return state.directory&&state.vaultPermission==='granted'&&providers.verified(state.scope)&&!state.currentContextPending&&
     onboardingDir===state.directory&&onboardingAccount===state.scope?.accountId?onboarding:null;}
   function onboardingUI(){return ChatArchiveVaultOnboarding.uiPolicy(onboardingCurrent());}
@@ -90,6 +91,23 @@
     // applyModeView initially reveals every Tools card. Override it using
     // verified, current workspace evidence, including after permission loss.
     $('toolsMigration')?.classList.toggle('hidden',uiView!=='tools'||!policy.tools);
+    const checkButton=$('checkRetained'),assistant=$('openMigrationAssistant');
+    const completed=o?.state==='completed'&&!o.session&&policy.review;
+    const same=retainedCheck&&integrityCurrent(retainedCheck);
+    if(retainedCheck&&!same)retainedCheck=null;
+    const changed=completed&&(o.indexChanged||o.lastChanged||retainedCheck?.changed);
+    assistant?.classList.toggle('primary',!!(o?.session||policy.offer||changed));
+    if(checkButton){
+      checkButton.classList.toggle('hidden',!completed);
+      checkButton.disabled=!!retainedCheck?.running;
+      checkButton.textContent=o?.snapshot?'Compare retained v1 files':'Record current v1 baseline';
+      $('retainedStatus').textContent=o?.indexChanged?'The retained workspace index changed. Review the v1 archive.':
+        retainedCheck?.message||(o?.lastChanged?'The last file comparison found changes in the retained v1 archive.':completed?(o.snapshot?'Migration complete. A baseline is available for file comparison.':'Migration complete. Record a first comparison point for this older import.'):'Review or resume a verified legacy archive.');
+    }
+    if(trashViewBinding&&(!integrityCurrent(trashViewBinding)||state.vaultPermission!=='granted')){
+      trashViewBinding=null;$('trashList')?.replaceChildren();
+      if($('trashListStatus'))$('trashListStatus').textContent='Reconnect the current Vault to read Trash.';
+    }
     box.classList.toggle('hidden',!show);
     $('vaultOnboardingNotice')?.classList.toggle('hidden',!show||uiView==='settings'||uiView==='tools'||uiView==='migration');
     $('postMigrationHint')?.classList.toggle('hidden',!(o?.state==='completed'&&!o.session&&policy.review));
@@ -110,7 +128,7 @@
   async function refreshOnboarding(dir,account,force=false){
     if(!dir||!account||state.vaultPermission!=='granted')return;
     if(!force&&dir===onboardingDir&&account===onboardingAccount&&Date.now()-onboardingAt<10000)return;
-    const result=await ChatArchiveVaultOnboarding.inspect(dir,account);
+    const result=await ChatArchiveVaultOnboarding.inspect(dir,account,{compareIndex:uiView==='tools'});
     if(state.directory!==dir||state.scope?.accountId!==account)return;
     const wasHeld=migrationHeld();
     onboarding=result;onboardingDir=dir;onboardingAccount=account;onboardingAt=Date.now();
@@ -145,7 +163,8 @@
       $('progress').classList.add('hidden');$('cancel').classList.add('hidden');$('retryManual').classList.add('hidden');$('log').textContent='';$('log').classList.add('hidden');
     }
     $('appIcon').src='icons/cae-'+a.icon+'-32.png';$('appIcon').alt=a.label;
-    $('overallStatus').textContent=!state.syncLoaded&&!a.busy?'Monitoring status unavailable':a.label;
+    const badge=$('activityBadge');badge.hidden=false;badge.textContent=a.code;badge.style.backgroundColor=a.color;badge.title=a.label;
+    $('overallStatus').textContent=!state.syncLoaded&&a.code==='IDLE'?'Monitoring status unavailable':a.label;
     // A permission check in a newly opened UI document may return 'prompt'
     // even while the background/offscreen writer still has a valid grant.
     // Never describe that as Vault disconnection, or derive it from a canceled Save.
@@ -2338,6 +2357,46 @@
   $('migrationReviewAgain')?.addEventListener('click',()=>startLegacyReview());
   $('cancelLegacyReview')?.addEventListener('click',()=>{if(legacyReview)legacyReview.cancelled=true;});
   $('migrationBack')?.addEventListener('click',()=>route('settings'));
+  $('checkRetained')?.addEventListener('click',async()=>{
+    const o=onboardingCurrent();
+    if(o?.state!=='completed'||o.session||retainedCheck?.running)return;
+    const b={dir:state.directory,account:state.scope.accountId,context:contextGeneration,running:true,message:'Reading retained v1 files…'};
+    retainedCheck=b;renderOnboarding();
+    const check=()=>{if(retainedCheck!==b||!integrityCurrent(b)||state.vaultPermission!=='granted')throw Error('Vault binding changed.');};
+    try{
+      const current=await ChatArchiveLegacyV1.retainedSnapshot(b.dir,b.account,{check,progress:message=>{check();b.message=message;renderOnboarding();}});
+      check();
+      const baseline=await ChatArchiveVaultOnboarding.recordSnapshot(b.dir,b.account,o.prefix,current,o.snapshot?.digest);
+      check();b.changed=baseline.digest!==current.digest;
+      b.message=b.changed?'Retained v1 content changed. Open the assistant to review.':o.snapshot?'Retained v1 content matches the recorded baseline.':'First baseline recorded. Earlier v1 changes cannot be determined.';
+      await refreshOnboarding(b.dir,b.account,true);
+    }catch(e){b.message='Comparison incomplete. '+e.message;}
+    finally{b.running=false;renderOnboarding();}
+  });
+  async function readTrash(){
+    const list=$('trashList'),line=$('trashListStatus');
+    if(!line)return;
+    list.replaceChildren();line.textContent='Reading the current Vault…';
+    const b={dir:state.directory,account:state.scope?.accountId,context:contextGeneration};
+    trashViewBinding=b;
+    try{
+      if(!b.dir||!b.account||state.vaultPermission!=='granted'||!integrityCurrent(b))throw Error('Reconnect the current Vault to read Trash.');
+      const v=ChatArchiveVault,reg=await v.registeredWorkspace(b.dir,b.account);
+      const ledger=reg&&await v.readJson(b.dir,v.workspaceIndexPath(reg.prefix));
+      if(!reg||!ledger)throw Error('This workspace has no saved chat index.');
+      const evidence=CAEUIChatListCache.vaultEvidence(ledger,b.account,reg.prefix);
+      if(!evidence)throw Error('The workspace chat index could not be verified.');
+      if(trashViewBinding!==b||!integrityCurrent(b)||state.vaultPermission!=='granted')return;
+      const records=Object.values(evidence.records),rows=records.filter(r=>r?.deleted);
+      for(const row of rows){
+        const entry=document.createElement('li');
+        entry.textContent=(row.title||'Untitled chat')+' — '+row.path;list.append(entry);
+      }
+      line.textContent=rows.length+' chat(s) in Trash.'+(records.some(r=>!r)?' Some index records could not be verified.':'');
+    }catch(e){if(trashViewBinding===b)line.textContent=e.message;}
+  }
+  $('trashView')?.addEventListener('toggle',()=>{if($('trashView').open)readTrash();});
+  $('reloadTrash')?.addEventListener('click',readTrash);
   $('openMigrationAssistant')?.addEventListener('click',()=>openMigrationAssistant(false));
   $('legacyImportConfirmed')?.addEventListener('change',async()=>{
     if(!$('legacyImportConfirmed').checked){legacyPrepared=false;refreshLegacyButtons();return;}

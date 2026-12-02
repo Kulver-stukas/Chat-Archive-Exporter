@@ -77,3 +77,5 @@ button.required-action:not(:disabled){background:#a65300;border-color:#a65300;co
 .configuration-footer{margin:14px 0 8px;border-top:1px solid var(--border);padding-top:10px}
 .group-config-action{font-size:10px;padding:3px 5px;flex:none;white-space:nowrap}
 @media(max-width:340px){.tabs #modeConfiguration{font-size:10px}.configuration-group{padding:8px}.group-config-action{font-size:9px;padding:3px}}
+
+.activity-badge{display:inline-block;color:#fff;border-radius:4px;padding:1px 5px;font-weight:700;font-size:10px;margin-right:4px}.activity-badge[hidden]{display:none}

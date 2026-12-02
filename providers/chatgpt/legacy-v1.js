@@ -56,7 +56,7 @@ async function assertQuiet(dir){
   }catch(e){if(e?.name!=='NotFoundError')throw e;}
 }
 // Lightweight ownership probe for onboarding; no payload enumeration or hashing.
-async function probe(dir,account){
+async function probe(dir,account,observation=null){
   if(!V().storage.validAccount(account))throw Error('Verified workspace required.');
   const global=await read(dir,INDEX);
   if(global&&(global.schema!=='cae.vault-index.v1'||!['sources','chats','metadata'].every(k=>dict(global[k]))))
@@ -72,6 +72,7 @@ async function probe(dir,account){
     prefixes.add(prefix);scoped.add(prefix);
   }
   let owned=false;
+  const folders=[];
   for(const prefix of prefixes){
     // Historical records remain in the provider-global v1 index even after
     // an explicitly retired workspace directory is removed. Physical absence
@@ -89,12 +90,71 @@ async function probe(dir,account){
     if(ledger&&!validLedger)throw Error('Legacy workspace ledger has an unknown schema.');
     if(validLedger||owner===account||scoped.has(prefix)){
       if(foreignClaims.has(prefix))throw Error('Legacy folder contains claims from another workspace.');
+      if(observation)folders.push(prefix);
       owned=true;continue;
     }
     if(foreignClaims.has(prefix))continue;
     throw Error('Possible legacy workspace has no verified owner.');
   }
+  if(observation){
+    const rows=[];
+    for(const kind of ['sources','chats','metadata']){
+      for(const key of Object.keys(global?.[kind]||{}).sort()){
+        if(key.startsWith(account+'|'))rows.push([kind,key,global[kind][key]]);
+      }
+    }
+    observation.folders=folders.sort();
+    observation.index=hash([account,observation.folders,rows]);
+  }
   return owned;
+}
+// Explicit comparison only. Include unindexed files, empty directories and
+// workspace-local controls. The shared index contributes only this account's rows.
+async function retainedSnapshot(dir,account,{check=()=>{},progress=()=>{},onFile=null}={}){
+  await assertQuiet(dir);
+  const start={},end={},rows=[],stamps=new Map();
+  if(!await probe(dir,account,start))throw Error('No verified retained v1 workspace.');
+  let count=0;
+  async function walk(handle,path,depth,verify){
+    if(depth>20)throw Error('Legacy snapshot depth limit reached.');
+    for await(const [name,entry] of handle.entries()){
+      check();
+      const next=path+'/'+name;
+      if(!inside(next,prefixOf(path))||++count>30000)throw Error('Legacy snapshot path or entry limit exceeded.');
+      if(entry.kind==='directory'){
+        if(verify){
+          if(stamps.get(next)!=='directory')throw Error('Legacy directory changed during comparison.');
+          stamps.delete(next);
+        }else{stamps.set(next,'directory');rows.push([next,'directory']);}
+        await walk(entry,next,depth+1,verify);
+      }else if(entry.kind==='file'){
+        const file=await entry.getFile();
+        const stamp=file.size+'|'+file.lastModified;
+        if(verify){
+          if(stamps.get(next)!==stamp)throw Error('Legacy file changed during comparison.');
+          stamps.delete(next);continue;
+        }
+        stamps.set(next,stamp);
+        const digest=await V().digestStream(file);
+        rows.push([next,'file',file.size,digest]);
+        onFile?.(next,{bytes:file.size,modified:file.lastModified,digest});
+      }else throw Error('Unknown legacy entry.');
+      if(count%20===0)progress('Comparing retained v1 archive: '+count+' entries');
+    }
+  }
+  for(const verify of [false,true]){
+    count=0;
+    for(const folder of start.folders){
+      const h=await V().parentDirectory(dir,folder+'/placeholder',false);
+      await walk(h.dir,folder,0,verify);
+    }
+  }
+  if(stamps.size)throw Error('Legacy files disappeared during comparison.');
+  await assertQuiet(dir);
+  if(!await probe(dir,account,end)||end.index!==start.index)throw Error('Legacy ownership or index changed during comparison.');
+  check();
+  rows.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+  return {schema:'cae.legacy-snapshot.v1',index:start.index,digest:hash([start.index,rows]),entries:count};
 }
 // The v1 Library catalog is independent of the original-file index. Accept
 // only the exact, account-scoped metadata record and its verified bytes.
@@ -270,5 +330,5 @@ async function preferences(dir,record,account){
   if(old?.schema!=='cae.workspace-preferences.v1'||old.account_id!==account||hash(old)!==record.token)return null;
   return root.CAEPortablePreferences.clean(old,account);
 }
-root.ChatArchiveLegacyV1=Object.freeze({probe,inventory,confirm,assertQuiet,librarySnapshot,validLibraryPacket,chatItem,specs,target,freshChat,preferences,providerId:'chatgpt'});
+root.ChatArchiveLegacyV1=Object.freeze({probe,retainedSnapshot,inventory,confirm,assertQuiet,librarySnapshot,validLibraryPacket,chatItem,specs,target,freshChat,preferences,providerId:'chatgpt'});
 })(globalThis);

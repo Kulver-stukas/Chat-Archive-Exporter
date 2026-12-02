@@ -107,7 +107,7 @@
     const librarySummary=savedLibrary?history.library.summary:!known[1]?'Unknown':library?.job?`${U.humanStatus(library.job)}: ${safeLine(library.job.detail||'')}`:'No Library task recorded.';
     const syncSummary=!known[2]?'Unknown':sync?.enabled?`${safeLine(sync.status||'idle')} · ${sync.trackedChats||0} indexed chats · ${sync.queue||0} queued · ${sync.buffer?.pending||0} buffered · ${sync.buffer?.conflicts||0} conflicts`:'Off';
     return {verified:true,scope_stale:false,canExport:/\/c\/[0-9a-f-]{36}/i.test(sender.tab.url||''),
-      workspace:b.display,label:a.busy?a.label:warning?'Needs attention':a.label,icon:a.icon,busy:a.busy,monitoring:known[1]&&known[2]?a.monitoring:null,vault,vaultPermission,task,warning,
+      workspace:b.display,label:a.label,badge:a.code,symbol:a.symbol,badgeColor:a.color,icon:a.icon,busy:a.busy,monitoring:known[1]&&known[2]?a.monitoring:null,vault,vaultPermission,task,warning,
       monitoringSummary:!known[1]||!known[2]?'Monitoring status partially unavailable':a.monitoring?'Monitoring enabled; waiting for changes':'Monitoring disabled',
       manualSummary,librarySummary,syncSummary,
       syncVault:sync?.vaultName||'',syncSince:sync?.since||null,syncMessage:safeLine(sync?.message||''),
@@ -153,16 +153,12 @@
       const [m,records,local]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),chrome.storage.local.get('cae.background.v2')]);
       const sync=Object.values(local['cae.background.v2']?.workspaces||{});
       const states=[U.activity(m,null,null),...records.map(c=>U.activity(null,c,null)),...sync.map(c=>U.activity(null,null,c))];
-      const busy=states.some(a=>a.busy),blocked=states.some(a=>a.blocked),monitoring=states.some(a=>a.monitoring);
-      const label=busy?'REC':blocked?'WARN':'IDLE';
-      const title=busy?'Recording':blocked?'Needs attention':monitoring?'Idle - monitoring enabled':'Idle';
-      // The browser's own action badge remains legible at toolbar sizes; it is
-      // deliberately larger than a small glyph baked into a 16px bitmap.
-      if(chrome.action?.setIcon)await chrome.action.setIcon({path:{16:'icons/cae-base-16.png',32:'icons/cae-base-32.png'}});
-      if(chrome.action?.setBadgeBackgroundColor)await chrome.action.setBadgeBackgroundColor({color:busy?'#bd3030':blocked?'#687583':'#227e49'});
+      const status=U.indicator(states);
+      if(chrome.action?.setIcon)await chrome.action.setIcon({path:{16:'icons/cae-'+status.icon+'-16.png',32:'icons/cae-'+status.icon+'-32.png'}});
+      if(chrome.action?.setBadgeBackgroundColor)await chrome.action.setBadgeBackgroundColor({color:status.color});
       if(chrome.action?.setBadgeTextColor)await chrome.action.setBadgeTextColor({color:'#ffffff'});
-      if(chrome.action?.setBadgeText)await chrome.action.setBadgeText({text:label});
-      if(chrome.action?.setTitle)await chrome.action.setTitle({title:'Chat Archive Exporter - '+title});
+      if(chrome.action?.setBadgeText)await chrome.action.setBadgeText({text:status.code});
+      if(chrome.action?.setTitle)await chrome.action.setTitle({title:'Chat Archive Exporter - '+status.label});
     }catch(e){console.warn('CAE status icon:',e?.message||e);}finally{iconBusy=false;if(iconAgain){iconAgain=false;scheduleIcon();}}
   }
   function scheduleIcon(){clearTimeout(iconTimer);iconTimer=setTimeout(icon,180);}
