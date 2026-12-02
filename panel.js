@@ -35,7 +35,7 @@
     if(SURFACE==='popup'&&['migration','configuration'].includes(view)){openPanel(view);return;}
     // Service views are local; the popup exposes only their operational subset.
     previousView=['tools','migration','trash','settings'].includes(uiView)?previousView:uiView;uiView=view;applyModeView(state.mode);
-    if(view==='trash')readTrash();
+    if(view==='trash')readTrash(true).catch(fail);
     if(view==='migration'||view==='configuration')document.querySelector('main')?.scrollTo(0,0);
     if(view==='configuration'){if(configurationLive()&&state.directory)requestConfigurationReload();else configurationControls();}
     if(view==='tools'||view==='migration')refreshOnboarding(state.directory,state.scope?.accountId,true).catch(fail);
@@ -111,6 +111,7 @@
     if(trashViewBinding&&(!integrityCurrent(trashViewBinding)||state.vaultPermission!=='granted')){
       trashViewBinding=null;$('trashList')?.replaceChildren();
       if($('trashListStatus'))$('trashListStatus').textContent='Reconnect the current Vault to read Trash.';
+      showTrashMarker(0);
     }
     box.classList.toggle('hidden',!show);
     $('vaultOnboardingNotice')?.classList.toggle('hidden',!show||uiView==='settings'||uiView==='tools'||uiView==='migration');
@@ -814,13 +815,13 @@
   function visibleWorkspaceChats(){
     const e=state.chatVaultEvidence;
     if(!e||e.dir!==state.directory||state.currentContextPending||e.context!==contextGeneration||e.value.account_id!==state.scope?.accountId||state.listAccountId!==state.scope?.accountId)return state.chats;
-    const visible=state.chats.filter(c=>!e.value.records[c.id]?.deleted||state.listSource==='live_api');
+    const visible=state.chats.filter(c=>!e.value.records[c.id]?.deleted);
     if(state.listSource!=='live_api')return visible;
     const listed=new Set(state.chats.map(c=>c.id)),retained=[];
     for(const [id,r] of Object.entries(e.value.records)){
       if(!r||r.deleted||listed.has(id))continue;
-      retained.push({id,title:r.title,projectId:r.project_id,project:r.project_id?state.projects.find(p=>p.id===r.project_id)?.name||r.path.slice(e.value.prefix.length+1).split('/')[0]:'',
-        gptId:r.gpt_id,gptName:r.gpt_name,created:r.created,updated:r.updated,archived:r.archived,localOnly:true,deleted:r.deleted===true});
+      retained.push({id,title:r.title,projectId:r.project_id,project:r.project_id?state.projects.find(p=>p.id===r.project_id)?.name||r.path.slice(e.value.prefix.length+1).replace(/^Archived\/Chats\//,'').split('/')[0]:'',
+        gptId:r.gpt_id,gptName:r.gpt_name,created:r.created,updated:r.updated,archived:r.archived,localOnly:true,locallyRestored:!!r.local_restore_at,deleted:r.deleted===true});
     }
     return [...visible,...retained];
   }
@@ -839,6 +840,8 @@
   function renderChats(){
     const all=new Map(),visibleIds=new Set(filteredChats().map(c=>c.id));
     const rows=visibleWorkspaceChats(),retained=rows.filter(c=>c.localOnly).length;
+    const selectable=new Set(rows.filter(c=>!c.localOnly).map(c=>c.id));
+    state.selected=new Set([...state.selected].filter(id=>selectable.has(id)));
     $('chatArchiveHint').textContent='Vault currency and ChatGPT archive status are independent.'+(retained?' '+retained+' saved chat(s) not listed by ChatGPT; retained without inferring deletion.':'')+(!state.listComplete&&state.listSource==='live_api'?' Provider inventory incomplete.':'');
     $('chatArchiveHint').classList.toggle('hidden',!rows.length);
     for(const c of rows){
@@ -861,7 +864,7 @@
         hint:g.emptyProjectId?'No conversations. Selection exports this Project configuration and Sources.':null,
         countText:visible.length===g.entries.length?String(visible.length):`${visible.length}/${g.entries.length}`,
         items:visible.map(c=>{const a=chatArchiveStatus(c);return {id:c.id,title:c.title,
-          note:[c.updated?'Updated '+new Date(typeof c.updated==='number'?c.updated*1000:c.updated).toLocaleDateString():'',c.deleted?'Deleted at provider; local copy retained':c.localOnly?'Not listed; deletion unverified':c.archived?'ChatGPT archive'+(c.project?' · '+c.project:c.gptName?' · '+c.gptName:' · Without Project'):''].filter(Boolean).join(' · '),
+          note:[c.updated?'Updated '+new Date(typeof c.updated==='number'?c.updated*1000:c.updated).toLocaleDateString():'',c.deleted?'Deleted at provider; local copy retained':c.locallyRestored?'Restored locally; not listed by provider':c.localOnly?'Not listed; deletion unverified':c.archived?'ChatGPT archive'+(c.project?' · '+c.project:c.gptName?' · '+c.gptName:' · Without Project'):''].filter(Boolean).join(' · '),
           selectable:!c.localOnly,archived:a==='current',badge:a==='current'?'up to date':a==='outdated'?'update pending':a==='saved'?'saved':'',
           reason:a==='current'?'Current revision in the saved Vault index; not a live file-integrity audit.':a==='outdated'?'Saved revision differs from the last conversation list.':undefined};})});
     }
@@ -1216,7 +1219,7 @@
       }
     })().finally(()=>{
       if(vaultStatusRun===operation)vaultStatusRun=null;
-      uiRefresh();renderOnboarding();
+      uiRefresh();renderOnboarding();readTrash().catch(()=>{});
       if(state.mode==='all'&&uiView==='export'&&state.chats.length){renderChats();if(!state.currentContextPending)refreshChatVault().catch(()=>{});}
       if(dir!==state.directory||account!==state.scope?.accountId)refreshVaultStatus().catch(()=>{});
     });
@@ -2385,30 +2388,71 @@
     }catch(e){b.message='Comparison incomplete. '+e.message;}
     finally{b.running=false;renderOnboarding();}
   });
-  async function readTrash(){
-    const list=$('trashList'),line=$('trashListStatus');
-    if(!line)return;
-    list.replaceChildren();line.textContent='Reading the current Vault…';
-    const b={dir:state.directory,account:state.scope?.accountId,context:contextGeneration};
-    trashViewBinding=b;
+  let trashReadAt=0,trashReading=false,trashReadQueued=false,trashRestoring=false,trashSeenKey=null;
+  function showTrashMarker(count){
+    const button=$('openTrash');if(!button)return;
+    button.classList.toggle('has-new',count>0);$('trashNewMark')?.classList.toggle('hidden',!count);
+    button.title=count?'Trash · '+count+' new item(s)':'Trash';button.setAttribute('aria-label',button.title);
+  }
+  async function restoreTrashRow(id,row,b){
+    if(trashRestoring)return;trashRestoring=true;
+    let unlock,release;
     try{
-      if(!b.dir||!b.account||state.vaultPermission!=='granted'||!integrityCurrent(b))throw Error('Reconnect the current Vault to read Trash.');
+      if(!integrityCurrent(b)||state.vaultPermission!=='granted'||state.busy||manualJob?.active||onboardingBlocked()||maintenanceBusy)throw Error('Finish active jobs and reconnect the reviewed Vault.');
+      const V=ChatArchiveVault;unlock=await V.acquireLock(true);if(!unlock)throw Error('Vault busy; retry after the writer releases it.');
+      maintenanceCheck(b);release=await V.acquireVaultGuard(b.dir,unlock,{workspaceId:b.account,operation:'manual_export'});maintenanceCheck(b);
+      const reg=await V.registeredWorkspace(b.dir,b.account);if(!reg||reg.prefix!==b.prefix)throw Error('Workspace registration changed.');
+      const store=await V.openStore(b.dir,{requireGuard:true});await store.useWorkspace(reg.prefix,b.account);maintenanceCheck(b);
+      const out=await store.restoreChat(id,row);if(!['saved','recovered'].includes(out.status))throw Error(out.reason||'Restore conflict; retained copy was not removed.');
+      status('Restored locally. Provider data was not changed.');
+    }catch(e){fail(e);}
+    finally{try{await release?.();}finally{await unlock?.();trashRestoring=false;}}
+    await refreshChatVault(true);await readTrash(true);
+  }
+  async function readTrash(force=false){
+    const list=$('trashList'),line=$('trashListStatus');if(!line)return;
+    const b={dir:state.directory,account:state.scope?.accountId,context:contextGeneration};
+    if(!b.dir||!b.account||state.vaultPermission!=='granted'||!integrityCurrent(b)){
+      trashViewBinding=null;trashSeenKey=null;showTrashMarker(0);list.replaceChildren();line.textContent='Reconnect the current Vault to read Trash.';return;
+    }
+    if(trashReading){trashReadQueued=trashReadQueued||force||trashViewBinding?.dir!==b.dir||trashViewBinding?.account!==b.account||trashViewBinding?.context!==b.context;return;}
+    if(!force&&trashViewBinding?.dir===b.dir&&trashViewBinding?.account===b.account&&trashViewBinding?.context===b.context&&Date.now()-trashReadAt<8000)return;
+    trashReading=true;trashViewBinding=b;trashReadAt=Date.now();
+    if(uiView==='trash')line.textContent='Reading the current Vault…';
+    const current=()=>trashViewBinding===b&&integrityCurrent(b)&&state.vaultPermission==='granted';
+    try{
       const v=ChatArchiveVault,reg=await v.registeredWorkspace(b.dir,b.account);
       const ledger=reg&&await v.readJson(b.dir,v.workspaceIndexPath(reg.prefix));
-      if(!reg||!ledger)throw Error('This workspace has no saved chat index.');
+      if(!current())return;
+      if(!reg||!ledger){showTrashMarker(0);list.replaceChildren();line.textContent='This workspace has no saved chat index.';return;}
+      b.prefix=reg.prefix;
       const evidence=CAEUIChatListCache.vaultEvidence(ledger,b.account,reg.prefix);
       if(!evidence)throw Error('The workspace chat index could not be verified.');
-      if(trashViewBinding!==b||!integrityCurrent(b)||state.vaultPermission!=='granted')return;
-      const records=Object.values(evidence.records),rows=records.filter(r=>r?.deleted);
-      for(const row of rows){
-        const entry=document.createElement('li');
-        entry.textContent=(row.title||'Untitled chat')+' — '+row.path;list.append(entry);
-      }
-      line.textContent=rows.length+' chat(s) in Trash.'+(records.some(r=>!r)?' Some index records could not be verified.':'');
-    }catch(e){if(trashViewBinding===b)line.textContent=e.message;}
+      const rows=Object.entries(evidence.records).filter(([,r])=>r?.deleted).sort((a,b)=>String(b[1].deleted_observed_at).localeCompare(String(a[1].deleted_observed_at)));
+      const key='cae.ui.trash-seen.v2.'+b.account+'.'+ChatArchiveHash.hex(new TextEncoder().encode(reg.prefix+'|'+(ledger.created_at||''))).slice(0,24);
+      const markers=rows.map(([id,r])=>id+'|'+r.deleted_observed_at),saved=(await chrome.storage.local.get(key))[key];
+      if(!current())return;
+      trashSeenKey=key;
+      const seen=new Set(Array.isArray(saved)?saved:[]),newCount=markers.filter(id=>!seen.has(id)).length;
+      list.replaceChildren();
+      if(uiView==='trash'&&SURFACE!=='popup'){
+        for(const [id,row] of rows){
+          const entry=document.createElement('li'),name=document.createElement('strong'),info=document.createElement('p'),restore=document.createElement('button');
+          name.textContent=row.title||'Untitled chat';info.className='hint';
+          info.textContent=(row.deletion_evidence==='presumed_deleted'?'Presumed deleted':row.deletion_evidence==='provider_flag'?'Provider-confirmed deletion':'Previously confirmed locally')+' · '+new Date(row.deleted_observed_at).toLocaleString()+' · '+(row.original_path||row.path);
+          restore.type='button';restore.className='small';restore.textContent='Restore locally';restore.title='Restore the local copy; do not change provider data.';restore.addEventListener('click',()=>restoreTrashRow(id,row,b).catch(fail));
+          if(!seen.has(id+"|"+row.deleted_observed_at))entry.classList.add('trash-new');entry.append(name,info,restore);list.append(entry);
+        }
+        // Acknowledge only a successfully rendered full Trash view, and only
+        // the exact rows read. Later arrivals remain new.
+        if(current()&&uiView==='trash'){await chrome.storage.local.set({[key]:markers});if(current())showTrashMarker(0);}
+      }else showTrashMarker(newCount);
+      if(current())line.textContent=rows.length+' chat(s) in Trash.'+(newCount?' '+newCount+' new.':'')+(Object.values(evidence.records).some(r=>!r)?' Some index records could not be verified.':'');
+    }catch(e){if(current()){showTrashMarker(0);line.textContent=e.message;}}
+    finally{trashReading=false;if(trashReadQueued){trashReadQueued=false;readTrash(true).catch(()=>{});}}
   }
-  // Trash is a first-class view on every surface.
-  $('reloadTrash')?.addEventListener('click',readTrash);
+  $('reloadTrash')?.addEventListener('click',()=>readTrash(true).catch(fail));
+  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&trashSeenKey&&changes[trashSeenKey]&&!(uiView==='trash'&&SURFACE!=='popup'))readTrash(true).catch(()=>{});});
   $('openMigrationAssistant')?.addEventListener('click',()=>openMigrationAssistant(false));
   $('legacyImportConfirmed')?.addEventListener('change',async()=>{
     if(!$('legacyImportConfirmed').checked){legacyPrepared=false;refreshLegacyButtons();return;}
@@ -2517,7 +2561,9 @@
   for(const id of ['syncEnabled','syncScope','syncEnrollment','syncSources'])
     $(id).addEventListener('change',updateSyncApply);
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&changes['cae.background.v2']){refreshSync().catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});}
+    if(area==='local'&&changes['cae.background.v2']){refreshSync().catch(()=>{});const a=state.scope?.accountId,change=changes['cae.background.v2'];
+      if(change.oldValue?.workspaces?.[a]?.trash_revision!==change.newValue?.workspaces?.[a]?.trash_revision)readTrash(true).catch(()=>{});
+      if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});}
   });
   // Permission revalidation is passive and never opens a dialog on tab focus.
   document.addEventListener('visibilitychange',()=>{
@@ -2536,6 +2582,7 @@
     refreshSharedActivity().catch(()=>{});
     if(uiView==='export'&&state.mode==='library')refreshLibraryState(true,false).catch(()=>{});
     if(uiView==='export'&&state.mode==='all')refreshChatVault(true).catch(()=>{});
+    readTrash().catch(()=>{});
   },30000);
   window.addEventListener('online',()=>{state.autoFailures=0;state.nextAutoAttempt=0;scheduleReconnect(300,true);ensureExportPreferences().catch(()=>{});});
   chrome.tabs.onActivated?.addListener(info=>{
@@ -2658,7 +2705,7 @@
       const before=change.oldValue?.workspaces?.[account]?.configuration_revision||0,after=change.newValue?.workspaces?.[account]?.configuration_revision||0;
       if(after!==before&&after>0)requestConfigurationReload();
     }
-    if(area==='local'&&changes['cae.manual-status.v2']){configurationObserveJob(changes['cae.manual-status.v2'].newValue);refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});const j=changes['cae.manual-status.v2'].newValue;if(j?.mode==='migration'&&!j.active&&j.accountId===state.scope?.accountId)refreshVaultStatus().then(()=>refreshOnboarding(state.directory,state.scope?.accountId,true)).then(()=>refreshLibraryState(true)).catch(()=>{});}
+    if(area==='local'&&changes['cae.manual-status.v2']){configurationObserveJob(changes['cae.manual-status.v2'].newValue);refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});const j=changes['cae.manual-status.v2'].newValue;if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')readTrash(true).catch(()=>{});if(j?.mode==='migration'&&!j.active&&j.accountId===state.scope?.accountId)refreshVaultStatus().then(()=>refreshOnboarding(state.directory,state.scope?.accountId,true)).then(()=>refreshLibraryState(true)).catch(()=>{});}
   });
   refreshManual().catch(e=>log('Manual export controller unavailable: '+e.message));
   setPanelModeFromSession().catch(()=>{});

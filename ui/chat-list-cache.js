@@ -35,7 +35,7 @@
       // Keep the presence of an invalid record separate from missing evidence.
       if(!x||x.conversation_id!==id||typeof x.path!=='string'||!x.path.startsWith(prefix+'/')||x.path.split('/').some(part=>!part||part==='.'||part==='..'||/[\\:*?"<>|\x00-\x1f]/.test(part))||
           !/^[0-9a-f]{64}$/i.test(x.sha256||'')||!Number.isSafeInteger(x.bytes)||x.bytes<=0){records[id]=null;continue;}
-      records[id]={title:text(x.title,1000),path:x.path,sha256:x.sha256,bytes:x.bytes,deleted:x.path.startsWith(prefix+'/Deleted/Chats/')&&['provider_flag','user_confirmed','presumed_deleted'].includes(x.deletion_evidence)&&Number.isFinite(Date.parse(x.deleted_observed_at)),deleted_observed_at:x.deleted_observed_at||null,deletion_evidence:x.deletion_evidence||null,original_path:x.original_path||null,created:x.created||null,updated:x.updated||null,project_id:text(x.project_id,240),gpt_id:text(x.gpt_id,240),gpt_name:text(x.gpt_name,350),
+      records[id]={title:text(x.title,1000),path:x.path,sha256:x.sha256,bytes:x.bytes,deleted:x.path.startsWith(prefix+'/Deleted/Chats/')&&['provider_flag','user_confirmed','presumed_deleted'].includes(x.deletion_evidence)&&Number.isFinite(Date.parse(x.deleted_observed_at)),deleted_observed_at:x.deleted_observed_at||null,deletion_evidence:x.deletion_evidence||null,original_path:x.original_path||null,local_restore_at:x.local_restore_at||null,created:x.created||null,updated:x.updated||null,project_id:text(x.project_id,240),gpt_id:text(x.gpt_id,240),gpt_name:text(x.gpt_name,350),
         archived:x.archived===true,updated_ms:Number.isFinite(x.updated_ms)?x.updated_ms:null,
         listed_updated_ms:Number.isFinite(x.listed_updated_ms)?x.listed_updated_ms:null};
     }
@@ -61,9 +61,9 @@
     const items=[];
     for(const [id,r] of Object.entries(chatRecords).slice(0,MAX_ITEMS)){
       if(!r||!validId(id)||r.conversation_id&&r.conversation_id!==id||
-        typeof r.path!=='string'||!r.path.startsWith(prefix+'/'))continue;
+        typeof r.path!=='string'||!r.path.startsWith(prefix+'/')||r.deleted_observed_at&&r.path.startsWith(prefix+'/Deleted/Chats/'))continue;
       const projectId=text(r.project_id,240);
-      const container=projectId&&r.path.slice(prefix.length+1).split('/')[0]||'';
+      const container=projectId&&r.path.slice(prefix.length+1).replace(/^Archived\/Chats\//,'').split('/')[0]||'';
       items.push({id,title:r.title,projectId,project:container,gptId:r.gpt_id,gptName:r.gpt_name,
         archived:r.archived===true,updated:r.updated,created:r.created});
     }
