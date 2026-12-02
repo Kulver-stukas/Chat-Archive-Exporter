@@ -1,7 +1,7 @@
 name: v0.2.0 finalization regression
 on:
   push:
-    branches: ['dev/v0.2.0-rev7.3-maintenance']
+    branches: ['dev/v0.2.0-rev7.3-maintenance', 'fix/rc5-workspace-migration-ui']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,6 +25,7 @@ jobs:
           find . -path './.git' -prune -o -path './dist' -prune -o -name '*.js' -print0 | xargs -0 -n 1 node --check
           python3 tools/package_extension.py dist/chat-archive-exporter-${{ steps.build.outputs.version }}-source.zip
           python3 tools/package_store.py dist/chat-archive-exporter-${{ steps.build.outputs.version }}-store.zip
+          git archive --format=zip --prefix=chat-archive-exporter/ -o dist/checkout-${{ steps.build.outputs.version }}.zip HEAD
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -30,9 +30,12 @@
   let uiWindowId=null,libraryCollapsed=new Set(),libraryVisible=[],uiIntent=null;
   const sourceTabId=Number(new URLSearchParams(location.search).get('tab'))||null;
   function route(view){
-    if(!['export','activity','settings','tools','migration','configuration'].includes(view))return;
-    // Settings and Tools are local views on every surface, including Side Panel.
-    previousView=uiView==='tools'||uiView==='migration'?previousView:uiView;uiView=view;applyModeView(state.mode);
+    if(!['export','activity','settings','tools','trash','migration','configuration'].includes(view))return;
+    if(SURFACE==='popup'&&view==='activity'){openPanel('monitor');return;}
+    if(SURFACE==='popup'&&['migration','configuration'].includes(view)){openPanel(view);return;}
+    // Service views are local; the popup exposes only their operational subset.
+    previousView=['tools','migration','trash','settings'].includes(uiView)?previousView:uiView;uiView=view;applyModeView(state.mode);
+    if(view==='trash')readTrash();
     if(view==='migration'||view==='configuration')document.querySelector('main')?.scrollTo(0,0);
     if(view==='configuration'){if(configurationLive()&&state.directory)requestConfigurationReload();else configurationControls();}
     if(view==='tools'||view==='migration')refreshOnboarding(state.directory,state.scope?.accountId,true).catch(fail);
@@ -64,6 +67,7 @@
     Promise.all([saved,opened]).then(()=>{if(SURFACE==='popup')window.close();}).catch(fail);
   }
   async function acceptedExport(){
+    if(SURFACE==='popup'){route('export');status('Export accepted. Open Monitor in the side panel for progress.');return;}
     if(SURFACE!=='panel'){route('activity');return;}
     if($('keepPanelOpen').checked||!prefs.autoClosePanel){uiView='activity';applyModeView(state.mode);return;}
     if(typeof chrome.sidePanel?.close!=='function'){
@@ -604,11 +608,14 @@
     for(const [id,value] of [['modeCurrent','current'],['modeAll','all'],['modeLibrary','library']])$(id).classList.toggle('selected',uiView==='export'&&name===value);
     $('modeMonitor').classList.toggle('selected',uiView==='activity');
     $('modeConfiguration')?.classList.toggle('selected',uiView==='configuration');
+    for(const [id,view] of [['openSettings','settings'],['openTools','tools'],['openTrash','trash']]){
+      const el=$(id);el?.classList.toggle('selected',uiView===view);el?.setAttribute('aria-pressed',String(uiView===view));
+    }
     if(uiView==='export'){
       $('currentSection').classList.toggle('hidden',SURFACE==='panel'&&name!=='current');
       $('allSection').classList.toggle('hidden',SURFACE!=='panel'||name!=='all');
       $('librarySection').classList.toggle('hidden',SURFACE!=='panel'||name!=='library');
-      $('inventorySection').classList.toggle('hidden',SURFACE==='panel'&&name!=='library');
+      $('inventorySection').classList.toggle('hidden',SURFACE!=='panel'||name!=='library');
       $('folderSection').classList.toggle('hidden',SURFACE!=='panel'||name!=='all');
     }
     $('folderControls').classList.remove('hidden');renderOnboarding();
@@ -806,14 +813,16 @@
   }
   function visibleWorkspaceChats(){
     const e=state.chatVaultEvidence;
-    if(!e||e.dir!==state.directory||state.currentContextPending||e.context!==contextGeneration||e.value.account_id!==state.scope?.accountId||state.listAccountId!==state.scope?.accountId||state.listSource!=='live_api')return state.chats;
+    if(!e||e.dir!==state.directory||state.currentContextPending||e.context!==contextGeneration||e.value.account_id!==state.scope?.accountId||state.listAccountId!==state.scope?.accountId)return state.chats;
+    const visible=state.chats.filter(c=>!e.value.records[c.id]?.deleted||state.listSource==='live_api');
+    if(state.listSource!=='live_api')return visible;
     const listed=new Set(state.chats.map(c=>c.id)),retained=[];
     for(const [id,r] of Object.entries(e.value.records)){
-      if(!r||listed.has(id))continue;
+      if(!r||r.deleted||listed.has(id))continue;
       retained.push({id,title:r.title,projectId:r.project_id,project:r.project_id?state.projects.find(p=>p.id===r.project_id)?.name||r.path.slice(e.value.prefix.length+1).split('/')[0]:'',
         gptId:r.gpt_id,gptName:r.gpt_name,created:r.created,updated:r.updated,archived:r.archived,localOnly:true,deleted:r.deleted===true});
     }
-    return [...state.chats,...retained];
+    return [...visible,...retained];
   }
   function providerState(c){return c.localOnly?(c.deleted?'deleted':'unavailable'):state.listSource!=='live_api'?'unknown':c.archived?'archived':'active';}
   function filteredChats(){
@@ -833,9 +842,9 @@
     $('chatArchiveHint').textContent='Vault currency and ChatGPT archive status are independent.'+(retained?' '+retained+' saved chat(s) not listed by ChatGPT; retained without inferring deletion.':'')+(!state.listComplete&&state.listSource==='live_api'?' Provider inventory incomplete.':'');
     $('chatArchiveHint').classList.toggle('hidden',!rows.length);
     for(const c of rows){
-      const kind=c.deleted?'trash':chatKind(c),id=kind==='trash'?'trash':kind==='project'?ChatArchivePaths.canonical(c.projectId):kind==='gpt'?ChatArchivePaths.gptId(c.gptId||c.projectId):'unassigned';
+      const kind=c.archived?'provider_archive':chatKind(c),id=kind==='provider_archive'?'archived':kind==='project'?ChatArchivePaths.canonical(c.projectId):kind==='gpt'?ChatArchivePaths.gptId(c.gptId||c.projectId):'unassigned';
       const key=kind+':'+id;
-      if(!all.has(key))all.set(key,{id:key,name:kind==='trash'?'Trash — confirmed deleted':kind==='project'?'Project - '+(c.project||id):kind==='gpt'?'GPT - '+ChatArchivePaths.gptLabel(id,c.gptName):'Without Project',entries:[]});
+      if(!all.has(key))all.set(key,{id:key,name:kind==='provider_archive'?'Archived (OpenAI)':kind==='project'?'Project - '+(c.project||id):kind==='gpt'?'GPT - '+ChatArchivePaths.gptLabel(id,c.gptName):'Without Project',entries:[]});
       all.get(key).entries.push(c);
     }
     for(const p of state.projects){
@@ -843,7 +852,8 @@
       if(!all.has(key)&&ChatArchivePaths.isProject(p.id))all.set(key,{id:key,name:'Project - '+p.name,entries:[],emptyProjectId:p.id});
     }
     const selected=new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),groups=[];
-    for(const [key,g] of [...all.entries()].sort((a,b)=>ChatArchiveSort.compareGroups(a,b))){
+    if(!state.archiveCollapseInitialized){state.collapsed.add('provider_archive:archived');state.archiveCollapseInitialized=true;}
+    for(const [key,g] of [...all.entries()].sort((a,b)=>(Number(a[0].startsWith('provider_archive:'))-Number(b[0].startsWith('provider_archive:')))||ChatArchiveSort.compareGroups(a,b))){
       const visible=g.entries.filter(c=>visibleIds.has(c.id)).sort(ChatArchiveSort.compareChats);
       if(g.entries.length&&!visible.length)continue;
       if(g.emptyProjectId&&(($('chatContainer').value!=='all'&&$('chatContainer').value!=='project')||($('search').value&&!g.name.toLowerCase().includes($('search').value.toLowerCase()))))continue;
@@ -851,7 +861,7 @@
         hint:g.emptyProjectId?'No conversations. Selection exports this Project configuration and Sources.':null,
         countText:visible.length===g.entries.length?String(visible.length):`${visible.length}/${g.entries.length}`,
         items:visible.map(c=>{const a=chatArchiveStatus(c);return {id:c.id,title:c.title,
-          note:[c.updated?'Updated '+new Date(typeof c.updated==='number'?c.updated*1000:c.updated).toLocaleDateString():'',c.deleted?'Deleted at provider; local copy retained':c.localOnly?'Not listed; deletion unverified':c.archived?'ChatGPT archive':''].filter(Boolean).join(' · '),
+          note:[c.updated?'Updated '+new Date(typeof c.updated==='number'?c.updated*1000:c.updated).toLocaleDateString():'',c.deleted?'Deleted at provider; local copy retained':c.localOnly?'Not listed; deletion unverified':c.archived?'ChatGPT archive'+(c.project?' · '+c.project:c.gptName?' · '+c.gptName:' · Without Project'):''].filter(Boolean).join(' · '),
           selectable:!c.localOnly,archived:a==='current',badge:a==='current'?'up to date':a==='outdated'?'update pending':a==='saved'?'saved':'',
           reason:a==='current'?'Current revision in the saved Vault index; not a live file-integrity audit.':a==='outdated'?'Saved revision differs from the last conversation list.':undefined};})});
     }
@@ -2397,7 +2407,7 @@
       line.textContent=rows.length+' chat(s) in Trash.'+(records.some(r=>!r)?' Some index records could not be verified.':'');
     }catch(e){if(trashViewBinding===b)line.textContent=e.message;}
   }
-  $('trashView')?.addEventListener('toggle',()=>{if($('trashView').open)readTrash();});
+  // Trash is a first-class view on every surface.
   $('reloadTrash')?.addEventListener('click',readTrash);
   $('openMigrationAssistant')?.addEventListener('click',()=>openMigrationAssistant(false));
   $('legacyImportConfirmed')?.addEventListener('change',async()=>{
@@ -2571,7 +2581,7 @@
       if(Date.now()-Number(intent.at)>5*60_000)return;
       legacyIntent={account:intent.accountId,at:Number(intent.at),review:intent.migrationReview===true};
       route('migration');maybeStartLegacyIntent();
-    }else if(intent.mode==='configuration')route('configuration');else if(intent.mode==='settings')route('settings');else if(intent.mode==='monitor')route('activity');else if(['all','current','library'].includes(intent.mode)){mode(intent.mode);if(intent.mode==='all'&&intent.refresh)ensureListLoaded(true).catch(fail);}
+    }else if(intent.mode==='configuration')route('configuration');else if(intent.mode==='settings')route('settings');else if(intent.mode==='tools')route('tools');else if(intent.mode==='trash')route('trash');else if(intent.mode==='monitor')route('activity');else if(['all','current','library'].includes(intent.mode)){mode(intent.mode);if(intent.mode==='all'&&intent.refresh)ensureListLoaded(true).catch(fail);}
     if(intent.mode==='current'&&intent.selectMessages===true){
       // A stale intent must never select messages from whichever tab happened
       // to become active later. Scope and conversation are checked after load.
@@ -2657,7 +2667,9 @@
   restoreVerifiedWorkspace().catch(error=>log('WARNING: Workspace view was not restored: '+error.message))
     .finally(()=>reconnect({auto:true}).catch(fail));
 
-  for(const [id,view] of [['navExport','export'],['navActivity','activity'],['navSettings','settings'],['openTools','tools'],['openSettings','settings']])$(id).addEventListener('click',()=>route(view));
+  for(const [id,view] of [['navExport','export'],['navActivity','activity'],['navSettings','settings'],['openTools','tools'],['openSettings','settings'],['openTrash','trash']])$(id).addEventListener('click',()=>route(uiView===view&&['tools','settings','trash'].includes(view)?'export':view));
+  for(const id of ['settingsBack','trashBack'])$(id)?.addEventListener('click',()=>route('export'));
+  for(const [id,view] of [['fullSettings','settings'],['fullTools','tools'],['fullTrash','trash'],['openPanelConfiguration','configuration'],['openPanelMonitor','monitor']])$(id)?.addEventListener('click',()=>openPanel(view));
   $('toolsBack').addEventListener('click',()=>{
     if(SURFACE==='options'){
       chrome.tabs.getCurrent?.().then(t=>t?.id?chrome.tabs.remove(t.id):window.close()).catch(()=>window.close());
@@ -2718,6 +2730,6 @@
   });
   chrome.storage.local.get(U.KEY).then(r=>{prefs=U.preferences(r[U.KEY]);applyPreferences();}).catch(()=>{});
   ensureExportPreferences().catch(error=>fail(Error('Export settings unavailable: '+(error?.message||error))));
-  if(['settings','tools','activity','migration','configuration'].includes(location.hash.slice(1))&&SURFACE!=='panel')uiView=location.hash.slice(1);
+  if(['settings','tools','trash','activity','migration','configuration'].includes(location.hash.slice(1))&&SURFACE!=='panel')uiView=location.hash.slice(1);
   applyModeView(state.mode);
 })();
