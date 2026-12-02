@@ -45,5 +45,9 @@ assert(block.includes('requestConfigurationReload'));
   assert.equal(pending.length,7);await resolve(5,'old-account');await resolve(6,'new-account');
   assert.equal(c.snapshot().account,B);assert.equal(title(),'Account new-account');assert.equal(failures.length,0);
   c.observe(job('foreign',false,'2026-12-02T10:00:05Z'));assert.equal(pending.length,7);
+  // Direct reload after a Vault switch, followed by a read error, must not retain old content.
+  state.directory={name:'Third Vault'};c.reload();assert.equal(pending.length,8);
+  pending[7].reject(Error('Cannot read new Vault'));await flush();
+  assert.equal(c.snapshot(),null);assert.equal(title(),undefined);assert($('configurationDownload').disabled);
   console.log('PASS: Configuration progress, immediate Account rerender, queued terminal refresh, late notifications, binding and account changes');
 })().catch(e=>{console.error(e);process.exitCode=1;});

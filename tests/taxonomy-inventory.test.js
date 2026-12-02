@@ -8,7 +8,10 @@ const cid='aaaaaaaa-1111-2222-3333-444444444444';
 assert(P.isProject(pid));assert(!P.isProject(gid));assert(P.isGPT(gid));assert(!P.isGPT(pid));
 const layout=P.createLayout('Business',[{id:pid,name:'Project'}]);
 assert(layout.chatPath({id:cid,title:'Chat',gptId:gid,gptName:'Tutor'}).includes('/_GPTs/Tutor_'));
-assert(layout.chatPath({id:cid,title:'Chat',projectId:pid,project:'Project'}).includes('/Project/'));
+assert(layout.chatPath({id:cid,title:'Chat',projectId:pid,project:'Project'}).includes('/Project_11111111/'));
+const sameName='g-p-'+'2'.repeat(32);
+const withCollision=P.createLayout('Business',[{id:pid,name:'Project'},{id:sameName,name:'Project'}]);
+assert.notEqual(withCollision.projectPath(pid,'Project'),withCollision.projectPath(sameName,'Project'),'distinct project IDs must not share a folder');
 const requests=[];
 const testContext={window:{},location:{origin:'https://chatgpt.com',pathname:'/c/'+cid},document:{cookie:''},
   Date,URL,AbortSignal,setTimeout,clearTimeout,console,Map,Set,

@@ -34,7 +34,7 @@
     // Settings and Tools are local views on every surface, including Side Panel.
     previousView=uiView==='tools'||uiView==='migration'?previousView:uiView;uiView=view;applyModeView(state.mode);
     if(view==='migration'||view==='configuration')document.querySelector('main')?.scrollTo(0,0);
-    if(view==='configuration'){configurationControls();if(configurationLive()&&state.directory)requestConfigurationReload();}
+    if(view==='configuration'){if(configurationLive()&&state.directory)requestConfigurationReload();else configurationControls();}
     if(view==='tools'||view==='migration')refreshOnboarding(state.directory,state.scope?.accountId,true).catch(fail);
     if(view==='activity'||view==='tools'||view==='settings'||view==='migration'){
       refreshManual().catch(fail);refreshSync().catch(fail);refreshLibraryState(true).catch(fail);refreshSharedActivity(true).catch(()=>{});
@@ -1437,6 +1437,7 @@
   // during an older disk read. Never discard that notification or retarget it.
   function requestConfigurationReload(){
     if(uiView!=='configuration'||!configurationLive()||!state.directory)return;
+    if(configurationBinding&&!configurationCurrent(configurationBinding))configurationReset('Workspace or Vault changed. Reload the appropriate saved snapshot.');
     if(configurationLoading){
       configurationReadQueued={account:state.scope.accountId,context:contextGeneration,dir:state.directory};
       return;
@@ -1465,6 +1466,11 @@
       if(token!==configurationLoadToken||context!==contextGeneration)return;
       if(!dir)throw Error('No readable Vault binding for this workspace.');
       const b={account,dir,context,offline};
+      // A failed read must never attach the previous binding's data to a new binding.
+      if(configurationSnapshot&&(!configurationBinding||configurationBinding.account!==account||configurationBinding.dir!==dir||configurationBinding.context!==context||configurationBinding.offline!==offline)){
+        configurationSnapshot=null;$('configurationContent').replaceChildren();
+        $('configurationWarningText').textContent='';$('configurationWarnings').classList.add('hidden');
+      }
       configurationBinding=b;configurationAttempt={account,dir,context};
       const check=()=>{if(token!==configurationLoadToken||!configurationCurrent(b))throw Error('Workspace changed during reading.');};
       check();
@@ -1582,8 +1588,8 @@
     configurationLastJob={account:job.accountId,id:job.id,key,status:job.status,finishedAt:job.finishedAt||job.updatedAt||'9999'};
     configurationRefreshJob={id:job.id,account:job.accountId,active:false};
     $('configurationRefreshStatus').textContent='Latest refresh attempt: '+job.status+' · '+(job.message||'');
-    configurationControls();
-    requestConfigurationReload();
+    if(uiView==='configuration'&&state.directory){requestConfigurationReload();configurationControls();}
+    else configurationControls();
   }
   $('modeConfiguration')?.addEventListener('click',()=>SURFACE==='popup'?openPanel('configuration'):route('configuration'));
   $('openConfiguration')?.addEventListener('click',()=>SURFACE==='popup'?openPanel('configuration'):route('configuration'));
