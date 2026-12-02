@@ -14,7 +14,8 @@ assert.equal(chat.observedConversationId('/c/'+id+'x'),'','observer requires pat
 assert.equal(chat.routeProjectId('/g/g-p-11111111111111111111111111111111/c/'+id),'g-p-11111111111111111111111111111111');
 assert.equal(chat.observedProjectId('/g/g-p-11111111111111111111111111111111-a-name/c/'+id),'g-p-11111111111111111111111111111111');
 const scope=chat.accountInfo({account:{id:'same-id',name:'Workspace A'},accessToken:'PRIVATE'});
-assert.deepEqual(plain(scope),{accountId:'same-id',display:'Workspace A',observed:true});
+assert.deepEqual(plain(scope),{accountId:'same-id',display:'Workspace A',observed:true,archiveIdentity:{account_id:'same-id',scope_type:'unknown',user_name:null,workspace_name:'Workspace A',plan_type:null}});
+assert(!JSON.stringify(scope).includes('PRIVATE'),'session tokens must not enter archive identity');
 assert(R.verified(scope,'same-id'));assert(!R.verified(scope,'different-id'));
 assert(!R.verified(chat.accountInfo({accountId:'same-id'}),'same-id'));
 assert(!R.verified({...scope,providerId:'fake'},'same-id'));

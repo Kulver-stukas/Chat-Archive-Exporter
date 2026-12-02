@@ -6,7 +6,7 @@ const source=fs.readFileSync(__dirname+'/../lib/sync-spool.js','utf8');
 const vault=require('../lib/vault.js');
 function instance(){
  const ctx={console,Blob,TextEncoder,TextDecoder,structuredClone,Map,Set,Promise,crypto:crypto.webcrypto,
-   indexedDB:idb.indexedDB,IDBKeyRange:idb.IDBKeyRange,ChatArchiveVault:vault,
+   indexedDB:idb.indexedDB,IDBKeyRange:idb.IDBKeyRange,ChatArchiveVault:vault,ChatArchiveStorageProfile:require('../providers/chatgpt/storage-profile.js'),
    ChatArchiveHash:{hex:x=>crypto.createHash('sha256').update(x).digest('hex')}};
  vm.runInNewContext(source,ctx);return ctx.ChatArchiveSyncSpool;
 }
@@ -19,7 +19,8 @@ function markdown(text,updated='2026-11-11T11:20:00Z'){
 }
 (async()=>{
  let S=instance();
- const ledger={schema:'cae.workspace-chats.v1',account_id:account,updated_at:'2026-11-11',chats:{[id]:{path,title:item.title,sha256:'b'.repeat(64),bytes:91,updated_ms:1}}};
+ const ledger={schema:'cae.chats.v2',account_id:account,updated_at:'2026-11-11',chats:{[id]:{path,title:item.title,sha256:'b'.repeat(64),bytes:91,updated_ms:1}}};
+ await assert.rejects(()=>S.seed(account,prefix,{...ledger,schema:'cae.workspace-chats.v1'},[],{}),/unverified workspace index/);
  await S.seed(account,prefix,ledger,[],{created_at:'2026-11-11',sources:{}});
  let mirror=await S.readMirror(account,prefix);assert.equal(mirror.chats[id].title,'Chat one');
  assert.equal(await S.readMirror(account,'ChatGPT/Other workspace'),null,'mirrors cannot cross workspace directories');
