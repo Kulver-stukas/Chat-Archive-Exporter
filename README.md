@@ -4,7 +4,7 @@
 
 CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep your archive in a folder you choose (including an Obsidian Vault), rather than in a developer-operated cloud library. ChatGPT is currently the only supported provider.
 
-> Development build **v0.2.0 rev.7.3 RC5.2 (0.2.0.24)** fixes startup in stale extension contexts and audio filenames in new exports. Tools includes retained-v1 comparison and a chat Trash list. A green **IDLE** means chat or Library monitoring is enabled and waiting for work. A grey **MAN** means both are off and manual export is available. The maintainer reports RC3.1 is distributed through the existing Store listing. Permanent local purge and verified v1 retirement are still in development.
+> Pre-production candidate **v0.2.0 rev.7.3 RC6 (0.2.0.25)** adds compact Popup navigation, separate Settings / Tools / Trash, provider archive placement and reversible lifecycle reconciliation. A green **IDLE** means monitoring is enabled and waiting; grey **MAN** means manual-only. New Trash items have a separate orange marker. Authenticated upgrade UAT, remaining regression fixtures, permanent local purge and verified v1 retirement are open. This is not a published release.
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/chat-archive-exporter-bet/jpnelmkbbgpjfnpldfecjffhidffdpjb) · [GitHub releases](https://github.com/Kulver-stukas/Chat-Archive-Exporter/releases) · [Privacy policy](PRIVACY.md)
 
@@ -19,8 +19,8 @@ CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep yo
 | Files | Library/Space and Images inventory, original uploaded/generated files where accessible, and source associations. Catalog discovery and successful binary storage are reported separately. |
 | Configuration | Read saved Account, Workspace and Project configuration; inspect user-authored personalization, style and characteristics, project instructions, and available schedules, plugin/skill and connector-reference metadata. Download readable Markdown or configuration-only ZIP. |
 | Vault | Plain Markdown and original files, workspace-specific v2 indexes, checksums and write receipts. Verify stored bytes, report conflicts according to resource policy, resume accepted jobs, review integrity, repair indexes and compare saved chats with provider inventory. |
-| Monitoring | Explicit opt-in, workspace-scoped chat and metadata monitoring; initial Library inventory and original-file downloads are user-initiated. Monitor status in Popup, Side Panel or optional in-page widget. |
-| Reconciliation | Distinguish provider archive status from local Saved status; review confirmed deleted chats and move their local copies to Trash. No provider-side deletion. |
+| Monitoring | Explicit opt-in, workspace-scoped chat and metadata monitoring; initial Library inventory and original-file downloads are user-initiated. Monitor in Side Panel or the optional in-page widget; Popup is a compact manual-export launcher. |
+| Reconciliation | Distinguish provider archive status from local Saved status. With workspace-wide chat monitoring and complete Library monitoring enabled, reconcile indexed local copies after three successful absence observations (explicit provider deletion may move a chat sooner). Restore from Trash locally or on provider reappearance. No permanent or provider-side deletion. |
 
 ## Getting started
 
@@ -28,7 +28,7 @@ CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep yo
 2. Open the intended signed-in ChatGPT workspace. In the extension, use Current for a chat, Chats for batch selection, and Files for the Library/Images catalog and original downloads.
 3. Choose Download for a portable Markdown or ZIP, or select an existing folder as your Vault and grant the requested filesystem access. Keep the same folder and extension installation when updating.
 4. If upgrading a v1 Vault, review the workspace-scoped migration. Stop other writers as instructed. CAE refreshes previously archived Markdown where accessible and reuses verified local originals where possible; unresolved or unindexed files remain in v1. Do not delete the old archive before reviewing the verified result. RC5 does not delete legacy data.
-5. Enable optional monitoring separately for the workspace. Browser permission, provider availability and local write state are distinct; inspect Activity or Tools for diagnostics.
+5. Enable optional monitoring separately for the workspace. Browser permission, provider availability and local write state are distinct; inspect Monitor or Tools for diagnostics.
 6. In RC4 and later, open Configuration to inspect saved settings or export the corresponding Markdown/ZIP. Reload saved snapshot is a local read; Refresh from provider is an explicit capture job.
 
 Accepted jobs can continue while the panel is closed when the browser is running and the necessary workspace/tab and permissions remain available. An interrupted operation may require explicit retry or reconnect.

@@ -1,3 +1,11 @@
+## v0.2.0 rev.7.3 RC6 (0.2.0.25) — pre-production test candidate
+
+- Compact Popup: manual export, operational Settings / Tools / Trash and direct links into the full Side Panel. Library inventory and monitoring details remain in the full panel.
+- Separate provider archive group in Chats and `Archived/Chats` Vault paths; reconcile archive and unarchive even without a changed provider timestamp.
+- Automatic reversible Trash for indexed chats and eligible indexed Library/Project Source originals after three complete successful missing observations; explicit provider deletion can move a chat sooner. Partial scans and inaccessible Projects are not deletion evidence. Check shared paths and live file references.
+- Standalone Trash view, orange unread marker, original paths, guarded local restore and provider reappearance. No permanent purge or v1 retirement.
+- Native lifecycle tests and Chromium navigation check; correct the manual-download, manual-output and shared-workspace-state fixtures without waiving remaining failures.
+
 ## v0.2.0 rev.7.3 RC5.2 (0.2.0.24) — test build
 
 - Handle invalidated extension contexts during content bridge, watcher and widget startup in open tabs.
