@@ -7,7 +7,57 @@
   function pageNext(c,task,cursor,P){
     if(!cursor)return;
     if(task.page>=299||(task.seen||[]).includes(cursor))throw new Error('Background pagination did not terminate; partial inventory was not used for removals.');
-    P.enqueue(c,{...task,id:task.kind+':'+(task.projectId||'')+':'+cursor,cursor,page:(task.page||0)+1,seen:[...(task.seen||[]),cursor]});
+    P.enqueue(c,{...task,id:task.life?'life:'+task.life+':'+task.bucket+':'+cursor:task.kind+':'+(task.projectId||'')+':'+cursor,cursor,page:(task.page||0)+1,seen:[...(task.seen||[]),cursor]});
+  }
+  const LIFE_LIMIT=18000;
+  function lifeTask(run,bucket,kind,fields={}){
+    const page=fields.cursor||fields.offset||'0';
+    return {kind,life:run.id,bucket,...fields,id:'life:'+run.id+':'+bucket+':'+page};
+  }
+  function startLife(c,ledger,now,P){
+    const tracked=Object.keys(ledger.chats||{});
+    if(!tracked.length||tracked.length>LIFE_LIMIT)return false;
+    const run={id:String(now)+'-'+((c.life_sequence||0)+1),tracked,buckets:{projects:{ids:[],done:false},main:{ids:[],done:false},archived:{ids:[],done:false}},projects:[],seen:{},n:0,invalid:false};
+    c.life_sequence=(c.life_sequence||0)+1;c.life_run=run;
+    P.enqueue(c,lifeTask(run,'projects','life_projects',{cursor:'',page:0,seen:[]}));
+    P.enqueue(c,lifeTask(run,'main','chats',{offset:0,archived:false}));
+    P.enqueue(c,lifeTask(run,'archived','chats',{offset:0,archived:true}));
+    return true;
+  }
+  function lifePage(c,task,result,ids,done,offline){
+    const r=c.life_run,b=r?.buckets[task.bucket];
+    if(!task.life||r?.id!==task.life||!b)return null;
+    if(offline||result.inventory_valid!==true||b.done||ids.some(x=>typeof x!=='string'||!x||x==='__proto__'||x==='constructor'||x==='prototype'))r.invalid=true;
+    const old=new Set(b.ids);
+    if(ids.some(x=>old.has(x))||new Set(ids).size!==ids.length)r.invalid=true;
+    if(task.kind==='chats'&&result.total!=null){if(b.total!=null&&b.total!==result.total)r.invalid=true;b.total=result.total;}
+    r.n+=ids.length;
+    if(r.n>LIFE_LIMIT)r.invalid=true;
+    if(!r.invalid)b.ids.push(...ids);
+    if(done){b.done=true;if(b.total!=null&&b.ids.length!==b.total)r.invalid=true;}
+    return r;
+  }
+  function seenLife(c,task,item){
+    if(c.life_missing)delete c.life_missing[item.id];
+    const r=c.life_run;if(r&&!r.invalid&&r.tracked.includes(item.id))r.seen[item.id]=true;
+  }
+  function finishLife(c,ledger,P){
+    const r=c.life_run;
+    if(!r||Object.values(r.buckets).some(x=>!x.done))return;
+    c.life_run=null;
+    if(r.invalid)return;
+    const projects=new Set(r.projects),old=c.life_missing||{},next={};
+    for(const id of r.tracked){
+      const rec=ledger.chats[id];
+      if(!rec||Object.hasOwn(r.seen,id)||rec.deleted_observed_at||rec.local_restore_at||rec.path?.startsWith(c.prefix+'/Deleted/'))continue;
+      // Loss of the former Project's access is not evidence of deletion.
+      if(rec.project_id&&!projects.has(rec.project_id))continue;
+      const prior=Object.hasOwn(old,id)?old[id]:null;
+      const count=prior?.path===rec.path&&prior.sha256===rec.sha256?Math.min(3,prior.count+1):1;
+      next[id]={path:rec.path,sha256:rec.sha256,count,first:count===1?new Date().toISOString():prior.first,scan:r.id};
+      P.enqueue(c,{id:'life-check:'+id,kind:'life_check',conversationId:id,scan:r.id});
+    }
+    c.life_missing=next;
   }
   function schedule(c,ledger,known,writable,now,P){
     const I=P.INTERVALS;
@@ -27,7 +77,9 @@
       c.next_project_scan=now+I.projectsMs;
     }
     if(c.scope==='workspace'&&now>=c.next_chat_scan){
-      if(!c.queue.some(x=>x.kind==='chats'||x.kind==='project_chats')){
+      if(!c.queue.some(x=>x.kind==='chats'||x.kind==='project_chats'||x.kind==='life_projects'||x.kind==='life_check')){
+        c.life_run=null;
+        if(writable&&startLife(c,ledger,now,P)){c.next_chat_scan=now+I.chatsMs;return;}
         const discovered=c.enrollment==='tracked_and_new'?(c.catalog||[]):[];
         const projects=new Map([...discovered,...known].map(p=>[p.id,p]));
         for(const r of Object.values(ledger.chats))if(ChatArchivePaths.isProject(r.project_id)&&!projects.has(r.project_id))
@@ -178,6 +230,21 @@
         P.enqueue(c,{id:'personalization',kind:'personalization',notBefore:0});
         return 'Active workspace configuration '+result.status+'; '+run.warnings.length+' inventory warnings.';
       }
+      case 'life_projects':{
+        if(offline||c.life_run?.id!==task.life)return 'Lifecycle catalog deferred; no absence inferred.';
+        const result=await page({kind:'projects',cursor:task.cursor});
+        const valid=result.items.filter(p=>ChatArchivePaths.isProject(p?.gizmo?.id));
+        const run=lifePage(c,task,result,valid.map(p=>p.gizmo.id),!result.cursor,offline);
+        if(!run)return 'Old lifecycle observation ignored.';
+        if(!run.invalid){
+          for(const p of valid){const id=p.gizmo.id;
+            run.projects.push(id);run.buckets['project:'+id]={ids:[],done:false};
+            P.enqueue(c,lifeTask(run,'project:'+id,'project_chats',{projectId:id,projectName:p.gizmo.display?.name||'',cursor:'0',page:0,seen:[]}));
+          }
+        }
+        pageNext(c,task,result.cursor,P);finishLife(c,ledger,P);
+        return 'Lifecycle project catalog page checked.';
+      }
       case 'projects':{
         if(!task.cursor){c.catalog_projects_complete=false;c.project_scan_seen=[];}
         const result=await page({kind:'projects',cursor:task.cursor});
@@ -256,6 +323,7 @@
             projectId:pid,tabId:task.tabId,followUp:true,rechecks:1,notBefore:Date.now()+20000});
           wake(20200);
         }
+        if(item)seenLife(c,task,item);
         if(item)candidate(item,Boolean(task.checkPending),
           Boolean(stale&&tracked&&task.followUp&&task.rechecks),offline);
         else if(tracked){
@@ -266,7 +334,10 @@
       }
       case 'chats':case 'project_chats':{
         const result=await page(task);
+        const done=task.kind==='chats'?result.nextOffset===null:!result.cursor;
+        lifePage(c,task,result,result.items.map(x=>x.id),done,offline);
         for(const item of result.items){
+          seenLife(c,task,item);
           if(item.gptId){
             c.catalog_gpts ||= [];
             const existing=c.catalog_gpts.find(x=>x.id===item.gptId);
@@ -276,8 +347,12 @@
           }
           candidate(item,false,false,offline);
         }
-        if(task.kind==='chats'&&result.nextOffset!==null)P.enqueue(c,{...task,id:`chats:${task.archived?'archived':'main'}:${result.nextOffset}`,offset:result.nextOffset});
+        if(task.kind==='chats'&&result.nextOffset!==null){
+          if(!Number.isSafeInteger(result.nextOffset)||result.nextOffset<=task.offset)throw Error('Invalid conversation pagination.');
+          P.enqueue(c,{...task,id:task.life?'life:'+task.life+':'+task.bucket+':'+result.nextOffset:`chats:${task.archived?'archived':'main'}:${result.nextOffset}`,offset:result.nextOffset});
+        }
         if(task.kind==='project_chats')pageNext(c,task,result.cursor,P);
+        if(task.life)finishLife(c,ledger,P);
         return 'Conversation metadata page checked.';
       }
       default:return null;

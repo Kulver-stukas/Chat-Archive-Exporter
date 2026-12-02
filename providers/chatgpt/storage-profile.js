@@ -80,7 +80,8 @@
     const gptPath=(id,name)=>prefix+'/'+resolve('gpt',id,name);
     return {prefix,folder,projectPath,gptPath,chatPath(item){
       const base=gptId(item.gptId)?gptPath(item.gptId,item.gptName):projectPath(item.projectId,item.project);
-      return base+'/'+safe(item.title||'Untitled chat',100)+' ['+safe(item.id,80)+'].md';
+      const parent=item.archived===true?prefix+'/Archived/Chats/'+base.slice(prefix.length+1):base;
+      return parent+'/'+safe(item.title||'Untitled chat',100)+' ['+safe(item.id,80)+'].md';
     }};
   }
   function chatTimestamp(value) {

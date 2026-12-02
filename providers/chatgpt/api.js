@@ -765,20 +765,25 @@
         if(eligible.some(x=>x.gizmo?.workspace_id&&x.gizmo.workspace_id!==expectedAccountId))
           throw Error('Project list contains another workspace; inventory rejected.');
         if(eligible.some(x=>!Array.isArray(x.files)))throw new Error('Incomplete project inventory schema.');
-        return {items:eligible.map(projectSnapshot),cursor:j.cursor||null};
+        return {items:eligible.map(projectSnapshot),cursor:j.cursor||null,inventory_valid:items.every(x=>typeof x?.gizmo?.id==='string')&&new Set(eligible.map(x=>x.gizmo.id)).size===eligible.length};
       }
       case 'chats': {
         const offset=Number(query.offset)||0;
         if(offset<0||offset>100000||offset%100)throw new Error('Invalid list offset.');
         const path='/backend-api/conversations?offset='+offset+'&limit=100&order=updated'+(query.archived?'&is_archived=true':'');
         const j=await getJSON(path,0,opts),items=records(j,path);
-        return {items:items.filter(x=>x?.id).map(x=>chat(x)),
-          nextOffset:items.length===100&&(!Number.isFinite(j.total)||offset+100<j.total)?offset+100:null};
+        const total=Number.isSafeInteger(j.total)&&j.total>=0?j.total:null;
+        const nextOffset=items.length===100&&(total===null||offset+100<total)?offset+100:null;
+        const valid=items.length<=100&&items.every(x=>typeof x?.id==='string'&&x.id.length>0)&&new Set(items.map(x=>x.id)).size===items.length&&
+          (total===null||offset+items.length<=total&&(nextOffset!==null||offset+items.length===total));
+        return {items:items.filter(x=>x?.id).map(x=>chat(x)),nextOffset,inventory_valid:valid,total};
       }
       case 'project_chats': {
         needProject();const path=`/backend-api/gizmos/${encodeURIComponent(projectId)}/conversations?cursor=${encodeURIComponent(cursor||'0')}`;
         const j=await getJSON(path,0,opts);
-        return {items:records(j,path).filter(x=>x?.id).map(x=>chat(x,{id:projectId,name:query.projectName||''})),cursor:j.cursor||null};
+        const rows=records(j,path);
+        return {items:rows.filter(x=>x?.id).map(x=>chat(x,{id:projectId,name:query.projectName||''})),cursor:j.cursor||null,
+          inventory_valid:rows.every(x=>typeof x?.id==='string'&&x.id.length>0)&&new Set(rows.map(x=>x.id)).size===rows.length};
       }
       case 'project': {
         needProject();const j=await getJSON(`/backend-api/gizmos/${encodeURIComponent(projectId)}`,0,opts);
