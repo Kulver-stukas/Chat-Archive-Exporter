@@ -1,3 +1,10 @@
+## v0.2.0 rev.7.3 — RC4 (0.2.0.21, release candidate)
+
+- RC1/RC2: v2 Vault maintenance, guarded index recovery and journal compaction, guided legacy import with local original reuse and resumable checkpoints.
+- RC3/RC3.1: preserve migration preferences; improve citations and inline documents (Deep Research, Writing Blocks, Canvas); recheck saved chats; distinguish provider archive from local Saved status; review and move confirmed deleted chats to local Trash; improve Library diagnostics and original retrieval; fix reconciliation buttons after same-Vault handle restoration.
+- RC4: Configuration Account/Workspace/Projects, verified saved-snapshot reader, full-text instructions, readable Markdown and metadata-only ZIP, typed metadata and derived overview. No new permissions or Memory collection.
+- Maintainer reports RC4 test and working accounts pass with minor Account refresh/display issue. RC4 CI: 78/103 passing, 25 failures; syntax/RC package validation passed. No final release approval. Finalization combines previously separate legacy retirement and release-readiness work.
+
 ## v0.2.0 rev.7.2.2 RC1 (0.2.0.12) — store replacement candidate
 
 - Add optional verified current-workspace v1 import, durable manual checkpoints and local original reuse; retain legacy archive and disable cleanup.

@@ -2,9 +2,27 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
-### Stage A RC3 — complete conversation archival and remote lifecycle reconciliation
+## Current milestone — v0.2.0 finalization (2026-12-02)
 
-One integrated release candidate for the existing Store listing, not a series of independent previews. Proposed scope: Issue #12, the existing Vault maintenance/recovery mechanisms (#7, #11), provider archive/deletion state, and the two outstanding RC2 field defects below. Stage B remains strictly the optional retirement of verified legacy v1 workspace copies; no legacy migration output or maintenance debris belongs in the user's Trash.
+**Decision:** complete the former Stage A release-readiness work and Stage B legacy retirement as ONE v0.2.0 milestone. The final numeric manifest version will be allocated to the tested release commit; 0.2.0.21 remains RC4, not the final version. The maintainer reports that the existing Store listing already distributes 0.2.0.20 (Stage A RC3.1), and that RC4 passed testing on the test and working accounts except for a minor Account refresh/display issue. Store status is maintainer-reported, not independently verified.
+
+- [ ] Fix Configuration / Account refresh: update the currently displayed scope without switching tabs; distinguish reading local snapshot from provider job, show indeterminate progress or actual counts, handle completion while another read is in flight, preserve prior verified data on partial failure, and keep scope checks. Reopening Configuration may reread local data without any provider request. Test reload, manual/background capture, same-entry handle replacement, concurrent refresh, partial/error, navigation and account switch.
+- [ ] Resolve all remaining native regression failures. RC4 CI run 46761653928 at 7e63458: 78 passed, 25 failed, 0 timeout (103 suites). Syntax/RC packaging passed. Distinguish intentional superseded v1 contracts from active v2 runtime bugs; keep equivalent assertions and do not turn off the gate.
+- [ ] Finish deferred Project/Library Trash and explicit local-only purge using verified deletion evidence, shared-resource protection, guarded writes and interruption recovery. Do not equate missing/archived/detached resources with deleted data.
+- [ ] Implement optional reviewed v1 retirement (former 7.3.2 + 7.3.6) as part of this milestone, not another public delivery. Preserve legacy copies by default. Require verified ownership, target integrity, reviewed exact paths/hashes, explicit confirmation and exclusion of incompatible writers. Retain unresolved/unindexed/locally edited data and global v1 control files; fail closed if old writers cannot be excluded. See detailed contract below.
+- [ ] Run the complete native suite and relevant Chromium tests, plus authenticated Chrome/Edge in-place upgrade (existing extension ID), new/previously migrated profiles, two-profile same-Vault contention, actual large-file reuse, full content reconciliation, Configuration, and legacy cleanup on disposable copies. Include changed data after review, interrupted cleanup, absent originals and an active/idle legacy writer. Record results, not just a successful package.
+- [ ] Finalize the current feature README, privacy disclosures, changelog, upgrade instructions, Store listing copy and release notes against the exact final build. Update repository About description and Store screenshots/metadata where needed. Do not advertise unfinished cleanup, additional providers, or formats.
+- [ ] Promote the verified final v0.2.0 commit into main using a PR (no force push, retain history and v0.1 baseline), create immutable release branch/tag/packages per RELEASING.md, and publish the matching ZIP to the existing Chrome Web Store listing. Verify numeric version and commit correspondence. Record the actual approval/publication state. Recover exact 0.2.0.20 submitted build if a matching historical GitHub release is missing; do not recreate it and assert identity.
+
+**CI failure inventory (RC4):** architecture-parity, chat-incremental, common-vault-writer, functional-parity, manual-download, manual-output, offscreen-context, provider-contracts, rev3-runtime-parity, rev4-chat-vault-status, rev4-resource-transport, rev4-runtime-parity, rev6-vault-recovery, rev7-portable-preferences, shared-workspace-state, source-queue, sync-access-lifecycle, sync-controller, sync-spool, taxonomy-inventory, ui-chat-list-cache, ui-frozen-core, ui-worker, vault-migration-v2, vault-stream. The log already points to stale v1 assertions and missing verified v2 setup in several fixtures, but classification and repair require individual investigation.
+
+**Out of this milestone:** Claude/Gemini/Grok/NotebookLM adapters and new manual export formats (JSON/HTML/PDF/DOCX); no new Vault schema or database engine. Existing Markdown and original bytes remain primary archive.
+
+The older RC and Stage A/B sections below record the historical sequence and detailed engineering requirements; their separate release dates are superseded by this single milestone.
+
+### Historical Stage A RC3 — complete conversation archival and remote lifecycle reconciliation
+
+One integrated release candidate for the existing Store listing, not a series of independent previews. Proposed scope: Issue #12, the existing Vault maintenance/recovery mechanisms (#7, #11), provider archive/deletion state, and the two outstanding RC2 field defects below. The former Stage B work item remains strictly the optional retirement of verified legacy v1 workspace copies; no legacy migration output or maintenance debris belongs in the user's Trash.
 
 **Separate three kinds of evidence.** Local Integrity proves stored bytes and index ownership. Full content recheck proves export currency and completeness for the available provider data. Remote lifecycle reconciliation proves presence, archive status, placement changes or deletion to the extent supported by the adapter. None implies the others.
 
@@ -26,7 +44,7 @@ One integrated release candidate for the existing Store listing, not a series of
 
 ## Development roadmap — three parallel tracks
 
-The current release work is Markdown conversation archival in Vault. Rev.7.3 Stage A is the store candidate for upgrading 0.1.9.10; Stage B covers optional cleanup of verified v1 workspace files. Those are two deliveries within the Vault work. The three product tracks below can progress independently as their shared interfaces become available.
+The current v0.2.0 finalization combines the former Stage A and Stage B deliverables: v2 archival/maintenance and optional cleanup of verified v1 workspace files before one final release. The three product tracks below can progress independently as their shared interfaces become available.
 
 | Track | Responsibility | How to verify it |
 | --- | --- | --- |
@@ -36,7 +54,7 @@ The current release work is Markdown conversation archival in Vault. Rev.7.3 Sta
 
 **Vault rule.** For both manual “save to Vault” and background archival, the conversation document is always Markdown. Original attachments retain their native types. Indexes, receipts and other service files retain their established schemas. A manual download can use verified attachment bytes from Vault without changing its archive state.
 
-**Dependency.** Agree the minimum normalized record with the first real adapters. Grow it when a provider supplies a capability the archive needs. ChatGPT citation markers, Work-specific event names and Library URLs are decoded inside the ChatGPT adapter; other providers supply equivalent information only where available. Provider research and renderer prototypes can run alongside Vault work. The Stage A store candidate can ship with the current ChatGPT adapter and Markdown.
+**Dependency.** Agree the minimum normalized record with the first real adapters. Grow it when a provider supplies a capability the archive needs. ChatGPT citation markers, Work-specific event names and Library URLs are decoded inside the ChatGPT adapter; other providers supply equivalent information only where available. Provider research and renderer prototypes can run alongside Vault work. The final v0.2.0 release can ship with the current ChatGPT adapter and Markdown.
 
 ### Archived personalization and configuration
 
@@ -115,7 +133,7 @@ The following work supersedes the earlier UI-first sequence. Vault is a provider
 | rev.7.2 | Active Schema v2: fresh indexes/registry, combined naming, all normal readers/writers, provider-authoritative replacement, regenerated metadata, job lifecycle/locking fixes. Re-export in the same Vault root; no required v1 conversion or repair. Supersedes the separate rev.7.1.1 hotfix and old rev.7.3 migration milestone. |
 | rev.7.2.1 | Pre-migration hotfix: current Library evidence/reselection, tracked Source repair diagnostics, live Current selection, timestamp-only sync config write suppression. |
 | rev.7.2.2 | Optional workspace-scoped migration from the 0.1.9 rev.10 Beta Vault: reuse local originals, prefer fresh Markdown for accessible archived chats, and resume by item. No legacy cleanup until interruption and real writer-lock UAT pass. |
-| rev.7.3 | Two deliveries. Stage A ships the v2 maintenance barrier, write reduction, verified journal compaction and index repair, with Preview 1 onboarding. Promote the tested Stage A build to replace 0.1.9.10 in the Chrome Web Store. Stage B adds optional review and confirmed retirement of the current workspace’s v1 directory. |
+| rev.7.3 | One final v0.2.0 milestone (decision 2026-12-02): complete the v2 maintenance barrier, write reduction, verified journal compaction, index repair, onboarding, optional reviewed retirement of the current workspace’s v1 directory, regression and final Store/GitHub promotion. |
 | rev.8 | Enrollment (including All chats), actual file evidence versus tracked/indexed status, missing-file recovery and redundant-write investigation; UI corrections. |
 | rev.9 | Deleted / unavailable object lifecycle and selective local cleanup (separate feature below). |
 | rev.10 | Final multi-profile Chrome/Edge UAT for the Vault architecture, including v2 initialization/re-export, repair, deletion/restoration and existing functional parity. New provider adapters have their own acceptance cases. |
@@ -158,7 +176,7 @@ Field evidence: a parallel Library UAT committed four originals in each of two w
 
 ### rev.7.3 — onboarding completion, scoped retirement and Vault Maintenance
 
-**Release plan (2026-12-01).** Preview 1 (`0.2.0.16`, `3ad5e4c`) on `dev/v0.2.0-rev7.3-maintenance` already includes RC4 Library inventory transfer/recovery and the scoped onboarding implementation (original item 7.3.1). The six original numbers below identify work items. There are two delivery milestones.
+**Historical implementation plan (2026-12-01; separate deliveries superseded 2026-12-02).** Preview 1 (`0.2.0.16`, `3ad5e4c`) on `dev/v0.2.0-rev7.3-maintenance` already includes RC4 Library inventory transfer/recovery and the scoped onboarding implementation (original item 7.3.1). The six original numbers below identify work items. The two former delivery milestones are now work packages within the single v0.2.0 release. The following table preserves the original engineering scope and dependencies.
 
 | Delivery | Included work | Acceptance and release |
 | --- | --- | --- |
@@ -286,5 +304,5 @@ Future scope; delivery revision open. Add a format choice to manual download of 
 ### Stage A RC4 — Configuration (#13, #14)
 - RC3.1 field UAT (2026-12-02): user reports checked scenarios passed; verified logs: three chat Trash moves, matching saved generated PNG receipt, 150 committed, no unresolved/invalid transactions. Do not equate field UAT with the still-red native suite.
 - [x] Shared configuration document model and provider profile; scope-verified indexed Vault reader, Account/Workspace/Projects tab, project-ID shortcut, Markdown and metadata-only ZIP; typed new account/project captures and guarded derived workspace overview. No Memory or provider mutation.
-- [ ] Authenticated browser UAT of the new Configuration tab, including actual provider trait enum/locale mapping, legacy project display, narrow panel, copy/export, offline access and account switch during capture. Verify derived snapshots and links from manual and background controllers.
-- [ ] Full native regression and existing-Store-ID update gate; complete deferred project/Library Trash and permanent local purge work separately. Stage B remains legacy v1 retirement only.
+- [ ] Authenticated browser UAT of Configuration: maintainer reports RC4 tests passed on test and working accounts except slow/stale Account refresh. Verify the remaining UI fix, actual provider trait enum/locale mapping, legacy project display, narrow panel, copy/export, offline access and account switch during capture. Verify derived snapshots and links from manual and background controllers.
+- [ ] Full native regression and existing-Store-ID update gate; complete deferred project/Library Trash and permanent local purge work separately. Legacy v1 retirement is included in the unified v0.2.0 finalization milestone.
