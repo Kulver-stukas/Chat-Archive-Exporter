@@ -23,6 +23,7 @@
       catch(e){if(!j.cursor&&!j.owned_only&&[400,403,404].includes(e.httpStatus)){
         j.owned_only=true;j.links_partial=true;j.warnings.push('Only owned Projects could be listed; shared source links may be incomplete.');return;
       }throw e;}
+      if(r.inventory_valid!==true)j.lifecycle_partial=true;
       j.counts.project_pages++;
       const seen=new Set(j.projects.map(x=>x.id));for(const p of r.items)if(!seen.has(p.id)){seen.add(p.id);j.projects.push(p);}
       advanceCursor(j,r.cursor);j.detail=`Project references: ${j.projects.length} projects discovered`;
@@ -30,7 +31,7 @@
     }else if(j.phase==='project_refs'){
       const project=j.projects[j.project_index];
       if(!project){j.phase='nodes';return;}
-      try{const r=await page(c,{kind:'project_refs',projectId:project.id,projectName:project.name});j.refs=P.mergeRefs(j.refs,r.refs);}
+      try{const r=await page(c,{kind:'project_refs',projectId:project.id,projectName:project.name});if(r.inventory_valid!==true)j.lifecycle_partial=true;j.refs=P.mergeRefs(j.refs,r.refs);}
       catch(e){if([401,429].includes(e.httpStatus)||['WORKSPACE_CHANGED','WAIT_TAB','API_COOLDOWN','CANCELLED'].includes(e.code))throw e;
         j.links_partial=true;j.warnings.push('Project references unavailable: '+project.name+' (HTTP '+(e.httpStatus||'network/schema')+').');}
       j.project_index++;j.detail=`Project references: ${j.project_index}/${j.projects.length}`;
@@ -38,6 +39,7 @@
       const d=j.directories[j.directory_index];if(!d){j.phase='images';j.cursor=null;j.seen_cursors=[];return;}
       if(d.pages>=MAX_PAGES||j.nodes.length>=MAX_NODES)throw err('LIMIT','Library listing safety limit reached.');
       const r=await page(c,{kind:'nodes',parent:d.id,cursor:d.cursor});
+      if(r.inventory_valid!==true)j.lifecycle_partial=true;
       d.pages++;j.counts.library_pages++;
       const seen=new Set(j.nodes.map(x=>x.kind+':'+(x.library_id||x.file_id)));
       for(const node of r.items){
@@ -53,7 +55,8 @@
       j.detail=`Library list: ${j.nodes.length} nodes, ${j.counts.library_pages} pages`;
     }else if(j.phase==='images'){
       if(j.counts.image_pages>=MAX_PAGES||j.images.length>=MAX_NODES)throw err('LIMIT','Images listing safety limit reached.');
-      const r=await page(c,{kind:'images',cursor:j.cursor});j.counts.image_pages++;
+      const r=await page(c,{kind:'images',cursor:j.cursor});if(r.inventory_valid!==true)j.lifecycle_partial=true;
+      j.counts.image_pages++;
       const seen=new Set(j.images.map(x=>x.gallery_id||x.file_id));
       for(const x of r.items)if(!seen.has(x.gallery_id||x.file_id)){seen.add(x.gallery_id||x.file_id);j.images.push(x);}
       advanceCursor(j,r.cursor);j.detail=`Images list: ${j.images.length} entries`;
@@ -113,6 +116,7 @@
         items:result.items,folders:result.folders,unmatched_project_refs:refs.unmatched,
         project_references:j.refs,message_references:result.message_references,
         warnings:[...j.warnings,...Object.entries(j.detail_errors).map(([id,e])=>'Metadata unavailable ('+id.slice(-8)+'): HTTP '+(e.http_status||'network')+'.')]};
+      const presence={complete:!j.links_partial&&!j.lifecycle_partial,projects:j.projects.map(p=>p.id),fileIds:[...new Set(catalog.items.map(x=>x.file_id).filter(I.goodFile))]};
       if(j.kind==='incremental'){
         catalog=P.mergeIncremental(c.catalog,catalog,c.baseline_at);
         // Updating inexpensive references prevents double archival when an old
@@ -143,9 +147,9 @@
         });
         const catalogChanged=(catalog.incremental.added>0 ||
           identity(c.catalog)!==identity(catalog));
-        if(!catalogChanged)return {catalog,changed:false};
+        if(!catalogChanged)return {catalog,changed:false,presence};
       }
-      return {catalog,changed:true};
+      return {catalog,changed:true,presence};
     }
     return null;
   }

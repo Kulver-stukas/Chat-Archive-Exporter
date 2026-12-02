@@ -24,14 +24,14 @@ function createLibraryEnvironment(){
       if(type==='CAE_LIBRARY_PAGE'){
         const q=o.query,I=e.box.ChatArchiveLibraryInventory;
         if(e.pageError){const x=e.pageError;e.pageError=null;throw x;}
-        if(q.kind==='projects')return {items:e.projectRefs.length?[{id:pid,name:'Project test'}]:[],cursor:null};
-        if(q.kind==='project_refs')return {refs:structuredClone(e.projectRefs)};
+        if(q.kind==='projects')return {items:e.projectRefs.length?[{id:pid,name:'Project test'}]:[],cursor:null,inventory_valid:e.invalidInventory!==true};
+        if(q.kind==='project_refs')return {refs:structuredClone(e.projectRefs),inventory_valid:e.invalidInventory!==true};
         if(q.kind==='nodes'){
           const rows=q.parent?(e.folders[q.parent]||[]):e.rootRows;
           const n=Number(q.cursor||0),slice=rows.slice(n,n+2);
-          return {items:slice.map(x=>I.fromNode(x)).filter(Boolean),cursor:n+2<rows.length?String(n+2):null};
+          return {items:slice.map(x=>I.fromNode(x)).filter(Boolean),cursor:n+2<rows.length?String(n+2):null,inventory_valid:e.invalidInventory!==true};
         }
-        if(q.kind==='images')return {items:e.gallery.map(I.fromImage).filter(Boolean),cursor:null};
+        if(q.kind==='images')return {items:e.gallery.map(I.fromImage).filter(Boolean),cursor:null,inventory_valid:e.invalidInventory!==true};
         if(q.kind==='details')return {items:q.fileIds.map(id=>e.detailMap[id]?{file_id:id,detail:I.fromDetail(e.detailMap[id])}:{file_id:id,error:{code:'UNAVAILABLE',http_status:404}})};
         throw Error('Unexpected operation '+q.kind);
       }

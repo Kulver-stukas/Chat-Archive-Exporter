@@ -844,12 +844,13 @@
       if(cursor)u.searchParams.set('cursor',cursor);
       const j=await get(u.pathname+u.search),rows=items(j).map(I.fromNode).filter(Boolean);
       if(query.parent&&rows.some(x=>x.parent_directory_id!==query.parent))throw Error('Server returned mismatched directory parents.');
-      result={items:rows,cursor:next(j),ignored:items(j).length-rows.length};
+      result={items:rows,cursor:next(j),ignored:items(j).length-rows.length,inventory_valid:rows.length===items(j).length&&!(j.has_more===true&&!next(j))};
     }else if(query.kind==='images'){
       const u=new URL('/backend-api/my/recent/image_gen',location.origin);
       u.searchParams.set('limit','50');if(cursor)u.searchParams.set('after',cursor);
       const j=await get(u.pathname+u.search);
-      result={items:items(j).map(I.fromImage).filter(Boolean),cursor:next(j)};
+      const rows=items(j).map(I.fromImage).filter(Boolean);
+      result={items:rows,cursor:next(j),inventory_valid:rows.length===items(j).length&&!(j.has_more===true&&!next(j))};
     }else if(query.kind==='projects'){
       const u=new URL('/backend-api/gizmos/snorlax/sidebar',location.origin);
       u.searchParams.set('conversations_per_gizmo','0');u.searchParams.set('owned_only',query.ownedOnly?'true':'false');
@@ -861,7 +862,7 @@
         if(p.workspace_id&&p.workspace_id!==expectedAccountId)throw Object.assign(Error('Project workspace mismatch.'),{code:'WORKSPACE_CHANGED'});
         rows.push({id,name:String(p.display?.name||p.name||'Untitled Project').slice(0,250)});
       }
-      result={items:rows,cursor:next(j)};
+      result={items:rows,cursor:next(j),inventory_valid:items(j).every(x=>typeof (x?.gizmo?.gizmo||x?.gizmo||x)?.id==='string')&&!(j.has_more===true&&!next(j))};
     }else if(query.kind==='project_refs'){
       if(!projectID(query.projectId))throw Error('Invalid Project ID.');
       const j=await get('/backend-api/gizmos/'+encodeURIComponent(query.projectId));
@@ -870,7 +871,8 @@
         throw Object.assign(Error('Project workspace mismatch.'),{code:'WORKSPACE_CHANGED'});
       if(!Array.isArray(j.files))throw Error('Project files list unavailable.');
       const project={id:query.projectId,name:String(p.display?.name||p.name||query.projectName||'Untitled Project').slice(0,250)};
-      result={refs:j.files.map(x=>I.sourceReference(x,project)).filter(Boolean)};
+      const refs=j.files.map(x=>I.sourceReference(x,project)).filter(Boolean);
+      result={refs,inventory_valid:refs.length===j.files.length};
     }else if(query.kind==='details'){
       if(!Array.isArray(query.fileIds)||query.fileIds.length>2||!query.fileIds.every(I.goodFile))throw Error('Invalid descriptor batch.');
       const rows=[];

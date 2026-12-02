@@ -978,7 +978,7 @@
     return f.local_archive?.state||(hadArchive?'unknown':'not_archived');
   }
   const libraryArchived=f=>libraryLocalState(f)==='present';
-  function libraryEligible(f){return !!f.archive_eligibility?.selectable&&!['present','unknown','pending'].includes(libraryLocalState(f));}
+  function libraryEligible(f){return !f.local_trash&&!!f.archive_eligibility?.selectable&&!['present','unknown','pending'].includes(libraryLocalState(f));}
   function libraryBadge(f){
     const local=libraryLocalState(f);
     if(local==='missing')return 'Missing';
@@ -994,10 +994,11 @@
   function renderLibrary(){
     const catalog=state.libraryAccountId===libraryAccount()?state.library:null;
     if(!catalog){$('libraryGroups').replaceChildren();$('librarySummary').textContent=state.libraryLoadError?'Saved inventory unavailable: '+state.libraryLoadError:state.libraryRefresh?'Loading saved inventory…':'No saved inventory for this workspace.';$('libraryCount').textContent='No inventory loaded.';libraryVisible=[];refreshButtons();return;}
-    const summary=catalog.summary||{};
+    const activeItems=catalog.items.filter(f=>!f.local_trash),summary={...catalog.summary,total:activeItems.length,library_files:activeItems.filter(f=>!f.source_only).length,project_source_only:activeItems.filter(f=>f.source_only).length};
     $('librarySummary').textContent=`${summary.total||0} records (${summary.library_files||0} in Library, ${summary.project_source_only||0} Source-only) - ${catalog.status||'unknown'} - ${summary.project_source_excluded||0} verified Source copies excluded`;
     const needle=$('librarySearch').value.toLowerCase().trim(),context=$('libraryContextFilter').value,origin=$('libraryOrigin').value,media=$('libraryMedia').value,arch=$('libraryArchiveFilter').value;
     const filtered=(catalog.items||[]).filter(f=>{
+      if(f.local_trash)return false;
       const saved=libraryArchived(f);
       if(context!=='all'&&!(f.contexts||[]).includes(context)||origin!=='all'&&f.origin!==origin||media!=='all'&&f.media_class!==media)return false;
       if(arch==='saved'&&!saved||arch==='missing'&&!['missing','size_mismatch','hash_mismatch','not_indexed','unverified'].includes(libraryLocalState(f))||arch==='ready'&&!libraryEligible(f)||arch==='excluded'&&f.archive_eligibility?.selectable||arch==='failed'&&!['failed','download_failed','error'].includes(f.archive?.status))return false;
@@ -1008,7 +1009,7 @@
     for(const id of state.librarySelected)if(!ids.has(id))state.librarySelected.delete(id);
     const groups=[];
     for(const [o,label] of [['uploaded','Uploaded'],['generated','Generated'],['unknown','Unknown origin']])for(const [m,mlabel] of [['image','Images'],['file','Other files']]){
-      const all=catalog.items.filter(f=>f.origin===o&&f.media_class===m),files=filtered.filter(f=>f.origin===o&&f.media_class===m);if(!files.length)continue;
+      const all=activeItems.filter(f=>f.origin===o&&f.media_class===m),files=filtered.filter(f=>f.origin===o&&f.media_class===m);if(!files.length)continue;
       groups.push({id:o+'/'+m,name:label+' - '+mlabel,selectableIds:all.filter(libraryEligible).map(f=>f.id),countText:files.length===all.length?String(files.length):`${files.length}/${all.length}`,
         items:files.map(f=>({id:f.id,title:f.name||f.id,selectable:!!f.archive_eligibility?.selectable,archived:libraryArchived(f),disabled:!libraryEligible(f),
           reason:f.source_copy_verified?'Verified original in Project Sources Vault export':f.source_only?'Project Source reference only':f.managed_by_project_sources?'Project Source linked; no verified Vault copy':f.archive_eligibility?.reason||'Not selectable',badge:libraryBadge(f),
@@ -1019,7 +1020,7 @@
     CAEUITree.render($('libraryGroups'),{groups,selected:state.librarySelected,collapsed:libraryCollapsed,disabled:!!state.libraryJob?.job?.active,kind:'library',
       onToggle:id=>{libraryCollapsed.has(id)?libraryCollapsed.delete(id):libraryCollapsed.add(id);renderLibrary();},
       onSelect:(ids,on)=>{for(const id of ids)on?state.librarySelected.add(id):state.librarySelected.delete(id);renderLibrary();}});
-    $('libraryCount').textContent=`Showing ${filtered.length} of ${catalog.items.length} files`;
+    $('libraryCount').textContent=`Showing ${filtered.length} of ${activeItems.length} files`;
     $('libraryWarnings').textContent=(catalog.warnings||[]).join('\n');$('libraryWarnings').classList.toggle('hidden',!catalog.warnings?.length);refreshButtons();
   }
   function libraryAccount(){return state.scope?.accountId||state.lastVerifiedWorkspace?.accountId||null;}
@@ -2403,11 +2404,11 @@
       maintenanceCheck(b);release=await V.acquireVaultGuard(b.dir,unlock,{workspaceId:b.account,operation:'manual_export'});maintenanceCheck(b);
       const reg=await V.registeredWorkspace(b.dir,b.account);if(!reg||reg.prefix!==b.prefix)throw Error('Workspace registration changed.');
       const store=await V.openStore(b.dir,{requireGuard:true});await store.useWorkspace(reg.prefix,b.account);maintenanceCheck(b);
-      const out=await store.restoreChat(id,row);if(!['saved','recovered'].includes(out.status))throw Error(out.reason||'Restore conflict; retained copy was not removed.');
+      const out=await (row.kind==='file'?store.restoreSource(id,row):store.restoreChat(id,row));if(!['saved','recovered'].includes(out.status))throw Error(out.reason||'Restore conflict; retained copy was not removed.');
       status('Restored locally. Provider data was not changed.');
     }catch(e){fail(e);}
     finally{try{await release?.();}finally{await unlock?.();trashRestoring=false;}}
-    await refreshChatVault(true);await readTrash(true);
+    await refreshChatVault(true);await refreshLibraryState();await readTrash(true);
   }
   async function readTrash(force=false){
     const list=$('trashList'),line=$('trashListStatus');if(!line)return;
@@ -2428,7 +2429,15 @@
       b.prefix=reg.prefix;
       const evidence=CAEUIChatListCache.vaultEvidence(ledger,b.account,reg.prefix);
       if(!evidence)throw Error('The workspace chat index could not be verified.');
-      const rows=Object.entries(evidence.records).filter(([,r])=>r?.deleted).sort((a,b)=>String(b[1].deleted_observed_at).localeCompare(String(a[1].deleted_observed_at)));
+      const resources=await v.readIndex(b.dir,reg.prefix,b.account);
+      const rows=Object.entries(evidence.records).filter(([,r])=>r?.deleted);
+      const chatCount=rows.length;
+      for(const [id,r] of Object.entries(resources.sources||{})){
+        if(!id.startsWith(b.account+'|')||!r?.deleted_at||!Number.isFinite(Date.parse(r.deleted_at))||!v.validPath(r.original_path)||!r.original_path.startsWith(reg.prefix+'/')||r.path!==reg.prefix+'/Deleted/Files/'+r.original_path.slice(reg.prefix.length+1)||!Number.isSafeInteger(r.bytes)||r.bytes<0||!/^[a-f0-9]{64}$/i.test(r.sha256||''))continue;
+        rows.push([id,{...r,kind:'file',title:r.name||r.stored_filename||r.file_id,deleted_observed_at:r.deleted_at}]);
+      }
+      rows.sort((a,b)=>String(b[1].deleted_observed_at).localeCompare(String(a[1].deleted_observed_at)));
+      if(!current())return;
       const key='cae.ui.trash-seen.v2.'+b.account+'.'+ChatArchiveHash.hex(new TextEncoder().encode(reg.prefix+'|'+(ledger.created_at||''))).slice(0,24);
       const markers=rows.map(([id,r])=>id+'|'+r.deleted_observed_at),saved=(await chrome.storage.local.get(key))[key];
       if(!current())return;
@@ -2438,7 +2447,7 @@
       if(uiView==='trash'&&SURFACE!=='popup'){
         for(const [id,row] of rows){
           const entry=document.createElement('li'),name=document.createElement('strong'),info=document.createElement('p'),restore=document.createElement('button');
-          name.textContent=row.title||'Untitled chat';info.className='hint';
+          name.textContent=(row.kind==='file'?'File · ':'')+(row.title||'Untitled chat');info.className='hint';
           info.textContent=(row.deletion_evidence==='presumed_deleted'?'Presumed deleted':row.deletion_evidence==='provider_flag'?'Provider-confirmed deletion':'Previously confirmed locally')+' · '+new Date(row.deleted_observed_at).toLocaleString()+' · '+(row.original_path||row.path);
           restore.type='button';restore.className='small';restore.textContent='Restore locally';restore.title='Restore the local copy; do not change provider data.';restore.addEventListener('click',()=>restoreTrashRow(id,row,b).catch(fail));
           if(!seen.has(id+"|"+row.deleted_observed_at))entry.classList.add('trash-new');entry.append(name,info,restore);list.append(entry);
@@ -2447,12 +2456,11 @@
         // the exact rows read. Later arrivals remain new.
         if(current()&&uiView==='trash'){await chrome.storage.local.set({[key]:markers});if(current())showTrashMarker(0);}
       }else showTrashMarker(newCount);
-      if(current())line.textContent=rows.length+' chat(s) in Trash.'+(newCount?' '+newCount+' new.':'')+(Object.values(evidence.records).some(r=>!r)?' Some index records could not be verified.':'');
+      if(current())line.textContent=chatCount+' chat(s), '+(rows.length-chatCount)+' file(s) in Trash.'+(newCount?' '+newCount+' new.':'')+(Object.values(evidence.records).some(r=>!r)?' Some index records could not be verified.':'');
     }catch(e){if(current()){showTrashMarker(0);line.textContent=e.message;}}
     finally{trashReading=false;if(trashReadQueued){trashReadQueued=false;readTrash(true).catch(()=>{});}}
   }
   $('reloadTrash')?.addEventListener('click',()=>readTrash(true).catch(fail));
-  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&trashSeenKey&&changes[trashSeenKey]&&!(uiView==='trash'&&SURFACE!=='popup'))readTrash(true).catch(()=>{});});
   $('openMigrationAssistant')?.addEventListener('click',()=>openMigrationAssistant(false));
   $('legacyImportConfirmed')?.addEventListener('change',async()=>{
     if(!$('legacyImportConfirmed').checked){legacyPrepared=false;refreshLegacyButtons();return;}
@@ -2560,6 +2568,7 @@
   });
   for(const id of ['syncEnabled','syncScope','syncEnrollment','syncSources'])
     $(id).addEventListener('change',updateSyncApply);
+  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&trashSeenKey&&changes[trashSeenKey]&&!(uiView==='trash'&&SURFACE!=='popup'))readTrash(true).catch(()=>{});});
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area==='local'&&changes['cae.background.v2']){refreshSync().catch(()=>{});const a=state.scope?.accountId,change=changes['cae.background.v2'];
       if(change.oldValue?.workspaces?.[a]?.trash_revision!==change.newValue?.workspaces?.[a]?.trash_revision)readTrash(true).catch(()=>{});
@@ -2667,7 +2676,7 @@
   let libraryStatusTimer=null;
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area==='local'&&changes['cae.library-status.v2']?.newValue?.account_id===libraryAccount()){
-      clearTimeout(libraryStatusTimer);libraryStatusTimer=setTimeout(()=>{refreshLibraryState().catch(fail);refreshSharedActivity(true).catch(()=>{});},200);
+      clearTimeout(libraryStatusTimer);libraryStatusTimer=setTimeout(()=>{refreshLibraryState().catch(fail);refreshSharedActivity(true).catch(()=>{});readTrash().catch(()=>{});},200);
     }
   });
   $('downloadLibraryCatalog').addEventListener('click', downloadLibrary);
