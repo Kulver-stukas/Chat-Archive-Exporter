@@ -1,3 +1,8 @@
+## v0.2.0 rev.7.3 RC5.1 (0.2.0.23) — test build
+
+- Show green IDLE with the pause icon while chat or Library monitoring is enabled and waiting. Show grey MAN when both monitors are off. The foreground workspace, when verified, determines the toolbar indicator.
+- Include the RC5 follow-up for retained-v1 comparison and the chat Trash list in Tools.
+
 ## v0.2.0 rev.7.3 RC5 (0.2.0.22) — test candidate
 
 - Refresh the displayed Configuration after manual/background capture; show local read and provider refresh progress; scope-check asynchronous results.

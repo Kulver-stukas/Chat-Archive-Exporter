@@ -9,7 +9,7 @@
     connecting: null, listLoading: null, listAccountId: null, listLoadedAt: 0, listCacheLoading: null, listSource: null, listLoadAccount: null,
     nextAutoAttempt: 0, autoFailures: 0, reconnectTimer: null,
     vaultPermission: 'unknown', vaultCandidate:null, lastConnectionCode:null, lastControllerCode:null, lastControllerCommand:null,
-    library: null, libraryAccountId: null, libraryLoadedAt: 0, libraryLoading: null,
+    library: null, libraryStatusAccount:null, libraryAccountId: null, libraryLoadedAt: 0, libraryLoading: null,
     libraryJob: null, sharedActivity:null, libraryLoadError:null, librarySelected: new Set(), libraryCatalogRevision: -1, libraryRefresh: null, librarySubmitting: false,
   };
 
@@ -162,9 +162,11 @@
     }else if(!j){$('manualSummary').textContent=manualJob?.active?'A local export is running in another workspace.':'No manual export recorded.';
       $('progress').classList.add('hidden');$('cancel').classList.add('hidden');$('retryManual').classList.add('hidden');$('log').textContent='';$('log').classList.add('hidden');
     }
-    $('appIcon').src='icons/cae-'+a.icon+'-32.png';$('appIcon').alt=a.label;
-    const badge=$('activityBadge');badge.hidden=false;badge.textContent=a.code;badge.style.backgroundColor=a.color;badge.title=a.label;
-    $('overallStatus').textContent=!state.syncLoaded&&a.code==='IDLE'?'Monitoring status unavailable':a.label;
+    $('appIcon').src='icons/cae-'+a.icon+'-32.png';
+    const unknown=a.code==='MAN'&&(!state.syncLoaded||!account||state.libraryStatusAccount!==account);
+    $('appIcon').alt=unknown?'Monitoring status unavailable':a.label;
+    const badge=$('activityBadge');badge.hidden=unknown;badge.textContent=a.code;badge.style.backgroundColor=a.color;badge.title=a.label;
+    $('overallStatus').textContent=unknown?'Monitoring status unavailable':a.label;
     // A permission check in a newly opened UI document may return 'prompt'
     // even while the background/offscreen writer still has a valid grant.
     // Never describe that as Vault disconnection, or derive it from a canceled Save.
@@ -729,7 +731,7 @@
       log('Workspace changed. Previous chat selection cleared.');
     }
     if(state.libraryAccountId && state.libraryAccountId!==scope.accountId){
-      state.library=null;state.libraryAccountId=null;state.libraryJob=null;state.librarySelected.clear();state.libraryCatalogRevision=-1;
+      state.library=null;state.libraryAccountId=null;state.libraryJob=null;state.libraryStatusAccount=null;state.librarySelected.clear();state.libraryCatalogRevision=-1;
     }
     const previousAccount=state.lastVerifiedWorkspace?.accountId;
     if(previousAccount&&previousAccount!==scope.accountId){state.selected.clear();state.selectedProjects.clear();state.chats=[];state.projects=[];state.listAccountId=null;state.listLoadedAt=0;state.listSource=null;state.sync=null;state.syncLoaded=false;state.librarySelected.clear();}
@@ -1034,14 +1036,14 @@
   }
   function applyLibraryState(j,account){
     if(libraryAccount()!==account)return;
-    state.libraryJob=j;
+    state.libraryStatusAccount=account;state.libraryJob=j;
     if(!j||j.catalog===null){state.library=null;state.libraryAccountId=null;state.librarySelected.clear();state.libraryCatalogRevision=-1;renderLibrary();}
     if(j?.catalog){
       state.library=j.catalog;state.libraryAccountId=account;state.libraryCatalogRevision=j.catalog_revision;
       const archived=new Set(j.catalog.items.filter(libraryArchived).map(x=>x.id));
       for(const id of archived)state.librarySelected.delete(id);renderLibrary();
     }
-    refreshButtons();refreshLibraryControls();
+    refreshButtons();refreshLibraryControls();uiRefresh();
   }
   async function refreshLibraryState(includeCatalog=false,updateAPI=false){
     const account=libraryAccount();if(!account)return;

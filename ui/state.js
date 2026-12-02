@@ -29,15 +29,15 @@
     return String(job.status||'Idle').replaceAll('_',' ');
   }
   const indicators={
-    IDLE:{icon:'base',symbol:'',color:'#58636b',label:'Idle'},
+    MAN:{icon:'base',symbol:'',color:'#58636b',label:'Manual export only - background monitoring off'},
+    IDLE:{icon:'idle',symbol:'Ⅱ',color:'#227e49',label:'Idle - monitoring enabled'},
     REC:{icon:'running',symbol:'●',color:'#bd3030',label:'Recording'},
     STOP:{icon:'stop',symbol:'■',color:'#a32429',label:'Waiting for the Vault writer; retrying automatically'},
     ATT:{icon:'attention',symbol:'!',color:'#a34c00',label:'Needs attention'}
   };
   function indicator(states){
-    const code=states.some(x=>x.blocked)?'ATT':states.some(x=>x.waiting)?'STOP':states.some(x=>x.busy)?'REC':'IDLE';
-    const result=indicators[code];
-    return {...result,code,label:code==='IDLE'&&states.some(x=>x.monitoring)?'Idle - monitoring enabled':result.label};
+    const code=states.some(x=>x.blocked)?'ATT':states.some(x=>x.waiting)?'STOP':states.some(x=>x.busy)?'REC':states.some(x=>x.monitoring)?'IDLE':'MAN';
+    return {...indicators[code],code};
   }
   function activity(manual,library,sync){
     const jobs=[manual,library?.migration_hold?null:library?.job];

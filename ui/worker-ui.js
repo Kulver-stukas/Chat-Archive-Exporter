@@ -25,6 +25,28 @@
     const time=x?.at?new Date(x.at).toLocaleTimeString():'';
     return (time?'['+time+'] ':'')+(x?.level?x.level+': ':'')+safeLine(x?.message??x?.text??'');
   }).filter(Boolean):[];
+  const badgeScopeKey=tabId=>'cae.ui.badge-scope.'+tabId;
+  const bindingLifetime=5*60_000;
+  function rememberBinding(tabId,b){
+    bindings.set(tabId,b);
+    // Session evidence is only for painting the toolbar after a worker restart.
+    // Widget requests continue to verify the provider through ensureBound.
+    const key=badgeScopeKey(tabId);
+    chrome.storage.session?.set({[key]:{accountId:b.accountId,url:b.url,at:b.at}}).catch(()=>{});
+    scheduleIcon();
+  }
+  async function focusedBadgeAccount(){
+    const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
+    if(!Number.isInteger(tab?.id)||!providers.isLegacyUrl(tab.url))return null;
+    const key=badgeScopeKey(tab.id);
+    const b=bindings.get(tab.id)||(await chrome.storage.session?.get?.(key))?.[key];
+    return b?.url===tab.url&&Date.now()-b.at<bindingLifetime?b.accountId:null;
+  }
+  function forgetBinding(tabId){
+    bindings.delete(tabId);verification.delete(tabId);
+    chrome.storage.session?.remove?.(badgeScopeKey(tabId)).catch(()=>{});
+    scheduleIcon();
+  }
   async function bindTab(tabId){
     const tab=await chrome.tabs.get(tabId);if(!providers.isLegacyUrl(tab?.url)||tab.discarded)throw Error('Open an authenticated ChatGPT tab.');
     const bridge=await bounded('ChatGPT bridge',()=>root.ChatArchiveTabBootstrap.ensure(tabId),8000);
@@ -35,14 +57,14 @@
       if(!providers.verified(s))throw Object.assign(Error('Workspace could not be verified.'),{code:'WORKSPACE_UNVERIFIED'});
       const current=await chrome.tabs.get(tabId);if(current.url!==tab.url)throw Error('Tab changed during verification.');
       const b={accountId:s.accountId,display:String(s.display||'Workspace').slice(0,150),url:tab.url,at:Date.now()};
-      bindings.set(tabId,b);return b;
+      rememberBinding(tabId,b);return b;
     }finally{rpc.close();}
   }
   async function ensureBound(sender){
     const tabId=sender.tab?.id;
     if(!Number.isInteger(tabId))throw Error('A verified ChatGPT tab is required.');
     const b=bindings.get(tabId);
-    if(b?.url===sender.tab.url&&Date.now()-b.at<5*60_000)return b;
+    if(b?.url===sender.tab.url&&Date.now()-b.at<bindingLifetime)return b;
     // MV3 workers lose Map state when suspended. Recheck account identity on
     // demand rather than requiring Popup/Side Panel to wake and rebind it.
     if(!verification.has(tabId)){
@@ -81,6 +103,7 @@
     const known=results.map(r=>r.status==='fulfilled');
     const m=manual?.accountId===b.accountId?manual:null;
     const a=U.activity(m,library,sync);
+    const unknown=a.code==='MAN'&&(!known[1]||!known[2]);
     const task=U.running(m)?{kind:'Chat export',done:m.chatsDone||0,total:m.totalChats||0}:U.running(library?.job)?
       {kind:library.job.kind==='archive'?'File archive':'Library inventory',done:library.job.files_done||library.job.checked||0,total:library.job.total_files||library.job.total_details||0}:null;
     let vault='Not connected',vaultPermission='no_handle';
@@ -107,7 +130,7 @@
     const librarySummary=savedLibrary?history.library.summary:!known[1]?'Unknown':library?.job?`${U.humanStatus(library.job)}: ${safeLine(library.job.detail||'')}`:'No Library task recorded.';
     const syncSummary=!known[2]?'Unknown':sync?.enabled?`${safeLine(sync.status||'idle')} · ${sync.trackedChats||0} indexed chats · ${sync.queue||0} queued · ${sync.buffer?.pending||0} buffered · ${sync.buffer?.conflicts||0} conflicts`:'Off';
     return {verified:true,scope_stale:false,canExport:/\/c\/[0-9a-f-]{36}/i.test(sender.tab.url||''),
-      workspace:b.display,label:a.label,badge:a.code,symbol:a.symbol,badgeColor:a.color,icon:a.icon,busy:a.busy,monitoring:known[1]&&known[2]?a.monitoring:null,vault,vaultPermission,task,warning,
+      workspace:b.display,label:unknown?'Monitoring status unavailable':a.label,badge:unknown?null:a.code,symbol:a.symbol,badgeColor:a.color,icon:a.icon,busy:a.busy,monitoring:known[1]&&known[2]?a.monitoring:null,vault,vaultPermission,task,warning,
       monitoringSummary:!known[1]||!known[2]?'Monitoring status partially unavailable':a.monitoring?'Monitoring enabled; waiting for changes':'Monitoring disabled',
       manualSummary,librarySummary,syncSummary,
       syncVault:sync?.vaultName||'',syncSince:sync?.since||null,syncMessage:safeLine(sync?.message||''),
@@ -150,15 +173,17 @@
   async function icon(){
     if(iconBusy){iconAgain=true;return;}iconBusy=true;
     try{
-      const [m,records,local]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),chrome.storage.local.get('cae.background.v2')]);
-      const sync=Object.values(local['cae.background.v2']?.workspaces||{});
-      const states=[U.activity(m,null,null),...records.map(c=>U.activity(null,c,null)),...sync.map(c=>U.activity(null,null,c))];
-      const status=U.indicator(states);
+      const [m,records,local,account]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),
+        chrome.storage.local.get('cae.background.v2'),focusedBadgeAccount()]);
+      const sync=local['cae.background.v2']?.workspaces||{};
+      const status=account
+        ?U.activity(m?.accountId===account?m:null,records.find(c=>c.account_id===account),sync[account])
+        :U.indicator([U.activity(m,null,null),...records.map(c=>U.activity(null,c,null)),...Object.values(sync).map(c=>U.activity(null,null,c))]);
       if(chrome.action?.setIcon)await chrome.action.setIcon({path:{16:'icons/cae-'+status.icon+'-16.png',32:'icons/cae-'+status.icon+'-32.png'}});
       if(chrome.action?.setBadgeBackgroundColor)await chrome.action.setBadgeBackgroundColor({color:status.color});
       if(chrome.action?.setBadgeTextColor)await chrome.action.setBadgeTextColor({color:'#ffffff'});
       if(chrome.action?.setBadgeText)await chrome.action.setBadgeText({text:status.code});
-      if(chrome.action?.setTitle)await chrome.action.setTitle({title:'Chat Archive Exporter - '+status.label});
+      if(chrome.action?.setTitle)await chrome.action.setTitle({title:'Chat Archive Exporter - '+(account?'Current workspace':'All workspaces')+' · '+status.label});
     }catch(e){console.warn('CAE status icon:',e?.message||e);}finally{iconBusy=false;if(iconAgain){iconAgain=false;scheduleIcon();}}
   }
   function scheduleIcon(){clearTimeout(iconTimer);iconTimer=setTimeout(icon,180);}
@@ -170,8 +195,10 @@
       }).catch(()=>{});
     }
   });
-  chrome.tabs.onRemoved?.addListener(id=>{bindings.delete(id);verification.delete(id);});
-  chrome.tabs.onUpdated?.addListener((id,change)=>{if(change.url||change.status==='loading'){bindings.delete(id);verification.delete(id);}});
+  chrome.tabs.onActivated?.addListener(scheduleIcon);
+  chrome.windows?.onFocusChanged?.addListener(scheduleIcon);
+  chrome.tabs.onRemoved?.addListener(forgetBinding);
+  chrome.tabs.onUpdated?.addListener((id,change)=>{if(change.url||change.status==='loading')forgetBinding(id);});
   chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{
     if(!message?.type?.startsWith('CAE_UI_')||sender.id!==chrome.runtime.id)return false;
     const context=contextOf(sender);
@@ -182,7 +209,7 @@
       if(message.type==='CAE_UI_BIND'&&!fromPage){
         work=chrome.tabs.get(message.tabId).then(t=>{
           if(providers.isLegacyUrl(t.url)&&message.observed&&root.ChatArchiveLibraryStore.validId(message.accountId))
-            bindings.set(t.id,{accountId:message.accountId,display:String(message.display||'Workspace').slice(0,150),url:t.url,at:Date.now()});
+            rememberBinding(t.id,{accountId:message.accountId,display:String(message.display||'Workspace').slice(0,150),url:t.url,at:Date.now()});
           return {ok:true};
         });
       }else if(message.type==='CAE_UI_WIDGET_BIND'&&fromPage){work=widgetState(sender);}

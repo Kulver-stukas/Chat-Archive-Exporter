@@ -13,6 +13,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Read package version
+        id: build
+        run: node -p '"version=v" + require("./manifest.json").version' >> "$GITHUB_OUTPUT"
       - name: Run every native test suite
         run: python3 tools/run_regression.py
       - name: Syntax and RC package validation
@@ -20,10 +23,10 @@ jobs:
         run: |
           set -euo pipefail
           find . -path './.git' -prune -o -path './dist' -prune -o -name '*.js' -print0 | xargs -0 -n 1 node --check
-          python3 tools/package_extension.py dist/chat-archive-exporter-v0.2.0.22-rc5-source.zip
-          python3 tools/package_store.py dist/chat-archive-exporter-v0.2.0.22-rc5-store.zip
+          python3 tools/package_extension.py dist/chat-archive-exporter-${{ steps.build.outputs.version }}-source.zip
+          python3 tools/package_store.py dist/chat-archive-exporter-${{ steps.build.outputs.version }}-store.zip
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v0.2.0.22-rc5-test
+          name: ${{ steps.build.outputs.version }}-test
           path: dist/

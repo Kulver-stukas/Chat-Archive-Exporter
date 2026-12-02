@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as t,sync_playwright() as p:
    state.scope={observed:true,accountId:account,display:'Browser test'};state.syncLoaded=true;
    uiView='tools';applyModeView(state.mode);await refreshOnboarding(dir,account,true);
   };
-  globalThis.testIndicator=(sync)=>{state.sync=sync;state.syncLoaded=true;uiRefresh();};
+  globalThis.testIndicator=(sync)=>{state.sync=sync;state.syncLoaded=true;state.libraryStatusAccount=state.scope.accountId;uiRefresh();};
 '''+src[i:])
  b=p.chromium.launch(executable_path=os.environ.get('CAE_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
  ctx=b.new_context();ctx.set_default_timeout(7000)
@@ -47,8 +47,13 @@ with tempfile.TemporaryDirectory() as t,sync_playwright() as p:
  page.locator('#trashView summary').click();page.wait_for_function("document.querySelector('#trashList').textContent.includes('Example trash chat')")
  for theme in ['light','dark']:
   page.emulate_media(color_scheme=theme)
-  for code,sync in [('STOP',dict(enabled=True,status='manual_export',writerIssue='busy',pendingWrites=True)),('ATT',dict(enabled=True,status='permission_required')),('REC',dict(enabled=True,status='running')),('IDLE',dict(enabled=True,status='idle'))]:
+  for code,sync in [('STOP',dict(enabled=True,status='manual_export',writerIssue='busy',pendingWrites=True)),('ATT',dict(enabled=True,status='permission_required')),('REC',dict(enabled=True,status='running')),('IDLE',dict(enabled=True,status='idle')),('MAN',dict(enabled=False,status='disabled'))]:
    page.evaluate('(s)=>testIndicator(s)',sync);assert page.locator('#activityBadge').inner_text()==code
+   if code in ['IDLE','MAN']:
+    color='rgb(34, 126, 73)' if code=='IDLE' else 'rgb(88, 99, 107)'
+    assert page.locator('#activityBadge').is_visible()
+    assert page.locator('#activityBadge').evaluate("el=>getComputedStyle(el).backgroundColor")==color
+    assert page.locator('#appIcon').get_attribute('src').endswith('cae-idle-32.png' if code=='IDLE' else 'cae-base-32.png')
    assert page.locator('#appIcon').evaluate('e=>e.complete && e.naturalWidth>0') or page.locator('#appIcon').evaluate('e=>e.decode().then(()=>e.naturalWidth>0)')
  page.add_script_tag(content="""const attach=Element.prototype.attachShadow;Element.prototype.attachShadow=function(o){const r=attach.call(this,o);if(this.id==='cae-monitor-widget')window.testWidgetRoot=r;return r;};""")
  widget=(ext/'ui/widget.js').read_text()
@@ -58,9 +63,12 @@ with tempfile.TemporaryDirectory() as t,sync_playwright() as p:
  page.wait_for_function("!!window.testWidgetRoot")
  for theme in ['light','dark']:
   page.emulate_media(color_scheme=theme)
-  for status,code in [('permission_required','ATT'),('manual_export','STOP'),('running','REC'),('idle','IDLE')]:
-   value=page.evaluate("""s=>{const a=CAEUIState.activity(null,null,{enabled:true,status:s,writerIssue:'busy',pendingWrites:true});testWidgetRender({verified:true,label:a.label,badge:a.code,symbol:a.symbol,badgeColor:a.color});return testWidgetRoot.getElementById('widgetBadge').textContent;}""",status)
+  for status,code in [('permission_required','ATT'),('manual_export','STOP'),('running','REC'),('idle','IDLE'),('disabled','MAN')]:
+   value=page.evaluate("""s=>{const a=CAEUIState.activity(null,null,{enabled:s!=='disabled',status:s,writerIssue:'busy',pendingWrites:true});testWidgetRender({verified:true,label:a.label,badge:a.code,symbol:a.symbol,badgeColor:a.color});return testWidgetRoot.getElementById('widgetBadge').textContent;}""",status)
    assert value.endswith(code)
+   if code in ['IDLE','MAN']:
+    color=page.evaluate("getComputedStyle(testWidgetRoot.getElementById('widgetBadge')).backgroundColor")
+    assert color==('rgb(34, 126, 73)' if code=='IDLE' else 'rgb(88, 99, 107)')
  assert not errors,errors
- print('PASS: Chromium panel and widget with synthetic runtime and real OPFS, older completion marker, first baseline, unchanged / same-size changed, Trash listing, ATT/STOP/REC/IDLE icons in both themes.')
+ print('PASS: Chromium panel and widget with synthetic runtime and real OPFS, older completion marker, first baseline, unchanged / same-size changed, Trash listing, ATT/STOP/REC and green IDLE / grey MAN in both themes.')
  ctx.close()
