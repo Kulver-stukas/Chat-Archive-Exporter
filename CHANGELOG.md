@@ -1,3 +1,9 @@
+## v0.2.0 rev.7.3 RC5 (0.2.0.22) — test candidate
+
+- Refresh the displayed Configuration after manual/background capture; show local read and provider refresh progress; scope-check asynchronous results.
+- Create a root `.obsidianignore` compatibility hint on guarded workspace initialization when absent. Never overwrite existing rules or modify Obsidian settings.
+- Position CAE as a persistent local background archive, with post-beta external-tool integration planned. Regression and authenticated acceptance remain release gates.
+
 ## v0.2.0 rev.7.3 — RC4 (0.2.0.21, release candidate)
 
 - RC1/RC2: v2 Vault maintenance, guarded index recovery and journal compaction, guided legacy import with local original reuse and resumable checkpoints.

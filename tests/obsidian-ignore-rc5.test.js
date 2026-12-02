@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict'),{createEnvironment}=require('./manual-fixtures');
+(async()=>{
+  const e=createEnvironment(),V=e.box.ChatArchiveVault;
+  await assert.rejects(()=>e.root.getFileHandle('.obsidianignore'),/Missing/);
+  assert(!V.validPath('.obsidianignore'),'no arbitrary root path write permission');
+  let g=await e.guardedStore();
+  const h=await e.root.getFileHandle('.obsidianignore'),text=await (await h.getFile()).text();
+  assert(text.includes('/.cae/'));assert(text.includes('/ChatGPT/*/.cae/'));assert(text.includes('/ChatGPT/.chat-archive/'));
+  assert(!text.includes('*.md')&&!text.includes('/Deleted/'),'visible archive content not excluded');
+  assert(!e.root.children.has('.obsidian'),'no Obsidian configuration changes');
+  await g.release();
+  const w=await h.createWritable();await w.write('# my personal rules\nPrivate/\n');await w.close();
+  g=await e.guardedStore();await g.release();
+  assert.equal(await (await h.getFile()).text(),'# my personal rules\nPrivate/\n');
+  const custom=createEnvironment(),existing=await custom.root.getFileHandle('.obsidianignore',{create:true});
+  g=await custom.guardedStore();await g.release();
+  assert.equal((await existing.getFile()).size,0,'even an existing empty user file is preserved');
+  console.log('PASS: optional root ignore creation on guarded initialization, existing file preservation, no arbitrary root writes or Obsidian settings');
+})().catch(e=>{console.error(e);process.exitCode=1;});

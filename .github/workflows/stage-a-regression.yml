@@ -1,4 +1,4 @@
-name: Stage A regression
+name: v0.2.0 finalization regression
 on:
   push:
     branches: ['dev/v0.2.0-rev7.3-maintenance']
@@ -20,10 +20,10 @@ jobs:
         run: |
           set -euo pipefail
           find . -path './.git' -prune -o -path './dist' -prune -o -name '*.js' -print0 | xargs -0 -n 1 node --check
-          python3 tools/package_extension.py dist/chat-archive-exporter-stage-a-rc4-source.zip
-          python3 tools/package_store.py dist/chat-archive-exporter-stage-a-rc4-store.zip
+          python3 tools/package_extension.py dist/chat-archive-exporter-v0.2.0.22-rc5-source.zip
+          python3 tools/package_store.py dist/chat-archive-exporter-v0.2.0.22-rc5-store.zip
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stage-a-regression
+          name: v0.2.0.22-rc5-test
           path: dist/

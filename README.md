@@ -1,10 +1,10 @@
 # Chat Archive Exporter (CAE)
 
-**Local archives of ChatGPT conversations, files, project context and account/workspace configuration.**
+**Persistent local archive of ChatGPT conversations, file libraries, projects and settings, with opt-in background monitoring.**
 
 CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep your archive in a folder you choose (including an Obsidian Vault), rather than in a developer-operated cloud library. ChatGPT is currently the only supported provider.
 
-> Development status: v0.2.0 is being finalized. This branch includes RC4 (0.2.0.21), which adds the Configuration viewer and export. The maintainer reports that the existing Chrome Web Store listing currently distributes RC3.1 (0.2.0.20). RC4 field checks passed on two accounts with a minor refresh issue; automated regression and legacy cleanup remain release gates. This is not an announcement of the final v0.2.0 release.
+> Development status: v0.2.0 rev.7.3 RC5 (0.2.0.22) is a test candidate in finalization. The maintainer reports RC3.1 is already distributed through the existing Store listing. RC5 contains Configuration refresh fixes and optional Obsidian ignore-file initialization. Destructive legacy retirement and Project/Library Trash/purge remain gated. This is not the final release.
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/chat-archive-exporter-bet/jpnelmkbbgpjfnpldfecjffhidffdpjb) · [GitHub releases](https://github.com/Kulver-stukas/Chat-Archive-Exporter/releases) · [Privacy policy](PRIVACY.md)
 
@@ -17,8 +17,8 @@ CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep yo
 | Content | Questions, answers, available user-visible Thinking/work summaries, code, tables, math, links and citations; supported completed Deep Research reports, Writing Blocks and Canvas documents inline. Availability depends on the provider response. |
 | Project context | Project descriptions, user-authored instructions, source inventory and obtainable original files, including projects without conversations. |
 | Files | Library/Space and Images inventory, original uploaded/generated files where accessible, and source associations. Catalog discovery and successful binary storage are reported separately. |
-| Configuration (RC4) | Read saved Account, Workspace and Project configuration; inspect user-authored personalization, style and characteristics, project instructions, and available schedules, plugin/skill and connector-reference metadata. Download readable Markdown or configuration-only ZIP. |
-| Vault | Plain Markdown and original files, workspace-specific v2 indexes, checksums and write receipts. Preserve locally edited files as conflicts, resume accepted jobs, review integrity, repair indexes and compare saved chats with provider inventory. |
+| Configuration | Read saved Account, Workspace and Project configuration; inspect user-authored personalization, style and characteristics, project instructions, and available schedules, plugin/skill and connector-reference metadata. Download readable Markdown or configuration-only ZIP. |
+| Vault | Plain Markdown and original files, workspace-specific v2 indexes, checksums and write receipts. Verify stored bytes, report conflicts according to resource policy, resume accepted jobs, review integrity, repair indexes and compare saved chats with provider inventory. |
 | Monitoring | Explicit opt-in, workspace-scoped chat and metadata monitoring; initial Library inventory and original-file downloads are user-initiated. Monitor status in Popup, Side Panel or optional in-page widget. |
 | Reconciliation | Distinguish provider archive status from local Saved status; review confirmed deleted chats and move their local copies to Trash. No provider-side deletion. |
 
@@ -27,11 +27,17 @@ CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep yo
 1. Install from the existing Store listing, or download and unpack the intended release from GitHub and use Load unpacked in your browser's Extensions page. Do not use development source as a release build.
 2. Open the intended signed-in ChatGPT workspace. In the extension, use Current for a chat, Chats for batch selection, and Files for the Library/Images catalog and original downloads.
 3. Choose Download for a portable Markdown or ZIP, or select an existing folder as your Vault and grant the requested filesystem access. Keep the same folder and extension installation when updating.
-4. If upgrading a v1 Vault, review the workspace-scoped migration. Stop other writers as instructed. CAE refreshes previously archived Markdown where accessible and reuses verified local originals where possible; unresolved or unindexed files remain in v1. Do not delete the old archive before reviewing the verified result. RC4 does not delete legacy data.
+4. If upgrading a v1 Vault, review the workspace-scoped migration. Stop other writers as instructed. CAE refreshes previously archived Markdown where accessible and reuses verified local originals where possible; unresolved or unindexed files remain in v1. Do not delete the old archive before reviewing the verified result. RC5 does not delete legacy data.
 5. Enable optional monitoring separately for the workspace. Browser permission, provider availability and local write state are distinct; inspect Activity or Tools for diagnostics.
-6. In RC4, open Configuration to inspect saved settings or export the corresponding Markdown/ZIP. Reload saved snapshot is a local read; Refresh from provider is an explicit capture job.
+6. In RC4 and later, open Configuration to inspect saved settings or export the corresponding Markdown/ZIP. Reload saved snapshot is a local read; Refresh from provider is an explicit capture job.
 
 Accepted jobs can continue while the panel is closed when the browser is running and the necessary workspace/tab and permissions remain available. An interrupted operation may require explicit retry or reconnect.
+
+## External tools and the Vault
+
+CAE is an archive maintainer first, and an on-demand exporter second. Its Markdown and original files can already be opened independently in Obsidian and other local tools. Post-beta work will document archive interfaces and develop dedicated external-tool integrations; those integrations are not available in this beta.
+
+RC5 creates an optional root `.obsidianignore` on the next guarded workspace initialization if the file is absent. This gitignore-style file excludes CAE's internal .cae directories and legacy control paths; it does not hide conversation Markdown, original attachments or project configuration. Obsidian core does not automatically consume it; a compatible community plugin (such as Ignore or Advanced Exclude) can use it. Existing rules, even an empty file, are preserved. CAE does not install a plugin or alter .obsidian settings.
 
 ## Scope, privacy and limitations
 

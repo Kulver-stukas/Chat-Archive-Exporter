@@ -82,3 +82,7 @@ All normal v2 readers and writers must use the same registry and workspace-local
 Implement general index reconstruction, interrupted-write reconciliation, integrity inspection and internal garbage collection for v2, not v1. Use verified provider data, local originals/headers, scoped job and transaction evidence; treat missing settings as resettable and missing derived indexes as reconstructable. The initial maintenance barrier is Vault-wide, blocks all normal writes, drains active work and validates repair before resuming. Do not delete archive payloads or unresolved evidence automatically. Remote deletion detection and selective local archive cleanup remain rev.9. An optional legacy local-only import is not a prerequisite for active v2.
 
 The rev.7.1 checked write boundary is a reusable implementation reference, not a commitment to legacy index compatibility. Historical v1 UAT reports and journals remain untouched.
+
+## Optional external-tool compatibility (RC5)
+
+A root `.obsidianignore` may be created once during authorized guarded workspace initialization, only when absent. It is not a control file, archive index, or authority. Existing contents are untouched. The file supplies gitignore-style paths for compatible Obsidian community plugins, not a native Obsidian integration. No `.obsidian` files are created or changed.
