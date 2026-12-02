@@ -4,7 +4,7 @@
 
 CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep your archive in a folder you choose (including an Obsidian Vault), rather than in a developer-operated cloud library. ChatGPT is currently the only supported provider.
 
-> Development status: v0.2.0 rev.7.3 RC5 (0.2.0.22) is a test candidate in finalization. The maintainer reports RC3.1 is already distributed through the existing Store listing. RC5 contains Configuration refresh fixes and optional Obsidian ignore-file initialization. Destructive legacy retirement and Project/Library Trash/purge remain gated. This is not the final release.
+> Development status: v0.2.0 rev.7.3 RC5 (0.2.0.22) is a test candidate in finalization. The maintainer reports RC3.1 is already distributed through the existing Store listing. RC5 contains Configuration refresh fixes and optional Obsidian ignore-file initialization and read-only legacy retirement review. Destructive legacy retirement and Project/Library Trash/purge remain gated. This is not the final release.
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/chat-archive-exporter-bet/jpnelmkbbgpjfnpldfecjffhidffdpjb) · [GitHub releases](https://github.com/Kulver-stukas/Chat-Archive-Exporter/releases) · [Privacy policy](PRIVACY.md)
 
@@ -38,6 +38,8 @@ Accepted jobs can continue while the panel is closed when the browser is running
 CAE is an archive maintainer first, and an on-demand exporter second. Its Markdown and original files can already be opened independently in Obsidian and other local tools. Post-beta work will document archive interfaces and develop dedicated external-tool integrations; those integrations are not available in this beta.
 
 RC5 creates an optional root `.obsidianignore` on the next guarded workspace initialization if the file is absent. This gitignore-style file excludes CAE's internal .cae directories and legacy control paths; it does not hide conversation Markdown, original attachments or project configuration. Obsidian core does not automatically consume it; a compatible community plugin (such as Ignore or Advanced Exclude) can use it. Existing rules, even an empty file, are preserved. CAE does not install a plugin or alter .obsidian settings.
+
+Tools → Legacy retirement review compares physical legacy files to indexed, byte-identical v2 counterparts, reports candidate duplicate bytes and retained files, and exports a read-only JSON review. It never deletes legacy files; byte equivalence is not permission to remove them.
 
 ## Scope, privacy and limitations
 

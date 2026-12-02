@@ -2031,6 +2031,29 @@
         baseline_at:j.baseline_at||null,enabled:!!j.enabled},'CAE-library-job');
     }catch(e){fail(e);}
   });
+  let retirementReview=null,retirementBinding=null,retirementBusy=false;
+  $('reviewLegacyRetirement')?.addEventListener('click',async()=>{
+    if(retirementBusy)return;
+    retirementBusy=true;retirementReview=null;retirementBinding=null;
+    const button=$('reviewLegacyRetirement'),line=$('legacyRetirementStatus');
+    button.disabled=true;$('downloadLegacyRetirement').disabled=true;$('legacyRetirementProgress').classList.remove('hidden');
+    try{
+      const b=maintenanceBindingNow();
+      if(state.busy||manualSubmitting||manualJob?.active||onboardingBlocked()||maintenanceBusy)throw Error('Finish the current operation before reviewing legacy copies.');
+      line.textContent='Reviewing legacy files and their v2 counterparts…';
+      const report=await globalThis.CAELegacyRetirement.review(b.dir,b.account,{check:()=>maintenanceCheck(b),progress:m=>line.textContent=m});
+      maintenanceCheck(b);retirementReview=report;retirementBinding=b;
+      const c=report.counts;
+      line.textContent=c.files+' legacy files; '+c.identical_files+' verified identical copies ('+(c.identical_bytes/1048576).toFixed(1)+' MiB); '+c.retained_files+' retained; '+c.missing_indexed+' indexed paths missing. No files removed. Export the review for exact paths and blockers.';
+      $('downloadLegacyRetirement').disabled=false;
+    }catch(e){line.textContent=e.message;fail(e);}
+    finally{retirementBusy=false;button.disabled=false;$('legacyRetirementProgress').classList.add('hidden');}
+  });
+  $('downloadLegacyRetirement')?.addEventListener('click',()=>{
+    try{if(!retirementReview||!integrityCurrent(retirementBinding))throw Error('Workspace or Vault changed; review again.');
+      exportDiagnosticJson(retirementReview,'CAE-legacy-retirement-review');}
+    catch(e){fail(e);}
+  });
   let maintenancePlan=null,maintenanceBinding=null,maintenanceReport=null,maintenanceBusy=false,maintenanceClaimReview=null;
   function resetMaintenanceReview(){
     maintenancePlan=null;maintenanceBinding=null;maintenanceReport=null;

@@ -2,6 +2,7 @@
 
 - Refresh the displayed Configuration after manual/background capture; show local read and provider refresh progress; scope-check asynchronous results.
 - Create a root `.obsidianignore` compatibility hint on guarded workspace initialization when absent. Never overwrite existing rules or modify Obsidian settings.
+- Add read-only Legacy retirement review in Tools: enumerate physical legacy files, check v1/v2 identity and bytes, report retained data and potential duplicate space. No destructive retirement yet.
 - Position CAE as a persistent local background archive, with post-beta external-tool integration planned. Regression and authenticated acceptance remain release gates.
 
 ## v0.2.0 rev.7.3 — RC4 (0.2.0.21, release candidate)

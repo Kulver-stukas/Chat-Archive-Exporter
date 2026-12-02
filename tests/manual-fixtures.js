@@ -7,6 +7,7 @@ class Missing extends Error{constructor(){super('Missing');this.name='NotFoundEr
 class FH{
  constructor(name){this.kind='file';this.name=name;this.bytes=new Uint8Array();this.mtime=++mtime;}
  async getFile(){const b=new Blob([this.bytes]);b.lastModified=this.mtime;return b;}
+ async isSameEntry(x){return x===this;}
  async createWritable(){const chunks=[],that=this;return {
    write:async x=>chunks.push(typeof x==='string'?new TextEncoder().encode(x):new Uint8Array(x)),
    close:async()=>{const out=new Uint8Array(chunks.reduce((n,x)=>n+x.length,0));let off=0;for(const x of chunks){out.set(x,off);off+=x.length;}that.bytes=out;that.mtime=++mtime;},
