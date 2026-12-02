@@ -1,6 +1,6 @@
 /* Opt-in in-page UI. It only reads cached worker status and sends explicit commands.
  * The v0.1.6.11 content button is always suppressed, including when no widget is shown. */
-(()=>{
+globalThis.ChatArchiveContentRuntime(() => {
   'use strict';
   if(globalThis.__caeWidgetUI){globalThis.__caeWidgetUI.refreshPreferences();return;}
   const KEY='cae.ui.preferences.v2',ID='cae-monitor-widget',POS='cae.ui.widget.position.v1';
@@ -170,4 +170,4 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
     if(shown&&!dead&&document.visibilityState==='visible')update(false);
   },45000);
   globalThis.__caeWidgetUI={refreshPreferences};refreshPreferences();
-})();
+});

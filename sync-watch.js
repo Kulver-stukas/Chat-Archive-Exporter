@@ -1,11 +1,9 @@
 /* Opt-in, bounded latest-turn watcher. No MutationObserver or network hooks.
  * The worker receives only a conversation id, stream status and a signature.
  * Markup is sampled locally; full chat text always comes from the API. */
-(()=>{
+globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
   'use strict';
-  const runningVersion = chrome.runtime.getManifest?.()?.version || '0.1.6.4';
   if (globalThis.__CAE_WATCH_BOOT_VERSION === runningVersion) return;
-  globalThis.__CAE_WATCH_BOOT_VERSION = runningVersion;
   const SETTLE_MS=12000, HIDDEN_PENDING_MS=15*60_000;
   let enabled=false,timer=null,last='',observed='',observedRole='',wasStreaming=false;
   let hiddenAt=0,lastEmit=0,settleUntil=0,awaitingUntil=0,retryAfter=0;
@@ -90,7 +88,7 @@
     }
     timer=setTimeout(sample,hidden?10000:3000);
   }
-  chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  runtime.onMessage.addListener((msg,sender,reply)=>{
     if(sender.id!==chrome.runtime.id||msg?.type!=='CAE_SYNC_WATCH')return;
     if(msg.enabled){enabled=true;sample();}else stop();
     reply({ok:true});
@@ -101,4 +99,5 @@
   });
   window.addEventListener('pageshow',()=>send({type:'CAE_SYNC_HELLO'}));
   send({type:'CAE_SYNC_HELLO'});
-})();
+  globalThis.__CAE_WATCH_BOOT_VERSION = runningVersion;
+});

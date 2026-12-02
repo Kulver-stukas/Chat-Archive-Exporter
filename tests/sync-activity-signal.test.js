@@ -15,7 +15,7 @@ const area={querySelectorAll:s=>{
 },querySelector:()=>null};
 const doc={visibilityState:'visible',querySelector:s=>s==='main'?area:null,
   addEventListener(){}};
-const runtime={id:'self',sendMessage:async msg=>{sent.push(msg);return {ok:true,result:{accepted:true}};},
+const runtime={id:'self',getManifest:()=>require('../manifest.json'),sendMessage:async msg=>{sent.push(msg);return {ok:true,result:{accepted:true}};},
   onMessage:{addListener(fn){listener=fn;}}};
 const env={chrome:{runtime},document:doc,location:{pathname:'/c/'+id,search:''},
   Date:{now:()=>now},window:{addEventListener(){}},

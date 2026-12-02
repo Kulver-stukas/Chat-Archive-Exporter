@@ -9,6 +9,7 @@ with sync_playwright() as p:
  pg.set_content('<!doctype html><html><head><style>body{font:15px system-ui;background:#f3f5f5;margin:40px;color:#35424a}main{width:550px;margin:auto}article{background:white;border:1px solid #ddd;border-radius:12px;padding:24px;margin:20px 0}</style></head><body><main><h1>ChatGPT page fixture</h1><article>Ordinary chat content remains interactive.</article><button id="cae-inpage-button">Legacy export</button></main></body></html>')
  pg.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text())
  pg.add_script_tag(content="const attach=Element.prototype.attachShadow;Element.prototype.attachShadow=function(o){const r=attach.call(this,o);if(this.id==='cae-monitor-widget')window.testWidgetRoot=r;return r;};")
+ pg.add_script_tag(content=(root/'lib/content-runtime.js').read_text())
  pg.add_script_tag(content=(root/'ui/widget.js').read_text());pg.wait_for_timeout(120)
  assert pg.locator('#cae-monitor-widget').count()==0,'Widget must be opt-in'
  assert pg.locator('#cae-inpage-button').is_hidden(),'Legacy button must always be suppressed'

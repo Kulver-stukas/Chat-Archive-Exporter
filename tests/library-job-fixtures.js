@@ -37,13 +37,14 @@ function createLibraryEnvironment(){
       }
       if(type==='CAE_ASSET_START'){
         if(e.assetErrors[o.fileId])throw e.assetErrors[o.fileId];
-        bytes=e.blobs.get(o.fileId);done=false;
+        bytes=e.blobs.get(o.fileId);done=0;
         if(!bytes)throw Object.assign(Error('Original not found'),{httpStatus:404,code:'SOURCE_HTTP'});
         return {contentType:e.assetMime[o.fileId]||'application/octet-stream',contentLength:bytes.length};
       }
       if(type==='CAE_SOURCE_READ'){
-        if(done)return {done:true,totalBytes:bytes.length};done=true;
-        return {done:false,base64:Buffer.from(bytes).toString('base64'),byteLength:bytes.length};
+        if(done===bytes.length)return {done:true,totalBytes:bytes.length};
+        const chunk=bytes.subarray(done,done+(e.chunkSize||bytes.length));done+=chunk.length;
+        return {done:false,base64:Buffer.from(chunk).toString('base64'),byteLength:chunk.length};
       }
       if(type==='CAE_SOURCE_CLOSE')return {};
       throw Error('Unexpected RPC '+type);

@@ -1,3 +1,8 @@
+## v0.2.0 rev.7.3 RC5.2 (0.2.0.24) — test build
+
+- Handle invalidated extension contexts during content bridge, watcher and widget startup in open tabs.
+- Detect Live Voice audio formats for new Current/Chats ZIPs and Library originals, with consistent filenames, Markdown references and format evidence in download reports (part of #16).
+
 ## v0.2.0 rev.7.3 RC5.1 (0.2.0.23) — test build
 
 - Show green IDLE with the pause icon while chat or Library monitoring is enabled and waiting. Show grey MAN when both monitors are off. The foreground workspace, when verified, determines the toolbar indicator.

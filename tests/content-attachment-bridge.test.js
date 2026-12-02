@@ -7,7 +7,7 @@ const bytes=new Uint8Array([0,1,127,128,255]);
 const box={location:{pathname:'/c/11111111-1111-1111-1111-111111111111'},
   document:{readyState:'complete',getElementById(id){return id==='cae-inpage-button'?{remove(){retired++;}}:null;},
     createElement(){throw Error('Export controls must not be inserted into the provider page.');}},
-  chrome:{runtime:{id:'extension',getManifest:()=>({version:'0.1.9'}),onConnect:{addListener(fn){connect=fn;}}}},
+  chrome:{runtime:{id:'extension',getManifest:()=>({version:'0.1.9'}),onMessage:{addListener(){}},onConnect:{addListener(fn){connect=fn;}}}},
   setTimeout,clearTimeout,AbortController,console,
   ChatArchiveApi:{attachmentLocation:async(a,account,signal)=>{
     observed={a,account,signal};

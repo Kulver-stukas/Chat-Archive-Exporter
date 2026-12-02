@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chat Archive Exporter BETA",
   "description": "Keep ChatGPT chats, files and settings in a local, portable Vault with opt-in background archiving.",
-  "version": "0.2.0.23",
+  "version": "0.2.0.24",
   "minimum_chrome_version": "116",
   "permissions": [
     "sidePanel",
@@ -51,6 +51,7 @@
         "providers/chatgpt/library-inventory.js",
         "providers/chatgpt/http.js",
         "providers/chatgpt/api.js",
+        "lib/content-runtime.js",
         "content.js",
         "sync-watch.js",
         "ui/widget.js"
@@ -58,7 +59,7 @@
       "run_at": "document_idle"
     }
   ],
-  "version_name": "0.2.0 rev.7.3 RC5.1",
+  "version_name": "0.2.0 rev.7.3 RC5.2",
   "icons": {
     "16": "icons/cae-base-16.png",
     "32": "icons/cae-base-32.png",

@@ -158,7 +158,7 @@
   }
   async function ensureWidget(tabId){
     const t=await chrome.tabs.get(tabId);if(!providers.isLegacyUrl(t?.url)||t.discarded)throw Error('Activate a ChatGPT tab first.');
-    await chrome.scripting.executeScript({target:{tabId,frameIds:[0]},files:['ui/widget.js'],world:'ISOLATED'});
+    await chrome.scripting.executeScript({target:{tabId,frameIds:[0]},files:['lib/content-runtime.js','ui/widget.js'],world:'ISOLATED'});
     return t;
   }
   async function openExtensionSettings(tabId,section){

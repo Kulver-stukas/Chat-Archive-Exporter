@@ -311,6 +311,9 @@
         (sandboxPath?sandboxPath.split('/').at(-1):fileId||'Attachment')).replace(/[\x00-\x1f\x7f]/g,' ').slice(0,1000).trim()||'Attachment';
       const mime=asString(raw.mime_type||raw.mimeType||raw.metadata?.mime_type||raw.content_type).slice(0,200)||null;
       const image=raw.content_type==='image_asset_pointer'||raw.type==='image_asset_pointer'||/^image\//i.test(mime||'')||/\.(?:png|jpe?g|gif|webp|avif|bmp|tiff?|svg|ico)$/i.test(name);
+      const audio=raw.content_type==='audio_asset_pointer'||raw.type==='audio_asset_pointer'||!!raw.audio_asset_pointer||
+        /^audio\//i.test(mime||'')||/\.(?:wav|wave|mp3|flac|oga|opus|aiff?|aifc|m4a|aac)$/i.test(name);
+      const mediaClass=audio?'audio':image?'image':null;
       const key=fileId?'file:'+fileId:sandboxPath?'sandbox:'+conversationId+':'+messageId+':'+sandboxPath:
         'unresolved:'+messageId+':'+output.length;
       const observedOrigin=raw.origin||raw.file_origin||raw.source_type;
@@ -319,14 +322,14 @@
       const old=seen.get(key);
       if(old){
         if(old.name==='Attachment'&&name!=='Attachment')old.name=name;
-        if(image)old.mediaClass='image';
-        if(image&&/^image\//i.test(mime||'')&&!/^image\//i.test(old.mimeType||''))old.mimeType=mime;
+        if(mediaClass)old.mediaClass=mediaClass;
+        if(mediaClass && mime?.toLowerCase().startsWith(mediaClass+'/') && !old.mimeType?.toLowerCase().startsWith(mediaClass+'/'))old.mimeType=mime;
         if(explicit&&!explicitKeys.has(key)){old.origin=resolvedOrigin;explicitKeys.add(key);}
         return;
       }
       const size=raw.size_bytes??raw.file_size_bytes??raw.size;
       const item={key,origin:resolvedOrigin,relationship:role==='user'?'request_context':explicit==='generated'||sandboxPath?'result_reference':'response_reference',fileId,sandboxPath,name,
-        mimeType:mime,...(image?{mediaClass:'image'}:{}),
+        mimeType:mime,...(mediaClass?{mediaClass}:{}),
         sizeBytes:Number.isSafeInteger(size)&&size>=0?size:null,messageId};
       seen.set(key,item);output.push(item);if(explicit)explicitKeys.add(key);
     }

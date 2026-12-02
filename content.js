@@ -1,21 +1,11 @@
-(() => {
+globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
   'use strict';
-  // A running tab survives extension updates, but its previous content-script
-  // context does not. Programmatic re-injection is safe and idempotent.
-  const runningVersion = chrome.runtime.getManifest?.()?.version || '0.1.6.4';
   if (globalThis.__CAE_CONTENT_BOOT_VERSION === runningVersion) return;
-  globalThis.__CAE_CONTENT_BOOT_VERSION = runningVersion;
-  chrome.runtime.onMessage?.addListener((msg, sender, reply) => {
-    if (msg?.type !== 'CAE_BRIDGE_PING' ||
-        (sender?.id && sender.id !== chrome.runtime.id)) return false;
-    reply({ ok: true, version: runningVersion });
-    return false;
-  });
   const providerApi=globalThis.ChatArchiveProviders.legacyApi(()=>globalThis.ChatArchiveApi);
   const allowedTypes = new Set(['CAE_STATUS', 'CAE_LIST', 'CAE_GET_CHAT', 'CAE_CONTEXT',
     'CAE_SOURCE_START', 'CAE_SOURCE_READ', 'CAE_SOURCE_CLOSE', 'CAE_BG_PAGE', 'CAE_LIBRARY_INVENTORY', 'CAE_LIBRARY_PAGE', 'CAE_LIBRARY_CANCEL', 'CAE_ASSET_START', 'CAE_ATTACHMENT_START','CAE_CONVERSATION_LIFECYCLE']);
   let sourceOwner = null;
-  chrome.runtime.onConnect.addListener(port => {
+  function connect(port) {
     if (port.name !== 'CAE_API' || (port.sender?.id && port.sender.id !== chrome.runtime.id)) return;
     let transfer = null, controller = null, sourceTimer = null, disconnected = false, inventoryController = null;
     const closeSource = async () => {
@@ -90,11 +80,24 @@
       } catch (error) { send(msg.id, { error: String(error?.message || error),
         errorCode: error?.code || null, httpStatus: error?.httpStatus || null, retryAfterMs: error?.retryAfterMs || null }); }
     });
-  });
+  }
 
   // Export controls live in the popup and side panel. Remove a legacy button
   // left by an older content-script context without installing page UI/timers.
   const retireLegacyButton=()=>document.getElementById('cae-inpage-button')?.remove();
   retireLegacyButton();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',retireLegacyButton,{once:true});
-})();
+  runtime.onConnect.addListener(connect);
+  try {
+    runtime.onMessage.addListener((msg, sender, reply) => {
+      if (msg?.type === 'CAE_BRIDGE_PING' && (!sender?.id || sender.id === runtime.id)) {
+        reply({ok: true, version: runningVersion});
+      }
+      return false;
+    });
+  } catch (error) {
+    runtime.onConnect.removeListener(connect);
+    throw error;
+  }
+  globalThis.__CAE_CONTENT_BOOT_VERSION = runningVersion;
+});

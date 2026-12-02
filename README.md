@@ -4,7 +4,7 @@
 
 CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep your archive in a folder you choose (including an Obsidian Vault), rather than in a developer-operated cloud library. ChatGPT is currently the only supported provider.
 
-> Development build **v0.2.0 rev.7.3 RC5.1 (0.2.0.23)** adds a retained-v1 comparison and a chat Trash list. A green **IDLE** means chat or Library monitoring is enabled and waiting for work. A grey **MAN** means both are off and manual export is available. The maintainer reports RC3.1 is distributed through the existing Store listing. Permanent local purge and verified v1 retirement are still in development.
+> Development build **v0.2.0 rev.7.3 RC5.2 (0.2.0.24)** fixes startup in stale extension contexts and audio filenames in new exports. Tools includes retained-v1 comparison and a chat Trash list. A green **IDLE** means chat or Library monitoring is enabled and waiting for work. A grey **MAN** means both are off and manual export is available. The maintainer reports RC3.1 is distributed through the existing Store listing. Permanent local purge and verified v1 retirement are still in development.
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/chat-archive-exporter-bet/jpnelmkbbgpjfnpldfecjffhidffdpjb) · [GitHub releases](https://github.com/Kulver-stukas/Chat-Archive-Exporter/releases) · [Privacy policy](PRIVACY.md)
 

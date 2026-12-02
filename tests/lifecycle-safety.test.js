@@ -25,7 +25,7 @@ const document = {
 };
 const window = {addEventListener: (name, cb) => events.set(name, cb), fetch};
 let bridgeListeners=0;
-const chrome = {runtime: {id:'mock-extension',getManifest:()=>({version:'0.1.9'}),onConnect: {addListener: () => {bridgeListeners++;}}}};
+const chrome = {runtime: {id:'mock-extension',getManifest:()=>({version:'0.1.9'}),onMessage:{addListener(){}},onConnect: {addListener: () => {bridgeListeners++;}}}};
 const api = {status: async () => { throw new Error('No API requests permitted before export'); }};
 const context=vm.createContext({window, document, location, chrome, ChatArchiveApi:api,
   __CAE_CONTENT_BOOT_VERSION:'0.1.8',setInterval:cb=>{interval.push(cb)}, clearInterval:()=>{}, setTimeout:()=>{}});
