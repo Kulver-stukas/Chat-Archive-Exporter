@@ -500,7 +500,19 @@
     finally{messageExportFrozen=false;refreshButtons();}
   }
   const providers=globalThis.ChatArchiveProviders;
-  const LIST_MAX_AGE_MS = 5 * 60_000;
+  const LIST_MAX_AGE_MS = 2 * 60_000;
+  const LIVE_LIST_EVENT_MIN_MS=15000;
+  let listEventTimer=null;
+  function refreshListForEvent(){
+    if(listEventTimer)return;
+    const account=state.scope?.accountId,context=contextGeneration;
+    const delay=Math.max(0,LIVE_LIST_EVENT_MIN_MS-(Date.now()-state.listLoadedAt));
+    listEventTimer=setTimeout(()=>{
+      listEventTimer=null;
+      if(account===state.scope?.accountId&&context===contextGeneration&&!state.currentContextPending&&document.visibilityState==='visible'&&uiView==='export'&&state.mode==='all'&&state.sync?.enabled)ensureListLoaded(true).catch(()=>{});
+    },delay);
+  }
+
   // A verified workspace is the identity of a background job, not the currently
   // focused browser tab. Session storage is scoped to this browser window so
   // a newly created side-panel can display background status on non-ChatGPT tabs.
@@ -1803,7 +1815,8 @@
       ? `${c.status} · ${c.trackedChats||0} archived chats · ${c.queue||0} queued · ${(c.buffer?.pending||0)} buffered · ${(c.buffer?.conflicts||0)} conflicts\nVault: ${c.vaultName||'unknown'}${c.since?' · Since: '+new Date(c.since).toLocaleString():''}\n${c.message||''}`
       : (c.startedAt?'Paused. The original enrollment date is retained.':'Off in this browser. Enable in Settings; an existing verified Vault archive is sufficient.');
     if(c.enabled&&c.monitoring){const m=c.monitoring,fmt=t=>t?new Date(t).toLocaleString():'Not observed';
-      $('syncStatus').textContent+='\nLast complete chat inventory: '+fmt(m.last_complete_chat_scan)+'\nNext inventory due: '+fmt(m.next_chat_scan)+' · '+m.inventory_status+'\nMissing candidates: '+m.missing_candidates+' · Checks 1/2/3: '+m.absence_counts.join('/');}
+      $('syncStatus').textContent+='\nLast complete chat inventory: '+fmt(m.last_complete_chat_scan)+'\nNext inventory due: '+fmt(m.next_chat_scan)+' · '+m.inventory_status+'\nMissing candidates: '+m.missing_candidates+' · Checks 1/2/3: '+m.absence_counts.join('/');
+      if(m.foreground)$('syncStatus').textContent+='\nLast visible workspace signal: '+fmt(m.foreground.last_signal)+'\nLast foreground probe: '+fmt(m.foreground.last_probe);}
     if(!canEditSync(accountId))
       $('syncStatus').textContent+='\nViewing '+workspace.display+' (status only). Activate its ChatGPT tab to change settings.';
     $('accessState').textContent=c.access
@@ -2413,10 +2426,22 @@
     button.classList.toggle('has-new',count>0);$('trashNewMark')?.classList.toggle('hidden',!count);
     button.title=count?'Trash · '+count+' new item(s)':'Trash';button.setAttribute('aria-label',button.title);
   }
+  function confirmTrashPurge(selected){
+    const dialog=$('trashConfirm');if(!dialog||dialog.open)return Promise.resolve(false);
+    const files=selected.filter(([,r])=>r.kind==='file').length;
+    $('trashConfirmCount').textContent=selected.length+' selected item(s): '+(selected.length-files)+' conversation(s), '+files+' file(s).';
+    dialog.returnValue='cancel';
+    return new Promise(resolve=>{
+      dialog.addEventListener('close',()=>resolve(dialog.returnValue==='delete'),{once:true});
+      dialog.showModal();dialog.querySelector('[value=cancel]').focus();
+    });
+  }
   async function actOnTrash(purge){
     const b=trashViewBinding,selected=trashRows.filter(r=>trashSelection.has(trashToken(r)));
     if(trashRestoring||trashReading||!selected.length||!integrityCurrent(b))return;
-    if(purge&&!window.confirm('Permanently delete '+selected.length+' selected local Trash item(s)? This cannot be undone. ChatGPT data and other local copies will not be affected.'))return;
+    if(purge&&!await confirmTrashPurge(selected))return;
+    // Modal is asynchronous; revalidate the exact original selection and scope.
+    if(trashRestoring||trashReading||!integrityCurrent(b)||trashViewBinding?.account!==b.account||trashViewBinding?.context!==b.context||trashViewBinding?.dir!==b.dir||selected.some(r=>!trashRows.some(x=>trashToken(x)===trashToken(r))||!trashSelection.has(trashToken(r))))return;
     trashRestoring=true;trashButtons();
     let unlock,release,done=0;const failures=[];
     try{
@@ -2613,7 +2638,10 @@
       if(change.oldValue?.workspaces?.[a]?.trash_revision!==change.newValue?.workspaces?.[a]?.trash_revision)readTrash(true).catch(()=>{});
       if(state.mode==='all'&&uiView==='export'){
         const before=change.oldValue?.workspaces?.[a]?.last_complete_chat_scan,after=change.newValue?.workspaces?.[a]?.last_complete_chat_scan;
-        if(after&&after!==before&&document.visibilityState==='visible')ensureListLoaded(true).catch(()=>{});else refreshChatVault().catch(()=>{});
+        const oldRevision=change.oldValue?.workspaces?.[a]?.inventory_revision,newRevision=change.newValue?.workspaces?.[a]?.inventory_revision;
+        const event=change.newValue?.workspaces?.[a]?.foreground_event_at!==change.oldValue?.workspaces?.[a]?.foreground_event_at;
+        if(document.visibilityState==='visible'&&(after&&after!==before||newRevision&&newRevision!==oldRevision||event))refreshListForEvent();
+        refreshChatVault().catch(()=>{});
       }}
   });
   // Permission revalidation is passive and never opens a dialog on tab focus.

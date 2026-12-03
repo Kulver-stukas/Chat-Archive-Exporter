@@ -1,3 +1,11 @@
+## v0.2.0 rev.7.3 RC6.2 (0.2.0.27) — pre-production test candidate
+
+- Independent Scope and Enrollment menus: active/finishing or all workspace conversations; saved, saved + newly created, or all conversations. Existing choices stay unchanged on upgrade. All is explicit opt-in, not a migration default.
+- Observe visible workspace route/sidebar changes and a bounded heartbeat. Check fresh metadata pages while visible, accelerate complete reconciliation on structural changes, and keep the periodic 15-minute background catalog scan. No DOM-only deletion inference.
+- After a recent complete absence observation, three spaced corroborating detail checks may accelerate reversible Trash movement; access denial, positive evidence and expired observations prevent accelerated moves.
+- Refresh the Chats list on inventory events, use a non-disableable in-extension confirmation for permanent purge, and show amber WAIT for ordinary writer contention.
+- Export bounded foreground scheduler events and probe timing with Writer Transactions diagnostics.
+
 ## v0.2.0 rev.7.3 RC6.1 (0.2.0.26) — pre-production test candidate
 
 - Run saved-chat lifecycle checks in both monitoring scopes; do not advance a due scan while work prevents it from starting. Keep incomplete and failed scans distinct from confirmed absence.

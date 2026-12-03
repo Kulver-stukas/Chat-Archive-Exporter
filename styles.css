@@ -88,3 +88,5 @@ button.required-action:not(:disabled){background:#a65300;border-color:#a65300;co
 #currentTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
 
 #trashList{list-style:none;padding:0!important}#trashList li{display:flex;align-items:flex-start;gap:8px;padding:5px 0}#trashList input{flex:none;margin-top:3px}#trashList details{flex:1;min-width:0}#trashList summary{cursor:pointer;overflow-wrap:anywhere;font-weight:600}#trashList details p{overflow-wrap:anywhere;white-space:normal}#trashView .actions button{flex:1;min-width:0}#deleteTrashSelected{color:#b64040} .popup #trashView{display:none!important}
+
+#trashConfirm{max-width:calc(100vw - 28px);width:340px;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);padding:16px;box-shadow:0 8px 32px #0005}#trashConfirm::backdrop{background:#0006}#trashConfirm form{margin:0}#trashConfirm .actions{display:flex;gap:8px;justify-content:flex-end}#trashConfirm [value=delete]{color:#fff;background:#a32429;border-color:#a32429}#trashConfirm p{white-space:normal}

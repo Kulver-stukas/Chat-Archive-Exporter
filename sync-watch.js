@@ -7,6 +7,7 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
   const SETTLE_MS=12000, HIDDEN_PENDING_MS=15*60_000;
   let enabled=false,timer=null,last='',observed='',observedRole='',wasStreaming=false;
   let hiddenAt=0,lastEmit=0,settleUntil=0,awaitingUntil=0,retryAfter=0;
+  let workspaceSig=null,workspaceEmit=0,workspaceRoute=null;
   const send=data=>{
     try{return Promise.resolve(chrome.runtime.sendMessage(data)).catch(()=>null);}
     catch{stop();return Promise.resolve(null);}
@@ -16,7 +17,7 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
   const pid=()=>provider.observedProjectId(location.pathname);
   function stop(){
     enabled=false;clearTimeout(timer);timer=null;last='';observed='';observedRole='';
-    wasStreaming=false;hiddenAt=0;lastEmit=0;settleUntil=0;awaitingUntil=0;retryAfter=0;
+    workspaceSig=null;workspaceEmit=0;workspaceRoute=null;wasStreaming=false;hiddenAt=0;lastEmit=0;settleUntil=0;awaitingUntil=0;retryAfter=0;
   }
   function latestTurn(area){
     // ChatGPT has used both message attributes and conversation-turn wrappers.
@@ -85,6 +86,24 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
         }else if(now>=retryAfter){last=signature;}
       }
       wasStreaming=streaming;
+    }
+    if(!hidden&&typeof document.querySelectorAll==='function'){
+      const route=location.pathname;
+      let hash=2166136261,n=0;
+      for(const link of document.querySelectorAll('nav a[href], aside a[href]')){
+        const href=link.getAttribute('href')||'';
+        if(!/\/(?:c|g)\//.test(href))continue;
+        if(++n>300)break;
+        for(const ch of (href+'|'+(link.textContent||'').slice(0,160)))hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+      }
+      const sig=String(hash>>>0)+':'+n;
+      const reason=workspaceRoute===null?'visible':route!==workspaceRoute?'route':sig!==workspaceSig?'sidebar':'heartbeat';
+      if((reason!=='heartbeat'&&now-workspaceEmit>=3000)||now-workspaceEmit>=15000||workspaceRoute===null){
+        workspaceRoute=route;workspaceSig=sig;workspaceEmit=now;
+        send({type:'CAE_SYNC_SIGNAL',kind:'workspace',reason,projectId:pid()}).then(reply=>{
+          if(enabled&&reply?.ok===true&&reply?.result?.accepted===false&&reply.result.reason==='unbound')send({type:'CAE_SYNC_HELLO'});
+        });
+      }
     }
     timer=setTimeout(sample,hidden?10000:3000);
   }

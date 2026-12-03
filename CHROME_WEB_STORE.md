@@ -16,7 +16,7 @@ BACKGROUND ARCHIVING
 
 Choose a local directory as your Vault, create your initial archive, and enable optional background monitoring.
 
-CAE can keep track of new and updated conversations, refresh project and workspace configuration, and monitor changes to your file library according to your selected settings. Initial Library inventory and original-file downloads remain under your control.
+CAE can keep track of new and updated conversations, refresh project and workspace configuration, and monitor changes to your file library according to your selected settings. Choose active conversations or the whole workspace, and whether to enroll only saved conversations, saved and newly created conversations, or all existing and new conversations within that scope. Initial Library inventory and original-file downloads remain under your control.
 
 The archive can be maintained while you work in ChatGPT, without repeatedly exporting your conversations manually. Background operations require a running browser, an accessible signed-in workspace, and the necessary Vault permissions.
 

@@ -29,9 +29,9 @@ assert.equal(U.activity(terminalCanceled,null,{enabled:false}).code,'MAN','manua
 const competing={status:'manual_export',enabled:true,writerIssue:'busy',queue:[{kind:'hint'}]};
 assert.equal(U.activity(null,null,competing).code,'IDLE','polling is not a pending write');
 competing.queue.push({kind:'chat'});
-assert.equal(U.activity(null,null,competing).code,'STOP');
-assert.equal(U.activity(null,null,{...competing,queue:0,pendingWrites:true}).code,'STOP','public controller view');
-assert.equal(U.activity({active:true,status:'running'},null,competing).code,'STOP');
+assert.equal(U.activity(null,null,competing).code,'WAIT');
+assert.equal(U.activity(null,null,{...competing,queue:0,pendingWrites:true}).code,'WAIT','public controller view');
+assert.equal(U.activity({active:true,status:'running'},null,competing).code,'WAIT');
 assert.equal(U.activity({active:true,status:'permission_required'},null,competing).code,'ATT');
 assert.equal(U.activity(null,{job:{active:true,status:'queued',writerIssue:'review'}},competing).code,'ATT');
 assert.equal(U.activity(null,null,{...competing,status:'idle',writerIssue:null}).code,'IDLE','writer released');

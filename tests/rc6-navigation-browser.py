@@ -57,12 +57,17 @@ with sync_playwright() as p:
     pa.locator('#modeAll').click();pa.wait_for_function("document.querySelector('#groupList').textContent.includes('Archived (OpenAI)')")
     for name,section in [('Settings','vaultSettings'),('Tools','toolsConnection'),('Trash','trashSection')]:
         pa.locator('#open'+name).click();assert pa.locator('#'+section).is_visible();assert not pa.evaluate('__ui.opens.length')
+        if name=='Settings':
+            assert pa.locator('#syncScope option').all_text_contents()==['Active and finishing conversations','All workspace conversations']
+            assert pa.locator('#syncEnrollment option').all_text_contents()==['Already saved in Vault','Saved + newly created','All conversations']
+
     pa.wait_for_function("document.querySelectorAll('#trashList li').length===2 && !document.querySelector('#trashSelectAll').disabled")
     assert pa.locator('#trashList summary').all_text_contents()==['File · Deleted picture.png','Chat · Deleted chat']
     assert not pa.locator('#trashList details').first.locator('p').is_visible()
     pa.locator('#trashList summary').first.click();assert pa.locator('#trashList details').first.locator('p').is_visible()
     pa.locator('#trashSelectAll').check();assert pa.locator('#trashSelectedCount').inner_text()=='2 selected'
-    pa.once('dialog',lambda dialog:dialog.dismiss());pa.locator('#deleteTrashSelected').click();assert pa.locator('#trashSelectedCount').inner_text()=='2 selected'
+    pa.locator('#deleteTrashSelected').click();assert pa.locator('#trashConfirm').is_visible();assert pa.locator('#trashConfirmCount').inner_text().startswith('2 selected');pa.locator('#trashConfirm [value=cancel]').click();assert not pa.locator('#trashConfirm').is_visible();assert pa.locator('#trashSelectedCount').inner_text()=='2 selected'
+    pa.locator('#deleteTrashSelected').click();assert pa.locator('#trashConfirm [value=cancel]').evaluate('e=>document.activeElement===e');pa.keyboard.press('Escape');assert not pa.locator('#trashConfirm').is_visible();assert pa.locator('#trashSelectedCount').inner_text()=='2 selected'
     pa.locator('#reloadTrash').click();pa.wait_for_function("!document.querySelector('#trashSelectAll').disabled");assert pa.locator('#trashSelectAll').is_checked()
     pa.locator('#modeAll').click();assert pa.locator('#allSection').is_visible()
     pa.locator('#modeCurrent').click();pa.wait_for_function("document.querySelector('#currentTitle').textContent.length>500")

@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as t,sync_playwright() as p:
  page.locator('#trashView summary').click();page.wait_for_function("document.querySelector('#trashList').textContent.includes('Example trash chat')")
  for theme in ['light','dark']:
   page.emulate_media(color_scheme=theme)
-  for code,sync in [('STOP',dict(enabled=True,status='manual_export',writerIssue='busy',pendingWrites=True)),('ATT',dict(enabled=True,status='permission_required')),('REC',dict(enabled=True,status='running')),('IDLE',dict(enabled=True,status='idle')),('MAN',dict(enabled=False,status='disabled'))]:
+  for code,sync in [('WAIT',dict(enabled=True,status='manual_export',writerIssue='busy',pendingWrites=True)),('ATT',dict(enabled=True,status='permission_required')),('REC',dict(enabled=True,status='running')),('IDLE',dict(enabled=True,status='idle')),('MAN',dict(enabled=False,status='disabled'))]:
    page.evaluate('(s)=>testIndicator(s)',sync);assert page.locator('#activityBadge').inner_text()==code
    if code in ['IDLE','MAN']:
     color='rgb(34, 126, 73)' if code=='IDLE' else 'rgb(88, 99, 107)'
@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as t,sync_playwright() as p:
  page.wait_for_function("!!window.testWidgetRoot")
  for theme in ['light','dark']:
   page.emulate_media(color_scheme=theme)
-  for status,code in [('permission_required','ATT'),('manual_export','STOP'),('running','REC'),('idle','IDLE'),('disabled','MAN')]:
+  for status,code in [('permission_required','ATT'),('manual_export','WAIT'),('running','REC'),('idle','IDLE'),('disabled','MAN')]:
    value=page.evaluate("""s=>{const a=CAEUIState.activity(null,null,{enabled:s!=='disabled',status:s,writerIssue:'busy',pendingWrites:true});testWidgetRender({verified:true,label:a.label,badge:a.code,symbol:a.symbol,badgeColor:a.color});return testWidgetRoot.getElementById('widgetBadge').textContent;}""",status)
    assert value.endswith(code)
    if code in ['IDLE','MAN']:

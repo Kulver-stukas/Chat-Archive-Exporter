@@ -31,7 +31,7 @@
   }
   function startLife(c,ledger,now,P){
     const tracked=Object.keys(ledger.chats||{});
-    if(!tracked.length||tracked.length>LIFE_LIMIT)return false;
+    if((!tracked.length&&!(c.scope==='workspace'&&c.enrollment==='all'))||tracked.length>LIFE_LIMIT)return false;
     const run={id:String(now)+'-'+((c.life_sequence||0)+1),tracked,buckets:{projects:{ids:[],done:false},main:{ids:[],done:false},archived:{ids:[],done:false}},projects:[],seen:{},n:0,invalid:false};
     c.life_sequence=(c.life_sequence||0)+1;c.life_run=run;lifeEvent(c,'started',now);
     P.enqueue(c,lifeTask(run,'projects','life_projects',{cursor:'',page:0,seen:[]}));
@@ -71,7 +71,7 @@
       if(rec.project_id&&!projects.has(rec.project_id))continue;
       const prior=Object.hasOwn(old,id)?old[id]:null;
       const count=prior?.path===rec.path&&prior.sha256===rec.sha256?Math.min(3,prior.count+1):1;
-      next[id]={path:rec.path,sha256:rec.sha256,count,first:count===1?new Date().toISOString():prior.first,scan:r.id};
+      next[id]={path:rec.path,sha256:rec.sha256,count,complete_at:Date.now(),first:count===1?new Date().toISOString():prior.first,scan:r.id};
       P.enqueue(c,{id:'life-check:'+id,kind:'life_check',conversationId:id,scan:r.id});
     }
     c.life_missing=next;lifeEvent(c,'complete');c.life_run=null;
@@ -94,11 +94,23 @@
       c.next_project_scan=now+I.projectsMs;
     }
     if(c.life_run&&!c.queue.some(t=>t.life===c.life_run.id))abortLife(c,'interrupted');
+    const foreground=writable&&c.foreground_at>0&&now-c.foreground_at<(I.foregroundFreshMs||0);
+    if(foreground&&now-(c.foreground_probe_at||0)>=(I.foregroundMs||30000)&&!c.queue.some(t=>t.kind==='foreground_probe')){
+      c.foreground_probe_at=now;
+      P.enqueue(c,{id:'foreground:main',kind:'foreground_probe',bucket:'main'});
+      P.enqueue(c,{id:'foreground:archived',kind:'foreground_probe',bucket:'archived'});
+      if(ChatArchivePaths.isProject(c.foreground_project))P.enqueue(c,{id:'foreground:project:'+c.foreground_project,kind:'foreground_probe',bucket:c.foreground_project,projectId:c.foreground_project});
+    }
+    // Coalesce structural changes and changed API heads. A probe never itself
+    // supplies absence evidence. Do not abort an in-flight inventory.
+    if(foreground&&c.foreground_dirty&&!c.life_run&&now-(c.foreground_scan_at||0)>=(I.eventScanMinMs||60000)){
+      c.next_chat_scan=Math.min(c.next_chat_scan||0,now);c.foreground_dirty=false;c.foreground_scan_at=now;
+    }
     if(now>=(c.next_chat_scan||0)){
       if(!c.queue.some(x=>x.kind==='chats'||x.kind==='project_chats'||x.kind==='life_projects'||x.kind==='life_check')){
         if(writable&&startLife(c,ledger,now,P)){c.next_chat_scan=now+I.chatsMs;return;}
         if(c.scope!=='workspace')return;
-        const discovered=c.enrollment==='tracked_and_new'?(c.catalog||[]):[];
+        const discovered=c.enrollment!=='tracked'?(c.catalog||[]):[];
         const projects=new Map([...discovered,...known].map(p=>[p.id,p]));
         for(const r of Object.values(ledger.chats))if(ChatArchivePaths.isProject(r.project_id)&&!projects.has(r.project_id))
           projects.set(r.project_id,{id:r.project_id,name:''});
@@ -247,6 +259,26 @@
         c.config_run=null;
         P.enqueue(c,{id:'personalization',kind:'personalization',notBefore:0});
         return 'Active workspace configuration '+result.status+'; '+run.warnings.length+' inventory warnings.';
+      }
+      case 'foreground_probe':{
+        if(offline)return 'Foreground inventory deferred.';
+        const project=task.projectId,query=project?{kind:'project_chats',projectId:project,cursor:'0',projectName:known.find(x=>x.id===project)?.name||''}:{kind:'chats',offset:0,archived:task.bucket==='archived'};
+        const result=await page(query);
+        if(result.inventory_valid!==true)return 'Partial foreground metadata; no absence inferred.';
+        const digest=rows=>{let h=2166136261;for(const ch of JSON.stringify(rows))h=Math.imul(h^ch.charCodeAt(0),16777619);return String(h>>>0);};
+        const heads=c.foreground_heads||={},prior=heads[task.bucket];
+        const sig=digest([result.total??null,result.items.map(x=>[x.id,x.updated,x.title,x.projectId,x.gptId,x.archived])]);
+        const structure=digest([result.total??null,result.items.map(x=>[x.id,x.title,x.projectId,x.gptId,x.archived]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])))]);
+        heads[task.bucket]={sig,structure};
+        if(Object.keys(heads).length>100)delete heads[Object.keys(heads)[0]];
+        if(prior?.sig!==sig){c.inventory_revision=(c.inventory_revision||0)+1;if(prior?.structure&&prior.structure!==structure)c.foreground_dirty=true;}
+        for(const item of result.items){
+          seenLife(c,task,item);const old=ledger.chats[item.id];
+          if(!old||!P.sameRevision(item,old)||old.deleted_observed_at||old.local_restore_at)
+            candidate(item,false,Boolean(old&&(Boolean(item.archived)!==Boolean(old.archived)||old.deleted_observed_at||old.local_restore_at)),false);
+        }
+        c.foreground_history=[...(c.foreground_history||[]),{at:new Date().toISOString(),kind:'api_probe',changed:prior?.sig!==sig,rows:result.items.length}].slice(-40);
+        return 'Foreground metadata checked.';
       }
       case 'life_projects':{
         if(offline||c.life_run?.id!==task.life)return 'Lifecycle catalog deferred; no absence inferred.';

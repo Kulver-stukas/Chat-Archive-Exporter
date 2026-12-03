@@ -32,11 +32,12 @@
     MAN:{icon:'base',symbol:'',color:'#58636b',label:'Manual export only - background monitoring off'},
     IDLE:{icon:'idle',symbol:'Ⅱ',color:'#227e49',label:'Idle - monitoring enabled'},
     REC:{icon:'running',symbol:'●',color:'#bd3030',label:'Recording'},
-    STOP:{icon:'stop',symbol:'■',color:'#a32429',label:'Waiting for the Vault writer; retrying automatically'},
+    WAIT:{icon:'attention',symbol:'Ⅱ',color:'#a34c00',label:'Waiting for the Vault writer; retrying automatically'},
+    STOP:{icon:'stop',symbol:'■',color:'#a32429',label:'Monitoring blocked'},
     ATT:{icon:'attention',symbol:'!',color:'#a34c00',label:'Needs attention'}
   };
   function indicator(states){
-    const code=states.some(x=>x.blocked)?'ATT':states.some(x=>x.waiting)?'STOP':states.some(x=>x.busy)?'REC':states.some(x=>x.monitoring)?'IDLE':'MAN';
+    const code=states.some(x=>x.blocked)?'ATT':states.some(x=>x.waiting)?'WAIT':states.some(x=>x.busy)?'REC':states.some(x=>x.monitoring)?'IDLE':'MAN';
     return {...indicators[code],code};
   }
   function activity(manual,library,sync){

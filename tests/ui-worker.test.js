@@ -26,7 +26,7 @@ const send=(m,sender)=>new Promise(resolve=>{const ret=chrome.runtime.onMessage.
  background={workspaces:{w:{enabled:true,status:'idle'}}};chrome.storage.onChanged.fire({'cae.background.v2':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE');assert.equal(colors.at(-1),'#227e49');assert(icons.at(-1).includes('idle'));assert.equal(remote,0);
  library=[{job:{status:'running'},enabled:true}];chrome.storage.onChanged.fire({'cae.library-status.v2':{}},'local');await wait();assert.equal(badges.at(-1),'REC');assert.equal(colors.at(-1),'#bd3030');
  library=[];manual={active:true,status:'permission_required'};chrome.storage.onChanged.fire({'cae.manual-status.v2':{}},'local');await wait();assert.equal(badges.at(-1),'ATT');
- background={workspaces:{w:{enabled:true,status:'manual_export',writerIssue:'busy',buffer:{pending:1}}}};manual=null;chrome.storage.onChanged.fire({'cae.background.v2':{}},'local');await wait();assert.equal(badges.at(-1),'STOP');assert(icons.at(-1).includes('stop'));
+ background={workspaces:{w:{enabled:true,status:'manual_export',writerIssue:'busy',buffer:{pending:1}}}};manual=null;chrome.storage.onChanged.fire({'cae.background.v2':{}},'local');await wait();assert.equal(badges.at(-1),'WAIT');assert(icons.at(-1).includes('attention'));
  background={workspaces:{w:{enabled:true,status:'idle'}}};
  manual={accountId:'workspace',active:true,status:'download_failed',message:'Browser download interrupted: USER_CANCELED. Staged bytes retained.'};
  chrome.storage.onChanged.fire({'cae.manual-status.v2':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE','explicit Save cancellation must not set an error badge');
