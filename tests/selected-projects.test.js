@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const code=fs.readFileSync(require('node:path').join(__dirname,'../lib/api.js'),'utf8');
+const code=fs.readFileSync(require('node:path').join(__dirname,'../providers/chatgpt/api.js'),'utf8');
 const calls=[];
 const sandbox={window:{},document:{cookie:''},location:{origin:'https://chatgpt.com',pathname:'/c/11111111-1111-1111-1111-111111111111'},
  Date,Set,Map,console,URL,AbortSignal,setTimeout,clearTimeout,
@@ -13,7 +13,7 @@ const sandbox={window:{},document:{cookie:''},location:{origin:'https://chatgpt.
   else throw Error('Unexpected request: '+path);
   return{ok:true,status:200,json:async()=>j,headers:{get:()=> 'application/json'}};
  }};
-vm.runInNewContext(code,sandbox);
+vm.runInContext(code,require('./provider-bootstrap').boot(sandbox));
 (async()=>{
  const ctx=await sandbox.window.ChatArchiveApi.getWorkspaceSnapshot('workspace',()=>{}, {projectIds:['g-p-22222222222222222222222222222222'],includePersonalization:false});
  assert.equal(ctx.projects.length,1);assert.equal(ctx.projects[0].gizmo.id,'g-p-22222222222222222222222222222222');

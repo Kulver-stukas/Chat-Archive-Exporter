@@ -1,20 +1,11 @@
-(() => {
+globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
   'use strict';
-  // A running tab survives extension updates, but its previous content-script
-  // context does not. Programmatic re-injection is safe and idempotent.
-  const runningVersion = chrome.runtime.getManifest?.()?.version || '0.1.6.4';
   if (globalThis.__CAE_CONTENT_BOOT_VERSION === runningVersion) return;
-  globalThis.__CAE_CONTENT_BOOT_VERSION = runningVersion;
-  chrome.runtime.onMessage?.addListener((msg, sender, reply) => {
-    if (msg?.type !== 'CAE_BRIDGE_PING' ||
-        (sender?.id && sender.id !== chrome.runtime.id)) return false;
-    reply({ ok: true, version: runningVersion });
-    return false;
-  });
+  const providerApi=globalThis.ChatArchiveProviders.legacyApi(()=>globalThis.ChatArchiveApi);
   const allowedTypes = new Set(['CAE_STATUS', 'CAE_LIST', 'CAE_GET_CHAT', 'CAE_CONTEXT',
-    'CAE_SOURCE_START', 'CAE_SOURCE_READ', 'CAE_SOURCE_CLOSE', 'CAE_BG_PAGE', 'CAE_LIBRARY_INVENTORY', 'CAE_LIBRARY_PAGE', 'CAE_LIBRARY_CANCEL', 'CAE_ASSET_START', 'CAE_ATTACHMENT_START']);
+    'CAE_SOURCE_START', 'CAE_SOURCE_READ', 'CAE_SOURCE_CLOSE', 'CAE_BG_PAGE', 'CAE_LIBRARY_INVENTORY', 'CAE_LIBRARY_PAGE', 'CAE_LIBRARY_CANCEL', 'CAE_ASSET_START', 'CAE_ATTACHMENT_START','CAE_CONVERSATION_LIFECYCLE']);
   let sourceOwner = null;
-  chrome.runtime.onConnect.addListener(port => {
+  function connect(port) {
     if (port.name !== 'CAE_API' || (port.sender?.id && port.sender.id !== chrome.runtime.id)) return;
     let transfer = null, controller = null, sourceTimer = null, disconnected = false, inventoryController = null;
     const closeSource = async () => {
@@ -43,12 +34,12 @@
           sourceTimer = setTimeout(() => abort.abort(), vaultTransfer ? 20 * 60_000 : 120000);
           try {
             const location = msg.type === 'CAE_ATTACHMENT_START'
-              ? await ChatArchiveApi.attachmentLocation(msg.attachment, msg.expectedAccountId || '', abort.signal)
+              ? await providerApi.attachmentLocation(msg.attachment, msg.expectedAccountId || '', abort.signal)
               : msg.type === 'CAE_ASSET_START'
-              ? await ChatArchiveApi.assetLocation(msg.fileId, msg.expectedAccountId || '', abort.signal)
-              : await ChatArchiveApi.sourceLocation(msg.fileId, msg.projectId, msg.expectedAccountId || '', abort.signal, Boolean(msg.background));
+              ? await providerApi.assetLocation(msg.fileId, msg.expectedAccountId || '', abort.signal, msg.conversationId || '')
+              : await providerApi.sourceLocation(msg.fileId, msg.projectId, msg.expectedAccountId || '', abort.signal, Boolean(msg.background));
             if (abort.signal.aborted || disconnected) throw new Error('Source transfer cancelled.');
-            transfer = ChatArchiveSourceTransfer.createTransport({ timeoutMs: vaultTransfer ? 20 * 60_000 : 120000 });
+            transfer = ChatArchiveSourceTransfer.createTransport({ authorize: globalThis.ChatArchiveChatGPTOriginalPolicy, timeoutMs: vaultTransfer ? 20 * 60_000 : 120000 });
             send(msg.id, { result: await transfer.open({ ...location, maxBytes: msg.maxBytes, signal: abort.signal }) });
           } catch (error) { await closeSource(); throw error; }
         } else if (msg.type === 'CAE_SOURCE_READ') {
@@ -64,34 +55,49 @@
           if(inventoryController)throw Error('A Library operation is already active on this connection.');
           inventoryController=new AbortController();
           try {send(msg.id,{result:msg.type==='CAE_LIBRARY_PAGE'
-            ? await ChatArchiveApi.libraryPage(msg.query||{},msg.expectedAccountId||'',inventoryController.signal)
-            : await ChatArchiveApi.libraryInventory(msg.expectedAccountId||'',p=>send(msg.id,{progress:p}),{signal:inventoryController.signal})});}
+            ? await providerApi.libraryPage(msg.query||{},msg.expectedAccountId||'',inventoryController.signal)
+            : await providerApi.libraryInventory(msg.expectedAccountId||'',p=>send(msg.id,{progress:p}),{signal:inventoryController.signal})});}
           finally {inventoryController=null;}
-        } else if (msg.type === 'CAE_STATUS') send(msg.id, { result: await ChatArchiveApi.status(Boolean(msg.force)) });
-        else if (msg.type === 'CAE_BG_PAGE') send(msg.id, { result: await ChatArchiveApi.backgroundPage(msg.query || {}, msg.expectedAccountId || '') });
+        } else if (msg.type === 'CAE_STATUS') send(msg.id, { result: await providerApi.status(Boolean(msg.force)) });
+        else if (msg.type === 'CAE_BG_PAGE') send(msg.id, { result: await providerApi.backgroundPage(msg.query || {}, msg.expectedAccountId || '') });
         else if (msg.type === 'CAE_LIST') {
-          const result = await ChatArchiveApi.listAll(state => send(msg.id, { progress: state }));
+          const result = await providerApi.listAll(state => send(msg.id, { progress: state }));
           send(msg.id, { result });
         } else if (msg.type === 'CAE_CONTEXT') {
-          send(msg.id, { result: await ChatArchiveApi.getWorkspaceSnapshot(msg.expectedAccountId || '',
+          send(msg.id, { result: await providerApi.getWorkspaceSnapshot(msg.expectedAccountId || '',
             state => send(msg.id, { progress: state }), {
               projectIds: Array.isArray(msg.projectIds) ? msg.projectIds : null,
               includePersonalization: msg.includePersonalization !== false,
               includeConfiguration: msg.includeConfiguration !== false,
               observedGpts: Array.isArray(msg.observedGpts) ? msg.observedGpts : []
             }) });
+        } else if(msg.type==='CAE_CONVERSATION_LIFECYCLE') {
+          send(msg.id,{result:await providerApi.conversationLifecycle(msg.chatId,msg.expectedAccountId)});
         } else if (msg.type === 'CAE_GET_CHAT') {
           if (!msg.chat?.id || !/^[a-zA-Z0-9-]{10,100}$/.test(msg.chat.id)) throw new Error('Invalid chat identifier.');
-          send(msg.id, { result: await ChatArchiveApi.getChat(msg.chat, msg.expectedAccountId, {background:Boolean(msg.background)}) });
+          send(msg.id, { result: await providerApi.getChat(msg.chat, msg.expectedAccountId, {background:Boolean(msg.background)}) });
         }
       } catch (error) { send(msg.id, { error: String(error?.message || error),
         errorCode: error?.code || null, httpStatus: error?.httpStatus || null, retryAfterMs: error?.retryAfterMs || null }); }
     });
-  });
+  }
 
   // Export controls live in the popup and side panel. Remove a legacy button
   // left by an older content-script context without installing page UI/timers.
   const retireLegacyButton=()=>document.getElementById('cae-inpage-button')?.remove();
   retireLegacyButton();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',retireLegacyButton,{once:true});
-})();
+  runtime.onConnect.addListener(connect);
+  try {
+    runtime.onMessage.addListener((msg, sender, reply) => {
+      if (msg?.type === 'CAE_BRIDGE_PING' && (!sender?.id || sender.id === runtime.id)) {
+        reply({ok: true, version: runningVersion});
+      }
+      return false;
+    });
+  } catch (error) {
+    runtime.onConnect.removeListener(connect);
+    throw error;
+  }
+  globalThis.__CAE_CONTENT_BOOT_VERSION = runningVersion;
+});

@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../lib/api.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'../providers/chatgpt/api.js'),'utf8');
 const pid='g-p-11111111111111111111111111111111',account='account-one';
 function make(responder){
   let clock=Date.parse('2026-11-09T20:00:00Z');const calls=[];
@@ -8,7 +8,7 @@ function make(responder){
   const box={window:{},document:{cookie:''},location:{origin:'https://chatgpt.com',pathname:'/c/aaaaaaaa-1111-2222-3333-444444444444'},URL,AbortSignal,Date:D,
     setTimeout:(cb,ms)=>{clock+=ms;queueMicrotask(cb);},
     fetch:async(p,o)=>{calls.push({path:p,opts:o});if(p==='/api/auth/session')return Response.json({account:{id:account},accessToken:'private-token'});return responder(p,o);}};
-  vm.runInNewContext(source,box);return {api:box.window.ChatArchiveApi,calls};
+  vm.runInContext(source,require('./provider-bootstrap').boot(box));return {api:box.window.ChatArchiveApi,calls};
 }
 (async()=>{
  const p={gizmo:{id:pid,workspace_id:account,instructions:'user instructions',display:{name:'Test'},memory_scope:'DO_NOT_EXPORT'},files:[]};
@@ -20,6 +20,9 @@ function make(responder){
  assert(!JSON.stringify(r).includes('private-token'));
  await assert.rejects(env.api.backgroundPage({kind:'projects'},'other-account'),e=>e.code==='WORKSPACE_CHANGED');
  assert.equal(env.calls.filter(x=>x.path.includes('backend-api')).length,1,'mismatch must stop before backend');
+ const life=make(()=>Response.json({items:[{gizmo:{id:pid,workspace_id:account,display:{name:'Test'}}}],cursor:null}));
+ const lifeResult=await life.api.backgroundPage({kind:'life_projects'},account);assert.equal(lifeResult.inventory_valid,true);assert.equal(lifeResult.items[0].gizmo.id,pid);
+ await assert.rejects(life.api.backgroundPage({kind:'projects'},account),/Incomplete project inventory/);
  const list=Array.from({length:100},(_,i)=>({id:'id-'+i,create_time:111,update_time:999}));
  env=make(()=>Response.json({items:list,total:120}));r=await env.api.backgroundPage({kind:'chats',offset:0},account);
  assert.equal(r.nextOffset,100);assert.equal(r.items[0].created,111);assert.equal(r.items[0].updated,999);

@@ -1,0 +1,33 @@
+name: v0.2.0 finalization regression
+on:
+  push:
+    branches: ['dev/v0.2.0-rev7.3-maintenance', 'fix/rc5-workspace-migration-ui']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Read package version
+        id: build
+        run: node -p '"version=v" + require("./manifest.json").version' >> "$GITHUB_OUTPUT"
+      - name: Run every native test suite
+        run: python3 tools/run_regression.py
+      - name: Syntax and RC package validation
+        if: always()
+        run: |
+          set -euo pipefail
+          find . -path './.git' -prune -o -path './dist' -prune -o -name '*.js' -print0 | xargs -0 -n 1 node --check
+          python3 tools/package_extension.py dist/chat-archive-exporter-${{ steps.build.outputs.version }}-source.zip
+          python3 tools/package_store.py dist/chat-archive-exporter-${{ steps.build.outputs.version }}-store.zip
+          git archive --format=zip --prefix=chat-archive-exporter/ -o dist/checkout-${{ steps.build.outputs.version }}.zip HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ steps.build.outputs.version }}-test
+          path: dist/

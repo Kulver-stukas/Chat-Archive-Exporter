@@ -37,9 +37,9 @@ const source = f => fs.readFileSync(path.join(base, f), 'utf8');
   const events = () => ({addListener(fn) { return fn; }});
   const contentWorld = {
     chrome: {runtime: {
-      id: 'self',
+      id: 'self', getManifest: () => require('../manifest.json'),
       get lastError() { errorReads++; return {message: failure}; },
-      onConnect: {addListener(fn) { contentConnect = fn; }}
+      onMessage: events(), onConnect: {addListener(fn) { contentConnect = fn; }}
     }},
     window: {addEventListener() {}},
     document: {readyState: 'loading', addEventListener() {}, getElementById(){return null;}, visibilityState: 'hidden'},
@@ -47,7 +47,7 @@ const source = f => fs.readFileSync(path.join(base, f), 'utf8');
     setTimeout, clearTimeout, setInterval() {},
     AbortController, console
   };
-  vm.runInNewContext(source('content.js'), contentWorld);
+  vm.runInContext(source('content.js'), require('./provider-bootstrap').boot(contentWorld));
   let contentDisconnect;
   contentConnect({
     name: 'CAE_API', sender: {id: 'self'},

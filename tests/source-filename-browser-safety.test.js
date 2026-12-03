@@ -10,8 +10,7 @@ const {createEnvironment}=require('./manual-fixtures');
  }
  assert.equal(P.sourceFilename('normal.js','file_1','text/javascript'),'normal.js');
  assert(!/\u202e/.test(P.sourceFilename('a\u202e.txt','file_1','text/plain')));
- const prefix='ChatGPT/Test Vault',account=e.account;
- const v=await V.openStore(e.root);await v.useWorkspace(prefix,account);
+ const account=e.account,guarded=await e.guardedStore(),prefix=guarded.prefix,v=guarded.v;
  const input=Uint8Array.from([0,255,54,40,78]);
  const path=prefix+'/A/Sources/fails-chromium.md';
  const parent=await V.parentDirectory(e.root,path,true),orig=parent.dir.getFileHandle.bind(parent.dir);
@@ -39,5 +38,6 @@ const {createEnvironment}=require('./manual-fixtures');
  // The persisted alias is reused, not re-downloaded or silently renamed.
  report=await T.run([job],{vault:v,transport,expectedAccountId:account,pause:async()=>{}});
  assert.equal(report.counts.skipped,1);assert.equal(opened,1);
+ await guarded.release();
  console.log('PASS: Chromium-inert aliases, original filename and SHA in index, create-time rejection fallback, safe subsequent preflight');
 })().catch(e=>{console.error(e);process.exitCode=1;});

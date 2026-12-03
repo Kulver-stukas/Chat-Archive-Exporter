@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x;};
-  function render(target,{groups,selected,collapsed,onSelect,onToggle,disabled=false,kind='chat'}){
+  function render(target,{groups,selected,collapsed,onSelect,onToggle,onGroupAction,disabled=false,kind='chat'}){
     const scrollTop=target.scrollTop;
     const focusKey=target.contains(document.activeElement)?document.activeElement?.dataset?.focusKey:null;
     target.replaceChildren();target.setAttribute('role','list');
@@ -18,7 +18,12 @@
       box.setAttribute('aria-label','Select all eligible items in '+group.name);box.title='Select the whole group, including filtered-out items';
       box.addEventListener('change',()=>onSelect(ids,box.checked));
       const name=el('span','group-name',group.name);const count=el('span','group-count',group.countText||String(group.items.length));
-      head.append(toggle,box,name,count);wrap.append(head);
+      head.append(toggle,box,name,count);
+      if(group.actionLabel&&typeof onGroupAction==='function'){
+        const action=el('button','group-config-action',group.actionLabel);action.type='button';action.setAttribute('aria-label','View configuration for '+group.name);action.title='View saved project configuration';action.dataset.focusKey='action:'+group.id;
+        action.addEventListener('click',()=>onGroupAction(group.id));head.append(action);
+      }
+      wrap.append(head);
       const body=el('div','group-body');body.hidden=collapsed.has(group.id);
       if(group.hint)body.append(el('p','hint group-hint',group.hint));
       for(const item of group.items){

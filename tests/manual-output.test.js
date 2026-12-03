@@ -5,11 +5,11 @@ const {createEnvironment}=require('./manual-fixtures');
 (async()=>{
  const e=createEnvironment();e.downloadState='in_progress';
  const bytes=Uint8Array.from([0,255,195,40,13,10,128,1]);e.blobs.set('file-raw',bytes);
- e.context={projects_complete:true,warnings:[],projects:[{gizmo:{id:e.pid,display:{name:'Project test'}},files:[
-  {file_id:'file-raw',name:'raw.pdf',size:bytes.length,type:'application/pdf'}],connectors:[]}]};
+ const chat=e.chat(1);
+ e.normalizedChats.set(chat.id,{...chat,branchNode:'a1',messages:[{id:'u1',role:'user',textContent:'Question'},{id:'a1',role:'assistant',textContent:'Answer',attachments:[{key:'file:file-raw',fileId:'file-raw',name:'raw.pdf',origin:'generated',mediaClass:'file',messageId:'a1',sizeBytes:bytes.length}]}]});
  const o=e.opts('job-offscreen-12345',[e.chat(1)],'download');await e.submit(o);await e.drain();
  let listener;const world={console,Blob,URL,TextEncoder,TextDecoder,Uint8Array,Uint32Array,ArrayBuffer,DataView,Response,CompressionStream,Date,setTimeout,
-  ChatArchiveManualStore:e.S,ChatArchivePaths:e.box.ChatArchivePaths,
+  ChatArchiveManualStore:e.S,ChatArchivePaths:e.box.ChatArchivePaths,ChatArchiveHash:e.box.ChatArchiveHash,
   chrome:{runtime:{id:'self',onMessage:{addListener:f=>listener=f}}}};
  vm.createContext(world);
  for(const f of ['zip','manual-output'])vm.runInContext(fs.readFileSync(__dirname+'/../lib/'+f+'.js','utf8'),world);
@@ -25,12 +25,12 @@ const {createEnvironment}=require('./manual-fixtures');
  await command('CAE_MANUAL_RELEASE');await assert.rejects(fetch(url),'released object URL revoked');
  // Cancellation report replaces the same path, not a duplicate ZIP member.
  const j=await e.S.get(o.requestId);j.cancel_requested=true;
- await e.S.stage(j,'partial-report','ChatGPT/Workspace test/_archive_report.md',new Blob(['PARTIAL EXPORT']),{store:false});
+ const partial=new TextEncoder().encode('PARTIAL EXPORT');await e.S.stage(j,'partial-report',j.prefix+'/export-report.json',new Blob([partial]),{store:false,sha256:e.box.ChatArchiveHash.hex(partial)});
  r=await command('CAE_MANUAL_PREPARE');assert(r.result.filename.includes('-partial.zip'));
  fs.writeFileSync('/tmp/cae-manual-partial.zip',new Uint8Array(await(await fetch(r.result.url)).arrayBuffer()));
  await command('CAE_MANUAL_RELEASE');
  // New job already staged as a single .md. No accidental ZIP wrapping.
- j.id='job-single-output-12345';j.mode='current';j.staged_bytes=0;j.cancel_requested=false;j.items=[e.chat(1)];await e.S.put(j);
+ j.id='job-single-output-12345';j.mode='current';j.batch_download=false;j.exportSelection=null;j.staged_bytes=0;j.cancel_requested=false;j.items=[e.chat(1)];await e.S.put(j);
  await e.S.stage(j,'chat:'+e.chat(1).id,'ChatGPT/Workspace test/chat.md',new Blob(['## Prompt:\nExact $x$\n']),{store:false});
  r=await command('CAE_MANUAL_PREPARE',j.id);assert.equal(r.result.filename,'chat.md');assert.equal(await(await fetch(r.result.url)).text(),'## Prompt:\nExact $x$\n');
  await command('CAE_MANUAL_RELEASE',j.id);

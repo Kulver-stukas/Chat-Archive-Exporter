@@ -129,9 +129,12 @@ const mdEntry=async(e,id)=>(await e.S.entries(id)).find(r=>r.entryId.startsWith(
   const snapshotStage=e.S.stage;let stoppedSnapshot=false;
   e.S.stage=async(...args)=>{const r=await snapshotStage(...args);if(args[1]==='selection-snapshot'&&!stoppedSnapshot){stoppedSnapshot=true;throw Error('Interrupt after snapshot');}return r;};
   await e.C.tick();stored=await e.S.get(o.requestId);rec=await e.S.entry(o.requestId,'selection-snapshot');
+  assert.equal(stored.phase,'attachments','committed checkpoint survives an exception after stage');
+  assert.equal(e.calls.filter(x=>x.type==='CAE_GET_CHAT').length,1);
   const changed=JSON.parse(await rec.blob.text());changed.messages[0].textContent='CORRUPTED SELECTED TEXT';
   await snapshotStage(stored,'selection-snapshot',rec.path,new Blob([JSON.stringify(changed)]),{sha256:rec.sha256,internal:true,store:false});
   e.reload();e.advance(70000);j=await e.drain();assert.equal(j.status,'failed',JSON.stringify(j));
   assert.equal(e.downloads.length,0);assert.equal(starts(e).length,0);assert.equal((await e.S.entries(o.requestId)).length,0);
+  assert.equal(e.calls.filter(x=>x.type==='CAE_GET_CHAT').length,1,'corrupt durable checkpoint is not silently replaced by provider refetch');
   console.log('PASS: immutable selection, scoped originals, worker checkpoint recovery, byte accounting, Stop, limits, stale branches and corrupted-file rejection');
 })().catch(e=>{console.error(e);process.exitCode=1;});

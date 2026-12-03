@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Chat Archive Exporter BETA",
-  "description": "ChatGPT Markdown and original-source export to Vault, with opt-in workspace-scoped background updates.",
-  "version": "0.1.9.8",
+  "name": "Chat Archive Exporter",
+  "description": "Keep ChatGPT chats, files and settings in a local, portable Vault with opt-in background archiving.",
+  "version": "0.2.0.28",
   "minimum_chrome_version": "116",
   "permissions": [
     "sidePanel",
@@ -38,12 +38,20 @@
         "https://chat.openai.com/*"
       ],
       "js": [
+        "contracts/provider.js",
+        "providers/chatgpt/descriptor.js",
+        "providers/registry.js",
         "lib/export-selection.js",
-        "lib/normalize.js",
-        "lib/config-inventory.js",
+        "lib/markdown-primitives.js",
+        "providers/chatgpt/markdown-profile.js",
+        "providers/chatgpt/normalize.js",
+        "providers/chatgpt/config-inventory.js",
+        "providers/chatgpt/original-policy.js",
         "lib/source-transfer.js",
-        "lib/library-inventory.js",
-        "lib/api.js",
+        "providers/chatgpt/library-inventory.js",
+        "providers/chatgpt/http.js",
+        "providers/chatgpt/api.js",
+        "lib/content-runtime.js",
         "content.js",
         "sync-watch.js",
         "ui/widget.js"
@@ -51,7 +59,7 @@
       "run_at": "document_idle"
     }
   ],
-  "version_name": "0.1.9 rev.8 (test)",
+  "version_name": "0.2.0 rev.7.3 RC6.3",
   "icons": {
     "16": "icons/cae-base-16.png",
     "32": "icons/cae-base-32.png",

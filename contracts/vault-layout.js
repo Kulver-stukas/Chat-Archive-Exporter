@@ -1,0 +1,40 @@
+/* Provider-independent v2 naming and path contract.
+ * Callers supply normalized identities and opaque stable tokens. No network,
+ * browser, provider ID patterns, plan inference or filesystem access. */
+(function(root){
+'use strict';
+const schemaVersion=2;
+const fold=x=>String(x).normalize('NFC').toLowerCase();
+const safeId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{3,150}$/.test(x);
+function segment(value,max=96){
+  let s=String(value||'').normalize('NFC')
+    .replace(/[\u0000-\u001f\u007f\\/:*?"<>|\u202a-\u202e\u2066-\u2069\u200b-\u200f]/g,'_')
+    .replace(/\s+/gu,'_').replace(/_+/g,'_').replace(/^[. _]+|[. _]+$/g,'');
+  if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(s))s='_'+s;
+  return Array.from(s).slice(0,max).join('').replace(/[. _]+$/g,'')||'Unnamed';
+}
+function allocate({label,token,side='suffix',occupied=[],prefix='',infix='',max=160}){
+  if(!safeId(token))throw Error('Invalid naming token.');
+  const used=new Set(occupied.map(fold));
+  const first=Math.min(8,token.length);
+  for(let length=first;length<=token.length;length++){
+    const short_id=side==='prefix'?token.slice(0,length):token.slice(-length);
+    const name=segment(label,Math.max(16,max-prefix.length-infix.length-short_id.length-2));
+    const directory_name=prefix+name+infix+'_'+short_id;
+    // Reserve both full path and short ID within the relevant namespace.
+    if(!used.has(fold(directory_name))&&![...used].some(x=>x.endsWith('_'+fold(short_id))))
+      return {directory_name,short_id};
+  }
+  throw Error('Directory name/ID collision; review the registry.');
+}
+const api={schemaVersion,segment,allocate,fold,safeId,
+  rootManifest:'.cae/vault.json',
+  workspaceRegistration:(provider,account)=>'.cae/providers/'+provider+'/'+account+'.json',
+  providerClaimRoot:provider=>'.cae/writers/'+provider,
+  resourceIndex:prefix=>prefix+'/.cae/resources.json',
+  workspaceManifest:prefix=>prefix+'/.cae/workspace.json',
+  containerIndex:prefix=>prefix+'/.cae/containers.json',
+  journalDir:prefix=>prefix+'/.cae/transactions'};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+root.CAEVaultLayout=api;
+})(globalThis);

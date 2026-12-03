@@ -6,7 +6,7 @@ assert.equal(U.activity(null,{enabled:true,job:{active:false,status:'complete'}}
 for(const status of ['queued','running','download_pending','download_starting'])assert(U.running({active:true,status}),status);
 for(const status of ['completed','complete','permission_required','error','cooldown','retry_wait','waiting_for_tab','download_failed','completed_not_saved'])assert(!U.running({active:true,status}),status);
 assert.equal(U.activity(null,{job:{active:true,status:'running'}},null).icon,'running');
-assert.equal(U.activity({active:true,status:'permission_required'},null,null).icon,'base');
+assert.equal(U.activity({active:true,status:'permission_required'},null,null).icon,'attention');
 assert.equal(U.activity(null,null,{enabled:true,status:'running'}).icon,'running');
 const canceled={active:true,status:'download_failed',message:'Browser download interrupted: USER_CANCELED. Staged bytes retained.'};
 assert(U.userCanceledDownload(canceled));assert.equal(U.activity(canceled,null,{enabled:true,status:'idle'}).label,'Idle - monitoring enabled');
@@ -15,7 +15,26 @@ const terminalCanceled={active:false,destination:'download',status:'completed_no
 assert(U.userCanceledDownload(terminalCanceled));
 assert.equal(U.humanStatus(terminalCanceled),'Prepared, not saved (user canceled)');
 assert.equal(U.activity(terminalCanceled,null,{enabled:true,status:'idle'}).icon,'idle');
-assert.equal(U.activity({active:true,status:'download_failed',message:'Server timeout'},null,null).icon,'base');
+assert.equal(U.activity({active:true,status:'download_failed',message:'Server timeout'},null,null).icon,'attention');
+assert.equal(U.activity({status:'queued',active:true},null,null).code,'MAN','an accepted job has not started recording');
+for(const [syncEnabled,libraryEnabled] of [[false,false],[true,false],[false,true],[true,true]]){
+ const state=U.activity(null,{enabled:libraryEnabled},{enabled:syncEnabled,status:'idle'});
+ const monitored=syncEnabled||libraryEnabled;
+ assert.equal(state.code,monitored?'IDLE':'MAN');
+ assert.equal(state.color,monitored?'#227e49':'#58636b');
+ assert.equal(state.icon,monitored?'idle':'base');
+}
+assert.equal(U.activity({status:'running',active:true,destination:'download'},null,{enabled:false}).code,'REC');
+assert.equal(U.activity(terminalCanceled,null,{enabled:false}).code,'MAN','manual delivery returns to manual-only');
+const competing={status:'manual_export',enabled:true,writerIssue:'busy',queue:[{kind:'hint'}]};
+assert.equal(U.activity(null,null,competing).code,'IDLE','polling is not a pending write');
+competing.queue.push({kind:'chat'});
+assert.equal(U.activity(null,null,competing).code,'WAIT');
+assert.equal(U.activity(null,null,{...competing,queue:0,pendingWrites:true}).code,'WAIT','public controller view');
+assert.equal(U.activity({active:true,status:'running'},null,competing).code,'WAIT');
+assert.equal(U.activity({active:true,status:'permission_required'},null,competing).code,'ATT');
+assert.equal(U.activity(null,{job:{active:true,status:'queued',writerIssue:'review'}},competing).code,'ATT');
+assert.equal(U.activity(null,null,{...competing,status:'idle',writerIssue:null}).code,'IDLE','writer released');
 assert.deepEqual(U.selection(['a','b'],new Set(['b'])),{count:1,checked:false,mixed:true});
 assert.deepEqual(U.selection([],new Set()),{count:0,checked:false,mixed:false});
 console.log('PASS: presentation-only status, canceled Save neutrality, preferences and tri-state selection');

@@ -1,0 +1,108 @@
+"""Render the shipped HTML/CSS/controller in Chromium with synthetic account/Vault data."""
+from pathlib import Path
+import os,re,json
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.environ.get('CAE_CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
+    context=browser.new_context(viewport={'width':420,'height':840})
+    def serve(route):
+        rel=route.request.url.split('https://cae.test/',1)[1].split('?')[0]
+        f=root/rel
+        if not f.is_file():return route.fulfill(status=404,body='')
+        content=f.read_bytes()
+        if f.suffix=='.html':content=re.sub(rb'<script\b[^>]*>.*?</script>|<link\b[^>]*>',b'',content,flags=re.S)
+        return route.fulfill(body=content,content_type='image/png' if f.suffix=='.png' else 'text/html')
+    context.route('https://cae.test/**',serve)
+    def page(surface,width):
+        pg=context.new_page();pg.set_viewport_size({'width':width,'height':840});pg.set_default_timeout(5000)
+        errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
+        pg.set_content(re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>', '', (root/(surface+'.html')).read_text(), flags=re.S))
+        pg.add_script_tag(content='if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-cccc-dddd-"+String(Math.random()).slice(2,14);')
+        pg.add_style_tag(content=(root/'styles.css').read_text())
+        for f in re.findall(r'<script src="([^"]+)"', (root/(surface+'.html')).read_text()):
+            if f=='panel.js':continue
+            pg.add_script_tag(content=(root/f).read_text())
+        pg.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text()+'''
+          ChatArchiveVaultOnboarding={...ChatArchiveVaultOnboarding,inspect:async()=>({state:'v2',legacy_state:'absent'})};
+          ChatArchiveVault.registeredWorkspace=async()=>({prefix:'ChatGPT/Workspace_Test'});
+          ChatArchiveVault.workspaceIndexPath=p=>p+'/.cae/chats.json';
+          ChatArchiveVault.validPath=p=>typeof p==='string'&&p.startsWith('ChatGPT/');
+          __ui.trashId='dddddddd-1111-2222-3333-444444444444';
+          __ui.trashChat={conversation_id:__ui.trashId,title:'Deleted chat',path:'ChatGPT/Workspace_Test/Deleted/Chats/_Unassigned/Deleted chat.md',original_path:'ChatGPT/Workspace_Test/_Unassigned/Deleted chat.md',bytes:4,sha256:'a'.repeat(64),deleted_observed_at:'2026-12-02T12:00:00Z',deletion_evidence:'presumed_deleted'};
+          __ui.trashFile={name:'Deleted picture.png',file_id:'file_0001',path:'ChatGPT/Workspace_Test/Deleted/Files/_Library/Deleted picture.png',original_path:'ChatGPT/Workspace_Test/_Library/Deleted picture.png',bytes:4,sha256:'b'.repeat(64),deleted_at:'2026-12-02T12:01:00Z',deletion_evidence:'presumed_deleted'};
+          ChatArchiveVault.readJson=async()=>({schema:'cae.chats.v2',account_id:__ui.scope.accountId,created_at:'2026-12-01',chats:{[__ui.trashId]:__ui.trashChat}});
+          ChatArchiveVault.readIndex=async()=>({sources:{[__ui.scope.accountId+'|library:file_0001']:__ui.trashFile}});
+          ChatArchiveVault.inspectTransactions=async()=>({complete:true,counts:{committed:1,aborted:0,unresolved:0,invalid:0}});
+          ChatArchiveVault.inspectWriterClaims=async()=>[];ChatArchiveVault.writerClaimSummary=()=>({count:0});
+          __ui.sync={enabled:true,status:'idle',scope:'active',monitoring:{last_complete_chat_scan:'2026-12-02T12:00:00Z',next_chat_scan:1796213700000,inventory_status:'complete',missing_candidates:1,absence_counts:[1,0,0],scheduler_history:[{status:'idle'}],lifecycle_history:[]}};
+          __ui.items[0].title='Long prompt '.repeat(100);
+          chrome.runtime.getManifest=()=>({version:'0.2.0.28',version_name:'0.2.0 rev.7.3 RC6.3'});
+          CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};
+          ChatArchiveVault.restoreDirectory().then(d=>{d.isSameEntry=async other=>d===other;});
+          ChatArchiveVault.deadline=async p=>p;
+        ''')
+        pg.add_script_tag(content=(root/'panel.js').read_text());pg.wait_for_function("document.querySelector('#scope').textContent.includes('Test workspace')")
+        return pg,errors
+    pg,err=page('popup',392)
+    assert pg.locator('#exportCurrent').is_visible() and pg.locator('#quickVault').is_visible()
+    assert not pg.locator('#inventorySection').is_visible() and not pg.locator('#navActivity').is_visible()
+    for name in ['Settings','Tools','Trash']:
+        assert pg.locator('#open'+name).is_visible()
+    for id,mode in [('openChats','all'),('openFiles','library'),('openPanelConfiguration','configuration'),('openPanelMonitor','monitor')]:
+        pg.locator('#'+id).click();pg.wait_for_function('(mode)=>__ui.session["cae.ui.intent.1"]?.mode===mode',arg=mode)
+    for name,mode in [('Settings','settings'),('Tools','tools'),('Trash','trash')]:
+        pg.locator('#open'+name).click();pg.wait_for_function('(mode)=>document.body.dataset.uiView===mode',arg=mode)
+        link=pg.locator('#full'+name);assert link.is_visible();link.click();pg.wait_for_function('(mode)=>__ui.session["cae.ui.intent.1"]?.mode===mode',arg=mode)
+        pg.locator('#open'+name).click()
+    pg.locator('#openSettings').click()
+    pg.wait_for_function("!document.querySelector('#libraryMonitor').disabled && !document.querySelector('#syncEnabled').disabled")
+    assert pg.locator('#syncSection h2').inner_text()=='Monitoring'
+    assert pg.locator('#syncSection #libraryMonitor').is_visible()
+    assert pg.locator('#statusBar #serviceBack').is_visible()
+    assert pg.locator('#syncScope').is_hidden()
+    assert pg.locator('.version').inner_text().endswith('RC6.3 (0.2.0.28)')
+    assert pg.locator('#fullSettings').evaluate("e=>e.closest('section')===Array.from(document.querySelectorAll('main>[data-view=settings]')).at(-1)")
+    assert pg.evaluate("document.body.scrollHeight <= 590")
+    initial=pg.evaluate("__ui.calls.filter(x=>x.type==='CAE_LIBRARY_JOB_MONITOR'||x.type==='CAE_SYNC_PAUSE').length")
+    pg.locator('#syncEnabled').uncheck();pg.locator('#libraryMonitor').check()
+    pg.wait_for_function("!document.querySelector('#syncApply').disabled")
+    assert pg.evaluate("__ui.calls.filter(x=>x.type==='CAE_LIBRARY_JOB_MONITOR'||x.type==='CAE_SYNC_PAUSE').length")==initial
+    pg.locator('#syncApply').click()
+    pg.wait_for_function("__ui.sync.enabled===false && __ui.lib.enabled===true")
+    pg.wait_for_function("document.querySelector('#status').textContent.includes('Monitoring settings applied')")
+    pg.locator('#serviceBack').click();assert pg.locator('#exportCurrent').is_visible()
+    assert not err,err
+    pg.close()
+    pa,err=page('panel',320)
+    pa.locator('#modeAll').click();pa.wait_for_function("document.querySelector('#groupList').textContent.includes('Archived (OpenAI)')")
+    pa.evaluate("document.querySelector('#chatArchiveHint').classList.remove('hidden');document.querySelector('#chatArchiveHint').textContent='Provider inventory incomplete.'")
+    pa.wait_for_function("document.querySelector('#sectionNotice').textContent.includes('Provider inventory incomplete.')")
+    assert pa.locator('#chatArchiveHint').is_hidden() and pa.locator('#sectionNotice .notice-error').is_visible()
+    for name,section in [('Settings','vaultSettings'),('Tools','toolsConnection'),('Trash','trashSection')]:
+        pa.locator('#open'+name).click();assert pa.locator('#'+section).is_visible();assert not pa.evaluate('__ui.opens.length')
+        if name=='Settings':
+            assert pa.locator('#syncScope option').all_text_contents()==['Active and finishing conversations','All workspace conversations']
+            assert pa.locator('#syncEnrollment option').all_text_contents()==['Already saved in Vault','Saved + newly created','All conversations']
+
+    pa.wait_for_function("document.querySelectorAll('#trashList li').length===2 && !document.querySelector('#trashSelectAll').disabled")
+    assert pa.locator('#trashList summary').all_text_contents()==['File · Deleted picture.png','Chat · Deleted chat']
+    assert not pa.locator('#trashList details').first.locator('p').is_visible()
+    pa.locator('#trashList summary').first.click();assert pa.locator('#trashList details').first.locator('p').is_visible()
+    pa.locator('#trashSelectAll').check();assert pa.locator('#trashSelectedCount').inner_text()=='2 selected'
+    pa.locator('#deleteTrashSelected').click();assert pa.locator('#trashConfirm').is_visible();assert pa.locator('#trashConfirmCount').inner_text().startswith('2 selected');pa.locator('#trashConfirm [value=cancel]').click();assert not pa.locator('#trashConfirm').is_visible();assert pa.locator('#trashSelectedCount').inner_text()=='2 selected'
+    pa.locator('#deleteTrashSelected').click();assert pa.locator('#trashConfirm [value=cancel]').evaluate('e=>document.activeElement===e');pa.keyboard.press('Escape');assert not pa.locator('#trashConfirm').is_visible();assert pa.locator('#trashSelectedCount').inner_text()=='2 selected'
+    pa.locator('#reloadTrash').click();pa.wait_for_function("!document.querySelector('#trashSelectAll').disabled");assert pa.locator('#trashSelectAll').is_checked()
+    pa.locator('#modeAll').click();assert pa.locator('#allSection').is_visible()
+    pa.locator('#modeCurrent').click();pa.wait_for_function("document.querySelector('#currentTitle').textContent.length>500")
+    assert pa.locator('#currentTitle').evaluate("e=>getComputedStyle(e).whiteSpace==='nowrap'&&getComputedStyle(e).textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth")
+    pa.locator('#openTools').click()
+    with pa.expect_download() as d:
+        pa.locator('#exportWriterTransactions').click()
+    report=json.loads(Path(d.value.path()).read_text())
+    assert report['monitoring']['chat']['scheduler_history']==[{'status':'idle'}]
+    assert report['monitoring']['chat']['missing_candidates']==1
+    assert report['monitoring']['library']['job_status']=='complete'
+    assert not err,err
+    assert pa.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    browser.close();print('PASS: actual Popup and Side Panel navigation, tooltips, scoped service views, archived group, narrow layout, Trash selections/cancel truncated title and monitoring diagnostic download')

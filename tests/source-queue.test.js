@@ -14,10 +14,11 @@ const M=require('../lib/meta');
  assert(P.sourceFilename('CON.txt','id','text/plain').startsWith('_CON'));
  assert(!P.sourceFilename('../bad/name.txt','id').includes('/'));
  assert(P.sourceFilename('a'.repeat(300)+'.docx','id').endsWith('.docx'));
- const layout=P.createLayout('Work',[{id:'g-p-a',name:'Same'},{id:'g-p-b',name:'same'}]);
- assert.notEqual(layout.folder('g-p-a'),layout.folder('g-p-b'));
+ const layout=P.createLayout('Work',[{id:'g-p-11111111111111111111111111111111',name:'Same'},{id:'g-p-22222222222222222222222222222222',name:'same'}]);
+ assert.notEqual(layout.folder('g-p-11111111111111111111111111111111'),layout.folder('g-p-22222222222222222222222222222222'));
+ assert.equal(layout.folder('g-p-a'),'_Unassigned','invalid short project ID cannot claim a project directory');
  const bytes=Uint8Array.from([0,255,128,239,187,191,13,10,65]);
- const raw={gizmo:{id:'g-p-a',display:{name:'Same'},instructions:''},files:[
+ const raw={gizmo:{id:'g-p-11111111111111111111111111111111',display:{name:'Same'},instructions:''},files:[
   {file_id:'file_one',name:'A.bin',size:bytes.length,type:'application/octet-stream'},
   {file_id:'file_two',name:'Space.txt',size:null,type:'text/plain',metadata:{knowledge_store_info:{source_kind:'library_file'}}},
   {file_id:'file_big',name:'big.zip',size:30*1024*1024},

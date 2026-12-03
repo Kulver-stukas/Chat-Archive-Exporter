@@ -1,0 +1,45 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const P=require('../lib/sync-policy'),{createEnvironment}=require('./manual-fixtures');
+(async()=>{
+ const now=Date.now(),old=new Date(now-86400000).toISOString();
+ for(const scope of ['active','workspace']){
+  assert(P.eligible({scope,enrollment:'all'},false,old,now));
+  assert(P.eligible({scope,enrollment:'all'},false,null,now));
+  assert(!P.eligible({scope,enrollment:'tracked'},false,old,now));
+  assert(!P.eligible({scope,enrollment:'tracked_and_new',new_since:new Date(now-1000).toISOString()},false,old,now));
+ }
+ const missing={count:1,complete_at:now},cfg={foreground_at:now};
+ const absent={state:'unavailable',http_status:404};
+ let r=P.absenceObservation(cfg,missing,absent,now);assert(r.retry&&!r.move);assert.equal(r.count,1);
+ r=P.absenceObservation(cfg,missing,absent,now+1000);assert(!r.advanced&&!r.move);
+ r=P.absenceObservation(cfg,missing,absent,now+20000);assert(r.retry&&!r.move);assert.equal(r.count,2);
+ r=P.absenceObservation(cfg,missing,absent,now+40000);assert(r.move);assert.equal(r.count,3);
+ assert(P.absenceObservation(cfg,missing,{state:'archived'},now+41000).reset);
+ assert(P.absenceObservation(cfg,missing,{state:'unavailable',http_status:403},now+41000).reset);
+ assert(!P.absenceObservation(cfg,missing,absent,now+200000).move,'expired full scan/foreground evidence cannot accelerate Trash');
+ assert(!P.absenceObservation(cfg,{count:1},absent,now).move,'partial catalog has no completed observation');
+ assert(P.absenceObservation({}, {count:3},absent,now).move,'background three full observations still work');
+ assert(P.absenceObservation({}, {count:1},{state:'deleted'},now).move,'explicit deletion remains immediate');
+ const e=createEnvironment(),box=e.box;vm.runInContext(fs.readFileSync(__dirname+'/../providers/chatgpt/background-inventory.js','utf8'),box);
+ const I=box.ChatArchiveBackgroundInventory,id=e.chat(1).id,ledger={chats:{[id]:{path:'ChatGPT/Workspace_test/_Unassigned/Chat.md',sha256:'a'.repeat(64)}}};
+ const state={scope:'workspace',enrollment:'all',prefix:'ChatGPT/Workspace_test',queue:[],next_config_scan:1e15,next_project_scan:1e15,next_chat_scan:now+P.INTERVALS.chatsMs,foreground_at:now,foreground_dirty:true};
+ I.schedule(state,ledger,[],true,now,P);
+ assert(state.life_run,'structural change starts a complete reconciliation ahead of normal deadline');
+ assert.equal(state.queue.filter(x=>x.kind==='foreground_probe').length,2);
+ const first=state.life_run.id,deadline=state.next_chat_scan;
+ I.schedule(state,ledger,[],true,now+1000,P);assert.equal(state.life_run.id,first);assert.equal(state.next_chat_scan,deadline);
+ const probe=state.queue.find(t=>t.kind==='foreground_probe');
+ const context={P,ledger,known:[],offline:false,candidate(){},page:async()=>({items:[{id:e.chat(2).id,title:'Historic unsaved',updated:old}],total:1,nextOffset:null,inventory_valid:true})};
+ await I.process(state,probe,context);const rev=state.inventory_revision;
+ assert(rev>0);assert.equal(Object.keys(state.life_missing||{}).length,0,'first page alone never creates absence');
+ await I.process(state,probe,context);assert.equal(state.inventory_revision,rev,'unchanged head does not refresh list');
+ await I.process(state,probe,{...context,page:async()=>({items:[],inventory_valid:false})});assert.equal(state.inventory_revision,rev,'partial page does not publish new head');
+ await I.process(state,probe,{...context,page:async()=>({items:[],total:0,nextOffset:null,inventory_valid:true})});assert(state.inventory_revision>rev);
+ const empty={scope:'workspace',enrollment:'all',prefix:state.prefix,queue:[],next_config_scan:1e15,next_project_scan:1e15,next_chat_scan:0};
+ I.schedule(empty,{chats:{}},[],true,now,P);assert(empty.life_run,'configuration-only seed can enroll historical chats');
+ const background={scope:'active',enrollment:'tracked',prefix:state.prefix,queue:[],next_config_scan:1e15,next_project_scan:1e15,next_chat_scan:now+P.INTERVALS.chatsMs,foreground_at:now-100000};
+ I.schedule(background,ledger,[],true,now,P);assert.equal(background.queue.length,0,'hidden workspace retains periodic schedule');
+ assert(!JSON.stringify(P.publicState(state).monitoring).includes('Historic unsaved'));
+ console.log('PASS: independent All enrollment, bounded foreground probes and early inventory, no partial-page deletion, spaced address checks, background policy, diagnostic privacy');
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -22,13 +22,13 @@ const assert=require('node:assert/strict'),{createEnvironment}=require('./manual
  assert.equal(contextCall.includeConfiguration,true);
  assert(!e.calls.some(x=>x.type==='CAE_SOURCE_START'&&x.fileId===extraneous.id),
   'full metadata inventory does not authorize downloading unselected binary Sources');
- const config=JSON.parse(await e.read('ChatGPT/Workspace test/_workspace_configuration.json'));
+ const config=JSON.parse(await e.read(await e.workspacePath('_workspace_configuration.json')));
  assert.equal(config.projects.status,'complete');
  assert.equal(config.projects.items.length,2);
  assert.equal(config.schedules.items.length,1);
  assert.equal(config.schedules.items[0].prompt,'Full prompt');
- assert((await e.read('ChatGPT/Workspace test/_personalization.md')).includes('My personalization'));
- assert((await e.read('ChatGPT/Workspace test/Another project/_sources.md')).includes('Unselected source.bin'));
+ assert((await e.read(await e.workspacePath('_personalization.md'))).includes('My personalization'));
+ assert((await e.read((await e.containerPath('project',other))+'/_sources.md')).includes('Unselected source.bin'));
  assert(!JSON.stringify(config).includes('memories'));
  console.log('PASS: first selective Vault export includes complete current configuration/Schedules while retaining selection-scoped binary Sources and unchanged paths');
 })().catch(e=>{console.error(e);process.exitCode=1;});

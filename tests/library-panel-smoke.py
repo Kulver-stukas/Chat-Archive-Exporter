@@ -7,6 +7,11 @@ html=re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>', '', (root/'panel.html'
 modify_mock=r'''
 (()=>{
  const t=window.__ui, c=t.lib.catalog;
+ ChatArchiveVaultOnboarding={...ChatArchiveVaultOnboarding,inspect:async()=>({state:"v2",legacy_state:"absent"})};
+ ChatArchiveVault.registeredWorkspace=async()=>({prefix:"ChatGPT/Workspace_Test"});
+ ChatArchiveVault.restoreDirectory().then(d=>{d.isSameEntry=async other=>d===other;});
+ ChatArchiveVault.deadline=async p=>p;
+ CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};
  const a=c.items;
  // A Project Source link is NOT proof that a binary was saved in Vault.
  a[0].archive_eligibility={selectable:true,reason:'Original requestable, Source not archived'};
@@ -28,16 +33,16 @@ with sync_playwright() as p:
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.set_content(html)
  page.add_style_tag(content=(root/'styles.css').read_text())
- for src in ['tests/ui-fixtures.js']:
-  page.add_script_tag(content=(root/src).read_text())
+ for src in re.findall(r'<script src="([^"]+)"', (root/'panel.html').read_text()):
+  if src!='panel.js':page.add_script_tag(content=(root/src).read_text())
+ page.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text())
  page.add_script_tag(content=modify_mock)
- for f in ['lib/export-selection.js','lib/normalize.js','lib/paths.js','lib/sort.js','ui/state.js','ui/tree.js','ui/chat-list-cache.js','panel.js']:
-  page.add_script_tag(content=(root/f).read_text())
+ page.add_script_tag(content=(root/'panel.js').read_text())
  page.wait_for_function("document.querySelector('#scope').textContent.includes('Test workspace')")
  page.locator('#modeLibrary').click()
  page.wait_for_function("document.querySelector('#librarySummary').textContent.includes('4 records')")
  assert page.evaluate('__ui.starts')==0,'Opening panel must not scan'
- assert '1 verified Source copies excluded' in page.locator('#librarySummary').inner_text()
+ assert '1 verified Source copies excluded' in page.locator('#sectionNotice').inner_text()
  assert page.locator('.library-file-checkbox').count()==2, 'eligible Project Source and normal file should be checkable'
  assert 'Project Source linked; library original remains selectable' in page.locator('#libraryGroups').inner_text()
  page.locator('#libraryContextFilter').select_option('project_source')

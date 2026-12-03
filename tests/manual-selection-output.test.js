@@ -94,6 +94,38 @@ function unpack(bytes,crc){
   assert.equal(e.calls.filter(c=>c.type==='CAE_ATTACHMENT_START').length,1);
   await runtime.command('CAE_MANUAL_RELEASE',o.requestId);
 
+  // The Current and Chats entry points must agree on the actual ZIP member, link and receipt.
+  for(const mode of ['current','all']){
+    e=createEnvironment();
+    const ids=['file_00000000000000000000000000000001','file_00000000000000000000000000000002'];
+    const voice=e.box.ChatArchiveNormalize.normalizeChat({id:e.chat(1).id,title:'Voice test',current_node:'q',mapping:{
+      q:{id:'q',parent:null,children:[],message:{author:{role:'user'},content:{content_type:'multimodal_text',
+        parts:ids.map(fileId=>({content_type:'audio_asset_pointer',asset_pointer:'sediment://'+fileId}))}}}
+    }});
+    assert(voice.messages[0].attachments.every(a=>a.mediaClass==='audio'));
+    e.normalizedChats.set(voice.id,voice);e.downloadState='in_progress';
+    for(const [index,id] of ids.entries())e.blobs.set(id,Buffer.from('RIFF1234WAVE'+index));
+    o=e.opts('job-audio-export-'+mode,[e.chat(1)],'download',mode);
+    if(mode==='current')o.exportSelection={...E.DEFAULTS,conversationId:voice.id,completeConversation:true};
+    await e.submit(o);j=await e.drain();assert.equal(j.status,'download_pending',JSON.stringify(j));
+    runtime=offscreen(e);reply=await runtime.command('CAE_MANUAL_PREPARE',o.requestId);assert(reply.ok,JSON.stringify(reply));
+    files=unpack(new Uint8Array(await(await fetch(reply.result.url)).arrayBuffer()),runtime.world.ChatArchiveZip.crc32);
+    const reportPath=[...files.keys()].find(p=>p.endsWith('export-report.json')&&JSON.parse(files.get(p)).files);
+    const dir=reportPath.slice(0,-'export-report.json'.length);
+    content=files.get([...files.keys()].find(p=>p.startsWith(dir)&&p.endsWith('.md'))).toString();
+    report=JSON.parse(files.get(reportPath));
+    assert.deepEqual(report.files.map(r=>r.localPath),['attachments/Uploaded/Audio.wav','attachments/Uploaded/Audio [000000000002].wav']);
+    for(const r of report.files){
+      const bytes=files.get(dir+r.localPath);
+      assert.deepEqual(bytes,e.blobs.get(r.fileId));
+      assert.equal(r.sha256,require('node:crypto').createHash('sha256').update(bytes).digest('hex'));
+      assert(content.includes(r.localPath.split('/').map(encodeURIComponent).join('/')),content);
+      assert.equal(r.responseMime,'application/octet-stream');assert.equal(r.providerMime,null);
+      assert.equal(r.detectedFormat,'wav');assert.equal(r.detectionBasis,'signature');
+    }
+    await runtime.command('CAE_MANUAL_RELEASE',o.requestId);
+  }
+
   // Unavailable originals retain an explicit report and never create misleading links.
   e=createEnvironment();o=fixture(e,'job-selected-output-unavailable-12345');e.blobs.clear();
   await e.submit(o);j=await e.drain();assert.equal(j.status,'download_pending');

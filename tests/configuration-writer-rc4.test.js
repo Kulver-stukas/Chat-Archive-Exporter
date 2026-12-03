@@ -1,0 +1,34 @@
+'use strict';
+const assert=require('node:assert/strict'),{createEnvironment}=require('./manual-fixtures');
+(async()=>{
+ const e=createEnvironment(),V=e.box.ChatArchiveVault,C=e.box.CAEConfigurationDocument,F=e.box.CAEConfigurationProfiles.chatgpt,R=e.box.CAEConfigurationReader,M=e.box.ChatArchiveMeta,W=e.box.CAEConfigurationWriter;
+ const A=e.account,time='2026-12-01T10:00:00.000Z',later='2026-12-01T11:00:00.000Z',later2='2026-12-01T12:00:00.000Z';
+ const g=await e.guardedStore(),v=g.v,prefix=g.prefix,personal=prefix+'/_personalization.md',json=prefix+'/_workspace_configuration.json';
+ await v.registerContainers(V.storage.containerSpecs([{id:e.pid,name:'Project test'}]));
+ const dir=await e.containerPath('project',e.pid),path=dir+'/_project.md';
+ const full={name_user_message:'Nick',about_model_message:'Keep me.\n',enabled:true,personality_traits:{warmth:'less',verbosity:2}};
+ assert.equal((await W.write(v,personal,M.renderPersonalization(full,time,A),A)).status,'saved');
+ assert.equal((await W.write(v,personal,M.renderPersonalization(full,later,A),A)).status,'skipped','timestamp-only change skipped');
+ const partial={enabled:false,personality_traits:{warmth:'more'}};
+ assert.equal((await W.write(v,personal,M.renderPersonalization(partial,later,A),A)).status,'saved');
+ const account=F.parseAccount(await e.read(personal));assert.equal(account.values.about_model_message,full.about_model_message);assert.equal(account.values.enabled,false);
+ assert.equal(account.values.personality_traits.verbosity,2);assert(account.retained_fields.includes('about_model_message'));
+ assert.equal((await W.write(v,personal,M.renderPersonalization(partial,later2,A),A)).status,'skipped');
+ const project={id:e.pid,name:'Project test',workspace_id:A,instructions:'Project text',description:'',theme:'blue',field_presence:{instructions:true,description:true,theme:true}};
+ assert.equal((await W.write(v,path,M.renderProject(project,time),A)).status,'saved');
+ assert.equal((await W.write(v,path,M.renderProject(project,later),A)).status,'skipped');
+ const partialProject={...project,field_presence:{description:true},description:'New description'};
+ await W.write(v,path,M.renderProject(partialProject,later),A);
+ assert.equal(F.parseProject(await e.read(path),e.pid,A).values.instructions,'Project text');
+ assert.equal((await W.write(v,path,M.renderProject(partialProject,later2),A)).status,'skipped');
+ const context={active_scope:{account_id:A},projects:[{gizmo:{id:e.pid,display:{name:'Project test'}}}],projects_complete:true,
+  installed_plugins:{status:'complete',complete:true,items:[{id:'p1',name:'Plugin',scope:'GLOBAL'}]}};
+ await W.write(v,json,M.renderWorkspaceConfiguration(context,time),A);
+ await W.write(v,json,M.renderWorkspaceConfiguration({...context,installed_plugins:null},later),A);
+ const merged=JSON.parse(await e.read(json));assert.equal(merged.plugins.items[0].name,'Plugin');assert(merged.plugins.retained_from_previous_complete_snapshot);
+ const result=await W.overview(v,A);assert.equal(result.status,'saved');
+ const md=await e.read(prefix+'/_workspace_configuration.md');assert(md.includes('Plugin'));assert(md.includes('_project.md'));
+ assert.equal((await W.overview(v,A)).status,'skipped');
+ await g.release();
+ console.log('PASS: typed configuration captures, partial merges, retained values, generated overview and timestamp-only deduplication');
+})().catch(e=>{console.error(e);process.exitCode=1;});

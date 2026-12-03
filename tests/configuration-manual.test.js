@@ -14,10 +14,11 @@ const assert=require('node:assert/strict'),{createEnvironment}=require('./manual
  await e.submit(o);const j=await e.drain();
  assert.equal(j.status,'completed');
  assert(!e.calls.some(x=>x.type==='CAE_GET_CHAT'||x.type==='CAE_SOURCE_START'),'metadata-only snapshot must not fetch content');
- const dir='ChatGPT/Workspace test/_workspace_configuration.json';
+ const dir=await e.workspacePath('_workspace_configuration.json');
  const config=JSON.parse(await e.read(dir));
  assert.equal(config.plugins.items.length,1);assert.equal(config.skills.items.length,1);
  assert.equal(config.active_scope.account_id,e.account);
- assert((await e.read('ChatGPT/Workspace test/_personalization.md')).includes('Settings'));
+ assert((await e.read(await e.workspacePath('_personalization.md'))).includes('Settings'));
+ assert((await e.read(await e.workspacePath('_workspace_configuration.md'))).includes('Plugin example'));
  console.log('PASS: durable manual configuration-only export to the existing Vault with zero chat/Source downloads');
 })().catch(e=>{console.error(e);process.exitCode=1;});

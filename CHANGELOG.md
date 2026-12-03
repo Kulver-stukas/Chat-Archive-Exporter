@@ -1,35 +1,106 @@
-# Changelog
+## v0.2.0 rev.7.3 RC6.3 (0.2.0.28) — pre-production candidate
 
-## v0.1.9.8 — v0.1 maintenance baseline (2026-11-27)
+- Recover an interrupted source move on retry using a unique, workspace-bound transaction receipt and verified source bytes. Resume its empty destination or already verified copy; preserve unknown or changed files.
+- Repair a matching interrupted metadata write before the next protected write or configuration merge, without treating unrelated edits as valid archived content.
+- Report Library lifecycle conflicts, interruptions and successful recoveries; include bounded lifecycle events and recovery timestamps in Writer Transactions diagnostics.
+- Consolidate contextual notices in the status bar; keep detailed operation results and safety instructions in their sections. Compact Popup Monitoring has two staged toggles and one Apply action; Back and full-panel navigation are consistent.
+- Derive the displayed version from the manifest and remove BETA from the extension name. Retain the existing storage, permissions and extension identity.
+- Add interruption/recovery and browser UI regression coverage. No release or Store submission is implied by the candidate build.
 
-- Publish the tested rev.8 source and installation packages on GitHub, incorporating the rev.6–8 fixes listed below.
-- Record the Chrome Web Store listing and the one-release-per-store-version policy.
-- Retain the beta designation, numerical manifest version, runtime revision label and existing permission scope. No runtime changes from the tested rev.8 commit.
-- Keep the v0.1 maintenance line separate from the v0.2 architecture work. Store approval or availability of this specific version is not established by the GitHub release.
+## v0.2.0 rev.7.3 RC6.2 (0.2.0.27) — pre-production test candidate
 
-## v0.1.9 rev.8 — Vault reselect and shared local writer guard (test)
+- Independent Scope and Enrollment menus: active/finishing or all workspace conversations; saved, saved + newly created, or all conversations. Existing choices stay unchanged on upgrade. All is explicit opt-in, not a migration default.
+- Observe visible workspace route/sidebar changes and a bounded heartbeat. Check fresh metadata pages while visible, accelerate complete reconciliation on structural changes, and keep the periodic 15-minute background catalog scan. No DOM-only deletion inference.
+- After a recent complete absence observation, three spaced corroborating detail checks may accelerate reversible Trash movement; access denial, positive evidence and expired observations prevent accelerated moves.
+- Refresh the Chats list on inventory events, use a non-disableable in-extension confirmation for permanent purge, and show amber WAIT for ordinary writer contention.
+- Export bounded foreground scheduler events and probe timing with Writer Transactions diagnostics.
 
-- Reselect the exact original Vault while monitoring remains enabled; verify native entry identity, retain enrollment date, queue, policies and same-folder job bindings. Reject different folders during active work.
-- Coalesce pending permission checks and back off failed automatic probes; distinguish UI, worker and offscreen errors in versioned diagnostics.
-- Diagnostic downloads use browser download tracking and a popup-independent data URL; Copy diagnostics/manual copy fallback.
-- Cooperative cross-profile writer claims under `ChatGPT/.chat-archive/writers/`: publish a unique marker before checking competing markers; hold until the current read-modify-write transaction ends. No automatic stale claim removal. Conditional on coherent local filesystem visibility, not a cross-machine/OS mutex or protection against old versions.
-- Reload current Library inventory before incremental work, reject stale staged inventory commits, merge original-file archival results with the current catalog, preserve newer chat revisions.
-- No new permissions; native Chrome/Edge concurrent UAT required.
+## v0.2.0 rev.7.3 RC6.1 (0.2.0.26) — pre-production test candidate
 
-## v0.1.9 rev.7 — Portable settings and access recovery (test)
+- Run saved-chat lifecycle checks in both monitoring scopes; do not advance a due scan while work prevents it from starting. Keep incomplete and failed scans distinct from confirmed absence.
+- Separate project chat enumeration from project-source metadata completeness; refresh the visible Chats inventory and preserve detail-verified presence.
+- Include bounded scheduler and chat lifecycle histories plus Library monitoring state in Writer Transactions diagnostics; expose chat scan timing in Monitor.
+- Compact Trash entries, group selection, restore and explicitly confirmed selective permanent local purge with guarded receipts and retryable interruption handling. Keep other copies and provider data intact.
+- Truncate long Current/Popup titles visually; retain the full title and exported content.
 
-- Restore saved workspace settings with explicit Apply restored settings; preserve browser-local permissions and jobs.
-- Independent cached diagnostics, bounded browser permission checks and partial widget status.
-- Required-action button states and popup Choose Vault opens side panel settings.
+## v0.2.0 rev.7.3 RC6 (0.2.0.25) — pre-production test candidate
 
-## v0.1.9 rev.6 — Cold Start & Existing Vault Recovery (test)
+- Compact Popup: manual export, operational Settings / Tools / Trash and direct links into the full Side Panel. Library inventory and monitoring details remain in the full panel.
+- Separate provider archive group in Chats and `Archived/Chats` Vault paths; reconcile archive and unarchive even without a changed provider timestamp.
+- Automatic reversible Trash for indexed chats and eligible indexed Library/Project Source originals after three complete successful missing observations; explicit provider deletion can move a chat sooner. Partial scans and inaccessible Projects are not deletion evidence. Check shared paths and live file references.
+- Standalone Trash view, orange unread marker, original paths, guarded local restore and provider reappearance. No permanent purge or v1 retirement.
+- Native lifecycle tests and Chromium navigation check; correct the manual-download, manual-output and shared-workspace-state fixtures without waiving remaining failures.
 
-- Distinguish trusted extension UI documents (including the options tab) from top-level ChatGPT content scripts; maintain the existing permission and host allowlists.
-- Align connection deadlines with the session fetch, distinguish connection failures from Vault permissions, retry after network recovery, and report unknown rather than disabled status on failed reads.
-- Restore a verified existing workspace directory by immutable account ID, retain its original path, and require explicit per-profile opt-in. Reject ambiguous or foreign archive directories; no archive format migration or automatic enrollment.
-- Preserve a selected but not yet workspace-bound Vault as an explicit reconnect candidate. Export local, redacted connection diagnostics even if the worker does not respond.
-- Handle blocked Vault and Library IndexedDB opens. No new browser permissions, no automatic file permission requests. Cross-profile concurrent Vault writers remain unsupported.
-- Native authenticated Chrome and Edge acceptance testing is required before publishing Beta 3.
+## v0.2.0 rev.7.3 RC5.2 (0.2.0.24) — test build
+
+- Handle invalidated extension contexts during content bridge, watcher and widget startup in open tabs.
+- Detect Live Voice audio formats for new Current/Chats ZIPs and Library originals, with consistent filenames, Markdown references and format evidence in download reports (part of #16).
+
+## v0.2.0 rev.7.3 RC5.1 (0.2.0.23) — test build
+
+- Show green IDLE with the pause icon while chat or Library monitoring is enabled and waiting. Show grey MAN when both monitors are off. The foreground workspace, when verified, determines the toolbar indicator.
+- Include the RC5 follow-up for retained-v1 comparison and the chat Trash list in Tools.
+
+## v0.2.0 rev.7.3 RC5 (0.2.0.22) — test candidate
+
+- Refresh the displayed Configuration after manual/background capture; show local read and provider refresh progress; scope-check asynchronous results.
+- Create a root `.obsidianignore` compatibility hint on guarded workspace initialization when absent. Never overwrite existing rules or modify Obsidian settings.
+- Add read-only Legacy retirement review in Tools: enumerate physical legacy files, check v1/v2 identity and bytes, report retained data and potential duplicate space. No destructive retirement yet.
+- Position CAE as a persistent local background archive, with post-beta external-tool integration planned. Regression and authenticated acceptance remain release gates.
+
+## v0.2.0 rev.7.3 — RC4 (0.2.0.21, release candidate)
+
+- RC1/RC2: v2 Vault maintenance, guarded index recovery and journal compaction, guided legacy import with local original reuse and resumable checkpoints.
+- RC3/RC3.1: preserve migration preferences; improve citations and inline documents (Deep Research, Writing Blocks, Canvas); recheck saved chats; distinguish provider archive from local Saved status; review and move confirmed deleted chats to local Trash; improve Library diagnostics and original retrieval; fix reconciliation buttons after same-Vault handle restoration.
+- RC4: Configuration Account/Workspace/Projects, verified saved-snapshot reader, full-text instructions, readable Markdown and metadata-only ZIP, typed metadata and derived overview. No new permissions or Memory collection.
+- Maintainer reports RC4 test and working accounts pass with minor Account refresh/display issue. RC4 CI: 78/103 passing, 25 failures; syntax/RC package validation passed. No final release approval. Finalization combines previously separate legacy retirement and release-readiness work.
+
+## v0.2.0 rev.7.2.2 RC1 (0.2.0.12) — store replacement candidate
+
+- Add optional verified current-workspace v1 import, durable manual checkpoints and local original reuse; retain legacy archive and disable cleanup.
+- Restrict Chats ZIP to selected conversations, category-filtered attachments and reports. Validate frozen selected content instead of refusing every appended branch tip.
+- Resolve multi-source citations and URL markers by identity and occurrence, retain ambiguity, preserve code; separate visible work logs and distinguish request-context file references.
+- Keep permissions unchanged; require native regression and authenticated migration/lock UAT before publication.
+
+## v0.2.0 rev.4 (0.2.0.6) — architecture preview
+
+- Extract provider-specific job planning and inventory phases, semantic transport and legacy storage profile. Add logical resource identities; retain conservative shared-index guard and all existing schemas.
+- Fix Chats archive status and filters using current indexed Vault revision (#9).
+- Defer migration and physical index/lock split (#7), ATT/STOP UI states (#10). v0.1 line frozen.
+
+## v0.2.0 rev.3 hotfix 2 (manifest 0.2.0.5) — Shared Workspace state
+
+- Load an existing Library inventory from the verified Workspace Vault before any provider refresh. Adoption is read-only on disk and independent of monitoring preferences. Open Files triggers at most one lightweight metadata check when the saved inventory is older than five minutes and no local job is active; initial inventory remains explicit.
+- Persist limited terminal manual export and Library activity receipts in the Workspace folder. Backfill locally retained terminal history on an authorized view, reconstruct older Library history from the existing inventory/download report, prefer newer receipts, and refresh visible cross-profile history from disk. Active jobs, queues, full logs, downloads, and grants remain local.
+- No new permissions, no migration of existing indexes. Resource-level coordination remains a separate rev.4 task.
+
+## v0.2.0 rev.3 hotfix (manifest 0.2.0.4) — recover abandoned writer claims
+
+- Issue #6: identify each installation and write operation, recover own abandoned markers under local exclusive Web Lock, preserve jobs and archive indexes.
+- Review legacy/foreign claims in Tools; require explicit confirmation that other writers are stopped, reject changed snapshots, and report redacted claim diagnostics and VAULT_BUSY.
+- Keep existing shared index protection and compatible writer filenames. No new permissions or archive migration. Move enable-monitoring access probe outside the claim; broader resource separation tracked in #7 and TODO.
+
+## v0.2.0 rev.3 — ChatGPT adapter extraction (2026-11-28)
+
+- Split authenticated HTTP/session/cooldown from ChatGPT operations; relocate raw conversation/configuration/Library conversion and original URL policy into `providers/chatgpt/`.
+- Extract pure Markdown primitives and profile-driven normalized renderer; retain existing selection behavior and byte-identical legacy presentation.
+- Make bounded source transfer require an explicit provider authorization policy. Keep credentials and original locators in the isolated tab and preserve existing RPC shape.
+- Update manifest, recovery injection, worker/UI/offscreen load order and fixture loaders. No new permissions, providers, archive schema, endpoint, or user feature.
+- Preserve original Beta 2 fixtures; add exact rev.2 runtime delta and module-boundary checks. Job/transport/storage and UI decomposition remain for later revisions.
+
+## v0.2.0 rev.2 — Architecture preview / rev.6–8 integration (2026-11-27)
+
+- Port the cumulative v0.1.9 rev.6, rev.7 and rev.8 fixes while retaining the rev.1 provider contracts, registry, ChatGPT descriptor and RPC facade.
+- Resolve existing Vault workspaces by verified immutable account ID; restore portable monitoring/export preferences and reconnect the original directory without resetting active monitoring or accepted jobs.
+- Bound and coalesce permission probes, improve diagnostics and download verification, preserve worker recovery and explicit permission requests.
+- Serialize cooperative writers across browser instances sharing a local Vault; preserve newer chat revisions and reject stale Library inventory commits. Stale writer claims require safe manual cleanup.
+- No new provider, permission, Vault migration or deeper architecture refactor in this revision.
+
+## v0.2.0 rev.1 — Architecture preview (2026-11-26)
+
+- Establish provider contracts, registry, and centralized ChatGPT host/session/route rules; keep user-visible behavior and archive schemas unchanged.
+- Route legacy consumers through the registered provider and content RPC facade. Add baseline parity fixtures and architecture checks.
+- Retain only ChatGPT; no new permissions, providers or UX features.
 
 ## v0.1.9 Beta 2 (2026-11-26)
 
