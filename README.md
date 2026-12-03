@@ -4,7 +4,7 @@
 
 CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep your archive in a folder you choose (including an Obsidian Vault), rather than in a developer-operated cloud library. ChatGPT is currently the only supported provider.
 
-> Pre-production candidate **v0.2.0 rev.7.3 RC6 (0.2.0.25)** adds compact Popup navigation, separate Settings / Tools / Trash, provider archive placement and reversible lifecycle reconciliation. A green **IDLE** means monitoring is enabled and waiting; grey **MAN** means manual-only. New Trash items have a separate orange marker. Authenticated upgrade UAT, remaining regression fixtures, permanent local purge and verified v1 retirement are open. This is not a published release.
+> Pre-production candidate **v0.2.0 rev.7.3 RC6.1 (0.2.0.26)** fixes background chat reconciliation in both monitoring scopes, refreshes the Chats inventory, adds selective local Trash purge and exports scheduler diagnostics. A green **IDLE** means monitoring is enabled and waiting; grey **MAN** means manual-only. New Trash items have a separate orange marker. Authenticated upgrade UAT, remaining regression fixtures and verified v1 retirement are open. This is not a published release.
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/chat-archive-exporter-bet/jpnelmkbbgpjfnpldfecjffhidffdpjb) · [GitHub releases](https://github.com/Kulver-stukas/Chat-Archive-Exporter/releases) · [Privacy policy](PRIVACY.md)
 
@@ -20,7 +20,7 @@ CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep yo
 | Configuration | Read saved Account, Workspace and Project configuration; inspect user-authored personalization, style and characteristics, project instructions, and available schedules, plugin/skill and connector-reference metadata. Download readable Markdown or configuration-only ZIP. |
 | Vault | Plain Markdown and original files, workspace-specific v2 indexes, checksums and write receipts. Verify stored bytes, report conflicts according to resource policy, resume accepted jobs, review integrity, repair indexes and compare saved chats with provider inventory. |
 | Monitoring | Explicit opt-in, workspace-scoped chat and metadata monitoring; initial Library inventory and original-file downloads are user-initiated. Monitor in Side Panel or the optional in-page widget; Popup is a compact manual-export launcher. |
-| Reconciliation | Distinguish provider archive status from local Saved status. With workspace-wide chat monitoring and complete Library monitoring enabled, reconcile indexed local copies after three successful absence observations (explicit provider deletion may move a chat sooner). Restore from Trash locally or on provider reappearance. No permanent or provider-side deletion. |
+| Reconciliation | Distinguish provider archive status from local Saved status. With either chat monitoring scope or complete Library monitoring enabled, reconcile the corresponding indexed local copies after three successful absence observations (explicit provider deletion may move a chat sooner). Restore from Trash locally or on provider reappearance. Explicitly confirmed selective permanent local Trash deletion is available. No provider-side deletion. |
 
 ## Getting started
 

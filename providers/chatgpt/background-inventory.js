@@ -14,11 +14,26 @@
     const page=fields.cursor||fields.offset||'0';
     return {kind,life:run.id,bucket,...fields,id:'life:'+run.id+':'+bucket+':'+page};
   }
+  function lifeEvent(c,status,now=Date.now()){
+    const r=c.life_run;
+    const row={at:new Date(now).toISOString(),status,scan:r?.id||null,
+      tracked:r?.tracked.length||0,pages:r?.pages||0,buckets:r?Object.keys(r.buckets).length:0,
+      completed_buckets:r?Object.values(r.buckets).filter(b=>b.done).length:0,
+      missing:Object.keys(c.life_missing||{}).length,reasons:(r?.invalid_reasons||[]).slice(0,12)};
+    c.life_history=[...(c.life_history||[]),row].slice(-40);c.life_status=row;
+    if(status==='complete')c.last_complete_chat_scan=row.at;
+  }
+  function abortLife(c,status,reason){
+    if(!c.life_run)return;
+    if(reason)c.life_run.invalid_reasons=[...new Set([...(c.life_run.invalid_reasons||[]),reason])];
+    lifeEvent(c,status);const id=c.life_run.id;c.life_run=null;
+    c.queue=c.queue.filter(t=>t.life!==id);
+  }
   function startLife(c,ledger,now,P){
     const tracked=Object.keys(ledger.chats||{});
     if(!tracked.length||tracked.length>LIFE_LIMIT)return false;
     const run={id:String(now)+'-'+((c.life_sequence||0)+1),tracked,buckets:{projects:{ids:[],done:false},main:{ids:[],done:false},archived:{ids:[],done:false}},projects:[],seen:{},n:0,invalid:false};
-    c.life_sequence=(c.life_sequence||0)+1;c.life_run=run;
+    c.life_sequence=(c.life_sequence||0)+1;c.life_run=run;lifeEvent(c,'started',now);
     P.enqueue(c,lifeTask(run,'projects','life_projects',{cursor:'',page:0,seen:[]}));
     P.enqueue(c,lifeTask(run,'main','chats',{offset:0,archived:false}));
     P.enqueue(c,lifeTask(run,'archived','chats',{offset:0,archived:true}));
@@ -27,25 +42,27 @@
   function lifePage(c,task,result,ids,done,offline){
     const r=c.life_run,b=r?.buckets[task.bucket];
     if(!task.life||r?.id!==task.life||!b)return null;
-    if(offline||result.inventory_valid!==true||b.done||ids.some(x=>typeof x!=='string'||!x||x==='__proto__'||x==='constructor'||x==='prototype'))r.invalid=true;
+    const invalidate=reason=>{r.invalid=true;r.invalid_reasons=[...new Set([...(r.invalid_reasons||[]),reason])];};
+    if(offline)invalidate('offline');if(result.inventory_valid!==true)invalidate('provider_page_incomplete');
+    if(b.done||ids.some(x=>typeof x!=='string'||!x||x==='__proto__'||x==='constructor'||x==='prototype'))invalidate('invalid_page_identity');
     const old=new Set(b.ids);
-    if(ids.some(x=>old.has(x))||new Set(ids).size!==ids.length)r.invalid=true;
-    if(task.kind==='chats'&&result.total!=null){if(b.total!=null&&b.total!==result.total)r.invalid=true;b.total=result.total;}
-    r.n+=ids.length;
-    if(r.n>LIFE_LIMIT)r.invalid=true;
+    if(ids.some(x=>old.has(x))||new Set(ids).size!==ids.length)invalidate('repeated_identity');
+    if(task.kind==='chats'&&result.total!=null){if(b.total!=null&&b.total!==result.total)invalidate('provider_total_changed');b.total=result.total;}
+    r.pages=(r.pages||0)+1;r.n+=ids.length;
+    if(r.n>LIFE_LIMIT)invalidate('inventory_limit');
     if(!r.invalid)b.ids.push(...ids);
-    if(done){b.done=true;if(b.total!=null&&b.ids.length!==b.total)r.invalid=true;}
+    if(done){b.done=true;if(b.total!=null&&b.ids.length!==b.total)invalidate('provider_total_mismatch');}
     return r;
   }
   function seenLife(c,task,item){
     if(c.life_missing)delete c.life_missing[item.id];
+    if(c.life_available)delete c.life_available[item.id];
     const r=c.life_run;if(r&&!r.invalid&&r.tracked.includes(item.id))r.seen[item.id]=true;
   }
   function finishLife(c,ledger,P){
     const r=c.life_run;
     if(!r||Object.values(r.buckets).some(x=>!x.done))return;
-    c.life_run=null;
-    if(r.invalid)return;
+    if(r.invalid){lifeEvent(c,'partial');c.life_run=null;return;}
     const projects=new Set(r.projects),old=c.life_missing||{},next={};
     for(const id of r.tracked){
       const rec=ledger.chats[id];
@@ -57,7 +74,7 @@
       next[id]={path:rec.path,sha256:rec.sha256,count,first:count===1?new Date().toISOString():prior.first,scan:r.id};
       P.enqueue(c,{id:'life-check:'+id,kind:'life_check',conversationId:id,scan:r.id});
     }
-    c.life_missing=next;
+    c.life_missing=next;lifeEvent(c,'complete');c.life_run=null;
   }
   function schedule(c,ledger,known,writable,now,P){
     const I=P.INTERVALS;
@@ -76,10 +93,11 @@
       P.enqueue(c,{id:'projects:first',kind:'projects',cursor:'',page:0,seen:[],notBefore:0});
       c.next_project_scan=now+I.projectsMs;
     }
-    if(c.scope==='workspace'&&now>=c.next_chat_scan){
+    if(c.life_run&&!c.queue.some(t=>t.life===c.life_run.id))abortLife(c,'interrupted');
+    if(now>=(c.next_chat_scan||0)){
       if(!c.queue.some(x=>x.kind==='chats'||x.kind==='project_chats'||x.kind==='life_projects'||x.kind==='life_check')){
-        c.life_run=null;
         if(writable&&startLife(c,ledger,now,P)){c.next_chat_scan=now+I.chatsMs;return;}
+        if(c.scope!=='workspace')return;
         const discovered=c.enrollment==='tracked_and_new'?(c.catalog||[]):[];
         const projects=new Map([...discovered,...known].map(p=>[p.id,p]));
         for(const r of Object.values(ledger.chats))if(ChatArchivePaths.isProject(r.project_id)&&!projects.has(r.project_id))
@@ -90,8 +108,8 @@
           P.enqueue(c,{id:'project-chats:'+p.id+':0',kind:'project_chats',projectId:p.id,projectName:p.name,cursor:'0',page:0,seen:[]});
         P.enqueue(c,{id:'chats:main:0',kind:'chats',offset:0,archived:false});
         P.enqueue(c,{id:'chats:archived:0',kind:'chats',offset:0,archived:true});
+        c.next_chat_scan=now+I.chatsMs;
       }
-      c.next_chat_scan=now+I.chatsMs;
     }
   }
   function enrich(c,item,ledger,P){
@@ -232,7 +250,7 @@
       }
       case 'life_projects':{
         if(offline||c.life_run?.id!==task.life)return 'Lifecycle catalog deferred; no absence inferred.';
-        const result=await page({kind:'projects',cursor:task.cursor});
+        const result=await page({kind:'life_projects',cursor:task.cursor});
         const valid=result.items.filter(p=>ChatArchivePaths.isProject(p?.gizmo?.id));
         const run=lifePage(c,task,result,valid.map(p=>p.gizmo.id),!result.cursor,offline);
         if(!run)return 'Old lifecycle observation ignored.';
@@ -345,7 +363,9 @@
             else if(!existing.name&&item.gptName)existing.name=item.gptName;
             c.catalog_gpts=c.catalog_gpts.slice(-500);
           }
-          candidate(item,false,false,offline);
+          const old=ledger.chats[item.id];
+          const transition=Boolean(task.life&&old&&(Boolean(item.archived)!==Boolean(old.archived)||old.deleted_observed_at||old.local_restore_at));
+          candidate(item,false,transition,offline);
         }
         if(task.kind==='chats'&&result.nextOffset!==null){
           if(!Number.isSafeInteger(result.nextOffset)||result.nextOffset<=task.offset)throw Error('Invalid conversation pagination.');
@@ -358,5 +378,5 @@
       default:return null;
     }
   }
-  root.ChatArchiveBackgroundInventory=Object.freeze({schedule,enrich,chatProjection,process});
+  root.ChatArchiveBackgroundInventory=Object.freeze({schedule,enrich,chatProjection,process,abortLife});
 })(globalThis);

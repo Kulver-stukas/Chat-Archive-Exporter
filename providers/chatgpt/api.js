@@ -756,14 +756,17 @@
         query.scope,typeof query.pageToken==='string'?query.pageToken:'',true);
       case 'config_schedules':return configurationAutomationsPage(expectedAccountId,
         query.bucket,typeof query.cursor==='string'?query.cursor:'',true);
+      case 'life_projects':
       case 'projects': {
         const path='/backend-api/gizmos/snorlax/sidebar?conversations_per_gizmo=0&owned_only=false'+
           (cursor?'&cursor='+encodeURIComponent(cursor):'');
         const j=await getJSON(path,0,opts);
-        const items=records(j,path).map(x=>x?.gizmo?.gizmo?x.gizmo:x);
+        const items=records(j,path).map(x=>x?.gizmo?.gizmo?x.gizmo:x?.gizmo?x:{gizmo:x});
         const eligible=items.filter(x=>projectID(x?.gizmo?.id));
         if(eligible.some(x=>x.gizmo?.workspace_id&&x.gizmo.workspace_id!==expectedAccountId))
           throw Error('Project list contains another workspace; inventory rejected.');
+        if(query.kind==='life_projects')return {items:eligible.map(x=>({gizmo:{id:canonicalProjectId(x.gizmo.id),display:{name:x.gizmo.display?.name||x.gizmo.name||''}}})),cursor:j.cursor||null,
+          inventory_valid:items.every(x=>typeof x?.gizmo?.id==='string')&&new Set(eligible.map(x=>x.gizmo.id)).size===eligible.length&&!(j.has_more===true&&!j.cursor)};
         if(eligible.some(x=>!Array.isArray(x.files)))throw new Error('Incomplete project inventory schema.');
         return {items:eligible.map(projectSnapshot),cursor:j.cursor||null,inventory_valid:items.every(x=>typeof x?.gizmo?.id==='string')&&new Set(eligible.map(x=>x.gizmo.id)).size===eligible.length};
       }
@@ -783,7 +786,7 @@
         const j=await getJSON(path,0,opts);
         const rows=records(j,path);
         return {items:rows.filter(x=>x?.id).map(x=>chat(x,{id:projectId,name:query.projectName||''})),cursor:j.cursor||null,
-          inventory_valid:rows.every(x=>typeof x?.id==='string'&&x.id.length>0)&&new Set(rows.map(x=>x.id)).size===rows.length};
+          inventory_valid:rows.every(x=>typeof x?.id==='string'&&x.id.length>0)&&new Set(rows.map(x=>x.id)).size===rows.length&&!(j.has_more===true&&!j.cursor)};
       }
       case 'project': {
         needProject();const j=await getJSON(`/backend-api/gizmos/${encodeURIComponent(projectId)}`,0,opts);

@@ -1,3 +1,11 @@
+## v0.2.0 rev.7.3 RC6.1 (0.2.0.26) — pre-production test candidate
+
+- Run saved-chat lifecycle checks in both monitoring scopes; do not advance a due scan while work prevents it from starting. Keep incomplete and failed scans distinct from confirmed absence.
+- Separate project chat enumeration from project-source metadata completeness; refresh the visible Chats inventory and preserve detail-verified presence.
+- Include bounded scheduler and chat lifecycle histories plus Library monitoring state in Writer Transactions diagnostics; expose chat scan timing in Monitor.
+- Compact Trash entries, group selection, restore and explicitly confirmed selective permanent local purge with guarded receipts and retryable interruption handling. Keep other copies and provider data intact.
+- Truncate long Current/Popup titles visually; retain the full title and exported content.
+
 ## v0.2.0 rev.7.3 RC6 (0.2.0.25) — pre-production test candidate
 
 - Compact Popup: manual export, operational Settings / Tools / Trash and direct links into the full Side Panel. Library inventory and monitoring details remain in the full panel.

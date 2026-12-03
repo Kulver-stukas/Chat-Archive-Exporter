@@ -28,8 +28,15 @@ with sync_playwright() as p:
           ChatArchiveVault.registeredWorkspace=async()=>({prefix:'ChatGPT/Workspace_Test'});
           ChatArchiveVault.workspaceIndexPath=p=>p+'/.cae/chats.json';
           ChatArchiveVault.validPath=p=>typeof p==='string'&&p.startsWith('ChatGPT/');
-          ChatArchiveVault.readJson=async()=>({schema:'cae.chats.v2',account_id:__ui.scope.accountId,created_at:'2026-12-01',chats:{}});
-          ChatArchiveVault.readIndex=async()=>({sources:{}});
+          __ui.trashId='dddddddd-1111-2222-3333-444444444444';
+          __ui.trashChat={conversation_id:__ui.trashId,title:'Deleted chat',path:'ChatGPT/Workspace_Test/Deleted/Chats/_Unassigned/Deleted chat.md',original_path:'ChatGPT/Workspace_Test/_Unassigned/Deleted chat.md',bytes:4,sha256:'a'.repeat(64),deleted_observed_at:'2026-12-02T12:00:00Z',deletion_evidence:'presumed_deleted'};
+          __ui.trashFile={name:'Deleted picture.png',file_id:'file_0001',path:'ChatGPT/Workspace_Test/Deleted/Files/_Library/Deleted picture.png',original_path:'ChatGPT/Workspace_Test/_Library/Deleted picture.png',bytes:4,sha256:'b'.repeat(64),deleted_at:'2026-12-02T12:01:00Z',deletion_evidence:'presumed_deleted'};
+          ChatArchiveVault.readJson=async()=>({schema:'cae.chats.v2',account_id:__ui.scope.accountId,created_at:'2026-12-01',chats:{[__ui.trashId]:__ui.trashChat}});
+          ChatArchiveVault.readIndex=async()=>({sources:{[__ui.scope.accountId+'|library:file_0001']:__ui.trashFile}});
+          ChatArchiveVault.inspectTransactions=async()=>({complete:true,counts:{committed:1,aborted:0,unresolved:0,invalid:0}});
+          ChatArchiveVault.inspectWriterClaims=async()=>[];ChatArchiveVault.writerClaimSummary=()=>({count:0});
+          __ui.sync={enabled:true,status:'idle',scope:'active',monitoring:{last_complete_chat_scan:'2026-12-02T12:00:00Z',next_chat_scan:1796213700000,inventory_status:'complete',missing_candidates:1,absence_counts:[1,0,0],scheduler_history:[{status:'idle'}],lifecycle_history:[]}};
+          __ui.items[0].title='Long prompt '.repeat(100);
         ''')
         pg.add_script_tag(content=(root/'panel.js').read_text());pg.wait_for_function("document.querySelector('#scope').textContent.includes('Test workspace')")
         return pg,errors
@@ -50,6 +57,23 @@ with sync_playwright() as p:
     pa.locator('#modeAll').click();pa.wait_for_function("document.querySelector('#groupList').textContent.includes('Archived (OpenAI)')")
     for name,section in [('Settings','vaultSettings'),('Tools','toolsConnection'),('Trash','trashSection')]:
         pa.locator('#open'+name).click();assert pa.locator('#'+section).is_visible();assert not pa.evaluate('__ui.opens.length')
-    pa.locator('#modeAll').click();assert pa.locator('#allSection').is_visible();assert not err,err
+    pa.wait_for_function("document.querySelectorAll('#trashList li').length===2 && !document.querySelector('#trashSelectAll').disabled")
+    assert pa.locator('#trashList summary').all_text_contents()==['File · Deleted picture.png','Chat · Deleted chat']
+    assert not pa.locator('#trashList details').first.locator('p').is_visible()
+    pa.locator('#trashList summary').first.click();assert pa.locator('#trashList details').first.locator('p').is_visible()
+    pa.locator('#trashSelectAll').check();assert pa.locator('#trashSelectedCount').inner_text()=='2 selected'
+    pa.once('dialog',lambda dialog:dialog.dismiss());pa.locator('#deleteTrashSelected').click();assert pa.locator('#trashSelectedCount').inner_text()=='2 selected'
+    pa.locator('#reloadTrash').click();pa.wait_for_function("!document.querySelector('#trashSelectAll').disabled");assert pa.locator('#trashSelectAll').is_checked()
+    pa.locator('#modeAll').click();assert pa.locator('#allSection').is_visible()
+    pa.locator('#modeCurrent').click();pa.wait_for_function("document.querySelector('#currentTitle').textContent.length>500")
+    assert pa.locator('#currentTitle').evaluate("e=>getComputedStyle(e).whiteSpace==='nowrap'&&getComputedStyle(e).textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth")
+    pa.locator('#openTools').click()
+    with pa.expect_download() as d:
+        pa.locator('#exportWriterTransactions').click()
+    report=json.loads(Path(d.value.path()).read_text())
+    assert report['monitoring']['chat']['scheduler_history']==[{'status':'idle'}]
+    assert report['monitoring']['chat']['missing_candidates']==1
+    assert report['monitoring']['library']['job_status']=='complete'
+    assert not err,err
     assert pa.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    browser.close();print('PASS: actual Popup and Side Panel navigation, tooltips, scoped service views, archived group and narrow layout')
+    browser.close();print('PASS: actual Popup and Side Panel navigation, tooltips, scoped service views, archived group, narrow layout, Trash selections/cancel truncated title and monitoring diagnostic download')

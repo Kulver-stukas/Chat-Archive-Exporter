@@ -26,7 +26,7 @@ Requests use HTTPS to ChatGPT's web service and, for requested originals, suppor
 
 ## Controls, retention and deletion
 
-You choose what to export and where to save it. In Settings you can pause background monitoring and restore or revoke directory access using browser controls. You can stop or cancel pending exports using Activity. Remove downloaded files or Vault files yourself when no longer needed; clearing extension storage or uninstalling removes browser-held extension state but does not delete your exported files. Back up any pending data first. Removing or reinstalling a store version may use a different extension identity and require selecting/authorizing the Vault again.
+You choose what to export and where to save it. In Settings you can pause background monitoring and restore or revoke directory access using browser controls. You can stop or cancel pending exports using Activity. Trash supports explicitly confirmed permanent local deletion of selected indexed copies. Other retained copies and provider data are not deleted by this action. The optional Writer Transactions diagnostic export includes bounded monitoring/scheduler status and counts for the verified workspace. Remove other downloaded files or Vault files yourself when no longer needed; clearing extension storage or uninstalling removes browser-held extension state but does not delete your exported files. Back up any pending data first. Removing or reinstalling a store version may use a different extension identity and require selecting/authorizing the Vault again.
 
 ## Limited Use and contact
 
