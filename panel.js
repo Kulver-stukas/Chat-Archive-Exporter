@@ -559,7 +559,23 @@
     }catch(_err){}
     if(!state.scope)await refreshSync().catch(error=>log('WARNING: Workspace status unavailable: '+error.message));
   }
-  function status(message) { $('status').textContent = message; $('status').dataset.error='false'; }
+  // The active section contributes a separate notice so connection refreshes
+  // do not erase it. Keep detailed diagnostic results next to their controls.
+  const noticeIds=['messageSelectionStatus','chatArchiveHint','librarySummary','configurationReadStatus','configurationRefreshStatus','restoreHint','trashListStatus','accessState','catalogStamp'];
+  const serviceViews=['settings','tools','trash'];
+  function renderStatusNotice(){
+    const target=$('sectionNotice');if(!target)return;
+    const ids=uiView==='export'?(state.mode==='all'?['chatArchiveHint']:state.mode==='library'?['librarySummary']:selectorVisible()?['messageSelectionStatus']:[]):
+      uiView==='configuration'?['configurationReadStatus','configurationRefreshStatus']:uiView==='settings'?['restoreHint']:uiView==='trash'?['trashListStatus']:uiView==='activity'?['accessState']:uiView==='tools'&&SURFACE!=='popup'?['catalogStamp']:[];
+    const messages=ids.map(id=>$(id)).filter(n=>n&&!n.classList.contains('hidden')&&n.textContent.trim());
+    const signature=JSON.stringify(messages.map(n=>n.textContent.trim()));
+    if(target.dataset.signature!==signature){
+      target.dataset.signature=signature;target.replaceChildren();
+      for(const n of messages){const marker=document.createElement('span');marker.className='notice-dot'+(/unavailable|incomplete|failed|error|could not|reconnect|conflict/i.test(n.textContent)?' notice-error':'');marker.textContent=' ● ';target.append(marker,document.createTextNode(n.textContent.trim()));}
+    }
+    $('serviceBack').classList.toggle('hidden',SURFACE!=='popup'||!serviceViews.includes(uiView));
+  }
+  function status(message) { $('status').textContent = message; $('status').dataset.error='false';renderStatusNotice(); }
   function log(message) {
     $('log').classList.remove('hidden');
     $('log').textContent = ($('log').textContent + `[${new Date().toLocaleTimeString()}] ${message}\n`).slice(-120000);
@@ -631,7 +647,7 @@
       $('inventorySection').classList.toggle('hidden',SURFACE!=='panel'||name!=='library');
       $('folderSection').classList.toggle('hidden',SURFACE!=='panel'||name!=='all');
     }
-    $('folderControls').classList.remove('hidden');renderOnboarding();
+    $('folderControls').classList.remove('hidden');renderOnboarding();renderStatusNotice();
     if(!selectorVisible()){clearMessageAutoTimer();stopLiveMessages();}else{maybeAutoLoadMessages();scheduleLiveMessages();}
   }
   function mode(name){
@@ -855,8 +871,9 @@
     const rows=visibleWorkspaceChats(),retained=rows.filter(c=>c.localOnly).length;
     const selectable=new Set(rows.filter(c=>!c.localOnly).map(c=>c.id));
     state.selected=new Set([...state.selected].filter(id=>selectable.has(id)));
-    $('chatArchiveHint').textContent='Vault currency and ChatGPT archive status are independent.'+(retained?' '+retained+' saved chat(s) not listed by ChatGPT; retained without inferring deletion.':'')+(!state.listComplete&&state.listSource==='live_api'?' Provider inventory incomplete.':'');
-    $('chatArchiveHint').classList.toggle('hidden',!rows.length);
+    $('chatProviderState').title='Vault currency and ChatGPT archive status are independent.';
+    $('chatArchiveHint').textContent=(retained?retained+' saved chat(s) awaiting provider verification. ':'')+(!state.listComplete&&state.listSource==='live_api'?'Provider inventory incomplete.':'');
+    $('chatArchiveHint').classList.toggle('hidden',!rows.length||!$('chatArchiveHint').textContent.trim());
     for(const c of rows){
       const kind=c.archived?'provider_archive':chatKind(c),id=kind==='provider_archive'?'archived':kind==='project'?ChatArchivePaths.canonical(c.projectId):kind==='gpt'?ChatArchivePaths.gptId(c.gptId||c.projectId):'unassigned';
       const key=kind+':'+id;
@@ -1037,14 +1054,18 @@
     $('libraryWarnings').textContent=(catalog.warnings||[]).join('\n');$('libraryWarnings').classList.toggle('hidden',!catalog.warnings?.length);refreshButtons();
   }
   function libraryAccount(){return state.scope?.accountId||state.lastVerifiedWorkspace?.accountId||null;}
+  let popupLibraryDraft=null,popupMonitoringApplying=false;
+  function quickLibraryDirty(){return SURFACE==='popup'&&!!popupLibraryDraft&&popupLibraryDraft.account===state.scope?.accountId&&popupLibraryDraft?.dir===state.directory&&popupLibraryDraft?.enabled!==!!state.libraryJob?.enabled;}
   function refreshLibraryControls(){
     const j=state.libraryJob,active=!!j?.job?.active,verified=state.scope?.observed&&state.scope?.accountId===libraryAccount();
     $('libraryStop').disabled=!(active||j?.enabled);
     $('libraryResume').classList.toggle('hidden',!j?.job||!['waiting_for_tab','permission_required','error','retry_wait','cooldown'].includes(j.job.status));
     const pending=pendingRestore();
     $('libraryMonitorOnStart').disabled=onboardingBlocked();
-    $('libraryMonitor').disabled=onboardingBlocked()||active||!verified||!(pending?restored.saved.hasInventory:j?.baseline_at);
-    if(!pending||migrationHeld())$('libraryMonitor').checked=!migrationHeld()&&!!j?.enabled;
+    $('libraryMonitor').disabled=popupMonitoringApplying||onboardingBlocked()||active||!verified||!(pending?restored.saved.hasInventory:j?.baseline_at);
+    if(popupLibraryDraft&&(popupLibraryDraft.account!==state.scope?.accountId||popupLibraryDraft.dir!==state.directory||migrationHeld()))popupLibraryDraft=null;
+    if(!pending||migrationHeld())$('libraryMonitor').checked=quickLibraryDirty()?popupLibraryDraft.enabled:!migrationHeld()&&!!j?.enabled;
+    if(SURFACE==='popup')updateSyncApply();
     $('libraryPickVault').disabled=!canReselectVault();
     $('libraryGrantVault').classList.toggle('hidden',!state.directory||state.vaultPermission==='granted'&&!vaultRepairNeeded());
     $('libraryVaultName').textContent=state.directory?`Vault: ${state.directory.name} (${state.vaultPermission})`:'Choose a Vault before starting.';
@@ -1777,17 +1798,17 @@
     const enabled=!!state.sync?.enabled;
     const editable=state.syncLoaded&&canEditSync(state.syncAccountId)&&!onboardingBlocked();
     const pending=pendingRestore();
-    $('syncApply').textContent=pending?'Apply restored settings':enabled?'Apply changes':'Apply / enable';
+    $('syncApply').textContent=pending?'Apply restored settings':SURFACE==='popup'?'Apply changes':enabled?'Apply changes':'Apply / enable';
     $('syncApply').classList.toggle('required-action',!!pending);
-    $('syncApply').disabled=applyingRestored||state.busy||!editable||!isSyncDirty();
+    $('syncApply').disabled=popupMonitoringApplying||applyingRestored||state.busy||!editable||!(isSyncDirty()||quickLibraryDirty())||(quickLibraryDirty()&&$('libraryMonitor').disabled);
     if(!pending)$('restoreHint').classList.add('hidden');
     $('syncPause').disabled=!editable||!enabled;
     for(const id of ['syncEnabled','syncScope','syncEnrollment'])
-      $(id).disabled=state.busy||!editable;
+      $(id).disabled=popupMonitoringApplying||state.busy||!editable;
     // Project Sources are subordinate to chat/background monitoring, including
     // unsaved form changes and restored preferences.
     if(!$('syncEnabled').checked)$('syncSources').checked=false;
-    $('syncSources').disabled=state.busy||!editable||!$('syncEnabled').checked;
+    $('syncSources').disabled=popupMonitoringApplying||state.busy||!editable||!$('syncEnabled').checked;
   }
   async function refreshSync(force=false) {
     const workspace=syncWorkspace();
@@ -2260,7 +2281,7 @@
       const [sync,library]=await Promise.allSettled([syncCommand('CAE_SYNC_STATUS',{accountId:account}),syncCommand('CAE_LIBRARY_JOB_STATUS',{accountId:account,withCatalog:false})]);check();
       const c=sync.status==='fulfilled'?sync.value:null,l=library.status==='fulfilled'?library.value:null;
       report.monitoring={chat:c?{enabled:c.enabled,scope:c.scope||null,status:c.status,queue:c.queue||0,tracked:c.trackedChats||0,last_run:c.lastRun||null,next_attempt:c.nextAttempt||null,...c.monitoring}:{status:'unavailable'},
-        library:l?{enabled:l.enabled,last_poll_at:l.last_poll_at,next_poll_at:l.next_poll_at,job_status:l.job?.status||null,job_phase:l.job?.phase||null,job_started_at:l.job?.started_at||null,job_finished_at:l.job?.finished_at||null,nodes:l.job?.nodes||0,images:l.job?.images||0,checked:l.job?.checked||0,total_details:l.job?.total_details||0}:{status:library.status==='fulfilled'?'not_configured':'unavailable'}};
+        library:l?{enabled:l.enabled,last_poll_at:l.last_poll_at,next_poll_at:l.next_poll_at,job_status:l.job?.status||null,job_phase:l.job?.phase||null,job_started_at:l.job?.started_at||null,job_finished_at:l.job?.finished_at||null,nodes:l.job?.nodes||0,images:l.job?.images||0,checked:l.job?.checked||0,total_details:l.job?.total_details||0,lifecycle_events:(l.events||[]).filter(x=>/^Resource lifecycle |^Recovered interrupted resource move:/.test(x.text||'')).slice(-40)}:{status:library.status==='fulfilled'?'not_configured':'unavailable'}};
       line.textContent=(report.complete?'Read complete':'Incomplete report')+': '+report.counts.committed+' committed, '+report.counts.aborted+' aborted, '+report.counts.unresolved+' unresolved, '+report.counts.invalid+' invalid. '+(rows.length?'Writer active or claim remains; pause and rescan.':'No writer claims observed.');
       exportDiagnosticJson(report,'CAE-writer-transactions');
     }catch(e){line.textContent=e.message||String(e);fail(e);}finally{button.disabled=false;}
@@ -2625,7 +2646,26 @@
       catch{showDiagnosticsText(json);status('Select and copy the diagnostic JSON (Ctrl+C).');}
     }catch(e){fail(e);}finally{button.disabled=false;}
   });
-  $('syncApply').addEventListener('click',()=>applySync().catch(e=>{fail(e);refreshSync(true).catch(()=>{});}));
+  async function applyMonitoring(){
+    if(SURFACE!=='popup')return applySync();
+    if(popupMonitoringApplying)return;
+    const account=state.scope?.accountId,dir=state.directory,desired=$('libraryMonitor').checked;
+    const libraryDirty=quickLibraryDirty(),pending=!!pendingRestore();
+    if(!canEditSync(account)||onboardingBlocked()||!state.syncLoaded||!dir)throw Error('Verify the current workspace and Vault first.');
+    if(libraryDirty&&$('libraryMonitor').disabled)throw Error('Library monitoring is not available for this workspace.');
+    popupMonitoringApplying=true;updateSyncApply();$('libraryMonitor').disabled=true;
+    try{
+      if(isSyncDirty())await applySync();
+      if(libraryDirty&&!pending){
+        if(!canEditSync(account)||state.directory!==dir)throw Error('Workspace changed during monitoring update.');
+        await syncCommand('CAE_LIBRARY_JOB_MONITOR',{accountId:account,enabled:desired});
+        popupLibraryDraft=null;await refreshLibraryState();
+        await persistPortable({library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:prefs.monitorOnStart}});
+      }
+      popupLibraryDraft=null;status('Monitoring settings applied.');
+    }finally{popupMonitoringApplying=false;refreshLibraryControls();updateSyncApply();}
+  }
+  $('syncApply').addEventListener('click',()=>applyMonitoring().catch(e=>{fail(e);refreshSync(true).catch(()=>{});refreshLibraryState().catch(()=>{});}));
   $('syncPause').addEventListener('click',async()=>{
     if(!canEditSync(state.syncAccountId))return;
     try{await syncCommand('CAE_SYNC_PAUSE',{accountId:state.scope.accountId});await refreshSync(true);}catch(e){fail(e);}
@@ -2735,6 +2775,7 @@
   });
   $('libraryMonitor').addEventListener('change',async()=>{
     if(pendingRestore()){updateSyncApply();return;}
+    if(SURFACE==='popup'){popupLibraryDraft={account:state.scope?.accountId,dir:state.directory,enabled:$('libraryMonitor').checked};updateSyncApply();return;}
     try{await syncCommand('CAE_LIBRARY_JOB_MONITOR',{accountId:libraryAccount(),enabled:$('libraryMonitor').checked});await refreshLibraryState();await persistPortable({library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:prefs.monitorOnStart}});}catch(e){fail(e);refreshLibraryControls();}
   });
   $('libraryArchive').addEventListener('click',archiveLibrarySelection);
@@ -2794,6 +2835,26 @@
     .finally(()=>reconnect({auto:true}).catch(fail));
 
   for(const [id,view] of [['navExport','export'],['navActivity','activity'],['navSettings','settings'],['openTools','tools'],['openSettings','settings'],['openTrash','trash']])$(id).addEventListener('click',()=>route(uiView===view&&['tools','settings','trash'].includes(view)?'export':view));
+  // Popup uses one service back control and a common bottom action. The
+  // full side panel keeps its existing independent Library controls.
+  if(SURFACE==='popup'){
+    $('syncSection').querySelector('h2').textContent='Monitoring';
+    $('syncApply').before($('libraryMonitor').closest('label'));
+    $('librarySettings').classList.add('popup-monitor-moved');
+    for(const [id,view] of [['fullSettings','settings'],['fullTools','tools'],['fullTrash','trash']]){
+      const button=$(id),section=document.createElement('section');section.dataset.view=view;section.className='popup-service-footer hidden';
+      section.append(button);document.querySelector('main').append(section);
+      button.textContent='Open full '+(view==='trash'?'Trash':view)+' in side panel ↗';button.className='wide primary';
+    }
+    $('serviceBack').addEventListener('click',()=>route('export'));
+  }
+  const manifest=chrome.runtime.getManifest?.()||{};
+  for(const n of document.querySelectorAll('.version'))n.textContent='v'+(manifest.version_name||manifest.version||'unknown')+(manifest.version_name?' ('+manifest.version+')':'');
+  if(typeof MutationObserver==='function'){
+    const observer=new MutationObserver(renderStatusNotice);
+    for(const id of noticeIds){const n=$(id);if(n)observer.observe(n,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']});}
+  }
+  renderStatusNotice();
   for(const id of ['settingsBack','trashBack'])$(id)?.addEventListener('click',()=>route('export'));
   for(const [id,view] of [['fullSettings','settings'],['fullTools','tools'],['fullTrash','trash'],['openPanelConfiguration','configuration'],['openPanelMonitor','monitor']])$(id)?.addEventListener('click',()=>openPanel(view));
   $('toolsBack').addEventListener('click',()=>{

@@ -4,7 +4,7 @@
 
 - `v0.1`: maintenance baseline for the completed 0.1 feature line, including future necessary bug/security fixes.
 - `main`: current public source until a successor is explicitly promoted.
-- v0.2.0 finalization uses `dev/v0.2.0-rev7.3-maintenance` until the unified milestone in TODO_v0.2.md passes. Promote it via a non-force PR into `main`; retain the v0.1 baseline and all historical release assets. Subsequent adapters are separate.
+- v0.2.0 finalization uses `dev/v0.2.0-rev7.3-maintenance` for candidate work. The maintainer has approved promotion of the v0.2 source line to `main` starting with RC6.3, via a non-force PR. This source promotion is not the publication gate: do not bypass required checks, and retain the v0.1 baseline and historical release assets. Subsequent adapters are separate.
 - `release/v<manifest-version>`: immutable publication branch for each intended store version. Keep historical beta tags and assets unchanged.
 
 ## Chrome Web Store and GitHub
@@ -21,4 +21,4 @@ Every version distributed through the store must have a corresponding immutable 
 
 ## v0.2.0 publication checkpoint (2026-12-02)
 
-The maintainer reports RC3.1 (0.2.0.20) already live on the existing Store listing. RC4 (0.2.0.21) is an accepted field-test baseline with a minor Configuration refresh defect, not the final release. Complete the unified finalization milestone before the final merge/tag and submission. A PR may be opened as a draft while the work is in progress; do not bypass failing checks. Verify the exact historical submitted artifact before matching any missing RC3.1 GitHub release. Store listing editing and approval require publisher access.
+The maintainer reports RC3.1 (0.2.0.20) already live on the existing Store listing. RC4 (0.2.0.21) is an accepted field-test baseline with a minor Configuration refresh defect, not the final release. Complete the unified finalization milestone before the public release tag and submission. A PR may be opened as a draft while the work is in progress; do not bypass failing checks. Verify the exact historical submitted artifact before matching any missing RC3.1 GitHub release. Store listing editing and approval require publisher access.

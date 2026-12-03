@@ -1,6 +1,6 @@
 # Privacy Policy — Chat Archive Exporter
 
-Effective: November 26, 2026. Applies to Chat Archive Exporter BETA v0.1.9 and the v0.2 local archiving features. Independent developer: Kulver-stukas.
+Effective: November 26, 2026. Applies to Chat Archive Exporter (including earlier BETA versions) and the v0.2 local archiving features. Independent developer: Kulver-stukas.
 
 ## Purpose and data accessed
 

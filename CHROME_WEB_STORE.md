@@ -1,6 +1,6 @@
 # Chrome Web Store listing — v0.2.0 finalization
 
-Status: RC5 copy for the existing listing, prepared 2026-12-02; not submitted. Update the listing only with a verified release. The public cached listing inspected on this date still displayed 0.1.9 rev.10, while the maintainer reports RC3.1 already published. No version claim is made in the public description.
+Status: RC6.3 listing copy (2026-12-03), intended for the existing extension listing under the name **Chat Archive Exporter**. Not submitted. Publication requires publisher access and verification of the exact release package.
 
 ## Short description
 
@@ -50,9 +50,9 @@ CAE uses open, locally accessible file formats rather than a proprietary cloud l
 
 You can already browse and read archived Markdown files with external applications such as Obsidian.
 
-Post-beta development is planned to expand this capability through documented archive interfaces and dedicated integrations for searching, organizing, analyzing, and working with archived conversations and related materials using external tools.
+Future development is planned to expand this capability through documented archive interfaces and dedicated integrations for searching, organizing, analyzing, and working with archived conversations and related materials using external tools.
 
-These dedicated integrations are planned features, not part of the current beta.
+These dedicated integrations are planned features, not part of the current version.
 
 PRIVACY AND CONTROL
 
@@ -60,7 +60,7 @@ Data is processed in your browser and stored in your chosen local destination. C
 
 Background monitoring is optional. Account and project Memory are excluded from the archive. CAE does not modify provider settings or delete conversations on the provider's servers.
 
-CURRENT BETA AND LIMITATIONS
+CURRENT SCOPE AND LIMITATIONS
 
 ChatGPT is currently the only supported provider. Additional AI providers are planned.
 
@@ -74,7 +74,7 @@ Source code, documentation, and issue tracking are available on GitHub.
 
 ## Publisher checklist (not public copy)
 
-- Retain the current listing, extension ID and BETA name. Verify the submitted numeric manifest version against the exact tested package.
+- Retain the current listing and extension ID; remove BETA from the display name, matching the manifest. Verify the submitted numeric manifest version against the exact tested package.
 - Use current non-sensitive screenshots: Current, Chats, Files, Configuration, Activity and Tools.
 - Do not advertise automatic archival of every original file, complete provider access, native Obsidian integration, or unfinished destructive cleanup.
 - GitHub About: Persistent local archive of AI conversations, file libraries and settings, with opt-in background monitoring and a portable Markdown Vault.

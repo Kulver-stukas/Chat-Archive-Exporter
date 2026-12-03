@@ -4,7 +4,7 @@
 
 CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep your archive in a folder you choose (including an Obsidian Vault), rather than in a developer-operated cloud library. ChatGPT is currently the only supported provider.
 
-> Pre-production candidate **v0.2.0 rev.7.3 RC6.2 (0.2.0.27)** adds foreground workspace monitoring, independent Scope / Enrollment (including All conversations), faster guarded Trash checks, an in-extension purge confirmation and WAIT for writer contention. Background catalog checks remain periodic. Authenticated upgrade UAT, remaining regression fixtures and verified v1 retirement are open. This is not a published release.
+> **v0.2.0 rev.7.3 RC6.3 (0.2.0.28)** is the pre-production candidate for the first non-BETA Store build. It adds guarded recovery of interrupted resource moves and metadata writes, Library lifecycle diagnostics, a unified status bar and compact Popup settings. The source is intended for promotion to `main`; publication remains subject to full regression and authenticated acceptance. See [release notes](release-notes/v0.2.0.28.md).
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/chat-archive-exporter-bet/jpnelmkbbgpjfnpldfecjffhidffdpjb) · [GitHub releases](https://github.com/Kulver-stukas/Chat-Archive-Exporter/releases) · [Privacy policy](PRIVACY.md)
 
@@ -31,11 +31,11 @@ CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep yo
 5. Enable optional monitoring separately for the workspace. Browser permission, provider availability and local write state are distinct; inspect Monitor or Tools for diagnostics.
 6. In RC4 and later, open Configuration to inspect saved settings or export the corresponding Markdown/ZIP. Reload saved snapshot is a local read; Refresh from provider is an explicit capture job.
 
-Accepted jobs can continue while the panel is closed when the browser is running and the necessary workspace/tab and permissions remain available. An interrupted operation may require explicit retry or reconnect.
+Accepted jobs can continue while the panel is closed when the browser is running and the necessary workspace/tab and permissions remain available. RC6.3 can resume a verified interrupted resource move on the next matching operation and repair a verified interrupted metadata update when that metadata is accessed for writing. Other interruptions may require explicit retry or reconnect.
 
 ## External tools and the Vault
 
-CAE is an archive maintainer first, and an on-demand exporter second. Its Markdown and original files can already be opened independently in Obsidian and other local tools. Post-beta work will document archive interfaces and develop dedicated external-tool integrations; those integrations are not available in this beta.
+CAE is an archive maintainer first, and an on-demand exporter second. Its Markdown and original files can already be opened independently in Obsidian and other local tools. Future releases will document archive interfaces and develop dedicated external-tool integrations; those integrations are not available in the current version.
 
 RC5 creates an optional root `.obsidianignore` on the next guarded workspace initialization if the file is absent. This gitignore-style file excludes CAE's internal .cae directories and legacy control paths; it does not hide conversation Markdown, original attachments or project configuration. Obsidian core does not automatically consume it; a compatible community plugin (such as Ignore or Advanced Exclude) can use it. Existing rules, even an empty file, are preserved. CAE does not install a plugin or alter .obsidian settings.
 

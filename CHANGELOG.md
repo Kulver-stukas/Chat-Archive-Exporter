@@ -1,3 +1,12 @@
+## v0.2.0 rev.7.3 RC6.3 (0.2.0.28) — pre-production candidate
+
+- Recover an interrupted source move on retry using a unique, workspace-bound transaction receipt and verified source bytes. Resume its empty destination or already verified copy; preserve unknown or changed files.
+- Repair a matching interrupted metadata write before the next protected write or configuration merge, without treating unrelated edits as valid archived content.
+- Report Library lifecycle conflicts, interruptions and successful recoveries; include bounded lifecycle events and recovery timestamps in Writer Transactions diagnostics.
+- Consolidate contextual notices in the status bar; keep detailed operation results and safety instructions in their sections. Compact Popup Monitoring has two staged toggles and one Apply action; Back and full-panel navigation are consistent.
+- Derive the displayed version from the manifest and remove BETA from the extension name. Retain the existing storage, permissions and extension identity.
+- Add interruption/recovery and browser UI regression coverage. No release or Store submission is implied by the candidate build.
+
 ## v0.2.0 rev.7.3 RC6.2 (0.2.0.27) — pre-production test candidate
 
 - Independent Scope and Enrollment menus: active/finishing or all workspace conversations; saved, saved + newly created, or all conversations. Existing choices stay unchanged on upgrade. All is explicit opt-in, not a migration default.

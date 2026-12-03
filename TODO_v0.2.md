@@ -314,3 +314,10 @@ Future scope; delivery revision open. Add a format choice to manual download of 
 - [x] Shared configuration document model and provider profile; scope-verified indexed Vault reader, Account/Workspace/Projects tab, project-ID shortcut, Markdown and metadata-only ZIP; typed new account/project captures and guarded derived workspace overview. No Memory or provider mutation.
 - [ ] Authenticated browser UAT of Configuration: maintainer reports RC4 tests passed on test and working accounts except slow/stale Account refresh. Verify the remaining UI fix, actual provider trait enum/locale mapping, legacy project display, narrow panel, copy/export, offline access and account switch during capture. Verify derived snapshots and links from manual and background controllers.
 - [ ] Full native regression and existing-Store-ID update gate; complete deferred project/Library Trash and permanent local purge work separately. Legacy v1 retirement is included in the unified v0.2.0 finalization milestone.
+
+### Stage A RC6.3 — release candidate (0.2.0.28)
+- [x] Guarded recovery of interrupted source moves and matching metadata writes on the next relevant write/scan; retain unknown or modified bytes. Add Library conflict/recovery diagnostics.
+- [x] Unified section status notices, compact Popup settings and service navigation, manifest-driven version, non-BETA display name.
+- [ ] Authenticated upgrade and recovery UAT, including the observed zero-byte Trash destination and interrupted metadata receipt.
+- [ ] Resolve the ten remaining historical native regression failures; no waivers. Whole-Project lifecycle, verified v1 retirement and remaining #16 work remain open.
+- The maintainer requested 0.2 source promotion to `main`; keep source promotion distinct from an immutable published release or Store submission. See `release-notes/v0.2.0.28.md`.

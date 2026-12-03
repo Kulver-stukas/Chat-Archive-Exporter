@@ -37,6 +37,10 @@ with sync_playwright() as p:
           ChatArchiveVault.inspectWriterClaims=async()=>[];ChatArchiveVault.writerClaimSummary=()=>({count:0});
           __ui.sync={enabled:true,status:'idle',scope:'active',monitoring:{last_complete_chat_scan:'2026-12-02T12:00:00Z',next_chat_scan:1796213700000,inventory_status:'complete',missing_candidates:1,absence_counts:[1,0,0],scheduler_history:[{status:'idle'}],lifecycle_history:[]}};
           __ui.items[0].title='Long prompt '.repeat(100);
+          chrome.runtime.getManifest=()=>({version:'0.2.0.28',version_name:'0.2.0 rev.7.3 RC6.3'});
+          CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};
+          ChatArchiveVault.restoreDirectory().then(d=>{d.isSameEntry=async other=>d===other;});
+          ChatArchiveVault.deadline=async p=>p;
         ''')
         pg.add_script_tag(content=(root/'panel.js').read_text());pg.wait_for_function("document.querySelector('#scope').textContent.includes('Test workspace')")
         return pg,errors
@@ -51,10 +55,30 @@ with sync_playwright() as p:
         pg.locator('#open'+name).click();pg.wait_for_function('(mode)=>document.body.dataset.uiView===mode',arg=mode)
         link=pg.locator('#full'+name);assert link.is_visible();link.click();pg.wait_for_function('(mode)=>__ui.session["cae.ui.intent.1"]?.mode===mode',arg=mode)
         pg.locator('#open'+name).click()
+    pg.locator('#openSettings').click()
+    pg.wait_for_function("!document.querySelector('#libraryMonitor').disabled && !document.querySelector('#syncEnabled').disabled")
+    assert pg.locator('#syncSection h2').inner_text()=='Monitoring'
+    assert pg.locator('#syncSection #libraryMonitor').is_visible()
+    assert pg.locator('#statusBar #serviceBack').is_visible()
+    assert pg.locator('#syncScope').is_hidden()
+    assert pg.locator('.version').inner_text().endswith('RC6.3 (0.2.0.28)')
+    assert pg.locator('#fullSettings').evaluate("e=>e.closest('section')===Array.from(document.querySelectorAll('main>[data-view=settings]')).at(-1)")
+    assert pg.evaluate("document.body.scrollHeight <= 590")
+    initial=pg.evaluate("__ui.calls.filter(x=>x.type==='CAE_LIBRARY_JOB_MONITOR'||x.type==='CAE_SYNC_PAUSE').length")
+    pg.locator('#syncEnabled').uncheck();pg.locator('#libraryMonitor').check()
+    pg.wait_for_function("!document.querySelector('#syncApply').disabled")
+    assert pg.evaluate("__ui.calls.filter(x=>x.type==='CAE_LIBRARY_JOB_MONITOR'||x.type==='CAE_SYNC_PAUSE').length")==initial
+    pg.locator('#syncApply').click()
+    pg.wait_for_function("__ui.sync.enabled===false && __ui.lib.enabled===true")
+    pg.wait_for_function("document.querySelector('#status').textContent.includes('Monitoring settings applied')")
+    pg.locator('#serviceBack').click();assert pg.locator('#exportCurrent').is_visible()
     assert not err,err
     pg.close()
     pa,err=page('panel',320)
     pa.locator('#modeAll').click();pa.wait_for_function("document.querySelector('#groupList').textContent.includes('Archived (OpenAI)')")
+    pa.evaluate("document.querySelector('#chatArchiveHint').classList.remove('hidden');document.querySelector('#chatArchiveHint').textContent='Provider inventory incomplete.'")
+    pa.wait_for_function("document.querySelector('#sectionNotice').textContent.includes('Provider inventory incomplete.')")
+    assert pa.locator('#chatArchiveHint').is_hidden() and pa.locator('#sectionNotice .notice-error').is_visible()
     for name,section in [('Settings','vaultSettings'),('Tools','toolsConnection'),('Trash','trashSection')]:
         pa.locator('#open'+name).click();assert pa.locator('#'+section).is_visible();assert not pa.evaluate('__ui.opens.length')
         if name=='Settings':
