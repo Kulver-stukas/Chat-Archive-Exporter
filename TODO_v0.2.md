@@ -331,3 +331,11 @@ Future scope; delivery revision open. Add a format choice to manual download of 
 - [ ] Authenticated upgrade and recovery UAT, including the observed zero-byte Trash destination and interrupted metadata receipt.
 - [ ] Resolve the ten remaining historical native regression failures; no waivers. Whole-Project lifecycle, verified v1 retirement and remaining #16 work remain open.
 - The maintainer requested 0.2 source promotion to `main`; keep source promotion distinct from an immutable published release or Store submission. See `release-notes/v0.2.0.28.md`.
+
+### 0.2.0.29 — Writer reliability and Scheduled tasks
+- [x] #19: durable scoped Trash jobs with confirmed purge, cancellation of remaining items, deduplication, retry and restart recovery (synthetic tests). Test physical shared Vault contention and original-handle permission recovery on Chrome/Edge.
+- [x] #6: opt-in immutable claim provenance, bounded local lifecycle history, release error type/code and independent export; retry release while the exact current invocation still holds its local lock. Persistent claim age is a review signal, not abandonment proof. Cross-process automatic orphan clearance remains deferred pending a trustworthy exclusive-ownership mechanism.
+- [x] #7: separate read-only metadata inventory network requests from writer locks, limit guarded batches to one task, prioritize ready Trash jobs. Separation of write-bearing chat/source transfer preparation remains open.
+- [x] Bounded explicit reconciliation of verified completed/superseded receipts. Preserve ambiguous receipts and payloads; verify field recovery on a disposable copy of the affected Vault.
+- [x] #16: dedicated Schedules view, normalized read-only recurrence display, advanced saved task fields, exact instructions/rule, separate `_schedules.md` and configuration ZIP. Actual Next run availability and remaining Personalization audit are open. No provider task mutations.
+- [ ] Authenticated UAT on Free/Business, physical cross-profile writer interruptions, remaining ten historical regression failures, whole-Project lifecycle and reviewed v1 retirement. Keep #18 deferred.

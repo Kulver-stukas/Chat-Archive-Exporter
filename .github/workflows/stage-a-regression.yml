@@ -1,7 +1,7 @@
 name: v0.2.0 finalization regression
 on:
   push:
-    branches: ['dev/v0.2.0-rev7.3-maintenance', 'fix/rc5-workspace-migration-ui']
+    branches: ['main', 'dev/v0.2.0-rev7.3-maintenance', 'fix/rc5-workspace-migration-ui']
   workflow_dispatch:
 permissions:
   contents: read

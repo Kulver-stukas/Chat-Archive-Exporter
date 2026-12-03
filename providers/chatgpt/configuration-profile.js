@@ -166,6 +166,27 @@ const inventory=[
  ['connected_app_scopes','Project connector scopes',['project_id','connector_type','display_name','scope_type','scope_id','last_sync_status']]
 ];
 const labels={id:'ID',name:'Name',title:'Title',display_name:'Display name',created_at:'Created',updated_at:'Updated',description:'Description',author:'Author',source:'Observed in',developer:'Developer',scope:'Scope',status:'Status',installed_at:'Installed',version:'Version',disabled_skill_names:'Disabled skills',parent_plugin_name:'Plugin',parent_plugin_id:'Plugin ID',parent_scope:'Installation scope',prompt:'Instructions',schedule:'Schedule rule',timezone:'Time zone',bucket:'List',is_enabled:'Enabled',timing_mode:'Timing mode',executor:'Executor',thread_mode:'Thread mode',conversation_id:'Conversation ID',project_id:'Project ID',connector_type:'Connector',scope_type:'Scope type',scope_id:'Scope ID',last_sync_status:'Last sync status'};
+// Provider adapter supplies the normalized task fields. Shared UI and Markdown
+// consume the same document, with no provider calls or task execution.
+function schedulesModel(raw,account){
+  if(raw&&(raw.schema!=='cae.workspace-configuration.v1'||raw.active_scope?.account_id!==account))throw Error('Workspace snapshot identity mismatch.');
+  const inv=raw?.schedules,rows=Array.isArray(inv?.items)?inv.items:null;
+  const retained=!!(inv?.retained_from_previous_complete_snapshot||inv?.retained_from_previous_snapshot);
+  const cards=[];
+  for(const row of rows||[]){
+    if(!row||typeof row.id!=='string'||row.workspace_id&&row.workspace_id!==account)continue;
+    const r=C.scheduleRule(row.schedule),state=row.is_enabled===true?'Enabled':row.is_enabled===false?'Disabled':row.bucket==='paused'?'Paused (provider list)':row.bucket==='finished'?'Finished (provider list)':row.status||null;
+    const advanced=[f('Task ID',row.id),f('Provider list',row.bucket),f('Provider status',row.status),f('Explicit enabled',row.is_enabled),f('Notifications enabled',row.notifications_enabled),f('Email enabled',row.email_enabled),f('Timing mode',row.timing_mode),f('Executor',row.executor),f('Thread mode',row.thread_mode),f('Updated',row.updated_at),f('Conversation ID',row.conversation_id),f('Page ID',row.page_id)];
+    const comp=row.schedule_components;
+    for(const k of ['frequency','start_time','by_day','by_month_day','by_month','by_hour','by_minute'])if(has(comp,k)&&scalar(comp[k]))advanced.push(f('Provider component: '+k,comp[k]));
+    if(Array.isArray(row.triggers))advanced.push(f('Trigger references',row.triggers.filter(t=>t&&typeof t==='object').map(t=>[t.type,t.name].filter(x=>typeof x==='string').join(' · '))));
+    cards.push({title:String(row.title||row.id),summary:state||'Status not returned',fields:[f('Status',state),f('Repeat task',r.repeat),f('Repeat',r.frequency,{note:r.note}),f('Start date',r.start),f('Time (DTSTART)',r.time),f('Time zone',r.timezone||row.timezone),f('End repeat',r.end),f('Next run',row.next_run_at),f('Instructions',row.prompt,{verbatim:true})],groups:[{title:'Advanced settings',fields:advanced},{title:'Original schedule rule',fields:[f('Schedule rule',row.schedule,{verbatim:true})]}]});
+  }
+  const coverage=inv?.status||'not_enumerated';
+  const fields=[f('Inventory status',coverage),f('Entries',rows===null?null:cards.length)];
+  for(const b of inv?.buckets||[])if(['scheduled','paused','finished'].includes(b.bucket))fields.push(f(b.bucket+' coverage',b.status));
+  return doc('Scheduled tasks',account,raw?.captured_at,[s('Tasks',fields,{cards,note:(retained?'Retained from earlier capture. ':'')+(inv?.complete===true?'Complete saved inventory.':'Partial or unavailable inventory; absence is not proof of deletion.')})],{status:!raw?'no verified capture':retained?'retained / see coverage':'saved / see coverage',notes:['Read-only snapshot. No task execution, modification or inferred next run.']});
+}
 function workspaceModel(raw,account,projects=[]){
   if(raw&&(raw.schema!=='cae.workspace-configuration.v1'||raw.active_scope?.account_id!==account))throw Error('Workspace snapshot identity mismatch.');
   const projectMap=new Map(projects.map(p=>[p.id,p]));
@@ -173,6 +194,7 @@ function workspaceModel(raw,account,projects=[]){
   const id=raw?.identity;
   sections.push(s('Workspace identity',[f('Display name',id?.display_name),f('User name',id?.user_name),f('Workspace name',id?.workspace_name),f('Scope type',raw?.active_scope?.scope_type),f('Identity coverage',id?.status)]));
   for(const [key,title,keys] of inventory){
+    if(key==='schedules'){const d=schedulesModel(raw,account);sections.push({...d.sections[0],title:'Schedules'});continue;}
     const section=raw?.[key],items=Array.isArray(section?.items)?section.items:[],coverage=section?.status||'not_enumerated';
     const note=(section?.complete===true?'Complete inventory. ':coverage==='not_enumerated'?'Not enumerated. ':'Coverage: '+coverage+'. ')+
       (section?.retained_from_previous_complete_snapshot||section?.retained_from_previous_snapshot?'Retained from an earlier snapshot; individual capture date may be unknown. ':'')+
@@ -208,7 +230,7 @@ function sourceSummary(text,id){
   for(const x of Array.isArray(raw.connector_scopes)?raw.connector_scopes:[])cards.push({title:String(x.name||x.scope_id||'Connector source'),fields:[f('Connector',x.provider),f('Scope',x.scope_type),f('Last sync status',x.last_sync_status),f('Download status',x.download_status)]});
   return s('Sources',fields,{cards});
 }
-const api={providerId,accountKeys,sanitizeAccount,accountRecord,parseAccount,mergeAccount,accountModel,renderAccount,projectRecord,parseProject,mergeProject,projectModel,renderProjectRecord,workspaceModel,sourceSummary};
+const api={providerId,accountKeys,sanitizeAccount,accountRecord,parseAccount,mergeAccount,accountModel,renderAccount,projectRecord,parseProject,mergeProject,projectModel,renderProjectRecord,workspaceModel,schedulesModel,sourceSummary};
 root.CAEConfigurationProfiles=Object.assign(root.CAEConfigurationProfiles||Object.create(null),{[providerId]:Object.freeze(api)});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

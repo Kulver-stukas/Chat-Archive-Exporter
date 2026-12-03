@@ -1,3 +1,11 @@
+## v0.2.0 rev.7.3 (0.2.0.29) — release candidate
+
+- Admit confirmed local Trash purge and restore as durable scoped jobs; retry writer contention, survive worker restart and panel closure, allow cancelling remaining items, revalidate the exact selection under the guard.
+- Optional writer diagnostics add immutable acquisition provenance to lock JSON and bounded browser-local event history; export both together, including release error type/code. Retry releasing the exact current claim while the original writer lock is held; flag persistent claims for reviewed clearance rather than age-based takeover.
+- Release both writer locks before read-only metadata inventory requests; process one guarded background task per batch and give ready Trash jobs priority between background ticks. Write-bearing network tasks still use the existing guard.
+- Add a bounded explicit Reconcile verified receipts operation; finalize exact current index/data evidence or mark a receipt superseded by a matching committed operation. Never remove payloads during this review.
+- Add Configuration / Schedules and `_schedules.md` using the verified saved snapshot. Preserve full instructions and original recurrence rule, report coverage and unknown values, do not execute/edit provider tasks or infer Next run.
+
 ## v0.2.0 rev.7.3 RC6.3 (0.2.0.28) — pre-production candidate
 
 - Recover an interrupted source move on retry using a unique, workspace-bound transaction receipt and verified source bytes. Resume its empty destination or already verified copy; preserve unknown or changed files.

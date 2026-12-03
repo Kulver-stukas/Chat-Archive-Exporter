@@ -1,7 +1,7 @@
 importScripts('contracts/provider.js','providers/chatgpt/descriptor.js','providers/registry.js');
 importScripts('contracts/resources.js','contracts/vault-layout.js','providers/chatgpt/storage-profile.js','providers/chatgpt/job-profile.js','providers/chatgpt/background-inventory.js','providers/chatgpt/library-scan.js','lib/job-transport.js');
 importScripts('lib/export-selection.js','lib/export-preferences.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js','lib/normalize.js','providers/chatgpt/config-inventory.js','lib/hash.js','lib/paths.js','lib/configuration-document.js','providers/chatgpt/configuration-profile.js','providers/chatgpt/project-metadata.js','lib/configuration-reader.js','lib/configuration-writer.js','lib/sources.js',
-  'lib/vault.js','lib/portable-preferences.js','providers/chatgpt/legacy-v1.js','lib/vault-import-v1.js','lib/vault-onboarding.js','lib/workspace-activity.js','lib/vault-transfer.js','lib/sync-policy.js','lib/sync-spool.js','lib/sync-rpc.js','lib/vault-context.js','lib/vault-diagnostics.js','lib/sync.js','lib/tab-bootstrap.js','lib/manual-store.js','lib/manual-attachments.js','lib/manual-jobs.js',
+  'lib/vault.js','lib/portable-preferences.js','providers/chatgpt/legacy-v1.js','lib/vault-import-v1.js','lib/vault-onboarding.js','lib/workspace-activity.js','lib/vault-transfer.js','lib/sync-policy.js','lib/sync-spool.js','lib/sync-rpc.js','lib/vault-context.js','lib/vault-diagnostics.js','lib/sync.js','lib/tab-bootstrap.js','lib/manual-store.js','lib/manual-attachments.js','lib/manual-jobs.js','lib/trash-jobs.js',
   'providers/chatgpt/library-inventory.js','lib/library-policy.js','lib/library-store.js','lib/library-vault.js','lib/library-jobs.js');
 
 /* Options pages can have a sender.tab. Require an allowlisted UI or top-level provider script. */
@@ -51,6 +51,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     actions[message.type]().then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code==='VAULT_BUSY'?'VAULT_BUSY':undefined}));
     return true;
   }
+  if(message?.type?.startsWith('CAE_TRASH_')){
+    if(context!=='ui')return false;
+    const J=globalThis.ChatArchiveTrashJobs;
+    const commands={CAE_TRASH_SUBMIT:()=>J.submit(message.options),CAE_TRASH_STATUS:()=>J.inspect(message.accountId),CAE_TRASH_CANCEL:()=>J.cancel(message.accountId,message.jobId),CAE_TRASH_WAKE:()=>J.startup()};
+    const fn=commands[message.type];if(!fn)return false;
+    Promise.resolve().then(fn).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code}));return true;
+  }
   // The manual controller accepts commands only from extension UI pages.
   if (message?.type?.startsWith('CAE_MANUAL_')) {
     if(context!=='ui'&&message.type!=='CAE_MANUAL_QUICK')return false;
@@ -96,6 +103,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       await globalThis.ChatArchiveVaultOnboarding?.recover(message.accountId).catch(()=>{});
       const result=await ChatArchiveSync.accessReady(message.accountId);
       await ChatArchiveManualJobs.resume(message.accountId);
+      await globalThis.ChatArchiveTrashJobs?.startup().catch(()=>{});
       return result;
     }
     if(message.type==='CAE_VAULT_DIAGNOSTICS'){
@@ -120,6 +128,7 @@ chrome.alarms.onAlarm.addListener(a=>{
   if(a.name===ChatArchiveSync.ALARM)ChatArchiveSync.tick().catch(console.warn);
   if(a.name===globalThis.ChatArchiveLibraryJobs?.ALARM)ChatArchiveLibraryJobs.tick().catch(console.warn);
   if(a.name===ChatArchiveManualJobs.ALARM)ChatArchiveManualJobs.tick().catch(console.warn);
+  if(a.name===globalThis.ChatArchiveTrashJobs?.ALARM)ChatArchiveTrashJobs.tick().catch(console.warn);
 });
 chrome.downloads.onChanged.addListener(d=>ChatArchiveManualJobs.downloadChanged(d).catch(console.warn));
 let lastAccessEvent=0;
@@ -156,7 +165,7 @@ const startBackground=async()=>{
   await Promise.allSettled(['cae-background-v1','cae-manual-exports-v1','cae-library-maintenance-v1'].map(name=>chrome.alarms.clear(name)));
   // A failed controller must not suppress recovery of the other two.
   await globalThis.ChatArchiveVaultOnboarding?.startup().catch(console.warn);
-  await Promise.allSettled([ChatArchiveSync.startup(),ChatArchiveManualJobs.startup(),globalThis.ChatArchiveLibraryJobs?.startup()]);
+  await Promise.allSettled([ChatArchiveSync.startup(),ChatArchiveManualJobs.startup(),globalThis.ChatArchiveLibraryJobs?.startup(),globalThis.ChatArchiveTrashJobs?.startup()]);
 };
 chrome.runtime.onStartup.addListener(()=>startBackground().catch(console.warn));
 chrome.runtime.onInstalled.addListener(info=>{

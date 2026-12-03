@@ -95,14 +95,15 @@
       if(!a||!id(a.id))continue;
       if(a.account_id&&a.account_id!==accountId)throw Error('Automation belongs to another account.');
       if(a.workspace_id&&a.workspace_id!==accountId)throw Error('Automation belongs to another workspace.');
-      if(typeof a.prompt==='string'&&a.prompt.length>262144||
+      const prompt=typeof a.prompt==='string'?a.prompt:typeof a.instructions==='string'?a.instructions:null;
+      if(prompt&&prompt.length>262144||
          typeof a.schedule==='string'&&a.schedule.length>65536)
         throw Error('Schedule instruction or recurrence exceeds the safe inventory limit.');
       const rule=typeof a.schedule==='string'?a.schedule:null;
       const timezone=str(a.default_timezone||a.timezone,120)||
         (rule?.match(/DTSTART;TZID=([^:;\r\n]+)/)?.[1]||null);
       items.push({id:id(a.id),title:str(a.title||a.name,300)||null,
-        prompt:typeof (a.prompt||a.instructions)==='string'?(a.prompt||a.instructions):null,
+        prompt,
         schedule:rule,timezone:timezone||null,
         bucket,status:str(a.status,50)||bucket,is_enabled:typeof a.is_enabled==='boolean'?a.is_enabled:null,
         timing_mode:str(a.timing_mode,80)||null,executor:str(a.executor,80)||null,

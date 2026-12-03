@@ -109,7 +109,7 @@
         retainedCheck?.message||(o?.lastChanged?'The last file comparison found changes in the retained v1 archive.':completed?(o.snapshot?'Migration complete. A baseline is available for file comparison.':'Migration complete. Record a first comparison point for this older import.'):'Review or resume a verified legacy archive.');
     }
     if(trashViewBinding&&(!integrityCurrent(trashViewBinding)||state.vaultPermission!=='granted')){
-      trashViewBinding=null;trashRows=[];trashSelection.clear();trashExpanded.clear();trashSelectionScope=null;trashButtons();$('trashList')?.replaceChildren();
+      trashViewBinding=null;for(const id of ['trashJobs','trashMonitorJobs'])$(id)?.replaceChildren();trashRows=[];trashSelection.clear();trashExpanded.clear();trashSelectionScope=null;trashButtons();$('trashList')?.replaceChildren();
       if($('trashListStatus'))$('trashListStatus').textContent='Reconnect the current Vault to read Trash.';
       showTrashMarker(0);
     }
@@ -1495,7 +1495,7 @@
     $('configurationRefresh').disabled=!live||!state.directory||onboardingBlocked()||state.busy||manualSubmitting||configurationLoading||!!configurationRefreshJob?.active;
     const project=valid&&globalThis.CAEConfigurationReader?.projectFor(snap,configurationProjectId);
     $('configurationDownload').disabled=!valid||configurationLoading||configurationDownloadBusy||(configurationScope==='account'?!snap.accountData&&!snap.accountDoc.original:
-      configurationScope==='workspace'?!snap.workspaceAvailable&&!snap.projects.some(p=>p.doc):!project?.doc);
+      configurationScope==='workspace'?!snap.workspaceAvailable&&!snap.projects.some(p=>p.doc):configurationScope==='schedules'?!snap.workspaceAvailable||!snap.schedulesDoc:!project?.doc);
     $('configurationDownloadAll').disabled=!valid||configurationLoading||configurationDownloadBusy||(!snap.workspaceAvailable&&!snap.accountData&&!snap.accountDoc.original&&!snap.projects.some(p=>p.doc||p.sourceText));
     if(uiView==='configuration'&&live&&state.directory&&!configurationLoading&&!valid&&
        (auto||!configurationAttempt||configurationAttempt.context!==contextGeneration||configurationAttempt.dir!==state.directory||configurationAttempt.account!==state.scope.accountId)){
@@ -1597,13 +1597,14 @@
   function renderConfiguration(){
     if(!$('configurationSection'))return;
     const snap=configurationSnapshot,valid=snap&&snap.account===configurationBinding?.account&&configurationCurrent(configurationBinding),target=$('configurationContent');
-    for(const [id,value] of [['configurationAccount','account'],['configurationWorkspace','workspace'],['configurationProjects','projects']]){
+    for(const [id,value] of [['configurationAccount','account'],['configurationWorkspace','workspace'],['configurationProjects','projects'],['configurationSchedules','schedules']]){
       $(id).classList.toggle('selected',configurationScope===value);$(id).setAttribute('aria-pressed',String(configurationScope===value));
     }
     $('configurationProjectPicker').classList.toggle('hidden',configurationScope!=='projects');
     target.replaceChildren();
     if(!valid){configurationControls();return;}
-    let model=configurationScope==='account'?snap.accountDoc:snap.workspaceDoc;
+    let model=configurationScope==='account'?snap.accountDoc:configurationScope==='schedules'?snap.schedulesDoc:snap.workspaceDoc;
+    if(!model){target.textContent='No saved scheduled tasks snapshot available.';configurationControls();return;}
     if(configurationScope==='projects'){
       const input=$('configurationSearch').value.trim().toLocaleLowerCase(),picker=$('configurationProject');
       const matches=snap.projects.filter(p=>(p.name+' '+p.id).toLocaleLowerCase().includes(input));
@@ -1624,7 +1625,9 @@
       configurationFields(group,s.fields);
       for(const c of s.cards||[]){
         const details=configurationNode('details','configuration-item');
-        details.append(configurationNode('summary','',c.title));configurationFields(details,c.fields);group.append(details);
+        details.append(configurationNode('summary','',c.title+(c.summary?' · '+c.summary:'')));configurationFields(details,c.fields);
+        for(const g of c.groups||[]){const extra=configurationNode('details','configuration-item');extra.append(configurationNode('summary','',g.title));configurationFields(extra,g.fields);details.append(extra);}
+        group.append(details);
       }
       target.append(group);
     }
@@ -1662,7 +1665,7 @@
   }
   $('modeConfiguration')?.addEventListener('click',()=>SURFACE==='popup'?openPanel('configuration'):route('configuration'));
   $('openConfiguration')?.addEventListener('click',()=>SURFACE==='popup'?openPanel('configuration'):route('configuration'));
-  for(const [id,value] of [['configurationAccount','account'],['configurationWorkspace','workspace'],['configurationProjects','projects']])
+  for(const [id,value] of [['configurationAccount','account'],['configurationWorkspace','workspace'],['configurationProjects','projects'],['configurationSchedules','schedules']])
     $(id)?.addEventListener('click',()=>{configurationScope=value;renderConfiguration();});
   $('configurationSearch')?.addEventListener('input',renderConfiguration);
   $('configurationProject')?.addEventListener('change',()=>{configurationProjectId=$('configurationProject').value||null;renderConfiguration();});
@@ -1742,7 +1745,7 @@
     try{
       const pending=chrome.runtime.sendMessage({type,...extra});
       // Read requests can expire; never automatically retry a mutating command.
-      const readOnly=['CAE_MANUAL_STATUS','CAE_SYNC_STATUS','CAE_LIBRARY_JOB_STATUS','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_UI_WORKSPACE_HISTORY','CAE_EXPORT_PREFS_GET','CAE_UI_CHAT_CACHE','CAE_VAULT_DIAGNOSTICS'].includes(type);
+      const readOnly=['CAE_MANUAL_STATUS','CAE_SYNC_STATUS','CAE_LIBRARY_JOB_STATUS','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_UI_WORKSPACE_HISTORY','CAE_EXPORT_PREFS_GET','CAE_UI_CHAT_CACHE','CAE_VAULT_DIAGNOSTICS','CAE_TRASH_STATUS'].includes(type);
       const response=readOnly?await deadline(pending,type,12000):await pending;
       if(!response?.ok)throw Object.assign(new Error(response?.error||'No response to '+type+' from the background controller.'),{code:response?.code});
       return response.result;
@@ -1898,6 +1901,14 @@
       throw Error('Verify the Workspace and grant Vault access first.');
     return state.directory;
   }
+  const traceSetting='cae.writer-diagnostics.enabled.v1';
+  chrome.storage.local.get(traceSetting).then(x=>{$('writerTraceEnabled').checked=x[traceSetting]===true;}).catch(()=>{});
+  $('writerTraceEnabled').addEventListener('change',async()=>{
+    try{await chrome.storage.local.set({[traceSetting]:$('writerTraceEnabled').checked});status('Writer diagnostic preference saved.');}catch(e){fail(e);}
+  });
+  $('exportWriterClaimsDiagnostics').addEventListener('click',async()=>{
+    try{const b=maintenanceBindingNow();const report=await deadline(ChatArchiveVault.writerDiagnostics(b.dir,b.account),'Writer Claims diagnostics',15000);maintenanceCheck(b);exportDiagnosticJson(report,'CAE-writer-claims');}catch(e){fail(e);}
+  });
   $('reviewWriterClaims').addEventListener('click',async()=>{
     resetClaimReview();const button=$('reviewWriterClaims');button.disabled=true;
     try{
@@ -1920,6 +1931,7 @@
       $('writerClaimsStatus').textContent=count+' reviewed writer claim(s) removed. No archive indexes were deleted.';
       await syncCommand('CAE_SYNC_WAKE',{accountId:binding.account}).catch(()=>{});
       await syncCommand('CAE_MANUAL_WAKE',{accountId:binding.account}).catch(()=>{});
+      await syncCommand('CAE_TRASH_WAKE',{accountId:binding.account}).catch(()=>{});
       status('Writer claims cleared. Monitoring and queued jobs can retry.');
     }catch(e){$('writerClaimsStatus').textContent=e.message;fail(e);}
   });
@@ -2268,6 +2280,18 @@
         retained_jobs:jobs.length,exported_at:new Date().toISOString(),jobs},'CAE-manual-job-diagnostics');
     }catch(e){fail(e);}finally{button.disabled=false;}
   });
+  $('reconcileWriterReceipts')?.addEventListener('click',async()=>{
+    const button=$('reconcileWriterReceipts');button.disabled=true;let unlock,release;
+    try{
+      const dir=verifiedClaimDirectory(),account=state.scope.accountId,b={dir,account,context:contextGeneration};
+      maintenanceCheck(b);unlock=await ChatArchiveVault.acquireLock(true);if(!unlock)throw Error('Writer busy; review receipts later.');
+      release=await ChatArchiveVault.acquireVaultGuard(dir,unlock,{workspaceId:account,operation:'manual_export',trigger:'recovery'});maintenanceCheck(b);
+      const reg=await ChatArchiveVault.registeredWorkspace(dir,account);if(!reg)throw Error('Registered Workspace required.');
+      const v=await ChatArchiveVault.openStore(dir,{requireGuard:true});await v.useWorkspace(reg.prefix,account);maintenanceCheck(b);
+      const result=await v.reconcileVerifiedReceipts();maintenanceCheck(b);
+      status('Reconciled '+result.reconciled.length+' of '+result.unresolved_before+' unresolved receipts; uncertain records retained. No payload removed.');
+    }catch(e){fail(e);}finally{try{await release?.();}catch(e){fail(e);}finally{await unlock?.();button.disabled=false;}}
+  });
   $('exportWriterTransactions')?.addEventListener('click',async()=>{
     const button=$('exportWriterTransactions'),line=$('writerTransactionsStatus');button.disabled=true;
     try{
@@ -2277,6 +2301,7 @@
       const report=await ChatArchiveVault.inspectTransactions(dir,account,{check});check();
       const rows=await ChatArchiveVault.inspectWriterClaims(dir);check();
       report.writer_claims=ChatArchiveVault.writerClaimSummary(rows,account);
+      if(ChatArchiveVault.writerDiagnostics){try{report.writer_diagnostics=await ChatArchiveVault.writerDiagnostics(dir,account);}catch{report.writer_diagnostics={status:'unavailable'};}check();}
       report.extension_version=chrome.runtime.getManifest().version;
       const [sync,library]=await Promise.allSettled([syncCommand('CAE_SYNC_STATUS',{accountId:account}),syncCommand('CAE_LIBRARY_JOB_STATUS',{accountId:account,withCatalog:false})]);check();
       const c=sync.status==='fulfilled'?sync.value:null,l=library.status==='fulfilled'?library.value:null;
@@ -2464,32 +2489,39 @@
     // Modal is asynchronous; revalidate the exact original selection and scope.
     if(trashRestoring||trashReading||!integrityCurrent(b)||trashViewBinding?.account!==b.account||trashViewBinding?.context!==b.context||trashViewBinding?.dir!==b.dir||selected.some(r=>!trashRows.some(x=>trashToken(x)===trashToken(r))||!trashSelection.has(trashToken(r))))return;
     trashRestoring=true;trashButtons();
-    let unlock,release,done=0;const failures=[];
+    const requestId=crypto.randomUUID();
     try{
-      if(state.vaultPermission!=='granted'||state.busy||manualJob?.active||state.libraryJob?.job?.active||onboardingBlocked()||maintenanceBusy)throw Error('Finish active jobs and reconnect the reviewed Vault.');
-      const V=ChatArchiveVault;unlock=await V.acquireLock(true);if(!unlock)throw Error('Vault busy; retry after the writer releases it.');
-      maintenanceCheck(b);release=await V.acquireVaultGuard(b.dir,unlock,{workspaceId:b.account,operation:'manual_export'});maintenanceCheck(b);
-      const reg=await V.registeredWorkspace(b.dir,b.account);if(!reg||reg.prefix!==b.prefix)throw Error('Workspace registration changed.');
-      for(const entry of selected){
-        maintenanceCheck(b);const [id,row]=entry;
-        try{
-          const store=await V.openStore(b.dir,{requireGuard:true});await store.useWorkspace(reg.prefix,b.account);maintenanceCheck(b);
-          const out=purge?await store.purgeTrash(row.kind==='file'?'file':'chat',id,row):await (row.kind==='file'?store.restoreSource(id,row):store.restoreChat(id,row));
-          if(![purge?'deleted':'saved','recovered'].includes(out.status))throw Error(out.reason||'Operation not completed.');
-          done++;trashSelection.delete(trashToken(entry));
-        }catch(e){failures.push((row.title||id)+': '+e.message);}
+      maintenanceCheck(b);
+      if(state.vaultPermission!=='granted'||onboardingBlocked()||maintenanceBusy)throw Error('Reconnect the reviewed Vault and finish maintenance.');
+      await ChatArchiveManualStore.bind(requestId,b.dir);maintenanceCheck(b);
+      const items=selected.map(([id,row])=>({id,kind:row.kind==='file'?'file':'chat',path:row.path,sha256:row.sha256,bytes:row.bytes,deleted_at:row.deleted_observed_at}));
+      const job=await syncCommand('CAE_TRASH_SUBMIT',{options:{requestId,accountId:b.account,prefix:b.prefix,action:purge?'purge':'restore',confirmed:purge,items}});
+      if(integrityCurrent(b)){for(const r of selected)trashSelection.delete(trashToken(r));status('Trash job accepted: '+items.length+' item(s). It will run when the Writer is free.');await refreshTrashJobs();}
+    }catch(e){fail(e);}
+    finally{trashRestoring=false;trashButtons();}
+  }
+  let trashJobsRead=null;
+  async function refreshTrashJobs(){
+    const b=trashViewBinding;if(!integrityCurrent(b))return;
+    if(trashJobsRead)return trashJobsRead;
+    const p=(async()=>{try{
+      const rows=await syncCommand('CAE_TRASH_STATUS',{accountId:b.account});if(trashViewBinding!==b||!integrityCurrent(b)||!Array.isArray(rows))return;
+      const jobs=rows.filter(j=>j.prefix===b.prefix&&j.epoch===b.epoch),recent=jobs.filter(j=>j.active).concat(jobs.filter(j=>!j.active).slice(-1));
+      for(const id of ['trashJobs','trashMonitorJobs']){
+        const target=$(id);if(!target)continue;target.replaceChildren();
+        for(const j of recent){const el=document.createElement('div'),label=document.createElement('p');label.className='hint';label.textContent=(j.action==='purge'?'Delete':'Restore')+' · '+j.status+' · '+j.done+'/'+j.total+' · '+j.message;el.append(label);
+          if(j.active){const cancel=document.createElement('button');cancel.textContent='Cancel remaining';cancel.className='small';cancel.addEventListener('click',async()=>{if(!integrityCurrent(b))return;try{await syncCommand('CAE_TRASH_CANCEL',{accountId:b.account,jobId:j.id});await refreshTrashJobs();}catch(e){fail(e);}});el.append(cancel);}
+          if(j.failed){const info=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('ul');summary.textContent=j.failed+' item(s) not completed';for(const r of j.results.filter(r=>r.status==='failed')){const li=document.createElement('li');li.textContent=r.reason;body.append(li);}info.append(summary,body);el.append(info);}
+          target.append(el);
+        }
       }
-    }catch(e){failures.push(e.message);}
-    finally{try{await release?.();}finally{await unlock?.();trashRestoring=false;trashButtons();}}
-    if(!integrityCurrent(b))return;
-    await refreshChatVault(true);await refreshLibraryState(true).catch(()=>{});await readTrash(true);
-    status((purge?'Deleted permanently: ':'Restored locally: ')+done+' of '+selected.length+'. '+(failures.length?'Not completed: '+failures.join('; '):'Provider data unchanged.'));
+    }catch{/* The saved Trash list remains available during controller restart. */}})().finally(()=>{if(trashJobsRead===p)trashJobsRead=null;});trashJobsRead=p;return p;
   }
   async function readTrash(force=false){
     const list=$('trashList'),line=$('trashListStatus');if(!line)return;
     const b={dir:state.directory,account:state.scope?.accountId,context:contextGeneration};
     if(!b.dir||!b.account||state.vaultPermission!=='granted'||!integrityCurrent(b)){
-      trashViewBinding=null;trashSeenKey=null;trashRows=[];trashSelection.clear();trashExpanded.clear();trashSelectionScope=null;showTrashMarker(0);list.replaceChildren();trashButtons();line.textContent='Reconnect the current Vault to read Trash.';return;
+      trashViewBinding=null;for(const id of ['trashJobs','trashMonitorJobs'])$(id)?.replaceChildren();trashSeenKey=null;trashRows=[];trashSelection.clear();trashExpanded.clear();trashSelectionScope=null;showTrashMarker(0);list.replaceChildren();trashButtons();line.textContent='Reconnect the current Vault to read Trash.';return;
     }
     if(trashRestoring){trashReadQueued=true;return;}
     if(trashReading){trashReadQueued=trashReadQueued||force||trashViewBinding?.dir!==b.dir||trashViewBinding?.account!==b.account||trashViewBinding?.context!==b.context;return;}
@@ -2503,6 +2535,8 @@
       if(!current())return;
       if(!reg||!ledger){trashRows=[];trashSelection.clear();trashExpanded.clear();showTrashMarker(0);list.replaceChildren();line.textContent='This workspace has no saved chat index.';return;}
       b.prefix=reg.prefix;
+      const manifest=await v.readJson(b.dir,globalThis.CAEVaultLayout.workspaceManifest(reg.prefix));if(!current())return;
+      b.epoch=JSON.stringify([manifest?.created_at,ledger.created_at]);
       const evidence=CAEUIChatListCache.vaultEvidence(ledger,b.account,reg.prefix);
       if(!evidence)throw Error('The workspace chat index could not be verified.');
       const resources=await v.readIndex(b.dir,reg.prefix,b.account);
@@ -2538,6 +2572,7 @@
         // the exact rows read. Later arrivals remain new.
         if(current()&&uiView==='trash'){await chrome.storage.local.set({[key]:markers});if(current())showTrashMarker(0);}
       }else showTrashMarker(newCount);
+      if(current())refreshTrashJobs().catch(()=>{});
       if(current())line.textContent=chatCount+' chat(s), '+(rows.length-chatCount)+' file(s) in Trash.'+(newCount?' '+newCount+' new.':'')+(Object.values(evidence.records).some(r=>!r)?' Some index records could not be verified.':'');
     }catch(e){if(current()){trashRows=[];trashSelection.clear();list.replaceChildren();showTrashMarker(0);line.textContent=e.message;}}
     finally{trashReading=false;trashButtons();if(trashReadQueued){trashReadQueued=false;readTrash(true).catch(()=>{});}}
@@ -2546,6 +2581,7 @@
   $('restoreTrashSelected').addEventListener('click',()=>actOnTrash(false).catch(fail));
   $('deleteTrashSelected').addEventListener('click',()=>actOnTrash(true).catch(fail));
   $('reloadTrash')?.addEventListener('click',()=>readTrash(true).catch(fail));
+  globalThis.chrome?.storage?.onChanged?.addListener((changes,area)=>{if(area==='local'&&changes['cae.trash-jobs.v1']){refreshTrashJobs().catch(()=>{});refreshChatVault(true).catch(()=>{});refreshLibraryState(true).catch(()=>{});readTrash(true).catch(()=>{});}});
   $('openMigrationAssistant')?.addEventListener('click',()=>openMigrationAssistant(false));
   $('legacyImportConfirmed')?.addEventListener('change',async()=>{
     if(!$('legacyImportConfirmed').checked){legacyPrepared=false;refreshLegacyButtons();return;}

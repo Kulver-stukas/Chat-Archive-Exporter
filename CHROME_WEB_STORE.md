@@ -1,6 +1,6 @@
 # Chrome Web Store listing — v0.2.0 finalization
 
-Status: RC6.3 listing copy (2026-12-03), intended for the existing extension listing under the name **Chat Archive Exporter**. Not submitted. Publication requires publisher access and verification of the exact release package.
+Status: 0.2.0.29 listing copy (2026-12-03), intended for the existing extension listing under the name **Chat Archive Exporter**. Not submitted. Publication requires publisher access and verification of the exact release package.
 
 ## Short description
 
@@ -28,7 +28,7 @@ CAE archives several categories of information:
 • Documents: supported Deep Research reports, Writing Blocks, and Canvas content where available.
 • Projects: descriptions, custom instructions, source inventories, and accessible original files.
 • File libraries: inventories of uploaded and generated files and images, with selected originals stored locally.
-• Personalization and configuration: available account preferences, custom instructions, style settings, project configuration, schedules, plugin and skill references, and connected-source metadata.
+• Personalization and configuration: available account preferences, custom instructions, style settings, project configuration, schedules, plugin and skill references, and connected-source metadata. A dedicated read-only Schedules view shows saved task instructions and recurrence rules, with Markdown export.
 
 YOUR ARCHIVE, YOUR FILES
 
@@ -42,7 +42,7 @@ MANUAL EXPORT AND ARCHIVE MANAGEMENT
 
 Export a complete conversation, selected messages, multiple chats, available original attachments, or saved configuration as Markdown or ZIP.
 
-The side panel provides access to conversations, file inventories, saved configuration, activity logs, and Vault maintenance tools.
+The side panel provides access to conversations, file inventories, saved configuration, activity logs, and Vault maintenance tools. Confirmed local Trash deletion and restoration can be queued while the Vault writer is occupied.
 
 DESIGNED FOR EXTERNAL TOOLS
 

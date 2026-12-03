@@ -35,12 +35,17 @@ with sync_playwright() as p:
           ChatArchiveVault.readIndex=async()=>({sources:{[__ui.scope.accountId+'|library:file_0001']:__ui.trashFile}});
           ChatArchiveVault.inspectTransactions=async()=>({complete:true,counts:{committed:1,aborted:0,unresolved:0,invalid:0}});
           ChatArchiveVault.inspectWriterClaims=async()=>[];ChatArchiveVault.writerClaimSummary=()=>({count:0});
+          ChatArchiveVault.writerDiagnostics=async()=>({schema:"cae.writer-diagnostics.v1",claims:[],history:[]});
           __ui.sync={enabled:true,status:'idle',scope:'active',monitoring:{last_complete_chat_scan:'2026-12-02T12:00:00Z',next_chat_scan:1796213700000,inventory_status:'complete',missing_candidates:1,absence_counts:[1,0,0],scheduler_history:[{status:'idle'}],lifecycle_history:[]}};
           __ui.items[0].title='Long prompt '.repeat(100);
-          chrome.runtime.getManifest=()=>({version:'0.2.0.28',version_name:'0.2.0 rev.7.3 RC6.3'});
+          chrome.runtime.getManifest=()=>({version:'0.2.0.29',version_name:'0.2.0 rev.7.3'});
           CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};
           ChatArchiveVault.restoreDirectory().then(d=>{d.isSameEntry=async other=>d===other;});
           ChatArchiveVault.deadline=async p=>p;
+          const C=CAEConfigurationDocument,F=CAEConfigurationProfiles.chatgpt,A=__ui.scope.accountId;
+          const raw={schema:'cae.workspace-configuration.v1',active_scope:{account_id:A},captured_at:'2026-12-03T12:00:00Z',schedules:{complete:true,status:'complete',items:[{id:'sample',title:'Example scheduled task',prompt:'Exact saved task instructions',schedule:'DTSTART;TZID=America/New_York:20261203T080000\\nRRULE:FREQ=DAILY',is_enabled:true}]}};
+          CAEConfigurationReader={...CAEConfigurationReader,load:async()=>({account:A,accountData:null,accountDoc:C.doc('Account',A,null,[]),workspaceAvailable:true,workspaceDoc:F.workspaceModel(raw,A),schedulesDoc:F.schedulesModel(raw,A),projects:[],warnings:[]})};
+
         ''')
         pg.add_script_tag(content=(root/'panel.js').read_text());pg.wait_for_function("document.querySelector('#scope').textContent.includes('Test workspace')")
         return pg,errors
@@ -61,7 +66,7 @@ with sync_playwright() as p:
     assert pg.locator('#syncSection #libraryMonitor').is_visible()
     assert pg.locator('#statusBar #serviceBack').is_visible()
     assert pg.locator('#syncScope').is_hidden()
-    assert pg.locator('.version').inner_text().endswith('RC6.3 (0.2.0.28)')
+    assert pg.locator('.version').inner_text().endswith('rev.7.3 (0.2.0.29)')
     assert pg.locator('#fullSettings').evaluate("e=>e.closest('section')===Array.from(document.querySelectorAll('main>[data-view=settings]')).at(-1)")
     assert pg.evaluate("document.body.scrollHeight <= 590")
     initial=pg.evaluate("__ui.calls.filter(x=>x.type==='CAE_LIBRARY_JOB_MONITOR'||x.type==='CAE_SYNC_PAUSE').length")
@@ -96,7 +101,16 @@ with sync_playwright() as p:
     pa.locator('#modeAll').click();assert pa.locator('#allSection').is_visible()
     pa.locator('#modeCurrent').click();pa.wait_for_function("document.querySelector('#currentTitle').textContent.length>500")
     assert pa.locator('#currentTitle').evaluate("e=>getComputedStyle(e).whiteSpace==='nowrap'&&getComputedStyle(e).textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth")
-    pa.locator('#openTools').click()
+    pa.locator('#modeConfiguration').click();pa.locator('#configurationSchedules').click()
+    pa.wait_for_function("document.querySelector('#configurationContent').textContent.includes('Example scheduled task')")
+    pa.locator('#configurationContent details summary').first.click()
+    assert pa.locator('#configurationContent').get_by_text('Exact saved task instructions',exact=True).is_visible()
+    assert pa.locator('#configurationContent').get_by_text('Daily',exact=True).is_visible()
+    pa.locator('#openTools').click();pa.locator('#writerTraceEnabled').check()
+    assert pa.evaluate("__ui.local['cae.writer-diagnostics.enabled.v1']") is True
+    with pa.expect_download() as claim:
+        pa.locator('#exportWriterClaimsDiagnostics').click()
+    assert json.loads(Path(claim.value.path()).read_text())['schema']=='cae.writer-diagnostics.v1'
     with pa.expect_download() as d:
         pa.locator('#exportWriterTransactions').click()
     report=json.loads(Path(d.value.path()).read_text())
