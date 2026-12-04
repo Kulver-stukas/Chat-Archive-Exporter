@@ -14,7 +14,7 @@
   const idPattern=/^[a-z][a-z0-9_-]{0,63}$/;
   const knownOperations=Object.freeze(['status','listAll','getChat','getWorkspaceSnapshot','sourceLocation','backgroundPage','libraryInventory','libraryPage','assetLocation','attachmentLocation','conversationLifecycle']);
   function verifiedScope(scope, providerId, expectedAccountId, allowLegacy=false){
-    return Boolean(scope?.observed && scope.accountId &&
+    return Boolean(scope?.observed === true && typeof scope.accountId==='string' && scope.accountId.trim() &&
       (scope.providerId===providerId || (allowLegacy && scope.providerId==null)) &&
       (expectedAccountId===undefined || scope.accountId===expectedAccountId));
   }
@@ -44,8 +44,24 @@
     const map=new Map();
     for(const entry of descriptors){const d=defineProvider(entry);if(map.has(d.id))throw Error('Duplicate provider: '+d.id);map.set(d.id,d);}
     const legacy=map.get(legacyId);if(!legacy)throw Error('Legacy provider is not registered.');
+    function resolve(url){const candidates=Array.from(map.values()).filter(p=>p.matchesUrl(url));return candidates.length===1?candidates[0]:null;}
+    function identityFor(providerId,scope){return map.has(providerId)?workspaceIdentity(providerId,scope,providerId===legacy.id):null;}
+    // A tab host identifies an adapter, not an authenticated workspace. A
+    // binding must match both; never route new providers through legacy jobs.
+    function bind(url,scope,expected){
+      const descriptor=resolve(url);
+      if(!descriptor)return {ok:false,reason:'unsupported_host'};
+      const identity=identityFor(descriptor.id,scope);
+      if(!identity)return {ok:false,reason:'unverified_scope'};
+      if(expected&&(expected.providerId!==identity.providerId||expected.accountId!==identity.accountId))return {ok:false,reason:'scope_changed'};
+      return Object.freeze({ok:true,descriptor,identity,key:identityKey(identity)});
+    }
+    function clientFor(providerId,getImplementation){
+      const d=map.get(providerId);if(!d)throw Error('Unknown provider.');
+      return operationClient(d,getImplementation);
+    }
     return Object.freeze({legacy,get:id=>map.get(id)||null,list:()=>Array.from(map.values()),
-      resolve(url){const candidates=Array.from(map.values()).filter(p=>p.matchesUrl(url));return candidates.length===1?candidates[0]:null;},
+      resolve,identityFor,bind,clientFor,
       isLegacyUrl:(url,options)=>legacy.matchesUrl(url,options)&&Array.from(map.values()).filter(p=>p.matchesUrl(url)).length===1,
       verified:(scope,expectedAccountId)=>verifiedScope(scope,legacy.id,expectedAccountId,true),
       identity:scope=>workspaceIdentity(legacy.id,scope,true),

@@ -1,7 +1,8 @@
 globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
   'use strict';
   if (globalThis.__CAE_CONTENT_BOOT_VERSION === runningVersion) return;
-  const providerApi=globalThis.ChatArchiveProviders.legacyApi(()=>globalThis.ChatArchiveApi);
+  const provider=globalThis.ChatArchiveProviders.legacy;
+  const providerApi=globalThis.ChatArchiveProviders.clientFor(provider.id,()=>globalThis.ChatArchiveApi);
   const allowedTypes = new Set(['CAE_STATUS', 'CAE_LIST', 'CAE_GET_CHAT', 'CAE_CONTEXT',
     'CAE_SOURCE_START', 'CAE_SOURCE_READ', 'CAE_SOURCE_CLOSE', 'CAE_BG_PAGE', 'CAE_LIBRARY_INVENTORY', 'CAE_LIBRARY_PAGE', 'CAE_LIBRARY_CANCEL', 'CAE_ASSET_START', 'CAE_ATTACHMENT_START','CAE_CONVERSATION_LIFECYCLE']);
   let sourceOwner = null;
@@ -91,7 +92,7 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
   try {
     runtime.onMessage.addListener((msg, sender, reply) => {
       if (msg?.type === 'CAE_BRIDGE_PING' && (!sender?.id || sender.id === runtime.id)) {
-        reply({ok: true, version: runningVersion});
+        reply({ok: true, version: runningVersion, providerId:provider.id});
       }
       return false;
     });

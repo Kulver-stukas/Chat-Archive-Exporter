@@ -1,20 +1,27 @@
-/* Compare actual export and inventory outputs against the fixed Beta 2 fixture.
- * Never regenerate the expected result to hide a difference. */
+/* Compare the complete output to the accepted stable 0.2.0.29 runtime.
+ * The original Beta 2 snapshot stays pinned by runtime-release-baseline.
+ * Only random transaction/operation UUID values are normalized; receipt
+ * contents, committed phases, payload bytes and index evidence are covered. */
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
-const expected=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/v0.1.9-beta.2-parity.json'),'utf8'));
-const actual=JSON.parse(cp.execFileSync(process.execPath,[path.join(__dirname,'parity-capture.js'),path.resolve(__dirname,'..')],{encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024}));
-// The fake filesystem advances an integer clock on each file creation. Two
-// writer claims are created and their JSON is committed before metadata files are created.
-// Allow precisely that observed test-clock delta, not arbitrary index changes.
-const indexPath='ChatGPT/.chat-archive/index.json';
-const oldIndex=JSON.parse(Buffer.from(expected.vault[indexPath],'base64'));
-const newIndex=JSON.parse(Buffer.from(actual.vault[indexPath],'base64'));
-const keys=Object.keys(oldIndex.metadata);assert.equal(keys.length,2);
-for(const key of keys){
- assert.equal(newIndex.metadata[key].local_last_modified,oldIndex.metadata[key].local_last_modified+4,'Expected claim-creation and JSON commit clock offset: '+key);
- newIndex.metadata[key].local_last_modified=oldIndex.metadata[key].local_last_modified;
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto');
+function digests(snapshot){
+ const vault={},receipts=[],ids=new Set(),ops=new Map();
+ for(const [p,v] of Object.entries(snapshot.vault)){
+  if(!p.includes('/.cae/transactions/')){vault[p]=v;continue;}
+  const r=JSON.parse(Buffer.from(v,'base64').toString('utf8'));
+  assert.match(r.id,/^[a-f0-9-]{36}$/);assert.match(r.operation_id,/^[a-f0-9-]{36}$/);assert(p.endsWith('/tx-'+r.id+'.json'));assert(!ids.has(r.id));ids.add(r.id);
+  assert.equal(r.phase,'committed');assert.equal(r.account_id,'workspace-one');
+  ops.set(r.operation_id,(ops.get(r.operation_id)||0)+1);
+  delete r.id;delete r.operation_id;receipts.push(JSON.stringify(r));
+ }
+ const parts={...snapshot,vault,receipts:receipts.sort(),operations:[...ops.values()].sort((a,b)=>a-b)};
+ return Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex')]));
 }
-actual.vault[indexPath]=Buffer.from(JSON.stringify(newIndex,null,2)+'\n').toString('base64');
-assert.deepEqual(actual,expected,'Functional parity with v0.1.9 Beta 2 changed');
-console.log('PASS: original Beta 2 snapshot; Markdown, ZIP contents, Vault bytes/indexes and Library placements identical except two explicitly checked synthetic mtime offsets');
+if(require.main===module){
+ require('./runtime-release-baseline').verify();
+ const actual=JSON.parse(cp.execFileSync(process.execPath,[path.join(__dirname,'parity-capture.js'),path.resolve(__dirname,'..')],{encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024}));
+ const expected=require('./fixtures/v0.2.0.29-functional-digests.json');
+ assert.deepEqual(digests(actual),expected.digests,'Functional output differs from accepted stable runtime');
+ console.log('PASS: stable normalized chat, full/selected Markdown, ZIP contents, exact Vault paths/bytes/indexes, committed receipt evidence and Library catalog');
+}
+module.exports={digests};

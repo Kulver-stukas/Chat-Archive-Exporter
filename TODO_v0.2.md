@@ -10,9 +10,22 @@ The three field reports contain 3,815 committed, 3 aborted, 19 unresolved and ze
 
 The outstanding finalization work remains open below as maintenance, not as a claim of completed functionality. Verified v1 retirement is still read-only; no automatic deletion of old archives. Do not close umbrella issues merely because the stable designation changed.
 
-## Proposed next development sequence — Claude as the second real provider
+## Accepted next milestone — 0.2.1 Provider Architecture (2026-12-04)
 
-The plan is proposed for maintainer review; it does not start a new implementation or authorize additional browser host permissions by itself.
+The maintainer accepted the proposed Claude-first sequence. First development candidate: 0.2.1 rev.1 (manifest 0.2.1.1), separate branch from stable 0.2.0.29. See release-notes/v0.2.1.1.md.
+
+- [x] Registry binding and profile-specific bridge recovery; common Writer profile factory and verified synthetic second provider (same workspace/chat IDs, separate registrations, original bytes and receipts).
+- [x] Restore four frozen-runtime checks against the accepted stable tree and functional parity against the actual stable v2 output. Historical fixtures remain immutable. Local regression 118/123, no new failures.
+- [ ] Repair and re-run chat-incremental, common-vault-writer, sync-controller, vault-migration-v2, vault-stream against current guarded v2 semantics; retain safety/fault-injection assertions. No future release gate waiver.
+- [x] #18 reference-only candidate: extract ordered image_group metadata and preserve explicit provenance, incomplete status and selection behavior; no new network requests.
+- [ ] Validate real sanitized image_group fixture (Paint Tin Design) and verify additional source-page/CDN shapes; add generalized renderer and completeness/self-check as needed. Binary capture deferred.
+- [ ] Claude read-only discovery: verify organization/account identity, paginated chat/project inventory, active branch and message ordering, user-visible thinking, tool/artifact/original metadata. No Memory, provider mutation, signed URLs or credentials persisted. Do not activate live adapter until scope/permissions and tests are ready.
+- [ ] Finish provider-neutral routing in panel/worker/jobs, capability UI, monitor/lifecycle and profile-bound transport; physical Chrome/Edge, same Vault two-profile tests and account switches. No redesign of existing v2 paths.
+- [ ] Keep #6/#19 field recovery, whole-Project lifecycle, read-only v1 retirement and residual #16 as maintenance; search, collections, RAG and semantic indexing are future read-only Explorer work, not prerequisites for Claude.
+
+## Agreed development sequence — Claude as the second real provider
+
+This sequence was approved on 2026-12-04; no additional browser host permissions are authorized by the plan alone.
 
 1. **Stable maintenance (0.2.0.x, only as needed).** Triage the ten remaining failing suites by actual violated invariants vs outdated frozen fixtures, fix genuine correctness defects before shipping new provider support, preserve equivalent coverage. Reproduce receipt reconciliation on a disposable copy: classify 19 unresolved historical receipts, do not purge ambiguous data, check physical two-profile recovery. Keep whole-Project lifecycle, verified optional v1 retirement, remaining #16 and #18 in the backlog. Do not make cosmetic/coverage-only items prerequisites for adapter research.
 2. **Provider boundary (development branch).** Audit residual ChatGPT assumptions in registry helpers, content/tab dispatch, worker/panel, job scope, storage/lock namespaces, lifecycle evidence, original locators, configuration and Markdown. Use capability-driven UI, explicit provider/workspace identity and stable opaque IDs. Preserve the existing ChatGPT Vault layout and backward compatibility; do not create a new schema merely for the second adapter. Exercise a synthetic second provider through the same Current/export/Vault path with equal IDs in separate providers, two same-name workspaces, account switches, permissions, and interrupted writes. Do not extend abstract interfaces beyond the first actual Claude needs.

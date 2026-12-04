@@ -10,7 +10,7 @@ assert.equal(chrome.runtime.onConnect.calls.length,1,'duplicate injection must n
 assert.equal(chrome.runtime.onMessage.calls.length,1);
 let reply;
 chrome.runtime.onMessage.calls[0]({type:'CAE_BRIDGE_PING'},{id:'same'},r=>reply=r);
-assert.deepEqual(JSON.parse(JSON.stringify(reply)),{ok:true,version:'0.1.6.4'});
+assert.deepEqual(JSON.parse(JSON.stringify(reply)),{ok:true,version:'0.1.6.4',providerId:'chatgpt'});
 for(let n=0;n<3;n++)vm.runInContext(fs.readFileSync(path.join(__dirname,'../sync-watch.js'),'utf8'),sandbox);
 assert.equal(hello,1,'watcher must not double-register or send redundant startup HELLO');
 assert.equal(chrome.runtime.onMessage.calls.length,2);
