@@ -1,80 +1,43 @@
-# Chrome Web Store listing — v0.2.0 finalization
+# Chrome Web Store listing for v0.2.0.29
 
-Status: 0.2.0.29 first stable release listing copy (maintainer acceptance 2026-12-04), for the existing extension listing under the name **Chat Archive Exporter**. Keep the existing extension ID and numeric manifest version. Actual Store submission and approval have not been verified; the accepted runtime package remains unchanged.
+## Name
 
-## Short description
+Chat Archive Exporter
+
+## Short description (manifest)
 
 Keep ChatGPT chats, files and settings in a local, portable Vault with opt-in background archiving.
 
-## Detailed description
+## Detailed description (plain text)
 
-Chat Archive Exporter (CAE) is an independent, open-source extension designed to build and maintain a persistent local archive of your AI conversations, files, projects, and settings.
+Keep a local archive of your ChatGPT workspace. Choose a folder as your Vault and save conversations as Markdown, together with their project instructions, available original files and settings. Turn on background updates if you want the archive to keep up as you work. Open your files later in a text editor or Obsidian, even when ChatGPT is closed.
 
-Unlike conventional chat exporters, CAE is designed for continuous archive maintenance, not just occasional downloads of individual conversations.
+CHATS AND PROJECTS
+Save a complete conversation, selected messages, several chats or a project. CAE supports regular, archived and custom GPT chats. Markdown preserves supported code, tables, math, links, citations and visible Thinking summaries. Completed Deep Research reports, Writing Blocks and Canvas documents appear inside the conversation when ChatGPT provides their contents. Projects can include descriptions, custom instructions, a source inventory and obtainable originals, even when they contain no chats.
 
-BACKGROUND ARCHIVING
+FILES AND IMAGES
+Browse uploaded and generated files and images. See which items belong to projects and which already have a verified local copy. Select the originals you want to keep. For a portable download, export a chat as Markdown or bundle it in a ZIP with the requested available attachments and an export report.
 
-Choose a local directory as your Vault, create your initial archive, and enable optional background monitoring.
+SETTINGS AND SCHEDULED TASKS
+Inspect saved account personalization, custom instructions, workspace configuration and individual project settings. The snapshot includes available plugin, skill and connector references. Read saved scheduled tasks with their full instructions, enabled status, timezone and recurrence. Download individual Markdown documents or a configuration-only ZIP. You can read the saved snapshot locally and choose when to refresh it.
 
-CAE can keep track of new and updated conversations, refresh project and workspace configuration, and monitor changes to your file library according to your selected settings. Choose active conversations or the whole workspace, and whether to enroll only saved conversations, saved and newly created conversations, or all existing and new conversations within that scope. Initial Library inventory and original-file downloads remain under your control.
+BACKGROUND UPDATES
+Choose active and finishing conversations or the whole workspace. You decide whether automatic saving covers only chats you have saved, also includes new chats, or extends to existing chats. Library monitoring tracks catalog changes. Original Library files are downloaded when you select them. Background checks for Project Sources are a separate option. Monitoring requires a running browser, access to the signed-in workspace and permission to write to the folder.
 
-The archive can be maintained while you work in ChatGPT, without repeatedly exporting your conversations manually. Background operations require a running browser, an accessible signed-in workspace, and the necessary Vault permissions.
+VAULT MAINTENANCE
+Each verified workspace has its own archive. Checksums and write receipts help verify stored files, review conflicts and recover interrupted work. Review local Trash to restore items or permanently remove selected copies after confirmation. If you have an older CAE Vault, the migration assistant can reuse verified originals.
 
-MORE THAN CONVERSATIONS
+PRIVACY
+CAE processes data in your browser. There is no developer-operated archive server, advertising or analytics. Account and project Memory are excluded. Local Trash actions do not delete anything from ChatGPT. Availability depends on your account, workspace permissions and the data ChatGPT exposes. Chat Archive Exporter is an independent open-source project and is not affiliated with OpenAI.
 
-CAE archives several categories of information:
+## Screenshot upload order
 
-• Conversations: regular, project, archived, and custom GPT conversations, including available user-visible Thinking, citations, links, mathematical notation, and code.
-• Documents: supported Deep Research reports, Writing Blocks, and Canvas content where available.
-• Projects: descriptions, custom instructions, source inventories, and accessible original files.
-• File libraries: inventories of uploaded and generated files and images, with selected originals stored locally.
-• Personalization and configuration: available account preferences, custom instructions, style settings, project configuration, schedules, plugin and skill references, and connected-source metadata. A dedicated read-only Schedules view shows saved task instructions and recurrence rules, with Markdown export.
+English captions accompany captures of the released panel with fictional data. Upload the PNGs individually in this order.
 
-YOUR ARCHIVE, YOUR FILES
+1. [Workspace and project archive](docs/screenshots/v0.2.0.29/01-workspace.png)
+2. [Files, images and originals](docs/screenshots/v0.2.0.29/02-files.png)
+3. [Configuration and scheduled tasks](docs/screenshots/v0.2.0.29/03-configuration.png)
+4. [Selective chat export](docs/screenshots/v0.2.0.29/04-current.png)
+5. [Background monitoring](docs/screenshots/v0.2.0.29/05-monitoring.png)
 
-The Vault stores conversations and readable configuration documents in Markdown, alongside available original files and structured metadata.
-
-Vault v2 organizes data by verified workspace and uses scoped indexes, checksums, and recoverable write operations to support incremental archival, integrity verification, and migration from earlier versions.
-
-Your archived files remain accessible independently of the extension and your ChatGPT account.
-
-MANUAL EXPORT AND ARCHIVE MANAGEMENT
-
-Export a complete conversation, selected messages, multiple chats, available original attachments, or saved configuration as Markdown or ZIP.
-
-The side panel provides access to conversations, file inventories, saved configuration, activity logs, and Vault maintenance tools. Confirmed local Trash deletion and restoration can be queued while the Vault writer is occupied.
-
-DESIGNED FOR EXTERNAL TOOLS
-
-CAE uses open, locally accessible file formats rather than a proprietary cloud library.
-
-You can already browse and read archived Markdown files with external applications such as Obsidian.
-
-Future development is planned to expand this capability through documented archive interfaces and dedicated integrations for searching, organizing, analyzing, and working with archived conversations and related materials using external tools.
-
-These dedicated integrations are planned features, not part of the current version.
-
-PRIVACY AND CONTROL
-
-Data is processed in your browser and stored in your chosen local destination. CAE has no developer-operated archive server, advertising, or analytics service.
-
-Background monitoring is optional. Account and project Memory are excluded from the archive. CAE does not modify provider settings or delete conversations on the provider's servers.
-
-CURRENT SCOPE AND LIMITATIONS
-
-ChatGPT is currently the only supported provider. Additional AI providers are planned.
-
-CAE uses undocumented ChatGPT web endpoints. Availability and completeness depend on your account, workspace permissions, provider capabilities, and changes to those endpoints. Native Spaces, Pages, and Sites are outside the current archive scope.
-
-Use CAE only where you are authorized to archive the data and in accordance with applicable service terms and workspace policies. The official ChatGPT account data export remains an alternative.
-
-Chat Archive Exporter is not affiliated with, endorsed by, or maintained by OpenAI.
-
-Source code, documentation, and issue tracking are available on GitHub.
-
-## Publisher checklist (not public copy)
-
-- Retain the current listing and extension ID; remove BETA from the display name, matching the manifest. Verify the submitted numeric manifest version against the exact tested package.
-- Use current non-sensitive screenshots: Current, Chats, Files, Configuration, Activity and Tools.
-- Do not advertise automatic archival of every original file, complete provider access, native Obsidian integration, or unfinished destructive cleanup.
-- GitHub About: Persistent local archive of AI conversations, file libraries and settings, with opt-in background monitoring and a portable Markdown Vault.
+Use the existing listing and extension ID. Paste only the detailed-description body into the dashboard. The title and short description match the shipped manifest.
