@@ -69,6 +69,9 @@ const run=async function runCommonWriterFixture(code){
   await Promise.all([g.s.writeText(PA+'/_project.md','A',{kind:'metadata',key:A+'|m'}),h.s.writeText(PB+'/_project.md','B',{kind:'metadata',key:B+'|m'})]);
   const ia=await V.readIndex(root,PA,A),ib=await W.readIndex(root,PB,B);
   ok(Object.keys(ia.metadata).length===1&&Object.keys(ib.metadata).length===1&&ia.metadata[A+'|m']&&ib.metadata[B+'|m'],'independent concurrent indexes');
+  const claims=await V.inspectWriterClaims(root,A),all=V.writerClaimSummary(await V.inspectWriterClaims(root),A);
+  ok(claims.length===1&&claims[0].bucket===A,'review only the physical workspace claim bucket');
+  ok(all.some(x=>x.workspace==='other'&&x.blocks_workspace===false),'other workspace claim is informational');
   await h.release();await rejects(()=>hold(W,A),e=>e.code==='VAULT_BUSY','same workspace lock exclusive');
   const id='g-p-123456789012345678901234567890ab',id2='g-p-223456789012345678901234567890ab';
   let rows=await g.s.registerContainers(V.storage.containerSpecs([{id,name:'My Project'},{id:id2,name:'My Project'}]));

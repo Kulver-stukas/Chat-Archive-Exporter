@@ -894,14 +894,25 @@
     await check(); // Discard a page if the browser changed workspace during its request.
     return result;
   }
-  async function assetLocation(fileId, expectedAccountId, signal, conversationId = '') {
+  async function assetLocation(fileId, expectedAccountId, signal, conversationId = '', context = null) {
     const conversationFile=conversationId&&typeof fileId==='string'&&/^file[_-][a-zA-Z0-9_-]{1,120}$/.test(fileId);
     if((!window.ChatArchiveChatGPTLibraryInventory.goodFile(fileId)&&!conversationFile)||!expectedAccountId)throw Error('Invalid Library file identifier.');
     if(conversationId&&!/^[a-zA-Z0-9_-]{10,100}$/.test(conversationId))throw Error('Invalid conversation identifier.');
     const before=await status(true);
     if(!before.observed||before.accountId!==expectedAccountId)throw Object.assign(Error('Workspace changed.'),{code:'WORKSPACE_CHANGED'});
-    const j=await getJSON('/backend-api/files/download/'+encodeURIComponent(fileId)+'?inline=false'+
-      (conversationId?'&conversation_id='+encodeURIComponent(conversationId):''),0,
+    if(context?.nativeLibraryId){
+      if(!/^libfile_[A-Za-z0-9_-]{8,140}$/.test(context.nativeLibraryId))throw Error('Invalid native report Library ID.');
+      const data=await getJSON('/backend-api/files/library/files/'+encodeURIComponent(context.nativeLibraryId)+'/deep-research',0,{expectedAccountId,verifyFreshScope:true,signal});
+      const warnings=[],markdown=ChatArchiveChatGPTNormalize.nativeResearchMarkdown(data,warnings);
+      const fresh=await status(true);if(!fresh.observed||fresh.accountId!==expectedAccountId)throw Object.assign(Error('Workspace changed.'),{code:'WORKSPACE_CHANGED'});
+      return {nativeMarkdown:markdown,warnings};
+    }
+    const project=context?.projectId||'';
+    if(project&&(!conversationId||!/^g-p-[a-zA-Z0-9-]{1,120}$/.test(project)))throw Error('Invalid contextual project identifier.');
+    const suffix=context?.contextual===true&&conversationId
+      ?'?check_context_scopes_for_conversation_id='+encodeURIComponent(conversationId)+'&download_intent=false'+(project?'&gizmo_id='+encodeURIComponent(project):'')
+      :'?inline=false'+(conversationId?'&conversation_id='+encodeURIComponent(conversationId):'');
+    const j=await getJSON('/backend-api/files/download/'+encodeURIComponent(fileId)+suffix,0,
       {expectedAccountId,verifyFreshScope:true,signal});
     if(typeof j?.download_url!=='string'||!j.download_url)throw Error('No original download URL returned.');
     const session=await getSession(true),after=accountInfo(session);

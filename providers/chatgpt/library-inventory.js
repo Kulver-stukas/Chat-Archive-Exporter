@@ -61,6 +61,8 @@
       access_kind: clean(node?.access_kind, 30),
       library_file_category: clean(node?.library_file_category, 100),
       library_artifact_type: clean(node?.library_artifact_type, 100),
+      ...(node?.app_id?{app_id:clean(node.app_id,100)}:{}),
+      ...(node?.gizmo_id&&/^g-p-[a-zA-Z0-9-]{1,120}$/.test(node.gizmo_id)?{gizmo_id:node.gizmo_id}:{}),
       image_gen_attribution: node?.image_gen_attribution === true ||
         (node?.image_gen_attribution && typeof node.image_gen_attribution === 'object' &&
          Object.keys(node.image_gen_attribution).length > 0) ? true : false,
@@ -116,6 +118,8 @@
       votes.push({origin:'uploaded',evidence:`use_case:${use}`,status:'inferred'});
     if (entry.image_gen_attribution)
       votes.push({origin:'generated',evidence:'image_gen_attribution',status:'inferred'});
+    if(entry.library_artifact_type==='deep_research_report')
+      votes.push({origin:'generated',evidence:'library_artifact_type:deep_research_report',status:'confirmed'});
     if (String(entry.library_artifact_type||'').toLowerCase()==='image_gen')
       votes.push({origin:'generated',evidence:'library_artifact_type:image_gen',status:'inferred'});
     const category=String(entry.library_file_category||'').toLowerCase();
@@ -277,13 +281,15 @@
         e = {id, file_id:n.file_id, name:n.name, mime_type:n.mime_type, file_size_bytes:n.file_size_bytes,
           created_at:n.created_at, updated_at:n.updated_at, file_upload_time:n.file_upload_time, sources:['library'], gallery_ids:[], library_locations:[],
           gallery:null, library_file_category:n.library_file_category, library_artifact_type:n.library_artifact_type,
+          ...(n.app_id?{app_id:n.app_id}:{}),
           image_gen_attribution:n.image_gen_attribution, detail:null};
         byId.set(id,e);
       }
       if (!e.library_locations.some(x=>x.library_id===n.library_id && x.parent_directory_id===n.parent_directory_id)) {
         e.library_locations.push({library_id:n.library_id,parent_directory_id:n.parent_directory_id,
           folder_path:folderPath(n.parent_directory_id),access_kind:n.access_kind,
-          origination_thread_id:n.origination_thread_id,origination_message_id:n.origination_message_id});
+          origination_thread_id:n.origination_thread_id,origination_message_id:n.origination_message_id,
+          ...(n.gizmo_id?{gizmo_id:n.gizmo_id}:{})});
       }
       e.image_gen_attribution ||= n.image_gen_attribution;
     }

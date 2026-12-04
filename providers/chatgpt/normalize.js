@@ -270,6 +270,23 @@
       }
       return '('+links.join('; ')+')';
     }
+    // Deep Research uses position-specific tether_v4 citations rather than
+    // reusable DIL ref IDs. Require an exact marker at an unambiguous span.
+    for(const citation of Array.isArray(metadata.citations)?metadata.citations:[]){
+      if(citation?.citation_format_type!=='tether_v4')continue;
+      const a=citation.start_ix,b=citation.end_ix;
+      if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b))continue;
+      const spans=[];
+      for(const [x,y] of [[a,b],[points[a],points[b]]]){
+        if(!Number.isInteger(x)||!Number.isInteger(y)||!prose(x,y))continue;
+        const raw=text.slice(x,y);
+        if(!/^\uE200cite\uE202[^\uE201]+\uE201$/.test(raw)&&!/^【\d+†L\d+(?:-L?\d+)?】$/.test(raw))continue;
+        if(!spans.some(p=>p[0]===x&&p[1]===y))spans.push([x,y]);
+      }
+      const link=markdownLink(citation.metadata?.title,citation.metadata?.url);
+      if(spans.length===1&&link)assign(...spans[0],'('+link+')');
+      else warnings.push('Unresolved Deep Research citation position or destination.');
+    }
     const ambiguous=new Set();
     for(const ref of entries){
       if(!ref||typeof ref!=='object')continue;
@@ -509,6 +526,16 @@
   }
   // No evaluation of arbitrary provider-supplied regex patterns. Unsupported
   // revisions remain explicit warnings instead of guessed document bodies.
+  function nativeResearchMarkdown(raw,warnings=[]){
+    const state=parseDocumentJSON(raw?.widget_state)||parseDocumentJSON(raw?.tool_response_metadata?.venus_widget_state);
+    if(state?.status!=='completed'||!state.report_message)throw Error('Completed Deep Research report is unavailable.');
+    const msg=state.report_message;
+    if(msg.author?.role&&msg.author.role!=='assistant')throw Error('Unexpected report author.');
+    const body=typeof raw.attachment_content==='string'?raw.attachment_content:payloadText(msg);
+    const reportText=payloadText(msg);
+    if(!body.trim()||body.length>8*1024*1024||!reportText||body.trim()!==reportText.trim())throw Error('Report body is missing, inconsistent or too large.');
+    return rewriteReferences(body,msg,warnings);
+  }
   function canvasReplacement(body,update){
     const p=update?.pattern,r=update?.replacement;
     if(typeof p!=='string'||typeof r!=='string'||r.length>8*1024*1024||p.length>10000)return null;
@@ -685,7 +712,7 @@
   }
 
   const api=Object.freeze({normalizeChat,iso,payloadText,normalizeMath,rewriteReferences,outsideCode,attachmentsMarkdown,
-    attachmentReferences,safeSandboxPath,mapSandboxLinks,payloadTextWithoutFiles,writingDocuments,turnDocuments});
+    attachmentReferences,safeSandboxPath,mapSandboxLinks,payloadTextWithoutFiles,writingDocuments,turnDocuments,nativeResearchMarkdown});
   root.ChatArchiveChatGPTNormalize=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

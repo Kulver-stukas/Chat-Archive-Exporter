@@ -37,11 +37,16 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
             const location = msg.type === 'CAE_ATTACHMENT_START'
               ? await providerApi.attachmentLocation(msg.attachment, msg.expectedAccountId || '', abort.signal)
               : msg.type === 'CAE_ASSET_START'
-              ? await providerApi.assetLocation(msg.fileId, msg.expectedAccountId || '', abort.signal, msg.conversationId || '')
+              ? await providerApi.assetLocation(msg.fileId, msg.expectedAccountId || '', abort.signal, msg.conversationId || '', msg.resourceContext || null)
               : await providerApi.sourceLocation(msg.fileId, msg.projectId, msg.expectedAccountId || '', abort.signal, Boolean(msg.background));
             if (abort.signal.aborted || disconnected) throw new Error('Source transfer cancelled.');
-            transfer = ChatArchiveSourceTransfer.createTransport({ authorize: globalThis.ChatArchiveChatGPTOriginalPolicy, timeoutMs: vaultTransfer ? 20 * 60_000 : 120000 });
-            send(msg.id, { result: await transfer.open({ ...location, maxBytes: msg.maxBytes, signal: abort.signal }) });
+            if(typeof location.nativeMarkdown==='string'){
+              transfer=ChatArchiveSourceTransfer.createMarkdownTransfer(location.nativeMarkdown,msg.maxBytes,abort.signal);
+              send(msg.id,{result:{...await transfer.open(),warnings:location.warnings||[]}});
+            }else{
+              transfer = ChatArchiveSourceTransfer.createTransport({ authorize: globalThis.ChatArchiveChatGPTOriginalPolicy, timeoutMs: vaultTransfer ? 20 * 60_000 : 120000 });
+              send(msg.id, { result: await transfer.open({ ...location, maxBytes: msg.maxBytes, signal: abort.signal }) });
+            }
           } catch (error) { await closeSource(); throw error; }
         } else if (msg.type === 'CAE_SOURCE_READ') {
           if (!transfer) throw new Error('No source transfer is open.');

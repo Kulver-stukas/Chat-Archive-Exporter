@@ -39,7 +39,7 @@ function createLibraryEnvironment(){
         if(e.assetErrors[o.fileId])throw e.assetErrors[o.fileId];
         bytes=e.blobs.get(o.fileId);done=0;
         if(!bytes)throw Object.assign(Error('Original not found'),{httpStatus:404,code:'SOURCE_HTTP'});
-        return {contentType:e.assetMime[o.fileId]||'application/octet-stream',contentLength:bytes.length};
+        return {contentType:e.assetMime[o.fileId]||'application/octet-stream',contentLength:bytes.length,...(o.resourceContext?.nativeLibraryId?{representation:'native_markdown'}:{})};
       }
       if(type==='CAE_SOURCE_READ'){
         if(done===bytes.length)return {done:true,totalBytes:bytes.length};

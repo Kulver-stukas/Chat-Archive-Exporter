@@ -1,3 +1,11 @@
+## v0.2.1 rev.2 (0.2.1.2) — development checkpoint, NOT Store-ready
+
+- Workspace-scoped claim review/cleanup and integrity evidence; disjoint workspace claims are informational.
+- Monitoring intent accepted locally while Writer is occupied; Chat activation and pause receipts are deferred safely.
+- Initial manual native Library report Markdown export, contextual original retrieval and per-resource forbidden-download isolation (#21).
+- Synthetic resource and monitoring safety tests, new immutable runtime delta fixture. Local regression 120/125; five inherited failures remain.
+- #22 automatic file archiving is not exposed; full provider routing, authenticated UAT and release gates remain outstanding. No new permissions or Vault schema migration.
+
 ## v0.2.1 rev.1 (0.2.1.1) — development candidate
 
 - Explicit provider/workspace binding and versioned provider bridge recovery.

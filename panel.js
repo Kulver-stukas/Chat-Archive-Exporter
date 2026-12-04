@@ -1062,7 +1062,7 @@
     $('libraryResume').classList.toggle('hidden',!j?.job||!['waiting_for_tab','permission_required','error','retry_wait','cooldown'].includes(j.job.status));
     const pending=pendingRestore();
     $('libraryMonitorOnStart').disabled=onboardingBlocked();
-    $('libraryMonitor').disabled=popupMonitoringApplying||onboardingBlocked()||active||!verified||!(pending?restored.saved.hasInventory:j?.baseline_at);
+    $('libraryMonitor').disabled=popupMonitoringApplying||onboardingBlocked()||!verified||!(pending?restored.saved.hasInventory:j?.baseline_at);
     if(popupLibraryDraft&&(popupLibraryDraft.account!==state.scope?.accountId||popupLibraryDraft.dir!==state.directory||migrationHeld()))popupLibraryDraft=null;
     if(!pending||migrationHeld())$('libraryMonitor').checked=quickLibraryDirty()?popupLibraryDraft.enabled:!migrationHeld()&&!!j?.enabled;
     if(SURFACE==='popup')updateSyncApply();
@@ -1913,10 +1913,10 @@
     resetClaimReview();const button=$('reviewWriterClaims');button.disabled=true;
     try{
       const dir=verifiedClaimDirectory(),account=state.scope.accountId,context=contextGeneration;
-      const rows=await deadline(ChatArchiveVault.inspectWriterClaims(dir),'Writer claim review',10000);
+      const rows=await deadline(ChatArchiveVault.inspectWriterClaims(dir,account),'Writer claim review',10000);
       if(state.directory!==dir||state.scope?.accountId!==account||context!==contextGeneration)throw Error('Workspace changed; review again.');
       reviewedClaims=rows;reviewedBinding={dir,account,context};
-      $('writerClaimsStatus').textContent=rows.length?rows.length+' writer claim(s): '+ChatArchiveVault.writerClaimSummary(rows,account).map(r=>r.owner+' / '+r.workspace+' workspace / '+r.operation+' / '+(r.ageSeconds==null?'age unknown':r.ageSeconds+' s old')).join('; ')+'. Age does not prove a writer has stopped.':'No writer claims found.';
+      $('writerClaimsStatus').textContent=rows.length?rows.length+' writer claim(s): '+ChatArchiveVault.writerClaimSummary(rows,account).map(r=>r.owner+' / '+r.workspace+' workspace / '+r.operation+' / '+(r.ageSeconds==null?'age unknown':r.ageSeconds+' s old')).join('; ')+'. Age does not prove a writer has stopped.':'No writer claims found for this workspace.';
       if(rows.length)$('writerClaimsConfirm').classList.remove('hidden');
     }catch(e){$('writerClaimsStatus').textContent=e.message;fail(e);}finally{button.disabled=false;}
   });
@@ -1927,7 +1927,7 @@
       const dir=verifiedClaimDirectory();
       if(!binding||dir!==binding.dir||state.scope.accountId!==binding.account||contextGeneration!==binding.context)throw Error('Workspace changed; review again.');
       // Do not race a timeout against deletion; wait for the actual result.
-      const count=await ChatArchiveVault.clearWriterClaims(dir,rows,confirmed);
+      const count=await ChatArchiveVault.clearWriterClaims(dir,rows,confirmed,binding.account);
       $('writerClaimsStatus').textContent=count+' reviewed writer claim(s) removed. No archive indexes were deleted.';
       await syncCommand('CAE_SYNC_WAKE',{accountId:binding.account}).catch(()=>{});
       await syncCommand('CAE_MANUAL_WAKE',{accountId:binding.account}).catch(()=>{});
@@ -2696,7 +2696,7 @@
         if(!canEditSync(account)||state.directory!==dir)throw Error('Workspace changed during monitoring update.');
         await syncCommand('CAE_LIBRARY_JOB_MONITOR',{accountId:account,enabled:desired});
         popupLibraryDraft=null;await refreshLibraryState();
-        await persistPortable({library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:prefs.monitorOnStart}});
+        await persistPortable({library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:prefs.monitorOnStart}}).catch(e=>log('WARNING: Monitoring setting saved locally; portable settings: '+e.message));
       }
       popupLibraryDraft=null;status('Monitoring settings applied.');
     }finally{popupMonitoringApplying=false;refreshLibraryControls();updateSyncApply();}
@@ -2812,7 +2812,7 @@
   $('libraryMonitor').addEventListener('change',async()=>{
     if(pendingRestore()){updateSyncApply();return;}
     if(SURFACE==='popup'){popupLibraryDraft={account:state.scope?.accountId,dir:state.directory,enabled:$('libraryMonitor').checked};updateSyncApply();return;}
-    try{await syncCommand('CAE_LIBRARY_JOB_MONITOR',{accountId:libraryAccount(),enabled:$('libraryMonitor').checked});await refreshLibraryState();await persistPortable({library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:prefs.monitorOnStart}});}catch(e){fail(e);refreshLibraryControls();}
+    try{await syncCommand('CAE_LIBRARY_JOB_MONITOR',{accountId:libraryAccount(),enabled:$('libraryMonitor').checked});await refreshLibraryState();await persistPortable({library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:prefs.monitorOnStart}}).catch(e=>log('WARNING: Monitoring setting saved locally; portable settings: '+e.message));}catch(e){fail(e);refreshLibraryControls();}
   });
   $('libraryArchive').addEventListener('click',archiveLibrarySelection);
   $('libraryClear').addEventListener('click',()=>{state.librarySelected.clear();$('librarySelectAll').checked=false;renderLibrary();});

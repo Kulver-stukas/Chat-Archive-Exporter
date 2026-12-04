@@ -23,6 +23,16 @@ The maintainer accepted the proposed Claude-first sequence. First development ca
 - [ ] Finish provider-neutral routing in panel/worker/jobs, capability UI, monitor/lifecycle and profile-bound transport; physical Chrome/Edge, same Vault two-profile tests and account switches. No redesign of existing v2 paths.
 - [ ] Keep #6/#19 field recovery, whole-Project lifecycle, read-only v1 retirement and residual #16 as maintenance; search, collections, RAG and semantic indexing are future read-only Explorer work, not prerequisites for Claude.
 
+### 0.2.1 rev.2 — development checkpoint (2026-12-04)
+
+- Successor to 0.2.0.29 on the same development line; no separate stable maintenance branch.
+- [x] Scoped Writer claim review/clear and Integrity Check for the registered workspace. Other workspaces' claims are informational; root maintenance remains coordinated.
+- [x] Accept local Chat and Library monitoring settings without a disk Writer admission; deferred Chat activation revalidates the archive, disabled intent survives restart. Portable settings sharing across profiles requires further verification.
+- [x] #21 initial manual resource path: completed native Deep Research Markdown via verified Library ID, position-checked tether citations, contextual file locator, per-original 403 isolation with scope recheck. Synthetic fixture only; authenticated Chromium UAT and full inline/revision reconciliation remain open.
+- [ ] #11: five inherited native suites still fail; no release waiver. Finish remaining provider-neutral routing (#5, #7), root/workspace maintenance scope and real Claude fixtures.
+- [ ] #22: safe automatic file archiving (Beta), dependent on #21, #5, #7. Keep disabled/not exposed until streaming, durable queues, failure isolation, responsive scheduling, fair priority, deletion/restore/purge race handling, and double-confirmed opt-in all pass. Reuse the existing Common Writer and lifecycle, do not create a competing resource store. Test cross-profile contention on the same workspace and independence of other workspaces. See #19 and #6. Current selected manual transfers still hold their guarded writer path.
+- Local regression checkpoint: 120/125 suites, zero timeouts. Do not promote to Store before green mandatory CI and authenticated UAT. No schema migration, permissions expansion or provider activation.
+
 ## Agreed development sequence — Claude as the second real provider
 
 This sequence was approved on 2026-12-04; no additional browser host permissions are authorized by the plan alone.

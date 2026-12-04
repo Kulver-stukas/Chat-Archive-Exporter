@@ -1,0 +1,163 @@
+{
+  "baseline": "8436d84d1e3c9f29aefbffb6dcf80ebee8246ecf",
+  "runtimeCount": 106,
+  "unchangedSha256": "9a905009f3f2733f17ac80a23d6a2fd4091f2676cf2e5f5d1c3e8209f2c2b8a1",
+  "reviewed": {
+    "content.js": {
+      "stable": "25f7498c70e4d5750f68e0454b8a8e105261d1eef826aaa95151b618f0af9c89",
+      "candidate": "0e89f0dbb40f9bfd2ba6aba54c2dd1cfb3f92a9b19cac1f1d9748f79e7972de8"
+    },
+    "contracts/provider.js": {
+      "stable": "de9b7918b9d3775b9cc8409b76b01c48e119905a59455b515d953e421a2b08bc",
+      "candidate": "e5b96eca44f038b584c3f6bfa9537bbf226cfb1636aff81e9ec9e0df5e1fc1ea"
+    },
+    "contracts/vault-layout.js": {
+      "stable": "54be63501fe6dca742b86696f91c5732435cff7e86b5ddc19ac29ebf2d61c5e6",
+      "candidate": "1bada585495fa3d543b1370c5bf09ff9f00f98f7cda37188f5ca1634089acaa3"
+    },
+    "lib/library-jobs.js": {
+      "stable": "6f81b4542c729df0992f3eccbc4f1ce7ff690f0927fc8637a07992c4ae82d1ad",
+      "candidate": "90ab3c8bd899802058c6b39e1052681b8643c42b19eb7f433d90a6c8cda99348"
+    },
+    "lib/library-vault.js": {
+      "stable": "8e2b151d3fe8b5b10d91a0280e9ac13f395b45ba6925333e3ed3272d421a1539",
+      "candidate": "e8e164b9ef7027bea64f6256947a42b36be855c5067aedeb76568c656bd467a8"
+    },
+    "lib/source-transfer.js": {
+      "stable": "16faab5e7d095db0bdb3b1be2381aae05cc17bf7b158c1ba8237a85a5c7f2e2a",
+      "candidate": "b13a5485cb1852f940730e6c25552a2b63377ad5abe8cb433923c2c9d4f0fd66"
+    },
+    "lib/sync-policy.js": {
+      "stable": "1d02d1eb0a49ea7c27c315d6d7db0e201f5d57072082e51b7b578fbc8719da72",
+      "candidate": "2d267da30c473ae01fcec2c5c9937235aa3277199736b893763b844cd5d04df0"
+    },
+    "lib/sync.js": {
+      "stable": "d39f9edfaf892547da4776929d09c6bfa6b4d4c8ddb517baecb6f855bf6fd235",
+      "candidate": "3a5f1d8980ec93c2af82ba770a73f0d6cd8dc57b43cb8007fb2865d28cfd533a"
+    },
+    "lib/tab-bootstrap.js": {
+      "stable": "8659c210af5f482897d0e7f720050fd403fad81d2701e407f4b2c2fa30c477a5",
+      "candidate": "eb5a487c12eb580047123a4fff320e60e7e9e8d51e97924499ac7054846092c3"
+    },
+    "lib/vault-integrity.js": {
+      "stable": "1b93bab8cd7ba5a16ed29f2ad1c01fc85bb7498bb15bc22b588240ffd206b0ba",
+      "candidate": "21cc27368a6175bf026352ef87c4f68a23998d6dc136e574788531577b94f12c"
+    },
+    "lib/vault.js": {
+      "stable": "234ea73898708cd106303cb90065a64d93f4891e399ba32e9b4baaf948a30666",
+      "candidate": "324b871d73f50c6839b8e743a7e6d4fabe454a1e07681ff1c6ec89703a0bcfd0"
+    },
+    "manifest.json": {
+      "stable": "d7693e9e42a11694fd43d0786089a40e706bf68f913d11e6b089789daa523b4b",
+      "candidate": "817cd0fb6ea86a1f0335a2345401d697ca2c9d76fc7188650fd737c04846d148"
+    },
+    "panel.html": {
+      "stable": "614af84906cd20de99c5556dca7ccdb0ac6a539fbbce5fe18e9f946a58fe0d5f",
+      "candidate": "bd70d47f798086ce92a5b869d73a8c09c9cf3f13860b0a4b5786f2ccf486e071"
+    },
+    "panel.js": {
+      "stable": "ec210468efdc8acaebef45b75209f3d91027f76aefd273ee18e3c41358339585",
+      "candidate": "f2616402fda5c7b2404c8ae5eec71f1d148a0abe2fde8024fc471df94b712e92"
+    },
+    "popup.html": {
+      "stable": "d0e90bbf7c720f051b7baa053c934a97cf2e3a8f5ff61c0ecd484a58ab496a2a",
+      "candidate": "bf2780cdf33c572d700a2b800ef470cb521121174f05ab7e36a9cd0eb6eff60b"
+    },
+    "providers/chatgpt/api.js": {
+      "stable": "062a33e3b07528b9ee0340c0c624e259606185153b290ce2d8e2449478e0cc9f",
+      "candidate": "ef24ec54570284a66be421aa7edc3688feceaaeb48260e8d6319d587358cc9d4"
+    },
+    "providers/chatgpt/library-inventory.js": {
+      "stable": "6d439fe3c120359cf98b5625adffd3582e5bf20cf6f2e608faf0d9af73626e54",
+      "candidate": "407cd4a38e08a72e1fdebf3ef0da1e2aee16c69768bfd33a11501af295485208"
+    },
+    "providers/chatgpt/normalize.js": {
+      "stable": "bd52dc4bd22915820cff259f2d2a20d7f70e8d8169cfbd0793c5df5f6bb6bc16",
+      "candidate": "2bdb5df2873713a407fe2eff9b0fbb0d770934d62514d6c2ec5d5f17e70d6f76"
+    }
+  },
+  "historicalFixtures": {
+    "tests/fixtures/v0.1.9-beta.2-runtime.json": "6833a0ae01e028af508eb41333eb9225ed45b2d74abd819eec289723cd19fefd",
+    "tests/fixtures/v0.1.9-beta.2-parity.json": "ec4e6ef70950448ac0e2607f0f3aa03996a506f3334a280f04f95b4900413fe0",
+    "tests/fixtures/v0.2.0-rev2-runtime.json": "a3870e93e2d8511ad65c4be1edd488c5f01cc68a127f9609dd27aa0bda2998f7",
+    "tests/fixtures/v0.2.0-rev3-hotfix2-runtime.json": "a6ba867c4246d37205377655749863f11b28c48edf279e98d8b85953dbfbad25",
+    "tests/frozen-core.json": "60894466aeaf77f83437df7c3d5b6ba68cf4818e519c84c72a821abef22e3ee8",
+    "tests/fixtures/v0.2.1-rev1-runtime.json": "339840f66e7076e9f0442f57ecdf8300d7283cf80bafd0f5c33aa80d4a8e8c4d"
+  },
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "storage",
+    "alarms",
+    "offscreen",
+    "scripting",
+    "downloads"
+  ],
+  "hostPermissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*"
+  ],
+  "previousCandidate": "0.2.1.1",
+  "rev2Delta": {
+    "content.js": {
+      "previous": "1261ceafda085cd612e8a877076e69dd1a089964f4a86569771cda6dc1342b04",
+      "candidate": "0e89f0dbb40f9bfd2ba6aba54c2dd1cfb3f92a9b19cac1f1d9748f79e7972de8"
+    },
+    "lib/library-jobs.js": {
+      "previous": "6f81b4542c729df0992f3eccbc4f1ce7ff690f0927fc8637a07992c4ae82d1ad",
+      "candidate": "90ab3c8bd899802058c6b39e1052681b8643c42b19eb7f433d90a6c8cda99348"
+    },
+    "lib/library-vault.js": {
+      "previous": "8e2b151d3fe8b5b10d91a0280e9ac13f395b45ba6925333e3ed3272d421a1539",
+      "candidate": "e8e164b9ef7027bea64f6256947a42b36be855c5067aedeb76568c656bd467a8"
+    },
+    "lib/source-transfer.js": {
+      "previous": "16faab5e7d095db0bdb3b1be2381aae05cc17bf7b158c1ba8237a85a5c7f2e2a",
+      "candidate": "b13a5485cb1852f940730e6c25552a2b63377ad5abe8cb433923c2c9d4f0fd66"
+    },
+    "lib/sync-policy.js": {
+      "previous": "1d02d1eb0a49ea7c27c315d6d7db0e201f5d57072082e51b7b578fbc8719da72",
+      "candidate": "2d267da30c473ae01fcec2c5c9937235aa3277199736b893763b844cd5d04df0"
+    },
+    "lib/sync.js": {
+      "previous": "d39f9edfaf892547da4776929d09c6bfa6b4d4c8ddb517baecb6f855bf6fd235",
+      "candidate": "3a5f1d8980ec93c2af82ba770a73f0d6cd8dc57b43cb8007fb2865d28cfd533a"
+    },
+    "lib/vault-integrity.js": {
+      "previous": "1b93bab8cd7ba5a16ed29f2ad1c01fc85bb7498bb15bc22b588240ffd206b0ba",
+      "candidate": "21cc27368a6175bf026352ef87c4f68a23998d6dc136e574788531577b94f12c"
+    },
+    "lib/vault.js": {
+      "previous": "3b491a335fedaf29cf246f6d05dc3e61696b0aabc83207d64bfaaf58ded15740",
+      "candidate": "324b871d73f50c6839b8e743a7e6d4fabe454a1e07681ff1c6ec89703a0bcfd0"
+    },
+    "manifest.json": {
+      "previous": "44f4ca4f069b796645db3f95510be7d19385da7e62212eabe309cd5c82e845d1",
+      "candidate": "817cd0fb6ea86a1f0335a2345401d697ca2c9d76fc7188650fd737c04846d148"
+    },
+    "panel.html": {
+      "previous": "614af84906cd20de99c5556dca7ccdb0ac6a539fbbce5fe18e9f946a58fe0d5f",
+      "candidate": "bd70d47f798086ce92a5b869d73a8c09c9cf3f13860b0a4b5786f2ccf486e071"
+    },
+    "panel.js": {
+      "previous": "ec210468efdc8acaebef45b75209f3d91027f76aefd273ee18e3c41358339585",
+      "candidate": "f2616402fda5c7b2404c8ae5eec71f1d148a0abe2fde8024fc471df94b712e92"
+    },
+    "popup.html": {
+      "previous": "d0e90bbf7c720f051b7baa053c934a97cf2e3a8f5ff61c0ecd484a58ab496a2a",
+      "candidate": "bf2780cdf33c572d700a2b800ef470cb521121174f05ab7e36a9cd0eb6eff60b"
+    },
+    "providers/chatgpt/api.js": {
+      "previous": "062a33e3b07528b9ee0340c0c624e259606185153b290ce2d8e2449478e0cc9f",
+      "candidate": "ef24ec54570284a66be421aa7edc3688feceaaeb48260e8d6319d587358cc9d4"
+    },
+    "providers/chatgpt/library-inventory.js": {
+      "previous": "6d439fe3c120359cf98b5625adffd3582e5bf20cf6f2e608faf0d9af73626e54",
+      "candidate": "407cd4a38e08a72e1fdebf3ef0da1e2aee16c69768bfd33a11501af295485208"
+    },
+    "providers/chatgpt/normalize.js": {
+      "previous": "0ca7b84f7fd6329fb3be98702eedfeae73b2a353c04db77c29513c7baf2c6952",
+      "candidate": "2bdb5df2873713a407fe2eff9b0fbb0d770934d62514d6c2ec5d5f17e70d6f76"
+    }
+  }
+}
