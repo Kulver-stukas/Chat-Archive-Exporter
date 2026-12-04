@@ -4,7 +4,7 @@
 
 - `v0.1`: maintenance baseline for the completed 0.1 feature line, including future necessary bug/security fixes.
 - `main`: current public source until a successor is explicitly promoted.
-- v0.2.0 finalization uses `dev/v0.2.0-rev7.3-maintenance` for candidate work. The maintainer has approved promotion of the v0.2 source line to `main` starting with RC6.3, via a non-force PR. This source promotion is not the publication gate: do not bypass required checks, and retain the v0.1 baseline and historical release assets. Subsequent adapters are separate.
+- The v0.2.0 maintenance history remains available. `main` is the stable source line after maintainer acceptance; subsequent adapter work should use a separate development branch until accepted. Retain the v0.1 baseline and historical release assets.
 - `release/v<manifest-version>`: immutable publication branch for each intended store version. Keep historical beta tags and assets unchanged.
 
 ## Chrome Web Store and GitHub
@@ -13,12 +13,18 @@ Store listing: https://chromewebstore.google.com/detail/chat-archive-exporter-be
 
 1. Allocate a new monotonically increasing numeric `manifest.json` version for each new store upload. Preserve the release's source commit and record the human-readable revision in the release notes.
 2. Run all Node regression suites, relevant browser fixture checks and authenticated user acceptance tests. Record actual results and limitations.
-3. Update README, PRIVACY if applicable, and the [Store listing draft](CHROME_WEB_STORE.md). Verify the final functional claims, including optional cleanup only if supported and tested. Add `release-notes/v<manifest-version>.md`, update the changelog and README, and create `release/v<manifest-version>` at the exact intended release commit. The existing Publish extension pre-release workflow checks the tag against the manifest, runs regression tests and creates the tagged GitHub beta with install, source and store packages. Do not reuse tags or replace an already published release's assets.
+3. Update README, PRIVACY if applicable, and the [Store listing draft](CHROME_WEB_STORE.md). Verify the final functional claims, including optional cleanup only if supported and tested. Add `release-notes/v<manifest-version>.md`, update the changelog and README, and create `release/v<manifest-version>` at the exact intended release commit. The Publish extension release workflow checks the tag against the manifest and runs the full native regression. Unsuffixed version tags are normal releases; `-beta.N` tags remain pre-releases. It creates install, source, Store and regression-report assets. Do not edit existing release assets. Do not reuse tags or replace an already published release's assets.
 4. Submit the matching `-webstore.zip` to the Chrome Web Store through the developer dashboard. Prefer that exact GitHub asset; record the commit, version and submission/approval status. The store approval step is manual and is not inferred from successful GitHub CI.
 5. When the store version is actually published, verify that its numerical version corresponds to the GitHub release and record the confirmed status (and date, if known) in the release notes or release tracking documentation. If a version is already live and has no GitHub release, recover the exact submitted source/build before publishing the matching release; do not label an unverified reconstruction as identical.
 
-Every version distributed through the store must have a corresponding immutable GitHub release. Development test ZIPs need not become store releases. Existing Beta 1 and Beta 2 releases remain available. The beta designation is retained until a deliberate production-release decision; a GitHub pre-release is still a published release with a tag and downloadable assets.
+Every version distributed through the store must have a corresponding immutable GitHub release. Development test ZIPs need not become store releases. Existing Beta 1 and Beta 2 releases remain available. The deliberate production-release decision was made for 0.2.0.29 on 2026-12-04. Existing beta releases retain their historical designations.
 
 ## v0.2.0 publication checkpoint (2026-12-02)
 
 The maintainer reports RC3.1 (0.2.0.20) already live on the existing Store listing. RC4 (0.2.0.21) is an accepted field-test baseline with a minor Configuration refresh defect, not the final release. Complete the unified finalization milestone before the public release tag and submission. A PR may be opened as a draft while the work is in progress; do not bypass failing checks. Verify the exact historical submitted artifact before matching any missing RC3.1 GitHub release. Store listing editing and approval require publisher access.
+
+## First stable release decision (2026-12-04)
+
+On 2026-12-04 the maintainer accepted 0.2.0.29 as the first non-Beta release after authenticated field testing, including a complete account migration, with no reported blocking defects. The exact accepted runtime is commit `8436d84d1e3c9f29aefbffb6dcf80ebee8246ecf`; publication-only documentation/workflow changes do not alter it. Native regression remains 111/121 passed, ten historical failing suites, zero timeouts (GitHub Actions run 47184674802). This is an explicitly limited release decision for 0.2.0.29, not a claim of green CI, a deletion of tests, or permission to waive future release gates.
+
+For this one release, the publishing workflow checks the accepted commit is an ancestor, that only explicitly permitted documentation and the publication workflow differ, and that all 121 suites run, with no timeout or failure outside the recorded ten-suite set. The regression workflow itself still fails on any failed test. The exception expires with this version; other releases require full native regression success. Release notes must retain the known limitations. The finalization checkpoint above is historical, not a claim that the outstanding items are complete.

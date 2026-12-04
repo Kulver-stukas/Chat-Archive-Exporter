@@ -1,6 +1,6 @@
 # Chrome Web Store listing — v0.2.0 finalization
 
-Status: 0.2.0.29 listing copy (2026-12-03), intended for the existing extension listing under the name **Chat Archive Exporter**. Not submitted. Publication requires publisher access and verification of the exact release package.
+Status: 0.2.0.29 first stable release listing copy (maintainer acceptance 2026-12-04), for the existing extension listing under the name **Chat Archive Exporter**. Keep the existing extension ID and numeric manifest version. Actual Store submission and approval have not been verified; the accepted runtime package remains unchanged.
 
 ## Short description
 

@@ -1,4 +1,6 @@
-## v0.2.0 rev.7.3 (0.2.0.29) — release candidate
+## v0.2.0 rev.7.3 (0.2.0.29) — first stable release (2026-12-04)
+
+On 2026-12-04 the maintainer accepted 0.2.0.29 as the first non-Beta release after authenticated field testing, including a complete account migration, with no reported blocking defects. The exact accepted runtime is commit `8436d84d1e3c9f29aefbffb6dcf80ebee8246ecf`; publication-only documentation/workflow changes do not alter it. Native regression remains 111/121 passed, ten historical failing suites, zero timeouts (GitHub Actions run 47184674802). This is an explicitly limited release decision for 0.2.0.29, not a claim of green CI, a deletion of tests, or permission to waive future release gates.
 
 - Admit confirmed local Trash purge and restore as durable scoped jobs; retry writer contention, survive worker restart and panel closure, allow cancelling remaining items, revalidate the exact selection under the guard.
 - Optional writer diagnostics add immutable acquisition provenance to lock JSON and bounded browser-local event history; export both together, including release error type/code. Retry releasing the exact current claim while the original writer lock is held; flag persistent claims for reviewed clearance rather than age-based takeover.

@@ -2,7 +2,25 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
-## Current milestone — v0.2.0 finalization (2026-12-02)
+## Stable baseline — 0.2.0.29 (2026-12-04)
+
+On 2026-12-04 the maintainer accepted 0.2.0.29 as the first non-Beta release after authenticated field testing, including a complete account migration, with no reported blocking defects. The exact accepted runtime is commit `8436d84d1e3c9f29aefbffb6dcf80ebee8246ecf`; publication-only documentation/workflow changes do not alter it. Native regression remains 111/121 passed, ten historical failing suites, zero timeouts (GitHub Actions run 47184674802). This is an explicitly limited release decision for 0.2.0.29, not a claim of green CI, a deletion of tests, or permission to waive future release gates.
+
+The three field reports contain 3,815 committed, 3 aborted, 19 unresolved and zero invalid receipts. All unresolved receipts predate the 4 December observation. Of 143 acquired claims in the bounded histories, 142 were released and one was in flight at capture; one other operation was blocked by VAULT_BUSY. No release failure or persistent claim is shown. The logs are not a full physical integrity audit. Retain unresolved receipts and investigate them under the existing verified recovery policy.
+
+The outstanding finalization work remains open below as maintenance, not as a claim of completed functionality. Verified v1 retirement is still read-only; no automatic deletion of old archives. Do not close umbrella issues merely because the stable designation changed.
+
+## Proposed next development sequence — Claude as the second real provider
+
+The plan is proposed for maintainer review; it does not start a new implementation or authorize additional browser host permissions by itself.
+
+1. **Stable maintenance (0.2.0.x, only as needed).** Triage the ten remaining failing suites by actual violated invariants vs outdated frozen fixtures, fix genuine correctness defects before shipping new provider support, preserve equivalent coverage. Reproduce receipt reconciliation on a disposable copy: classify 19 unresolved historical receipts, do not purge ambiguous data, check physical two-profile recovery. Keep whole-Project lifecycle, verified optional v1 retirement, remaining #16 and #18 in the backlog. Do not make cosmetic/coverage-only items prerequisites for adapter research.
+2. **Provider boundary (development branch).** Audit residual ChatGPT assumptions in registry helpers, content/tab dispatch, worker/panel, job scope, storage/lock namespaces, lifecycle evidence, original locators, configuration and Markdown. Use capability-driven UI, explicit provider/workspace identity and stable opaque IDs. Preserve the existing ChatGPT Vault layout and backward compatibility; do not create a new schema merely for the second adapter. Exercise a synthetic second provider through the same Current/export/Vault path with equal IDs in separate providers, two same-name workspaces, account switches, permissions, and interrupted writes. Do not extend abstract interfaces beyond the first actual Claude needs.
+3. **Claude read-only discovery and first vertical slice (in parallel with the boundary audit).** Use authorized, sanitized fixtures from the user's signed-in session, and prior Hasura/PromptQL research; verify organization/account identity, active branch/message ordering, paginated chats and Projects, user-visible thinking, citations, Artifacts and original attachment metadata. Distinguish accessible original vs preview, incomplete inventory vs empty, unauthorized vs deleted. Begin with Current + manual Markdown, then Chats inventory and selected export. No writes to provider, no Memory, no credentials or signed URLs persisted. New host permissions and monitoring opt-in require deliberate approval; do not advertise Claude before UAT.
+4. **Claude Vault and incremental parity.** Route verified normalized conversations, then Project instructions/sources, originals and available configuration through existing common writer/renderer. Add explicit monitoring only after scoped identity, cursor/pagination, stable revision, completion and lifecycle semantics are tested; no deletion inferred from incomplete lists. Verify physical two-provider shared Vault isolation, offline archive readability and ChatGPT regression. Expand Skills/connectors/configuration as supported (no guarantee of original packages or full coverage).
+5. **Independent improvements.** Shared manual JSON/HTML, then local PDF/DOCX renderers, richer Library/UI, search and external media (#18) can progress independently; keep Markdown + native originals as Vault storage. Gemini/Grok follow after the actual Claude integration proves the boundary; NotebookLM remains a candidate. Avoid an open-ended core rewrite or another long pre-provider RC series.
+
+## Historical milestone — v0.2.0 finalization (2026-12-02)
 
 **Decision:** complete the former Stage A release-readiness work and Stage B legacy retirement as ONE v0.2.0 milestone. RC4 is 0.2.0.21; RC5 is 0.2.0.22. Its migration and UI follow-up is RC5.1 (0.2.0.23). RC5.2 (0.2.0.24) adds stale-context handling and audio attachment naming from #16. RC6 is 0.2.0.25, a pre-production candidate with the approved Popup, service navigation and reversible chat/file lifecycle changes. RC6.1 (0.2.0.26) separates lifecycle reconciliation from content scope, fixes scheduler starvation, adds monitoring diagnostics, compact Trash batch operations and confirmed selective local purge. RC6.2 (0.2.0.27) adds foreground workspace monitoring, All enrollment, faster guarded Trash checks, a modal purge confirmation and WAIT. The final numeric manifest version will be allocated to the verified publication commit. The maintainer reports that the existing Store listing already distributes 0.2.0.20 (Stage A RC3.1), and that RC4 passed testing on the test and working accounts except for a minor Account refresh/display issue. Store status is maintainer-reported, not independently verified.
 
@@ -52,7 +70,7 @@ One integrated release candidate for the existing Store listing, not a series of
 
 ## Development roadmap — three parallel tracks
 
-The current v0.2.0 finalization combines the former Stage A and Stage B deliverables: v2 archival/maintenance and optional cleanup of verified v1 workspace files before one final release. The three product tracks below can progress independently as their shared interfaces become available.
+The former unified finalization milestone combined v2 archival/maintenance and optional cleanup of verified v1 files. The 0.2.0.29 stable decision leaves unimplemented cleanup and recovery work in maintenance. The three product tracks below can progress independently as their shared interfaces become available.
 
 | Track | Responsibility | How to verify it |
 | --- | --- | --- |

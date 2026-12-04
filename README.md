@@ -4,7 +4,7 @@
 
 CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep your archive in a folder you choose (including an Obsidian Vault), rather than in a developer-operated cloud library. ChatGPT is currently the only supported provider.
 
-> **v0.2.0 rev.7.3 (0.2.0.29)** adds durable queued Trash actions, optional detailed writer-claim diagnostics, guarded receipt reconciliation, shorter guarded monitoring batches and a read-only Scheduled tasks view with Markdown export. The non-BETA display name and existing permissions are retained. Publication remains subject to regression and authenticated acceptance. See [release notes](release-notes/v0.2.0.29.md).
+> **v0.2.0 rev.7.3 (0.2.0.29)** adds durable queued Trash actions, optional detailed writer-claim diagnostics, guarded receipt reconciliation, shorter guarded monitoring batches and a read-only Scheduled tasks view with Markdown export. The non-BETA display name and existing permissions are retained. Designated the first non-Beta release on 2026-12-04 after maintainer acceptance, including full account migration. Known limitations: native regression 111/121; verified legacy retirement and full Project lifecycle remain open. See [release notes](release-notes/v0.2.0.29.md).
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/chat-archive-exporter-bet/jpnelmkbbgpjfnpldfecjffhidffdpjb) · [GitHub releases](https://github.com/Kulver-stukas/Chat-Archive-Exporter/releases) · [Privacy policy](PRIVACY.md)
 
@@ -29,9 +29,9 @@ CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep yo
 3. Choose Download for a portable Markdown or ZIP, or select an existing folder as your Vault and grant the requested filesystem access. Keep the same folder and extension installation when updating.
 4. If upgrading a v1 Vault, review the workspace-scoped migration. Stop other writers as instructed. CAE refreshes previously archived Markdown where accessible and reuses verified local originals where possible; unresolved or unindexed files remain in v1. Do not delete the old archive before reviewing the verified result. CAE does not delete legacy data automatically.
 5. Enable optional monitoring separately for the workspace. Browser permission, provider availability and local write state are distinct; inspect Monitor or Tools for diagnostics.
-6. In RC4 and later, open Configuration to inspect saved settings or export the corresponding Markdown/ZIP. Reload saved snapshot is a local read; Refresh from provider is an explicit capture job. Schedules displays the saved inventory and exact recurrence rules, not calculated next execution times or live editing controls. `_schedules.md` is derived on configuration capture and included in configuration-only ZIPs.
+6. Open Configuration to inspect saved settings or export the corresponding Markdown/ZIP. Reload saved snapshot is a local read; Refresh from provider is an explicit capture job. Schedules displays the saved inventory and exact recurrence rules, not calculated next execution times or live editing controls. `_schedules.md` is derived on configuration capture and included in configuration-only ZIPs.
 
-Accepted jobs can continue while the panel is closed when the browser is running and the necessary workspace/tab and permissions remain available. RC6.3 can resume a verified interrupted resource move on the next matching operation and repair a verified interrupted metadata update when that metadata is accessed for writing. Other interruptions may require explicit retry or reconnect.
+Accepted jobs can continue while the panel is closed when the browser is running and the necessary workspace/tab and permissions remain available. CAE can resume a verified interrupted resource move on the next matching operation and repair a verified interrupted metadata update when that metadata is accessed for writing. Other interruptions may require explicit retry or reconnect.
 
 ## External tools and the Vault
 
