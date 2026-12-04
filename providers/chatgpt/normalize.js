@@ -103,11 +103,67 @@
       });
   }
 
-  function rewriteReferences(text, message, warnings = []) {
+  // External images are answer content, not uploaded/generated originals.
+  // Preserve only public-looking HTTP(S) references, never temporary access
+  // URLs, credential-bearing URLs, session-local blobs or guessed matches.
+  function mediaUrl(value) {
+    if(typeof value!=='string'||value.length>4096||/[\x00-\x20\x7f]/.test(value))return '';
+    try{
+      const u=new URL(value);
+      if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return '';
+      if(/\/(?:backend-api|api\/auth|estuary|sandbox)(?:\/|$)/i.test(u.pathname))return '';
+      for(const k of u.searchParams.keys())if(/(?:token|signature|credential|authorization|session|secret|password|^sig$|^key$|^policy$|^se$|^sp$|^sv$|^skt$|^ske$|^sks$|^skv$|^expires?$|^x-amz-|^x-goog-|^key-pair-id$)/i.test(k))return '';
+      if(/(?:token|signature|credential|authorization|session|secret|password|sig)=/i.test(u.hash))return '';
+      return u.href;
+    }catch{return '';}
+  }
+  function mediaLabel(value,fallback){
+    return (asString(value).replace(/[\r\n\x00-\x1f\x7f\uE000-\uF8FF]/g,' ').trim().slice(0,300)||fallback)
+      .replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/[\\`*_\[\]]/g,'\\$&');
+  }
+  function externalGroup(ref){
+    const images=Array.isArray(ref?.images)?ref.images:[];
+    const items=images.map((entry,index)=>{
+      const v=entry?.image_result||{};
+      const item={index,alt:asString(entry?.alt||v.alt||v.title).replace(/[\r\n\x00-\x1f\x7f\uE000-\uF8FF]/g,' ').trim().slice(0,300),
+        displayImageUrl:mediaUrl(v.content_url),thumbnailUrl:mediaUrl(v.thumbnail_url),originalImageUrl:mediaUrl(v.original_content_url),
+        sourcePageUrl:mediaUrl(v.source_page_url||v.source_url),
+        safeUrls:[...new Set([...(Array.isArray(entry?.safe_urls)?entry.safe_urls:[]),...(Array.isArray(v.safe_urls)?v.safe_urls:[])].map(mediaUrl).filter(Boolean))]};
+      const image=item.displayImageUrl||item.thumbnailUrl||item.originalImageUrl;
+      item.status=image?'resolved':'unresolved';
+      return item;
+    });
+    const safeUrls=[...new Set((Array.isArray(ref?.safe_urls)?ref.safe_urls:[]).map(mediaUrl).filter(Boolean))];
+    return {kind:'image_group',items,safeUrls,status:items.length&&items.every(x=>x.status==='resolved')?'resolved':items.some(x=>x.status==='resolved')?'partial':'unresolved'};
+  }
+  function mediaMarkdown(group){
+    const out=[];
+    for(const item of group.items){
+      const label=mediaLabel(item.alt,'External illustration '+(item.index+1));
+      const image=item.displayImageUrl||item.thumbnailUrl||item.originalImageUrl;
+      if(image){
+        const md=`![${label}](<${image}>)`;
+        out.push(item.sourcePageUrl?`[${md}](<${item.sourcePageUrl}>)`:md);
+        const extra=[];
+        if(!item.displayImageUrl)extra.push(item.thumbnailUrl?'Thumbnail only; displayed URL unavailable':'Original URL only; displayed URL unavailable');
+        if(item.thumbnailUrl&&item.thumbnailUrl!==image)extra.push(`[Thumbnail](<${item.thumbnailUrl}>)`);
+        if(item.originalImageUrl&&item.originalImageUrl!==image)extra.push(`[Original image](<${item.originalImageUrl}>)`);
+        if(extra.length)out.push(extra.join(' · '));
+      }else out.push(`[External illustration unavailable: ${label}]`+(item.sourcePageUrl?` [Source](<${item.sourcePageUrl}>)`:''));
+      const used=new Set([image,item.sourcePageUrl,item.thumbnailUrl,item.originalImageUrl]);
+      for(const url of item.safeUrls)if(!used.has(url))out.push(`[Unclassified media reference](<${url}>)`);
+    }
+    if(!group.items.length)out.push('[External illustrations unavailable: image group not resolved]');
+    const used=new Set(group.items.flatMap(x=>[x.displayImageUrl,x.thumbnailUrl,x.originalImageUrl,x.sourcePageUrl,...x.safeUrls]));
+    for(const url of group.safeUrls)if(!used.has(url))out.push(`[Unclassified media reference](<${url}>)`);
+    return '\n\n'+out.join('\n\n')+'\n\n';
+  }
+
+  function rewriteReferences(text, message, warnings = [], externalMedia = null) {
     const metadata=message.metadata||{},entries=[...(Array.isArray(metadata.content_references)?metadata.content_references:[])];
     if(metadata.content_references_by_file&&typeof metadata.content_references_by_file==='object')
       for(const refs of Object.values(metadata.content_references_by_file))if(Array.isArray(refs))entries.push(...refs);
-    const markerPattern=()=>new RegExp(OPEN+'(?:cite|url|file)'+SEP+'[^'+CLOSE+']*'+CLOSE,'g');
+    const markerPattern=()=>new RegExp(OPEN+'(?:cite|url|file|image_group)'+SEP+'[^'+CLOSE+']*'+CLOSE,'g');
     // Keep code protection aligned to the ORIGINAL UTF-16 offsets. The common
     // lexer preserves its placeholders; replacing prose with nulls makes a
     // same-length mask even when inline code is masked internally.
@@ -144,7 +200,7 @@
         for(const [a,b] of [[ref.start_idx,ref.end_idx],[points[ref.start_idx],points[ref.end_idx]]]){
           if(!Number.isInteger(a)||!Number.isInteger(b)||!prose(a,b))continue;
           const part=text.slice(a,b);
-          if(matched?part!==matched:!new RegExp('^'+OPEN+'(?:cite|url|file)'+SEP+'[^'+CLOSE+']*'+CLOSE+'$').test(part))continue;
+          if(matched?part!==matched:!new RegExp('^'+OPEN+'(?:cite|url|file|image_group)'+SEP+'[^'+CLOSE+']*'+CLOSE+'$').test(part))continue;
           if(!positions.some(p=>p[0]===a&&p[1]===b))positions.push([a,b]);
         }
         // Coordinates supplied but inconsistent must not redirect a repeated
@@ -157,10 +213,10 @@
       while(at>=0){if(prose(at,at+matched.length))hits.push(at);at=text.indexOf(matched,at+matched.length);}
       return hits.length===1?[hits[0],hits[0]+matched.length]:null;
     }
-    function assign(a,b,replacement){
+    function assign(a,b,replacement,media=null){
       const key=a+':'+b,old=changes.get(key);
       if(old&&old.replacement!==replacement){conflicts.add(key);return;}
-      changes.set(key,{a,b,replacement});
+      changes.set(key,{a,b,replacement,media});
     }
     function citeResult(marker,ref){
       const ids=idsOf(marker),direct=ref?referenceLinks(ref):[];
@@ -220,7 +276,10 @@
       const pos=locate(ref);
       if(!pos){if(ref.matched_text&&markers.some(m=>m[0]===ref.matched_text))ambiguous.add(ref.matched_text);continue;}
       const [a,b]=pos,marker=text.slice(a,b);
-      if(ref.type==='file'){
+      if(ref.type==='image_group'){
+        if(!marker.startsWith(OPEN+'image_group'+SEP))continue;
+        const media=externalGroup(ref);assign(a,b,mediaMarkdown(media),media);
+      }else if(ref.type==='file'){
         const name=asString(ref.name||ref.alt);
         if(name)assign(a,b,'\x60'+name.replace(/\x60/g,'')+'\x60');
       }else{
@@ -232,7 +291,9 @@
       const a=m.index,b=a+m[0].length,key=a+':'+b;
       if(changes.has(key)||conflicts.has(key))continue;
       const marker=m[0];
-      if(marker.startsWith(OPEN+'url'+SEP)){
+      if(marker.startsWith(OPEN+'image_group'+SEP)){
+        const media=externalGroup(null);assign(a,b,mediaMarkdown(media),media);
+      }else if(marker.startsWith(OPEN+'url'+SEP)){
         const fields=marker.slice((OPEN+'url'+SEP).length,-1).split(SEP);
         const first=urlString(fields[0]),second=urlString(fields[1]);
         if(fields.length<=2&&!!first!==!!second)assign(a,b,markdownLink(first?fields[1]||fields[0]:fields[0],first||second));
@@ -247,8 +308,23 @@
     const sorted=[...changes.entries()].filter(([k])=>!conflicts.has(k)).map(([,v])=>v).sort((a,b)=>a.a-b.a||a.b-b.b);
     const rejected=new Set();
     for(let i=0;i<sorted.length;i++)for(let j=i+1;j<sorted.length&&sorted[j].a<sorted[i].b;j++){rejected.add(sorted[i]);rejected.add(sorted[j]);}
+    const accepted=sorted.filter(x=>!rejected.has(x));
+    // A rejected positional match must not cause silent loss of its group.
+    // Retain a readable unresolved occurrence instead of dumping raw metadata.
+    const imageMarkers=markers.filter(m=>m[0].startsWith(OPEN+'image_group'+SEP));
+    for(const m of imageMarkers){
+      const a=m.index,b=a+m[0].length;
+      if(accepted.some(x=>x.a===a&&x.b===b&&x.media))continue;
+      for(let i=accepted.length-1;i>=0;i--)if(accepted[i].a<b&&accepted[i].b>a)accepted.splice(i,1);
+      const media=externalGroup(null);accepted.push({a,b,replacement:mediaMarkdown(media),media});
+    }
+    accepted.sort((a,b)=>a.a-b.a);
+    const groups=accepted.filter(x=>x.media);
+    if(externalMedia)externalMedia.push(...groups.map((x,occurrence)=>({...x.media,occurrence})));
+    const missing=groups.filter(x=>x.media.status!=='resolved').length;
+    if(missing)warnings.push('External illustration groups incomplete: '+missing+' of '+groups.length+' (missing or ambiguous media references).');
     let revised=text;
-    for(const x of sorted.reverse())if(!rejected.has(x))revised=revised.slice(0,x.a)+x.replacement+revised.slice(x.b);
+    for(const x of accepted.reverse())revised=revised.slice(0,x.a)+x.replacement+revised.slice(x.b);
     if(conflicts.size||rejected.size||ambiguous.size)warnings.push('Ambiguous reference positions retained for review.');
     let leftovers=0;
     revised=outsideCode(revised,source=>{leftovers+=(source.match(/\uE200cite\uE202[^\uE201]*\uE201/g)||[]).length;return normalizeMath(source);});
@@ -570,14 +646,15 @@
       let body = payloadText(msg);
       if (!body && type && !['text', 'multimodal_text'].includes(type))
         addWarning(`Unsupported ${role} content type: ${type} (${node.id}).`);
-      if (body) body = rewriteReferences(body, msg, warnings);
+      const externalMedia=[];
+      if (body) body = rewriteReferences(body, msg, warnings, externalMedia);
       let textContent = rewriteReferences(payloadTextWithoutFiles(msg), msg, []);
       if(role==='assistant'){body=writingDocuments(body,msg);textContent=writingDocuments(textContent,msg);}
       const attachments = attachmentReferences(msg, node.id, asString(raw.conversation_id || raw.id || hints.id), knownFileOrigins);
       if (role === 'user') body = attachmentsMarkdown(msg, body);
       if (!body && !attachments.length) continue;
       messages.push({ role:role==='assistant'&&channel==='commentary'?'thinking':role,
-        blockType:role==='assistant'&&channel==='commentary'?'commentary':role==='assistant'?'answer':'prompt', content: body, textContent, attachments, legacyOmitted: !body, time, id: node.id,
+        blockType:role==='assistant'&&channel==='commentary'?'commentary':role==='assistant'?'answer':'prompt', content: body, textContent, attachments, ...(externalMedia.length?{externalMedia}:{}), legacyOmitted: !body, time, id: node.id,
         model: asString(msg.metadata?.model_slug || msg.metadata?.default_model_slug),
         duration: role === 'assistant' && msg.metadata?.finished_duration_sec != null
           && Number.isFinite(Number(msg.metadata.finished_duration_sec))

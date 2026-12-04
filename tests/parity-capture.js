@@ -47,7 +47,7 @@ async function snapshotFiles(dir,prefix='',out={}){for(const [name,item]of [...d
   const o=e.opts('parity-selected-export-00001',[e.chat(1)],'download','current');o.exportSelection=selection;
   await e.submit(o);assert.equal((await e.drain()).status,'download_pending');const zip=await output(e,o.requestId);
   const v=createEnvironment();v.normalizedChats.set(chat.id,chat);const vo=v.opts('parity-vault-export-00001',[v.chat(1)],'vault','current');await v.submit(vo);assert.equal((await v.drain()).status,'completed');
-  const vault=await snapshotFiles(v.root);assert(Object.keys(vault).some(p=>p.endsWith('.workspace.json')),'workspace index included');
+  const vault=await snapshotFiles(v.root);assert(Object.keys(vault).some(p=>p.endsWith('/.cae/chats.json')),'workspace index included');
   const lib=createLibraryEnvironment(),I=lib.box.ChatArchiveLibraryInventory;
   const nodes=[I.fromNode(lib.node(1,'Reference.png',{mime_type:'image/png'})),I.fromNode(lib.node(2,'Notes.md'))];
   const images=[I.fromImage(lib.image(1))],details=new Map([[lib.node(1).file_id,I.fromDetail({use_case:'my_files'})]]);

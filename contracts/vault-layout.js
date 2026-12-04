@@ -27,10 +27,13 @@ function allocate({label,token,side='suffix',occupied=[],prefix='',infix='',max=
   }
   throw Error('Directory name/ID collision; review the registry.');
 }
+const safeProvider=x=>typeof x==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(x);
+function providerNamespace(provider){if(!safeProvider(provider))throw Error('Invalid provider namespace.');return provider;}
+function registration(provider,account){if(typeof account!=='string'||!/^[a-zA-Z0-9_-]{3,120}$/.test(account))throw Error('Invalid workspace identity.');return '.cae/providers/'+providerNamespace(provider)+'/'+account+'.json';}
 const api={schemaVersion,segment,allocate,fold,safeId,
   rootManifest:'.cae/vault.json',
-  workspaceRegistration:(provider,account)=>'.cae/providers/'+provider+'/'+account+'.json',
-  providerClaimRoot:provider=>'.cae/writers/'+provider,
+  workspaceRegistration:registration,
+  providerClaimRoot:provider=>'.cae/writers/'+providerNamespace(provider),
   resourceIndex:prefix=>prefix+'/.cae/resources.json',
   workspaceManifest:prefix=>prefix+'/.cae/workspace.json',
   containerIndex:prefix=>prefix+'/.cae/containers.json',

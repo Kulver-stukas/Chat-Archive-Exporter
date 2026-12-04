@@ -1,0 +1,55 @@
+{
+  "baseline": "8436d84d1e3c9f29aefbffb6dcf80ebee8246ecf",
+  "runtimeCount": 106,
+  "unchangedSha256": "d38fb653a70dbbd290c3679a5bdb92a5a2baf9c558bc99d355600efc03995e02",
+  "reviewed": {
+    "content.js": {
+      "stable": "25f7498c70e4d5750f68e0454b8a8e105261d1eef826aaa95151b618f0af9c89",
+      "candidate": "1261ceafda085cd612e8a877076e69dd1a089964f4a86569771cda6dc1342b04"
+    },
+    "contracts/provider.js": {
+      "stable": "de9b7918b9d3775b9cc8409b76b01c48e119905a59455b515d953e421a2b08bc",
+      "candidate": "e5b96eca44f038b584c3f6bfa9537bbf226cfb1636aff81e9ec9e0df5e1fc1ea"
+    },
+    "contracts/vault-layout.js": {
+      "stable": "54be63501fe6dca742b86696f91c5732435cff7e86b5ddc19ac29ebf2d61c5e6",
+      "candidate": "1bada585495fa3d543b1370c5bf09ff9f00f98f7cda37188f5ca1634089acaa3"
+    },
+    "lib/tab-bootstrap.js": {
+      "stable": "8659c210af5f482897d0e7f720050fd403fad81d2701e407f4b2c2fa30c477a5",
+      "candidate": "eb5a487c12eb580047123a4fff320e60e7e9e8d51e97924499ac7054846092c3"
+    },
+    "lib/vault.js": {
+      "stable": "234ea73898708cd106303cb90065a64d93f4891e399ba32e9b4baaf948a30666",
+      "candidate": "3b491a335fedaf29cf246f6d05dc3e61696b0aabc83207d64bfaaf58ded15740"
+    },
+    "manifest.json": {
+      "stable": "d7693e9e42a11694fd43d0786089a40e706bf68f913d11e6b089789daa523b4b",
+      "candidate": "44f4ca4f069b796645db3f95510be7d19385da7e62212eabe309cd5c82e845d1"
+    },
+    "providers/chatgpt/normalize.js": {
+      "stable": "bd52dc4bd22915820cff259f2d2a20d7f70e8d8169cfbd0793c5df5f6bb6bc16",
+      "candidate": "0ca7b84f7fd6329fb3be98702eedfeae73b2a353c04db77c29513c7baf2c6952"
+    }
+  },
+  "historicalFixtures": {
+    "tests/fixtures/v0.1.9-beta.2-runtime.json": "6833a0ae01e028af508eb41333eb9225ed45b2d74abd819eec289723cd19fefd",
+    "tests/fixtures/v0.1.9-beta.2-parity.json": "ec4e6ef70950448ac0e2607f0f3aa03996a506f3334a280f04f95b4900413fe0",
+    "tests/fixtures/v0.2.0-rev2-runtime.json": "a3870e93e2d8511ad65c4be1edd488c5f01cc68a127f9609dd27aa0bda2998f7",
+    "tests/fixtures/v0.2.0-rev3-hotfix2-runtime.json": "a6ba867c4246d37205377655749863f11b28c48edf279e98d8b85953dbfbad25",
+    "tests/frozen-core.json": "60894466aeaf77f83437df7c3d5b6ba68cf4818e519c84c72a821abef22e3ee8"
+  },
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "storage",
+    "alarms",
+    "offscreen",
+    "scripting",
+    "downloads"
+  ],
+  "hostPermissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*"
+  ]
+}

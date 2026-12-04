@@ -1,3 +1,10 @@
+## v0.2.1 rev.1 (0.2.1.1) — development candidate
+
+- Explicit provider/workspace binding and versioned provider bridge recovery.
+- Trusted storage-profile factory for the existing Common Vault Writer; test-only second provider, unchanged ChatGPT Vault paths and permissions.
+- #18: external image-group references from known metadata shapes, ordered links and explicit unresolved states; no external downloads.
+- Rebase historical parity checks onto accepted stable runtime and v2 functional output. 118/123 local suites passed, five historical failures remain; no gate waiver.
+
 ## v0.2.0 rev.7.3 (0.2.0.29) — first stable release (2026-12-04)
 
 On 2026-12-04 the maintainer accepted 0.2.0.29 as the first non-Beta release after authenticated field testing, including a complete account migration, with no reported blocking defects. The exact accepted runtime is commit `8436d84d1e3c9f29aefbffb6dcf80ebee8246ecf`; publication-only documentation/workflow changes do not alter it. Native regression remains 111/121 passed, ten historical failing suites, zero timeouts (GitHub Actions run 47184674802). This is an explicitly limited release decision for 0.2.0.29, not a claim of green CI, a deletion of tests, or permission to waive future release gates.

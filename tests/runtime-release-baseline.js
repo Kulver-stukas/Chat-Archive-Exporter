@@ -1,0 +1,20 @@
+/* Preserve the accepted v0.2.0.29 runtime, not the obsolete assumption
+ * that the current tree is still rev.2, rev.3 or rev.4. Every runtime path
+ * is covered by the unchanged aggregate or an exact reviewed before/after
+ * hash. Historical fixtures remain immutable. No automatic refresh. */
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..'),baseline=require('./fixtures/v0.2.1-rev1-runtime.json');
+const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+const sha=p=>hash(fs.readFileSync(path.join(root,p)));
+function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
+function verify(){
+ const paths=scan().sort();assert.equal(paths.length,baseline.runtimeCount,'Unexpected runtime file count');
+ for(const [p,h] of Object.entries(baseline.reviewed)){assert.notEqual(h.stable,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed delta: '+p);}
+ const unchanged=paths.filter(p=>!Object.hasOwn(baseline.reviewed,p));
+ assert.equal(hash(unchanged.map(p=>p+'\t'+sha(p)+'\n').join('')),baseline.unchangedSha256,'Unexpected change outside reviewed runtime files');
+ for(const [p,h] of Object.entries(baseline.historicalFixtures))assert.equal(sha(p),h,'Historical fixture changed: '+p);
+ const m=require('../manifest.json');assert.deepEqual(m.permissions,baseline.permissions);assert.deepEqual(m.host_permissions,baseline.hostPermissions);assert.equal(m.minimum_chrome_version,'116');
+ return {unchanged:unchanged.length,changed:Object.keys(baseline.reviewed).length};
+}
+module.exports={verify,sha};
