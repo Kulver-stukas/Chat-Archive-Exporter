@@ -2,6 +2,10 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
+## Current development direction — 0.2.2 Claude Core (2026-12-05)
+
+The maintainer reports no observed defects in the 0.2.1.2 development candidate so far and approves starting Claude in parallel with targeted modularity work. See [Claude Core plan](docs/development/0.2.2-claude-core.md) and [exporter research](docs/research/2026-12-05-exporter-family-review.md). Preserve existing UI layout; add only the provider logo and automatically resolve the verified active-tab provider. No manual provider selector. This direction supersedes any suggestion of another pre-Claude architecture-only iteration or parallel maintenance line. The five inherited native failures, authenticated acceptance and #22 safety gates remain open. The manifest is not bumped until a new runtime is implemented.
+
 ## Stable baseline — 0.2.0.29 (2026-12-04)
 
 On 2026-12-04 the maintainer accepted 0.2.0.29 as the first non-Beta release after authenticated field testing, including a complete account migration, with no reported blocking defects. The exact accepted runtime is commit `8436d84d1e3c9f29aefbffb6dcf80ebee8246ecf`; publication-only documentation/workflow changes do not alter it. Native regression remains 111/121 passed, ten historical failing suites, zero timeouts (GitHub Actions run 47184674802). This is an explicitly limited release decision for 0.2.0.29, not a claim of green CI, a deletion of tests, or permission to waive future release gates.
