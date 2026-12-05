@@ -9,10 +9,13 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const rev3=require('./fixtures/v0.2.2-rev3-runtime.json'),all=scan().sort();
+ const rev4=require('./fixtures/v0.2.2-rev4-runtime.json'),candidate=scan().sort();
+ assert.equal(candidate.length,rev4.runtimeCount,'Unexpected rev.4 runtime file count');
+ for(const [p,h] of Object.entries(rev4.changes)){assert(candidate.includes(p));assert.notEqual(h.rev3,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed rev.4 Beta delta: '+p);}
+ const rev3=require('./fixtures/v0.2.2-rev3-runtime.json'),all=candidate.filter(p=>rev4.changes[p]?.rev3!==null),rev3Hash=p=>rev4.changes[p]?.rev3||sha(p);
  assert.equal(all.length,rev3.runtimeCount,'Unexpected rev.3 runtime file count');
- for(const [p,h] of Object.entries(rev3.changes)){assert(all.includes(p));assert.notEqual(h.rev2,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed rev.3 Beta delta: '+p);}
- const latest=all.filter(p=>rev3.changes[p]?.rev2!==null),rev2=p=>rev3.changes[p]?.rev2||sha(p);
+ for(const [p,h] of Object.entries(rev3.changes)){assert(all.includes(p));assert.notEqual(h.rev2,h.candidate);assert.equal(rev3Hash(p),h.candidate,'Unreviewed rev.3 Beta delta: '+p);}
+ const latest=all.filter(p=>rev3.changes[p]?.rev2!==null),rev2=p=>rev3.changes[p]?.rev2||rev3Hash(p);
  const current=require('./fixtures/v0.2.2-rev2-runtime.json');
  assert.equal(latest.length,current.runtimeCount,'Unexpected rev.2 runtime file count');
  for(const [p,h] of Object.entries(current.changes)){assert(latest.includes(p));assert.notEqual(h.rev1,h.candidate);assert.equal(rev2(p),h.candidate,'Unreviewed rev.2 Beta delta: '+p);}

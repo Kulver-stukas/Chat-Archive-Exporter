@@ -2,7 +2,7 @@ importScripts('contracts/provider.js','providers/chatgpt/descriptor.js','provide
 importScripts('contracts/resources.js','contracts/vault-layout.js','providers/chatgpt/storage-profile.js','providers/claude/storage-profile.js','providers/chatgpt/job-profile.js','providers/chatgpt/background-inventory.js','providers/chatgpt/library-scan.js','lib/job-transport.js');
 importScripts('lib/export-selection.js','lib/export-preferences.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js','lib/normalize.js','providers/chatgpt/config-inventory.js','lib/hash.js','lib/paths.js','lib/configuration-document.js','providers/chatgpt/configuration-profile.js','providers/chatgpt/project-metadata.js','lib/configuration-reader.js','lib/configuration-writer.js','lib/sources.js',
   'lib/vault.js','lib/portable-preferences.js','providers/chatgpt/legacy-v1.js','lib/vault-import-v1.js','lib/vault-onboarding.js','lib/workspace-activity.js','lib/vault-transfer.js','lib/sync-policy.js','lib/sync-spool.js','lib/sync-rpc.js','lib/vault-context.js','lib/vault-diagnostics.js','lib/sync.js','lib/tab-bootstrap.js','lib/manual-store.js','lib/manual-attachments.js','lib/manual-jobs.js','lib/trash-jobs.js',
-  'providers/chatgpt/library-inventory.js','lib/library-policy.js','lib/library-store.js','lib/library-vault.js','lib/library-jobs.js','lib/workspace-snapshot.js');
+  'providers/chatgpt/library-inventory.js','lib/library-policy.js','lib/library-store.js','lib/library-vault.js','lib/library-jobs.js','lib/resource-catalog.js','lib/workspace-snapshot.js');
 
 /* Options pages can have a sender.tab. Require an allowlisted UI or top-level provider script. */
 function caeMessageContext(sender) {
@@ -20,7 +20,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if(message?.type?.startsWith('CAE_SNAPSHOT_')){
     if(context!=='ui')return false;
     const J=globalThis.CAEWorkspaceSnapshot;
-    const action={CAE_SNAPSHOT_SUBMIT:J.submit,CAE_SNAPSHOT_STATUS:J.inspect,CAE_SNAPSHOT_CANCEL:J.cancel,CAE_SNAPSHOT_RESUME:J.resume}[message.type];
+    const action={CAE_SNAPSHOT_SUBMIT:J.submit,CAE_SNAPSHOT_STATUS:J.inspect,CAE_SNAPSHOT_CANCEL:J.cancel,CAE_SNAPSHOT_RESUME:J.resume,CAE_SNAPSHOT_CATALOG:J.catalog,CAE_SNAPSHOT_REVIEW:J.review,CAE_SNAPSHOT_TRASH:J.trash,CAE_SNAPSHOT_RESTORE:J.restore}[message.type];
     if(!action)return false;
     Promise.resolve().then(()=>action(message.options||{})).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code}));return true;
   }

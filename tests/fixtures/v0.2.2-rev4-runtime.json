@@ -1,0 +1,77 @@
+{
+  "runtimeCount": 124,
+  "changes": {
+    "contracts/provider.js": {
+      "rev3": "e5b96eca44f038b584c3f6bfa9537bbf226cfb1636aff81e9ec9e0df5e1fc1ea",
+      "candidate": "81477beb4f9d139655a84d64d12d08d96f2cd1f347cde36a5a054cfc0bfc4696"
+    },
+    "lib/provider-diagnostics.js": {
+      "rev3": "4362ad405ff8a7bcb677112af6a04ff020cfa8c5516a45fbb7c942849e079142",
+      "candidate": "0ed8d4b10dff49fb159f86e22aafc4a37d6e4d0b1d1c4ae370f9fd0219d12ab5"
+    },
+    "lib/provider-read-bridge.js": {
+      "rev3": "42e64bbc3c0c84ca0bad808a23019be563f260eafbd6706aeca1c99f55ea321b",
+      "candidate": "e395fe6e44a041fc86363b58808383feb2d90ebd953d982f0b5735ef85917f2c"
+    },
+    "lib/resource-catalog.js": {
+      "rev3": null,
+      "candidate": "47c7104ccf099d83134046d98885b57200526a1fe8c932baa7f4b1a7df4d40d6"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev3": "45c89caccf8961b65a2588253500c09d651c7e81a9bb61fa7d7f8626eafae3c6",
+      "candidate": "97afc34c941dfb809e33f519d1f5fd4b65f4bd7b6502f94d863ea5b06625340a"
+    },
+    "manifest.json": {
+      "rev3": "22bfd3f3d38d98814f49266131d27991168431dbb3b03c32909d64d1650c3f14",
+      "candidate": "3cd328eb91ff56a58f68899443e4b3240b00bdb2e4ea426f73d63208b93b7146"
+    },
+    "options.html": {
+      "rev3": "ab0e17edbd88b01e8bd22e83f975f997490af458a8be97d37dbbecec7873a1d0",
+      "candidate": "b39ddcedb6d257a09ffeda8dfc2399e8947afbe0db8175dfbbbb9dedb94080d1"
+    },
+    "panel.html": {
+      "rev3": "4ad0b75c5c830db300ab5ae324803bc5394d8eb440800331602053207d5a49f8",
+      "candidate": "7220e6aa63df8c0ea0b44ba5f6e415d808792ab084da4d6bcfec632f275571dd"
+    },
+    "panel.js": {
+      "rev3": "ef915baab3fb505b343d363595af464ec97b61a6120496308d2ab57cdb58f6b3",
+      "candidate": "68deb46ca2b170e2d3f865753642f3bc5116cb1d42a1720bd80cf2f53ad2c1fd"
+    },
+    "popup.html": {
+      "rev3": "4867ddc1da2aa5e7b6a330d9cb41d44892a93f6324e94c06e0f0d4fee950e81f",
+      "candidate": "1890f5009423c76c5403f8236ad22ac791a722e2abbfdf2462be8a84de638f6a"
+    },
+    "providers/claude/api.js": {
+      "rev3": "7d3d06c82a90d04f9a2cbe3928751859efe24a052e60cf539535b122eed646e1",
+      "candidate": "0e06913714c5e7ad187f3ce6cc3d1749ec054631aaba7f87b658cc73fa198474"
+    },
+    "providers/claude/descriptor.js": {
+      "rev3": "1ad520fc55db65e8b696ba4d7b0b23ec4474df5f988d3025af0dd6105f6eac7e",
+      "candidate": "50cdce9245ce4a09e8a6cda8957993f6aeb2ccefdb1adb799c13bb07a745a7fa"
+    },
+    "providers/claude/normalize.js": {
+      "rev3": "91f4705d2fe82e4b048d2787c7ddc2a6a7b2590add0d322d6ac26d5d5e7d8711",
+      "candidate": "1f6844305dc2052fa33de77f638339f4a517f7b37f2fdad5325c0c3fd719b3d0"
+    },
+    "providers/claude/ui-profile.js": {
+      "rev3": "a1a7c0d99233b65d81a96647b1057e6d29a6a9c1e7959deb5b9ebaba6f46daee",
+      "candidate": "47a8828ffd70ce31dd593d5d32e309e851561d9d66dd48e5003cd77b32e7d84b"
+    },
+    "ui/provider-shell.js": {
+      "rev3": "c65d956b5b614433912d5449a80b24b89a4939dcfa91b1b195690e6115900e50",
+      "candidate": "2af3578137a4662403391bbb281ab26b9f9da25ee5f8a5820e5e96504fa8494e"
+    },
+    "ui/snapshot-vault.js": {
+      "rev3": "84e87f301e4d6fa0351de70d6ea44794d9a66ccb3af4ab76fed53494ac18e51c",
+      "candidate": "be85b95ec11464831cb0b306af013a710b46bf3bdb3f32e2efaaa3f5889289e9"
+    },
+    "worker.js": {
+      "rev3": "a1cd67b5a9122afefc62006fdc01cdcad56274bf602f4c1fff1fb0cb4fb0839b",
+      "candidate": "cbc7eb521141e801d64b11201ade4ca6a3915b8fe4f671efe228c6f088f2fc00"
+    },
+    "providers/chatgpt/descriptor.js": {
+      "rev3": "b70a291162293d5d206fd5213c7e60dec07bb9fc634724c1f721a7ec7448face",
+      "candidate": "64916512802d7799bcbe48617b2ebf6667dcf94833deb35ee94126a559444a0d"
+    }
+  }
+}

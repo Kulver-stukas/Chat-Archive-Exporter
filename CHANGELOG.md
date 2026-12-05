@@ -1,3 +1,10 @@
+## v0.2.2 rev.4 (0.2.2.4) — Snapshot & Resource Coverage Beta
+
+- Same-scope explicit project membership evidence, independent archive state, protected prior verified files, bounded manual queue continuation and terminal phase/resource diagnostics.
+- Shared Configuration/full Snapshot controls, additive resource catalog, verified original byte retrieval and separately labeled extracted text, grouped Wiggle inventory and artifact catalogs; Skills inventory metadata. No complete account coverage claim.
+- Scoped manual review/recheck/Trash and local restore for Claude via Common Vault Writer; no purge/automatic lifecycle or monitoring. No new permissions or schema.
+- Local native regression 126/131, five inherited failures, zero timeouts. New adapter and extended actual Writer synthetic tests passed. Authenticated rev.4 timing, physical payload and lifecycle acceptance pending; Test Vault only. See `release-notes/v0.2.2.4.md`.
+
 ## v0.2.2 rev.3 (0.2.2.3) — Shared UI & Workspace Snapshot Beta
 
 - Common provider-local navigation, scoped one-shot panel intents, shared message-row/tree presentation. Full controller and presentation parity remains open.

@@ -553,7 +553,7 @@ function startLegacyPanel() {
     state.busy=value;
     // Manual jobs can be retained for a later Retry delivery even when no work
     // is running. Chat-list metadata is read-only and must remain available.
-    for(const id of ['snapshotSettings','syncApply','pickFolder'])$(id).disabled=value;
+    for(const id of ['snapshotSettings','snapshotFull','syncApply','pickFolder'])$(id).disabled=value;
     // Navigation and filtering never own a job and remain usable during work.
     refreshButtons();updateSyncApply();
     if(!value)scheduleReconnect(150);
@@ -575,7 +575,7 @@ function startLegacyPanel() {
     for(const node of document.querySelectorAll('[data-message-selection]'))node.disabled=messageExportFrozen||!messageSelection||messageSelectionLoading||state.currentContextPending||(node.dataset.messageSelection==='files'&&!selectionRows().some(r=>r.eligible&&r.attachmentCount>0));
     if(messageSelection)refreshMessageSelectionCount();else $('downloadMessages').disabled=true;
     $('exportSelected').disabled=($('outputFolder').checked&&onboardingBlocked())||state.busy||!state.port||!state.scope?.observed||!(state.selected.size||state.selectedProjects.size);
-    $('snapshotSettings').disabled=onboardingBlocked()||state.busy||!state.port||!state.scope?.observed||!state.directory;
+    $('snapshotSettings').disabled=onboardingBlocked()||state.busy||!state.port||!state.scope?.observed||!state.directory;$('snapshotFull').disabled=$('snapshotSettings').disabled;
     $('refreshLibrary').disabled=onboardingBlocked()||state.busy||state.librarySubmitting||!!state.libraryJob?.job?.active||!state.port||!state.scope?.observed||!state.directory;
     $('downloadLibraryCatalog').disabled=!state.library||state.libraryAccountId!==libraryAccount();
     $('selectedCount').textContent=`${state.selected.size} chats${state.selectedProjects.size?' + '+state.selectedProjects.size+' empty Projects':''} selected`;
@@ -932,7 +932,7 @@ function startLegacyPanel() {
       state.selected=new Set([...state.selected].filter(id=>current.has(id)));
       const projects=new Set(state.projects.map(p=>p.id));
       state.selectedProjects=new Set([...state.selectedProjects].filter(id=>projects.has(id)));
-      $('scope').textContent=`${data.scope.display} · ${String(listScope).slice(0,8)}`;
+      $('scope').textContent=globalThis.CAEProviderUIProfiles?.chatgpt?.scopeLine(data.scope)||`${data.scope.display} · ${String(listScope).slice(0,8)}`;
       $('listSummary').textContent=`${state.chats.length} current chats in ${state.projects.length} projects. ${state.warnings.length?'Warnings: '+state.warnings.length:''}`;
       for(const w of state.warnings)log('WARNING: '+w);
       renderChats();status(`Updated list: ${state.chats.length} conversations.`);
@@ -1388,7 +1388,7 @@ function startLegacyPanel() {
         ...(exportMode==='all'&&destination==='download'?{batchPreferences:{...exportPrefs,completeConversation:true}}:{}),
         selectedProjectIds:selectedProjects,forceRefresh:options.forceRefresh===true,
         ...(Number.isSafeInteger(options.selectionCount)?{selectionCount:options.selectionCount,listCount:totalChats}:{}),
-        fullWorkspace:!options.forceRefresh&&exportMode==='all'&&state.listComplete===true&&totalChats>0&&items.length===totalChats}});
+        fullWorkspace:!options.forceRefresh&&exportMode==='all'&&(options.explicitFullSnapshot===true||state.listComplete===true&&totalChats>0&&items.length===totalChats)}});
       showManual(j);
       // Reconciliation is a multi-step Tools workflow. Keep its reviewed
       // snapshot on screen; the accepted worker job runs independently.
@@ -2810,6 +2810,11 @@ function startLegacyPanel() {
     exportChats(items,{selectionCount:state.selected.size});
   });
   $('snapshotSettings').addEventListener('click',()=>snapshotSettings().catch(fail));
+  let fullSnapshotBinding=null;
+  function hideFullSnapshot(){fullSnapshotBinding=null;$('snapshotFullReview').classList.add('hidden');}
+  $('snapshotFull').addEventListener('click',()=>{if($('snapshotFull').disabled)return;fullSnapshotBinding={account:state.scope.accountId,tab:state.tab?.id,dir:state.directory,context:contextGeneration};$('snapshotFullReview').classList.remove('hidden');});
+  $('snapshotFullCancel').addEventListener('click',hideFullSnapshot);
+  $('snapshotFullConfirm').addEventListener('click',async()=>{const b=fullSnapshotBinding;hideFullSnapshot();try{const check=()=>{if(!b||state.scope?.accountId!==b.account||state.tab?.id!==b.tab||state.directory!==b.dir||contextGeneration!==b.context||state.busy||manualSubmitting)throw Error('Workspace or Vault changed. Reopen the snapshot review.');};check();const before=state.listLoadedAt;await loadList();check();if(state.listSource!=='live_api'||state.listLoadedAt===before||state.listAccountId!==b.account)throw Error('Fresh chat inventory unavailable.');const rows=state.chats.filter(c=>!c.localOnly);if(!rows.length){await snapshotSettings();return;}await exportChats(rows,{mode:'all',destination:'vault',explicitFullSnapshot:true});}catch(e){fail(e);}});
   $('search').addEventListener('input', renderChats);
   $('selectAll').addEventListener('change', e => {
     for (const item of filteredChats().filter(c=>!c.localOnly)) e.target.checked ? state.selected.add(item.id) : state.selected.delete(item.id);
