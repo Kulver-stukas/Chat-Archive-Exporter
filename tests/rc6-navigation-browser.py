@@ -106,7 +106,11 @@ with sync_playwright() as p:
     pa.locator('#configurationContent details summary').first.click()
     assert pa.locator('#configurationContent').get_by_text('Exact saved task instructions',exact=True).is_visible()
     assert pa.locator('#configurationContent').get_by_text('Daily',exact=True).is_visible()
-    pa.locator('#openTools').click();pa.locator('#writerTraceEnabled').check()
+    pa.locator('#openTools').click();assert pa.locator('#toolsSupport').is_visible();assert pa.locator('#reviewWriterClaims').is_visible();assert pa.locator('#toolsIntegrity').is_visible();assert not pa.locator('#toolsDiagnostics').is_visible();assert pa.locator('#reconcileWriterReceipts').is_visible()
+    assert not pa.evaluate("__ui.local['cae.writer-diagnostics.enabled.v1']===true")
+    pa.locator('#developerMode').check();pa.wait_for_function("document.body.dataset.developerMode==='on'");assert pa.locator('#toolsDiagnostics').is_visible();assert not pa.evaluate("__ui.local['cae.writer-diagnostics.enabled.v1']===true")
+    assert pa.evaluate("__ui.local['cae.tools.developerMode.v1']===true")
+    pa.locator('#writerTraceEnabled').check()
     assert pa.evaluate("__ui.local['cae.writer-diagnostics.enabled.v1']") is True
     with pa.expect_download() as claim:
         pa.locator('#exportWriterClaimsDiagnostics').click()
@@ -117,6 +121,7 @@ with sync_playwright() as p:
     assert report['monitoring']['chat']['scheduler_history']==[{'status':'idle'}]
     assert report['monitoring']['chat']['missing_candidates']==1
     assert report['monitoring']['library']['job_status']=='complete'
+    pa.locator('#developerMode').uncheck();pa.wait_for_function("document.body.dataset.developerMode==='off'");assert not pa.locator('#toolsDiagnostics').is_visible();assert pa.locator('#reviewWriterClaims').is_visible()
     assert not err,err
     assert pa.evaluate('document.documentElement.scrollWidth <= innerWidth')
     browser.close();print('PASS: actual Popup and Side Panel navigation, tooltips, scoped service views, archived group, narrow layout, Trash selections/cancel truncated title and monitoring diagnostic download')

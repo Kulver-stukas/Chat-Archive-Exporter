@@ -4,7 +4,8 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
   const provider=globalThis.ChatArchiveProviders.legacy;
   const providerApi=globalThis.ChatArchiveProviders.clientFor(provider.id,()=>globalThis.ChatArchiveApi);
   const allowedTypes = new Set(['CAE_STATUS', 'CAE_LIST', 'CAE_GET_CHAT', 'CAE_CONTEXT',
-    'CAE_SOURCE_START', 'CAE_SOURCE_READ', 'CAE_SOURCE_CLOSE', 'CAE_BG_PAGE', 'CAE_LIBRARY_INVENTORY', 'CAE_LIBRARY_PAGE', 'CAE_LIBRARY_CANCEL', 'CAE_ASSET_START', 'CAE_ATTACHMENT_START','CAE_CONVERSATION_LIFECYCLE']);
+    'CAE_SOURCE_START', 'CAE_SOURCE_READ', 'CAE_SOURCE_CLOSE', 'CAE_BG_PAGE', 'CAE_LIBRARY_INVENTORY', 'CAE_LIBRARY_PAGE', 'CAE_LIBRARY_CANCEL', 'CAE_ASSET_START', 'CAE_ATTACHMENT_START','CAE_CONVERSATION_LIFECYCLE','CAE_PROVIDER_DIAGNOSTICS']);
+  const diagnostics=globalThis.CAEProviderDiagnostics?.forProvider(provider.id);
   let sourceOwner = null;
   function connect(port) {
     if (port.name !== 'CAE_API' || (port.sender?.id && port.sender.id !== chrome.runtime.id)) return;
@@ -22,11 +23,14 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
       inventoryController?.abort();
       closeSource().catch(() => {});
     });
-    const send = (id, payload) => { if (!disconnected) try { port.postMessage({ id, ...payload }); } catch (_error) {} };
+    const finishes=new Map();
+    const send = (id, payload) => { if(!payload.progress&&finishes.has(id)){const finish=finishes.get(id);finishes.delete(id);finish(payload.error?{code:payload.errorCode,httpStatus:payload.httpStatus}:null,payload.result);} if (!disconnected) try { port.postMessage({ id, ...payload }); } catch (_error) {} };
     port.onMessage.addListener(async msg => {
       if (!msg || !allowedTypes.has(msg.type) || !Number.isInteger(msg.id)) return;
+      const finish=diagnostics?.operation(msg.type);if(finish)finishes.set(msg.id,finish);
       try {
-        if (msg.type === 'CAE_SOURCE_CLOSE') { await closeSource(); send(msg.id, { result: { closed: true } }); }
+        if(msg.type==='CAE_PROVIDER_DIAGNOSTICS'){const s=await providerApi.status(true);if(!msg.expectedAccountId||!ChatArchiveProviders.verified(s,msg.expectedAccountId))throw Object.assign(Error('Workspace changed.'),{code:'WORKSPACE_CHANGED'});send(msg.id,{result:diagnostics.snapshot(s.accountId)});}
+        else if (msg.type === 'CAE_SOURCE_CLOSE') { await closeSource(); send(msg.id, { result: { closed: true } }); }
         else if (['CAE_SOURCE_START','CAE_ASSET_START','CAE_ATTACHMENT_START'].includes(msg.type)) {
           if (sourceOwner) throw new Error('Another source transfer is still active in this tab.');
           sourceOwner = port;

@@ -894,7 +894,7 @@ function startLegacyPanel() {
         hint:g.emptyProjectId?'No conversations. Selection exports this Project configuration and Sources.':null,
         countText:visible.length===g.entries.length?String(visible.length):`${visible.length}/${g.entries.length}`,
         items:visible.map(c=>{const a=chatArchiveStatus(c);return {id:c.id,title:c.title,
-          note:[c.updated?'Updated '+new Date(typeof c.updated==='number'?c.updated*1000:c.updated).toLocaleDateString():'',c.deleted?'Deleted at provider; local copy retained':c.locallyRestored?'Restored locally; not listed by provider':c.localOnly?'Not listed; deletion unverified':c.detailVerified?'Available by provider detail; absent from list':c.archived?'ChatGPT archive'+(c.project?' · '+c.project:c.gptName?' · '+c.gptName:' · Without Project'):''].filter(Boolean).join(' · '),
+          note:[c.updated?'Updated '+(globalThis.CAEProviderView?.date(c.updated)||new Date(typeof c.updated==='number'?c.updated*1000:c.updated).toLocaleDateString()):'',c.deleted?'Deleted at provider; local copy retained':c.locallyRestored?'Restored locally; not listed by provider':c.localOnly?'Not listed; deletion unverified':c.detailVerified?'Available by provider detail; absent from list':c.archived?'ChatGPT archive'+(c.project?' · '+c.project:c.gptName?' · '+c.gptName:' · Without Project'):''].filter(Boolean).join(' · '),
           selectable:!c.localOnly,archived:a==='current',badge:a==='current'?'up to date':a==='outdated'?'update pending':a==='saved'?'saved':'',
           reason:a==='current'?'Current revision in the saved Vault index; not a live file-integrity audit.':a==='outdated'?'Saved revision differs from the last conversation list.':undefined};})});
     }
@@ -2954,6 +2954,9 @@ function startLegacyPanel() {
   chrome.storage.local.get(U.KEY).then(r=>{prefs=U.preferences(r[U.KEY]);applyPreferences();}).catch(()=>{});
   ensureExportPreferences().catch(error=>fail(Error('Export settings unavailable: '+(error?.message||error))));
   if(['settings','tools','trash','activity','migration','configuration'].includes(location.hash.slice(1))&&SURFACE!=='panel')uiView=location.hash.slice(1);
+  globalThis.CAEProviderTools?.attach({descriptor:providers.legacy,status,
+    context:()=>({verified:providers.verified(state.scope)&&!state.currentContextPending,connected:!!state.port,vaultBound:!!state.directory,permission:state.vaultPermission,connectionCode:state.lastConnectionCode,monitoring:state.syncLoaded?!!state.sync?.enabled:null,accountId:state.scope?.accountId,tabId:state.tab?.id,epoch:contextGeneration}),
+    read:async b=>{if(!b.connected)throw Error('Provider disconnected.');const result=await call('CAE_PROVIDER_DIAGNOSTICS',{expectedAccountId:b.accountId},null,30000);if(contextGeneration!==b.epoch||state.tab?.id!==b.tabId||!providers.verified(state.scope,b.accountId)||state.currentContextPending)throw Error('Workspace changed.');return result;}});
   applyModeView(state.mode);
 }
 if(globalThis.CAEProviderShell)globalThis.CAEProviderShell.start(startLegacyPanel).catch(e=>{const n=document.getElementById("status");if(n)n.textContent=String(e.message||e);});else startLegacyPanel();

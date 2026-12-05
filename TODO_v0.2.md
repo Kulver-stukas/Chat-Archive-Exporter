@@ -6,6 +6,19 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 The maintainer reports no observed defects in the 0.2.1.2 development candidate so far and approves starting Claude in parallel with targeted modularity work. See [Claude Core plan](docs/development/0.2.2-claude-core.md) and [exporter research](docs/research/2026-12-05-exporter-family-review.md). Preserve existing UI layout; add only the provider logo and automatically resolve the verified active-tab provider. No manual provider selector. This direction supersedes any suggestion of another pre-Claude architecture-only iteration or parallel maintenance line. The five inherited native failures, authenticated acceptance and #22 safety gates remain open. The manifest is not bumped until a new runtime is implemented.
 
+## 0.2.2 rev.2 — Diagnostics & Inventory Beta (2026-12-05)
+
+Initial authorized rev.1 UAT passed. Work remains on `dev/v0.2.2-claude-core`; 0.2.1 is frozen, no Store publication. See #23 and `release-notes/v0.2.2.2.md`.
+
+- [x] Tools audience grouping, local Developer mode, separate explicit trace consent, common support/provider diagnostics, preservation of reviewed maintenance and recovery operations.
+- [x] Shared presentation helpers; neutral reconnect and corrected provider mark; Claude message/block counts and local dates.
+- [x] Observed identity/organization plan, verified project names, source length and estimated tokens, live Configuration Markdown/ZIP; bounded archive-filter candidate with explicit incomplete coverage.
+- [x] Independent conversation/resource/metadata capture status and known Memory tool exclusions. Native Claude Doc remains a link with an explicit unresolved-resource warning.
+- [x] Local 123/128 native regression, no new failures; relevant synthetic Claude and legacy ChatGPT Chromium suites passed. Historical fixtures retained.
+- [ ] Authenticated rev.2 UAT; confirm archive filter and full inventory semantics, provider switching, diagnostics and Developer mode persistence after restart.
+- [ ] Rev.3: verified native documents/Research, original sources/attachments, isolated Claude Vault write proof; continue common manual export and UI/controller extraction (#5, #7, #21). Shared and archived projects remain N/A until verified.
+- [ ] Resolve five inherited mandatory failures (#11); no release waiver. #22 remains gated. No Claude background writes, automatic bulk download activation or Vault migration.
+
 ## Stable baseline — 0.2.0.29 (2026-12-04)
 
 On 2026-12-04 the maintainer accepted 0.2.0.29 as the first non-Beta release after authenticated field testing, including a complete account migration, with no reported blocking defects. The exact accepted runtime is commit `8436d84d1e3c9f29aefbffb6dcf80ebee8246ecf`; publication-only documentation/workflow changes do not alter it. Native regression remains 111/121 passed, ten historical failing suites, zero timeouts (GitHub Actions run 47184674802). This is an explicitly limited release decision for 0.2.0.29, not a claim of green CI, a deletion of tests, or permission to waive future release gates.

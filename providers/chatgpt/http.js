@@ -5,6 +5,8 @@
   'use strict';
   function createClient(provider){
   const accountInfo=provider.accountInfo;
+  const diagnostics=root.CAEProviderDiagnostics?.forProvider(provider.id);
+  const traced=(path,opts)=>diagnostics?diagnostics.http(path,()=>fetch(path,opts)):fetch(path,opts);
   let sessionCache = null;
   let sessionAt = 0;
 
@@ -12,12 +14,13 @@
   async function getSession(force = false) {
     if (!force && sessionCache && Date.now() - sessionAt < 4 * 60_000) return sessionCache;
     let r;
-    try {r=await fetch('/api/auth/session',{credentials:'include',cache:'no-store',signal:AbortSignal.timeout(20000)});}
+    try {r=await traced('/api/auth/session',{credentials:'include',cache:'no-store',signal:AbortSignal.timeout(20000)});}
     catch(e){const timeout=['TimeoutError','AbortError'].includes(e?.name);
       throw Object.assign(Error(timeout?'ChatGPT session request timed out.':'ChatGPT session network request failed.'),{code:timeout?'SESSION_TIMEOUT':'NETWORK_ERROR'});}
-    if (!r.ok) { const e = new Error(`Session lookup failed (HTTP ${r.status}).`); e.httpStatus = r.status; if ([401, 403].includes(r.status)) e.code = 'AUTH_REQUIRED'; throw e; }
+    if (!r.ok) { diagnostics?.bind(null);const e = new Error(`Session lookup failed (HTTP ${r.status}).`); e.httpStatus = r.status; if ([401, 403].includes(r.status)) e.code = 'AUTH_REQUIRED'; throw e; }
     let j;try{j=await r.json();}catch(e){throw Object.assign(Error('ChatGPT session response was not valid JSON.'),{code:['TimeoutError','AbortError'].includes(e?.name)?'SESSION_TIMEOUT':'SESSION_INVALID_RESPONSE'});}
-    if (!j?.accessToken) { const e = new Error('No access token in ChatGPT session. Sign in and reload the page.'); e.httpStatus = 401; e.code = 'AUTH_REQUIRED'; throw e; }
+    if (!j?.accessToken) { diagnostics?.bind(null);const e = new Error('No access token in ChatGPT session. Sign in and reload the page.'); e.httpStatus = 401; e.code = 'AUTH_REQUIRED'; throw e; }
+    diagnostics?.bind(accountInfo(j).observed?accountInfo(j).accountId:null);
     sessionAt = Date.now();
     sessionCache = j;
     return j;
@@ -43,7 +46,7 @@
     if (options.background && Date.now()-lastBackendRequestAt < 2000)
       await sleep(2000 - (Date.now()-lastBackendRequestAt));
     lastBackendRequestAt = Date.now();
-    try { r = await fetch(path, { credentials: 'include', headers, signal: options.signal || AbortSignal.timeout(45000), redirect: 'error' }); }
+    try { r = await traced(path, { credentials: 'include', headers, signal: options.signal || AbortSignal.timeout(45000), redirect: 'error' }); }
     catch (e) { throw new Error(`Network error: ${e.message || e}`); }
     if (r.status === 401 && retry === 0) {
       sessionCache = null;

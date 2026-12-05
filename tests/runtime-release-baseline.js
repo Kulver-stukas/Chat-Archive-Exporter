@@ -9,10 +9,13 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const delta=require('./fixtures/v0.2.2-rev1-runtime.json'),actual=scan().sort();
+ const current=require('./fixtures/v0.2.2-rev2-runtime.json'),latest=scan().sort();
+ assert.equal(latest.length,current.runtimeCount,'Unexpected rev.2 runtime file count');
+ for(const [p,h] of Object.entries(current.changes)){assert(latest.includes(p));assert.notEqual(h.rev1,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed rev.2 Beta delta: '+p);}
+ const delta=require('./fixtures/v0.2.2-rev1-runtime.json'),actual=latest.filter(p=>current.changes[p]?.rev1!==null),rev1=p=>current.changes[p]?.rev1||sha(p);
  assert.equal(actual.length,delta.runtimeCount,'Unexpected Beta runtime file count');
- for(const [p,h] of Object.entries(delta.changes)){assert(actual.includes(p));assert.notEqual(h.rev2,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed Beta delta: '+p);}
- const paths=actual.filter(p=>delta.changes[p]?.rev2!==null),previous=p=>delta.changes[p]?.rev2||sha(p);
+ for(const [p,h] of Object.entries(delta.changes)){assert(actual.includes(p));assert.notEqual(h.rev2,h.candidate);assert.equal(rev1(p),h.candidate,'Unreviewed Beta delta: '+p);}
+ const paths=actual.filter(p=>delta.changes[p]?.rev2!==null),previous=p=>delta.changes[p]?.rev2||rev1(p);
  assert.equal(paths.length,baseline.runtimeCount,'Unexpected rev.2 runtime file count');
  for(const [p,h] of Object.entries(baseline.reviewed)){assert.notEqual(h.stable,h.candidate);assert.equal(previous(p),h.candidate,'Unreviewed rev.2 delta: '+p);}
  const unchanged=paths.filter(p=>!Object.hasOwn(baseline.reviewed,p));

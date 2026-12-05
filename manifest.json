@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Chat Archive Exporter",
-  "description": "Local ChatGPT and Claude chat export. Beta: Claude manual Markdown and read-only inventory; ChatGPT Vault and monitoring.",
-  "version": "0.2.2.1",
+  "description": "Local ChatGPT and Claude chat export. Beta: Claude manual export and configuration; ChatGPT Vault and monitoring.",
+  "version": "0.2.2.2",
   "minimum_chrome_version": "116",
   "permissions": [
     "sidePanel",
@@ -43,6 +43,7 @@
         "providers/chatgpt/descriptor.js",
         "providers/claude/descriptor.js",
         "providers/registry.js",
+        "lib/provider-diagnostics.js",
         "lib/export-selection.js",
         "lib/markdown-primitives.js",
         "providers/chatgpt/markdown-profile.js",
@@ -69,6 +70,7 @@
         "providers/chatgpt/descriptor.js",
         "providers/claude/descriptor.js",
         "providers/registry.js",
+        "lib/provider-diagnostics.js",
         "providers/claude/normalize.js",
         "providers/claude/api.js",
         "lib/content-runtime.js",
@@ -77,7 +79,7 @@
       "run_at": "document_idle"
     }
   ],
-  "version_name": "0.2.2 rev.1 (Beta - Claude Core)",
+  "version_name": "0.2.2 rev.2 (Beta - Diagnostics & Inventory)",
   "icons": {
     "16": "icons/cae-base-16.png",
     "32": "icons/cae-base-32.png",

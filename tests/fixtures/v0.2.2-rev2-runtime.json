@@ -1,0 +1,86 @@
+{
+  "runtimeCount": 118,
+  "changes": {
+    "content.js": {
+      "rev1": "0e89f0dbb40f9bfd2ba6aba54c2dd1cfb3f92a9b19cac1f1d9748f79e7972de8",
+      "candidate": "5861211a2289037870a24a72f36a37400055657d985731aa3106aff7d7fa968e"
+    },
+    "icons/provider-chatgpt.svg": {
+      "rev1": "623eec9a61d8924d094266f7649d0d8edf4d570db180c09d012df7678f18610c",
+      "candidate": "a34d289e55a335d8ac3fbf0582ce8c150e9b62afa15812aada0eda90c033a8db"
+    },
+    "lib/provider-diagnostics.js": {
+      "rev1": null,
+      "candidate": "4362ad405ff8a7bcb677112af6a04ff020cfa8c5516a45fbb7c942849e079142"
+    },
+    "lib/provider-read-bridge.js": {
+      "rev1": "e1a67a1288534112ec1034da609e89cc66207612ce735821eb778a757f3da5ef",
+      "candidate": "42e64bbc3c0c84ca0bad808a23019be563f260eafbd6706aeca1c99f55ea321b"
+    },
+    "manifest.json": {
+      "rev1": "d71bc92058eb419fd20b19cce6cbf8d8fc6c214bead019cb34aaba07012e7519",
+      "candidate": "c8f43bd494b511b0dd281a6386edb951e51aa6f56380be66817d20000cb57615"
+    },
+    "options.html": {
+      "rev1": "5df63c01bdc9b3d9dca77d985727b36d49f3371c66f8e5cfac67182c5491f472",
+      "candidate": "bb92fc25ec9832747cbe0ba19ba87f0c02ead6ed159a37564260be27662cb075"
+    },
+    "panel.html": {
+      "rev1": "1f3d7dc9fd702abe30f135a1824b6b5d0b1d84eaa4e57caea00804f19228863e",
+      "candidate": "3f1508b8baa7c2786fbad8cb93be88e79b4005c9004bf34f98603f4fb3b0ebc3"
+    },
+    "panel.js": {
+      "rev1": "080208554076f8cc9d9fd501eaf6c82fd0d11e4c553ad3f42dfac9af284b8d63",
+      "candidate": "2117223c35842182fdc02800d37295f0083c15946943ffebd592ec7f42129d77"
+    },
+    "popup.html": {
+      "rev1": "b1b7091334d9eaed1dff9680a4a690ba6ab668f24d921dd021faac9f7105225b",
+      "candidate": "3d52cf2f1c4053072756e64bb6f7c297fd561bd922bbcd4fa79ec208d926ebb9"
+    },
+    "providers/chatgpt/descriptor.js": {
+      "rev1": "5cb949c7e2cef5c1cf8ad3f4a555eff687d19844a51b961e993d5fb567b3c399",
+      "candidate": "b70a291162293d5d206fd5213c7e60dec07bb9fc634724c1f721a7ec7448face"
+    },
+    "providers/chatgpt/http.js": {
+      "rev1": "953d8116d09498fbef056096f46589c0973ffabe1faea9382aa77fe4f842b49d",
+      "candidate": "1a5f69e977cfed87d5a4237e21b43cf9b5e7b9e83b34887d27c5546c12083de3"
+    },
+    "providers/claude/api.js": {
+      "rev1": "b187d0169eb9322971173f0a0abd8b9bf72409c2865c1c42be04dfcd869042ef",
+      "candidate": "c398fe3761ca1f881e04b530104915fa90e538cdc67e2313d8b358071393135e"
+    },
+    "providers/claude/descriptor.js": {
+      "rev1": "3a4568f6c55eaf34d40b8424ddbd0724b5491a48ee60e0a53c5d0a00823dac99",
+      "candidate": "ee19746511694651718f2ba0f02b7f678fc2b1534df9e989a67f63c477f1be5b"
+    },
+    "providers/claude/normalize.js": {
+      "rev1": "839bbb5a8531ee9ff5c1adc2a780d5cb3e6db3404a45b7f9e8378acd02ebbea1",
+      "candidate": "28f8a18b8124ba5acb34b89dacca28217b2141fe23e42f067994df199da5c23a"
+    },
+    "providers/claude/ui-profile.js": {
+      "rev1": "61258121b37127ab5cff48aeb962b10eea2a8d19f372dbcd97d50724bb39e95c",
+      "candidate": "a1a7c0d99233b65d81a96647b1057e6d29a6a9c1e7959deb5b9ebaba6f46daee"
+    },
+    "styles.css": {
+      "rev1": "f4542cb45bc2a98c36d5219640fcd01a344ac14f3c8133971c8947158c4c2b13",
+      "candidate": "60c7985cfd07cb32ea88612c664b43b932182525d8db662d822d512967ec26d2"
+    },
+    "ui/provider-shell.js": {
+      "rev1": "9688a810d79b7519fa63960dd69ddd3bed1f27e920516ceae97c35574073921a",
+      "candidate": "80b75cf87f466637bd34fef97e131ec6b0f2d12102f43d0d1400e272af5b235b"
+    },
+    "ui/provider-view.js": {
+      "rev1": null,
+      "candidate": "ca1560c8e4b2ec82740fd0bb8a38ac466bf24df54f2ac0f5d2db7d19a4d342b8"
+    },
+    "ui/tools-service.js": {
+      "rev1": null,
+      "candidate": "f0960a8d016aab75074db8c3fcdc8ea289bb81d6922838eec2a21fbb81fe0ec5"
+    }
+  },
+  "hostPermissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*"
+  ]
+}

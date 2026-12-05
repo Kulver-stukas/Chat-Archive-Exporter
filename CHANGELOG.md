@@ -1,3 +1,10 @@
+## v0.2.2 rev.2 (0.2.2.2) — Diagnostics & Inventory Beta
+
+- Split Tools into maintenance/migration, actionable support diagnostics and Developer mode (#23). Browser-local preference defaults off; existing reviewed actions remain available; detailed recording stays separately controlled.
+- Shared structural provider diagnostics and view helpers; correct ChatGPT mark, neutral reconnect, dates and source-message selection counts. No raw payloads, IDs, credentials or Memory in new provider reports.
+- Claude verified account/organization metadata, plan, project names, source length/token counts, guarded archived-query coverage, live configuration Markdown/ZIP, independent capture completeness and explicit Memory exclusions. Native document originals and Claude Vault/monitoring remain unavailable.
+- Local native regression 123/128, five inherited failures, zero timeouts; two relevant synthetic Chromium suites pass. Authenticated rev.2 UAT pending. See `release-notes/v0.2.2.2.md`.
+
 ## v0.2.2 rev.1 (0.2.2.1) — Claude Core Beta
 
 - First registered live-provider candidate: auto-select ChatGPT or Claude from the active tab, provider mark and scoped header, unchanged overall UI. Claude uses an isolated, read-only bridge and common Markdown/selection tools.
