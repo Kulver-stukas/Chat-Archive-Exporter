@@ -1,4 +1,4 @@
-(() => {
+function startLegacyPanel() {
   'use strict';
   const $ = id => document.getElementById(id);
   const state = {
@@ -785,7 +785,7 @@
     } catch (error) { log('WARNING: Workspace Vault status: ' + error.message); }
     if(context!==contextGeneration||state.port!==activePort)return null;
     state.currentContextPending=false;
-    $('scope').textContent = `${scope.display} · ${scope.accountId ? scope.accountId.slice(0, 8) : 'account not identified'}`;
+    $('scope').textContent = globalThis.CAEProviderUIProfiles?.chatgpt?.scopeLine(scope) || `${scope.display} · ${scope.accountId ? scope.accountId.slice(0, 8) : 'account not identified'}`;
     refreshButtons();
     if(manualJob?.active)showManual(manualJob);else status('Connected.');
     await refreshSync().catch(error => log('WARNING: Background status unavailable: ' + error.message));
@@ -2955,4 +2955,5 @@
   ensureExportPreferences().catch(error=>fail(Error('Export settings unavailable: '+(error?.message||error))));
   if(['settings','tools','trash','activity','migration','configuration'].includes(location.hash.slice(1))&&SURFACE!=='panel')uiView=location.hash.slice(1);
   applyModeView(state.mode);
-})();
+}
+if(globalThis.CAEProviderShell)globalThis.CAEProviderShell.start(startLegacyPanel).catch(e=>{const n=document.getElementById("status");if(n)n.textContent=String(e.message||e);});else startLegacyPanel();

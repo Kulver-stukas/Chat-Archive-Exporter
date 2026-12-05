@@ -9,12 +9,16 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const paths=scan().sort();assert.equal(paths.length,baseline.runtimeCount,'Unexpected runtime file count');
- for(const [p,h] of Object.entries(baseline.reviewed)){assert.notEqual(h.stable,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed delta: '+p);}
+ const delta=require('./fixtures/v0.2.2-rev1-runtime.json'),actual=scan().sort();
+ assert.equal(actual.length,delta.runtimeCount,'Unexpected Beta runtime file count');
+ for(const [p,h] of Object.entries(delta.changes)){assert(actual.includes(p));assert.notEqual(h.rev2,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed Beta delta: '+p);}
+ const paths=actual.filter(p=>delta.changes[p]?.rev2!==null),previous=p=>delta.changes[p]?.rev2||sha(p);
+ assert.equal(paths.length,baseline.runtimeCount,'Unexpected rev.2 runtime file count');
+ for(const [p,h] of Object.entries(baseline.reviewed)){assert.notEqual(h.stable,h.candidate);assert.equal(previous(p),h.candidate,'Unreviewed rev.2 delta: '+p);}
  const unchanged=paths.filter(p=>!Object.hasOwn(baseline.reviewed,p));
- assert.equal(hash(unchanged.map(p=>p+'\t'+sha(p)+'\n').join('')),baseline.unchangedSha256,'Unexpected change outside reviewed runtime files');
+ assert.equal(hash(unchanged.map(p=>p+'\t'+previous(p)+'\n').join('')),baseline.unchangedSha256,'Unexpected change outside reviewed runtime files');
  for(const [p,h] of Object.entries(baseline.historicalFixtures))assert.equal(sha(p),h,'Historical fixture changed: '+p);
- const m=require('../manifest.json');assert.deepEqual(m.permissions,baseline.permissions);assert.deepEqual(m.host_permissions,baseline.hostPermissions);assert.equal(m.minimum_chrome_version,'116');
+ const m=require('../manifest.json');assert.deepEqual(m.permissions,baseline.permissions);assert.deepEqual(m.host_permissions,delta.hostPermissions);assert.deepEqual(delta.hostPermissions,[...baseline.hostPermissions,'https://claude.ai/*']);assert.equal(m.minimum_chrome_version,'116');
  return {unchanged:unchanged.length,changed:Object.keys(baseline.reviewed).length};
 }
 module.exports={verify,sha};

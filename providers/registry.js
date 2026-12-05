@@ -3,5 +3,5 @@
  * to a newly installed adapter merely because its host matches. */
 (function(root){
   'use strict';
-  root.ChatArchiveProviders=root.ChatArchiveProviderContracts.createRegistry([root.ChatArchiveChatGPTDescriptor],'chatgpt');
+  root.ChatArchiveProviders=root.ChatArchiveProviderContracts.createRegistry([root.ChatArchiveChatGPTDescriptor,root.ChatArchiveClaudeDescriptor].filter(Boolean),'chatgpt');
 })(globalThis);

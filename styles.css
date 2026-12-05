@@ -102,3 +102,5 @@ button.required-action:not(:disabled){background:#a65300;border-color:#a65300;co
 .popup .popup-service-footer[data-view]{display:block!important;margin-top:0}.popup .popup-service-footer.hidden{display:none!important}
 .popup[data-ui-view=settings] main{gap:8px;padding:10px}.popup[data-ui-view=settings] .card{padding:10px}
 .popup #syncSection .inline-option{margin-top:6px}.popup #syncSection #syncApply{margin-top:8px}
+
+.provider-logo{width:27px;height:27px;object-fit:contain;flex:none}.provider-logo[hidden]{display:none}

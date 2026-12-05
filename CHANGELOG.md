@@ -1,3 +1,10 @@
+## v0.2.2 rev.1 (0.2.2.1) — Claude Core Beta
+
+- First registered live-provider candidate: auto-select ChatGPT or Claude from the active tab, provider mark and scoped header, unchanged overall UI. Claude uses an isolated, read-only bridge and common Markdown/selection tools.
+- Claude Current and limited Chats/Project Sources/Configuration inventory; selected manual ZIP; explicit N/A and incomplete content. No Claude Vault writes, monitoring or full original delivery until verified.
+- One new host permission: `https://claude.ai/*`. No new general permissions, Memory capture, Vault migration or Store publication.
+- Synthetic UAT and native tests; inherited release gates remain open. See `release-notes/v0.2.2.1.md`.
+
 ## v0.2.1 rev.2 (0.2.1.2) — development checkpoint, NOT Store-ready
 
 - Workspace-scoped claim review/cleanup and integrity evidence; disjoint workspace claims are informational.

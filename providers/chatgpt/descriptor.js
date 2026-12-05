@@ -22,10 +22,10 @@
   const routeProjectId=pathname=>(pathname.match(/\/g\/(g-p-[a-z0-9-]+)\/c\//i)||[])[1];
   const observedConversationId=pathname=>/\/c\/([a-f0-9-]{36})(?:\/|$)/i.exec(pathname)?.[1]||'';
   const observedProjectId=pathname=>/\/g\/(g-p-[a-f0-9]{32})(?:[-/]|$)/i.exec(pathname)?.[1]||'';
-  const descriptor=C.defineProvider({id:'chatgpt',displayName:'ChatGPT',hostPatterns:hosts,matchesUrl,
+  const descriptor=C.defineProvider({id:'chatgpt',displayName:'ChatGPT',logo:'icons/provider-chatgpt.svg',hostPatterns:hosts,matchesUrl,
     accountInfo,conversationId,routeProjectId,observedConversationId,observedProjectId,
     // Declarative and recovery injection use the same ordered bridge files.
-    bridgeFiles:['contracts/provider.js','providers/chatgpt/descriptor.js','providers/registry.js','lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','providers/chatgpt/normalize.js','providers/chatgpt/config-inventory.js','providers/chatgpt/original-policy.js','lib/source-transfer.js','providers/chatgpt/library-inventory.js','providers/chatgpt/http.js','providers/chatgpt/api.js','lib/content-runtime.js','content.js','sync-watch.js'],
+    bridgeFiles:['contracts/provider.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','providers/chatgpt/normalize.js','providers/chatgpt/config-inventory.js','providers/chatgpt/original-policy.js','lib/source-transfer.js','providers/chatgpt/library-inventory.js','providers/chatgpt/http.js','providers/chatgpt/api.js','lib/content-runtime.js','content.js','sync-watch.js'],
     operations:C.knownOperations,
     capabilities:{conversations:true,projects:true,customGpts:true,library:true,images:true,configuration:true,schedules:true,backgroundMonitoring:true,selectiveExport:true,originals:true,visibleThinking:true}});
   root.ChatArchiveChatGPTDescriptor=descriptor;

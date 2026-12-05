@@ -4,9 +4,9 @@ const {boot,files}=require('./provider-bootstrap');
 const ctx=boot({}),C=ctx.ChatArchiveProviderContracts,R=ctx.ChatArchiveProviders,chat=R.legacy;
 const plain=x=>JSON.parse(JSON.stringify(x));
 const id='aaaaaaaa-1111-2222-3333-444444444444';
-assert.equal(R.list().length,1);assert.equal(R.resolve('https://chatgpt.com/c/'+id).id,'chatgpt');
+assert.equal(R.list().length,2);assert.equal(R.resolve('https://chatgpt.com/c/'+id).id,'chatgpt');
 assert.equal(R.resolve('https://chat.openai.com/').id,'chatgpt');
-for(const url of ['http://chatgpt.com/','https://chatgpt.com.evil.test/','https://chatgpt.com@evil.test/','https://evil.test/chatgpt.com/','chrome://extensions','https://claude.ai/','https://gemini.google.com/','https://chatgpt.com:443/','https://chatgpt.com?fake=1',''])assert.equal(R.resolve(url),null,url);
+for(const url of ['http://chatgpt.com/','https://chatgpt.com.evil.test/','https://chatgpt.com@evil.test/','https://evil.test/chatgpt.com/','chrome://extensions','https://gemini.google.com/','https://chatgpt.com:443/','https://chatgpt.com?fake=1',''])assert.equal(R.resolve(url),null,url);
 assert(R.isLegacyUrl('https://chatgpt.com'));assert(!R.isLegacyUrl('https://chatgpt.com',{requirePath:true}));
 assert.equal(chat.conversationId('/g/g-p-11111111111111111111111111111111/c/'+id),id);
 assert.equal(chat.conversationId('/c/'+id+'x'),id,'legacy API parsing is preserved');
@@ -33,11 +33,11 @@ const stub=C.operationClient(fake,()=>({status:async()=>other,getChat:async item
 assert.equal(stub.libraryPage,undefined);assert(Object.isFrozen(stub));assert.throws(()=>C.operationClient(fake,()=>({})).status(),/unavailable/);
 const ambiguous=C.createRegistry([chat,{...fake,matchesUrl:chat.matchesUrl}],'chatgpt');assert.equal(ambiguous.resolve('https://chatgpt.com/'),null);assert(!ambiguous.isLegacyUrl('https://chatgpt.com/'));
 const root=path.join(__dirname,'..'),manifest=require('../manifest.json');
-assert.deepEqual(plain(chat.hostPatterns),manifest.host_permissions);assert.deepEqual(manifest.content_scripts[0].matches,manifest.host_permissions);
+assert.deepEqual(plain(R.list().flatMap(d=>d.hostPatterns)),manifest.host_permissions);assert.deepEqual(manifest.content_scripts[0].matches,plain(chat.hostPatterns));const claude=R.get('claude');assert.equal(R.resolve('https://claude.ai/chat/'+id).id,'claude');assert(!R.isLegacyUrl('https://claude.ai/'));assert.deepEqual(plain(claude.bridgeFiles),manifest.content_scripts[1].js);assert.deepEqual(plain(claude.hostPatterns),manifest.content_scripts[1].matches);assert.equal(R.resolve('https://claude.ai.evil.test/'),null);
 assert.deepEqual(plain(chat.bridgeFiles),manifest.content_scripts[0].js.slice(0,-1));assert.equal(manifest.content_scripts[0].js.at(-1),'ui/widget.js');
 for(const name of ['panel.html','popup.html','options.html']){
  const scripts=[...fs.readFileSync(path.join(root,name),'utf8').matchAll(/<script src="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(scripts.slice(0,3),files);
+ assert.deepEqual(scripts.slice(0,files.length),files);
 }
 for(const name of ['panel.js','lib/tab-bootstrap.js','lib/sync.js','lib/manual-jobs.js','lib/library-jobs.js','ui/worker-ui.js']){
  const code=fs.readFileSync(path.join(root,name),'utf8');assert(code.includes('ChatArchiveProviders'),name);

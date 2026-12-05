@@ -4,7 +4,7 @@ const vm = require('vm');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
-assert(manifest.content_scripts.length === 1, 'No MAIN world bridge allowed');
+assert.deepEqual(manifest.content_scripts.map(x=>x.matches), [['https://chatgpt.com/*','https://chat.openai.com/*'],['https://claude.ai/*']], 'Only explicit provider hosts; separate isolated scripts');
 assert(manifest.content_scripts.every(x => x.world !== 'MAIN'), 'Page world injection is forbidden');
 assert(!manifest.content_scripts.some(x => x.js.includes('workspace-bridge.js')));
 const source = fs.readFileSync(path.join(root, 'content.js'), 'utf8');

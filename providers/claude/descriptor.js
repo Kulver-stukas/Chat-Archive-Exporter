@@ -1,0 +1,4 @@
+(function(root){'use strict';
+ const files=['contracts/provider.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','providers/claude/normalize.js','providers/claude/api.js','lib/content-runtime.js','lib/provider-read-bridge.js'];
+ root.ChatArchiveClaudeDescriptor=root.ChatArchiveProviderContracts.defineProvider({id:'claude',displayName:'Claude',logo:'icons/provider-claude.svg',hostPatterns:['https://claude.ai/*'],matchesUrl:url=>/^https:\/\/claude\.ai(?:\/|$)/i.test(url||''),bridgeFiles:files,operations:['status','getChat','listAll','getWorkspaceSnapshot','libraryInventory'],capabilities:{current:true,conversations:true,projects:true,configuration:true,libraryInventory:true,manualMarkdown:true,vault:false,monitoring:false},uiProfile:'read-only'});
+})(globalThis);

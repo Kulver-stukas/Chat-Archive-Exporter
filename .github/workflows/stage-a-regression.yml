@@ -1,7 +1,7 @@
 name: v0.2 regression
 on:
   push:
-    branches: ['main', 'dev/v0.2.0-rev7.3-maintenance', 'fix/rc5-workspace-migration-ui', 'dev/v0.2.1-provider-architecture']
+    branches: ['main', 'dev/v0.2.0-rev7.3-maintenance', 'fix/rc5-workspace-migration-ui', 'dev/v0.2.1-provider-architecture', 'dev/v0.2.2-claude-core']
   workflow_dispatch:
 permissions:
   contents: read
