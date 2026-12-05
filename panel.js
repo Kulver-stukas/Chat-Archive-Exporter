@@ -301,32 +301,9 @@ function startLegacyPanel() {
       loadMessageSelection(binding,{verified:true,autoFollow:true}).catch(fail);
     },MESSAGE_FOLLOW_DELAY_MS);
   }
-  function setDownloadLabels(selectedFiles=null){
-    const main=$('exportCurrent'),menu=$('exportMenuToggle');
-    const withFiles=exportPrefs.uploadedFiles||exportPrefs.generatedFiles;
-    // Do not claim an exact format before the conversation has been read. No
-    // extra API request is made simply to populate a button label.
-    const label=!exportPrefs.completeConversation?'Select messages':withFiles?'Download':'Download MD';
-    const summary=$('exportContentSummary').textContent;
-    main.textContent=label;
-    main.title=selectorActive()?'Use Download selection below; Refresh reloads the current conversation.':
-      !exportPrefs.completeConversation?'Open the message selector. '+summary:
-      'Download the complete conversation. '+summary+'. '+(withFiles?'ZIP if original files are included; otherwise .md.':'Markdown (.md).');
-    menu.title='Export content settings: '+summary+'. Saved for all tabs.';
-    if(selectedFiles!==null){
-      $('downloadMessages').textContent=selectedFiles>0?'Download selection as .zip':'Download selection as .md';
-      $('downloadMessages').title=selectedFiles>0?`${selectedFiles} file reference(s) selected. ZIP includes Markdown, obtainable originals and a report.`:
-        'Download the selected message content as Markdown (.md).';
-    }
-  }
+  function setDownloadLabels(selectedFiles=null){CAEArchiveViews.downloadLabels(exportPrefs,selectorActive(),selectedFiles);}
   function applyExportPreferences(){
-    $('currentSelect').checked=exportPrefs.completeConversation;
-    const count=EXPORT_FIELDS.filter(k=>exportPrefs[k]).length;
-    $('exportAll').checked=count===EXPORT_FIELDS.length;$('exportAll').indeterminate=count>0&&count<EXPORT_FIELDS.length;
-    for(const node of document.querySelectorAll('[data-export-field]'))node.checked=exportPrefs[node.dataset.exportField];
-    const labels={questions:'Question',answers:'Answers',thinking:'Thinking',uploadedFiles:'Uploaded files',generatedFiles:'Generated files'};
-    $('exportContentSummary').textContent=(count===EXPORT_FIELDS.length?'All content':count?EXPORT_FIELDS.filter(k=>exportPrefs[k]).map(k=>labels[k]).join(', '):'No content selected')+
-      (exportPrefs.completeConversation?' · Complete conversation':' · Choose messages in the side panel');
+    CAEArchiveViews.preferences(exportPrefs);
     $('messageSelector').classList.toggle('hidden',!selectorActive());
     if(exportPrefs.completeConversation){
       clearMessageAutoTimer();stopLiveMessages();messageAutoPending=false;
@@ -379,14 +356,8 @@ function startLegacyPanel() {
     return [...new Set(selectionRows().filter(row=>row.eligible&&messageSelection.selected.has(row.id)).flatMap(row=>row.messageIds))];
   }
   function refreshMessageSelectionCount(){
-    const rows=selectionRows(),selected=rows.filter(row=>row.eligible&&messageSelection.selected.has(row.id)),eligible=rows.filter(row=>row.eligible);
-    let files=0;
-    if(selected.length&&E?.attachments){
-      try{files=E.attachments(messageSelection.chat,{...exportPrefs,completeConversation:false,
-        conversationId:messageSelection.conversationId,branchNode:messageSelection.chat.branchNode,messageIds:chosenMessageIds()}).length;}catch{}
-    }
-    $('messageSelectedCount').textContent=`${selected.length} / ${eligible.length} messages selected${files?' · '+files+' files':''}`;
-    setDownloadLabels(files);
+    const count=CAEArchiveViews.selectionCount(selectionRows(),row=>messageSelection.selected.has(row.id),messageSelection.chat,exportPrefs),selected={length:count.chosen};
+    $('messageSelectedCount').textContent=count.label;setDownloadLabels(count.files);
     $('downloadMessages').disabled=messageExportFrozen||state.busy||state.currentContextPending||messageSelectionLoading||!exportPrefsReady||!!exportPrefsPending||!sameSelectionBinding(messageSelection)||!selected.length;
   }
   function renderMessageSelection(){
@@ -588,31 +559,7 @@ function startLegacyPanel() {
     refreshLibraryControls();uiRefresh();renderOnboarding();configurationControls();maybeAutoLoadMessages();scheduleLiveMessages();
   }
   function applyModeView(name){
-    document.body.dataset.uiView=uiView;document.body.dataset.mode=name;
-    if(SURFACE==='panel'){
-      const header=$('librarySection').querySelector('h2');
-      if(!$('refreshLibrary').closest('#librarySection')){const row=document.createElement('div');row.className='row';header.replaceWith(row);row.append(header,$('refreshLibrary'));}
-      if(name==='all'){$('allSection').querySelector('.action-bar').prepend($('folderSection'));$('allSection').querySelector('.action-bar').append($('panelBehavior'));}
-      else if(name==='library')$('librarySection').querySelector('.action-bar').append($('panelBehavior'));
-      else $('currentSection').append($('panelBehavior'));
-    }
-    for(const node of document.querySelectorAll('[data-view]'))node.classList.toggle('hidden',node.dataset.view!==uiView);
-    for(const [id,value] of [['navExport','export'],['navActivity','activity'],['navSettings','settings']]){
-      $(id).classList.toggle('selected',uiView===value);$(id).setAttribute('aria-current',uiView===value?'page':'false');
-    }
-    for(const [id,value] of [['modeCurrent','current'],['modeAll','all'],['modeLibrary','library']])$(id).classList.toggle('selected',uiView==='export'&&name===value);
-    $('modeMonitor').classList.toggle('selected',uiView==='activity');
-    $('modeConfiguration')?.classList.toggle('selected',uiView==='configuration');
-    for(const [id,view] of [['openSettings','settings'],['openTools','tools'],['openTrash','trash']]){
-      const el=$(id);el?.classList.toggle('selected',uiView===view);el?.setAttribute('aria-pressed',String(uiView===view));
-    }
-    if(uiView==='export'){
-      $('currentSection').classList.toggle('hidden',SURFACE==='panel'&&name!=='current');
-      $('allSection').classList.toggle('hidden',SURFACE!=='panel'||name!=='all');
-      $('librarySection').classList.toggle('hidden',SURFACE!=='panel'||name!=='library');
-      $('inventorySection').classList.toggle('hidden',SURFACE!=='panel'||name!=='library');
-      $('folderSection').classList.toggle('hidden',SURFACE!=='panel'||name!=='all');
-    }
+    CAEArchiveViews.mainView(SURFACE,uiView,name);
     $('folderControls').classList.remove('hidden');renderOnboarding();renderStatusNotice();
     if(!selectorVisible()){clearMessageAutoTimer();stopLiveMessages();}else{maybeAutoLoadMessages();scheduleLiveMessages();}
   }
@@ -822,53 +769,23 @@ function startLegacyPanel() {
     return [...visible,...retained];
   }
   function providerState(c){return c.localOnly?(c.deleted?'deleted':'unavailable'):state.listSource!=='live_api'?'unknown':c.archived?'archived':'active';}
-  function filteredChats(){
-    const query=$('search').value.toLocaleLowerCase().trim(),container=$('chatContainer').value,archived=$('chatArchived').value;
-    const remote=$('chatProviderState')?.value||'all';
-    return visibleWorkspaceChats().filter(c=>(remote==='all'||providerState(c)===remote)&&(container==='all'||chatKind(c)===container)&&(archived==='all'||(archived==='archived'?chatArchiveStatus(c)==='current':['missing','outdated'].includes(chatArchiveStatus(c))))&&
-      (!query||`${c.title} ${c.project||''} ${c.gptName||''}`.toLocaleLowerCase().includes(query)));
-  }
+  function chatProjection(c){return CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)});}
+  function filteredChats(){return CAEArchiveViews.chatFilter(visibleWorkspaceChats(),chatProjection,CAEArchiveViews.chatFilters());}
   function refreshSelectionUi(){
     const ids=filteredChats().filter(c=>!c.localOnly).map(c=>c.id),v=U.selection(ids,state.selected);
     $('selectAll').checked=v.checked;$('selectAll').indeterminate=v.mixed;$('selectAll').disabled=!ids.length;
     refreshButtons();
   }
   function renderChats(){
-    const all=new Map(),visibleIds=new Set(filteredChats().map(c=>c.id));
     const rows=visibleWorkspaceChats(),retained=rows.filter(c=>c.localOnly).length;
     const selectable=new Set(rows.filter(c=>!c.localOnly).map(c=>c.id));
     state.selected=new Set([...state.selected].filter(id=>selectable.has(id)));
-    $('chatProviderState').title='Vault currency and ChatGPT archive status are independent.';
+    $('chatProviderState').title='Vault currency and provider archive status are independent.';
     $('chatArchiveHint').textContent=(retained?retained+' saved chat(s) awaiting provider verification. ':'')+(!state.listComplete&&state.listSource==='live_api'?'Provider inventory incomplete.':'');
     $('chatArchiveHint').classList.toggle('hidden',!rows.length||!$('chatArchiveHint').textContent.trim());
-    for(const c of rows){
-      const kind=c.archived?'provider_archive':chatKind(c),id=kind==='provider_archive'?'archived':kind==='project'?ChatArchivePaths.canonical(c.projectId):kind==='gpt'?ChatArchivePaths.gptId(c.gptId||c.projectId):'unassigned';
-      const key=kind+':'+id;
-      if(!all.has(key))all.set(key,{id:key,name:kind==='provider_archive'?'Archived (OpenAI)':kind==='project'?'Project - '+(c.project||id):kind==='gpt'?'GPT - '+ChatArchivePaths.gptLabel(id,c.gptName):'Without Project',entries:[]});
-      all.get(key).entries.push(c);
-    }
-    for(const p of state.projects){
-      const key='project:'+ChatArchivePaths.canonical(p.id);
-      if(!all.has(key)&&ChatArchivePaths.isProject(p.id))all.set(key,{id:key,name:'Project - '+p.name,entries:[],emptyProjectId:p.id});
-    }
-    const selected=new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),groups=[];
-    if(!state.archiveCollapseInitialized){state.collapsed.add('provider_archive:archived');state.archiveCollapseInitialized=true;}
-    for(const [key,g] of [...all.entries()].sort((a,b)=>(Number(a[0].startsWith('provider_archive:'))-Number(b[0].startsWith('provider_archive:')))||ChatArchiveSort.compareGroups(a,b))){
-      const visible=g.entries.filter(c=>visibleIds.has(c.id)).sort(ChatArchiveSort.compareChats);
-      if(g.entries.length&&!visible.length)continue;
-      if(g.emptyProjectId&&(($('chatContainer').value!=='all'&&$('chatContainer').value!=='project')||($('search').value&&!g.name.toLowerCase().includes($('search').value.toLowerCase()))))continue;
-      groups.push({id:key,name:g.name,selectableIds:g.emptyProjectId?['project:'+g.emptyProjectId]:g.entries.filter(c=>!c.localOnly).map(c=>c.id),
-        hint:g.emptyProjectId?'No conversations. Selection exports this Project configuration and Sources.':null,
-        countText:visible.length===g.entries.length?String(visible.length):`${visible.length}/${g.entries.length}`,
-        items:visible.map(c=>{const a=chatArchiveStatus(c);return {id:c.id,title:c.title,
-          note:[c.updated?'Updated '+(globalThis.CAEProviderView?.date(c.updated)||new Date(typeof c.updated==='number'?c.updated*1000:c.updated).toLocaleDateString()):'',c.deleted?'Deleted at provider; local copy retained':c.locallyRestored?'Restored locally; not listed by provider':c.localOnly?'Not listed; deletion unverified':c.detailVerified?'Available by provider detail; absent from list':c.archived?'ChatGPT archive'+(c.project?' · '+c.project:c.gptName?' · '+c.gptName:' · Without Project'):''].filter(Boolean).join(' · '),
-          selectable:!c.localOnly,archived:a==='current',badge:a==='current'?'up to date':a==='outdated'?'update pending':a==='saved'?'saved':'',
-          reason:a==='current'?'Current revision in the saved Vault index; not a live file-integrity audit.':a==='outdated'?'Saved revision differs from the last conversation list.':undefined};})});
-    }
-    for(const g of groups)if(g.id.startsWith('project:'))g.actionLabel='Configuration';
-    CAEUITree.render($('groupList'),{groups,selected,collapsed:state.collapsed,onGroupAction:id=>openConfigurationProject(id.slice(8)),onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},
-      onSelect:(ids,on)=>{for(const id of ids){if(id.startsWith('project:')){on?state.selectedProjects.add(id.slice(8)):state.selectedProjects.delete(id.slice(8));}else{on?state.selected.add(id):state.selected.delete(id);}}renderChats();}});
-    refreshSelectionUi();
+    const projects=state.projects.filter(p=>ChatArchivePaths.isProject(p.id)).map(p=>({...p,id:ChatArchivePaths.canonical(p.id)}));
+    CAEArchiveViews.chatList({rows,projects,project:chatProjection,archiveLabel:'Archived (OpenAI)',emptyProjects:true,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,onProject:openConfigurationProject,onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},onSelect:(ids,on)=>{for(const id of ids){if(id.startsWith('project:')){on?state.selectedProjects.add(id.slice(8)):state.selectedProjects.delete(id.slice(8));}else{on?state.selected.add(id):state.selected.delete(id);}}renderChats();}});
+    state.archiveCollapseInitialized=true;refreshSelectionUi();
   }
   function showCachedChatList(data,account,source){
     if(!data?.items?.length||state.scope?.accountId!==account||state.listLoadedAt>0)return false;
@@ -993,32 +910,12 @@ function startLegacyPanel() {
     if(!catalog){$('libraryGroups').replaceChildren();$('librarySummary').textContent=state.libraryLoadError?'Saved inventory unavailable: '+state.libraryLoadError:state.libraryRefresh?'Loading saved inventory…':'No saved inventory for this workspace.';$('libraryCount').textContent='No inventory loaded.';libraryVisible=[];refreshButtons();return;}
     const activeItems=catalog.items.filter(f=>!f.local_trash&&!f.local_purged),summary={...catalog.summary,total:activeItems.length,library_files:activeItems.filter(f=>!f.source_only).length,project_source_only:activeItems.filter(f=>f.source_only).length};
     $('librarySummary').textContent=`${summary.total||0} records (${summary.library_files||0} in Library, ${summary.project_source_only||0} Source-only) - ${catalog.status||'unknown'} - ${summary.project_source_excluded||0} verified Source copies excluded`;
-    const needle=$('librarySearch').value.toLowerCase().trim(),context=$('libraryContextFilter').value,origin=$('libraryOrigin').value,media=$('libraryMedia').value,arch=$('libraryArchiveFilter').value;
-    const filtered=(catalog.items||[]).filter(f=>{
-      if(f.local_trash||f.local_purged)return false;
-      const saved=libraryArchived(f);
-      if(context!=='all'&&!(f.contexts||[]).includes(context)||origin!=='all'&&f.origin!==origin||media!=='all'&&f.media_class!==media)return false;
-      if(arch==='saved'&&!saved||arch==='missing'&&!['missing','size_mismatch','hash_mismatch','not_indexed','unverified'].includes(libraryLocalState(f))||arch==='ready'&&!libraryEligible(f)||arch==='excluded'&&f.archive_eligibility?.selectable||arch==='failed'&&!['failed','download_failed','error'].includes(f.archive?.status))return false;
-      return !needle||[f.name,f.mime_type,f.format_class,...(f.library_locations||[]).map(l=>l.folder_path),...(f.placements||[]).map(p=>p.project_name)].filter(Boolean).join(' ').toLowerCase().includes(needle);
-    });
-    libraryVisible=filtered;
-    const ids=new Set((catalog.items||[]).filter(libraryEligible).map(f=>f.id));
+    const project=f=>CAEProviderUIProfiles.chatgpt.fileView(f,{local:libraryLocalState(f),eligible:libraryEligible(f),badge:libraryBadge(f)});
+    const ids=new Set(catalog.items.filter(libraryEligible).map(f=>f.id));
     for(const id of state.librarySelected)if(!ids.has(id))state.librarySelected.delete(id);
-    const groups=[];
-    for(const [o,label] of [['uploaded','Uploaded'],['generated','Generated'],['unknown','Unknown origin']])for(const [m,mlabel] of [['image','Images'],['file','Other files']]){
-      const all=activeItems.filter(f=>f.origin===o&&f.media_class===m),files=filtered.filter(f=>f.origin===o&&f.media_class===m);if(!files.length)continue;
-      groups.push({id:o+'/'+m,name:label+' - '+mlabel,selectableIds:all.filter(libraryEligible).map(f=>f.id),countText:files.length===all.length?String(files.length):`${files.length}/${all.length}`,
-        items:files.map(f=>({id:f.id,title:f.name||f.id,selectable:!!f.archive_eligibility?.selectable,archived:libraryArchived(f),disabled:!libraryEligible(f),
-          reason:f.source_copy_verified?'Verified original in Project Sources Vault export':f.source_only?'Project Source reference only':f.managed_by_project_sources?'Project Source linked; no verified Vault copy':f.archive_eligibility?.reason||'Not selectable',badge:libraryBadge(f),
-          note:[libraryLocalState(f)==='missing'?'Indexed local original missing'+(libraryEligible(f)?'; select to request again':'; another placement or availability restriction applies'):libraryLocalState(f)==='size_mismatch'?'Local size differs from index'+(libraryEligible(f)?'; select to request again':''):libraryLocalState(f)==='hash_mismatch'?'Local checksum differs from index':libraryLocalState(f)==='present'?'Local copy present (size checked)':null,f.format_class,f.origin_status==='inferred'?'inferred':f.origin==='unknown'?'origin unknown':null,
-            f.source_copy_verified?'Project Source: verified copy in Vault; library download disabled':f.managed_by_project_sources?'Project Source linked; library original remains selectable until a Vault copy is verified':null,...(f.placements||[]).filter(p=>p.type==='project_source').map(p=>p.project_name),
-            f.library_locations?.[0]?.folder_path,f.archive?.http_status?'HTTP '+f.archive.http_status:null].filter(Boolean).join(' - ')}))});
-    }
-    CAEUITree.render($('libraryGroups'),{groups,selected:state.librarySelected,collapsed:libraryCollapsed,disabled:!!state.libraryJob?.job?.active,kind:'library',
-      onToggle:id=>{libraryCollapsed.has(id)?libraryCollapsed.delete(id):libraryCollapsed.add(id);renderLibrary();},
-      onSelect:(ids,on)=>{for(const id of ids)on?state.librarySelected.add(id):state.librarySelected.delete(id);renderLibrary();}});
-    $('libraryCount').textContent=`Showing ${filtered.length} of ${activeItems.length} files`;
-    $('libraryWarnings').textContent=(catalog.warnings||[]).join('\n');$('libraryWarnings').classList.toggle('hidden',!catalog.warnings?.length);refreshButtons();
+    libraryVisible=CAEArchiveViews.fileList({rows:catalog.items,project,selected:state.librarySelected,collapsed:libraryCollapsed,disabled:!!state.libraryJob?.job?.active,warnings:catalog.warnings,
+      onToggle:id=>{libraryCollapsed.has(id)?libraryCollapsed.delete(id):libraryCollapsed.add(id);renderLibrary();},onSelect:(ids,on)=>{for(const id of ids)on?state.librarySelected.add(id):state.librarySelected.delete(id);renderLibrary();}});
+    refreshButtons();
   }
   function libraryAccount(){return state.scope?.accountId||state.lastVerifiedWorkspace?.accountId||null;}
   let popupLibraryDraft=null,popupMonitoringApplying=false;
@@ -1535,72 +1432,11 @@ function startLegacyPanel() {
       }
     }
   }
-  function configurationNode(tag,cls,value){
-    const node=document.createElement(tag);if(cls)node.className=cls;if(value!=null)node.textContent=value;return node;
-  }
-  function configurationFields(target,fields){
-    const C=globalThis.CAEConfigurationDocument;
-    for(const f of fields){
-      const row=configurationNode('div','configuration-field');
-      row.append(configurationNode('div','configuration-label',f.label));
-      if(f.verbatim&&typeof f.value==='string'&&f.state!=='unknown'&&f.state!=='empty'){
-        const body=configurationNode('pre','configuration-text',f.value);
-        const copy=configurationNode('button','small configuration-copy','Copy text');copy.type='button';
-        copy.addEventListener('click',async()=>{
-          if(!configurationCurrent(configurationBinding))return;
-          try{await navigator.clipboard.writeText(f.value);copy.textContent='Copied';}
-          catch{const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(body);selection.removeAllRanges();selection.addRange(range);copy.textContent='Selected for copying';}
-        });
-        row.append(body,copy);
-      }else if(Array.isArray(f.value)&&f.value.length){
-        const list=configurationNode('ul','configuration-list');
-        for(const x of f.value)list.append(configurationNode('li','',String(x)));
-        row.append(list);
-      }else row.append(configurationNode('div','configuration-value'+(['unknown','unavailable','empty'].includes(f.state)?' configuration-unavailable':''),C.labelValue(f)));
-      if(f.note)row.append(configurationNode('p','hint',f.note));
-      target.append(row);
-    }
-  }
   function renderConfiguration(){
     if(!$('configurationSection'))return;
-    const snap=configurationSnapshot,valid=snap&&snap.account===configurationBinding?.account&&configurationCurrent(configurationBinding),target=$('configurationContent');
-    for(const [id,value] of [['configurationAccount','account'],['configurationWorkspace','workspace'],['configurationProjects','projects'],['configurationSchedules','schedules']]){
-      $(id).classList.toggle('selected',configurationScope===value);$(id).setAttribute('aria-pressed',String(configurationScope===value));
-    }
-    $('configurationProjectPicker').classList.toggle('hidden',configurationScope!=='projects');
-    target.replaceChildren();
-    if(!valid){configurationControls();return;}
-    let model=configurationScope==='account'?snap.accountDoc:configurationScope==='schedules'?snap.schedulesDoc:snap.workspaceDoc;
-    if(!model){target.textContent='No saved scheduled tasks snapshot available.';configurationControls();return;}
-    if(configurationScope==='projects'){
-      const input=$('configurationSearch').value.trim().toLocaleLowerCase(),picker=$('configurationProject');
-      const matches=snap.projects.filter(p=>(p.name+' '+p.id).toLocaleLowerCase().includes(input));
-      picker.replaceChildren(new Option('Choose a project',''));
-      for(const p of matches)picker.append(new Option(p.name+' · '+p.id.slice(-8)+(p.doc?'':' (no saved document)'),p.id));
-      if(!matches.some(p=>p.id===configurationProjectId))configurationProjectId=null;
-      if(!configurationProjectId&&matches.length===1)configurationProjectId=matches[0].id;
-      picker.value=configurationProjectId||'';
-      const p=globalThis.CAEConfigurationReader.projectFor(snap,configurationProjectId);
-      model=p?.display||null;
-      if(!model){target.append(configurationNode('p','hint',matches.length?'Select a project to view its saved configuration.':'No matching saved projects.'));configurationControls();return;}
-    }
-    target.append(configurationNode('h3','configuration-title',model.title),configurationNode('p','hint','Snapshot captured: '+(model.captured||'unknown')+' · '+model.status));
-    for(const s of model.sections){
-      const group=configurationNode('section','configuration-group');
-      group.append(configurationNode('h3','',s.title));
-      if(s.note)group.append(configurationNode('p','hint',s.note));
-      configurationFields(group,s.fields);
-      for(const c of s.cards||[]){
-        const details=configurationNode('details','configuration-item');
-        details.append(configurationNode('summary','',c.title+(c.summary?' · '+c.summary:'')));configurationFields(details,c.fields);
-        for(const g of c.groups||[]){const extra=configurationNode('details','configuration-item');extra.append(configurationNode('summary','',g.title));configurationFields(extra,g.fields);details.append(extra);}
-        group.append(details);
-      }
-      target.append(group);
-    }
-    if(model.notes?.length){const notes=configurationNode('p','hint',model.notes.join('\n'));target.append(notes);}
-    if(model.original){const original=configurationNode('details','configuration-group');original.append(configurationNode('summary','','Original archived snapshot'),configurationNode('pre','configuration-text',model.original));target.append(original);}
-    configurationControls();
+    const snap=configurationSnapshot,valid=snap&&snap.account===configurationBinding?.account&&configurationCurrent(configurationBinding);
+    const result=CAEArchiveViews.configuration({snapshot:snap,mode:configurationScope,projectId:configurationProjectId,valid,isCurrent:()=>configurationCurrent(configurationBinding),projectFor:globalThis.CAEConfigurationReader.projectFor});
+    configurationProjectId=result.projectId;configurationControls();
   }
   function openConfigurationProject(id){
     if(!ChatArchivePaths.isProject(id))return;

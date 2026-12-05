@@ -1,0 +1,61 @@
+{
+  "runtimeCount": 126,
+  "changes": {
+    "lib/conversation-package.js": {
+      "checkpoint": null,
+      "candidate": "72cdff34a4976969449224491259adaa8a45a3aacc35a4a589ab43c864f5939b"
+    },
+    "lib/export-selection.js": {
+      "checkpoint": "df63443ee81f421a2de71bcf407aea2f453a087d3cd5786932e407ac1a291158",
+      "candidate": "b94ed353720f446baba539fdd6f8a5d2a6c47a5e8cc2d77faa6a0236c4163b09"
+    },
+    "lib/markdown.js": {
+      "checkpoint": "17181cff8f9b7fec4f642347cd87b49b45e393dec32f202d5290e44c6fdc06c4",
+      "candidate": "c973adebbd9a67aada02c3b998186c0db46174b85d5061a8490103fe3a671aff"
+    },
+    "lib/workspace-snapshot.js": {
+      "checkpoint": "97afc34c941dfb809e33f519d1f5fd4b65f4bd7b6502f94d863ea5b06625340a",
+      "candidate": "0b26dfd0e7d6f63a9bfad40872258d22224b58cf595d265e16db37bec9882ce6"
+    },
+    "manifest.json": {
+      "checkpoint": "3ec8c8d4eab1b7e709d8f3ff1060871ada5a4c47b04722ae6b36262ab4bb5fd1",
+      "candidate": "ac862cd51ba99361ea12a7f2ae3b68066e91f82e57cd5c4dff96f298280f016a"
+    },
+    "options.html": {
+      "checkpoint": "b39ddcedb6d257a09ffeda8dfc2399e8947afbe0db8175dfbbbb9dedb94080d1",
+      "candidate": "6e40e8c7849bc8d4d397fddf29e75b3d09295d2f4d8a140dfbfddf37298cdca3"
+    },
+    "panel.html": {
+      "checkpoint": "7220e6aa63df8c0ea0b44ba5f6e415d808792ab084da4d6bcfec632f275571dd",
+      "candidate": "e107249cd8fb95ee2162c1a85cf6d9e69278712b0f467068a9c07b5dd31580c0"
+    },
+    "panel.js": {
+      "checkpoint": "68deb46ca2b170e2d3f865753642f3bc5116cb1d42a1720bd80cf2f53ad2c1fd",
+      "candidate": "44ea35a0176f245254187a21e4e95dfa2008dbf0e027b88c1721fc73882433c6"
+    },
+    "popup.html": {
+      "checkpoint": "1890f5009423c76c5403f8236ad22ac791a722e2abbfdf2462be8a84de638f6a",
+      "candidate": "860fb4461be34def978a6c333b1380b9e814a4bb570ae086537bcc82408d087a"
+    },
+    "providers/chatgpt/ui-profile.js": {
+      "checkpoint": "3af1b325246cf47dd25ec6335e8a41d58ee7028e9752376d6702c425fd67b0f0",
+      "candidate": "f01cb181317344eaa366f6d4e054c20e96c3e5e7e91bde49390bbd02890f852d"
+    },
+    "providers/claude/ui-profile.js": {
+      "checkpoint": "47a8828ffd70ce31dd593d5d32e309e851561d9d66dd48e5003cd77b32e7d84b",
+      "candidate": "2e8b0b121cd2fb623fd3930c09559e19d19c6abdfb6c5b45c8ea3361c7a5fe94"
+    },
+    "ui/archive-views.js": {
+      "checkpoint": null,
+      "candidate": "d3c09903d1d9a26fe3b62a5368a5c2070d8cdc6eeaa778f3ca4888655f0afeca"
+    },
+    "ui/provider-shell.js": {
+      "checkpoint": "2af3578137a4662403391bbb281ab26b9f9da25ee5f8a5820e5e96504fa8494e",
+      "candidate": "1b3fd7c05e5e03b9a7d92e1e487362a807f46dd39c9fb446757ae36717eb2350"
+    },
+    "ui/snapshot-vault.js": {
+      "checkpoint": "be85b95ec11464831cb0b306af013a710b46bf3bdb3f32e2efaaa3f5889289e9",
+      "candidate": "ad845e647d8c27d704e097e781b50e54bfda9032c1b4ea2d3639427ac8b9f38b"
+    }
+  }
+}

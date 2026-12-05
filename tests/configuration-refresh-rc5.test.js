@@ -15,11 +15,14 @@ assert(block.includes('requestConfigurationReload'));
   const model=(account,value)=>({account,prefix:'prefix',accountData:{value},accountDoc:{title:'Account '+value,sections:[],captured:value,status:'saved'},workspaceDoc:{title:'Workspace '+value,sections:[]},workspaceAvailable:true,projects:[],warnings:[]});
   const root={CAEConfigurationProfiles:{chatgpt:{}},CAEConfigurationReader:{
     projectFor:()=>null,load:(d,a,p,{check})=>new Promise((resolve,reject)=>pending.push({d,a,check,resolve,reject}))}};
-  const init=new Function('$','state','providers','ChatArchiveVault','globalThis','document','Option','fail',
+  const document={createElement:()=>makeNode(),getElementById:$},Option=function(){};
+  const viewContext=require('node:vm').createContext({document,Option,CAEConfigurationDocument:require('../lib/configuration-document.js')});
+  require('node:vm').runInContext(fs.readFileSync(path.join(__dirname,'..','ui','archive-views.js'),'utf8'),viewContext);
+  const init=new Function('$','state','providers','ChatArchiveVault','globalThis','document','Option','fail','CAEArchiveViews',
     'let contextGeneration=1,uiView="configuration",manualSubmitting=false,SURFACE="panel";const onboardingBlocked=()=>false;const status=()=>{};'+block+
     '\nreturn {reload:requestConfigurationReload,observe:configurationObserveJob,controls:configurationControls,scope:()=>configurationScope,snapshot:()=>configurationSnapshot,setContext:(n)=>contextGeneration=n};');
   const c=init($,state,{legacy:{id:'chatgpt'},verified:s=>!!s?.observed},
-    {restoreWorkspaceDirectory:async()=>state.directory},root,{createElement:()=>makeNode()},function Option(){},e=>failures.push(e.message));
+    {restoreWorkspaceDirectory:async()=>state.directory},root,document,Option,e=>failures.push(e.message),viewContext.CAEArchiveViews);
   const flush=()=>new Promise(r=>setImmediate(r));
   const resolve=async(i,value)=>{pending[i].resolve(model(pending[i].a,value));await flush();};
   const title=()=>$('configurationContent').children[0]?.textContent;

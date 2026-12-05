@@ -1,3 +1,10 @@
+## v0.2.2 rev.4.1 (0.2.2.6) — Shared UI & Export Beta
+
+- Extract common primary-view layout, navigation, Current selection presentation, Chats and Files grouping/filtering, and Configuration document rendering into `ui/archive-views.js`. Provider profiles project records; legacy ChatGPT and provider-shell job/transport controllers still coexist.
+- Claude cache-first Chats and Files, saved Configuration and project picker/action. Scope-bound Vault catalog projections read only requested categories; verified saved metadata and retained resource rows survive incomplete API results. No new permissions or Vault schema.
+- Claude portable Markdown/ZIP with verified supported originals and extracted text, bounded transfers, explicit per-resource failures. Group adjacent user blocks with the same source message identity. Vault Markdown link reconciliation, common durable export job controller and additional native resolvers remain open.
+- Local native regression 133/133, zero failures/timeouts; synthetic Chromium Side Panel cache-first/project action acceptance. Authenticated UAT and browser parity of the complete controllers remain required. See `release-notes/v0.2.2.6.md`.
+
 ## v0.2.2 regression checkpoint (0.2.2.5) — Beta
 
 - Repair five inherited native suites against registered, guarded Vault v2, scoped indexes, explicit legacy import and current lifecycle/reconciliation semantics (#11). Preserve fault injection and negative safety assertions; add exact-byte recovery, cancellation and unindexed same-ID draft protection. Historical runtime fixtures unchanged.

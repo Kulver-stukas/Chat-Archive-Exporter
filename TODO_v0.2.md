@@ -40,6 +40,18 @@ Maintainer prioritizes seamless UI and provider-local remembered navigation afte
 - [ ] Authenticated UAT on disposable Test Vault and physical browser/handle/restart acceptance. OPFS integration probe blocked by local Chromium navigation policy; no successful physical two-provider or authenticated Claude Vault test. Keep #5, #7, #11, #21, #23, #24 open. See `release-notes/v0.2.2.3.md`.
 - [ ] Rev.4: complete common UI, expand verified inventory/configuration and source/document payload coverage. Then 0.2.3: manual parity and safe multiprovider monitoring; #22 only after independent safety acceptance.
 
+## 0.2.2 rev.4.1 — Shared UI & Export Beta (2026-12-06)
+
+Baseline: 0.2.2.5 regression checkpoint. Prioritize mature ChatGPT look and behavior, one shared presentation path for primary views, capability-based provider projections. #5, #7, #21, #23 and #24 remain open. No Store or frozen-branch changes.
+
+- [x] Shared Current message presentation, primary navigation/layout, Chats/Files filters and grouping, Configuration document renderer and Projects picker/action. Both controllers invoke common views. Provider projections own record-specific terminology and supported containers.
+- [x] Claude verified Vault inventory before API refresh, retained local-only chat/resource evidence, saved Configuration with explicit refresh; isolated category reads, scope/handle revalidation and late result tests.
+- [x] Claude portable Markdown+ZIP with verified supported resource bytes and report, explicit extracted text, grouped source-message blocks. Bounded delivery; unavailable originals are reported rather than simulated.
+- [x] 133/133 native regression locally (Node v22.16.0), immutable historical fixtures and separate exact-delta fixture; synthetic Chromium actual Claude side panel, cache-first delayed API, Configuration action/picker, shared layout.
+- [ ] Authenticated UAT: both providers on same Test Vault, cached list/failed refresh, project dropdown/empty project, file selection/filter/delivery, popup, provider/Workspace switching, local edits and restart. Confirm physical output/hash and behavior parity; no blanket claim of complete unified controllers.
+- [ ] Finish common UI state/action and cache orchestration, remove legacy dispatch after safe shared job/transport migration, route capabilities rather than names, preserve accepted jobs and recovery. Claude currently uses generic provider-shell controller and existing scoped Snapshot worker; ChatGPT retains legacy durable job controller. Complete common export packaging and Vault relative-link reconciliation with verified evidence/local-edit protections, job history, then remaining Wiggle/native/configuration resources.
+- [ ] 0.2.3 common scheduling/lifecycle/monitoring only after verified manual archive parity and mandatory regression; #22 independently safety-gated. No Gemini/Grok adapters yet.
+
 ## 0.2.2 rev.4 — Snapshot & Resource Coverage Beta (2026-12-05)
 
 Based on rev.3 authenticated UAT (actual seven chat writes, clean physical integrity scans, 7/7 full Snapshot terminal outcomes with four placement conflicts; ~8–11 minutes). See #21, #24 and `release-notes/v0.2.2.4.md`. Stay on dev branch, no Store/main/frozen-0.2.1 changes.

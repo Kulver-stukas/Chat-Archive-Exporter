@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const checkpoint=require('./fixtures/v0.2.2-regression-checkpoint-runtime.json'),runtime=scan().sort();
+ const rev41=require('./fixtures/v0.2.2-rev4.1-runtime.json'),actual41=scan().sort();
+ assert.equal(actual41.length,rev41.runtimeCount,'Unexpected rev.4.1 runtime file count');
+ for(const [p,h] of Object.entries(rev41.changes)){assert(actual41.includes(p));assert.notEqual(h.checkpoint,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed rev.4.1 delta: '+p);}
+ const checkpointHash=p=>rev41.changes[p]?.checkpoint||sha(p);
+ const checkpoint=require('./fixtures/v0.2.2-regression-checkpoint-runtime.json'),runtime=actual41.filter(p=>rev41.changes[p]?.checkpoint!==null);
  assert.equal(runtime.length,checkpoint.runtimeCount,'Unexpected regression-checkpoint runtime file count');
- for(const [p,h] of Object.entries(checkpoint.changes)){assert(runtime.includes(p));assert.notEqual(h.rev4,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed regression checkpoint delta: '+p);}
- const candidate=runtime.filter(p=>checkpoint.changes[p]?.rev4!==null),rev4Hash=p=>checkpoint.changes[p]?.rev4||sha(p);
+ for(const [p,h] of Object.entries(checkpoint.changes)){assert(runtime.includes(p));assert.notEqual(h.rev4,h.candidate);assert.equal(checkpointHash(p),h.candidate,'Unreviewed regression checkpoint delta: '+p);}
+ const candidate=runtime.filter(p=>checkpoint.changes[p]?.rev4!==null),rev4Hash=p=>checkpoint.changes[p]?.rev4||checkpointHash(p);
  const rev4=require('./fixtures/v0.2.2-rev4-runtime.json');
  assert.equal(candidate.length,rev4.runtimeCount,'Unexpected rev.4 runtime file count');
  for(const [p,h] of Object.entries(rev4.changes)){assert(candidate.includes(p));assert.notEqual(h.rev3,h.candidate);assert.equal(rev4Hash(p),h.candidate,'Unreviewed rev.4 Beta delta: '+p);}
