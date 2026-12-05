@@ -1,3 +1,10 @@
+## v0.2.2 regression checkpoint (0.2.2.5) — Beta
+
+- Repair five inherited native suites against registered, guarded Vault v2, scoped indexes, explicit legacy import and current lifecycle/reconciliation semantics (#11). Preserve fault injection and negative safety assertions; add exact-byte recovery, cancellation and unindexed same-ID draft protection. Historical runtime fixtures unchanged.
+- Fix duplicate background chat hints erasing pending forced detail/recovery intent. Preserve cooldown and queue revisions.
+- Protect offline buffered chat commits from overwriting local edits; exact already-written incoming bytes can recover the index without rewriting the file. No change to ordinary verified provider refresh policy.
+- Local native regression: 131/131 passed, zero failures/timeouts (Node v22.16.0). No new permissions, schema, provider features, monitoring activation or Store publication. Authenticated/browser acceptance remains required. See `release-notes/v0.2.2.5.md`.
+
 ## v0.2.2 rev.4 (0.2.2.4) — Snapshot & Resource Coverage Beta
 
 - Same-scope explicit project membership evidence, independent archive state, protected prior verified files, bounded manual queue continuation and terminal phase/resource diagnostics.

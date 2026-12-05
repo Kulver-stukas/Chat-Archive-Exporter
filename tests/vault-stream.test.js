@@ -1,128 +1,71 @@
-const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
-require('../lib/normalize');
-require('../lib/hash');
-require('../lib/paths');
-const V = require('../lib/vault');
-const S = require('../lib/sources');
-const T = require('../lib/vault-transfer');
-class FakeMissing extends Error { constructor(name) { super(name); this.name = 'NotFoundError'; } }
-let tick = 1000;
-class FakeFile {
-  constructor(name) { this.kind = 'file'; this.name = name; this.bytes = Buffer.alloc(0); this.lastModified = tick++; }
-  async getFile() {
-    const b = new Blob([this.bytes]);
-    b.lastModified = this.lastModified;
-    b.name = this.name;
-    return b;
-  }
-  async createWritable() {
-    let chunks = [], closed = false;
-    const write = async v => { if (closed) throw Error('closed'); chunks.push(Buffer.from(v)); };
-    return {write, close: async () => {if (closed) throw Error('closed'); this.bytes = Buffer.concat(chunks); this.lastModified = tick++;closed=true;},
-      abort:async()=>{closed=true;chunks=[];}};
-  }
-}
-class FakeDir {
-  constructor(name='root') { this.kind='directory'; this.name=name; this.children=new Map(); }
-  async getDirectoryHandle(name,{create=false}={}) {
-    if(!this.children.has(name)) { if(!create)throw new FakeMissing(name); this.children.set(name,new FakeDir(name)); }
-    const dir=this.children.get(name); if(dir.kind!=='directory')throw Error('not a directory');return dir;
-  }
-  async getFileHandle(name,{create=false}={}) {
-    if(!this.children.has(name)) { if(!create)throw new FakeMissing(name); this.children.set(name,new FakeFile(name)); }
-    const file=this.children.get(name); if(file.kind!=='file')throw Error('not a file');return file;
-  }
-  async removeEntry(name) { if(!this.children.delete(name))throw new FakeMissing(name); }
-}
-const root = new FakeDir();
-const get = async path => {let dir=root;for(const part of path.split('/').slice(0,-1))dir=await dir.getDirectoryHandle(part);return dir.getFileHandle(path.split('/').at(-1));};
-const contents = async path => Buffer.from(await (await (await get(path)).getFile()).arrayBuffer());
-const account = 'workspace_test_001';
-const project = 'g-p-aabbccddaabbccddaabbccddaabbccdd';
-const layout = ChatArchivePaths.createLayout('Workspace 123',[{id:project,name:'Project'}]);
-const sourcePath = `${layout.projectPath(project,'Project')}/Sources/bytes.bin`;
-const textPath = layout.chatPath({projectId:project,project:'Project',title:'Conversation',id:'conversation-1'});
-const source = {key:`${project}:file_123`,projectId:project,fileId:'file_123',name:'bytes.bin',category:'uploaded_file',
-  sourceModifiedMs:20261109,sourceLocation:'fs',expectedBytes:null,path:sourcePath,localPath:'Sources/bytes.bin'};
-const bytes = crypto.randomBytes(1024 * 1024 + 89);
-const SHA = crypto.createHash('sha256').update(bytes).digest('hex');
-let started = 0, aborted = 0, served=0, failAfter=-1;
-const mockTransport = () => ({
-  async start() { started++; served=0; return {contentType:'application/octet-stream'}; },
-  async read() {
-    if(failAfter>=0 && served>=failAfter)throw Object.assign(Error('broken connection'),{code:'SOURCE_NETWORK'});
-    if(served>=bytes.length)return {done:true,totalBytes:served};
-    const n=Math.min(123457,bytes.length-served),chunk=bytes.subarray(served,served+n);served+=n;
-    return {done:false,base64:chunk.toString('base64'),byteLength:n};
-  },
-  async close(){aborted++;}
-});
+'use strict';
+const assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {createEnvironment}=require('./manual-fixtures');
 (async()=>{
-  assert(V.validPath(textPath));
-  assert(!V.validPath('ChatGPT/../../bad.txt'));
-  assert(!V.validPath('ChatGPT/A/C:/bad.txt'));
-  assert(!V.validPath('ChatGPT/A/CON.txt'));
-  const v=await V.openStore(root);
-  await v.useWorkspace(layout.prefix,account);
-  const chatText = body => `---\ntitle: \"Conversation\"\nconversation_id: \"conversation-1\"\nupdated: \"2026-11-09T15:03:47.465Z\"\n---\n\n${body}`;
-  let r=await v.writeText(textPath,chatText('Original'),{kind:'chats',key:`${account}|conversation-1`});
-  assert.equal(r.status,'saved');
+  const e=createEnvironment(),V=e.box.ChatArchiveVault,account=e.account,project=e.pid;
+  let guard=await e.guardedStore(),v=guard.v,prefix=guard.prefix,T=e.box.ChatArchiveVaultTransfer;
+  await v.registerContainers(V.storage.containerSpecs([{id:project,name:'Project'}]));
+  const folder=await e.containerPath('project',project),sourcePath=folder+'/Sources/bytes.bin',
+    cid=e.chat(1).id,textPath=folder+'/Conversation ['+cid+'].md';
+  const contents=async p=>Buffer.from(await (await (await V.lookupFile(e.root,p)).handle.getFile()).arrayBuffer());
+  const restart=async()=>{await guard.release();e.reload();guard=await e.guardedStore();v=guard.v;T=e.box.ChatArchiveVaultTransfer;assert.equal(guard.prefix,prefix);};
+  const source={key:project+':file_123',projectId:project,fileId:'file_123',name:'bytes.bin',category:'uploaded_file',
+    sourceModifiedMs:20261109,sourceLocation:'fs',expectedBytes:null,path:sourcePath,localPath:'Sources/bytes.bin'};
+  const bytes=crypto.randomBytes(1024*1024+89),sha=crypto.createHash('sha256').update(bytes).digest('hex');
+  let started=0,closed=0,served=0,failAfter=-1,wrongTotal=false;
+  const transport=()=>({start:async()=>{started++;served=0;return {contentType:'application/octet-stream'};},
+    read:async()=>{if(failAfter>=0&&served>=failAfter)throw Object.assign(Error('broken connection'),{code:'SOURCE_NETWORK'});
+      if(served>=bytes.length)return {done:true,totalBytes:served+(wrongTotal?1:0)};
+      const chunk=bytes.subarray(served,Math.min(served+123457,bytes.length));served+=chunk.length;return {done:false,base64:chunk.toString('base64'),byteLength:chunk.length};},
+    close:async()=>{closed++;}});
+  const run=(job,extra={})=>T.run([job],{transport:transport(),vault:v,expectedAccountId:account,pause:async()=>{},...extra});
+  assert(V.validPath(textPath));for(const p of ['ChatGPT/../../bad.txt','ChatGPT/A/C:/bad.txt','ChatGPT/A/CON.txt'])assert(!V.validPath(p));
+  const chatText=(body,updated='2026-11-09T15:03:47.465Z')=>`---\ntitle: "Conversation"\nconversation_id: "${cid}"\nupdated: "${updated}"\n---\n\n${body}`;
+  const writeChat=(text,remoteChat)=>v.writeText(textPath,text,{kind:'chats',key:account+'|'+cid,remoteChat});
+  assert.equal((await writeChat(chatText('Original'))).status,'saved');
   assert.equal((await contents(textPath)).toString(),chatText('Original'));
-  r=await v.writeText(textPath,chatText('Original'),{kind:'chats',key:`${account}|conversation-1`});
-  assert.equal(r.status,'skipped');
-  r=await v.writeText(textPath,chatText('Remote changed'),{kind:'chats',key:`${account}|conversation-1`});
-  assert.equal(r.status,'saved');
-  const f=await get(textPath);const w=await f.createWritable();await w.write('Local modified');await w.close();
-  r=await v.writeText(textPath,chatText('Server changed'),{kind:'chats',key:`${account}|conversation-1`});
-  assert.equal(r.status,'conflict');
+  assert.equal((await writeChat(chatText('Original'))).status,'recovered');
+  assert.equal((await writeChat(chatText('Remote changed'))).status,'saved');
+  await V.writeFile(e.root,textPath,'Local modified');
+  assert.equal((await writeChat(chatText('Server changed'),{reconcile:true})).status,'conflict');
   assert.equal((await contents(textPath)).toString(),'Local modified');
-  const v2=await V.openStore(root);
-  assert.equal(Object.keys((await v2.useWorkspace(layout.prefix,account)).chats).length,1,'workspace index is durable');
-  let report=await T.run([source],{transport:mockTransport(),vault:v2,expectedAccountId:account,pause:async()=>{}});
-  assert.equal(report.counts.saved,1);
-  assert.equal(report.results[0].sha256,SHA);
-  assert.deepEqual(await contents(sourcePath),bytes,'exact bytes persisted');
-  assert.equal(started,1);
-  const v3=await V.openStore(root);await v3.useWorkspace(layout.prefix,account);
-  report=await T.run([source],{transport:mockTransport(),vault:v3,expectedAccountId:account,pause:async()=>{}});
-  assert.equal(report.counts.skipped,1);
-  assert.equal(started,1,'second run did not make source requests');
-  assert.equal(report.results[0].sha256,SHA);
-  assert.equal(report.results[0].local_path,'Sources/bytes.bin');
-  report=await T.run([{...source,sourceModifiedMs:20261110}],{transport:mockTransport(),vault:v3,expectedAccountId:account,pause:async()=>{}});
-  assert.equal(report.counts.changed,1);
-  assert.equal(started,1,'remote change is reported, not overwritten');
-  const sf=await get(sourcePath), writer=await sf.createWritable();await writer.write(Buffer.alloc(bytes.length,0));await writer.close();
-  report=await T.run([source],{transport:mockTransport(),vault:v3,expectedAccountId:account,pause:async()=>{}});
-  assert.equal(report.counts.conflict,1);
-  assert.equal(started,1,'locally edited files are not fetched');
-  // A different source with the same preferred name must be written at a new path.
-  const source2={...source,key:`${project}:file_456`,fileId:'file_456'};
-  report=await T.run([source2],{transport:mockTransport(),vault:v3,expectedAccountId:account,pause:async()=>{}});
-  assert.equal(report.counts.saved,1);
-  assert(report.results[0].local_path.includes('file_456'));
-  assert.equal((await contents(sourcePath)).equals(Buffer.alloc(bytes.length,0)),true,'user-edited original preserved');
-  // Network failure leaves no index record and no half-written final contents.
-  const source3={...source,key:`${project}:file_789`,fileId:'file_789',path:`${layout.projectPath(project,'Project')}/Sources/failure.bin`};
-  failAfter=100000; report=await T.run([source3],{transport:mockTransport(),vault:v3,expectedAccountId:account,pause:async()=>{}});
-  assert.equal(report.counts.failed,1);
-  assert.equal(v3.getSourceIndex(`${account}|${source3.key}`),null);
-  assert.equal(await V.openStore(root).then(v=>v.getSourceIndex(`${account}|${source3.key}`)),null);
-  assert.equal(await V.openStore(root).then(async()=>{try{return (await get(source3.path)).name;}catch(e){return e.name;}}),'NotFoundError');
+  await restart();assert.equal(Object.keys((await V.readWorkspaceIndex(e.root,prefix,account)).chats).length,1);
+  let report=await run(source);assert.equal(report.counts.saved,1);assert.equal(report.results[0].sha256,sha);
+  assert.deepEqual(await contents(sourcePath),bytes,'exact bytes persisted');assert.equal(started,1);
+  await restart();report=await run(source);assert.equal(report.counts.skipped,1);assert.equal(started,1,'unchanged bytes not fetched');
+  assert.equal(report.results[0].sha256,sha);assert.equal(report.results[0].local_path,'Sources/bytes.bin');
+  const changed={...source,sourceModifiedMs:20261110};
+  // v2 verifies new provider bytes rather than treating any change as a permanent conflict.
+  report=await run(changed);assert.equal(report.counts.saved,1);assert.equal(started,2);
+  assert.deepEqual(await contents(sourcePath),bytes);assert.equal(v.getSourceIndex(account+'|'+source.key).sha256,sha);
+  const edited=Buffer.alloc(bytes.length,0);await V.writeFile(e.root,sourcePath,edited);
+  // A failed refresh of an edited original must not replace it or publish a new hash.
+  failAfter=100000;report=await run(changed);assert.equal(report.counts.failed,1);
+  assert.deepEqual(await contents(sourcePath),edited);assert.equal(v.getSourceIndex(account+'|'+source.key).sha256,sha);
   failAfter=-1;
-  report=await T.run([source3],{transport:mockTransport(),vault:v3,expectedAccountId:account,pause:async()=>{}});
-  assert.equal(report.counts.saved,1);
-  assert.deepEqual(await contents(source3.path),bytes);
-  // Existing metadata written by a different process is never overwritten without a trusted index.
-  const otherPath=`${layout.projectPath(project,'Project')}/_project.md`;
-  const file=await V.parentDirectory(root,otherPath,true).then(({dir,filename})=>dir.getFileHandle(filename,{create:true}));
-  const fw=await file.createWritable();await fw.write('Human-authored file');await fw.close();
-  r=await v3.writeText(otherPath,'Generated',{kind:'metadata',key:`${account}|${otherPath}`});
-  assert.equal(r.status,'skipped');assert.equal((await contents(otherPath)).toString(),'Human-authored file');
-  // Abort a transfer leaves durable sources unchanged.
-  report=await T.run([source3],{transport:mockTransport(),vault:v3,expectedAccountId:account,cancelled:()=>true});
-  assert.equal(report.counts.cancelled,1);
-  assert.deepEqual(await contents(source3.path),bytes);
-  console.log('PASS: Vault byte streaming, durable index, dedupe, remote-change detection, conflict preservation, name collisions, abort cleanup and text safety');
+  const source2={...source,key:project+':file_456',fileId:'file_456'};
+  report=await run(source2);assert.equal(report.counts.saved,1);assert(report.results[0].local_path.includes('file_456'));
+  assert.deepEqual(await contents(sourcePath),edited,'different ID cannot overwrite the previous file');
+  report=await run(changed);assert.equal(report.counts.saved,1);assert.deepEqual(await contents(sourcePath),bytes,'verified provider refresh replaces mismatch');
+  const source3={...source,key:project+':file_789',fileId:'file_789',path:folder+'/Sources/failure.bin'};
+  failAfter=100000;report=await run(source3);assert.equal(report.counts.failed,1);
+  assert.equal(v.getSourceIndex(account+'|'+source3.key),null);assert.equal(await V.lookupFile(e.root,source3.path),null);
+  await restart();assert.equal(v.getSourceIndex(account+'|'+source3.key),null);
+  failAfter=-1;wrongTotal=true;report=await run(source3);assert.equal(report.counts.failed,1);
+  assert.equal(v.getSourceIndex(account+'|'+source3.key),null);assert.equal(await V.lookupFile(e.root,source3.path),null);
+  wrongTotal=false;report=await run(source3);assert.equal(report.counts.saved,1);assert.deepEqual(await contents(source3.path),bytes);
+  const otherPath=folder+'/_project.md';await V.writeFile(e.root,otherPath,'Human-authored file');
+  const r=await v.writeText(otherPath,'Generated',{kind:'metadata',key:account+'|'+otherPath,protectLocal:true});
+  assert.equal(r.status,'conflict');assert.equal((await contents(otherPath)).toString(),'Human-authored file');
+  report=await run(source3,{cancelled:()=>true});assert.equal(report.counts.cancelled,1);assert.deepEqual(await contents(source3.path),bytes);
+  const source4={...source3,key:project+':file_999',fileId:'file_999',path:folder+'/Sources/cancel.bin'};
+  served=0;const beforeCancel=started;
+  report=await run(source4,{cancelled:()=>served>100000});
+  assert.equal(started,beforeCancel+1);assert(served>100000,'cancel after a real chunk');
+  assert.equal(v.getSourceIndex(account+'|'+source4.key),null);
+  assert.equal(report.counts.cancelled,1);assert.equal(await V.lookupFile(e.root,source4.path),null);
+  await assert.rejects(v.decideSource({...source,path:'ChatGPT/Other/Sources/out.bin'},account),/workspace/i);
+  await assert.rejects(v.decideSource(source,'different-workspace'),/workspace/i);
+  await guard.release();const tx=await V.inspectTransactions(e.root,account);assert.equal(tx.counts.unresolved,0);assert.equal(tx.counts.invalid,0);assert.equal(closed,started,'each started transfer closes');
+  console.log('PASS: v2 byte streaming, durable dedupe, revision refresh, failed replacement and identity safety, exact hash, count mismatch, cancellation, guarded receipts');
 })().catch(e=>{console.error(e);process.exitCode=1;});

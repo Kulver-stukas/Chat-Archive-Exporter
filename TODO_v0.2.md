@@ -17,7 +17,7 @@ Initial authorized rev.1 UAT passed. Work remains on `dev/v0.2.2-claude-core`; 0
 - [x] Local 123/128 native regression, no new failures; relevant synthetic Claude and legacy ChatGPT Chromium suites passed. Historical fixtures retained.
 - [ ] Authenticated rev.2 UAT; confirm archive filter and full inventory semantics, provider switching, diagnostics and Developer mode persistence after restart.
 - [ ] Rev.3: shared UI/navigation and first recoverable Claude Workspace snapshot (#24, #5, #7, #23); integrate early manual Vault support, full accessible chat inventory, Projects, Sources and Configuration. Native resource completeness is not a gate for writing verified content.
-- [ ] Resolve five inherited mandatory failures (#11); no release waiver. #22 remains gated. No Claude background writes, automatic bulk download activation or Vault migration.
+- [x] Five inherited mandatory failures resolved locally in 0.2.2.5 regression checkpoint (131/131); CI and authenticated UAT remain separate gates. #22 remains gated. No Claude background writes, automatic bulk download activation or Vault migration.
 
 ## 0.2.2 rev.3 — Shared UI & Workspace Snapshot (2026-12-05)
 
@@ -52,6 +52,16 @@ Based on rev.3 authenticated UAT (actual seven chat writes, clean physical integ
 - [ ] Remaining formats/coverage: large original streaming, verified Wiggle download, project-source originals, native Docs/Research/Artifacts payloads and revisions, source identity/placement relationships across catalogs, relative links and original-containing ZIP. Complete inventory pagination/coverage, user settings, Custom Groups and scheduled tasks where verified. Continue shared UI/controller parity and common diagnostics. No Memory, credential persistence or provider-side mutations.
 - [ ] 0.2.3: combine manual parity with safe multiprovider monitoring as soon as manual/archive-format acceptance is established, durable lifecycle and resource recovery. #22 independently safety-gated; no separate 0.2.4 stage. 0.3.0 after mandatory regression and authenticated acceptance.
 
+## 0.2.2.5 — Regression checkpoint before full rev.4.1 (2026-12-05)
+
+Maintainer priority: close the five inherited native failures before Common Core & Claude Stabilization. See #11 and `release-notes/v0.2.2.5.md`. Runtime corrections limited to three existing modules and a version bump, no new adapter features.
+
+- [x] Reproduce all five failures from exact rev.4 Git tree. Repair fixture registration, per-workspace indexes, layout contract and current explicit-import/absence semantics. Preserve historical fixtures, real guarded Writer paths, safety/failure assertions and all suite entries.
+- [x] Fix queued forced-detail/checkPending intent being erased by routine inventory hints; fix local-edit overwrite during buffered drain while retaining exact interrupted-write recovery. Add direct and integration tests.
+- [x] Local regression: 131/131 suites, zero failures/timeouts (Node v22.16.0); exact runtime parity checkpoint and install package verification.
+- [ ] GitHub CI (Node 24) and physical/authenticated regression acceptance; #11 remains open for remaining release checks. Test Vault only. No main, frozen 0.2.1, Store or permissions/schema change.
+- [ ] Next: full rev.4.1 shared message grouping, attachment-aware ZIP/Markdown and Vault links, common transport/job infrastructure and verified Claude resolver/configuration gaps (#5/#21/#24); synthetic future-provider contract checks. Then 0.2.3 safe manual parity and monitoring, #22 independently gated.
+
 ## Stable baseline — 0.2.0.29 (2026-12-04)
 
 On 2026-12-04 the maintainer accepted 0.2.0.29 as the first non-Beta release after authenticated field testing, including a complete account migration, with no reported blocking defects. The exact accepted runtime is commit `8436d84d1e3c9f29aefbffb6dcf80ebee8246ecf`; publication-only documentation/workflow changes do not alter it. Native regression remains 111/121 passed, ten historical failing suites, zero timeouts (GitHub Actions run 47184674802). This is an explicitly limited release decision for 0.2.0.29, not a claim of green CI, a deletion of tests, or permission to waive future release gates.
@@ -66,7 +76,7 @@ The maintainer accepted the proposed Claude-first sequence. First development ca
 
 - [x] Registry binding and profile-specific bridge recovery; common Writer profile factory and verified synthetic second provider (same workspace/chat IDs, separate registrations, original bytes and receipts).
 - [x] Restore four frozen-runtime checks against the accepted stable tree and functional parity against the actual stable v2 output. Historical fixtures remain immutable. Local regression 118/123, no new failures.
-- [ ] Repair and re-run chat-incremental, common-vault-writer, sync-controller, vault-migration-v2, vault-stream against current guarded v2 semantics; retain safety/fault-injection assertions. No future release gate waiver.
+- [x] Repair and re-run chat-incremental, common-vault-writer, sync-controller, vault-migration-v2, vault-stream against current guarded v2 semantics; retain safety/fault-injection assertions. Completed locally in 0.2.2.5, 131/131. No future release gate waiver.
 - [x] #18 reference-only candidate: extract ordered image_group metadata and preserve explicit provenance, incomplete status and selection behavior; no new network requests.
 - [ ] Validate real sanitized image_group fixture (Paint Tin Design) and verify additional source-page/CDN shapes; add generalized renderer and completeness/self-check as needed. Binary capture deferred.
 - [ ] Claude read-only discovery: verify organization/account identity, paginated chat/project inventory, active branch and message ordering, user-visible thinking, tool/artifact/original metadata. No Memory, provider mutation, signed URLs or credentials persisted. Do not activate live adapter until scope/permissions and tests are ready.
@@ -79,7 +89,8 @@ The maintainer accepted the proposed Claude-first sequence. First development ca
 - [x] Scoped Writer claim review/clear and Integrity Check for the registered workspace. Other workspaces' claims are informational; root maintenance remains coordinated.
 - [x] Accept local Chat and Library monitoring settings without a disk Writer admission; deferred Chat activation revalidates the archive, disabled intent survives restart. Portable settings sharing across profiles requires further verification.
 - [x] #21 initial manual resource path: completed native Deep Research Markdown via verified Library ID, position-checked tether citations, contextual file locator, per-original 403 isolation with scope recheck. Synthetic fixture only; authenticated Chromium UAT and full inline/revision reconciliation remain open.
-- [ ] #11: five inherited native suites still fail; no release waiver. Finish remaining provider-neutral routing (#5, #7), root/workspace maintenance scope and real Claude fixtures.
+- [x] #11 native debt: five inherited suites fixed in 0.2.2.5 (local 131/131; historical 0.2.1.2 results unchanged).
+- [ ] #11 remaining UAT/defects and provider-neutral routing (#5, #7), root/workspace maintenance scope and real Claude fixtures; no release waiver.
 - [ ] #22: safe automatic file archiving (Beta), dependent on #21, #5, #7. Keep disabled/not exposed until streaming, durable queues, failure isolation, responsive scheduling, fair priority, deletion/restore/purge race handling, and double-confirmed opt-in all pass. Reuse the existing Common Writer and lifecycle, do not create a competing resource store. Test cross-profile contention on the same workspace and independence of other workspaces. See #19 and #6. Current selected manual transfers still hold their guarded writer path.
 - Local regression checkpoint: 120/125 suites, zero timeouts. Do not promote to Store before green mandatory CI and authenticated UAT. No schema migration, permissions expansion or provider activation.
 

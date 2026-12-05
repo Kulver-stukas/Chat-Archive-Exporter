@@ -11,7 +11,7 @@ const run=async function fixture(S,I,M,P,SP){
  const names=S.containers([{type:'project',id:P1,name:'Alpha'},{type:'project',id:P2,name:'Alpha'},{type:'gpt',id:G,name:'GPT [12345678] [cccc87654321]'}]);
  ok(names.filter(c=>c.type==='project').every(c=>c.short_id.length===9),'project suffix collision');
  ok(names.find(c=>c.type==='gpt').directory==='_GPTs/GPT_87654321','fallback GPT suffix once');
- let mode='clean',changed=false,readCount=0,claims=[],reads=0;
+ let registered=true,changed=false,readCount=0,claims=[],reads=0;
  const file=(size,sha=H,header=null,body='')=>({kind:'file',getFile:async()=>{reads++;return {size,sha,header,lastModified:123,slice:()=>({text:async()=>body})}}});
  const dir=(entries)=>({kind:'directory',async *entries(){yield* Object.entries(entries);},async getDirectoryHandle(k,o){if(o?.create)throw Error('WRITE attempt');if(entries[k]?.kind!=='directory')throw Object.assign(Error('Missing'),{name:'NotFoundError'});return entries[k];},async getFileHandle(){throw Error('Unexpected file open');},async removeEntry(){throw Error('WRITE attempt');}});
  const hf=(id,extra={})=>({conversation_id:id,title:'Title',updated:'2026-10-01T00:00:00Z',...extra});
@@ -29,20 +29,25 @@ const run=async function fixture(S,I,M,P,SP){
  const root=dir({'ChatGPT':dir({'Workspace 12345678':dir(all),'Workspace_Other_Business_12345678':dir({'secret.md':file(999)})})});
  const rec=(id,path,project_id='',gpt_id='',size=100)=>({conversation_id:id,title:'Title',path,project_id,gpt_id,gpt_name:gpt_id?'Tutor':null,bytes:size,sha256:H,updated:'2026-10-01T00:00:00Z'});
  const ledger={schema:P.workspaceSchema,account_id:A,chats:{[C1]:rec(C1,paths.c1,P1),[C2]:rec(C2,paths.c2,P1),[C3]:rec(C3,paths.c3,'',G,110),[C4]:rec(C4,paths.c4,P1)}};
- const g={schema:P.indexSchema,chats:{[A+'|'+C2]:rec(C2,paths.c2,P1),[B+'|secret']:{path:'ChatGPT/Other/secret.md'}},
+ const g={schema:P.indexSchema,account_id:A,chats:{[A+'|'+C2]:rec(C2,paths.c2,P1),[B+'|secret']:{path:'ChatGPT/Other/secret.md'}},
  sources:{[A+'|'+P1+':file_abc']:{path:paths.source,project_id:P1,file_id:'file_abc',bytes:120,sha256:H},
  [A+'|library:file_def']:{path:paths.library,file_id:'file_def',bytes:300,sha256:H}},
  metadata:{[A+'|'+paths.meta]:{path:paths.meta,bytes:80,sha256:H},[A+'|'+paths.configuration]:{path:paths.configuration,bytes:80,sha256:H},
  [A+'|library:inventory']:{path:paths.inventory,bytes:75,sha256:H}}};
  const config={active_scope:{account_id:A,scope_type:'workspace'},identity:{account_id:A,user_name:'Test User',scope_type:'workspace',plan_type:'business'},
  projects:{items:[{id:P1,name:'Old Project'},{id:P2,name:'Another project'}]},custom_gpts:{items:[{id:G,name:'Old Tutor'}]}};
- const V={storage:P,validPath:x=>typeof x==='string'&&/^ChatGPT\/[^/]+\/[^/]+/.test(x)&&!x.split('/').some(y=>y==='.'||y==='..'||!y||/[\\:*?"<>|]/.test(y)),
- resolveWorkspacePrefix:async()=>prefix,readJson:async(_r,p)=>{if(p===P.indexPath){readCount++;return changed&&readCount%2===0?{...g,updated_at:'changed'}:g;}if(p.endsWith('.workspace.json'))return ledger;return config;},
+ const W=require('../lib/vault');
+ const V={storage:P,trashInfo:W.trashInfo,logicalChatPath:W.logicalChatPath,validPath:x=>typeof x==='string'&&/^ChatGPT\/[^/]+\/[^/]+/.test(x)&&!x.split('/').some(y=>y==='.'||y==='..'||!y||/[\\:*?"<>|]/.test(y)),
+ // Historical relocation planner now consumes a registered v2 audit, not a v1 global index.
+ registeredWorkspace:async(_r,id)=>registered&&id===A?{account_id:A,prefix}:null,
+ readJson:async(_r,p)=>{if(p===P.resourceIndexPath(prefix)){readCount++;return changed&&readCount%2===0?{...g,updated_at:'changed'}:g;}if(p===P.resourcePath(prefix,'chats'))return ledger;if(p===P.resourcePath(prefix,'configuration'))return config;if(p===prefix+'/.cae/containers.json')return {schema:'cae.containers.v2',account_id:A,items:[]};throw Error('Unexpected control read: '+p);},
  inspectWriterClaims:async()=>claims,writerClaimSummary:x=>x,digestStream:async f=>f.sha,readChatHeader:async f=>f.header};
  const audit=I.create(V),planner=M.create(V,S,audit);
  const opts={accountId:A,display:'Workspace 12345678',live:{account_id:A,source:'live_api',captured_at:'2026-11-28T12:00:00Z',
  projects:[{id:P1,name:'New Name'},{id:P2,name:'Another project'}],chats:[{id:C1,projectId:P1,project:'New Name',containerObserved:true},{id:C2,projectId:P1,project:'New Name',containerObserved:true},{id:C3,gptId:G,gptName:'Named Tutor',containerObserved:true},{id:C4,projectId:'',gptId:'',containerObserved:true}]}};
- const plan=await planner.plan(root,opts);
+ registered=false;const unregistered=await audit.scan(root,{accountId:A,full:true});
+ ok(!unregistered.complete&&unregistered.issue_counts.workspace_not_initialized===1&&readCount===0,'unregistered legacy archive is never implicitly adopted');
+ registered=true;const plan=await planner.plan(root,opts);
  const get=(pl,k)=>pl.entries.find(x=>x.source===paths[k]);
  ok(!plan.execution_enabled&&plan.mode==='dry_run','no execution');
  ok(plan.target_prefix.endsWith('Workspace_Test_User_Business_123456782'),'target prefix');

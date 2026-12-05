@@ -1,0 +1,21 @@
+{
+  "runtimeCount": 124,
+  "changes": {
+    "lib/sync-policy.js": {
+      "rev4": "2d267da30c473ae01fcec2c5c9937235aa3277199736b893763b844cd5d04df0",
+      "candidate": "536ff5e23dae7fa5fb64b190c58ec53583cd3921b7dfd52c75e6bdf0f4f2fc2a"
+    },
+    "lib/sync.js": {
+      "rev4": "3a5f1d8980ec93c2af82ba770a73f0d6cd8dc57b43cb8007fb2865d28cfd533a",
+      "candidate": "c03aded1f45869a735e7abfd759fb8032538de7e72818980f41e92555a0c9ac2"
+    },
+    "lib/vault.js": {
+      "rev4": "324b871d73f50c6839b8e743a7e6d4fabe454a1e07681ff1c6ec89703a0bcfd0",
+      "candidate": "7e901f45a7b3a751935ecdb032ab489f2e9d4191e59c187bcc01ce6d2a9c567e"
+    },
+    "manifest.json": {
+      "rev4": "3cd328eb91ff56a58f68899443e4b3240b00bdb2e4ea426f73d63208b93b7146",
+      "candidate": "3ec8c8d4eab1b7e709d8f3ff1060871ada5a4c47b04722ae6b36262ab4bb5fd1"
+    }
+  }
+}

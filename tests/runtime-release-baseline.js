@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const rev4=require('./fixtures/v0.2.2-rev4-runtime.json'),candidate=scan().sort();
+ const checkpoint=require('./fixtures/v0.2.2-regression-checkpoint-runtime.json'),runtime=scan().sort();
+ assert.equal(runtime.length,checkpoint.runtimeCount,'Unexpected regression-checkpoint runtime file count');
+ for(const [p,h] of Object.entries(checkpoint.changes)){assert(runtime.includes(p));assert.notEqual(h.rev4,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed regression checkpoint delta: '+p);}
+ const candidate=runtime.filter(p=>checkpoint.changes[p]?.rev4!==null),rev4Hash=p=>checkpoint.changes[p]?.rev4||sha(p);
+ const rev4=require('./fixtures/v0.2.2-rev4-runtime.json');
  assert.equal(candidate.length,rev4.runtimeCount,'Unexpected rev.4 runtime file count');
- for(const [p,h] of Object.entries(rev4.changes)){assert(candidate.includes(p));assert.notEqual(h.rev3,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed rev.4 Beta delta: '+p);}
- const rev3=require('./fixtures/v0.2.2-rev3-runtime.json'),all=candidate.filter(p=>rev4.changes[p]?.rev3!==null),rev3Hash=p=>rev4.changes[p]?.rev3||sha(p);
+ for(const [p,h] of Object.entries(rev4.changes)){assert(candidate.includes(p));assert.notEqual(h.rev3,h.candidate);assert.equal(rev4Hash(p),h.candidate,'Unreviewed rev.4 Beta delta: '+p);}
+ const rev3=require('./fixtures/v0.2.2-rev3-runtime.json'),all=candidate.filter(p=>rev4.changes[p]?.rev3!==null),rev3Hash=p=>rev4.changes[p]?.rev3||rev4Hash(p);
  assert.equal(all.length,rev3.runtimeCount,'Unexpected rev.3 runtime file count');
  for(const [p,h] of Object.entries(rev3.changes)){assert(all.includes(p));assert.notEqual(h.rev2,h.candidate);assert.equal(rev3Hash(p),h.candidate,'Unreviewed rev.3 Beta delta: '+p);}
  const latest=all.filter(p=>rev3.changes[p]?.rev2!==null),rev2=p=>rev3.changes[p]?.rev2||rev3Hash(p);
