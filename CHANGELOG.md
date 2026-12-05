@@ -1,3 +1,10 @@
+## v0.2.2 rev.3 (0.2.2.3) — Shared UI & Workspace Snapshot Beta
+
+- Common provider-local navigation, scoped one-shot panel intents, shared message-row/tree presentation. Full controller and presentation parity remains open.
+- Claude manual Current, selected Chats and explicit Workspace Snapshot via the existing v2 Common Vault Writer; durable scoped queue, project and source metadata/configuration, explicit incomplete coverage. No native originals, Claude background monitoring or automatic file downloads.
+- Provider-aware access/claims/transactions/manual job/integrity diagnostics; unsupported operations explicitly unavailable.
+- Local native regression 125/130, five inherited failures, zero timeouts. New synthetic navigation and snapshot tests pass. Chromium OPFS probe blocked by environment; real Vault acceptance remains mandatory. Test Vault only. See `release-notes/v0.2.2.3.md`.
+
 ## v0.2.2 rev.2 (0.2.2.2) — Diagnostics & Inventory Beta
 
 - Split Tools into maintenance/migration, actionable support diagnostics and Developer mode (#23). Browser-local preference defaults off; existing reviewed actions remain available; detailed recording stays separately controlled.

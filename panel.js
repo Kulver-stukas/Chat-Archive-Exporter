@@ -29,12 +29,13 @@ function startLegacyPanel() {
   let uiView=SURFACE==='options'?'settings':'export',prefs=U.preferences(),previousView='export';
   let uiWindowId=null,libraryCollapsed=new Set(),libraryVisible=[],uiIntent=null;
   const sourceTabId=Number(new URLSearchParams(location.search).get('tab'))||null;
-  function route(view){
+  function route(view,remember=true){
     if(!['export','activity','settings','tools','trash','migration','configuration'].includes(view))return;
     if(SURFACE==='popup'&&view==='activity'){openPanel('monitor');return;}
     if(SURFACE==='popup'&&['migration','configuration'].includes(view)){openPanel(view);return;}
     // Service views are local; the popup exposes only their operational subset.
     previousView=['tools','migration','trash','settings'].includes(uiView)?previousView:uiView;uiView=view;applyModeView(state.mode);
+    if(remember&&SURFACE==='panel'&&['activity','configuration'].includes(view))globalThis.CAEUINavigation?.remember('chatgpt',view).catch(()=>{});
     if(view==='trash')readTrash(true).catch(fail);
     if(view==='migration'||view==='configuration')document.querySelector('main')?.scrollTo(0,0);
     if(view==='configuration'){if(configurationLive()&&state.directory)requestConfigurationReload();else configurationControls();}
@@ -61,7 +62,7 @@ function startLegacyPanel() {
     const windowId=state.tab?.windowId??uiWindowId;
     if(!Number.isInteger(windowId)){status('Activate a browser window and reopen the popup.');return;}
     // Call open in this click handler, before awaits: preserve the user gesture.
-    const intent={mode:name,refresh,...extra,at:Date.now(),nonce:crypto.randomUUID()};
+    const intent=globalThis.CAEUINavigation?CAEUINavigation.intent('chatgpt',windowId,name,{refresh,...extra}):{mode:name,refresh,...extra,at:Date.now(),nonce:crypto.randomUUID()};
     const saved=chrome.storage.session.set({['cae.ui.intent.'+windowId]:intent});
     const opened=chrome.sidePanel.open({windowId});
     Promise.all([saved,opened]).then(()=>{if(SURFACE==='popup')window.close();}).catch(fail);
@@ -391,44 +392,9 @@ function startLegacyPanel() {
   function renderMessageSelection(){
     if(!messageSelection)return;
     const rendered=messageSelection;
-    const list=$('messageRows'),scroll=list.scrollTop,pageScroll=document.scrollingElement?.scrollTop||0;
-    const focused=document.activeElement,focusRow=focused?.closest?.('.message-row')?.dataset.rowId;
-    const focusKind=focused?.classList?.contains('message-checkbox')?'input':'summary';
-    list.replaceChildren();
-    const rows=selectionRows();
-    const messagesById=new Map(messageSelection.chat.messages.map(m=>[m.id,m]));
-    for(const row of rows){
-      const wrapper=document.createElement('div');wrapper.className='message-row';wrapper.dataset.eligible=String(row.eligible);wrapper.dataset.rowId=row.id;wrapper.dataset.role=row.role;
-      const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.className='message-checkbox';
-      checkbox.checked=row.eligible&&messageSelection.selected.has(row.id);checkbox.disabled=!row.eligible;
-      checkbox.setAttribute('aria-label',`Select ${row.role==='question'?'question':'answer'}: ${String(row.preview||'Attachment').slice(0,160)}`);checkbox.title=row.eligible?'Include this message according to the export content settings.':'Excluded by content settings.';
-      checkbox.addEventListener('change',()=>{if(messageSelection!==rendered)return;checkbox.checked?messageSelection.selected.add(row.id):messageSelection.selected.delete(row.id);refreshMessageSelectionCount();});
-      const detail=document.createElement('details');detail.className='message-copy';detail.open=messageSelection.expanded.has(row.id);
-      detail.addEventListener('toggle',()=>{if(messageSelection!==rendered)return;detail.open?messageSelection.expanded.add(row.id):messageSelection.expanded.delete(row.id);if(detail.open)fillPreview();});
-      const summary=document.createElement('summary');
-      summary.setAttribute('aria-label',`Preview ${row.role}: ${row.preview}`);summary.title='Expand or collapse the message preview.';
-      const snippet=document.createElement('span');snippet.className='message-snippet';snippet.textContent=String(row.preview||'Attachment without text').slice(0,280);
-      const meta=document.createElement('span');meta.className='message-meta';meta.textContent=[row.hasThinking?'Thinking available':'',row.attachmentCount?row.attachmentCount+' file references':'',!row.eligible?'Excluded by content settings':''].filter(Boolean).join(' · ');
-      snippet.title=String(row.preview||'');
-      summary.append(snippet);detail.append(summary);
-      const preview=document.createElement('div');preview.className='message-preview';
-      // Populate text only when expanded, in original message order.
-      // Selection still contains the entire logical response (including Thinking).
-      const fillPreview=()=>{
-        if(preview.textContent)return;
-        const messages=row.messageIds.map(id=>messagesById.get(id)).filter(Boolean);
-        const names=[...new Set(messages.flatMap(m=>m.attachments||[]).map(a=>a.name||a.fileId||'Unnamed file'))];
-        const text=E.previewText(messages);
-        const hasBody=messages.some(m=>m.role===(row.role==='question'?'user':'assistant')&&E.textOf(m).trim());
-        preview.textContent=[text,...(hasBody?names.map(name=>'File: '+name):[])].join('\n\n');
-      };
-      summary.addEventListener('click',()=>{if(!detail.open)fillPreview();});
-      if(detail.open)fillPreview();
-      detail.append(preview);if(meta.textContent)detail.append(meta);wrapper.append(checkbox,detail);list.append(wrapper);
-    }
-    if(!rows.length){const empty=document.createElement('p');empty.className='empty-state';empty.textContent='No selectable messages were returned.';list.append(empty);}
-    list.scrollTop=scroll;if(document.scrollingElement)document.scrollingElement.scrollTop=pageScroll;
-    if(focusRow){const row=[...list.children].find(node=>node.dataset?.rowId===focusRow);row?.querySelector(focusKind)?.focus({preventScroll:true});}
+    globalThis.CAEUIMessageList.render({list:$('messageRows'),rows:selectionRows(),chat:rendered.chat,
+      expanded:rendered.expanded,isSelected:row=>rendered.selected.has(row.id),isCurrent:()=>messageSelection===rendered,
+      onSelect:(row,checked)=>{checked?rendered.selected.add(row.id):rendered.selected.delete(row.id);refreshMessageSelectionCount();}});
     refreshMessageSelectionCount();
   }
   async function loadMessageSelection(expected=null,{verified=false,autoFollow=false}={}){
@@ -650,10 +616,11 @@ function startLegacyPanel() {
     $('folderControls').classList.remove('hidden');renderOnboarding();renderStatusNotice();
     if(!selectorVisible()){clearMessageAutoTimer();stopLiveMessages();}else{maybeAutoLoadMessages();scheduleLiveMessages();}
   }
-  function mode(name){
+  function mode(name,remember=true){
     if(!['current','all','library'].includes(name))return;
     if(SURFACE!=='panel'&&name!=='current'){openPanel(name);return;}
     state.mode=name;uiView='export';applyModeView(name);refreshButtons();
+    if(remember&&SURFACE==='panel')globalThis.CAEUINavigation?.remember('chatgpt',name).catch(()=>{});
     if(name==='library'&&!state.libraryJob?.job?.active)status('Loading saved inventory from Vault…');
     if(name==='all')ensureListLoaded().catch(fail);
     if(name==='library')refreshLibraryState(true,true).catch(fail);
@@ -2775,10 +2742,12 @@ function startLegacyPanel() {
     const key='cae.ui.intent.'+uiWindowId;
     const result=await chrome.storage.session.get([key,'caeInitialMode']);
     const i=result[key];
-    if(i)consumeIntent(i);else if(result.caeInitialMode==='all')mode('all');
+    if(globalThis.CAEUINavigation){const m=await CAEUINavigation.restore('chatgpt');if(m==='monitor'||m==='configuration')route(m==='monitor'?'activity':m,false);else mode(m,false);if(i)await consumeIntent(i);}
+    else if(i)consumeIntent(i);else if(result.caeInitialMode==='all')mode('all');
   }
-  function consumeIntent(intent){
+  async function consumeIntent(intent){
     if(!intent||uiIntent===intent.nonce)return;uiIntent=intent.nonce;
+    if(globalThis.CAEUINavigation&&!await CAEUINavigation.consume(intent,'chatgpt',uiWindowId))return;
     if(intent.mode==='migration'){
       if(Date.now()-Number(intent.at)>5*60_000)return;
       legacyIntent={account:intent.accountId,at:Number(intent.at),review:intent.migrationReview===true};
@@ -2793,7 +2762,7 @@ function startLegacyPanel() {
   }
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (SURFACE==='panel' && area === 'session' && changes.caeInitialMode && ['current', 'all'].includes(changes.caeInitialMode.newValue)) {
+    if (!globalThis.CAEUINavigation && SURFACE==='panel' && area === 'session' && changes.caeInitialMode && ['current', 'all'].includes(changes.caeInitialMode.newValue)) {
       mode(changes.caeInitialMode.newValue);
     }
   });

@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const current=require('./fixtures/v0.2.2-rev2-runtime.json'),latest=scan().sort();
+ const rev3=require('./fixtures/v0.2.2-rev3-runtime.json'),all=scan().sort();
+ assert.equal(all.length,rev3.runtimeCount,'Unexpected rev.3 runtime file count');
+ for(const [p,h] of Object.entries(rev3.changes)){assert(all.includes(p));assert.notEqual(h.rev2,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed rev.3 Beta delta: '+p);}
+ const latest=all.filter(p=>rev3.changes[p]?.rev2!==null),rev2=p=>rev3.changes[p]?.rev2||sha(p);
+ const current=require('./fixtures/v0.2.2-rev2-runtime.json');
  assert.equal(latest.length,current.runtimeCount,'Unexpected rev.2 runtime file count');
- for(const [p,h] of Object.entries(current.changes)){assert(latest.includes(p));assert.notEqual(h.rev1,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed rev.2 Beta delta: '+p);}
- const delta=require('./fixtures/v0.2.2-rev1-runtime.json'),actual=latest.filter(p=>current.changes[p]?.rev1!==null),rev1=p=>current.changes[p]?.rev1||sha(p);
+ for(const [p,h] of Object.entries(current.changes)){assert(latest.includes(p));assert.notEqual(h.rev1,h.candidate);assert.equal(rev2(p),h.candidate,'Unreviewed rev.2 Beta delta: '+p);}
+ const delta=require('./fixtures/v0.2.2-rev1-runtime.json'),actual=latest.filter(p=>current.changes[p]?.rev1!==null),rev1=p=>current.changes[p]?.rev1||rev2(p);
  assert.equal(actual.length,delta.runtimeCount,'Unexpected Beta runtime file count');
  for(const [p,h] of Object.entries(delta.changes)){assert(actual.includes(p));assert.notEqual(h.rev2,h.candidate);assert.equal(rev1(p),h.candidate,'Unreviewed Beta delta: '+p);}
  const paths=actual.filter(p=>delta.changes[p]?.rev2!==null),previous=p=>delta.changes[p]?.rev2||rev1(p);

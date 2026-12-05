@@ -1,0 +1,73 @@
+{
+  "runtimeCount": 123,
+  "changes": {
+    "lib/vault-diagnostics.js": {
+      "rev2": "c23d64e8176525a22bebeb1239359eba956a622ee601b1281f34d1bde2fca5b6",
+      "candidate": "b1dcfb5b906fabc15908f7e6219ab51698c41329728861e2c936bcd257e32f12"
+    },
+    "lib/vault-integrity.js": {
+      "rev2": "21cc27368a6175bf026352ef87c4f68a23998d6dc136e574788531577b94f12c",
+      "candidate": "a52df7e2e9b1cc9ab0cbe995e49c6227f28cded0e8ea40294cf83c09395c33c1"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev2": null,
+      "candidate": "45c89caccf8961b65a2588253500c09d651c7e81a9bb61fa7d7f8626eafae3c6"
+    },
+    "manifest.json": {
+      "rev2": "c8f43bd494b511b0dd281a6386edb951e51aa6f56380be66817d20000cb57615",
+      "candidate": "22bfd3f3d38d98814f49266131d27991168431dbb3b03c32909d64d1650c3f14"
+    },
+    "options.html": {
+      "rev2": "bb92fc25ec9832747cbe0ba19ba87f0c02ead6ed159a37564260be27662cb075",
+      "candidate": "ab0e17edbd88b01e8bd22e83f975f997490af458a8be97d37dbbecec7873a1d0"
+    },
+    "panel.html": {
+      "rev2": "3f1508b8baa7c2786fbad8cb93be88e79b4005c9004bf34f98603f4fb3b0ebc3",
+      "candidate": "4ad0b75c5c830db300ab5ae324803bc5394d8eb440800331602053207d5a49f8"
+    },
+    "panel.js": {
+      "rev2": "2117223c35842182fdc02800d37295f0083c15946943ffebd592ec7f42129d77",
+      "candidate": "ef915baab3fb505b343d363595af464ec97b61a6120496308d2ab57cdb58f6b3"
+    },
+    "popup.html": {
+      "rev2": "3d52cf2f1c4053072756e64bb6f7c297fd561bd922bbcd4fa79ec208d926ebb9",
+      "candidate": "4867ddc1da2aa5e7b6a330d9cb41d44892a93f6324e94c06e0f0d4fee950e81f"
+    },
+    "providers/claude/api.js": {
+      "rev2": "c398fe3761ca1f881e04b530104915fa90e538cdc67e2313d8b358071393135e",
+      "candidate": "7d3d06c82a90d04f9a2cbe3928751859efe24a052e60cf539535b122eed646e1"
+    },
+    "providers/claude/descriptor.js": {
+      "rev2": "ee19746511694651718f2ba0f02b7f678fc2b1534df9e989a67f63c477f1be5b",
+      "candidate": "1ad520fc55db65e8b696ba4d7b0b23ec4474df5f988d3025af0dd6105f6eac7e"
+    },
+    "providers/claude/normalize.js": {
+      "rev2": "28f8a18b8124ba5acb34b89dacca28217b2141fe23e42f067994df199da5c23a",
+      "candidate": "91f4705d2fe82e4b048d2787c7ddc2a6a7b2590add0d322d6ac26d5d5e7d8711"
+    },
+    "providers/claude/storage-profile.js": {
+      "rev2": null,
+      "candidate": "85c6160aceb06d061922d76b52d3604955aced372beee142bc63fa74c314f2aa"
+    },
+    "ui/message-list.js": {
+      "rev2": null,
+      "candidate": "b5c736a5935cbe8c1ab0e261a5aaf7a7e199d37d5e3b0b0ab900dd096ca0facc"
+    },
+    "ui/navigation.js": {
+      "rev2": null,
+      "candidate": "73b16563f86b2168462242919f50cd6e2ee61c3aefbc0a1e056d38c14eed8504"
+    },
+    "ui/provider-shell.js": {
+      "rev2": "80b75cf87f466637bd34fef97e131ec6b0f2d12102f43d0d1400e272af5b235b",
+      "candidate": "c65d956b5b614433912d5449a80b24b89a4939dcfa91b1b195690e6115900e50"
+    },
+    "ui/snapshot-vault.js": {
+      "rev2": null,
+      "candidate": "84e87f301e4d6fa0351de70d6ea44794d9a66ccb3af4ab76fed53494ac18e51c"
+    },
+    "worker.js": {
+      "rev2": "52e3679d26a54e3321eae7830ca8adf9d8177a13c078bd1d944811c641e517ee",
+      "candidate": "a1cd67b5a9122afefc62006fdc01cdcad56274bf602f4c1fff1fb0cb4fb0839b"
+    }
+  }
+}

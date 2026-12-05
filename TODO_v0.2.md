@@ -29,7 +29,16 @@ Maintainer prioritizes seamless UI and provider-local remembered navigation afte
 - [ ] P0: Claude storage profile and verified manual transport using Common Vault Writer; physical disposable-Vault Current write, then selected Chats and full available workspace snapshot. Reuse scoped registration, independent indexes/claims, durable queue/recovery, unchanged verified originals, explicit unavailable-resource metadata and category coverage. No cross-provider dependency for disjoint writes. See #24.
 - [ ] P0: enumerate all accessible conversations (including archived and project membership), Projects, source lists and available source texts/files, account/organization settings and user-authored personalization. Inventory other configurable categories (schedules, skills, styles, plugins, connected-source metadata where supported). Memory excluded. Distinguish unavailable, unsupported, partial and verified-empty; do not infer deletion. Report unresolved items for later enrichment.
 - [ ] Rev.4: extend snapshot coverage and tested resource resolvers, improve native documents/Artifacts/Research and original delivery; no need to wait for complete native-format coverage before first Vault snapshot.
-- [ ] 0.2.3: manual archive parity, integrity/maintenance and remaining native/resource improvements; 0.2.4: dual-provider monitoring and safe #22 work. No Store release, new permissions, schema migration or #22 activation during rev.3.
+- [ ] 0.2.3: manual archive parity, remaining resource formats/coverage, integrity/maintenance and dual-provider monitoring immediately after safe manual/archive-format acceptance; no separate 0.2.4 parity stage. #22 remains independently safety-gated. No Store release, new permissions, schema migration or #22 activation during rev.3.
+
+### Rev.3 implementation checkpoint (0.2.2.3 Beta)
+
+- [x] Provider-local main-tab storage and scoped, bounded single-use navigation intents; shared message row and tree presentation. Full controller consolidation and all visual/behavior parity remain open.
+- [x] Claude scoped storage profile and manual Current/selected Chats/Workspace Snapshot queue through Common Vault Writer, tested in-memory with restart and failure injection; partial configuration/source inventory. No claim of exhaustive inventory or source originals.
+- [x] Provider-aware Vault access, claim, transaction, manual job and integrity reports; Library job report explicitly unsupported. Continue extracting common job/maintenance/recovery diagnostics; do not advertise absent operations.
+- [x] Native synthetic regression 125/130, five inherited failures, zero timeouts. New navigation and workspace snapshot tests passed. All JS syntax and runtime package checks passed.
+- [ ] Authenticated UAT on disposable Test Vault and physical browser/handle/restart acceptance. OPFS integration probe blocked by local Chromium navigation policy; no successful physical two-provider or authenticated Claude Vault test. Keep #5, #7, #11, #21, #23, #24 open. See `release-notes/v0.2.2.3.md`.
+- [ ] Rev.4: complete common UI, expand verified inventory/configuration and source/document payload coverage. Then 0.2.3: manual parity and safe multiprovider monitoring; #22 only after independent safety acceptance.
 
 ## Stable baseline — 0.2.0.29 (2026-12-04)
 

@@ -33,7 +33,7 @@
    if(m.sync_sources?.length)warn('Connected source references are not archived in this Beta.');
    if(!messages.some(x=>x.sourceMessageId===m.uuid)&&!(parts.length&&parts.every(b=>['tool_use','tool_result'].includes(b.type)&&(['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)||memoryTools.has(b.tool_use_id))))){warn('A message has no verified content representation.','conversation');emit(m,role,'[Content unavailable]',m.uuid);}
   }
-  return {id:expected,title:label(raw.name),source:'https://claude.ai/chat/'+expected,created:raw.created_at,updated:raw.updated_at,projectId:uuid(raw.project_uuid)?raw.project_uuid:'',archived:raw.is_archived===true,branchNode:raw.current_leaf_message_uuid,messages,warnings:[...warnings],completeness,excludedCategories:[...excluded],complete:Object.values(completeness).every(Boolean)};
+  return {id:expected,title:label(raw.name),source:'https://claude.ai/chat/'+expected,created:raw.created_at,updated:raw.updated_at,projectId:uuid(raw.project_uuid)?raw.project_uuid:'',archived:raw.is_archived===true,archiveStateKnown:typeof raw.is_archived==='boolean',projectMembershipKnown:Object.hasOwn(raw,'project_uuid')&&(raw.project_uuid===null||uuid(raw.project_uuid)),branchNode:raw.current_leaf_message_uuid,messages,warnings:[...warnings],completeness,excludedCategories:[...excluded],complete:Object.values(completeness).every(Boolean)};
  }
  root.CAEClaudeNormalize={uuid,scope,conversation,label};
  if(typeof module!=='undefined')module.exports=root.CAEClaudeNormalize;
