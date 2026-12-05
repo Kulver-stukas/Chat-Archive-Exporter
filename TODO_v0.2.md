@@ -16,8 +16,17 @@ Initial authorized rev.1 UAT passed. Work remains on `dev/v0.2.2-claude-core`; 0
 - [x] Independent conversation/resource/metadata capture status and known Memory tool exclusions. Native Claude Doc remains a link with an explicit unresolved-resource warning.
 - [x] Local 123/128 native regression, no new failures; relevant synthetic Claude and legacy ChatGPT Chromium suites passed. Historical fixtures retained.
 - [ ] Authenticated rev.2 UAT; confirm archive filter and full inventory semantics, provider switching, diagnostics and Developer mode persistence after restart.
-- [ ] Rev.3: verified native documents/Research, original sources/attachments, isolated Claude Vault write proof; continue common manual export and UI/controller extraction (#5, #7, #21). Shared and archived projects remain N/A until verified.
+- [ ] Resource-focused iteration (provisionally rev.4): verified native documents/Research, original sources/attachments, isolated Claude Vault write proof (#7, #21), after shared UI/nav rev.3. Shared and archived projects remain N/A until verified.
 - [ ] Resolve five inherited mandatory failures (#11); no release waiver. #22 remains gated. No Claude background writes, automatic bulk download activation or Vault migration.
+
+## 0.2.2 rev.3 — Shared UI & Navigation (2026-12-05)
+
+Maintainer prioritizes seamless UI and provider-local remembered navigation after rev.2 UAT. See [implementation plan](docs/development/0.2.2-rev3-shared-ui-navigation.md), related #5, #7, #11 and #23. Use the mature ChatGPT UI as the behavior reference; extract provider-specific retrieval and decoding into adapters, reuse common presentation/controllers, no per-provider duplicate UI.
+
+- [ ] P0: common navigation store, independent remembered main tab per provider/browser, provider/window-bound one-shot open intents, ephemeral service views with Back, context invalidation and safe tab switching.
+- [ ] P0: shared Current selection and preview renderer, then Chats grouping/filter/footer, Files rows/filters and Configuration. Common controls and layout; differences only for verified capabilities/data, N/A when unavailable. Preserve legacy ChatGPT behavior and Claude read-only gates.
+- [ ] Paired Chromium behavior tests, authenticated switch/restart/account-change UAT, audit redundant scope calls while retaining verified boundaries. CI rev.2: 123/128, five inherited failures, zero timeouts; no release waiver.
+- [ ] Defer native Claude Doc, Research, originals and first Claude Vault proof to resource-focused iteration (provisionally rev.4). No release, new permissions, schema migration or #22 activation.
 
 ## Stable baseline — 0.2.0.29 (2026-12-04)
 
