@@ -6,6 +6,13 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 The maintainer reports no observed defects in the 0.2.1.2 development candidate so far and approves starting Claude in parallel with targeted modularity work. See [Claude Core plan](docs/development/0.2.2-claude-core.md) and [exporter research](docs/research/2026-12-05-exporter-family-review.md). Preserve existing UI layout; add only the provider logo and automatically resolve the verified active-tab provider. No manual provider selector. This direction supersedes any suggestion of another pre-Claude architecture-only iteration or parallel maintenance line. The five inherited native failures, authenticated acceptance and #22 safety gates remain open. The manifest is not bumped until a new runtime is implemented.
 
+## 0.2.3 rev.2 - Monitoring Separation Beta (0.2.2.10)
+
+- [x] Authenticated rev.1.1 diagnostics confirm successful Claude polling; normal 15-minute interval dominates observed scan time. Missing conversations do not prove deletion.
+- [x] Move monitor construction, alarm/storage and verified archive services into common Worker-side composition; passive provider observation profiles; common widget injection.
+- [x] Common 2-minute inventory target, one-minute settling recheck, preserve queues, enrollment and cooldown across upgrade/restart. Report scan/capture duration, lag and bounded timing/failure history.
+- [ ] Authenticated latency and API load UAT, legacy ChatGPT and shared UI regression, including restored open tabs. Then implement verified lifecycle evidence and more responsive adapter hints; migrate the legacy scheduler after parity. See `release-notes/v0.2.2.10.md`.
+
 ## 0.2.3 rev.1.1 - Monitoring Activation Beta (0.2.2.9)
 
 - [x] Correct Apply acknowledgement, shared provider-aware monitor/widget/badge, immediate check request, scan metrics and scheduler diagnostics, Writer trace attribution.

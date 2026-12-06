@@ -1,3 +1,8 @@
+## v0.2.3 rev.2 (0.2.2.10) - Monitoring Separation Beta
+
+- Common Worker-side background composition; passive provider observation profiles and independent shared widget injection. Retain legacy ChatGPT engine unchanged.
+- Two-minute polling target with one-minute settling recheck, upgrade-safe due date, preserved capture history and cooldown, timing diagnostics. No Vault schema, provider API or permission changes; remote Claude deletion/restore remains unsupported. See `release-notes/v0.2.2.10.md`.
+
 ## v0.2.3 rev.1.1 (0.2.2.9) - Monitoring Activation Beta
 
 - Claude Worker-acknowledged Apply/monitor state, early check and diagnostic counters, verified provider toolbar/widget routing, corrected Writer provenance; preserve queue on repeated enable. No Vault schema or permission changes.

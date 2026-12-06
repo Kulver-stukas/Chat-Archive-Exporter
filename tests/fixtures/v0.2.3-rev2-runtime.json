@@ -1,0 +1,41 @@
+{
+  "runtimeCount": 137,
+  "changes": {
+    "lib/background-monitor.js": {
+      "rev11": "44f332b18081f3a73ba4238750e47e36feeed98e21ede3b3e3457bd73816bcab",
+      "candidate": "e5098209088554ca207011bd2758393cc830fc4a5cec84df104ee2aab70f5f55"
+    },
+    "lib/background-services.js": {
+      "rev11": null,
+      "candidate": "5109cfd37811cdd38ea0bbb0a5590429000f4b68b674e7d73bea74825dfb9510"
+    },
+    "lib/tab-bootstrap.js": {
+      "rev11": "eb5a487c12eb580047123a4fff320e60e7e9e8d51e97924499ac7054846092c3",
+      "candidate": "2ea84e57468682d88473f942c845452ddcff2a1275ab97d652a0464fd0dd7c97"
+    },
+    "manifest.json": {
+      "rev11": "e747b66b54a99c06ff3585ac97b19ac09e68dd7a8fcf9d6f49037a7253108253",
+      "candidate": "f6f9661a750baccd9967118a6fe795ad3d9af55786f47591d2f9feac88ab5f8f"
+    },
+    "providers/chatgpt/background-profile.js": {
+      "rev11": "e97cc66ca6e21eaa5c1103fdab19a1d22166d496dc97d680d61e33f69de52d14",
+      "candidate": "79e9a43c3ab97345b3f4c6e07e52d0b2c55de407c84f7b4d5c55aed81c68be12"
+    },
+    "providers/claude/background-profile.js": {
+      "rev11": "8113d5832b5dc6849635e215840dae49cd49856457f29652e8e538efaa33061e",
+      "candidate": "7343e9e2b5f736be0324b0d0af2506159b259318c1d6344cd89ac4569e1d98e2"
+    },
+    "providers/claude/descriptor.js": {
+      "rev11": "1b4996ead168f7e484b889e30fc6079df84b4984e92b5ab0c74c394335e41c79",
+      "candidate": "f0b7028f927cc4121bd98a647b83b2166f0e5507fefefef14757798d3c7cfc9f"
+    },
+    "ui/polling-monitor.js": {
+      "rev11": "815a03618fc8f9363430f8512526f4f90a73d8d001d571908e9a105f2fa4e464",
+      "candidate": "13696692342e39778dfaa6775d2de95150ffc42be802816fed81d0292e19a667"
+    },
+    "worker.js": {
+      "rev11": "295eac474fd6dd7aa42295e1cf499a8ddda797c176e61f7327451633c8845797",
+      "candidate": "158d4c4c77784f6d54c2a8eaf6072a29d4dcce35e373a4927813e71ac5fd5887"
+    }
+  }
+}

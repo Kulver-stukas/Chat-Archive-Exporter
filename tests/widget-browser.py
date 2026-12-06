@@ -22,7 +22,7 @@ with sync_playwright() as p:
  assert pg.locator('#cae-inpage-button').is_hidden()
  before=pg.evaluate('__ui.binds')
  for _ in range(3):
-  pg.evaluate("chrome.storage.onChanged.fire({'cae.library-status.v1':{newValue:{}}},'local')");pg.wait_for_timeout(300)
+  pg.evaluate("chrome.storage.onChanged.fire({'cae.library-status.v2':{newValue:{}}},'local')");pg.wait_for_timeout(300)
  assert pg.evaluate('__ui.binds')==before,'Job updates use cached UI state, no repeated workspace verification'
  assert pg.evaluate('__ui.starts')==0
  pg.screenshot(path=str(qa/'widget-short.png'))
@@ -37,9 +37,9 @@ with sync_playwright() as p:
  click('logsToggle');assert pg.evaluate("testWidgetRoot.getElementById('long').hidden && !testWidgetRoot.getElementById('box').hidden")
  click('dismiss');assert pg.locator('#cae-monitor-widget').count()==0
  assert pg.locator('#cae-inpage-button').is_hidden(),'Closing the widget must not restore the old floating MD button'
- pg.evaluate("chrome.storage.local.set({'cae.ui.preferences.v1':{widgetEnabled:true,theme:'dark'}})");pg.wait_for_function("!!document.getElementById('cae-monitor-widget')")
+ pg.evaluate("chrome.storage.local.set({'cae.ui.preferences.v2':{widgetEnabled:true,theme:'dark'}})");pg.wait_for_function("!!document.getElementById('cae-monitor-widget')")
  assert pg.locator('#cae-monitor-widget').get_attribute('data-theme')=='dark'
- click('dismiss');pg.wait_for_function("!__ui.local['cae.ui.preferences.v1'].widgetEnabled")
+ click('dismiss');pg.wait_for_function("!__ui.local['cae.ui.preferences.v2'].widgetEnabled")
  assert pg.locator('#cae-monitor-widget').count()==0
  pg.evaluate("chrome.runtime.onMessage.fire({type:'CAE_UI_WIDGET_TOGGLE'},{id:'mock-extension'},()=>{})")
  pg.wait_for_function("!!document.getElementById('cae-monitor-widget')")

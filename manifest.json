@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chat Archive Exporter",
   "description": "Local ChatGPT and Claude chat export. Beta: manual Vault snapshots, resource inventory and supported originals.",
-  "version": "0.2.2.9",
+  "version": "0.2.2.10",
   "minimum_chrome_version": "116",
   "permissions": [
     "sidePanel",
@@ -80,7 +80,7 @@
       "run_at": "document_idle"
     }
   ],
-  "version_name": "0.2.3 rev.1.1 (Beta - Monitoring Activation)",
+  "version_name": "0.2.3 rev.2 (Beta - Monitoring Separation)",
   "icons": {
     "16": "icons/cae-base-16.png",
     "32": "icons/cae-base-32.png",

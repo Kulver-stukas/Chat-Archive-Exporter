@@ -3,8 +3,8 @@ importScripts('contracts/resources.js','contracts/vault-layout.js','providers/ch
 importScripts('lib/export-selection.js','lib/export-preferences.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js','lib/normalize.js','providers/chatgpt/config-inventory.js','lib/hash.js','lib/paths.js','lib/configuration-document.js','providers/chatgpt/configuration-profile.js','providers/chatgpt/project-metadata.js','lib/configuration-reader.js','lib/configuration-writer.js','lib/sources.js',
   'lib/vault.js','lib/portable-preferences.js','providers/chatgpt/legacy-v1.js','lib/vault-import-v1.js','lib/vault-onboarding.js','lib/workspace-activity.js','lib/vault-transfer.js','lib/sync-policy.js','lib/sync-spool.js','lib/sync-rpc.js','lib/vault-context.js','lib/vault-diagnostics.js','lib/sync.js','lib/tab-bootstrap.js','lib/manual-store.js','lib/manual-attachments.js','lib/manual-jobs.js','lib/trash-jobs.js',
   'providers/chatgpt/library-inventory.js','lib/library-policy.js','lib/library-store.js','lib/library-vault.js','lib/library-jobs.js','lib/resource-catalog.js','lib/workspace-snapshot.js');
-importScripts('contracts/background.js','lib/background-host.js','lib/background-monitor.js','providers/chatgpt/background-profile.js','providers/claude/background-profile.js');
-const background=globalThis.CAEBackgroundHostFactory.create({registry:globalThis.ChatArchiveProviders,ports:[globalThis.CAEChatGPTBackgroundPort,globalThis.CAEClaudeBackgroundPort].filter(Boolean),getTab:id=>chrome.tabs.get(id)});
+importScripts('contracts/background.js','lib/background-host.js','lib/background-monitor.js','providers/chatgpt/background-profile.js','providers/claude/background-profile.js','lib/background-services.js');
+const background=globalThis.CAEBackgroundHostFactory.create({registry:globalThis.ChatArchiveProviders,ports:globalThis.CAEBackgroundServices.createPorts(),getTab:id=>chrome.tabs.get(id)});
 globalThis.CAEBackgroundHost=background;
 const legacyBackground=globalThis.ChatArchiveProviders.legacy.id;
 
