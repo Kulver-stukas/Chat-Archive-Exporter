@@ -116,7 +116,7 @@ with sync_playwright() as p:
    pa.locator('#openTools').click()
    assert pa.locator('#toolsConnection').is_visible()
    assert len(pa.evaluate('__ui.opens'))==before,'Tools must not open new tabs'
-   pa.locator('#toolsBack').click()
+   pa.locator('#serviceBack').click()
    assert pa.locator('#librarySection').is_visible(),'Back must return to previous Side Panel list'
    pa.locator('#openSettings').click()
    assert pa.locator('#vaultSettings').is_visible()

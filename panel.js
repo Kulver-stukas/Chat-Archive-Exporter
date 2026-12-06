@@ -483,7 +483,7 @@ function startLegacyPanel() {
       target.dataset.signature=signature;target.replaceChildren();
       for(const n of messages){const marker=document.createElement('span');marker.className='notice-dot'+(/unavailable|incomplete|failed|error|could not|reconnect|conflict/i.test(n.textContent)?' notice-error':'');marker.textContent=' ● ';target.append(marker,document.createTextNode(n.textContent.trim()));}
     }
-    $('serviceBack').classList.toggle('hidden',SURFACE!=='popup'||!serviceViews.includes(uiView));
+    $('serviceBack').classList.toggle('hidden',!(uiView==='tools'||SURFACE==='popup'&&serviceViews.includes(uiView)));
   }
   function status(message) { $('status').textContent = message; $('status').dataset.error='false';renderStatusNotice(); }
   function log(message) {
@@ -2654,21 +2654,8 @@ function startLegacyPanel() {
     .finally(()=>reconnect({auto:true}).catch(fail));
 
   for(const [id,view] of [['navExport','export'],['navActivity','activity'],['navSettings','settings'],['openTools','tools'],['openSettings','settings'],['openTrash','trash']])$(id).addEventListener('click',()=>route(uiView===view&&['tools','settings','trash'].includes(view)?'export':view));
-  // Popup uses one service back control and a common bottom action. The
-  // full side panel keeps its existing independent Library controls.
-  if(SURFACE==='popup'){
-    $('syncSection').querySelector('h2').textContent='Monitoring';
-    $('syncApply').before($('libraryMonitor').closest('label'));
-    $('librarySettings').classList.add('popup-monitor-moved');
-    for(const [id,view] of [['fullSettings','settings'],['fullTools','tools'],['fullTrash','trash']]){
-      const button=$(id),section=document.createElement('section');section.dataset.view=view;section.className='popup-service-footer hidden';
-      section.append(button);document.querySelector('main').append(section);
-      button.textContent='Open full '+(view==='trash'?'Trash':view)+' in side panel ↗';button.className='wide primary';
-    }
-    $('serviceBack').addEventListener('click',()=>route('export'));
-  }
-  const manifest=chrome.runtime.getManifest?.()||{};
-  for(const n of document.querySelectorAll('.version'))n.textContent='v'+(manifest.version_name||manifest.version||'unknown')+(manifest.version_name?' ('+manifest.version+')':'');
+  CAEArchiveViews.prepareServiceUI(SURFACE);
+  $('serviceBack').addEventListener('click',()=>{if(SURFACE==='options'&&uiView==='tools')$('toolsBack').click();else route(SURFACE==='popup'?'export':previousView);});
   if(typeof MutationObserver==='function'){
     const observer=new MutationObserver(renderStatusNotice);
     for(const id of noticeIds){const n=$(id);if(n)observer.observe(n,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']});}

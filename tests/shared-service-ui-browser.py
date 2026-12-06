@@ -1,0 +1,71 @@
+"""Shared service chrome exercised with actual controllers in Chromium.
+Synthetic accounts, no provider API or physical Vault access.
+"""
+from pathlib import Path
+import ast,json,os,re
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+claude=next(ast.literal_eval(n.value) for n in ast.parse((root/'tests/shared-archive-ui-browser.py').read_text()).body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='mock' for t in n.targets))
+manifest=json.loads((root/'manifest.json').read_text())
+version='v'+manifest['version_name']+' ('+manifest['version']+')'
+patch=r'''(()=>{let state={enabled:true,status:'idle',alarmArmed:true,enrollment:'tracked_and_new',queue:0,counts:{saved:4},events:[],scanIntervalMs:120000,settleMs:60000};const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async m=>{if(m.type==='CAE_BACKGROUND_STATUS')return {ok:true,result:state};return send(m);};})();'''
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('CAE_CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+ layouts={}
+ for provider in ('chatgpt','claude'):
+  for surface in ('popup','panel','options'):
+   width=370 if surface=='popup' else 320 if surface=='panel' else 620
+   page=b.new_page(viewport={'width':width,'height':900},color_scheme='dark');page.set_default_timeout(8000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+   raw=(root/(surface+'.html')).read_text();scripts=re.findall(r'<script\s+src="([^"]+)"',raw)
+   page.set_content(re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>','',raw,flags=re.S));page.add_style_tag(content=(root/'styles.css').read_text())
+   page.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text() if provider=='chatgpt' else claude)
+   if provider=='claude':page.add_script_tag(content=patch)
+   page.evaluate('(m)=>{chrome.runtime.getManifest=()=>m;if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-4ccc-8ddd-"+String(Math.random()).slice(2,14);}',manifest)
+   for f in scripts:
+    if f=='panel.js':continue
+    if provider=='chatgpt' and f in ('lib/vault.js','lib/manual-store.js','lib/library-store.js'):continue
+    page.add_script_tag(content=(root/f).read_text())
+   if provider=='claude':page.evaluate("""()=>{const original=CAEProviderStorageProfiles.claude,h={name:'Fixture Vault'};CAEProviderStorageProfiles.claude={...original,writer:()=>({restoreWorkspaceDirectory:async()=>h,restoreDirectory:async()=>h,permissionState:async()=>({state:'granted'})})};ChatArchiveVaultDiagnostics.appendFor=async()=>{};}""")
+   else:page.evaluate("""()=>{ChatArchiveVaultDiagnostics.appendFor=async()=>{};__ui.sync={enabled:true,status:'idle',scope:'active',enrollment:'tracked_and_new',sources:false};CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};ChatArchiveVaultOnboarding={...ChatArchiveVaultOnboarding,inspect:async()=>({state:'v2',legacy_state:'absent'})};}""")
+   page.add_script_tag(content=(root/'panel.js').read_text())
+   page.wait_for_function("document.querySelector('#scope').textContent.includes('"+('Test workspace' if provider=='chatgpt' else 'Fixture User')+"')")
+   if page.evaluate("document.body.dataset.uiView")!='settings':page.locator('#openSettings').click()
+   page.wait_for_function("document.body.dataset.uiView==='settings' && document.querySelector('.version').textContent.length>0")
+   page.wait_for_function("!document.querySelector('#syncEnabled').disabled")
+   assert page.locator('.version').is_visible() and page.locator('.version').inner_text()==version
+   assert page.locator('#developerMode').is_hidden()
+   if surface=='popup':
+    assert page.locator('#syncSection h2').inner_text()=='Monitoring'
+    assert page.locator('#syncSection #libraryMonitor').is_visible()
+    assert page.locator('#librarySettings').is_hidden()
+    assert page.locator('#syncApply').inner_text()=='Apply changes'
+    assert page.locator('#fullSettings').is_visible()
+    assert page.locator('#syncEnrollment').is_hidden()
+    assert page.locator('#fullSettings').evaluate("e=>e.closest('section')===Array.from(document.querySelectorAll('main>[data-view=settings]')).at(-1)")
+    if provider=='claude':assert page.locator('#libraryMonitor').is_disabled()
+    layouts[provider]=page.evaluate("""()=>['syncSection','uiSettings','serviceFooter-settings'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.x,r.width,r.height]})""")
+    assert page.evaluate("document.body.scrollHeight<=590")
+   else:
+    assert page.locator('#syncSection h2').inner_text()=='Chat monitoring' and page.locator('#librarySettings #libraryMonitor').is_visible()
+    assert page.locator('#fullSettings').is_hidden()
+   page.locator('#openTools').click();page.wait_for_function("document.body.dataset.uiView==='tools'")
+   assert page.locator('#statusBar #developerMode[role=switch]').is_visible()
+   assert page.locator('#serviceBack').is_visible() and page.locator('#toolsBack').is_hidden()
+   assert page.locator('#developerMode').evaluate("e=>e.getBoundingClientRect().width===32&&getComputedStyle(e).appearance==='none'")
+   assert not page.locator('#toolsDiagnostics').is_visible()
+   if surface=='popup':assert page.locator('#fullTools').is_visible()
+   page.locator('#developerMode').focus();page.keyboard.press('Space');page.wait_for_function("document.body.dataset.developerMode==='on'&& !document.querySelector('#developerMode').disabled")
+   assert page.locator('#developerMode').is_checked() and page.locator('#toolsDiagnostics').is_visible()
+   # The same stored preference is applied in another interface via storage event.
+   page.evaluate("chrome.storage.onChanged.fire({'cae.tools.developerMode.v1':{newValue:false}},'local')")
+   page.wait_for_function("document.body.dataset.developerMode==='off'")
+   assert not page.locator('#developerMode').is_checked() and page.locator('#toolsDiagnostics').is_hidden()
+   page.locator('#openSettings').click();assert page.locator('#developerMode').is_hidden() and page.locator('.version').is_visible()
+   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+   assert not errors,errors
+   page.close();print('PASS:',provider,surface,'common Settings, manifest version, Tools switch, keyboard and storage propagation',flush=True)
+ # Stable compact cards have the same width and height in equivalent states.
+ for a,c in zip(layouts['chatgpt'],layouts['claude']):
+  assert all(abs(x-y)<=1 for x,y in zip(a,c)),layouts
+ print('PASS: equivalent compact Settings card geometry (x, width, height)',layouts,flush=True)
+ b.close()

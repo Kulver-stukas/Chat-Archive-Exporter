@@ -1,3 +1,9 @@
+## v0.2.3 rev.5.1 (0.2.2.14) - Shared Service UI Beta
+
+- Share compact Popup settings layout and service navigation footers between both provider controllers; show the same manifest version in every Settings surface.
+- Replace the Tools Developer mode checkbox with an accessible switch in the status strip. The browser-local preference and diagnostics gating are unchanged.
+- No changes to Vault, capture, provider APIs, permissions or CSD. The planned CSD Core revision moves to 0.2.2.15.
+
 ## v0.2.3 rev.5 (0.2.2.13) - Common Vault & Status Beta
 
 - Common Vault access primitives: distinguish remembered candidate from a verified workspace binding; explicit user-gesture permission recovery, same-directory proof, scoped persistence and pinned-handle repair.

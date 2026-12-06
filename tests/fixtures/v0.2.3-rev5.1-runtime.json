@@ -1,0 +1,58 @@
+{
+  "version": "0.2.2.14",
+  "parent": "05c8d5781255760420d61c1799664c5bdb65b299",
+  "runtimeCount": 145,
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "storage",
+    "alarms",
+    "offscreen",
+    "scripting",
+    "downloads",
+    "webRequest"
+  ],
+  "hostPermissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*"
+  ],
+  "changes": {
+    "manifest.json": {
+      "rev5": "f910ba52c13ee9383f66183d9d03271431fe8db72e978359579e3bebae6cb35c",
+      "candidate": "f84b322ea27a211066ea2a7b191cdca45d71d759a303904772a10d89e66f51e9"
+    },
+    "options.html": {
+      "rev5": "0fb939ba1f31ad304f6ebbb98c0a9715a104d765333dee82f2830b9027c5a211",
+      "candidate": "29f71cce59a0a4813ba358a56049b8678a4c7126db7fd231f82afa292d9a5953"
+    },
+    "panel.html": {
+      "rev5": "6e871ebc1adf9eb50c456178e7e536d4550cd1541df2c2aa13cb9610794a1703",
+      "candidate": "fe4274048a1248aa36c2e3a16182bb204251731d3494acb8d21062ac61bfd511"
+    },
+    "panel.js": {
+      "rev5": "53bac4b11ff2a7d76930477cc9c74e1c3e4eef3eb73b23bac6afdec75b62aa2c",
+      "candidate": "539d66e55ea9ab00ed80b8c9defbab9a5bc65f1720e277483bd46f6cb741dfcf"
+    },
+    "popup.html": {
+      "rev5": "75e473379cffd18dacc13a93d24e5b4a11534069785c89c58f519e4e73d8e1a7",
+      "candidate": "9dfd49138f5b3921713487e9721ba242fd3d095c81a70a8a913ca4fb580c2c17"
+    },
+    "styles.css": {
+      "rev5": "5111f0f3dd4fcae4abcc4b9cca710c9e26d215214baf93455a4c2c2938b5b252",
+      "candidate": "d507c0cc6624cdab50f48a8e386e4f1fc7c54924bdf3caf9c3b8c0e7cc7759e7"
+    },
+    "ui/archive-views.js": {
+      "rev5": "d3c09903d1d9a26fe3b62a5368a5c2070d8cdc6eeaa778f3ca4888655f0afeca",
+      "candidate": "380187d53b794d4543da871e672210754db5cc050aac3d89dd233effeb11640c"
+    },
+    "ui/polling-monitor.js": {
+      "rev5": "6dc592eb4c28505441c0399e6af82f680da208b2d8e7dd4ed237387bdf6d25b2",
+      "candidate": "efe9755b547506d74f825941da9491165ee61f3e6b1229c58a5b2d1d1c410a65"
+    },
+    "ui/provider-shell.js": {
+      "rev5": "979a49da1864a2ecc53dcd6652d8fe77dfe607967e0f574a7de9b27d78e16afc",
+      "candidate": "9b577be232292ef7f90f825c886da3b8610f50447e81c6b97bd95ba3240faed8"
+    }
+  }
+}

@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const next=require('./fixtures/v0.2.3-rev5-runtime.json'),actualPaths=scan().sort();
+ const ui=require('./fixtures/v0.2.3-rev5.1-runtime.json'),uiPaths=scan().sort();
+ assert.equal(uiPaths.length,ui.runtimeCount,'Unexpected rev.5.1 runtime count');
+ for(const [p,h]of Object.entries(ui.changes)){assert.notEqual(h.rev5,h.candidate);assert(uiPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.5.1 service UI delta: '+p);}
+ const uiParent=p=>Object.hasOwn(ui.changes,p)?ui.changes[p].rev5:sha(p);
+ const next=require('./fixtures/v0.2.3-rev5-runtime.json'),actualPaths=uiPaths.filter(p=>ui.changes[p]?.rev5!==null);
  assert.equal(actualPaths.length,next.runtimeCount,'Unexpected rev.5 runtime count');
- for(const [p,h]of Object.entries(next.changes)){assert.notEqual(h.rev4,h.candidate);assert(actualPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.5 Vault/status delta: '+p);}
- const nextParent=p=>Object.hasOwn(next.changes,p)?next.changes[p].rev4:sha(p);
+ for(const [p,h]of Object.entries(next.changes)){assert.notEqual(h.rev4,h.candidate);assert(actualPaths.includes(p));assert.equal(uiParent(p),h.candidate,'Unreviewed rev.5 Vault/status delta: '+p);}
+ const nextParent=p=>Object.hasOwn(next.changes,p)?next.changes[p].rev4:uiParent(p);
  const currentView=require('./fixtures/v0.2.3-rev4-runtime.json'),currentPaths=actualPaths.filter(p=>next.changes[p]?.rev4!==null);
  assert.equal(currentPaths.length,currentView.runtimeCount,'Unexpected rev.4 Current runtime file count');
  for(const [p,h]of Object.entries(currentView.changes)){

@@ -14,20 +14,25 @@ The maintainer reports no observed defects in the 0.2.1.2 development candidate 
 - [x] Preserve ChatGPT access/migration compatibility, existing scoped settings, Vault v2, Current and CSD behavior. No new permissions.
 - [ ] Authenticated UAT: upgrade in place, original directory reconnect after browser revokes grant, two providers in one browser, pause/resume, accepted jobs and permission errors; verify all icon/widget transitions. Complete common controller and pixel parity remains rev.8/9 work.
 
-### rev.6 - CSD Core & Export (0.2.2.14)
+### rev.5.1 - Shared Service UI (0.2.2.14)
+
+- [x] Shared compact Popup settings and service footers; manifest version text across Popup, Side Panel and Options; native Developer mode switch in Tools status strip.
+- [ ] Authenticated visual UAT. Library monitoring and other unimplemented provider operations remain disabled; full Monitor/Trash parity remains rev.7–9 work.
+
+### rev.6 - CSD Core & Export (0.2.2.15)
 
 - [ ] Canonical internal CSD for both providers; common typed content, resource/document identity, provenance and citations; preserve completeness/selection semantics.
 - [ ] Ordinary full/selected manual export in Markdown, JSON and HTML; common renderers and binary-safe delivery contract. Maintain legacy Markdown equivalence and Vault v2 layout; no CSD-on-disk schema migration.
 
-### rev.7 - Common Archive Jobs (0.2.2.15)
+### rev.7 - Common Archive Jobs (0.2.2.16)
 
 - [ ] Unify manual/background/Library job lifecycle, durable queue and retry/recovery, provider evidence ports and independent resource monitoring. Remove legacy ChatGPT orchestration once parity is proven.
 
-### rev.8 - Common Trash & UI (0.2.2.16)
+### rev.8 - Common Trash & UI (0.2.2.17)
 
 - [ ] Common local Trash, tools and UI controllers. Explicit remote lifecycle evidence; do not infer deletion from partial inventories. Capability states: available, unsupported (hidden), plan_restricted, not_implemented, unknown (disabled with reason).
 
-### rev.9 - Provider Parity & Regression (0.2.2.17)
+### rev.9 - Provider Parity & Regression (0.2.2.18)
 
 - [ ] Functional and visual parity including pixel-diff fixtures with only provider data/logo/capability differences. Synthetic third adapter proves shared controller independence. Real-account UAT and release safety gates.
 - [ ] Native versioned Frame artifacts/canvas remain a distinct deferred adapter/data-model task (see evidence below).

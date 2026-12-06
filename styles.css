@@ -106,4 +106,13 @@ button.required-action:not(:disabled){background:#a65300;border-color:#a65300;co
 .provider-logo{width:27px;height:27px;object-fit:contain;flex:none}.provider-logo[hidden]{display:none}
 
 /* Tools audience groups; presentation only, not an authorization boundary. */
-body:not([data-developer-mode="on"]) [data-developer-only]{display:none!important}.tools-group{padding:4px 2px 0}.tools-group h2{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.tools-mode{padding:3px 2px}.tools-mode .hint{margin:3px 0 0}.options .tools-group.panel-only:not(.hidden){display:block!important}.options .tools-group.hidden{display:none!important}
+body:not([data-developer-mode="on"]) [data-developer-only]{display:none!important}.tools-group{padding:4px 2px 0}.tools-group h2{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.options .tools-group.panel-only:not(.hidden){display:block!important}.options .tools-group.hidden{display:none!important}
+
+/* Shared compact Tools switch; native checkbox for keyboard and accessibility. */
+#statusBar .developer-switch{display:flex;flex:none;align-items:center;align-self:center;gap:6px;white-space:nowrap;font-size:11px;color:var(--text)}
+#developerMode{appearance:none;-webkit-appearance:none;position:relative;display:inline-block;flex:0 0 32px;width:32px;height:18px;margin:0;border:1px solid var(--muted);border-radius:999px;background:var(--card);cursor:pointer;transition:background .12s,border-color .12s}
+#developerMode::before{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--muted);transition:transform .12s}
+#developerMode:checked{background:#156e62;border-color:#156e62}#developerMode:checked::before{transform:translateX(14px);background:#fff}#developerMode:disabled{opacity:.48;cursor:not-allowed}
+#toolsHeading #toolsBack{display:none!important}#toolsMode+#serviceBack{align-self:center}
+@media(max-width:340px){#statusBar .developer-switch{font-size:10px;gap:4px}}
+@media(prefers-reduced-motion:reduce){#developerMode,#developerMode::before{transition:none}}
