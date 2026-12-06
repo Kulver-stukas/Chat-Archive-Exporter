@@ -46,7 +46,7 @@
     if (options.background && Date.now()-lastBackendRequestAt < 2000)
       await sleep(2000 - (Date.now()-lastBackendRequestAt));
     lastBackendRequestAt = Date.now();
-    try { r = await traced(path, { credentials: 'include', headers, signal: options.signal || AbortSignal.timeout(45000), redirect: 'error' }); }
+    try { r = await traced(path, { credentials: 'include', headers, signal: options.signal || AbortSignal.timeout(45000), redirect: 'error', ...(options.currentView?{cache:'no-store'}:{}) }); }
     catch (e) { throw new Error(`Network error: ${e.message || e}`); }
     if (r.status === 401 && retry === 0) {
       sessionCache = null;

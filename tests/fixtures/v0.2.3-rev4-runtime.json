@@ -1,0 +1,141 @@
+{
+  "version": "0.2.2.12",
+  "parent": "137b7a1be0d099d18cf3bacfa1a4c75fe2f8dd93",
+  "runtimeCount": 144,
+  "addedPermissions": [
+    "webRequest"
+  ],
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "storage",
+    "alarms",
+    "offscreen",
+    "scripting",
+    "downloads",
+    "webRequest"
+  ],
+  "hostPermissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*"
+  ],
+  "changes": {
+    "content.js": {
+      "rev3": "01bcd4ff28b2a7986f8c079bf8c922e399e1dc8b8f935104453c583d1fe7585e",
+      "candidate": "489a21aa38a4f88783525d2ad6825afc0d6b676d7b6496412d890eafae1edff1"
+    },
+    "contracts/background.js": {
+      "rev3": "05bf549eed44228fe283ba0942ce858cbbefead70baa03db94f508d5a50cdb20",
+      "candidate": "d87a6c2982b64c9f800ae35b3a36954eedd475b181b2b4fa479fd52cc8649aed"
+    },
+    "contracts/provider.js": {
+      "rev3": "81477beb4f9d139655a84d64d12d08d96f2cd1f347cde36a5a054cfc0bfc4696",
+      "candidate": "265c4ea0194b63d911ac248dd4c6e566d21f1189716e3293e3d3851c84471617"
+    },
+    "lib/activity-hub.js": {
+      "rev3": null,
+      "candidate": "7a40b6705a15a0f44fa851abb2c200340f5b2f27bd3a5a3faf971f5ad03d40b9"
+    },
+    "lib/background-activity.js": {
+      "rev3": "a02dfadf9ce97aca946a1775371c8b211f7d5a2d1f2029624da7575548caad4e",
+      "candidate": "77f17abeb9ff05acbca2b35de211ffab9136f86c550544baa82f5f8b0f30f69f"
+    },
+    "lib/background-monitor.js": {
+      "rev3": "84513c9667cadf3e475135f4e490506eaba96cc6bdc4643a677821d864edcbd7",
+      "candidate": "fb7c8973bf052d00449b5569f0790c8e72c33cc18d525f5f23a3ad21f0b0fb99"
+    },
+    "lib/current-conversation.js": {
+      "rev3": null,
+      "candidate": "5a18a6b59623ecbe756c9b869c042dc25ce5ec5dfece806133a0af75fde5ad17"
+    },
+    "lib/network-activity.js": {
+      "rev3": null,
+      "candidate": "e7e7fe3129bdf0a420e7ede5daa7e16f3f37e49794ef5314759295d0bf8251d0"
+    },
+    "lib/provider-diagnostics.js": {
+      "rev3": "0ed8d4b10dff49fb159f86e22aafc4a37d6e4d0b1d1c4ae370f9fd0219d12ab5",
+      "candidate": "fbb018a30a57d4242715584619a6d6dd726d0bbe1d718acddba889b31abd8a90"
+    },
+    "lib/provider-read-bridge.js": {
+      "rev3": "e395fe6e44a041fc86363b58808383feb2d90ebd953d982f0b5735ef85917f2c",
+      "candidate": "d5ca0cb22d3bf4bb05c11dc24b1693afc498f1799e1fcd62055be5cf7341b6ed"
+    },
+    "lib/tab-activity.js": {
+      "rev3": "3c36ea4e102b2d5bf86a98822c3a0a77f3784dd6f0a296040ceb0e1e56f88c99",
+      "candidate": "38b6499fe2add820f505e0ff016648d81072b8fb69e54846612fe23c3d05260a"
+    },
+    "lib/vault.js": {
+      "rev3": "0751603420f771ea22040db4b9f947b70caa56521bf70d600d6607a13104d935",
+      "candidate": "8194e728d3b449d17e9534a97a1d2f43483ecb40459c414f94e8919e60fff848"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev3": "ddd5e7fee63474bbb97fde4985fa3577d8c2ff5c8fbf0e109c4c6f1e5bd4547b",
+      "candidate": "2b50c73b9b69b080dc4e393979f3234573251ff9492de3bb95e40923cf729d4a"
+    },
+    "manifest.json": {
+      "rev3": "81a2381b98b6ac4c1d69f85428333822c1243280bc87af61e9063a31fea87b63",
+      "candidate": "efa51269e1bf27222f825106ebf8cb28caa87d63e29a7b449a6fcc2349d69b6c"
+    },
+    "options.html": {
+      "rev3": "b17f2a22c771d67fc59d2f1a2b84144693df3714673768d25e872c705035ef05",
+      "candidate": "692cced4faafad1c6cf7648da56adfbb520fd64c9242cee096e7b99b1868c48c"
+    },
+    "panel.html": {
+      "rev3": "340836f3fbb1eda2fc0cc8d6805427578d2377e1c0a94d91dafb01c7d2e404b2",
+      "candidate": "013764168da949792d2206e5941adbd1dd9beb2b0e1d27964930e459ff058132"
+    },
+    "panel.js": {
+      "rev3": "6f25499868d81af8f8b5322c949cce44402172a906fcf059b1756888dae4a566",
+      "candidate": "ec1a01d7c26323824c6151df08b445ad10b2f0abc2afd81e22256425e382a242"
+    },
+    "popup.html": {
+      "rev3": "70e1a72e3e3705e9c16d20b095abaa2a01ae02fc2f33893b5fe4a6b4f8b1aa6f",
+      "candidate": "72706ce29411aa204ad74b5427ec1e132503aa2a291b0b9186b72c94d7469a83"
+    },
+    "providers/chatgpt/api.js": {
+      "rev3": "ef24ec54570284a66be421aa7edc3688feceaaeb48260e8d6319d587358cc9d4",
+      "candidate": "229cf1b6b62456f014f232bf75f4ccec5593377e3499ccd89d751fad22423bed"
+    },
+    "providers/chatgpt/descriptor.js": {
+      "rev3": "4c1b33b58de12b66bca90ccb721821b87f445cd285e76e2b03d08c373f12fe7e",
+      "candidate": "c5c8e931c9e9a4b94f2706b1ea309908abf7917905ff40b5e749a8f8ca7a8c64"
+    },
+    "providers/chatgpt/http.js": {
+      "rev3": "1a5f69e977cfed87d5a4237e21b43cf9b5e7b9e83b34887d27c5546c12083de3",
+      "candidate": "31d9562a2c59e10ac55c4d5b437743ef74262d4024bb90e4cac104ab04dafeb1"
+    },
+    "providers/claude/activity-profile.js": {
+      "rev3": "8e46ba944664442d2c20803d71bbe584e90d21c98a0ce5f89cccdf85051442b5",
+      "candidate": "aed445dca43986b81e4d0adf926952a81ec767c4f214354f0855b5eb16426e57"
+    },
+    "providers/claude/api.js": {
+      "rev3": "b72ace5f00a9f7f5fd84b7e4fe43056a84d447389a324a933cd01f34361bbcc8",
+      "candidate": "5504f3f80c73c7f4f85659c2db21036f5d9eaded57114f5b5abd0621387a9880"
+    },
+    "providers/claude/background-profile.js": {
+      "rev3": "77d2b5889fdf87940208b8e1333e9afe27cf676be6b0b78f0278d828c20209bf",
+      "candidate": "923fe41d87590661c0df614851922304f3afffc53569f3baa9d9b0cd9a31c468"
+    },
+    "providers/claude/descriptor.js": {
+      "rev3": "f0b7028f927cc4121bd98a647b83b2166f0e5507fefefef14757798d3c7cfc9f",
+      "candidate": "5c526da1775f265c3e838eeb1a48a9ad3bc313772b26d65f0116bb8cc8401e0f"
+    },
+    "providers/claude/normalize.js": {
+      "rev3": "c97a98343ed7d740a4b0527c5d40f96013ec4ee3f9c5a4104a4f960b636ac5d2",
+      "candidate": "9984b39521f5649a15afd13b65e0585d3bf3fd76794b1cf32a12239b6585bae3"
+    },
+    "ui/polling-monitor.js": {
+      "rev3": "b58390bcf411dd21dc09a943b75d868f91ad292e701b635043478d291168eca0",
+      "candidate": "8562cd020c74789242502cd268adfbdd72a54a17ed52dd602338a05218a807b2"
+    },
+    "ui/provider-shell.js": {
+      "rev3": "325c3a000ad4aa82140076ac733710c07e74d7ac9a75737f6179b231311ce37e",
+      "candidate": "3982720c7509a27de81262442f3f2bfc499f462327e64e5df65ecd20abcc49ec"
+    },
+    "worker.js": {
+      "rev3": "f0790c774556dab6c850e93cb70bd7af046b3bb9ba91d34a4cccd408a50c7a1a",
+      "candidate": "bea59c6b16bff8af07ae3068b721addc342ba20c6a29afc6c0a4707a1ff189a9"
+    }
+  }
+}

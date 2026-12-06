@@ -3,7 +3,7 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
   if (globalThis.__CAE_CONTENT_BOOT_VERSION === runningVersion) return;
   const provider=globalThis.ChatArchiveProviders.legacy;
   const providerApi=globalThis.ChatArchiveProviders.clientFor(provider.id,()=>globalThis.ChatArchiveApi);
-  const allowedTypes = new Set(['CAE_STATUS', 'CAE_LIST', 'CAE_GET_CHAT', 'CAE_CONTEXT',
+  const allowedTypes = new Set(['CAE_STATUS', 'CAE_LIST', 'CAE_GET_CHAT', 'CAE_GET_CURRENT_CHAT', 'CAE_CONTEXT',
     'CAE_SOURCE_START', 'CAE_SOURCE_READ', 'CAE_SOURCE_CLOSE', 'CAE_BG_PAGE', 'CAE_LIBRARY_INVENTORY', 'CAE_LIBRARY_PAGE', 'CAE_LIBRARY_CANCEL', 'CAE_ASSET_START', 'CAE_ATTACHMENT_START','CAE_CONVERSATION_LIFECYCLE','CAE_PROVIDER_DIAGNOSTICS']);
   const diagnostics=globalThis.CAEProviderDiagnostics?.forProvider(provider.id);
   let sourceOwner = null;
@@ -83,9 +83,11 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
             }) });
         } else if(msg.type==='CAE_CONVERSATION_LIFECYCLE') {
           send(msg.id,{result:await providerApi.conversationLifecycle(msg.chatId,msg.expectedAccountId)});
-        } else if (msg.type === 'CAE_GET_CHAT') {
+        } else if (msg.type === 'CAE_GET_CHAT' || msg.type === 'CAE_GET_CURRENT_CHAT') {
           if (!msg.chat?.id || !/^[a-zA-Z0-9-]{10,100}$/.test(msg.chat.id)) throw new Error('Invalid chat identifier.');
-          send(msg.id, { result: await providerApi.getChat(msg.chat, msg.expectedAccountId, {background:Boolean(msg.background)}) });
+          send(msg.id, { result: msg.type === 'CAE_GET_CURRENT_CHAT'
+            ? await providerApi.readCurrent(msg.chat, msg.expectedAccountId)
+            : await providerApi.getChat(msg.chat, msg.expectedAccountId, {background:Boolean(msg.background)}) });
         }
       } catch (error) { send(msg.id, { error: String(error?.message || error),
         errorCode: error?.code || null, httpStatus: error?.httpStatus || null, retryAfterMs: error?.retryAfterMs || null }); }

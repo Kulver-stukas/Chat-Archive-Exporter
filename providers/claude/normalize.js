@@ -54,6 +54,55 @@
   }
   const place=placement(raw,row);if(!place.projectMembershipKnown||!place.archiveStateKnown)warn('Conversation placement metadata not verified.','metadata');return {id:expected,title:label(raw.name),source:'https://claude.ai/chat/'+expected,created:raw.created_at,updated:raw.updated_at,...place,branchNode:raw.current_leaf_message_uuid,messages,resources,warnings:[...warnings],completeness,excludedCategories:[...excluded],complete:Object.values(completeness).every(Boolean)};
  }
- root.CAEClaudeNormalize={uuid,scope,conversation,label,membership,placement,fileResource};
+ // Current is an explicitly read-only projection. A missing provider leaf is
+ // usable only for a single connected pending chain; it is never archive proof.
+ // With an observed leaf, only its unambiguous unfinished continuation may be
+ // shown. Completed siblings/descendants cannot choose a different active branch.
+ function current(raw,expected,org=null){
+  if(!uuid(expected)||raw?.uuid!==expected||raw.is_temporary!==false||!Array.isArray(raw.chat_messages))fail('Conversation identity or eligibility unavailable.');
+  const map=new Map(),children=new Map(),roots=[];
+  for(const m of raw.chat_messages){
+   if(!uuid(m?.uuid)||m.uuid===zero||map.has(m.uuid)||!['human','assistant'].includes(m.sender))fail('Invalid or duplicate current message identity.');
+   const p=m.parent_message_uuid;if(p!==null&&p!==zero&&!uuid(p))fail('Invalid parent identity.');
+   map.set(m.uuid,m);if(p===null||p===zero)roots.push(m);else{const a=children.get(p)||[];a.push(m);children.set(p,a);}
+  }
+  const checked=new Set();
+  for(const m of map.values()){
+   const seen=new Set();let p=m.uuid;
+   while(p!==null&&p!==zero&&!checked.has(p)){if(seen.has(p)||!map.has(p))fail('Current branch has a cycle or missing ancestor.');seen.add(p);p=map.get(p).parent_message_uuid;}
+   for(const id of seen)checked.add(id);
+  }
+  const declared=raw.current_leaf_message_uuid;
+  if(declared!==undefined&&declared!==null&&declared!==''&&!uuid(declared))fail('Invalid current branch identity.');
+  const completed=m=>m?.sender==='assistant'&&!m.truncated&&['end_turn','stop_sequence'].includes(m.stop_reason);
+  let leaf=uuid(declared)?map.get(declared):null,pendingBranch=false;
+  if(uuid(declared)&&!leaf)fail('Current branch has a missing ancestor.');
+  if(!leaf&&map.size){
+   if(roots.length!==1||[...children.values()].some(a=>a.length!==1))fail('Pending current branch is ambiguous.');
+   leaf=roots[0];while(children.has(leaf.uuid))leaf=children.get(leaf.uuid)[0];
+   if(completed(leaf))fail('Completed conversation has no verified active branch.');
+   pendingBranch=true;
+  }else if(leaf){
+   while(children.has(leaf.uuid)){
+    const next=children.get(leaf.uuid);
+    if(next.length!==1)fail('Pending current continuation is ambiguous.');
+    if(completed(next[0]))break;
+    if(next[0].sender===leaf.sender)fail('Pending current continuation is ambiguous.');
+    leaf=next[0];pendingBranch=true;
+   }
+  }
+  const state=!leaf||leaf.sender==='human'?'pending':completed(leaf)?'complete':'streaming';
+  const c=leaf?conversation({...raw,current_leaf_message_uuid:leaf.uuid},expected,org):{
+   id:expected,title:label(raw.name),source:'https://claude.ai/chat/'+expected,created:raw.created_at,updated:raw.updated_at,
+   ...placement(raw,null),branchNode:null,messages:[],resources:[],warnings:[],
+   completeness:{conversation:false,resources:false,metadata:false},excludedCategories:['account_and_project_memory'],complete:false
+  };
+  if(state!=='complete'){c.completeness.conversation=false;c.complete=false;}
+  // The lightweight Current request deliberately does not traverse inventories.
+  c.completeness.resources=false;c.complete=false;c.resourceInventoryComplete=false;
+  c.current={status:state,readOnly:true,branchSource:pendingBranch?'pending_chain':'provider'};
+  c.transient=state!=='complete';return c;
+ }
+ root.CAEClaudeNormalize={uuid,scope,conversation,current,label,membership,placement,fileResource};
  if(typeof module!=='undefined')module.exports=root.CAEClaudeNormalize;
 })(globalThis);

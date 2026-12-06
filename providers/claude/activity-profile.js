@@ -1,6 +1,6 @@
-/* Passive, best-effort navigation observation only. The available export
- * fixtures do not contain Claude's live DOM or verified completion selectors.
- * This profile therefore never claims that a response finished streaming. */
+/* Passive observation rules. DOM navigation and browser request metadata are
+ * hints only: neither an HTTP completion nor a route proves a completed answer.
+ * The common controllers own listeners, subscriptions, reads and scheduling. */
 (function(root){
   'use strict';
   function snapshot({document,location,includeWorkspace=true}){
@@ -18,5 +18,16 @@
     }
     return {conversation:null,workspace:{route:location.pathname,signature:String(hash>>>0)+':'+n,projectId:''}};
   }
-  (root.CAEProviderActivityProfiles ||= Object.create(null)).claude=Object.freeze({id:'claude',conversationSignals:false,snapshot});
+  const requestUrls=Object.freeze(['https://claude.ai/api/organizations/*/chat_conversations/*/completion']);
+  function request({url,method,phase,statusCode}){
+    if(method!=='POST'||!['start','complete','error'].includes(phase))return null;
+    let u;try{u=new URL(url);}catch{return null;}
+    if(u.origin!=='https://claude.ai'||u.username||u.password)return null;
+    const id='[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}';
+    const m=new RegExp('^/api/organizations/'+id+'/chat_conversations/('+id+')/completion$','i').exec(u.pathname);
+    if(!m)return null;
+    return {entity:'conversation',id:m[1],streaming:phase==='start',
+      reason:phase==='start'?'request_started':phase==='complete'&&statusCode>=200&&statusCode<300?'request_completed':'request_failed'};
+  }
+  (root.CAEProviderActivityProfiles ||= Object.create(null)).claude=Object.freeze({id:'claude',conversationSignals:false,snapshot,requestUrls,request});
 })(globalThis);

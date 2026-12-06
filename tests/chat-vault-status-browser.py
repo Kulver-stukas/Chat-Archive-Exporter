@@ -9,7 +9,7 @@ with sync_playwright() as p:
  page.on('pageerror',lambda e:errors.append(str(e)))
  html=re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>','',(root/'panel.html').read_text(),flags=re.S)
  page.set_content(html);page.add_style_tag(content=(root/'styles.css').read_text());page.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text())
- for f in ['contracts/provider.js','providers/chatgpt/descriptor.js','providers/registry.js','lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js','lib/normalize.js','contracts/resources.js','providers/chatgpt/storage-profile.js','lib/paths.js','lib/sort.js','ui/state.js','ui/tree.js','ui/chat-list-cache.js']:
+ for f in ['contracts/provider.js','providers/chatgpt/descriptor.js','providers/registry.js','lib/export-selection.js','lib/current-conversation.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js','lib/normalize.js','contracts/resources.js','providers/chatgpt/storage-profile.js','lib/paths.js','lib/sort.js','ui/state.js','ui/tree.js','ui/chat-list-cache.js']:
   page.add_script_tag(content=(root/f).read_text())
  page.evaluate('''()=>{const t=__ui,prefix='ChatGPT/Test',updated='2026-11-27T10:00:00Z',ms=Date.parse(updated);
  t.items=[{id:'manual-0001',title:'Manual saved',updated},{id:'background-0002',title:'Background saved',updated},{id:'outdated-0003',title:'Older copy',updated},{id:'provider-0004',title:'Provider archived only',updated,archived:true}];

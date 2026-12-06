@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path');
+const fs=require('node:fs'),path=require('node:path'),C=require('../lib/current-conversation.js');
 const code=Object.fromEntries(['panel.js','lib/export-selection.js'].map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 
 async function runUI(code){
@@ -8,7 +8,7 @@ async function runUI(code){
   const src=code['panel.js'],start=src.indexOf('  function stopLiveMessages()'),end=src.indexOf('  function maybeAutoLoadMessages()',start);
   if(start<0||end<0)throw Error('Panel fixture anchors changed');
   // Bind the actual live selector implementation in an isolated UI closure.
-  const bind=new Function('E','document','state','setTimeout','clearTimeout',String.raw`let messageSelection=null,messageLiveTimer=null,messageLiveRunning=false,messageLiveEpoch=0,messageLiveFailures=0,messageExportFrozen=false,messageSelectionLoading=false,exportPrefsReady=true,exportPrefsPending=0;
+  const bind=new Function('E','document','state','setTimeout','clearTimeout','globalThis','chrome','window',String.raw`let messageSelection=null,messageLiveRunning=false,messageExportFrozen=false,messageSelectionLoading=false,exportPrefsReady=true,exportPrefsPending=0,contextGeneration=0;
     const MESSAGE_LIVE_MS=15000;let visible=true,renders=0,status='',request=null,calls=0;
     const binding={accountId:'account',conversationId:'chat',tabId:1};
     const selectorVisible=()=>visible,selectionBinding=()=>binding,sameSelectionBinding=(a,b=binding)=>!!a&&a.accountId===b.accountId&&a.conversationId===b.conversationId&&a.tabId===b.tabId;
@@ -20,7 +20,7 @@ async function runUI(code){
       freeze:()=>{messageExportFrozen=true;stopLiveMessages();},unfreeze:()=>{messageExportFrozen=false;},visible:v=>{visible=v;}};
     `);
   const doc={visibilityState:'visible'},state={busy:false,currentContextPending:false,connecting:null,port:{}};
-  const ui=bind(E,doc,state,()=>1,()=>{});
+  const ui=bind(E,doc,state,()=>1,()=>{},{CAECurrentConversation:{...C,create:o=>C.create({...o,schedule:()=>1,cancel:()=>{},now:()=>100000})}},{runtime:{id:'fixture',sendMessage:async()=>({ok:true})}},{addEventListener(){}});
   const chat={id:'chat',branchNode:'a1',messages:[{id:'q1',role:'user',content:'Q'},{id:'a1',role:'assistant',content:'A'}]};
   const next={...chat,branchNode:'a2',messages:[...chat.messages,{id:'q2',role:'user',content:'New'},{id:'a2',role:'assistant',content:'New A'}]};
   ui.setChat(chat);const pending=ui.refreshLiveMessages();const duplicate=ui.refreshLiveMessages();

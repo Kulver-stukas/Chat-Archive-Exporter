@@ -6,6 +6,16 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 The maintainer reports no observed defects in the 0.2.1.2 development candidate so far and approves starting Claude in parallel with targeted modularity work. See [Claude Core plan](docs/development/0.2.2-claude-core.md) and [exporter research](docs/research/2026-12-05-exporter-family-review.md). Preserve existing UI layout; add only the provider logo and automatically resolve the verified active-tab provider. No manual provider selector. This direction supersedes any suggestion of another pre-Claude architecture-only iteration or parallel maintenance line. The five inherited native failures, authenticated acceptance and #22 safety gates remain open. The manifest is not bumped until a new runtime is implemented.
 
+## 0.2.3 rev.4 - Current Conversation Controller Beta (0.2.2.12)
+
+- [x] Common read-only Current controller for both providers, independent of monitor enrollment, Vault, Writer and archive polling. Event-triggered reads, bounded active cadence, retry retention and exact binding guards.
+- [x] Separate provider `readCurrent` contract; Claude pending/streaming/empty snapshots with unambiguous branch validation and explicit read-only state. Keep strict archive normalization and guard the Common Writer against Current previews.
+- [x] Common activity hub with independent Current leases and monitor subscriptions; passive verified-route request lifecycle profile for Claude. Add only `webRequest`; no new host permission or request body/header access.
+- [x] Preserve response start/end transitions inside the monitor hint-coalescing window; retain durable enrollment, cooldown, settlement and capture yield.
+- [ ] Authenticated rev.4 UAT on both providers: monitoring off/no Vault, new chat/new prompt/completion, canceled/failed response, provider/account/branch switch, selection retention, background capture diagnostics and pause/restart. Browser scheduling and API freshness remain runtime constraints.
+- [ ] Move remaining ChatGPT compatibility scheduling/lifecycle policy into common controllers after parity coverage. Current UI presentation/controllers still contain legacy surface code; this revision extracts refresh policy, not the entire panel.
+- [ ] Add verified Claude deletion/restoration evidence and authenticated tests before automatic Trash reconciliation. Current absence/sidebar/network hints do not prove lifecycle transitions.
+
 ## 0.2.3 rev.3 - Activity Controller Separation Beta (0.2.2.11)
 
 - [x] Passive provider activity snapshots; common page controller owns opt-in, sampling, lifecycle, settling and normalized hints. Preserve ChatGPT behavior through its compatibility port.
@@ -13,8 +23,19 @@ The maintainer reports no observed defects in the 0.2.1.2 development candidate 
 - [x] Move legacy ChatGPT inventory/Library workflow policy out of `providers/` without rewriting algorithms. Shared widget owns legacy button suppression.
 - [x] Replace fixed-phase polling alarms with durable deadline scheduling and recovery alarms; retain settlement, independent workspace queues, capture yield and backoff.
 - [ ] Authenticated rev.3 UAT: actual Claude scan lag, navigation/sidebar signals, restart/pause/resume, account switch and ChatGPT completion parity. Chromium fixture execution is unavailable in the current environment; do not carry forward rev.2 browser passes as rev.3 results.
-- [ ] Obtain a sanitized Claude live DOM fixture before adding reliable same-route turn/stream-completion observations. Navigation hints alone do not provide ChatGPT-equivalent response latency.
+- [x] Add verified same-route request lifecycle hints in rev.4 using browser metadata from the observed completion endpoint. This does not assert SSE body parsing or DOM completion parity; API snapshots remain authoritative.
 - [ ] Unify the remaining legacy scheduling/lifecycle/resource policy behind common controllers with behavioral parity tests. Verified remote deletion/restoration evidence is still required before automatic Claude Trash support.
+
+## Deferred from 0.2.3 rev.4 — Claude native artifacts and canvas
+
+The maintainer prioritizes Current/background conversation correctness and common controllers in rev.4. The new authenticated HAR confirms two different document sources: original Wiggle components and a separately versioned, editable Frame document. After a successful canvas edit, Wiggle still returns the original component bytes. Do not label a Wiggle-only download as the current canvas or silently replace one representation with the other. See `docs/development/0.2.3-rev4-artifact-evidence.md`.
+
+- [ ] Extend the common structured document model with explicit provider document identity, observed revision, component path/hash, source representation, chat/message provenance and dependency coverage. Preserve original file snapshots and edited native document snapshots as distinct observations; retain the existing Common Writer and Vault layout.
+- [ ] Implement a scoped read-only Frame adapter after reviewing verified metadata/file access, ephemeral access tokens, version pinning and required host access. The observed manifest mixes two `project/` document components with 64 provider runtime/template files; do not archive the full runtime as conversation content.
+- [ ] Verify edited component bytes against the selected Frame manifest revision, recheck version consistency, and handle concurrent edits, missing files, expired access, partial downloads and unavailable historical versions. The HAR proves a version index, not readable bytes for every historical version.
+- [ ] Add safe offline packaging with explicit dependency coverage. Raw `Main.dc.html` requires a runtime helper and external fonts; the native standalone HTML embeds a runtime, React libraries and font assets. Preserve licenses and never execute native HTML inside the CSD reader.
+- [ ] Separate artifact viewer context and comment anchors from user-authored conversation text; preserve provenance and treat viewer markup as data. Native comment/edit events are independent of conversation revisions. Do not use provider mutation endpoints for capture.
+- [ ] Add sanitized fixtures and authenticated UAT covering original file vs edited canvas, failed frame loads, edits without a new chat turn, revision changes during capture and resource lifecycle. Continue reporting native artifacts as metadata-only until verified capture is implemented.
 
 ## 0.2.3 rev.2 - Monitoring Separation Beta (0.2.2.10)
 

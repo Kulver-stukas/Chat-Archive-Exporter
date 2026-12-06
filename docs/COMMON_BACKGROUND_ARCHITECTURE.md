@@ -1,13 +1,15 @@
-# Common background architecture - 0.2.3 rev.3
+# Common background architecture - 0.2.3 rev.4
 
-Baseline: rev.2 / 0.2.2.10, commit `5cbfdaa5f91aa18edd41295236c34c69b25d19ee`. Provider observations, controller policy and presentation have separate owners. Vault v2, provider endpoints, permissions and the Memory exclusion are unchanged.
+Baseline: rev.3 / 0.2.2.11, commit `137b7a1be0d099d18cf3bacfa1a4c75fe2f8dd93`. Provider observations, controller policy and presentation have separate owners. Rev.4 adds independent Current subscriptions and passive request metadata observation. Vault v2, provider host access and the Memory exclusion are unchanged; `webRequest` is the one added general permission.
 
 ## Responsibilities
 
 | Layer | Responsibility |
 | --- | --- |
 | `providers/*/activity-profile.js` | Read a bounded local snapshot on request. Describe route/sidebar activity and, where implemented, latest-turn signatures and streaming observations. No timers, listeners, messaging, API requests or UI mutation. |
-| `lib/tab-activity.js` | Own the observer lifecycle, Worker opt-in, sampling, quiet interval, hidden-tab limits and normalized hint delivery. `sync-watch.js` is only its common bootstrap. |
+| `lib/tab-activity.js` | Own the observer lifecycle, separate Worker monitor authorization and expiring Current leases, sampling, quiet interval, hidden-tab limits and normalized hint delivery. `sync-watch.js` is only its common bootstrap. |
+| `lib/current-conversation.js` | Own read-only refresh policy for both Current UIs, independently of monitor/Vault state. |
+| `lib/activity-hub.js`, `lib/network-activity.js` | Validate actual-tab routing, deliver hints independently to Current/monitor, and observe only provider-classified request metadata. |
 | `contracts/background.js` | Validate the versioned semantic vocabulary. A hint can request verification; it cannot authorize a write or prove deletion/restoration. |
 | `lib/background-host.js` and `worker.js` | Route messages from same-extension, top-level provider scripts using the actual tab provider. Write-authorizing commands remain UI-only. |
 | `lib/background-activity.js` | Authorize polling-provider subscriptions through verified account/organization status. Coalesce bursts, keep heartbeats passive, respect persisted retry deadlines, stop subscriptions on explicit pause and prevent late enables after pause. |
@@ -17,13 +19,13 @@ Baseline: rev.2 / 0.2.2.10, commit `5cbfdaa5f91aa18edd41295236c34c69b25d19ee`. P
 | `lib/workspace-snapshot.js` and Common Vault Writer | Perform verified normalized capture and guarded storage. The same scope, directory, local-edit, revision and resource-coverage protections apply. |
 | `ui/widget.js`, `ui/polling-monitor.js` | Present scoped Worker state and submit explicit user commands. The content bridge no longer removes the legacy button; the widget owns suppression. |
 
-The manifest and common tab bootstrap compose the provider bridge, passive activity profiles, common observer and common UI. Adapters do not decide to inject or start a monitor. Observer sampling begins only after the Worker approves an already-enabled monitoring scope.
+The manifest and common tab bootstrap compose the provider bridge, passive activity profiles, common observer and common UI. Adapters do not decide to inject or start a monitor. Observer sampling begins after either the Worker approves an already-enabled monitoring scope or an eligible Current UI obtains a short read-only lease. Each subscriber controls only its own lifecycle.
 
 ## Observation capabilities
 
 ChatGPT uses local page sampling, not an implemented server event feed. Its existing selectors and policy are preserved: sample every 3 seconds when visible and 10 seconds when hidden; retain pending hidden responses within existing bounds; use a 12-second local quiet interval when the Stop control is absent. The Worker receives identifiers, small signatures and flags, never message text. The compatibility port maps typed observations to the existing controller's metadata verification path.
 
-Claude currently exposes **navigation and sidebar activity hints only**. The available export fixtures do not contain its live DOM or confirmed response-completion selectors. Its profile therefore has `conversationSignals:false`; the background capability explicitly reports `conversationCompletion:'unsupported'`. A navigation or changed list may request an earlier API inventory check. A response changing within the same route still relies on polling. A missing DOM signal is not evidence that a conversation is unchanged.
+Claude exposes navigation/sidebar hints plus **request lifecycle hints** for the completion POST verified in the supplied HAR. The passive profile maps start, successful HTTP completion and failure to a common event. The common browser observer uses `webRequest` without body/header access, blocking or page hooks. HTTP completion is not a verified answer: Current rereads the API, and monitoring retains completeness/revision/settlement checks. Claude DOM conversation selectors remain unsupported (`conversationSignals:false`). The capability reports `liveSignals:'network_and_navigation_hints'` and `conversationCompletion:'api_verified'`, not SSE-body decoding. A missing event does not prove unchanged content; periodic fallback remains.
 
 Hints never enroll an old untracked conversation, choose a Vault or infer deletion. They cannot clear server cooldown or replace queued capture work. Account/organization is obtained from the actual verified tab status, never from a hint payload. Inventory and capture revalidate scope independently before writing.
 
@@ -35,7 +37,7 @@ Rev.3 creates a one-shot alarm for the persisted next work deadline. Normal inve
 
 Pending captures retain a persisted minimum one-minute yield. One tick handles one workspace and at most one capture; workspaces are selected by oldest attempt. At most 200 candidates are queued from up to 10,000 observed rows. Browser sleep, discarded tabs, server retry delays, incomplete inventories and backlog can extend the actual delay.
 
-Activity hints are coalesced. They can request an inventory check after a short debounce, subject to at least 60 seconds between inventory checks. The 60-second minimum age of a positively observed API revision remains unchanged. Streaming hints and ordinary heartbeats do not accelerate polling. Cooldowns from inventory/capture and from activity identity checks are durable; the subscription preflight respects them after Worker restart.
+Activity hints are coalesced by semantic state. A response start and completion are distinct even when fewer than 15 seconds apart; ordinary workspace bursts remain coalesced. Failed requests do not accelerate polling. Hints can request an inventory check after a short debounce, subject to at least 60 seconds between inventory checks. The 60-second minimum age of a positively observed API revision remains unchanged. Streaming hints and ordinary heartbeats do not accelerate polling. Cooldowns from inventory/capture and from activity identity checks are durable; the subscription preflight respects them after Worker restart.
 
 ## Evidence and presentation
 
@@ -45,6 +47,6 @@ Supported Claude polling operations remain verified save/update, project movemen
 
 ## Acceptance and remaining work
 
-Exact validation results and browser limitations are recorded in `release-notes/v0.2.2.11.md`. Existing runtime baselines remain immutable; rev.3 has a separate reviewed delta, including explicit removal of the two former adapter controller paths.
+Exact validation results and browser limitations are recorded in `release-notes/v0.2.2.12.md`. Existing runtime baselines remain immutable; rev.4 adds a separate reviewed delta and explicitly records the added request-observation permission.
 
-Remaining work: obtain representative Claude page observations for same-route completion; migrate legacy policy into common controllers with behavioral parity; add verified lifecycle evidence before remote deletion/restoration support. Authenticated browser tests on actual Claude and ChatGPT accounts are required before operational acceptance.
+Remaining work: validate same-route request signals and Current freshness in authenticated UAT; migrate legacy policy into common controllers with behavioral parity; add verified lifecycle evidence before remote deletion/restoration support; implement a revision-aware native document model before capturing Frame artifacts. Authenticated browser tests on actual Claude and ChatGPT accounts are required before operational acceptance.

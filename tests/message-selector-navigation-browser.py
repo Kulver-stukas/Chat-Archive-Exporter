@@ -30,7 +30,7 @@ fixture=(root/'tests/ui-fixtures.js').read_text()+r'''
   port.postMessage=m=>{
    if(m.type==='CAE_STATUS'){
     t.rpc.push({...m,tabId});const send=()=>port.onMessage.fire({id:m.id,result:connected.scope});if(t.holdStatus)t.statusHeld.push(send);else queueMicrotask(send);
-   }else if(m.type==='CAE_GET_CHAT'){
+   }else if((m.type==='CAE_GET_CHAT'||m.type==='CAE_GET_CURRENT_CHAT')){
     t.rpc.push({...m,tabId});t.held.push({id:m.chat.id,requestId:m.id,port});
    }else post(m);
   };return port;
@@ -45,12 +45,12 @@ with sync_playwright() as p:
   page.set_content(html);page.add_style_tag(content=(root/'styles.css').read_text())
   page.add_script_tag(content='const iconmap='+json.dumps(icons)+';const srcprop=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{get:srcprop.get,set(v){srcprop.set.call(this,iconmap[v]||v)}});if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-cccc-dddd-"+String(Math.random()).slice(2,14);')
   page.add_script_tag(content=fixture)
-  for f in ['contracts/provider.js','providers/chatgpt/descriptor.js','providers/registry.js','lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js','lib/normalize.js','lib/hash.js','contracts/resources.js','providers/chatgpt/storage-profile.js','lib/paths.js','lib/sort.js','ui/state.js','ui/tree.js','ui/chat-list-cache.js','panel.js']:page.add_script_tag(content=(root/f).read_text())
+  for f in ['contracts/provider.js','providers/chatgpt/descriptor.js','providers/registry.js','lib/export-selection.js','lib/current-conversation.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js','lib/normalize.js','lib/hash.js','contracts/resources.js','providers/chatgpt/storage-profile.js','lib/paths.js','lib/sort.js','ui/state.js','ui/tree.js','ui/chat-list-cache.js','panel.js']:page.add_script_tag(content=(root/f).read_text())
   page.wait_for_function("document.querySelector('#scope').textContent.includes('Test workspace') && !document.querySelector('#exportCurrent').disabled")
   wait_read=lambda i:page.wait_for_function(f'__ui.held.some(x=>x.id===__ui.ids[{i}])')
   deliver=lambda i:page.evaluate(f'__ui.deliver(__ui.ids[{i}])')
   wait_rows=lambda i:page.wait_for_function(f"document.querySelectorAll('.message-row').length===200 && document.querySelector('.message-snippet')?.textContent.startsWith('Chat {i} message 0')")
-  count=lambda:page.evaluate("__ui.rpc.filter(x=>x.type==='CAE_GET_CHAT').length")
+  count=lambda:page.evaluate("__ui.rpc.filter(x=>x.type==='CAE_GET_CURRENT_CHAT').length")
   bar=page.locator('#messageLoadProgress');button=page.locator('#downloadMessages')
   page.locator('#exportCurrent').click();wait_read(0)
   assert bar.is_visible() and bar.get_attribute('value') is None and button.is_disabled()

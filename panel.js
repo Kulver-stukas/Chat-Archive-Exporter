@@ -24,7 +24,7 @@ function startLegacyPanel() {
   let messageSelection=null,messageSelectorOpen=false,messageSelectionLoading=false,messageLoadGeneration=0,messageLoadBinding=null;
   // Selection follows navigation only within the workspace in which the user opened it.
   const MESSAGE_FOLLOW_DELAY_MS=300, MESSAGE_LIVE_MS=15000;
-  let messageLiveTimer=null,messageLiveRunning=false,messageLiveEpoch=0,messageLiveFailures=0,messageExportFrozen=false;
+  let messageLiveRunning=false,messageExportFrozen=false;
   let messageAutoAccount=null,messageAutoPending=false,messageAutoTimer=null,contextGeneration=0;
   let uiView=SURFACE==='options'?'settings':'export',prefs=U.preferences(),previousView='export';
   let uiWindowId=null,libraryCollapsed=new Set(),libraryVisible=[],uiIntent=null;
@@ -239,48 +239,34 @@ function startLegacyPanel() {
   }
   function selectorVisible(){return selectorActive()&&uiView==='export'&&state.mode==='current';}
   function clearMessageAutoTimer(){clearTimeout(messageAutoTimer);messageAutoTimer=null;}
-  function stopLiveMessages(){
-    clearTimeout(messageLiveTimer);messageLiveTimer=null;messageLiveEpoch++;
-  }
+  function stopLiveMessages(){currentMessages.stop();}
   function liveMessageEligible(){
     return selectorVisible()&&document.visibilityState==='visible'&&!messageExportFrozen&&!state.busy&&
       !state.currentContextPending&&!state.connecting&&!messageSelectionLoading&&exportPrefsReady&&!exportPrefsPending&&
-      !!state.port&&sameSelectionBinding(messageSelection);
+      !!state.port&&(sameSelectionBinding(messageSelection)||!messageSelection&&!!selectionBinding());
   }
-  function scheduleLiveMessages(delay=MESSAGE_LIVE_MS){
-    if(!liveMessageEligible()){stopLiveMessages();return;}
-    if(messageLiveTimer!==null||messageLiveRunning)return;
-    messageLiveTimer=setTimeout(()=>{messageLiveTimer=null;refreshLiveMessages().catch(()=>{});},delay);
-  }
-  async function refreshLiveMessages(){
-    if(!liveMessageEligible()||messageLiveRunning)return;
-    const previous=messageSelection,binding=selectionBinding(),epoch=messageLiveEpoch;
-    messageLiveRunning=true;refreshButtons();
-    try{
-      const chat=await call('CAE_GET_CHAT',{chat:previous.item,expectedAccountId:binding.accountId},null,45000);
-      if(epoch!==messageLiveEpoch||!liveMessageEligible()||messageSelection!==previous||!sameSelectionBinding(binding)||chat?.id!==binding.conversationId)return;
-      if(!Array.isArray(chat.messages)||!chat.messages.length)throw Error('No readable messages returned.');
-      messageLiveFailures=0;
-      if(E.selectorSignature(previous.chat)!==E.selectorSignature(chat)){
+  const currentMessages=globalThis.CAECurrentConversation.create({
+    runtime:chrome.runtime,
+    context:()=>liveMessageEligible()?{...selectionBinding(),providerId:'chatgpt',epoch:contextGeneration}:null,
+    read:b=>call('CAE_GET_CURRENT_CHAT',{chat:messageSelection?.item||{id:b.conversationId},expectedAccountId:b.accountId},null,45000),
+    apply:(chat,b)=>{
+      const previous=messageSelection||{...b,item:{id:b.conversationId},chat:null,selected:new Set(),expanded:new Set()};
+      if(!sameSelectionBinding(b)||chat?.id!==b.conversationId)return;
+      if(!Array.isArray(chat.messages)||!chat.messages.length&&chat.current?.status!=='pending')throw Error('No readable messages returned.');
+      if(globalThis.CAECurrentConversation.regresses(previous.chat,chat))return;
+      if(E.selectorSignature(previous.chat)!==E.selectorSignature(chat)||previous.chat?.current?.status!==chat.current?.status){
         const kept=E.reconcileRows(previous.chat,chat,previous.selected,previous.expanded);
         messageSelection={...previous,chat,selected:kept.selected,expanded:kept.expanded};
-        messageStatus(kept.lost?kept.lost+' selected row(s) changed or disappeared; review the selection.':'');
+        messageStatus(kept.lost?kept.lost+' selected row(s) changed or disappeared; review the selection.':chat.current?.status==='pending'?'Waiting for the response…':chat.current?.status==='streaming'?'Response in progress…':'');
         renderMessageSelection();
-      }else if(previous.liveError){delete previous.liveError;messageStatus();}
-    }catch(e){
-      if(epoch===messageLiveEpoch&&liveMessageEligible()&&messageSelection===previous){
-        messageLiveFailures=Math.min(3,messageLiveFailures+1);previous.liveError=true;
-        messageStatus('Live refresh unavailable; existing selection retained. Use Refresh to retry.');
-      }
-    }finally{
-      messageLiveRunning=false;
-      refreshButtons();
-      if(messageLiveFailures&&messageLiveTimer!==null){
-        clearTimeout(messageLiveTimer);messageLiveTimer=null;
-        scheduleLiveMessages(MESSAGE_LIVE_MS*2**messageLiveFailures);
-      }else scheduleLiveMessages();
-    }
-  }
+      }else{previous.chat=chat;if(previous.liveError){delete previous.liveError;messageStatus();}}
+    },
+    onError:()=>{if(messageSelection){messageSelection.liveError=true;messageStatus('Live refresh unavailable; existing selection retained. Use Refresh to retry.');}},
+    onBusy:running=>{messageLiveRunning=running;refreshButtons();}
+  });
+  function scheduleLiveMessages(delay=MESSAGE_LIVE_MS){currentMessages.schedule(delay);}
+  function refreshLiveMessages(){return currentMessages.refresh();}
+  window.addEventListener('pagehide',()=>currentMessages.dispose(),{once:true});
   function maybeAutoLoadMessages(){
     if(!messageAutoPending||!messageAutoAccount||state.currentContextPending||state.connecting||messageExportFrozen||document.visibilityState!=='visible')return;
     if(!state.scope?.observed){if(selectorActive())messageStatus(state.scope?'Workspace not verified. Click Refresh when connected.':'Open a ChatGPT conversation to continue.');return;}
@@ -343,7 +329,7 @@ function startLegacyPanel() {
     return !!a&&!!b&&a.accountId===b.accountId&&a.conversationId===b.conversationId&&a.tabId===b.tabId;
   }
   function invalidateMessageSelection(message='Conversation changed. Click Refresh to load messages.',follow=false){
-    clearMessageAutoTimer();stopLiveMessages();messageLiveFailures=0;
+    clearMessageAutoTimer();stopLiveMessages();
     messageAutoPending=!!(follow&&messageAutoAccount&&selectorActive());
     messageLoadGeneration++;messageSelectionLoading=false;messageSelection=null;messageLoadBinding=null;
     $('messageRows').replaceChildren();$('messageSelectedCount').textContent='0 selected';
@@ -358,7 +344,7 @@ function startLegacyPanel() {
   function refreshMessageSelectionCount(){
     const count=CAEArchiveViews.selectionCount(selectionRows(),row=>messageSelection.selected.has(row.id),messageSelection.chat,exportPrefs),selected={length:count.chosen};
     $('messageSelectedCount').textContent=count.label;setDownloadLabels(count.files);
-    $('downloadMessages').disabled=messageExportFrozen||state.busy||state.currentContextPending||messageSelectionLoading||!exportPrefsReady||!!exportPrefsPending||!sameSelectionBinding(messageSelection)||!selected.length;
+    $('downloadMessages').disabled=messageExportFrozen||state.busy||state.currentContextPending||messageSelectionLoading||!exportPrefsReady||!!exportPrefsPending||!sameSelectionBinding(messageSelection)||!selected.length||['pending','streaming'].includes(messageSelection.chat.current?.status);
   }
   function renderMessageSelection(){
     if(!messageSelection)return;
@@ -370,7 +356,7 @@ function startLegacyPanel() {
   }
   async function loadMessageSelection(expected=null,{verified=false,autoFollow=false}={}){
     if(SURFACE!=='panel'||messageExportFrozen)return;
-    stopLiveMessages();messageLiveFailures=0;clearMessageAutoTimer();messageAutoPending=false;
+    stopLiveMessages();clearMessageAutoTimer();messageAutoPending=false;
     const wanted=expected||selectionBinding();
     // An intent from another surface is only trusted after its exact binding
     // has been verified. Do not let a stale popup intent arm auto-follow.
@@ -390,11 +376,12 @@ function startLegacyPanel() {
       if(state.currentContextPending||!binding||wanted&&!sameSelectionBinding(wanted,binding))throw Error('The active chat changed. Click Refresh in the intended chat.');
       messageLoadBinding=binding;messageAutoAccount=binding.accountId;
       const item=state.chats.find(c=>c.id===binding.conversationId)||{id:binding.conversationId,title:state.tab?.title||'Current chat'};
-      const chat=await call('CAE_GET_CHAT',{chat:item,expectedAccountId:binding.accountId});
+      const chat=await call('CAE_GET_CURRENT_CHAT',{chat:item,expectedAccountId:binding.accountId});
       if(generation!==messageLoadGeneration)return;
       if(state.currentContextPending||!sameSelectionBinding(binding)||chat?.id!==binding.conversationId)throw Error('The active chat changed while messages were loading.');
-      if(!Array.isArray(chat.messages)||!chat.messages.length)throw Error('No readable messages were returned. Reload messages to try again.');
+      if(!Array.isArray(chat.messages)||!chat.messages.length&&chat.current?.status!=='pending')throw Error('No readable messages were returned. Reload messages to try again.');
       const previous=messageSelection;
+      if(sameSelectionBinding(previous,binding)&&globalThis.CAECurrentConversation.regresses(previous.chat,chat))return;
       const rows=E.rows(chat,{...exportPrefs,completeConversation:true});
       const same=sameSelectionBinding(previous,binding);
       const kept=same?E.reconcileRows(previous.chat,chat,previous.selected,previous.expanded):
@@ -406,7 +393,7 @@ function startLegacyPanel() {
       if(generation!==messageLoadGeneration)return;
       if(!sameSelectionBinding(messageSelection)||state.currentContextPending){messageSelection=null;$('messageRows').replaceChildren();$('messageSelectedCount').textContent='0 selected';}
       messageStatus(error?.message||String(error));fail(error);
-    }finally{if(generation===messageLoadGeneration){messageSelectionLoading=false;messageLoadBinding=null;$('messageLoadProgress').classList.add('hidden');$('messageRows').setAttribute('aria-busy','false');refreshButtons();if(messageSelection)refreshMessageSelectionCount();}}
+    }finally{if(generation===messageLoadGeneration){messageSelectionLoading=false;messageLoadBinding=null;$('messageLoadProgress').classList.add('hidden');$('messageRows').setAttribute('aria-busy','false');refreshButtons();if(messageSelection)refreshMessageSelectionCount();if(['pending','streaming'].includes(messageSelection?.chat.current?.status))scheduleLiveMessages(3000);}}
   }
   function selectMessageRows(action){
     if(!messageSelection||messageSelectionLoading)return;
@@ -553,7 +540,7 @@ function startLegacyPanel() {
     const hidden=state.chats.filter(c=>state.selected.has(c.id)&&!filteredChats().some(v=>v.id===c.id)).length;
     if(hidden)$('selectedCount').textContent+=` (${hidden} hidden by filters)`;
     $('exportSelected').textContent=$('outputFolder').checked?'Save selection to Vault':'Download selection ZIP';
-    const title=state.chats.find(c=>c.id===state.scope?.currentId)?.title||state.tab?.title?.replace(/\s*[-|]\s*ChatGPT$/i,'');
+    const title=(sameSelectionBinding(messageSelection)?messageSelection?.chat?.title:null)||state.chats.find(c=>c.id===state.scope?.currentId)?.title||state.tab?.title?.replace(/\s*[-|]\s*ChatGPT$/i,'');
     $('currentTitle').textContent=state.scope?.currentId?(title||'Current conversation'):'Open a ChatGPT conversation';
     $('currentTitle').title=state.scope?.currentId?(title||'Current conversation'):'';
     refreshLibraryControls();uiRefresh();renderOnboarding();configurationControls();maybeAutoLoadMessages();scheduleLiveMessages();
@@ -561,7 +548,7 @@ function startLegacyPanel() {
   function applyModeView(name){
     CAEArchiveViews.mainView(SURFACE,uiView,name);
     $('folderControls').classList.remove('hidden');renderOnboarding();renderStatusNotice();
-    if(!selectorVisible()){clearMessageAutoTimer();stopLiveMessages();}else{maybeAutoLoadMessages();scheduleLiveMessages();}
+    if(!selectorVisible()){clearMessageAutoTimer();stopLiveMessages();}else{maybeAutoLoadMessages();scheduleLiveMessages(0);}
   }
   function mode(name,remember=true){
     if(!['current','all','library'].includes(name))return;

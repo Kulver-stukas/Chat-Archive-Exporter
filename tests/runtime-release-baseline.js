@@ -9,14 +9,22 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const activity=require('./fixtures/v0.2.3-rev3-runtime.json'),activityPaths=scan().sort();
+ const currentView=require('./fixtures/v0.2.3-rev4-runtime.json'),currentPaths=scan().sort();
+ assert.equal(currentPaths.length,currentView.runtimeCount,'Unexpected rev.4 Current runtime file count');
+ for(const [p,h]of Object.entries(currentView.changes)){
+  assert.notEqual(h.rev3,h.candidate);
+  if(h.candidate===null)assert(!currentPaths.includes(p),'Retired runtime remains: '+p);
+  else {assert(currentPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.4 Current delta: '+p);}
+ }
+ const currentParent=p=>Object.hasOwn(currentView.changes,p)?currentView.changes[p].rev3:sha(p);
+ const activity=require('./fixtures/v0.2.3-rev3-runtime.json'),activityPaths=[...new Set([...currentPaths.filter(p=>currentView.changes[p]?.rev3!==null),...Object.entries(currentView.changes).filter(([,h])=>h.candidate===null).map(([p])=>p)])].sort();
  assert.equal(activityPaths.length,activity.runtimeCount,'Unexpected rev.3 activity runtime file count');
  for(const [p,h] of Object.entries(activity.changes)){
   assert.notEqual(h.rev2,h.candidate);
   if(h.candidate===null)assert(!activityPaths.includes(p),'Retired adapter controller path remains: '+p);
-  else {assert(activityPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.3 activity delta: '+p);}
+  else {assert(activityPaths.includes(p));assert.equal(currentParent(p),h.candidate,'Unreviewed rev.3 activity delta: '+p);}
  }
- const activityParent=p=>Object.hasOwn(activity.changes,p)?activity.changes[p].rev2:sha(p);
+ const activityParent=p=>Object.hasOwn(activity.changes,p)?activity.changes[p].rev2:currentParent(p);
  const priorPaths=[...new Set([...activityPaths.filter(p=>activity.changes[p]?.rev2!==null),...Object.entries(activity.changes).filter(([,h])=>h.candidate===null).map(([p])=>p)])].sort();
  const separated=require('./fixtures/v0.2.3-rev2-runtime.json'),latestSeparated=priorPaths;
  assert.equal(latestSeparated.length,separated.runtimeCount,'Unexpected rev.2 monitoring runtime file count');
@@ -61,7 +69,7 @@ function verify(){
  const unchanged=paths.filter(p=>!Object.hasOwn(baseline.reviewed,p));
  assert.equal(hash(unchanged.map(p=>p+'\t'+previous(p)+'\n').join('')),baseline.unchangedSha256,'Unexpected change outside reviewed runtime files');
  for(const [p,h] of Object.entries(baseline.historicalFixtures))assert.equal(sha(p),h,'Historical fixture changed: '+p);
- const m=require('../manifest.json');assert.deepEqual(m.permissions,baseline.permissions);assert.deepEqual(m.host_permissions,delta.hostPermissions);assert.deepEqual(delta.hostPermissions,[...baseline.hostPermissions,'https://claude.ai/*']);assert.equal(m.minimum_chrome_version,'116');
+ const m=require('../manifest.json');assert.deepEqual(currentView.addedPermissions,['webRequest']);assert.deepEqual(m.permissions,[...baseline.permissions,...currentView.addedPermissions]);assert.deepEqual(m.permissions,currentView.permissions);assert.deepEqual(m.host_permissions,currentView.hostPermissions);assert.deepEqual(m.host_permissions,delta.hostPermissions);assert.deepEqual(delta.hostPermissions,[...baseline.hostPermissions,'https://claude.ai/*']);assert.equal(m.minimum_chrome_version,'116');
  return {unchanged:unchanged.length,changed:Object.keys(baseline.reviewed).length};
 }
 module.exports={verify,sha};

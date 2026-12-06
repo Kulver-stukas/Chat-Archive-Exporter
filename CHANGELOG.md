@@ -1,3 +1,11 @@
+## v0.2.3 rev.4 (0.2.2.12) - Current Conversation Controller Beta
+
+- Common Current controller for ChatGPT and Claude: read-only activity subscriptions, independent refresh without monitoring or Vault, bounded fast follow-up, coalescing, retry deadlines and stale binding rejection. Preserve selected/expanded messages; new rows are not implicitly selected during refresh.
+- Dedicated `readCurrent` / `CAE_GET_CURRENT_CHAT` contract. Claude accepts verified unambiguous pending branches before a leaf is published, incomplete answers and empty new chats without weakening strict archive normalization. Current avoids inventory/project/file-catalog fan-out. ChatGPT Current reads use explicit fresh fetch and verified active branch. Exports re-read strict snapshots; Common Writer rejects all Current previews.
+- Passive request metadata observer translates observed Claude completion POST lifecycle into common hints. Current and monitoring consume hints independently. Separate expiring UI leases prevent pause/close interactions. Response start/end are not merged when a short request completes inside the debounce window.
+- Add `webRequest` permission; unchanged provider hosts, no headers/bodies, traffic modification, page hooks or native Frame host access. Existing background enrollment, scope, revision settlement, durable cooldown and capture yield remain.
+- Defer native Frame artifacts/canvas: authenticated HAR confirms original Wiggle components differ from edited versioned Frame content. Record concrete model/access/version/provenance work in TODO and evidence notes. No artifact completeness claim or Vault/CSD schema migration. See `release-notes/v0.2.2.12.md` for exact validation and UAT limits.
+
 ## v0.2.3 rev.3 (0.2.2.11) - Activity Controller Separation Beta
 
 - Extract passive ChatGPT/Claude page observation profiles and a common opt-in activity controller. Route typed hints through verified Worker subscriptions; preserve accepted ChatGPT stream/settle behavior. Claude exposes navigation/sidebar hints only, with no claim of response-completion or remote-deletion events.

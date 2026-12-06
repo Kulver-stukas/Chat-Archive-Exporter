@@ -18,7 +18,7 @@
   if(typeof input.streaming==='boolean')result.streaming=input.streaming;
   if(typeof input.initial==='boolean')result.initial=input.initial;
   if(opaque(input.signature))result.signature=input.signature.slice(0,200);
-  if(['route','sidebar','visible','heartbeat','inventory','detail'].includes(input.reason))result.reason=input.reason;
+  if(['route','sidebar','visible','heartbeat','inventory','detail','request_started','request_completed','request_failed'].includes(input.reason))result.reason=input.reason;
   return Object.freeze(result);
  }
  function identity(providerId,accountId){return root.ChatArchiveProviderContracts.identityKey({providerId,accountId});}

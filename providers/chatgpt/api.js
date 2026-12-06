@@ -452,6 +452,10 @@
     const s = await status();
     if (expectedAccountId && expectedAccountId !== s.accountId) throw new Error('Workspace changed; export stopped.');
     const raw = await getJSON(`/backend-api/conversation/${encodeURIComponent(item.id)}`, 0, {...options, expectedAccountId});
+    if(options.currentView&&((raw?.conversation_id||raw?.id)!==item.id||!raw.current_node||!raw.mapping?.[raw.current_node]||
+      raw.is_temporary===true||raw.is_temporary_chat===true||raw.temporary===true||
+      raw.workspace_id&&raw.workspace_id!==expectedAccountId||raw.account_id&&raw.account_id!==expectedAccountId))
+      throw Object.assign(Error('Current conversation identity or active branch unavailable.'),{code:'INCOMPLETE_CONTENT'});
     if (options.background && (raw.is_generating === true || raw.mapping?.[raw.current_node]?.message?.status === 'in_progress')) {
       const e = new Error('Response is still being generated.'); e.code='STILL_STREAMING'; throw e;
     }
@@ -462,8 +466,21 @@
       (item.projectId||item.gptId||raw.gizmo_id||routeProjectId||'');
     const pid=canonicalProjectId(chosen);
     const gid=chosen;
-    return ChatArchiveChatGPTNormalize.normalizeChat(raw, { ...item, projectId:projectID(pid)?pid:'',
+    const chat=ChatArchiveChatGPTNormalize.normalizeChat(raw, { ...item, projectId:projectID(pid)?pid:'',
       gptId:gptID(gid)?gid:'', origin: location.origin, source });
+    if(options.currentView){
+      const state=raw.is_generating===true||raw.mapping?.[raw.current_node]?.message?.status==='in_progress'
+        ?'streaming':chat.messages.at(-1)?.role==='user'?'pending':'complete';
+      chat.current={status:state,readOnly:true,branchSource:'provider'};chat.transient=state!=='complete';
+    }
+    return chat;
+  }
+  async function readCurrent(item,expectedAccountId){
+    const check=s=>{if(!expectedAccountId||!s.observed||s.accountId!==expectedAccountId||s.currentId!==item?.id)
+      throw Object.assign(Error('Current conversation or workspace changed.'),{code:'WORKSPACE_CHANGED'});};
+    check(await status());
+    const chat=await getChat(item,expectedAccountId,{currentView:true});
+    check(await status(true));return chat;
   }
   async function sourceLocation(fileId, projectId, expectedAccountId, signal, background = false) {
     if (!/^file[_-][a-zA-Z0-9_-]{1,120}$/.test(fileId || '') || !/^g-p-[a-zA-Z0-9-]{1,120}$/.test(projectId || ''))
@@ -999,7 +1016,7 @@
     }
   }
 
-  const operations = { status, listAll, getChat, getWorkspaceSnapshot, sourceLocation, backgroundPage, libraryInventory, libraryPage, assetLocation, attachmentLocation, conversationLifecycle };
+  const operations = { status, listAll, getChat, readCurrent, getWorkspaceSnapshot, sourceLocation, backgroundPage, libraryInventory, libraryPage, assetLocation, attachmentLocation, conversationLifecycle };
   // Legacy wire facade; no HTTP client or credential is exposed by it.
   window.ChatArchiveApi = operations;
 })();

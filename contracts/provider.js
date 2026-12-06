@@ -12,7 +12,7 @@
 (function(root){
   'use strict';
   const idPattern=/^[a-z][a-z0-9_-]{0,63}$/;
-  const knownOperations=Object.freeze(['status','listAll','getChat','getWorkspaceSnapshot','sourceLocation','backgroundPage','libraryInventory','libraryPage','assetLocation','attachmentLocation','conversationLifecycle','resourceRead']);
+  const knownOperations=Object.freeze(['status','listAll','getChat','readCurrent','getWorkspaceSnapshot','sourceLocation','backgroundPage','libraryInventory','libraryPage','assetLocation','attachmentLocation','conversationLifecycle','resourceRead']);
   function verifiedScope(scope, providerId, expectedAccountId, allowLegacy=false){
     return Boolean(scope?.observed === true && typeof scope.accountId==='string' && scope.accountId.trim() &&
       (scope.providerId===providerId || (allowLegacy && scope.providerId==null)) &&
