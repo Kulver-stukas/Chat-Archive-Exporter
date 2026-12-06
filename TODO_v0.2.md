@@ -19,20 +19,26 @@ The maintainer reports no observed defects in the 0.2.1.2 development candidate 
 - [x] Shared compact Popup settings and service footers; manifest version text across Popup, Side Panel and Options; native Developer mode switch in Tools status strip.
 - [ ] Authenticated visual UAT. Library monitoring and other unimplemented provider operations remain disabled; full Monitor/Trash parity remains rev.7–9 work.
 
-### rev.6 - CSD Core & Export (0.2.2.15)
+### rev.5.2 - Common Monitor & Status Contract (0.2.2.15)
+
+- [x] Audit active legacy ChatGPT dependencies, distinguish adapter responsibilities from common engines, and record retirement gates in `docs/LEGACY_CHATGPT_AUDIT.md`.
+- [x] Common status projection, monitor/manual rendering, widget payload and indicator semantics. Separate verified index counts from successful capture operations; preserve unavailable/unknown states. Show actual polling histories rather than empty placeholders.
+- [ ] UAT of both providers, Monitor/Widget/Icons and scoped state after upgrade. Command orchestration, independent Library, Trash and portable receipt parity remain rev.7/8; visual parity and third adapter rev.9.
+
+### rev.6 - CSD Core & Export (0.2.2.16)
 
 - [ ] Canonical internal CSD for both providers; common typed content, resource/document identity, provenance and citations; preserve completeness/selection semantics.
 - [ ] Ordinary full/selected manual export in Markdown, JSON and HTML; common renderers and binary-safe delivery contract. Maintain legacy Markdown equivalence and Vault v2 layout; no CSD-on-disk schema migration.
 
-### rev.7 - Common Archive Jobs (0.2.2.16)
+### rev.7 - Common Archive Jobs (0.2.2.17)
 
 - [ ] Unify manual/background/Library job lifecycle, durable queue and retry/recovery, provider evidence ports and independent resource monitoring. Remove legacy ChatGPT orchestration once parity is proven.
 
-### rev.8 - Common Trash & UI (0.2.2.17)
+### rev.8 - Common Trash & UI (0.2.2.18)
 
 - [ ] Common local Trash, tools and UI controllers. Explicit remote lifecycle evidence; do not infer deletion from partial inventories. Capability states: available, unsupported (hidden), plan_restricted, not_implemented, unknown (disabled with reason).
 
-### rev.9 - Provider Parity & Regression (0.2.2.18)
+### rev.9 - Provider Parity & Regression (0.2.2.19)
 
 - [ ] Functional and visual parity including pixel-diff fixtures with only provider data/logo/capability differences. Synthetic third adapter proves shared controller independence. Real-account UAT and release safety gates.
 - [ ] Native versioned Frame artifacts/canvas remain a distinct deferred adapter/data-model task (see evidence below).

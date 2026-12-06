@@ -1,7 +1,7 @@
 /* UI routing and cached-state observer only. Frozen archive engines are never modified. */
 (function(root){
   'use strict';
-  const U=root.CAEUIState,providers=root.ChatArchiveProviders;
+  const U=root.CAEUIState,S=U.status,providers=root.ChatArchiveProviders;
   const bindings=new Map(),verification=new Map();let iconTimer=null,iconBusy=false,iconAgain=false;
   // Same strict message boundary as the main worker, using the registry.
   function contextOf(sender){
@@ -19,12 +19,6 @@
     catch(e){throw Object.assign(Error(stage+' unavailable.'),{code:e?.code||(/timed out/i.test(e?.message||'')?'TIMEOUT':'UNAVAILABLE')});}
     finally{clearTimeout(timer);}
   }
-  const safeLine=v=>String(v??'').replace(/https?:\/\/\S+/gi,'[URL]').replace(/\bBearer\s+\S+/gi,'[credential]')
-    .replace(/\b(?:sig|token|access_token)=[^&\s]+/gi,'[signature]').replace(/[\u0000-\u0008\u000b-\u001f]/g,' ').slice(0,360);
-  const formatLogs=(entries,n=12)=>Array.isArray(entries)?entries.slice(-n).map(x=>{
-    const time=x?.at?new Date(x.at).toLocaleTimeString():'';
-    return (time?'['+time+'] ':'')+(x?.level?x.level+': ':'')+safeLine(x?.message??x?.text??'');
-  }).filter(Boolean):[];
   const badgeScopeKey=tabId=>'cae.ui.badge-scope.'+tabId;
   const bindingLifetime=5*60_000;
   function rememberBinding(tabId,b){
@@ -87,70 +81,46 @@
     return r?{account_id:accountId,manual:r.manual?{finished_at:r.manual.finished_at,summary:A.summary(r.manual)}:null,
       library:r.library?{finished_at:r.library.finished_at,summary:A.summary(r.library)}:null}:null;
   }
-  function preferSaved(local,receipt,finished){return !!receipt&&!local?.active&&(!local||!finished||Date.parse(receipt.finished_at)>Date.parse(finished));}
-  async function widgetState(sender){
-    let b;
-    try {b=await ensureBound(sender);}catch(e){return {verified:false,label:'Reconnecting',busy:false,
-      monitoringSummary:'Workspace verification temporarily unavailable. Retrying automatically.',
-      connectionCode:['AUTH_REQUIRED','SESSION_TIMEOUT','NETWORK_ERROR','SESSION_INVALID_RESPONSE','WORKSPACE_UNVERIFIED','BRIDGE_UNAVAILABLE'].includes(e?.code)?e.code:'CONNECTION_UNAVAILABLE',reconnecting:true};}
-    if(b.url!==sender.tab.url)return {verified:false,label:'Workspace changed',busy:false};
-    if(b.providerId&&b.providerId!==providers.legacy.id)return pollingWidget(b);
-    const results=await Promise.allSettled([
-      bounded('Manual job status',()=>root.ChatArchiveManualJobs.inspect()),
-      bounded('Library status',()=>root.ChatArchiveLibraryJobs.inspect(b.accountId,false)),
-      bounded('Monitoring status',()=>root.ChatArchiveSync.inspect(b.accountId)),
-      bounded('Saved workspace activity',()=>workspaceHistory(b.accountId,b.display)).catch(()=>null)]);
-    const [manual,library,sync,history]=results.map(r=>r.status==='fulfilled'?r.value:null);
-    const known=results.map(r=>r.status==='fulfilled');
-    const m=manual?.accountId===b.accountId?manual:null;
-    const a=U.activity(m,library,sync);
-    const unknown=a.code==='MAN'&&(!known[1]||!known[2]);
-    const task=U.running(m)?{kind:'Chat export',done:m.chatsDone||0,total:m.totalChats||0}:U.running(library?.job)?
-      {kind:library.job.kind==='archive'?'File archive':'Library inventory',done:library.job.files_done||library.job.checked||0,total:library.job.total_files||library.job.total_details||0}:null;
-    let vault='Not connected',vaultPermission='no_handle';
-    let vaultError=null;
-    try{
-      // Reuse the writer's failure observation instead of querying another handle on every widget poll.
-      if(sync?.enabled&&sync.access?.checkedAt&&sync.access.worker==='error'){
-        vaultPermission='error';vault=String(sync.vaultName||'Vault')+' - Permission check failed';vaultError=sync.access.workerErrorName||sync.access.errorName||'PermissionError';
-      }else{
-      const dir=await bounded('Vault handle lookup',()=>root.ChatArchiveVault.restoreWorkspaceDirectory(b.accountId));
-      if(dir){
-        const p=await bounded('Vault permission check',()=>root.ChatArchiveVault.permissionState(dir));vaultPermission=p.state;
-        const bgGranted=sync?.enabled&&sync?.access?.worker==='granted'&&sync?.access?.offscreen==='granted';
-        const label={granted:'Connected',prompt:bgGranted?'Background connected (confirm here)':'Confirmation required',denied:'Access denied',error:'Permission check failed',unsupported:'Permission check unsupported'};
-        vault=String(dir.name||'Vault')+' - '+(label[p.state]||'Access unknown');
-        if(p.state==='error')vaultError=p.errorName||'PermissionError';
-      }
-      }
-    }catch(e){vault='Access status unavailable';vaultPermission='unknown';vaultError=e.code||'UNAVAILABLE';}
-    const warning=vaultError?'Vault access check: '+vaultError:!known.slice(0,3).every(Boolean)?'One or more controller statuses unavailable.':'';
-    const savedManual=preferSaved(m,history?.manual,m?.finishedAt||m?.updatedAt);
-    const savedLibrary=preferSaved(library?.job,history?.library,library?.job?.finished_at);
-    const manualSummary=savedManual?history.manual.summary:!known[0]?'Unknown':m?`${U.humanStatus(m)} - ${safeLine(m.message||'')}. Chats: ${m.chatsDone||0}/${m.totalChats||0} processed; ${m.counts?.saved||0} ${m.destination==='vault'?'saved':'prepared'}, ${m.counts?.skipped||0} skipped, ${m.counts?.failed||0} failed.`:'No manual export recorded.';
-    const librarySummary=savedLibrary?history.library.summary:!known[1]?'Unknown':library?.job?`${U.humanStatus(library.job)}: ${safeLine(library.job.detail||'')}`:'No Library task recorded.';
-    const syncSummary=!known[2]?'Unknown':sync?.enabled?`${safeLine(sync.status||'idle')} · ${sync.trackedChats||0} indexed chats · ${sync.queue||0} queued · ${sync.buffer?.pending||0} buffered · ${sync.buffer?.conflicts||0} conflicts`:'Off';
-    return {verified:true,scope_stale:false,canExport:/\/c\/[0-9a-f-]{36}/i.test(sender.tab.url||''),
-      workspace:b.display,label:unknown?'Monitoring status unavailable':a.label,badge:unknown?null:a.code,symbol:a.symbol,badgeColor:a.color,icon:a.icon,busy:a.busy,monitoring:known[1]&&known[2]?a.monitoring:null,vault,vaultPermission,task,warning,
-      monitoringSummary:!known[1]||!known[2]?'Monitoring status partially unavailable':a.monitoring?'Monitoring enabled; waiting for changes':'Monitoring disabled',
-      manualSummary,librarySummary,syncSummary,
-      syncVault:sync?.vaultName||'',syncSince:sync?.since||null,syncMessage:safeLine(sync?.message||''),
-      logs:{manual:savedManual?[history.manual.summary]:formatLogs(m?.logs,12),inventory:savedLibrary?[history.library.summary]:formatLogs(library?.events,12),monitoring:formatLogs(sync?.logs,16)}};
-  }
   async function pollingState(b){
     const p=root.CAEBackgroundHost?.port(b.providerId);if(!p?.inspectCached)throw Error('Monitoring status unavailable.');
     return bounded('Monitoring status',()=>p.inspectCached(b.accountId));
   }
-  async function pollingWidget(b){
-    const [sync,manual]=await Promise.all([pollingState(b).catch(()=>null),bounded('Manual job status',()=>root.CAEWorkspaceSnapshot.cachedInspect(b.providerId,b.accountId)).catch(()=>null)]);
-    const a=U.pollingActivity(manual,sync),V=root.CAEProviderStorageProfiles?.[b.providerId]?.writer();let vault='Not connected',vaultPermission='no_handle',warning='';
-    try{const dir=await bounded('Vault handle lookup',()=>V.restoreWorkspaceDirectory(b.accountId));if(dir){const v=await bounded('Vault permission check',()=>V.permissionState(dir));vaultPermission=v.state;vault=String(dir.name||'Vault')+' - '+({granted:'Connected',prompt:'Confirmation required',denied:'Access denied',error:'Permission check failed',unsupported:'Permission check unsupported'}[v.state]||'Access unknown');if(v.state==='error')warning='Vault access check: '+(v.errorName||'PermissionError');}}catch{vault='Access status unavailable';vaultPermission='unknown';warning='Vault access check: UNAVAILABLE';}
-    return {verified:true,workspace:b.display,canExport:!!b.currentId,label:a.label,badge:a.code,symbol:a.symbol,badgeColor:a.color,icon:a.icon,busy:a.busy,monitoring:sync?.enabled??null,vault,vaultPermission,warning,
-      task:U.running(manual)?{kind:'Manual export',done:manual.cursor||0,total:manual.total||0}:null,
-      monitoringSummary:sync?.enabled?'Polling Beta · '+(sync.alarmArmed?'scheduler armed':'scheduler not verified'):sync?'Monitoring disabled':'Monitoring status unavailable',
-      manualSummary:manual?U.humanStatus(manual)+' · '+(manual.counts?.saved||0)+' saved':'No manual job recorded.',librarySummary:'Independent Library monitoring not available.',
-      syncSummary:sync?.enabled?(sync.status+' · '+(sync.queue||0)+' queued · '+(sync.counts?.saved||0)+' saved'):sync?'Off':'Unknown',syncMessage:sync?.lastCode||'',
-      logs:{manual:[],inventory:[],monitoring:(sync?.events||[]).slice(-12).map(e=>new Date(e.at).toLocaleTimeString()+' '+e.entity+' '+e.action)}};
+  async function readStatus(b,{history=false}={}){
+    const identity={provider:b.providerId||providers.legacy.id,workspace:b.accountId};
+    const poll=identity.provider!==providers.legacy.id;
+    const settled=await Promise.allSettled(poll?[
+      bounded('Manual job status',()=>root.CAEWorkspaceSnapshot.cachedInspect(identity.provider,b.accountId)),pollingState(b)
+    ]:[bounded('Manual job status',()=>root.ChatArchiveManualJobs.inspect()),
+      bounded('Library status',()=>root.ChatArchiveLibraryJobs.inspect(b.accountId,false)),
+      bounded('Monitoring status',()=>root.ChatArchiveSync.inspect(b.accountId)),
+      history?bounded('Saved workspace activity',()=>workspaceHistory(b.accountId,b.display)):Promise.resolve(null)]);
+    const values=settled.map(r=>r.status==='fulfilled'?r.value:null),known=settled.map(r=>r.status==='fulfilled');
+    if(poll)return S.fromPolling(values[0],values[1],{identity,manualKnown:known[0],monitorKnown:known[1]});
+    const [manual,library,sync,receipts]=values;
+    return S.withReceipts(S.fromLegacy(manual?.accountId===b.accountId?manual:null,library,sync,{identity,manualKnown:known[0],libraryKnown:known[1],monitorKnown:known[2]}),receipts);
+  }
+  async function widgetState(sender){
+    let b;
+    try{b=await ensureBound(sender);}catch(e){return {verified:false,label:'Reconnecting',busy:false,monitoringSummary:'Workspace verification temporarily unavailable. Retrying automatically.',connectionCode:['AUTH_REQUIRED','SESSION_TIMEOUT','NETWORK_ERROR','SESSION_INVALID_RESPONSE','WORKSPACE_UNVERIFIED','BRIDGE_UNAVAILABLE'].includes(e?.code)?e.code:'CONNECTION_UNAVAILABLE',reconnecting:true};}
+    if(b.url!==sender.tab.url)return {verified:false,label:'Workspace changed',busy:false};
+    const model=await readStatus(b,{history:true}),a=model.activity,sync=model.monitor;
+    const poll=model.identity.provider!==providers.legacy.id,V=poll?root.CAEProviderStorageProfiles?.[b.providerId]?.writer():root.ChatArchiveVault;
+    let vault='Not connected',vaultPermission='no_handle',vaultError=null;
+    try{
+      if(sync.enabled&&sync.access?.checkedAt&&sync.access.worker==='error'){
+        vaultPermission='error';vault=String(sync.vaultName||'Vault')+' - Permission check failed';vaultError=sync.access.workerErrorName||sync.access.errorName||'PermissionError';
+      }else{
+        const dir=await bounded('Vault handle lookup',()=>V.restoreWorkspaceDirectory(b.accountId));
+        if(dir){const p=await bounded('Vault permission check',()=>V.permissionState(dir));vaultPermission=p.state;
+          const bgGranted=sync.enabled&&sync.access?.worker==='granted'&&sync.access?.offscreen==='granted';
+          const label={granted:'Connected',prompt:bgGranted?'Background connected (confirm here)':'Confirmation required',denied:'Access denied',error:'Permission check failed',unsupported:'Permission check unsupported'};
+          vault=String(dir.name||'Vault')+' - '+(label[p.state]||'Access unknown');if(p.state==='error')vaultError=p.errorName||'PermissionError';}
+      }
+    }catch(e){vault='Access status unavailable';vaultPermission='unknown';vaultError=e.code||'UNAVAILABLE';}
+    const warning=vaultError?'Vault access check: '+vaultError:!model.monitorKnown||!model.manual.known?'One or more controller statuses unavailable.':'';
+    return {verified:true,scope_stale:false,canExport:poll?!!b.currentId:/\/c\/[0-9a-f-]{36}/i.test(sender.tab.url||''),workspace:b.display,label:a.label,badge:a.code==='?'?null:a.code,symbol:a.symbol,badgeColor:a.color,icon:a.icon,busy:a.busy,monitoring:a.monitoring,vault,vaultPermission,task:S.task(model),warning,
+      monitoringSummary:!model.monitorKnown?'Monitoring status partially unavailable':a.monitoring?'Monitoring enabled; waiting for changes':'Monitoring disabled',manualSummary:S.manualSummary(model.manual),librarySummary:S.librarySummary(model.library),syncSummary:S.monitorSummary(sync),syncVault:sync.vaultName||'',syncSince:sync.since||null,syncMessage:sync.message||'',
+      logs:{manual:S.logLines(model.manual.logs,12),inventory:S.logLines(model.library.logs,12),monitoring:S.logLines(sync.logs,16)}};
   }
   async function vaultChatList(accountId,display){
     const C=root.CAEUIChatListCache;
@@ -193,7 +163,7 @@
       let status,caption='All workspaces';
       if(d?.capabilities.pollingMonitoring){
         caption=d.displayName+' · Current workspace';
-        try{let b=bindings.get(focused.id);if(!b||b.url!==focused.url||Date.now()-b.at>=bindingLifetime){b=(await ensureBound({tab:focused}));}if(b.providerId!==d.id)throw Error('Provider changed.');const [sync,manual]=await Promise.all([pollingState(b),root.CAEWorkspaceSnapshot.cachedInspect(b.providerId,b.accountId).catch(()=>null)]);status=U.pollingActivity(manual,sync);}catch{status=U.pollingActivity(null,null);}
+        try{let b=bindings.get(focused.id);if(!b||b.url!==focused.url||Date.now()-b.at>=bindingLifetime){b=(await ensureBound({tab:focused}));}if(b.providerId!==d.id)throw Error('Provider changed.');status=(await readStatus(b)).activity;}catch{status=U.pollingActivity(null,null);}
       }else{
       const [m,records,local,account]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),chrome.storage.local.get('cae.background.v2'),focusedBadgeAccount()]);caption=account?'Current workspace':'All workspaces';
       const sync=local['cae.background.v2']?.workspaces||{};

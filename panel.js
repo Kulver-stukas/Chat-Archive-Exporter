@@ -158,7 +158,7 @@ function startLegacyPanel() {
   function canReselectVault(){return vaultBindingActive()?!!state.directory&&providers.verified(state.scope)&&!state.currentContextPending&&vaultRepairNeeded():!state.busy;}
   function uiRefresh(){
     const account=libraryAccount();const j=manualJob?.accountId===account?manualJob:null;
-    const a=U.activity(j,state.libraryJob,state.sync);
+    const a=U.status.fromLegacy(j,state.libraryJob,state.sync,{libraryKnown:state.libraryStatusAccount===account,monitorKnown:state.syncLoaded===true}).activity;
     const saved=state.sharedActivity?.account_id===account?state.sharedActivity.manual:null;
     if(saved&&!j?.active&&(!j||!j.finishedAt||Date.parse(saved.finished_at)>Date.parse(j.finishedAt))){
       $('manualSummary').textContent=saved.summary;
@@ -168,7 +168,7 @@ function startLegacyPanel() {
     }else if(!j){$('manualSummary').textContent=manualJob?.active?'A local export is running in another workspace.':'No manual export recorded.';
       $('progress').classList.add('hidden');$('cancel').classList.add('hidden');$('retryManual').classList.add('hidden');$('log').textContent='';$('log').classList.add('hidden');
     }
-    const unknown=a.code==='MAN'&&(!state.syncLoaded||!account||state.libraryStatusAccount!==account);
+    const unknown=!account||a.code==='?';
     U.paintActivity(document,a,unknown);
     const bg=state.sync?.enabled&&state.sync?.access?.worker==='granted'&&state.sync?.access?.offscreen==='granted';
     const selected=state.directory||state.vaultCandidate,verified=providers.verified(state.scope)&&!state.currentContextPending;
@@ -917,7 +917,7 @@ function startLegacyPanel() {
     const job=j?.job,saved=state.sharedActivity?.account_id===libraryAccount()?state.sharedActivity.library:null;
     $('refreshLibrary').textContent=state.libraryAccountId===libraryAccount()&&state.library?'Refresh inventory':'Start inventory';
     const useSaved=saved&&!job?.active&&(!job||!job.finished_at||Date.parse(saved.finished_at)>Date.parse(job.finished_at));
-    $('libraryJobStatus').textContent=useSaved?saved.summary:job?`${job.status}: ${job.detail}`:state.library?'Saved inventory loaded.':'Idle. Start inventory is the only initial scan trigger.';
+    $('libraryJobStatus').textContent=useSaved?saved.summary:job?U.status.librarySummary(U.status.library(j)):state.library?'Saved inventory loaded.':'Idle. Start inventory is the only initial scan trigger.';
   }
   function applyLibraryState(j,account){
     if(libraryAccount()!==account)return;
@@ -1200,14 +1200,9 @@ function startLegacyPanel() {
     $('progress').max = Math.max(1, sourcePhase ? j.totalSources : j.totalChats);
     $('progress').value = sourcePhase ? j.sourcesDone : j.chatsDone;
     if(j.migration){$('progress').max=Math.max(1,j.migration.total);$('progress').value=j.migration.done;}
-    const word = j.destination === 'vault' ? 'saved' : 'prepared';
     const userCanceled=U.userCanceledDownload(j);
     const unsaved=j.destination==='download'&&j.status==='completed_not_saved';
-    $('manualSummary').textContent=(`${unsaved?'Prepared, not saved':userCanceled?'Download canceled by user':j.status} - ${j.workspace} - ${unsaved?'Browser Save was canceled. No file saved; temporary data discarded.':userCanceled?'Browser Save was canceled. Prepared data retained; Retry is optional.':j.message || ''}` +
-      ` Chats: ${j.counts.saved} ${word}, ${j.counts.skipped} skipped, ${j.counts.failed} failed.` +
-      (j.counts.conflict ? ` ${j.counts.conflict} local conflicts preserved.` : '') +
-      (j.sources ? ` Sources: ${j.sources.saved} ${word}, ${j.sources.skipped} skipped, ${j.sources.failed} failed.` : ''));
-    if(j.migration)$('manualSummary').textContent=j.status+' - '+j.workspace+' - '+(j.message||'')+' Records: '+j.migration.done+'/'+j.migration.total+'. Originals copied: '+(j.migration.counts.copied_original||0)+'. '+(j.migration.reportPath?'Report: '+j.migration.reportPath:'Legacy files retained.');
+    U.paintManual(document,U.status.manual(j));
     $('cancel').classList.toggle('hidden', !busy);
     $('cancel').disabled = !!j.cancelRequested;
     $('retryManual').classList.toggle('hidden', !['download_failed','delivery_uncertain','storage_error','error'].includes(j.status));
@@ -1218,11 +1213,6 @@ function startLegacyPanel() {
       : busy
         ? 'Accepted job runs independently. You may close this panel. A live ChatGPT tab in the original workspace is needed for pending downloads from ChatGPT.'
         : (j.destination === 'download' && j.status.startsWith('completed') ? 'Browser download completed.' : 'No manual job is running.');
-    if (j.logs?.length) {
-      $('log').classList.remove('hidden');
-      $('log').textContent = j.logs.map(x=>`[${new Date(x.at).toLocaleTimeString()}] ${x.level}: ${x.message}`).join('\n');
-      $('log').scrollTop = $('log').scrollHeight;
-    }
     uiRefresh();
   }
   function refreshManual() {
@@ -1611,21 +1601,7 @@ function startLegacyPanel() {
       $('syncEnrollment').value=c.enrollment||'tracked';
       $('syncSources').checked=!!c.enabled&&!!c.sources;
     }
-    $('syncStatus').textContent=c.enabled
-      ? `${c.status} · ${c.trackedChats||0} archived chats · ${c.queue||0} queued · ${(c.buffer?.pending||0)} buffered · ${(c.buffer?.conflicts||0)} conflicts\nVault: ${c.vaultName||'unknown'}${c.since?' · Since: '+new Date(c.since).toLocaleString():''}\n${c.message||''}`
-      : (c.startedAt?'Paused. The original enrollment date is retained.':'Off in this browser. Enable in Settings; an existing verified Vault archive is sufficient.');
-    if(c.enabled&&c.monitoring){const m=c.monitoring,fmt=t=>t?new Date(t).toLocaleString():'Not observed';
-      $('syncStatus').textContent+='\nLast complete chat inventory: '+fmt(m.last_complete_chat_scan)+'\nNext inventory due: '+fmt(m.next_chat_scan)+' · '+m.inventory_status+'\nMissing candidates: '+m.missing_candidates+' · Checks 1/2/3: '+m.absence_counts.join('/');
-      if(m.foreground)$('syncStatus').textContent+='\nLast visible workspace signal: '+fmt(m.foreground.last_signal)+'\nLast foreground probe: '+fmt(m.foreground.last_probe);}
-    if(!canEditSync(accountId))
-      $('syncStatus').textContent+='\nViewing '+workspace.display+' (status only). Activate its ChatGPT tab to change settings.';
-    $('accessState').textContent=c.access
-      ? `Last access check: writer ${c.access.worker}; holder ${c.access.offscreen}`+
-        (c.access.retained?' (handle retained)':' (not retained)')
-      : 'Permission checks run for enabled workspaces. No content is stored in the access log.';
-    const sourceLines=(c.sourceOutcomes||[]).map(x=>'Source '+x.status+': '+x.name+(x.http_status?' (HTTP '+x.http_status+')':'')+(x.reason?' — '+x.reason:''));
-    $('syncLog').textContent=[...(c.logs||[]).map(x=>`[${new Date(x.at).toLocaleTimeString()}] ${x.level}: ${x.message}`),...(sourceLines.length?['Recent Source outcomes:',...sourceLines]:[])].join('\n');
-    $('syncLog').classList.toggle('hidden',!$('syncLog').textContent);
+    U.paintMonitor(document,U.status.monitor(c),!canEditSync(accountId)?'Viewing '+workspace.display+' (status only). Activate its provider tab to change settings.':'');
     updateSyncApply();uiRefresh();if(uiView==='export'&&state.mode==='all')renderChats();
     refreshVaultStatus().then(()=>discoverPreferences()).catch(()=>{});
   }

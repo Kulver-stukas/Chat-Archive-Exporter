@@ -19,6 +19,7 @@ const ctx={chrome,globalThis:null,Map,Set,Date,console,setTimeout,clearTimeout,c
  ChatArchiveSyncSpool:{readMirror:async(account,prefix)=>({schema:'cae.background-mirror.v1',account,prefix,verified_at:'2026-11-18T17:00:00Z',chats:{'aaaaaaaa-1111-2222-3333-444444444444':{conversation_id:'aaaaaaaa-1111-2222-3333-444444444444',title:'Stored in Vault',path:prefix+'/stored.md'}},known:[]})},
  ChatArchiveSyncRPC:{connect:()=>({call:async()=>{remote++;return polling?{providerId:'claude',observed:true,accountId:pollAccount,display:'Claude fixture',currentId:'a'}:{observed:true,accountId:'workspace',display:'Workspace'}},close(){}})}};
 ctx.globalThis=ctx;vm.createContext(ctx);require('./provider-bootstrap').boot(ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../contracts/status.js'),'utf8'),ctx);
 for(const f of ['state.js','chat-list-cache.js','worker-ui.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../ui',f),'utf8'),ctx);
 const wait=()=>new Promise(r=>setTimeout(r,250));
 const send=(m,sender)=>new Promise(resolve=>{const ret=chrome.runtime.onMessage.f[0](m,sender,resolve);if(ret!==true)resolve(null);});

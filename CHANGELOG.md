@@ -1,3 +1,9 @@
+## v0.2.3 rev.5.2 (0.2.2.15) - Common Monitor & Status Beta
+
+- Introduce a common read-only archive status contract and shared monitor/manual views, one widget payload, common indicator semantics and explicit unavailable states.
+- Polling reports last verified index size separately from capture operations, and bounded inventory/capture/error history. No additional provider or Vault reads for telemetry.
+- Audit remaining legacy execution paths and set removal/acceptance gates in `docs/LEGACY_CHATGPT_AUDIT.md`. Keep legacy job scheduling, local lifecycle, CSD and Vault v2 intact; move CSD Core to 0.2.2.16.
+
 ## v0.2.3 rev.5.1 (0.2.2.14) - Shared Service UI Beta
 
 - Share compact Popup settings layout and service navigation footers between both provider controllers; show the same manifest version in every Settings surface.

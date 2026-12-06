@@ -244,4 +244,4 @@ chrome.runtime.onConnect.addListener(port=>{
 });
 
 // v0.1.7: UI-only observer/routing; archive engines remain unchanged.
-importScripts('ui/state.js','ui/chat-list-cache.js','ui/worker-ui.js');
+importScripts('contracts/status.js','ui/state.js','ui/chat-list-cache.js','ui/worker-ui.js');

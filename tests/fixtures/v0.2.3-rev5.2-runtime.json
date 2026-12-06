@@ -1,0 +1,74 @@
+{
+  "version": "0.2.2.15",
+  "parent": "421e1869c4a4f976ea6ef1bd8cdf10c295d003ea",
+  "runtimeCount": 146,
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "storage",
+    "alarms",
+    "offscreen",
+    "scripting",
+    "downloads",
+    "webRequest"
+  ],
+  "hostPermissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*"
+  ],
+  "changes": {
+    "contracts/status.js": {
+      "rev51": null,
+      "candidate": "78bb6cf258e5453bd1f5f6c2518f3e07f826449aa99d5102155a486541231ad1"
+    },
+    "lib/background-monitor.js": {
+      "rev51": "92fe050e61b4c21b0e9f7c177164f508173e60ee2f48f80044c8a17fbc121acf",
+      "candidate": "d88b5554936c4a42c74c4a9550cf3a7b8bc929086eca06240637ad6bf0bf0a31"
+    },
+    "manifest.json": {
+      "rev51": "f84b322ea27a211066ea2a7b191cdca45d71d759a303904772a10d89e66f51e9",
+      "candidate": "a264f8c6f8122685826499f19b07ce3c747aa2b39a00b5fc0db7a7ac82863ee6"
+    },
+    "options.html": {
+      "rev51": "29f71cce59a0a4813ba358a56049b8678a4c7126db7fd231f82afa292d9a5953",
+      "candidate": "0b251882bbc53851c2523b64f840df813466df476fffb5409dee3b61673f2964"
+    },
+    "panel.html": {
+      "rev51": "fe4274048a1248aa36c2e3a16182bb204251731d3494acb8d21062ac61bfd511",
+      "candidate": "36c7006d2e4a5c8cc54b36ceec6f226cdfcf12006ef44d60360e997c660ab781"
+    },
+    "panel.js": {
+      "rev51": "539d66e55ea9ab00ed80b8c9defbab9a5bc65f1720e277483bd46f6cb741dfcf",
+      "candidate": "32f31c902c924a4e1b68e8527e6e68e60ba96684364ac2cfde6c9a7609a03285"
+    },
+    "popup.html": {
+      "rev51": "9dfd49138f5b3921713487e9721ba242fd3d095c81a70a8a913ca4fb580c2c17",
+      "candidate": "fe24977921a2217fd509fdd3e14c60718d3fa4b9eed9af7315e8f2994fb09495"
+    },
+    "ui/polling-monitor.js": {
+      "rev51": "efe9755b547506d74f825941da9491165ee61f3e6b1229c58a5b2d1d1c410a65",
+      "candidate": "7667b64af2abecaaf245e5c810580e15c5ea7883b20a80ed88b308abe1d7ee21"
+    },
+    "ui/provider-shell.js": {
+      "rev51": "9b577be232292ef7f90f825c886da3b8610f50447e81c6b97bd95ba3240faed8",
+      "candidate": "bdaee92b10114affd79bc8d1f9f4ffc745e17b5829ac699646fec6851b8aac4c"
+    },
+    "ui/snapshot-vault.js": {
+      "rev51": "ebb7d343cf9038548c2f466102a2f7f646fe52b9f937f174fb0dfe98116f060a",
+      "candidate": "810a75909b94301ef8363246f9a4b918458579e8a13665889124313978e4e300"
+    },
+    "ui/state.js": {
+      "rev51": "575e7d3710f86c28f27ce2a08b8731925e67b3a51beed064f7f76591668c7c1d",
+      "candidate": "a1044e671a99b9f20d19aff12491215cf82af6b42328d775c9cb38a4fb4bfb60"
+    },
+    "ui/worker-ui.js": {
+      "rev51": "1dc652995cc7503fd2fe08c8aa647a520bad87a63f04032fbcd7f4437a2f1904",
+      "candidate": "b627df2c7bd7a421c3786d42e2d60085913253b9f88b85695085c86aef14dbe5"
+    },
+    "worker.js": {
+      "rev51": "aed73afcf0385791dd8898ccde2c411aa2d87dbf0b3360719fe11fb480533362",
+      "candidate": "c1adb54e45ad7c502dde6d8412fbe55f41eef83ed080acd2dbbbeaacca975ae1"
+    }
+  }
+}
