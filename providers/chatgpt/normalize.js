@@ -498,25 +498,30 @@
     }
     return /^ {0,3}(\x60{3,}|~{3,})/.exec(line)?.[1]||null;
   }
-  function writingDocuments(text,message){
-    const lines=String(text||'').split('\n'),out=[];
+  function writingDocuments(text,message,structured=null){
+    const lines=String(text||'').split('\n'),out=[],pending=[];
+    const flush=()=>{if(structured&&pending.length)structured.push({type:'markdown',text:pending.join('\n')});pending.length=0;};
+    const lineOut=line=>{out.push(line);if(structured)pending.push(line);};
     let fence=null;
     for(let i=0;i<lines.length;i++){
       const line=lines[i],m=!fence&&/^ {0,3}:::writing\{([^}\r\n]*)\}[ \t]*\r?$/.exec(line);
-      if(!m){out.push(line);fence=fenceStep(line,fence);continue;}
+      if(!m){lineOut(line);fence=fenceStep(line,fence);continue;}
       let close=i+1,innerFence=null;
       for(;close<lines.length;close++){
         if(!innerFence&&/^ {0,3}:::[ \t]*\r?$/.test(lines[close]))break;
         innerFence=fenceStep(lines[close],innerFence);
       }
-      if(close===lines.length){out.push(line);continue;}
+      if(close===lines.length){lineOut(line);continue;}
       const attr=k=>new RegExp('(?:^|\\s)'+k+'="([^"\\r\\n]*)"').exec(m[1])?.[1]||'';
       const id=attr('id'),map=message.metadata?.writing_blocks;
       const edited=id&&map&&Object.hasOwn(map,id)?map[id]?.content:null;
       const draft=lines.slice(i+1,close).join('\n');
-      out.push(documentBlock('Writing block',typeof edited==='string'?normalizeMath(edited):draft,attr('subject')||attr('title')));
+      const content=typeof edited==='string'?normalizeMath(edited):draft,title=attr('subject')||attr('title');
+      out.push(documentBlock('Writing block',content,title));
+      if(structured){flush();structured.push({type:'native_document',kind:'writing_block',providerDocumentId:id||null,title,format:'markdown',text:content,observationId:message.id||null});}
       i=close;
     }
+    flush();
     return out.join('\n');
   }
   function parseDocumentJSON(value){
@@ -560,7 +565,7 @@
         const warnings=[];
         const content=rewriteReferences(body,report,warnings);
         for(const warning of warnings)addWarning(warning);
-        research.set(key,{kind:'Research report',content,node:n});
+        research.set(key,{kind:'Research report',content,node:n,providerDocumentId:report.id||state.task_id||null,documentKind:'research_report',format:'markdown'});
       }
       if(!research.size)addWarning('Deep Research report body unavailable in the selected branch; incomplete report not fabricated.');
       docs.push(...research.values());
@@ -583,7 +588,8 @@
         addWarning('Canvas revision unavailable or uses an unsupported edit pattern; prior document versions retained.');
         canvas.delete(id);canvasInTurn.delete(id);continue;
       }
-      const doc={kind:'Canvas document',title,content:body,node:n};
+      const contentType=typeof data.type==='string'?data.type:old?.contentType||null;
+      const doc={kind:'Canvas document',title,content:body,node:n,providerDocumentId:id,documentKind:'canvas',format:contentType==='document'?'markdown':'source',contentType};
       canvas.set(id,doc);canvasInTurn.set(id,doc);
     }
     docs.push(...canvasInTurn.values());
@@ -618,8 +624,13 @@
       for(const doc of turnDocuments(turn,canvas,addWarning)){
         const block=documentBlock(doc.kind,doc.content,doc.title);
         const prior=messages.slice(turnStart).reverse().find(x=>x.role==='assistant'&&!x.selectionOnly);
-        if(prior){prior.content=[prior.content,block].filter(Boolean).join('\n\n');prior.textContent=[prior.textContent,block].filter(Boolean).join('\n\n');prior.legacyOmitted=false;}
-        else if(doc.node?.id&&!messages.some(x=>x.id===doc.node.id))messages.push({role:'assistant',blockType:'document',content:block,textContent:block,attachments:[],id:doc.node.id,time:iso(doc.node.message?.create_time),model:''});
+        const part={type:'native_document',kind:doc.documentKind,providerDocumentId:doc.providerDocumentId,title:doc.title||doc.kind,format:doc.format,text:doc.content,contentType:doc.contentType||null,observationId:doc.node?.id||null};
+        if(prior){
+          if(!prior.structuredBlocks)prior.structuredBlocks=[{type:'markdown',text:prior.textContent??prior.content}];
+          prior.structuredBlocks.push(part);
+          prior.content=[prior.content,block].filter(Boolean).join('\n\n');prior.textContent=[prior.textContent,block].filter(Boolean).join('\n\n');prior.legacyOmitted=false;
+        }
+        else if(doc.node?.id&&!messages.some(x=>x.id===doc.node.id))messages.push({role:'assistant',blockType:'document',content:block,textContent:block,structuredBlocks:[part],attachments:[],id:doc.node.id,time:iso(doc.node.message?.create_time),model:''});
       }
       turn=[];turnStart=messages.length;
     };
@@ -676,12 +687,13 @@
       const externalMedia=[];
       if (body) body = rewriteReferences(body, msg, warnings, externalMedia);
       let textContent = rewriteReferences(payloadTextWithoutFiles(msg), msg, []);
-      if(role==='assistant'){body=writingDocuments(body,msg);textContent=writingDocuments(textContent,msg);}
+      const structuredBlocks=[];
+      if(role==='assistant'){body=writingDocuments(body,msg);textContent=writingDocuments(textContent,msg,structuredBlocks);}
       const attachments = attachmentReferences(msg, node.id, asString(raw.conversation_id || raw.id || hints.id), knownFileOrigins);
       if (role === 'user') body = attachmentsMarkdown(msg, body);
       if (!body && !attachments.length) continue;
       messages.push({ role:role==='assistant'&&channel==='commentary'?'thinking':role,
-        blockType:role==='assistant'&&channel==='commentary'?'commentary':role==='assistant'?'answer':'prompt', content: body, textContent, attachments, ...(externalMedia.length?{externalMedia}:{}), legacyOmitted: !body, time, id: node.id,
+        blockType:role==='assistant'&&channel==='commentary'?'commentary':role==='assistant'?'answer':'prompt', content: body, textContent, attachments, ...(structuredBlocks.some(x=>x.type==='native_document')?{structuredBlocks}:{}), ...(externalMedia.length?{externalMedia}:{}), legacyOmitted: !body, time, id: node.id,
         model: asString(msg.metadata?.model_slug || msg.metadata?.default_model_slug),
         duration: role === 'assistant' && msg.metadata?.finished_duration_sec != null
           && Number.isFinite(Number(msg.metadata.finished_duration_sec))
