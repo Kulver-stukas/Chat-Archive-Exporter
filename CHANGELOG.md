@@ -1,3 +1,9 @@
+## v0.2.3 rev.1 (0.2.2.8) — Monitoring Core Beta
+
+- Common background event contract, provider ports, Worker routing and logical transport; accepted ChatGPT engine behind compatibility port.
+- Explicit Claude polling enrollment and independent durable Workspace queue, positive verified conversation updates/moves/archive state via Common Vault Writer; no absence-based deletion, automatic originals or independent document/resource lifecycle yet.
+- 139/139 native suites, 2/2 synthetic monitoring UI scenarios, 4/4 CSD UI scenarios; physical browser snapshot blocked by local navigation policy. Authenticated UAT required. CSD, Vault v2 and permissions unchanged. See `release-notes/v0.2.2.8.md`.
+
 ## v0.2.2 rev.5 (0.2.2.7) — CSD Beta
 
 - Shared provider-neutral Common Structured Document v1, addressable native document observations and resource records, typed basic Markdown blocks with preserved normalized source.

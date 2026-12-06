@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const {boot}=require('./provider-bootstrap');
+const b=boot({});const C=b.CAEBackgroundContract,H=b.CAEBackgroundHostFactory;
+const e=C.event({entity:'document',kind:'artifact',action:'updated',evidence:'hint',id:'opaque-artifact',parentId:'chat',at:10,body:'private',accountId:'wrong'});
+assert.equal(e.kind,'artifact');assert.equal(e.parentId,'chat');assert(!('body' in e)&&!('accountId' in e));
+assert.throws(()=>C.event({...e,action:'deleted',evidence:'observed',proof:'provider_inventory'}),/lifecycle/);
+assert.equal(C.event({...e,action:'deleted',evidence:'observed',proof:'provider_lifecycle'}).proof,'provider_lifecycle');
+assert.notEqual(C.identity('chatgpt','same'),C.identity('claude','same'));
+const prev=new Map([['gone',{id:'gone'}],['x',{updated:'1',title:'Old',projectId:'a',projectMembershipKnown:true,archived:true}]]);
+const events=C.changes(prev,[{id:'x',updated:'2',title:'New',projectId:'b',projectMembershipKnown:true,archived:false},{id:'z'}],123);
+assert.deepEqual(Array.from(events,x=>x.action),['updated','moved','unarchived','discovered']);assert(!events.some(x=>x.id==='gone'||x.action==='deleted'));
+assert.throws(()=>C.changes(prev,[{id:'z'},{id:'z'}],123),/identity/);
+(async()=>{const called=[];let url='https://chatgpt.com/';const make=id=>({id,alarm:'alarm-'+id,capabilities:{},startup:async()=>{called.push('start:'+id);if(id==='chatgpt')throw Error('broken');},tick:async()=>called.push('tick:'+id),armTab:async t=>called.push('arm:'+id+':'+t),hint:async(t,v)=>{called.push(['hint',id,t,v]);return {accepted:true};}});
+ const g=make('chatgpt'),cl=make('claude');const h=H.create({registry:b.ChatArchiveProviders,ports:[g,cl],getTab:async id=>({id,url})});await h.startup();assert(called.includes('start:claude'));await h.alarm(cl.alarm);assert(called.includes('tick:claude'));await h.armTab(7);assert(called.includes('arm:chatgpt:7'));url='https://claude.ai/';assert.equal((await h.hint(7,'chatgpt',e)).accepted,false);assert.equal((await h.hint(7,'claude',{...e,evidence:'observed'})).accepted,false);assert.equal((await h.hint(7,'claude',e)).accepted,true);assert(called.some(x=>Array.isArray(x)&&x[1]==='claude'));
+ const legacy=b.CAEChatGPTBackgroundPort;const legacyCalls=[];b.ChatArchiveSync={signal:async(id,m)=>{legacyCalls.push([id,m]);return {accepted:true};}};url='https://chatgpt.com/';const lh=H.create({registry:b.ChatArchiveProviders,ports:[legacy,cl],getTab:async id=>({id,url})});const cid='aaaaaaaa-1111-4222-8333-000000000001';await lh.legacySignal(8,{conversationId:cid,projectId:'p',streaming:false,initial:true,signature:'abc',sampledAt:123});assert.equal(legacyCalls[0][1].conversationId,cid);assert.equal(legacyCalls[0][1].sampledAt,123);assert.equal(legacyCalls[0][1].initial,true);url='https://claude.ai/';assert.equal((await lh.legacySignal(8,{conversationId:cid})).accepted,false);assert.equal(legacyCalls.length,1);
+ console.log('PASS: common semantic events, explicit lifecycle proof, no absence deletion, provider routing, legacy hints and startup isolation');
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -6,6 +6,15 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 The maintainer reports no observed defects in the 0.2.1.2 development candidate so far and approves starting Claude in parallel with targeted modularity work. See [Claude Core plan](docs/development/0.2.2-claude-core.md) and [exporter research](docs/research/2026-12-05-exporter-family-review.md). Preserve existing UI layout; add only the provider logo and automatically resolve the verified active-tab provider. No manual provider selector. This direction supersedes any suggestion of another pre-Claude architecture-only iteration or parallel maintenance line. The five inherited native failures, authenticated acceptance and #22 safety gates remain open. The manifest is not bumped until a new runtime is implemented.
 
+## 0.2.3 rev.1 — Monitoring Core Beta (0.2.2.8)
+
+- [x] Common semantic background events and evidence, provider registration/routing, logical transport and shared Writer capture. Keep ChatGPT compatibility engine and use generic durable polling for Claude.
+- [x] Opt-in scoped Claude polling with positive inventory observations, verified completed revisions, persistent queue/handle, pause/restart/backoff, local edit and partial-inventory safeguards.
+- [x] 139/139 native regression, 2/2 synthetic monitoring UI and 4/4 CSD UI scenarios. Physical browser snapshot blocked by environment; authenticated UAT required.
+- [ ] Consolidate schedulers and UI commands, migrate legacy ChatGPT lifecycle/resource policies through common services with exact parity.
+- [ ] Provider observation ports for live signals and verified independent lifecycle events: chat moves/deletion/archive/restore, report/artifact/file creation/deletion/updates, sources and resources. Require explicit evidence; no absence-based deletion.
+- [ ] Authenticated dual-provider UAT on separate disposable Vaults; then expand Claude originals, lifecycle and sources. CSD Vault migration and full format rendering separate.
+
 ## 0.2.2 rev.5 — CSD Beta (2026-12-06)
 
 Maintainer reports rev.4.1 UAT passed (7/7); base 0.2.2.6 accepted for this intermediate revision before Claude monitoring. See #25, `docs/COMMON_STRUCTURED_DOCUMENT.md` and `release-notes/v0.2.2.7.md`.

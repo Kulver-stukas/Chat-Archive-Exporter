@@ -1,0 +1,6 @@
+/* Wire bindings for the verified read bridge. No legacy API assumptions. */
+(function(root){'use strict';
+ const descriptor=root.ChatArchiveProviders.get('claude'),C=root.ChatArchiveProviderContracts;
+ root.CAEProviderJobProfiles ||= Object.create(null);
+ root.CAEProviderJobProfiles[descriptor.id]=Object.freeze({descriptor,wire:Object.freeze({status:'CAE_STATUS',list:'CAE_LIST',chat:'CAE_GET_CHAT',workspaceSnapshot:'CAE_CONTEXT',libraryInventory:'CAE_LIBRARY_INVENTORY',resourceRead:'CAE_RESOURCE_READ'}),matches:descriptor.matchesUrl,verified:(s,a)=>C.verifiedScope(s,descriptor.id,a)});
+})(globalThis);
