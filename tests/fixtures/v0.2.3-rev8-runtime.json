@@ -5,7 +5,7 @@
   "changes": {
     "contracts/status.js": {
       "rev7": "5ae17404f8e342892f3343d30980e42e91a852b06ed79ed39757662dd6adcd10",
-      "candidate": "0c2c53c6548c3c2f47eea0480cb53823e078a503dc1b018fcde2f806aadcbb13"
+      "candidate": "a98c06c75731a86259563eb10766c91cee984ccb80a90d3efeebcd146a3de00a"
     },
     "lib/archive-jobs.js": {
       "rev7": "711958242437205797f7b500714fcc49f5566a9c8566b918d2d7d1185efa3b02",
@@ -17,7 +17,7 @@
     },
     "lib/trash-jobs.js": {
       "rev7": "40863712090b2b7c4f61114aeac3ad4fe0d0d078eeb19a4f50c6a7bbdf069238",
-      "candidate": "270043cdfde3bfd6d7ff9db5ee6ca698f89d62434e7b124249825b0419577b66"
+      "candidate": "13343784ad910aeb2cf217274e9effec4b8f7b37590368705ff1bc4b253c463d"
     },
     "lib/workspace-snapshot.js": {
       "rev7": "a2f4383c44258d0fdf89efd2d99e8d6671f9c07fe8a077dd30558ebfc2ff752e",
@@ -37,7 +37,7 @@
     },
     "ui/snapshot-vault.js": {
       "rev7": "221e1c3e3ba7778c62d94cde17fc7169e33c9042c8e7d31c129e1fa879bc63ed",
-      "candidate": "49b0620fbd027d727d40a775e64a6e99b091d2f6483d50b1046c8c693690cb22"
+      "candidate": "d4e3da252b1f291468f6479617779df548545b91d1fbdcb358e5f902233e4d95"
     },
     "ui/worker-ui.js": {
       "rev7": "ba190f266804ca133f58385673a1529d8b67f25c0d2f2c96e11fe5824fa5b933",
