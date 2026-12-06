@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const rev6=require('./fixtures/v0.2.3-rev1-runtime.json'),actual6=scan().sort();
+ const hotfix=require('./fixtures/v0.2.3-rev1.1-runtime.json'),latestHotfix=scan().sort();
+ assert.equal(latestHotfix.length,hotfix.runtimeCount,'Unexpected monitoring hotfix runtime file count');
+ for(const [p,h] of Object.entries(hotfix.changes)){assert(latestHotfix.includes(p));assert.notEqual(h.rev1,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed monitoring hotfix delta: '+p);}
+ const rev1Hash=p=>hotfix.changes[p]?.rev1||sha(p);
+ const rev6=require('./fixtures/v0.2.3-rev1-runtime.json'),actual6=latestHotfix.filter(p=>hotfix.changes[p]?.rev1!==null);
  assert.equal(actual6.length,rev6.runtimeCount,'Unexpected rev.1 monitoring runtime file count');
- for(const [p,h] of Object.entries(rev6.changes)){assert(actual6.includes(p));assert.notEqual(h.rev5,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed monitoring delta: '+p);}
- const rev5Hash=p=>rev6.changes[p]?.rev5||sha(p);
+ for(const [p,h] of Object.entries(rev6.changes)){assert(actual6.includes(p));assert.notEqual(h.rev5,h.candidate);assert.equal(rev1Hash(p),h.candidate,'Unreviewed monitoring delta: '+p);}
+ const rev5Hash=p=>rev6.changes[p]?.rev5||rev1Hash(p);
  const rev5=require('./fixtures/v0.2.2-rev5-runtime.json'),actual5=actual6.filter(p=>rev6.changes[p]?.rev5!==null);
  assert.equal(actual5.length,rev5.runtimeCount,'Unexpected rev.5 runtime file count');
  for(const [p,h] of Object.entries(rev5.changes)){assert(actual5.includes(p));assert.notEqual(h.rev41,h.candidate);assert.equal(rev5Hash(p),h.candidate,'Unreviewed rev.5 delta: '+p);}

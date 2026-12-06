@@ -6,6 +6,12 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 The maintainer reports no observed defects in the 0.2.1.2 development candidate so far and approves starting Claude in parallel with targeted modularity work. See [Claude Core plan](docs/development/0.2.2-claude-core.md) and [exporter research](docs/research/2026-12-05-exporter-family-review.md). Preserve existing UI layout; add only the provider logo and automatically resolve the verified active-tab provider. No manual provider selector. This direction supersedes any suggestion of another pre-Claude architecture-only iteration or parallel maintenance line. The five inherited native failures, authenticated acceptance and #22 safety gates remain open. The manifest is not bumped until a new runtime is implemented.
 
+## 0.2.3 rev.1.1 - Monitoring Activation Beta (0.2.2.9)
+
+- [x] Correct Apply acknowledgement, shared provider-aware monitor/widget/badge, immediate check request, scan metrics and scheduler diagnostics, Writer trace attribution.
+- [x] 139/139 native regression, 6/6 synthetic Chromium scenarios; no Vault or permission change.
+- [ ] Repeat authenticated Claude monitoring UAT; collect `CAE-background-monitor-claude.json` on failure. Preserve existing ChatGPT monitoring. See `release-notes/v0.2.2.9.md`.
+
 ## 0.2.3 rev.1 — Monitoring Core Beta (0.2.2.8)
 
 - [x] Common semantic background events and evidence, provider registration/routing, logical transport and shared Writer capture. Keep ChatGPT compatibility engine and use generic durable polling for Claude.

@@ -8,7 +8,7 @@
     if(sender?.id!==chrome.runtime.id)return '';
     const url=String(sender.url||'').split(/[?#]/)[0];
     if(['panel.html','popup.html','options.html'].some(p=>url===chrome.runtime.getURL(p)))return 'ui';
-    if(Number.isInteger(sender.tab?.id)&&sender.frameId===0&&providers.isLegacyUrl(url)&&providers.isLegacyUrl(sender.tab.url||''))return 'chat';
+    if(Number.isInteger(sender.tab?.id)&&sender.frameId===0){const p=providers.resolve(url),t=providers.resolve(sender.tab.url||'');if(p&&p.id===t?.id)return p.id===providers.legacy.id?'chat':p.capabilities.pollingMonitoring?'polling':'';}
     return '';
   }
   async function bounded(stage,work,ms=6000){
@@ -32,7 +32,7 @@
     // Session evidence is only for painting the toolbar after a worker restart.
     // Widget requests continue to verify the provider through ensureBound.
     const key=badgeScopeKey(tabId);
-    chrome.storage.session?.set({[key]:{accountId:b.accountId,url:b.url,at:b.at}}).catch(()=>{});
+    chrome.storage.session?.set({[key]:{accountId:b.accountId,providerId:b.providerId||providers.legacy.id,url:b.url,at:b.at}}).catch(()=>{});
     scheduleIcon();
   }
   async function focusedBadgeAccount(){
@@ -48,21 +48,21 @@
     scheduleIcon();
   }
   async function bindTab(tabId){
-    const tab=await chrome.tabs.get(tabId);if(!providers.isLegacyUrl(tab?.url)||tab.discarded)throw Error('Open an authenticated ChatGPT tab.');
-    const bridge=await bounded('ChatGPT bridge',()=>root.ChatArchiveTabBootstrap.ensure(tabId),8000);
-    if(bridge?.ok===false)throw Object.assign(Error('ChatGPT bridge unavailable.'),{code:'BRIDGE_UNAVAILABLE'});
+    const tab=await chrome.tabs.get(tabId),p=providers.resolve(tab?.url);if(!p||tab.discarded)throw Error('Open an authenticated provider tab.');
+    const bridge=await bounded('Provider bridge',()=>root.ChatArchiveTabBootstrap.ensure(tabId),8000);
+    if(bridge?.ok===false)throw Object.assign(Error('Provider bridge unavailable.'),{code:'BRIDGE_UNAVAILABLE'});
     const rpc=root.ChatArchiveSyncRPC.connect(tabId,25000);
     try{
       const s=await rpc.call('CAE_STATUS',{force:true});
-      if(!providers.verified(s))throw Object.assign(Error('Workspace could not be verified.'),{code:'WORKSPACE_UNVERIFIED'});
+      if(!providers.bind(tab.url,s).ok)throw Object.assign(Error('Workspace could not be verified.'),{code:'WORKSPACE_UNVERIFIED'});
       const current=await chrome.tabs.get(tabId);if(current.url!==tab.url)throw Error('Tab changed during verification.');
-      const b={accountId:s.accountId,display:String(s.display||'Workspace').slice(0,150),url:tab.url,at:Date.now()};
+      const b={providerId:p.id,accountId:s.accountId,currentId:s.currentId||null,display:String(s.display||'Workspace').slice(0,150),url:tab.url,at:Date.now()};
       rememberBinding(tabId,b);return b;
     }finally{rpc.close();}
   }
   async function ensureBound(sender){
     const tabId=sender.tab?.id;
-    if(!Number.isInteger(tabId))throw Error('A verified ChatGPT tab is required.');
+    if(!Number.isInteger(tabId))throw Error('A verified provider tab is required.');
     const b=bindings.get(tabId);
     if(b?.url===sender.tab.url&&Date.now()-b.at<bindingLifetime)return b;
     // MV3 workers lose Map state when suspended. Recheck account identity on
@@ -94,6 +94,7 @@
       monitoringSummary:'Workspace verification temporarily unavailable. Retrying automatically.',
       connectionCode:['AUTH_REQUIRED','SESSION_TIMEOUT','NETWORK_ERROR','SESSION_INVALID_RESPONSE','WORKSPACE_UNVERIFIED','BRIDGE_UNAVAILABLE'].includes(e?.code)?e.code:'CONNECTION_UNAVAILABLE',reconnecting:true};}
     if(b.url!==sender.tab.url)return {verified:false,label:'Workspace changed',busy:false};
+    if(b.providerId&&b.providerId!==providers.legacy.id)return pollingWidget(b);
     const results=await Promise.allSettled([
       bounded('Manual job status',()=>root.ChatArchiveManualJobs.inspect()),
       bounded('Library status',()=>root.ChatArchiveLibraryJobs.inspect(b.accountId,false)),
@@ -136,6 +137,21 @@
       syncVault:sync?.vaultName||'',syncSince:sync?.since||null,syncMessage:safeLine(sync?.message||''),
       logs:{manual:savedManual?[history.manual.summary]:formatLogs(m?.logs,12),inventory:savedLibrary?[history.library.summary]:formatLogs(library?.events,12),monitoring:formatLogs(sync?.logs,16)}};
   }
+  async function pollingState(b){
+    const p=root.CAEBackgroundHost?.port(b.providerId);if(!p?.inspectCached)throw Error('Monitoring status unavailable.');
+    return bounded('Monitoring status',()=>p.inspectCached(b.accountId));
+  }
+  async function pollingWidget(b){
+    const [sync,manual]=await Promise.all([pollingState(b).catch(()=>null),bounded('Manual job status',()=>root.CAEWorkspaceSnapshot.cachedInspect(b.providerId,b.accountId)).catch(()=>null)]);
+    const a=U.pollingActivity(manual,sync),V=root.CAEProviderStorageProfiles?.[b.providerId]?.writer();let vault='Not connected',vaultPermission='no_handle';
+    try{const dir=await bounded('Vault handle lookup',()=>V.restoreWorkspaceDirectory(b.accountId));if(dir){const v=await bounded('Vault permission check',()=>V.permissionState(dir));vaultPermission=v.state;vault=String(dir.name||'Vault')+' - '+(v.state==='granted'?'Connected':v.state);}}catch{vault='Access status unavailable';vaultPermission='unknown';}
+    return {verified:true,workspace:b.display,canExport:!!b.currentId,label:a.label,badge:a.code,symbol:a.symbol,badgeColor:a.color,icon:a.icon,busy:a.busy,monitoring:sync?.enabled??null,vault,vaultPermission,
+      task:U.running(manual)?{kind:'Manual export',done:manual.cursor||0,total:manual.total||0}:null,
+      monitoringSummary:sync?.enabled?'Polling Beta · '+(sync.alarmArmed?'scheduler armed':'scheduler not verified'):sync?'Monitoring disabled':'Monitoring status unavailable',
+      manualSummary:manual?U.humanStatus(manual)+' · '+(manual.counts?.saved||0)+' saved':'No manual job recorded.',librarySummary:'Independent Library monitoring not available.',
+      syncSummary:sync?.enabled?(sync.status+' · '+(sync.queue||0)+' queued · '+(sync.counts?.saved||0)+' saved'):sync?'Off':'Unknown',syncMessage:sync?.lastCode||'',
+      logs:{manual:[],inventory:[],monitoring:(sync?.events||[]).slice(-12).map(e=>new Date(e.at).toLocaleTimeString()+' '+e.entity+' '+e.action)}};
+  }
   async function vaultChatList(accountId,display){
     const C=root.CAEUIChatListCache;
     if(!C||!root.ChatArchiveLibraryStore.validId(accountId))throw Error('Invalid workspace.');
@@ -157,7 +173,7 @@
     return C.fromIndex(ledger,mirror,accountId,prefix);
   }
   async function ensureWidget(tabId){
-    const t=await chrome.tabs.get(tabId);if(!providers.isLegacyUrl(t?.url)||t.discarded)throw Error('Activate a ChatGPT tab first.');
+    const t=await chrome.tabs.get(tabId);if(!(providers.isLegacyUrl(t?.url)||providers.resolve(t?.url)?.capabilities.pollingMonitoring)||t.discarded)throw Error('Activate a supported provider tab first.');
     await chrome.scripting.executeScript({target:{tabId,frameIds:[0]},files:['lib/content-runtime.js','ui/widget.js'],world:'ISOLATED'});
     return t;
   }
@@ -173,24 +189,31 @@
   async function icon(){
     if(iconBusy){iconAgain=true;return;}iconBusy=true;
     try{
-      const [m,records,local,account]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),
-        chrome.storage.local.get('cae.background.v2'),focusedBadgeAccount()]);
+      const [focused]=await chrome.tabs.query({active:true,lastFocusedWindow:true});const d=providers.resolve(focused?.url);
+      let status,caption='All workspaces';
+      if(d?.capabilities.pollingMonitoring){
+        caption=d.displayName+' · Current workspace';
+        try{let b=bindings.get(focused.id);if(!b||b.url!==focused.url||Date.now()-b.at>=bindingLifetime){b=(await ensureBound({tab:focused}));}if(b.providerId!==d.id)throw Error('Provider changed.');const [sync,manual]=await Promise.all([pollingState(b),root.CAEWorkspaceSnapshot.cachedInspect(b.providerId,b.accountId).catch(()=>null)]);status=U.pollingActivity(manual,sync);}catch{status=U.pollingActivity(null,null);}
+      }else{
+      const [m,records,local,account]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),chrome.storage.local.get('cae.background.v2'),focusedBadgeAccount()]);caption=account?'Current workspace':'All workspaces';
       const sync=local['cae.background.v2']?.workspaces||{};
-      const status=account
+      status=account
         ?U.activity(m?.accountId===account?m:null,records.find(c=>c.account_id===account),sync[account])
         :U.indicator([U.activity(m,null,null),...records.map(c=>U.activity(null,c,null)),...Object.values(sync).map(c=>U.activity(null,null,c))]);
+      }
+      if(d?.capabilities.pollingMonitoring){const [current]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(current?.id!==focused.id||current.url!==focused.url){iconAgain=true;return;}}
       if(chrome.action?.setIcon)await chrome.action.setIcon({path:{16:'icons/cae-'+status.icon+'-16.png',32:'icons/cae-'+status.icon+'-32.png'}});
       if(chrome.action?.setBadgeBackgroundColor)await chrome.action.setBadgeBackgroundColor({color:status.color});
       if(chrome.action?.setBadgeTextColor)await chrome.action.setBadgeTextColor({color:'#ffffff'});
       if(chrome.action?.setBadgeText)await chrome.action.setBadgeText({text:status.code});
-      if(chrome.action?.setTitle)await chrome.action.setTitle({title:'Chat Archive Exporter - '+(account?'Current workspace':'All workspaces')+' · '+status.label});
+      if(chrome.action?.setTitle)await chrome.action.setTitle({title:'Chat Archive Exporter - '+caption+' · '+status.label});
     }catch(e){console.warn('CAE status icon:',e?.message||e);}finally{iconBusy=false;if(iconAgain){iconAgain=false;scheduleIcon();}}
   }
   function scheduleIcon(){clearTimeout(iconTimer);iconTimer=setTimeout(icon,180);}
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&['cae.manual-status.v2','cae.library-status.v2','cae.background.v2'].some(k=>changes[k]))scheduleIcon();
+    if(area==='local'&&Object.keys(changes).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2'].includes(k)||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')))scheduleIcon();
     if(area==='local'&&changes[U.KEY]?.newValue?.widgetEnabled){
-      chrome.tabs.query({url:providers.legacy.hostPatterns}).then(async tabs=>{
+      chrome.tabs.query({url:providers.list().filter(p=>p.id===providers.legacy.id||p.capabilities.pollingMonitoring).flatMap(p=>p.hostPatterns)}).then(async tabs=>{
         for(const tab of tabs)if(tab.id&&!tab.discarded)await ensureWidget(tab.id).catch(()=>{});
       }).catch(()=>{});
     }
@@ -203,11 +226,12 @@
     if(!message?.type?.startsWith('CAE_UI_')||sender.id!==chrome.runtime.id)return false;
     const context=contextOf(sender);
     if(!context||message.target)return false;
-    const fromPage=context==='chat';
+    const fromPage=context==='chat'||context==='polling';
     let work;
     try{
       if(message.type==='CAE_UI_BIND'&&!fromPage){
         work=chrome.tabs.get(message.tabId).then(t=>{
+          if(providers.resolve(t.url)?.capabilities.pollingMonitoring)return bindTab(t.id).then(()=>({ok:true}));
           if(providers.isLegacyUrl(t.url)&&message.observed&&root.ChatArchiveLibraryStore.validId(message.accountId))
             rememberBinding(t.id,{accountId:message.accountId,display:String(message.display||'Workspace').slice(0,150),url:t.url,at:Date.now()});
           return {ok:true};
@@ -225,7 +249,7 @@
       }else if(message.type==='CAE_UI_OPEN_PANEL'&&fromPage){
         const mode=['all','library','monitor','settings'].includes(message.mode)?message.mode:'all',windowId=sender.tab.windowId;
         // Opening remains directly tied to the user's click; no async provider call.
-        const saving=chrome.storage.session.set({['cae.ui.intent.'+windowId]:{mode,at:Date.now(),nonce:crypto.randomUUID()}});
+        const providerId=providers.resolve(sender.tab.url)?.id;const saving=chrome.storage.session.set({['cae.ui.intent.'+windowId]:{mode,providerId,windowId,at:Date.now(),nonce:crypto.randomUUID()}});
         const opening=chrome.sidePanel.open({windowId});
         work=Promise.all([saving,opening]).then(()=>({opened:true}));
       }else return false;

@@ -1,0 +1,69 @@
+{
+  "runtimeCount": 136,
+  "changes": {
+    "lib/background-host.js": {
+      "rev1": "b9fb97001b11f16ff4b2ca73c1826e7339f7245fa6388db11821787cac3f80c9",
+      "candidate": "e45dbc4d17e1dcf1ff20b73bbe736059a3092ca817211eaaac23156533883c8b"
+    },
+    "lib/background-monitor.js": {
+      "rev1": "94875dd7082e7747c3a07ed3c5f45084e2c6d312d4bd2fd37a66e838b505deb4",
+      "candidate": "44f332b18081f3a73ba4238750e47e36feeed98e21ede3b3e3457bd73816bcab"
+    },
+    "lib/vault.js": {
+      "rev1": "7e901f45a7b3a751935ecdb032ab489f2e9d4191e59c187bcc01ce6d2a9c567e",
+      "candidate": "0751603420f771ea22040db4b9f947b70caa56521bf70d600d6607a13104d935"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev1": "d093c261c63c77daf5007ca5f4dbc67573905fdf539be2dd6064b963cd1c512a",
+      "candidate": "ddd5e7fee63474bbb97fde4985fa3577d8c2ff5c8fbf0e109c4c6f1e5bd4547b"
+    },
+    "manifest.json": {
+      "rev1": "7e4955c931cdf350ddf61dee22353c44e09d52088626c158bb19caf93fa54b95",
+      "candidate": "e747b66b54a99c06ff3585ac97b19ac09e68dd7a8fcf9d6f49037a7253108253"
+    },
+    "options.html": {
+      "rev1": "6e40e8c7849bc8d4d397fddf29e75b3d09295d2f4d8a140dfbfddf37298cdca3",
+      "candidate": "b17f2a22c771d67fc59d2f1a2b84144693df3714673768d25e872c705035ef05"
+    },
+    "panel.html": {
+      "rev1": "cdcda7d31d8527bc9b55669a9b527c5798af2fa8a912df5a290ce3fa6b7cb1be",
+      "candidate": "340836f3fbb1eda2fc0cc8d6805427578d2377e1c0a94d91dafb01c7d2e404b2"
+    },
+    "popup.html": {
+      "rev1": "79c579659598a1be4a07984e375c85a68052b6a97e3b896f641633b4eb959634",
+      "candidate": "70e1a72e3e3705e9c16d20b095abaa2a01ae02fc2f33893b5fe4a6b4f8b1aa6f"
+    },
+    "providers/claude/background-profile.js": {
+      "rev1": "f47d7d9266187bbeda4fb3d6d6dea19dd5e9278027ecb11258243a5ba8607f79",
+      "candidate": "8113d5832b5dc6849635e215840dae49cd49856457f29652e8e538efaa33061e"
+    },
+    "providers/claude/descriptor.js": {
+      "rev1": "f0b7028f927cc4121bd98a647b83b2166f0e5507fefefef14757798d3c7cfc9f",
+      "candidate": "1b4996ead168f7e484b889e30fc6079df84b4984e92b5ab0c74c394335e41c79"
+    },
+    "ui/polling-monitor.js": {
+      "rev1": "5884889f7159b063def3de824c8d85b7f55da30d913583140b42cd173bda08f1",
+      "candidate": "815a03618fc8f9363430f8512526f4f90a73d8d001d571908e9a105f2fa4e464"
+    },
+    "ui/provider-shell.js": {
+      "rev1": "6c40974ed9469048f43794cf3b821090be39dd33c33b66116c842dfbadb4c431",
+      "candidate": "325c3a000ad4aa82140076ac733710c07e74d7ac9a75737f6179b231311ce37e"
+    },
+    "ui/state.js": {
+      "rev1": "38d32127258004f45c8bdd27250932c5e332d19df0497e390974a639d93f4a76",
+      "candidate": "f2dceb51e5a6e42b344f5ac9f6d5ec7513dc396aa92140ce26454d3f042e92bf"
+    },
+    "ui/widget.js": {
+      "rev1": "12ef5cc9958c18288d5800de1ff23f3b7df215f276d64227742a48c109be0a91",
+      "candidate": "decaa7b4ddfd0f8efeed78a7d38703eb119da2b255527e812747c14abb3ec83c"
+    },
+    "ui/worker-ui.js": {
+      "rev1": "fb4d68d5ec7a999521a6e27c1cff0e1b8f9d1b7b1794cce9bf1a6c25ca2f416a",
+      "candidate": "cf90a1b1a7e1dc26a934b4309e7e4630c594d8959539beb57e0c56e91caa2552"
+    },
+    "worker.js": {
+      "rev1": "084de256daeadcb851e8383c2311e16b8ab1e4d15554e5da82d46e8eede380b9",
+      "candidate": "295eac474fd6dd7aa42295e1cf499a8ddda797c176e61f7327451633c8845797"
+    }
+  }
+}

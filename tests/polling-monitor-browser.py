@@ -4,7 +4,7 @@ import ast,re
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 mock=next(ast.literal_eval(n.value) for n in ast.parse((root/'tests/shared-archive-ui-browser.py').read_text()).body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='mock' for t in n.targets))
-patch=r'''(()=>{let state={enabled:false,status:'paused',enrollment:'tracked_and_new',queue:0,counts:{},events:[]};const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async m=>{if(!m.type.startsWith('CAE_BACKGROUND_'))return send(m);mock.calls.push(m);if(m.type==='CAE_BACKGROUND_ENABLE')state={...state,enabled:true,status:'active',enrollment:m.options.enrollment};if(m.type==='CAE_BACKGROUND_PAUSE')state={...state,enabled:false,status:'paused'};return {ok:true,result:state};};})();'''
+patch=r'''(()=>{let state={enabled:false,status:'paused',alarmArmed:false,enrollment:'tracked_and_new',queue:0,counts:{},events:[]};const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async m=>{if(!m.type.startsWith('CAE_BACKGROUND_'))return send(m);mock.calls.push(m);if(m.type==='CAE_BACKGROUND_ENABLE')state={...state,enabled:true,status:'active',alarmArmed:true,enrollment:m.options.enrollment};if(m.type==='CAE_BACKGROUND_PAUSE')state={...state,enabled:false,status:'paused',alarmArmed:false};return {ok:true,result:state};};})();'''
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  for surface in ('panel','popup'):
@@ -15,21 +15,21 @@ with sync_playwright() as p:
    if f!='panel.js':page.add_script_tag(content=(root/f).read_text())
   page.evaluate("""()=>{const original=CAEProviderStorageProfiles.claude,h={name:'Fixture Vault'};CAEProviderStorageProfiles.claude={...original,writer:()=>({restoreWorkspaceDirectory:async()=>h,restoreDirectory:async()=>h,permissionState:async()=>({state:'granted'})})};ChatArchiveVaultDiagnostics.appendFor=async()=>{};CAEProviderShell.start(()=>{throw Error('Unexpected legacy controller')});}""")
   page.wait_for_function("document.querySelector('#scope').textContent.includes('Fixture User')")
-  page.locator('#openSettings').click();page.wait_for_function("!document.querySelector('#syncApply').disabled")
+  page.locator('#openSettings').click();page.wait_for_function("!document.querySelector('#syncEnabled').disabled");assert page.locator('#syncApply').is_disabled()
   assert not page.locator('#syncEnabled').is_checked();assert page.locator('#syncScope').input_value()=='workspace';assert page.locator('#syncScope').is_disabled() and page.locator('#syncSources').is_disabled()
   assert not page.evaluate("mock.calls.some(m=>m.type==='CAE_BACKGROUND_ENABLE')")
   enrollment='tracked' if surface=='panel' else 'tracked_and_new'
   if surface=='panel':page.locator('#syncEnrollment').select_option(enrollment)
   else:assert not page.locator('#syncEnrollment').is_visible()
-  page.locator('#syncEnabled').check();page.locator('#syncApply').click()
-  page.wait_for_function("document.querySelector('#syncStatus').textContent.includes('active')")
+  page.locator('#syncEnabled').check();assert page.locator('#syncApply').is_enabled();page.locator('#syncApply').click()
+  page.wait_for_function("document.querySelector('#syncStatus').textContent.includes('active')");assert page.locator('#syncApply').is_disabled();assert page.locator('#pollingSettingsStatus').is_visible();assert 'Monitoring enabled' in page.locator('#pollingSettingsStatus').inner_text();assert page.locator('#widgetEnabled').is_enabled()
   assert page.evaluate("mock.calls.some(m=>m.type==='CAE_BACKGROUND_ENABLE'&&m.options.provider==='claude'&&m.options.account===mock.scope.accountId&&m.options.tabId===1&&m.options.enrollment==='"+enrollment+"')")
   if surface=='panel':
-   page.locator('#serviceBack').click();page.locator('#modeMonitor').click();page.locator('#syncPause').click()
+   page.locator('#serviceBack').click();page.locator('#modeMonitor').click();assert page.locator('#pollingScanDetails').is_visible();assert 'armed' in page.locator('#pollingScanDetails').inner_text();assert page.locator('#pollingDiagnostics').is_enabled();page.locator('#syncPause').click()
   else:
    page.locator('#syncEnabled').uncheck();page.locator('#syncApply').click()
   page.wait_for_function("document.querySelector('#syncStatus').textContent.includes('paused')")
   assert page.evaluate("mock.calls.some(m=>m.type==='CAE_BACKGROUND_PAUSE'&&m.options.account===mock.scope.accountId)")
-  assert not errors,errors
+  assert page.locator('#syncApply').is_disabled();assert not errors,errors
   page.close();print('PASS:',surface,'explicit scoped enable, enrollment and pause; unavailable controls disabled',flush=True)
  b.close()

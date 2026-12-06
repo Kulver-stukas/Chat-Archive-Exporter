@@ -3,8 +3,9 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const event=()=>({f:[],addListener(fn){this.f.push(fn)},fire(...args){this.f.forEach(fn=>fn(...args))}});
 const session={};let focusedTab=null;
 let lastIntent=null,manual=null,library=[],background={workspaces:{}},icons=[],badges=[],colors=[],titles=[],opens=[],remote=0,widgetMessages=[];
+let polling=false,pollState={enabled:true,status:'idle',alarmArmed:true,queue:0,counts:{}},pollAccount='claude-workspace',pollReads=0;
 const chrome={runtime:{id:'ext',onMessage:event(),getURL:p=>'chrome-extension://ext/'+p},storage:{onChanged:event(),local:{get:async()=>({'cae.background.v2':background})},session:{get:async k=>({[k]:session[k]}),remove:async k=>{delete session[k];},set:async x=>{Object.assign(session,x);if(Object.keys(x).some(k=>k.startsWith('cae.ui.intent.'))){opens.push('intent');lastIntent=x;}}}},
- tabs:{get:async id=>({id,windowId:1,url:'https://chatgpt.com/c/aaaaaaaa-1111-2222-3333-444444444444'}),onUpdated:event(),onRemoved:event(),onActivated:event(),
+ tabs:{get:async id=>({id,windowId:1,url:polling?'https://claude.ai/chat/aaaaaaaa-1111-2222-3333-444444444444':'https://chatgpt.com/c/aaaaaaaa-1111-2222-3333-444444444444'}),onUpdated:event(),onRemoved:event(),onActivated:event(),
   sendMessage:async (id,m)=>{widgetMessages.push(m.type);return {shown:m.type==='CAE_UI_WIDGET_SHOW'}},query:async query=>query.active&&focusedTab?[focusedTab]:[],create:async()=>{}},
  scripting:{executeScript:async()=>{}},windows:{update:async()=>{}},
  action:{setIcon:async x=>icons.push(x.path[16]),setTitle:async x=>titles.push(x.title),setBadgeText:async x=>badges.push(x.text),
@@ -16,7 +17,7 @@ const ctx={chrome,globalThis:null,Map,Set,Date,console,setTimeout,clearTimeout,c
  ChatArchiveVault:{restoreWorkspaceDirectory:async()=>null},
  ChatArchivePaths:{createLayout:()=>({prefix:'ChatGPT/Workspace'})},
  ChatArchiveSyncSpool:{readMirror:async(account,prefix)=>({schema:'cae.background-mirror.v1',account,prefix,verified_at:'2026-11-18T17:00:00Z',chats:{'aaaaaaaa-1111-2222-3333-444444444444':{conversation_id:'aaaaaaaa-1111-2222-3333-444444444444',title:'Stored in Vault',path:prefix+'/stored.md'}},known:[]})},
- ChatArchiveSyncRPC:{connect:()=>({call:async()=>{remote++;return {observed:true,accountId:'workspace',display:'Workspace'}},close(){}})}};
+ ChatArchiveSyncRPC:{connect:()=>({call:async()=>{remote++;return polling?{providerId:'claude',observed:true,accountId:pollAccount,display:'Claude fixture',currentId:'a'}:{observed:true,accountId:'workspace',display:'Workspace'}},close(){}})}};
 ctx.globalThis=ctx;vm.createContext(ctx);require('./provider-bootstrap').boot(ctx);
 for(const f of ['state.js','chat-list-cache.js','worker-ui.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../ui',f),'utf8'),ctx);
 const wait=()=>new Promise(r=>setTimeout(r,250));
@@ -84,5 +85,19 @@ const send=(m,sender)=>new Promise(resolve=>{const ret=chrome.runtime.onMessage.
  await send({type:'CAE_UI_OPEN_PANEL',mode:'settings'},sender);assert.equal(lastIntent['cae.ui.intent.1'].mode,'settings');assert.deepEqual(opens,['intent','open','intent','open']);
  await send({type:'CAE_UI_TOGGLE_WIDGET',tabId:11},ui);assert(widgetMessages.includes('CAE_UI_WIDGET_TOGGLE'));
  chrome.tabs.onUpdated.fire(11,{url:'https://chatgpt.com/'});assert.equal((await send({type:'CAE_UI_WIDGET_STATUS'},sender)).result.verified,true,'after a binding reset, STATUS alone restores it');assert.equal(remote,3);
+ // Same widget and toolbar must project the polling port, never legacy aggregate state.
+ polling=true;const claude={id:'ext',url:'https://claude.ai/chat/aaaaaaaa-1111-2222-3333-444444444444',frameId:0,tab:{id:22,windowId:1,url:'https://claude.ai/chat/aaaaaaaa-1111-2222-3333-444444444444'}};
+ ctx.CAEBackgroundHost={port:p=>p==='claude'?{inspectCached:async a=>{assert.equal(a,pollAccount);pollReads++;return pollState;}}:null};
+ ctx.CAEWorkspaceSnapshot={cachedInspect:async(p,a)=>{assert.equal(p,'claude');assert.equal(a,pollAccount);return null;}};
+ ctx.CAEProviderStorageProfiles={claude:{writer:()=>({restoreWorkspaceDirectory:async a=>{assert.equal(a,pollAccount);return {name:'Claude Vault'};},permissionState:async()=>({state:'granted'})})}};
+ focusedTab=claude.tab;const cv=(await send({type:'CAE_UI_WIDGET_STATUS'},claude)).result;assert(cv.verified);assert.equal(cv.workspace,'Claude fixture');assert.equal(cv.badge,'IDLE');assert.equal(cv.vaultPermission,'granted');
+ await wait();assert.equal(badges.at(-1),'IDLE');assert(titles.at(-1).includes('Claude'));
+ pollState={...pollState,status:'running'};chrome.storage.onChanged.fire({'cae.background-monitor.v1.fixture':{}},'local');await wait();assert.equal(badges.at(-1),'REC');
+ pollState={...pollState,status:'waiting',lastCode:'VAULT_BUSY'};chrome.storage.onChanged.fire({'cae.background-monitor.v1.fixture':{}},'local');await wait();assert.equal(badges.at(-1),'WAIT');
+ pollState={...pollState,status:'waiting',lastCode:'WAIT_TAB'};chrome.storage.onChanged.fire({'cae.background-monitor.v1.fixture':{}},'local');await wait();assert.equal(badges.at(-1),'ATT');
+ pollState={...pollState,enabled:false,status:'paused'};chrome.storage.onChanged.fire({'cae.background-monitor.v1.fixture':{}},'local');await wait();assert.equal(badges.at(-1),'MAN','Claude pause must not display ChatGPT enabled state');
+ assert.equal(await send({type:'CAE_UI_CHAT_CACHE',accountId:'workspace'},claude),null);assert(pollReads>0);
+ await send({type:'CAE_UI_OPEN_PANEL',mode:'monitor'},claude);assert.equal(lastIntent['cae.ui.intent.1'].providerId,'claude');assert.equal(lastIntent['cae.ui.intent.1'].windowId,1);assert.equal(lastIntent['cae.ui.intent.1'].mode,'monitor');
+ await send({type:'CAE_UI_SHOW_WIDGET',tabId:22},ui);assert(widgetMessages.includes('CAE_UI_WIDGET_SHOW'));
  console.log('PASS: UI worker rebinds after worker/cache loss, native REC/IDLE badges, canceled Save neutrality, scoped sanitized monitor status, widget toggle, no core writes');
 })().catch(e=>{console.error(e);process.exitCode=1});

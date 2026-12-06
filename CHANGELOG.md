@@ -1,3 +1,8 @@
+## v0.2.3 rev.1.1 (0.2.2.9) - Monitoring Activation Beta
+
+- Claude Worker-acknowledged Apply/monitor state, early check and diagnostic counters, verified provider toolbar/widget routing, corrected Writer provenance; preserve queue on repeated enable. No Vault schema or permission changes.
+- 139/139 native suites, 6/6 synthetic Chromium scenarios. Authenticated UAT pending; see `release-notes/v0.2.2.9.md`.
+
 ## v0.2.3 rev.1 (0.2.2.8) — Monitoring Core Beta
 
 - Common background event contract, provider ports, Worker routing and logical transport; accepted ChatGPT engine behind compatibility port.

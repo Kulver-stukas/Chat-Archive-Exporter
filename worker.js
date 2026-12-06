@@ -5,6 +5,7 @@ importScripts('lib/export-selection.js','lib/export-preferences.js','lib/markdow
   'providers/chatgpt/library-inventory.js','lib/library-policy.js','lib/library-store.js','lib/library-vault.js','lib/library-jobs.js','lib/resource-catalog.js','lib/workspace-snapshot.js');
 importScripts('contracts/background.js','lib/background-host.js','lib/background-monitor.js','providers/chatgpt/background-profile.js','providers/claude/background-profile.js');
 const background=globalThis.CAEBackgroundHostFactory.create({registry:globalThis.ChatArchiveProviders,ports:[globalThis.CAEChatGPTBackgroundPort,globalThis.CAEClaudeBackgroundPort].filter(Boolean),getTab:id=>chrome.tabs.get(id)});
+globalThis.CAEBackgroundHost=background;
 const legacyBackground=globalThis.ChatArchiveProviders.legacy.id;
 
 /* Options pages can have a sender.tab. Require an allowlisted UI or top-level provider script. */
@@ -27,10 +28,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if(message?.type?.startsWith('CAE_BACKGROUND_')){
     if(context!=='ui')return false;
-    const action={CAE_BACKGROUND_ENABLE:'enable',CAE_BACKGROUND_PAUSE:'pause',CAE_BACKGROUND_STATUS:'inspect'}[message.type],o=message.options||{};
+    const action={CAE_BACKGROUND_ENABLE:'enable',CAE_BACKGROUND_PAUSE:'pause',CAE_BACKGROUND_STATUS:'inspect',CAE_BACKGROUND_CHECK:'scanNow'}[message.type],o=message.options||{};
     // Legacy settings keep their established wire until UI migration.
     if(!action||background.port(o.provider)?.capabilities.monitoring!=='polling_beta')return false;
-    Promise.resolve().then(()=>background.command(o.provider,action,o)).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code}));return true;
+    Promise.resolve().then(()=>background.command(o.provider,action,o)).then(result=>{sendResponse({ok:true,result});if(action==='enable'||action==='scanNow')background.alarm(background.port(o.provider).alarm).catch(console.warn);},e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code}));return true;
   }
   if(message?.type?.startsWith('CAE_SNAPSHOT_')){
     if(context!=='ui')return false;

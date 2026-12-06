@@ -52,7 +52,12 @@
     const state={busy,blocked,waiting,monitoring:!!(library?.enabled||sync?.enabled)};
     return {...state,...indicator([state])};
   }
+  function pollingActivity(manual,sync){
+    if(!sync)return {icon:'attention',code:'?',symbol:'?',color:'#58636b',label:'Monitoring status unavailable',busy:false,monitoring:null};
+    const state={busy:running(manual)||sync.enabled&&sync.status==='running',monitoring:sync.enabled===true,blocked:sync.enabled===true&&(sync.alarmArmed===false||sync.status==='waiting'&&sync.lastCode!=='VAULT_BUSY'||sync.counts?.conflict>0),waiting:sync.enabled===true&&sync.status==='waiting'&&sync.lastCode==='VAULT_BUSY'};
+    return {...state,...indicator([state])};
+  }
   function selection(ids,selected){const count=ids.filter(id=>selected.has(id)).length;return {count,checked:ids.length>0&&count===ids.length,mixed:count>0&&count<ids.length};}
-  const api={KEY,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,indicator,selection};root.CAEUIState=api;
+  const api={KEY,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);
