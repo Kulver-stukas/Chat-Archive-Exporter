@@ -53,8 +53,8 @@
       addProject(j,projectId,project);
       const out={...item,title:chat.title,project,projectId,gptId,gptName,archived:chat.archiveObserved===true?chat.archived===true:Boolean(item.archived),
         ...(j.mode==='current'?{created:chat.created,updated:chat.updated}:{})};const path=layout(j).chatPath(out);
-      const text=root.ChatArchiveNormalize.renderMarkdown({...chat,projectId,archived:out.archived},
-        {workspace:j.display,project,gptId,gptName,exportedAt});
+      const document=root.CAECSDCore.compile({...chat,projectId,archived:out.archived},{providerId:'chatgpt',workspace:j.display,workspaceId:j.account,exportedAt,archive:true});
+      const text=root.ChatArchiveNormalize.renderDocument(document,{workspace:j.display,project,gptId,gptName,exportedAt});
     return {out,path,text};
   }
   const wire=Object.freeze({"status":"CAE_STATUS","list":"CAE_LIST","chat":"CAE_GET_CHAT","workspaceSnapshot":"CAE_CONTEXT","backgroundPage":"CAE_BG_PAGE","conversationLifecycle":"CAE_CONVERSATION_LIFECYCLE","libraryInventory":"CAE_LIBRARY_INVENTORY","libraryPage":"CAE_LIBRARY_PAGE","sourceStart":"CAE_SOURCE_START","sourceRead":"CAE_SOURCE_READ","sourceClose":"CAE_SOURCE_CLOSE","attachmentStart":"CAE_ATTACHMENT_START","assetStart":"CAE_ASSET_START"});

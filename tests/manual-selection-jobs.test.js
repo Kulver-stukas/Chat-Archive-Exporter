@@ -131,7 +131,7 @@ const mdEntry=async(e,id)=>(await e.S.entries(id)).find(r=>r.entryId.startsWith(
   await e.C.tick();stored=await e.S.get(o.requestId);rec=await e.S.entry(o.requestId,'selection-snapshot');
   assert.equal(stored.phase,'attachments','committed checkpoint survives an exception after stage');
   assert.equal(e.calls.filter(x=>x.type==='CAE_GET_CHAT').length,1);
-  const changed=JSON.parse(await rec.blob.text());changed.messages[0].textContent='CORRUPTED SELECTED TEXT';
+  const changed=JSON.parse(await rec.blob.text());assert.equal(changed.schema,'cae.csd-core.v1');changed.document.messages[0].children[0].text='CORRUPTED SELECTED TEXT';
   await snapshotStage(stored,'selection-snapshot',rec.path,new Blob([JSON.stringify(changed)]),{sha256:rec.sha256,internal:true,store:false});
   e.reload();e.advance(70000);j=await e.drain();assert.equal(j.status,'failed',JSON.stringify(j));
   assert.equal(e.downloads.length,0);assert.equal(starts(e).length,0);assert.equal((await e.S.entries(o.requestId)).length,0);

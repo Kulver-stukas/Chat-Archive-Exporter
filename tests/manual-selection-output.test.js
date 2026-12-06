@@ -145,5 +145,25 @@ function unpack(bytes,crc){
   assert.equal(files.size,2);report=JSON.parse(files.get('export-report.json'));assert.equal(report.partial,true);assert.equal(report.counts.cancelled,2);
   assert.equal(e.calls.filter(c=>c.type==='CAE_ATTACHMENT_START').length,0);
   await runtime.command('CAE_MANUAL_RELEASE',o.requestId);
+  // The same durable delivery path produces actual JSON/HTML, with the same
+  // filters and verified companion files. No internal checkpoint is exported.
+  for(const format of ['json','html'])for(const withFiles of [false,true]){
+    e=createEnvironment();o=fixture(e,'job-format-'+format+'-'+withFiles+'-12345',{uploadedFiles:withFiles,generatedFiles:withFiles});o.documentFormat=format;
+    await e.submit(o);j=await e.drain();assert.equal(j.status,'download_pending',JSON.stringify(j));
+    runtime=offscreen(e);reply=await runtime.command('CAE_MANUAL_PREPARE',o.requestId);assert(reply.ok,JSON.stringify(reply));
+    const ext=format==='json'?'.csd.json':'.html';
+    if(withFiles){assert(reply.result.filename.endsWith('.zip'));files=unpack(new Uint8Array(await(await fetch(reply.result.url)).arrayBuffer()),runtime.world.ChatArchiveZip.crc32);assert.equal(files.size,4);assert.deepEqual(files.get('attachments/Uploaded/upload.bin'),Buffer.from([0,128,255,17]));content=files.get([...files.keys()].find(p=>p.endsWith(ext))).toString();assert(content.includes('attachments/Generated/generated.txt'));}
+    else {assert(reply.result.filename.endsWith(ext));content=await(await fetch(reply.result.url)).text();assert(!content.includes('upload.bin'));}
+    assert(content.includes('CHOSEN QUESTION')&&content.includes('CHOSEN ANSWER')&&!content.includes('PRIVATE UNSELECTED')&&!content.includes('cae.csd-core.v1'));
+    if(format==='json'){const doc=JSON.parse(content);assert.equal(doc.schema,'cae.structured-document.v1');assert.deepEqual(doc.selection.messageIds,['q1','a1']);if(withFiles)assert(doc.sections.filter(s=>s.type==='attachment').every(s=>s.status==='saved'&&s.target?.sha256));}
+    else assert(content.includes('<h2>Prompt</h2>')&&content.includes('<h2>Answer</h2>')&&!content.includes('<script'));
+    await runtime.command('CAE_MANUAL_RELEASE',o.requestId);
+  }
+  for(const format of ['json','html']){
+    e=createEnvironment();o=fixture(e,'job-batch-format-'+format+'-12345');delete o.exportSelection;o.mode='all';o.documentFormat=format;
+    o.batchPreferences={...E.DEFAULTS,uploadedFiles:false,generatedFiles:false};
+    await e.submit(o);j=await e.drain();assert.equal(j.status,'download_pending',JSON.stringify(j));runtime=offscreen(e);reply=await runtime.command('CAE_MANUAL_PREPARE',o.requestId);assert(reply.ok,JSON.stringify(reply));
+    files=unpack(new Uint8Array(await(await fetch(reply.result.url)).arrayBuffer()),runtime.world.ChatArchiveZip.crc32);const ext=format==='json'?'.csd.json':'.html';const path=[...files.keys()].find(p=>p.endsWith(ext));assert(path);content=files.get(path).toString();assert(content.includes('CHOSEN QUESTION')&&content.includes('PRIVATE UNSELECTED ANSWER'));assert(![...files.keys()].some(p=>p.includes('snapshot')));await runtime.command('CAE_MANUAL_RELEASE',o.requestId);
+  }
   console.log('PASS: selected .md delivery and actual ZIP members/CRC/bytes, unavailable reports, partial output, idempotent object URLs and internal-checkpoint exclusion');
 })().catch(e=>{console.error(e);process.exitCode=1;});

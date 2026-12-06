@@ -1,0 +1,98 @@
+{
+  "version": "0.2.2.16",
+  "parent": "e5c24531061c4edf5ae2bd628b99ab3fdd68a09b",
+  "runtimeCount": 147,
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "storage",
+    "alarms",
+    "offscreen",
+    "scripting",
+    "downloads",
+    "webRequest"
+  ],
+  "hostPermissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*"
+  ],
+  "changes": {
+    "lib/conversation-package.js": {
+      "rev52": "881ab1c8d02cb73288dfc9b174620878bc9cee5db9fd79f3e9eedb9d063d6cad",
+      "candidate": "b36bdf5a75ed727dfc683f9ad3c47b061f6dbe7358f5eb188547e7e9971f511a"
+    },
+    "lib/csd-core.js": {
+      "rev52": null,
+      "candidate": "ce5279f95b213050a6d04081ef22f5dc0b2970153f73a08e642cf7e9bd98e3c1"
+    },
+    "lib/csd-preview.js": {
+      "rev52": "0f8e42a97274bc753fc6cf976f2d3af5260dc5c7d085b6101116d2de5c5a9bc1",
+      "candidate": "05202226af10631b24e23813a775708d60159773aaa487e6cdbf58240450e42d"
+    },
+    "lib/manual-jobs.js": {
+      "rev52": "9ada7470513852769974e2a051f78bd12c33c06ae0ca28dbbb6fe2ab4a76f5ec",
+      "candidate": "7ab81e13db3699282813dc18b7f3d6534a74be11cdc6016c6528b0d09632bbef"
+    },
+    "lib/manual-output.js": {
+      "rev52": "5b81a51b26690beb552f04e121d3ca1fb5953ca1118a031208e540d0f08a1be6",
+      "candidate": "8cb32dc882f75ea73af576a02c4583dee3c7ce14536c617d9e98cec9f4736888"
+    },
+    "lib/markdown.js": {
+      "rev52": "c973adebbd9a67aada02c3b998186c0db46174b85d5061a8490103fe3a671aff",
+      "candidate": "a77ba293fee35bb30742ae5156eaa0e4f70d00d05984d73ef12423d956e2878d"
+    },
+    "lib/structured-document.js": {
+      "rev52": "2b284daaeca8305febde9afd1757f1197834bdbbd2e43fbf88a5ffa9daa26020",
+      "candidate": "195c37faaee235a72c0d1bf4b52332bf497eb6635084e23d751bdaf7799e9d2f"
+    },
+    "lib/sync.js": {
+      "rev52": "c03aded1f45869a735e7abfd759fb8032538de7e72818980f41e92555a0c9ac2",
+      "candidate": "30873a5f832ca1b1233fe69ef355a276689317960981027073a2707638648d90"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev52": "4c47a03968fee25ee9a4a4d2d3cb689437591e40d4727bfc37bf73d70baf6395",
+      "candidate": "5c2a82009bef1d76fcd0b300d726a852d95a301ac24908c1148916781fd0ca30"
+    },
+    "manifest.json": {
+      "rev52": "a264f8c6f8122685826499f19b07ce3c747aa2b39a00b5fc0db7a7ac82863ee6",
+      "candidate": "7ea2975272c6dfb063cd438396220827400a99f32d30bda706e2a3cddfb607a6"
+    },
+    "options.html": {
+      "rev52": "0b251882bbc53851c2523b64f840df813466df476fffb5409dee3b61673f2964",
+      "candidate": "f9e6a7f3ab7fb4803605f702b3e364be05c1234d90bbed8bc388524faca95f1b"
+    },
+    "panel.html": {
+      "rev52": "36c7006d2e4a5c8cc54b36ceec6f226cdfcf12006ef44d60360e997c660ab781",
+      "candidate": "690d4a0c9d509628a07be318061aa33e2058487527fae41f5c672bf46363128d"
+    },
+    "panel.js": {
+      "rev52": "32f31c902c924a4e1b68e8527e6e68e60ba96684364ac2cfde6c9a7609a03285",
+      "candidate": "f52503d8c87da074043d55e65334d3b9fea2a5df164bffe01a19367565525655"
+    },
+    "popup.html": {
+      "rev52": "fe24977921a2217fd509fdd3e14c60718d3fa4b9eed9af7315e8f2994fb09495",
+      "candidate": "d649a48d2eecff197d94e7cae063f11fbe1d0b63f8ca3c90227a6a8681c8a77a"
+    },
+    "providers/chatgpt/job-profile.js": {
+      "rev52": "5616088ac07300c07cf36229869cd9b28fdd7748fe761922dda6855671099798",
+      "candidate": "5967338c86ec1d2f14d3dc219b07588d5ff574f5f462480af518813ec06ee511"
+    },
+    "styles.css": {
+      "rev52": "d507c0cc6624cdab50f48a8e386e4f1fc7c54924bdf3caf9c3b8c0e7cc7759e7",
+      "candidate": "e49701553d3a3a37b7f43c3e0ea132fddb434d08e5ebbcc5711b2d572bb4d172"
+    },
+    "ui/archive-views.js": {
+      "rev52": "380187d53b794d4543da871e672210754db5cc050aac3d89dd233effeb11640c",
+      "candidate": "426cc07d16280fd1402b31f19091af713e84370dce36c2ca201e081fb54b9524"
+    },
+    "ui/provider-shell.js": {
+      "rev52": "bdaee92b10114affd79bc8d1f9f4ffc745e17b5829ac699646fec6851b8aac4c",
+      "candidate": "f1139d0e5151249b8fb2b6d0581f3934ab404baed8ebf688800a39dbe2eb7b8f"
+    },
+    "worker.js": {
+      "rev52": "c1adb54e45ad7c502dde6d8412fbe55f41eef83ed080acd2dbbbeaacca975ae1",
+      "candidate": "b46e2650d2fa2b59f5e2aa2f50cbb09593d9e76ae84ed54910f7a140f3c60a49"
+    }
+  }
+}

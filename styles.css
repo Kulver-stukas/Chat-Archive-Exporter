@@ -116,3 +116,5 @@ body:not([data-developer-mode="on"]) [data-developer-only]{display:none!importan
 #toolsHeading #toolsBack{display:none!important}#toolsMode+#serviceBack{align-self:center}
 @media(max-width:340px){#statusBar .developer-switch{font-size:10px;gap:4px}}
 @media(prefers-reduced-motion:reduce){#developerMode,#developerMode::before{transition:none}}
+
+.download-format{display:flex;align-items:center;gap:8px;font-size:12px}.download-format select{flex:1;min-width:0;padding:5px 6px;font-size:12px}.batch-format{margin:8px 0 10px}.export-content-menu .download-format select{max-width:140px}

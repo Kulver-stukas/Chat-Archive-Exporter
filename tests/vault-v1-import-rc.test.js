@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/library-vault.js","lib/vault-integrity.js","providers/chatgpt/legacy-v1.js","lib/vault-import-v1.js","lib/portable-preferences.js","lib/export-selection.js","providers/chatgpt/job-profile.js","lib/markdown-primitives.js","providers/chatgpt/markdown-profile.js","lib/markdown.js","lib/normalize.js","providers/chatgpt/library-inventory.js","lib/library-policy.js","lib/vault-onboarding.js"];
+const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/library-vault.js","lib/vault-integrity.js","providers/chatgpt/legacy-v1.js","lib/vault-import-v1.js","lib/portable-preferences.js","lib/export-selection.js","providers/chatgpt/job-profile.js","lib/markdown-primitives.js","providers/chatgpt/markdown-profile.js","lib/csd-markup.js", "lib/structured-document.js", "lib/csd-core.js", "lib/csd-preview.js", "lib/markdown.js","lib/normalize.js","providers/chatgpt/library-inventory.js","lib/library-policy.js","lib/vault-onboarding.js"];
 const code=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 const run=async function runCommonWriterFixture(code){
   'use strict';
@@ -127,7 +127,7 @@ const run=async function runCommonWriterFixture(code){
   a.root.ChatArchivePaths.createLayout=(...args)=>V.storage.createLayout(n=>String(n),...args);
   a.root.ChatArchiveProviders={legacy:{},isLegacyUrl:()=>true,verified:()=>true};
   const load=(p)=>new Function('globalThis','TextEncoder','TextDecoder','Blob','URL',code[p])(a.root,Enc,Dec,File,class{constructor(){throw Error('not used')}});
-  for(const p of ['lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js','lib/normalize.js','providers/chatgpt/job-profile.js','lib/portable-preferences.js','providers/chatgpt/legacy-v1.js','lib/vault-import-v1.js'])load(p);
+  for(const p of ['lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/markdown.js','lib/normalize.js','providers/chatgpt/job-profile.js','lib/portable-preferences.js','providers/chatgpt/legacy-v1.js','lib/vault-import-v1.js'])load(p);
   const imp=a.root.ChatArchiveVaultImport;
   const legacySource=oldA+'/_Library/Generated/Images/legacy.png',legacyOther=oldB+'/_Library/Generated/Images/other.png';
   const legacyChatId='conversation-historical',freshChatId='conversation-refreshing', legacyChat=oldA+'/_Unassigned/Test ['+legacyChatId+'].md',freshChat=oldA+'/_Unassigned/Test ['+freshChatId+'].md';

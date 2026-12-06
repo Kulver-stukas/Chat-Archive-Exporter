@@ -1226,7 +1226,7 @@ function startLegacyPanel() {
     if (!items.length&&!state.selectedProjects.size) { status('No conversations or Projects selected.'); return; }
     if (!state.scope?.observed || !state.scope?.accountId) { status('Connect to a verified workspace first.'); return; }
     manualSubmitting=true;markBusy(true);
-    const destination=options.destination||($('outputFolder').checked?'vault':'download'),exportMode=options.mode||state.mode;
+    const destination=options.destination||($('outputFolder').checked?'vault':'download'),exportMode=options.mode||state.mode,documentFormat=globalThis.CAEArchiveViews?.documentFormat?.()||'markdown';
     const boundScope={...state.scope},boundTab=state.tab?.id,boundDirectory=state.directory;
     const selectedProjects=exportMode==='all'&&!options.forceRefresh?[...state.selectedProjects]:[],projectSnapshot=state.projects.map(p=>({...p})),totalChats=visibleWorkspaceChats().filter(c=>!c.localOnly).length;
     const requestId=crypto.randomUUID();
@@ -1243,7 +1243,7 @@ function startLegacyPanel() {
         exportMode==='current'&&state.scope?.currentId!==items[0]?.id)throw Error('Workspace or conversation changed before acceptance. Start again in the intended workspace.');
       const j=await syncCommand('CAE_MANUAL_SUBMIT',{options:{requestId,
         accountId:boundScope.accountId,display:boundScope.display,identity:boundScope.archiveIdentity||null,tabId:boundTab,
-        destination,mode:exportMode,items:items.map(x=>({...x})),projects:projectSnapshot,
+        destination,mode:exportMode,...(destination==='download'&&documentFormat!=='markdown'?{documentFormat}:{}),items:items.map(x=>({...x})),projects:projectSnapshot,
         ...(options.exportSelection?{exportSelection:structuredClone(options.exportSelection)}:{}),
         ...(exportMode==='all'&&destination==='download'?{batchPreferences:{...exportPrefs,completeConversation:true}}:{}),
         selectedProjectIds:selectedProjects,forceRefresh:options.forceRefresh===true,
@@ -2631,6 +2631,7 @@ function startLegacyPanel() {
 
   for(const [id,view] of [['navExport','export'],['navActivity','activity'],['navSettings','settings'],['openTools','tools'],['openSettings','settings'],['openTrash','trash']])$(id).addEventListener('click',()=>route(uiView===view&&['tools','settings','trash'].includes(view)?'export':view));
   CAEArchiveViews.prepareServiceUI(SURFACE);
+  CAEArchiveViews.bindDocumentFormat?.(()=>{setDownloadLabels();if(messageSelection)refreshMessageSelectionCount();});
   $('serviceBack').addEventListener('click',()=>{if(SURFACE==='options'&&uiView==='tools')$('toolsBack').click();else route(SURFACE==='popup'?'export':previousView);});
   if(typeof MutationObserver==='function'){
     const observer=new MutationObserver(renderStatusNotice);

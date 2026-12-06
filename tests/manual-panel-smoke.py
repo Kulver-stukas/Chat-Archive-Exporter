@@ -54,7 +54,7 @@ with sync_playwright() as p:
   page.expose_function('backend',backend)
   page.set_content(html);page.add_style_tag(content=(root/'styles.css').read_text());page.add_script_tag(content=mock)
   page.evaluate('(v)=>__granted=v',granted)
-  for f in ['lib/markdown-primitives.js', 'providers/chatgpt/markdown-profile.js', 'lib/markdown.js', 'lib/normalize.js']:page.add_script_tag(content=(root/f).read_text())
+  for f in ['lib/markdown-primitives.js', 'providers/chatgpt/markdown-profile.js', 'lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/markdown.js', 'lib/normalize.js']:page.add_script_tag(content=(root/f).read_text())
   page.add_script_tag(content=(root/'contracts/resources.js').read_text())
   page.add_script_tag(content=(root/'providers/chatgpt/storage-profile.js').read_text())
   page.add_script_tag(content=(root/'lib/paths.js').read_text())

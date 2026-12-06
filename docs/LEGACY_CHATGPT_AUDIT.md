@@ -34,3 +34,7 @@ This change does not migrate legacy engines or claim full parity. Provider-indep
 2. Keep status count semantics distinct: index entries, queued work, completed capture operations, buffer conflicts and capture conflicts. Missing observations are unknown; capability unavailable is not zero. No job status inference from UI strings.
 3. Preserve exact accepted runtime baselines with reviewed before/after hashes; require both existing provider scenarios and cross-provider contract fixtures. UI pixel equivalence requires separate screenshot fixtures and authenticated UAT, not just matching CSS.
 4. Maintain no-Memory policy, authorized provider reads, same-root proof, verified scope, local edit protection, writer/receipt recovery, and no automatic destructive lifecycle inference. Rev.6 changes the internal representation only; Vault v2 stays unchanged.
+
+## rev.6 update (0.2.2.16)
+
+Common CSD compilation and rendering are now used by the production export paths. Public CSD v1 remains stable and a private compatibility projection preserves legacy Markdown serialization, header fields and ordering. The old byte-compatible Markdown projection has not been retired. Native document extraction and full semantic Markdown reconstruction remain separate work. See `docs/CSD_CORE_AND_EXPORT.md`. Job lifecycle and provider-specific UI controller retirement gates are unchanged.

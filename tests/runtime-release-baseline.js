@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const status=require('./fixtures/v0.2.3-rev5.2-runtime.json'),statusPaths=scan().sort();
+ const core=require('./fixtures/v0.2.3-rev6-runtime.json'),corePaths=scan().sort();
+ assert.equal(corePaths.length,core.runtimeCount,'Unexpected rev.6 runtime count');
+ for(const [p,h]of Object.entries(core.changes)){assert.notEqual(h.rev52,h.candidate);assert(corePaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.6 CSD delta: '+p);}
+ const coreParent=p=>Object.hasOwn(core.changes,p)?core.changes[p].rev52:sha(p);
+ const status=require('./fixtures/v0.2.3-rev5.2-runtime.json'),statusPaths=corePaths.filter(p=>core.changes[p]?.rev52!==null);
  assert.equal(statusPaths.length,status.runtimeCount,'Unexpected rev.5.2 runtime count');
- for(const [p,h]of Object.entries(status.changes)){assert.notEqual(h.rev51,h.candidate);assert(statusPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.5.2 status delta: '+p);}
- const statusParent=p=>Object.hasOwn(status.changes,p)?status.changes[p].rev51:sha(p);
+ for(const [p,h]of Object.entries(status.changes)){assert.notEqual(h.rev51,h.candidate);assert(statusPaths.includes(p));assert.equal(coreParent(p),h.candidate,'Unreviewed rev.5.2 status delta: '+p);}
+ const statusParent=p=>Object.hasOwn(status.changes,p)?status.changes[p].rev51:coreParent(p);
  const ui=require('./fixtures/v0.2.3-rev5.1-runtime.json'),uiPaths=statusPaths.filter(p=>status.changes[p]?.rev51!==null);
  assert.equal(uiPaths.length,ui.runtimeCount,'Unexpected rev.5.1 runtime count');
  for(const [p,h]of Object.entries(ui.changes)){assert.notEqual(h.rev5,h.candidate);assert(uiPaths.includes(p));assert.equal(statusParent(p),h.candidate,'Unreviewed rev.5.1 service UI delta: '+p);}

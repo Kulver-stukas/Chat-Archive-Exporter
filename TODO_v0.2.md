@@ -27,8 +27,9 @@ The maintainer reports no observed defects in the 0.2.1.2 development candidate 
 
 ### rev.6 - CSD Core & Export (0.2.2.16)
 
-- [ ] Canonical internal CSD for both providers; common typed content, resource/document identity, provenance and citations; preserve completeness/selection semantics.
-- [ ] Ordinary full/selected manual export in Markdown, JSON and HTML; common renderers and binary-safe delivery contract. Maintain legacy Markdown equivalence and Vault v2 layout; no CSD-on-disk schema migration.
+- [x] Common internal CSD compiler and renderer boundary for both providers, preserving existing typed content, native sections, resource identity, coverage and selection. Keep an explicit private compatibility projection for legacy Markdown byte fidelity; public CSD v1 unchanged.
+- [x] Ordinary full/selected and batch conversation download in Markdown, JSON and HTML, common renderers and binary-safe delivery; grouped HTML, collapsed Thinking, prose-only punctuation unescaping. Maintain historical Markdown equivalence and Vault v2 layout.
+- [ ] Authenticated UAT: compare public JSON with Tools, selected/full/batch files, original links and partial delivery, upgrade/recovery and unchanged Vault bytes. Retire the private legacy Markdown projection only after complete semantic fidelity. Add pinned offline KaTeX or equivalent (no network; trust disabled), richer Markdown parsing and math QA separately. Native document/Frame fidelity remains deferred.
 
 ### rev.7 - Common Archive Jobs (0.2.2.17)
 

@@ -1,3 +1,10 @@
+## v0.2.3 rev.6 (0.2.2.16) - CSD Core & Export Beta
+
+- Common CSD compiler and renderer input for ChatGPT and Claude. Preserve the public CSD v1 JSON schema and private legacy Markdown compatibility projection; keep Vault v2 unchanged.
+- Ordinary current, selected and batch conversation downloads in Markdown, JSON and HTML. Freeze format with accepted selection; verified companion files and reports use the existing binary-safe output path.
+- Group standalone HTML into Prompt, collapsed Thinking and Answer; retain message/section anchors and exact source. Remove protective punctuation escapes in display prose only. Offline math typesetting remains deferred.
+- Keep legacy job recovery, no new Chrome permissions, no Memory access, no native Frame or Vault migration. See `docs/CSD_CORE_AND_EXPORT.md`.
+
 ## v0.2.3 rev.5.2 (0.2.2.15) - Common Monitor & Status Beta
 
 - Introduce a common read-only archive status contract and shared monitor/manual views, one widget payload, common indicator semantics and explicit unavailable states.

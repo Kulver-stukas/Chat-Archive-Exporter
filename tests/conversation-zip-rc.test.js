@@ -1,12 +1,12 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["lib/manual-jobs.js","lib/manual-output.js","lib/markdown-primitives.js","providers/chatgpt/markdown-profile.js","lib/markdown.js","lib/normalize.js","lib/export-selection.js","lib/hash.js","lib/manual-attachments.js"];
+const paths=["lib/manual-jobs.js","lib/manual-output.js","lib/markdown-primitives.js","providers/chatgpt/markdown-profile.js","lib/csd-markup.js", "lib/structured-document.js", "lib/csd-core.js", "lib/csd-preview.js", "lib/markdown.js","lib/normalize.js","lib/export-selection.js","lib/hash.js","lib/manual-attachments.js"];
 const code=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 const run=async function(code){
   let n=0;const ok=(x,m)=>{if(!x)throw Error(m);n++;};
   class Enc{encode(s){return Uint8Array.from(unescape(encodeURIComponent(String(s))),c=>c.charCodeAt(0))}}
   class B{constructor(parts){const arr=parts.map(x=>typeof x==='string'?new Enc().encode(x):new Uint8Array(x));this.data=new Uint8Array(arr.reduce((s,x)=>s+x.length,0));let at=0;for(const x of arr){this.data.set(x,at);at+=x.length;}this.size=this.data.length;}async text(){return decodeURIComponent(escape(Array.from(this.data,c=>String.fromCharCode(c)).join('')));}async arrayBuffer(){return this.data.slice().buffer;}}
-  const root={};for(const p of ['lib/hash.js','lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js','lib/normalize.js','lib/manual-attachments.js'])new Function('globalThis','TextEncoder','Blob',code[p])(root,Enc,B);
+  const root={};for(const p of ['lib/hash.js','lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/markdown.js','lib/normalize.js','lib/manual-attachments.js'])new Function('globalThis','TextEncoder','Blob',code[p])(root,Enc,B);
   root.ChatArchivePaths={safe:x=>String(x),sourceFilename:x=>x};
   const H=root.ChatArchiveHash,E=root.ChatArchiveExportSelection,N=root.ChatArchiveNormalize;
   const chat=(id,body,file)=>({id,title:'Same title',branchNode:'a1',messages:[{id:'u1',role:'user',textContent:'Question'},{id:'a1',role:'assistant',textContent:body,attachments:[{key:'file:'+file,fileId:file,name:'image.png',origin:'generated',mediaClass:'image',messageId:'a1',sizeBytes:4}]}]});
