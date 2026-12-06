@@ -29,11 +29,15 @@ The maintainer reports no observed defects in the 0.2.1.2 development candidate 
 
 - [x] Common internal CSD compiler and renderer boundary for both providers, preserving existing typed content, native sections, resource identity, coverage and selection. Keep an explicit private compatibility projection for legacy Markdown byte fidelity; public CSD v1 unchanged.
 - [x] Ordinary full/selected and batch conversation download in Markdown, JSON and HTML, common renderers and binary-safe delivery; grouped HTML, collapsed Thinking, prose-only punctuation unescaping. Maintain historical Markdown equivalence and Vault v2 layout.
-- [ ] Authenticated UAT: compare public JSON with Tools, selected/full/batch files, original links and partial delivery, upgrade/recovery and unchanged Vault bytes. Retire the private legacy Markdown projection only after complete semantic fidelity. Add pinned offline KaTeX or equivalent (no network; trust disabled), richer Markdown parsing and math QA separately. Native document/Frame fidelity remains deferred.
+- [x] Maintainer UAT accepted rev.6, including ordinary JSON/HTML/Markdown and browser-local preferences; attached Claude JSON and Tools export contain identical 11 message blocks. This is not exhaustive authenticated coverage.
+- [ ] Retire the private legacy Markdown projection only after complete semantic fidelity. Add pinned offline KaTeX or equivalent (no network; trust disabled), richer Markdown parsing and math QA separately. Native document/Frame fidelity remains deferred.
 
 ### rev.7 - Common Archive Jobs (0.2.2.17)
 
-- [ ] Unify manual/background/Library job lifecycle, durable queue and retry/recovery, provider evidence ports and independent resource monitoring. Remove legacy ChatGPT orchestration once parity is proven.
+- [x] Shared archive runtime and lifecycle/command host: serialization, wake scheduling, alarm reconciliation, due selection, retry helpers and independent lane recovery; scoped transport and verified re-acquisition of tabs for durable snapshot work.
+- [x] Shared Vault attention state for revoked grants; partial independent metadata inventory/monitoring for Claude, with explicit baseline, pinned root, persistent checkpoints and no absence inference.
+- [ ] Authenticated UAT for both providers: retained in-flight work, actual Chrome grant revocation/reconnect (ATT to IDLE), background and manual operations, partial Library inventory/monitoring and stop/resume.
+- [ ] Complete engine consolidation, including legacy sync/spool and detailed Library cursor policies, durable ordinary Claude browser download delivery, portable activity receipts, shared cooldown across all job lanes and common UI command adoption. Keep old phase/checkpoint readers until equivalent upgrade/recovery tests pass; carry remaining work into rev.8/9 or a targeted follow-up. Do not claim full parity based on the shared lifecycle host alone.
 
 ### rev.8 - Common Trash & UI (0.2.2.18)
 

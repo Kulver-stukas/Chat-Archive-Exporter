@@ -40,6 +40,7 @@ function harness(){
   ChatArchiveProviders:env.ChatArchiveProviders,CAEBackgroundContract:C,CAEProviderActivityProfiles:env.CAEProviderActivityProfiles,
   CAEActivityHub:env.CAEActivityHub,CAENetworkActivity:env.CAENetworkActivity,
   CAEBackgroundHostFactory:{create:()=>background},CAEBackgroundServices:{createPorts:()=>({})},ChatArchiveManualJobs:{ALARM:'manual',startup:async()=>{},resume:async()=>{}}});
+ for(const f of ['lib/archive-job-runtime.js','lib/archive-jobs.js'])vm.runInContext(read(f),worker,{filename:f});
  vm.runInContext(read('worker.js'),worker,{filename:'worker.js'});const route=chrome.runtime.onMessage.listeners[0];
  const ui={id:'self',url:'chrome-extension://self/panel.html'},content={id:'self',url:'https://claude.ai/',tab:{id:7,url:'https://claude.ai/'},frameId:0};
  const command={type:'CAE_CURRENT_WATCH',tabId:7,providerId:'claude',subscriberId:'panel_1',enabled:true};

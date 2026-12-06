@@ -87,15 +87,15 @@
   }
   async function readStatus(b,{history=false}={}){
     const identity={provider:b.providerId||providers.legacy.id,workspace:b.accountId};
-    const poll=identity.provider!==providers.legacy.id;
+    const poll=identity.provider!==providers.legacy.id,librarySupported=!!root.CAECatalogJobs?.supports(identity.provider);
     const settled=await Promise.allSettled(poll?[
-      bounded('Manual job status',()=>root.CAEWorkspaceSnapshot.cachedInspect(identity.provider,b.accountId)),pollingState(b)
-    ]:[bounded('Manual job status',()=>root.ChatArchiveManualJobs.inspect()),
+      bounded('Manual job status',()=>root.CAEWorkspaceSnapshot.cachedInspect(identity.provider,b.accountId)),pollingState(b),librarySupported?bounded('Library status',()=>root.CAECatalogJobs.inspect({provider:identity.provider,account:b.accountId})):Promise.resolve(null)
+    ]:[bounded('Manual job status',()=>root.ChatArchiveManualJobs.inspect(b.accountId)),
       bounded('Library status',()=>root.ChatArchiveLibraryJobs.inspect(b.accountId,false)),
       bounded('Monitoring status',()=>root.ChatArchiveSync.inspect(b.accountId)),
       history?bounded('Saved workspace activity',()=>workspaceHistory(b.accountId,b.display)):Promise.resolve(null)]);
     const values=settled.map(r=>r.status==='fulfilled'?r.value:null),known=settled.map(r=>r.status==='fulfilled');
-    if(poll)return S.fromPolling(values[0],values[1],{identity,manualKnown:known[0],monitorKnown:known[1]});
+    if(poll)return S.fromPolling(values[0],values[1],{identity,manualKnown:known[0],monitorKnown:known[1],librarySupported,library:values[2],libraryKnown:known[2]});
     const [manual,library,sync,receipts]=values;
     return S.withReceipts(S.fromLegacy(manual?.accountId===b.accountId?manual:null,library,sync,{identity,manualKnown:known[0],libraryKnown:known[1],monitorKnown:known[2]}),receipts);
   }
@@ -103,7 +103,7 @@
     let b;
     try{b=await ensureBound(sender);}catch(e){return {verified:false,label:'Reconnecting',busy:false,monitoringSummary:'Workspace verification temporarily unavailable. Retrying automatically.',connectionCode:['AUTH_REQUIRED','SESSION_TIMEOUT','NETWORK_ERROR','SESSION_INVALID_RESPONSE','WORKSPACE_UNVERIFIED','BRIDGE_UNAVAILABLE'].includes(e?.code)?e.code:'CONNECTION_UNAVAILABLE',reconnecting:true};}
     if(b.url!==sender.tab.url)return {verified:false,label:'Workspace changed',busy:false};
-    const model=await readStatus(b,{history:true}),a=model.activity,sync=model.monitor;
+    const model=await readStatus(b,{history:true}),sync=model.monitor;
     const poll=model.identity.provider!==providers.legacy.id,V=poll?root.CAEProviderStorageProfiles?.[b.providerId]?.writer():root.ChatArchiveVault;
     let vault='Not connected',vaultPermission='no_handle',vaultError=null;
     try{
@@ -117,6 +117,7 @@
           vault=String(dir.name||'Vault')+' - '+(label[p.state]||'Access unknown');if(p.state==='error')vaultError=p.errorName||'PermissionError';}
       }
     }catch(e){vault='Access status unavailable';vaultPermission='unknown';vaultError=e.code||'UNAVAILABLE';}
+    const a=S.withVaultAccess(model,vaultPermission).activity;
     const warning=vaultError?'Vault access check: '+vaultError:!model.monitorKnown||!model.manual.known?'One or more controller statuses unavailable.':'';
     return {verified:true,scope_stale:false,canExport:poll?!!b.currentId:/\/c\/[0-9a-f-]{36}/i.test(sender.tab.url||''),workspace:b.display,label:a.label,badge:a.code==='?'?null:a.code,symbol:a.symbol,badgeColor:a.color,icon:a.icon,busy:a.busy,monitoring:a.monitoring,vault,vaultPermission,task:S.task(model),warning,
       monitoringSummary:!model.monitorKnown?'Monitoring status partially unavailable':a.monitoring?'Monitoring enabled; waiting for changes':'Monitoring disabled',manualSummary:S.manualSummary(model.manual),librarySummary:S.librarySummary(model.library),syncSummary:S.monitorSummary(sync),syncVault:sync.vaultName||'',syncSince:sync.since||null,syncMessage:sync.message||'',
@@ -163,7 +164,7 @@
       let status,caption='All workspaces';
       if(d?.capabilities.pollingMonitoring){
         caption=d.displayName+' · Current workspace';
-        try{let b=bindings.get(focused.id);if(!b||b.url!==focused.url||Date.now()-b.at>=bindingLifetime){b=(await ensureBound({tab:focused}));}if(b.providerId!==d.id)throw Error('Provider changed.');status=(await readStatus(b)).activity;}catch{status=U.pollingActivity(null,null);}
+        try{let b=bindings.get(focused.id);if(!b||b.url!==focused.url||Date.now()-b.at>=bindingLifetime){b=(await ensureBound({tab:focused}));}if(b.providerId!==d.id)throw Error('Provider changed.');const model=await readStatus(b);let permission='unknown';try{const V=root.CAEProviderStorageProfiles?.[b.providerId]?.writer();if(V){const dir=await bounded('Vault handle lookup',()=>V.restoreWorkspaceDirectory(b.accountId));permission=dir?(await bounded('Vault permission check',()=>V.permissionState(dir))).state:'no_handle';}}catch{}status=S.withVaultAccess(model,permission).activity;}catch{status=U.pollingActivity(null,null);}
       }else{
       const [m,records,local,account]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),chrome.storage.local.get('cae.background.v2'),focusedBadgeAccount()]);caption=account?'Current workspace':'All workspaces';
       const sync=local['cae.background.v2']?.workspaces||{};
@@ -181,7 +182,7 @@
   }
   function scheduleIcon(){clearTimeout(iconTimer);iconTimer=setTimeout(icon,180);}
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&Object.keys(changes).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')))scheduleIcon();
+    if(area==='local'&&Object.keys(changes).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')||k.startsWith('cae.catalog-job.v1.')))scheduleIcon();
     if(area==='local'&&changes[U.KEY]?.newValue?.widgetEnabled){
       chrome.tabs.query({url:providers.list().filter(p=>p.id===providers.legacy.id||p.capabilities.pollingMonitoring).flatMap(p=>p.hostPatterns)}).then(async tabs=>{
         for(const tab of tabs)if(tab.id&&!tab.discarded)await ensureWidget(tab.id).catch(()=>{});

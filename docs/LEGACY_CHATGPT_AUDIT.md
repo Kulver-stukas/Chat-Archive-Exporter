@@ -38,3 +38,10 @@ This change does not migrate legacy engines or claim full parity. Provider-indep
 ## rev.6 update (0.2.2.16)
 
 Common CSD compilation and rendering are now used by the production export paths. Public CSD v1 remains stable and a private compatibility projection preserves legacy Markdown serialization, header fields and ordering. The old byte-compatible Markdown projection has not been retired. Native document extraction and full semantic Markdown reconstruction remain separate work. See `docs/CSD_CORE_AND_EXPORT.md`. Job lifecycle and provider-specific UI controller retirement gates are unchanged.
+
+
+## rev.7 update (0.2.2.17)
+
+`lib/archive-job-runtime.js` replaces independent serialization and scheduling implementations in manual jobs, sync, library jobs, workspace snapshots and polling monitoring. `lib/archive-jobs.js` routes common scoped commands and Worker lifecycle events; compatibility aliases remain at ingress. Shared transport verifies exact scope and permits authenticated tab recovery for accepted durable reads. A separate metadata catalog lane uses the same runtime, resource catalog and guarded Writer. It is additive and explicitly partial, not a claim of equivalent provider-wide Library coverage.
+
+Retirement gates still open: manual delivery phase/checkpoint compatibility, legacy Sync/spool lifecycle policy, legacy Library cursors and asset lifecycle, cross-lane cooldown/portable receipts, old wire aliases and the separate UI coordinators. A facade does not retire these engines. Do not migrate existing queues in place until equivalent upgrade and failure/recovery tests pass. Local Trash and provider deletion evidence remain rev.8; common UI and third-provider tests remain rev.8/9. Vault v2 and public CSD remain unchanged.

@@ -56,6 +56,7 @@ const run=async function runMigrationGuardRegression(source,baseline=null){
       alarms:{get:async n=>alarms.get(n),create:async(n,o)=>alarms.set(n,o),clear:async n=>alarms.delete(n)}};
     const fixtureConsole={warn(...args){throw Error('Controller warning: '+args.map(x=>x?.stack||String(x)).join(' '));},error(...args){throw Error(args.join(' '));}};
     let C;
+    new Function('globalThis','chrome','setTimeout','clearTimeout','console',fs.readFileSync(path.join(__dirname,'../lib/archive-job-runtime.js'),'utf8'))(root,chrome,()=>1,()=>{},fixtureConsole);
     const reload=src=>{
       new Function('globalThis','ChatArchiveManualStore','ChatArchiveVault','ChatArchivePaths','chrome','setTimeout','clearTimeout','console',
         src)(root,S,V,{createLayout:()=>({prefix:PREFIX})},chrome,()=>1,()=>{},fixtureConsole);

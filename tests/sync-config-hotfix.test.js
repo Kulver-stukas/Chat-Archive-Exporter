@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const P=require('../lib/sync-policy.js');
 const sync=fs.readFileSync(path.join(__dirname,'../lib/sync.js'),'utf8');
-const start=sync.indexOf('  const configPath='),end=sync.indexOf('  async function alarms()',start);
+const start=sync.indexOf('  const configPath='),end=sync.indexOf('  const timer=runtime.wakeTimer',start);
 assert(start>=0&&end>start);
 (async()=>{
   let stored=null,writes=0;

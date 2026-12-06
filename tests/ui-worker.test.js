@@ -90,13 +90,16 @@ const send=(m,sender)=>new Promise(resolve=>{const ret=chrome.runtime.onMessage.
  polling=true;const claude={id:'ext',url:'https://claude.ai/chat/aaaaaaaa-1111-2222-3333-444444444444',frameId:0,tab:{id:22,windowId:1,url:'https://claude.ai/chat/aaaaaaaa-1111-2222-3333-444444444444'}};
  ctx.CAEBackgroundHost={port:p=>p==='claude'?{inspectCached:async a=>{assert.equal(a,pollAccount);pollReads++;return pollState;}}:null};
  ctx.CAEWorkspaceSnapshot={cachedInspect:async(p,a)=>{assert.equal(p,'claude');assert.equal(a,pollAccount);return null;}};
- ctx.CAEProviderStorageProfiles={claude:{writer:()=>({restoreWorkspaceDirectory:async a=>{assert.equal(a,pollAccount);return {name:'Claude Vault'};},permissionState:async()=>({state:'granted'})})}};
+ let permission='granted';ctx.CAEProviderStorageProfiles={claude:{writer:()=>({restoreWorkspaceDirectory:async a=>{assert.equal(a,pollAccount);return {name:'Claude Vault'};},permissionState:async()=>({state:permission})})}};
  focusedTab=claude.tab;const cv=(await send({type:'CAE_UI_WIDGET_STATUS'},claude)).result;assert(cv.verified);assert.equal(cv.workspace,'Claude fixture');assert.equal(cv.badge,'IDLE');assert.equal(cv.vaultPermission,'granted');
  await wait();assert.equal(badges.at(-1),'IDLE');assert(titles.at(-1).includes('Claude'));
+ // The saved idle state is not authority for an actual revoked directory grant.
+ permission='prompt';chrome.storage.onChanged.fire({'cae.ui.vault-access.v1':{}},'local');await wait();assert.equal(badges.at(-1),'ATT');assert.equal((await send({type:'CAE_UI_WIDGET_STATUS'},claude)).result.badge,'ATT');permission='granted';chrome.storage.onChanged.fire({'cae.ui.vault-access.v1':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE');
  pollState={...pollState,status:'running'};chrome.storage.onChanged.fire({'cae.background-monitor.v1.fixture':{}},'local');await wait();assert.equal(badges.at(-1),'REC');
  pollState={...pollState,status:'waiting',lastCode:'VAULT_BUSY'};chrome.storage.onChanged.fire({'cae.background-monitor.v1.fixture':{}},'local');await wait();assert.equal(badges.at(-1),'WAIT');
  pollState={...pollState,status:'waiting',lastCode:'WAIT_TAB'};chrome.storage.onChanged.fire({'cae.background-monitor.v1.fixture':{}},'local');await wait();assert.equal(badges.at(-1),'ATT');
  pollState={...pollState,enabled:false,status:'paused'};chrome.storage.onChanged.fire({'cae.background-monitor.v1.fixture':{}},'local');await wait();assert.equal(badges.at(-1),'MAN','Claude pause must not display ChatGPT enabled state');
+ ctx.CAECatalogJobs={supports:p=>p==='claude',inspect:async o=>{assert.equal(o.account,pollAccount);return {enabled:true,job:{status:'complete',active:false,detail:'Partial catalog saved'},events:[{message:'Observed 4 metadata records'}]};}};chrome.storage.onChanged.fire({'cae.catalog-job.v1.fixture':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE');const lib=(await send({type:'CAE_UI_WIDGET_STATUS'},claude)).result;assert(lib.librarySummary.includes('Partial catalog saved'));assert(lib.logs.inventory.some(x=>x.includes('Observed 4')));
  assert.equal(await send({type:'CAE_UI_CHAT_CACHE',accountId:'workspace'},claude),null);assert(pollReads>0);
  await send({type:'CAE_UI_OPEN_PANEL',mode:'monitor'},claude);assert.equal(lastIntent['cae.ui.intent.1'].providerId,'claude');assert.equal(lastIntent['cae.ui.intent.1'].windowId,1);assert.equal(lastIntent['cae.ui.intent.1'].mode,'monitor');
  await send({type:'CAE_UI_SHOW_WIDGET',tabId:22},ui);assert(widgetMessages.includes('CAE_UI_WIDGET_SHOW'));

@@ -2,7 +2,7 @@
  * Backend owns job authority. No provider endpoint or raw response handling. */
 (function(root){'use strict';
  const $=id=>document.getElementById(id),active=new Set(['queued','running','waiting','paused']);
- function attach({descriptor,context,verify,status,route,selected,resources,onChange,onCatalog,onBindingChange,accepted,monitorState,openSettings,onAccessReady}){
+ function attach({descriptor,context,verify,status,route,selected,resources,onChange,onCatalog,onBindingChange,accepted,monitorState,libraryState,openSettings,onAccessReady}){
   const p=root.CAEProviderStorageProfiles?.[descriptor.id];if(!p||!root.ChatArchiveVault)return null;
   const V=p.writer(),surface=document.body.dataset.surface;
   let dir=null,candidate=null,permission='unknown',accessError=null,jobKnown=false,repairing=false,scopeKey=null,job=null,integrity=null,reviewed=null,generation=0,poll=null,lifecycleReview=null,fullReview=null;
@@ -10,8 +10,8 @@
   const options=c=>({provider:descriptor.id,account:c.scope.accountId,tabId:c.tab.id});
   const snapshot=()=>({dir,candidate,permission,job,jobKnown,accessError,repairing});
   const monitorActive=()=>monitorState?.()?.enabled;
-  const pinned=()=>active.has(job?.status)||monitorActive()===true;
-  const repairNeeded=()=>!!dir&&(permission!=='granted'||root.CAEVaultAccess.permissionFailure(monitorState?.()?.lastCode)||root.CAEVaultAccess.permissionFailure(job?.lastCode)||monitorActive()===true&&!!monitorState()?.access&&monitorState().access.worker!=='granted');
+  const pinned=()=>active.has(job?.status)||monitorActive()===true||libraryState?.()?.enabled===true||active.has(libraryState?.()?.job?.status);
+  const repairNeeded=()=>!!dir&&(permission!=='granted'||root.CAEVaultAccess.permissionFailure(monitorState?.()?.lastCode)||root.CAEVaultAccess.permissionFailure(job?.lastCode)||root.CAEVaultAccess.permissionFailure(libraryState?.()?.job?.lastCode)||monitorActive()===true&&!!monitorState()?.access&&monitorState().access.worker!=='granted');
   function assert(c){const now=context();if(!c?.scope||c.epoch!==now.epoch||c.scope.accountId!==now.scope?.accountId||c.tab.id!==now.tab?.id)throw Error('Workspace changed.');return c;}
   async function command(type,c,extra={}){assert(c);const r=await chrome.runtime.sendMessage({type,options:{...options(c),...extra}});assert(c);if(!r?.ok)throw Error(r?.error||'Vault operation unavailable.');return r.result;}
   function controls(){const c=context(),bound=!!c.scope&&!!dir&&permission==='granted'&&!repairing,busy=active.has(job?.status);const repair=repairNeeded(),verified=!!c.scope,access=root.CAEUIState.paintVault(document,{dir,candidate,permission,verified,repair,backgroundGranted:monitorState?.()?.enabled===true&&monitorState()?.access?.worker==='granted'&&monitorState()?.access?.offscreen==='granted',surface});txt('folderStatus',access.folderLabel);txt('authorizeVault',access.authorizeLabel);txt('pickFolder',dir&&pinned()&&repair?'Reselect original Vault…':dir?'Change Vault…':'Choose Vault…');$('reconnect')?.classList.toggle('required-action',!verified);$('pickFolder')?.classList.toggle('required-action',!dir||repair);$('toolsReconnectVault')?.classList.toggle('required-action',!bound||repair);for(const id of ['quickVault'])enable(id,!!c.scope&&!!c.scope.currentId&&!busy&&!!dir&&!repairing);for(const id of ['outputFolder','snapshotSettings','snapshotFull','scanVaultIntegrity','reviewWriterClaims','exportWriterClaimsDiagnostics','exportWriterTransactions','downloadManualAudit','exportAccessDiagnostics','copyAccessDiagnostics','downloadLibraryDiagnostics','downloadLibraryCatalog'])enable(id,bound);enable('snapshotSettings',bound&&!busy);enable('snapshotFull',bound&&!busy);enable('reviewReconciliation',bound&&!busy);enable('reloadTrash',bound&&!busy);enable('reconcileWriterReceipts',bound&&!busy);enable('pickFolder',verified&&!repairing&&(!pinned()||repair));enable('toolsReconnectVault',verified&&!repairing&&!!(dir||candidate));enable('authorizeVault',verified&&!repairing&&!!(dir||candidate));show('authorizeVault',!!candidate&&(!bound||repair));enable('openStableSettings',verified);if($('headerReconnect')&&repairing)$('headerReconnect').disabled=true;enable('downloadVaultIntegrity',!!integrity);enable('exportAccessDiagnostics',verified);enable('copyAccessDiagnostics',verified);root.CAEUIState.paintManual(document,root.CAEUIState.status.manual(job,{known:jobKnown,format:'snapshot'}));txt('manualHint',job?.lastCode||'Accepted jobs continue after the interface closes.');show('cancel',busy);enable('cancel',busy);show('retryManual',job?.status==='paused'||job?.status==='waiting');enable('retryManual',job?.status==='paused'||job?.status==='waiting');onChange?.();}
@@ -33,7 +33,8 @@
    const previous=await V.restoreWorkspaceDirectory(c.scope.accountId);assert(c);
    if(!original){
     const [m,j]=await Promise.all([command('CAE_BACKGROUND_STATUS',c),command('CAE_SNAPSHOT_STATUS',c)]);assert(c);
-    if(m?.enabled!==false||active.has(j?.status)){
+    let l=null;if(libraryState&&descriptor.capabilities.libraryInventory){const r=await chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'library',action:'inspect',options:options(c)});assert(c);if(!r?.ok||typeof r.result?.enabled!=='boolean')throw Error('Library job status unavailable.');l=r.result;}
+    if(m?.enabled!==false||active.has(j?.status)||l?.enabled||active.has(l?.job?.status)){
      if(!previous)throw Error('Original Vault binding unavailable. Pause monitoring or stop the active job before selecting a different root.');
      original=previous;
     }

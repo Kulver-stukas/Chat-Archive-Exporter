@@ -42,7 +42,7 @@ async function run(sources){
   const mockConsole={warn(){},error(){}};
   const load=(source,extra={})=>{const args={globalThis:root,chrome,crypto:fakeCrypto,setTimeout:()=>1,clearTimeout:()=>{},console:mockConsole,...extra};
     new Function(...Object.keys(args),source)(...Object.values(args));};
-  const reload=()=>{load(sources.legacy);load(sources.onboarding);
+  const reload=()=>{load(sources.runtime);load(sources.legacy);load(sources.onboarding);
     load(sources.sync,{ChatArchiveSyncPolicy:{INTERVALS:{alarmMinutes:1},publicState:c=>c?{enabled:c.enabled,sources:c.sources,scope:c.scope}: {enabled:false}},
       ChatArchiveVault:V,ChatArchiveSyncSpool:{}});load(sources.library);return root.ChatArchiveVaultOnboarding;};
   let O=reload();
@@ -149,4 +149,4 @@ async function run(sources){
 }
 const fs=require('node:fs'),path=require('node:path');
 const load=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-run({legacy:load('providers/chatgpt/legacy-v1.js'),onboarding:load('lib/vault-onboarding.js'),sync:load('lib/sync.js'),library:load('lib/library-jobs.js')}).then(r=>console.log('PASS: Vault onboarding',JSON.stringify(r))).catch(e=>{console.error(e);process.exitCode=1;});
+run({runtime:load('lib/archive-job-runtime.js'),legacy:load('providers/chatgpt/legacy-v1.js'),onboarding:load('lib/vault-onboarding.js'),sync:load('lib/sync.js'),library:load('lib/library-jobs.js')}).then(r=>console.log('PASS: Vault onboarding',JSON.stringify(r))).catch(e=>{console.error(e);process.exitCode=1;});

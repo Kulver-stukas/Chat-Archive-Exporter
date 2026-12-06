@@ -1,3 +1,11 @@
+## v0.2.3 rev.7 (0.2.2.17) - Common Archive Jobs Beta
+
+- Share actual serialization, wake timers, alarm reconciliation, due-row selection, retry deadlines and isolated worker lifecycle dispatch across existing archive engines; centralize scoped archive commands and old wire aliases in an archive-job host.
+- Reverify the exact provider/workspace before and after shared reads; recover persisted snapshot jobs using a verified tab, preserve cooldowns and pinned directory authority.
+- Restore attention status after loss of Vault permission even when the last saved Claude monitor status was idle; unify current permission projection for the panel, widget and toolbar.
+- Add a durable, explicitly seeded, partial metadata catalog lane for supported polling providers. Claude inventory merges observed project sources and artifact metadata every five minutes when enabled, retains previous discoveries, protects local edits, and never automatically downloads originals or infers deletion.
+- Keep separate legacy phase handlers, portable receipts, detailed ChatGPT Library traversal and Claude UI download delivery for subsequent parity work. No new permissions, CSD schema or Vault schema changes.
+
 ## v0.2.3 rev.6 (0.2.2.16) - CSD Core & Export Beta
 
 - Common CSD compiler and renderer input for ChatGPT and Claude. Preserve the public CSD v1 JSON schema and private legacy Markdown compatibility projection; keep Vault v2 unchanged.

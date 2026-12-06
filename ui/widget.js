@@ -152,7 +152,7 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
   function changes(c,area){
     if(area!=='local')return;
     if(c[KEY]){if(c[KEY].newValue?.widgetEnabled)dismissed=false;else manualShow=false;refreshPreferences();}
-    if(Object.keys(c).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')))schedule();
+    if(Object.keys(c).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')||k.startsWith('cae.catalog-job.v1.')))schedule();
   }
   function visible(){if(document.visibilityState==='visible'&&shown)update(true);}
   function focus(){if(shown)update(true);}
