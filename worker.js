@@ -14,7 +14,9 @@ const activity=globalThis.CAEActivityHub.create({registry:globalThis.ChatArchive
   getTab:id=>chrome.tabs.get(id),watch:(id,message)=>chrome.tabs.sendMessage(id,message,{frameId:0}),
   notify:message=>chrome.runtime.sendMessage(message),background});
 globalThis.CAENetworkActivity.create({webRequest:chrome.webRequest,registry:globalThis.ChatArchiveProviders,
-  profiles:globalThis.CAEProviderActivityProfiles,contract:globalThis.CAEBackgroundContract,publish:activity.publish}).install();
+  profiles:globalThis.CAEProviderActivityProfiles,contract:globalThis.CAEBackgroundContract,publish:activity.publish,
+  lifecycle:{prepare:(tab,provider,event)=>background.port(provider)?.prepareDeletion?.(tab,event),
+    complete:(tab,provider,event,scope,at)=>background.port(provider)?.completeDeletion?.(tab,event,scope,at)}}).install();
 
 /* Options pages can have a sender.tab. Require an allowlisted UI or top-level provider script. */
 function caeMessageContext(sender) {

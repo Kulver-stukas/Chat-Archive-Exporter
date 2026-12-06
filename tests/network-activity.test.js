@@ -45,5 +45,11 @@ function harness(overrides={}){
  const unavailable=harness({webRequest:undefined});assert.equal(unavailable.observer.install(),false);
  const partial=harness();partial.api.onCompleted.addListener=()=>{throw Error('API unavailable');};assert.equal(partial.observer.install(),false);assert.equal(partial.api.onBeforeRequest.listeners.size,0,'Failed installation removes already registered listeners.');
  const rejected=harness({publish:async()=>{throw Error('Subscriber unavailable');}});rejected.observer.install();rejected.api.onCompleted.fire(rejected.request());await flush();rejected.observer.dispose();
+ const lifecycleEvents=[],life=harness({lifecycle:{prepare:async(tab,provider,event)=>{lifecycleEvents.push(['prepare',tab,provider,event.id]);return {account:'verified'};},complete:async(tab,provider,event,scope)=>{lifecycleEvents.push(['complete',tab,provider,event.id,scope.account]);}}});
+ life.observer.install();
+ const del=patch=>life.request({url:url.replace('/completion',''),method:'DELETE',...patch});
+ life.api.onBeforeRequest.fire(del({requestId:'ok'}));life.api.onCompleted.fire(del({requestId:'ok',statusCode:204}));await flush();assert.deepEqual(lifecycleEvents.map(x=>x[0]),['prepare','complete']);
+ life.api.onCompleted.fire(del({requestId:'unmatched'}));life.api.onBeforeRequest.fire(del({requestId:'failed'}));life.api.onCompleted.fire(del({requestId:'failed',statusCode:403}));life.api.onBeforeRequest.fire(del({requestId:'other'}));life.api.onCompleted.fire(del({requestId:'other',url:url.replace('/completion','').replace(chat,org)}));await flush();assert.equal(lifecycleEvents.filter(x=>x[0]==='complete').length,1);
+ assert.equal(life.published.length,0,'Deletion is never a content-message hint');life.observer.dispose();
  console.log('PASS: passive request metadata classification, narrow registration, hint-only completion, top-level/provider guards, callback deduplication and listener cleanup');
 })().catch(error=>{console.error(error);process.exitCode=1;});

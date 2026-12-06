@@ -1,0 +1,51 @@
+{
+  "version": "0.2.2.19",
+  "parent": "d59aab002ce09372244d156088fb2efd18602abd",
+  "runtimeCount": 151,
+  "changes": {
+    "lib/background-monitor.js": {
+      "rev8": "75c689a238d6b0bf0e4ad29eaae82620c37b9841754ff08c19b4e2faaadfe4cb",
+      "candidate": "4a8f37db299bd80dbac01026d5da1d3d488ce0e7a7f4b65df80b5f879a97eb40"
+    },
+    "lib/background-services.js": {
+      "rev8": "582392203cdd8c3058f73a0ff776218d390cd3d17b32ff6c963c3531fc680c27",
+      "candidate": "9f9081d36e0ba1eb5418f7df7327854e903705537be6e48eb82fa46a6c1a7902"
+    },
+    "lib/network-activity.js": {
+      "rev8": "e7e7fe3129bdf0a420e7ede5daa7e16f3f37e49794ef5314759295d0bf8251d0",
+      "candidate": "649ef515ad4d70f99adeebe70490aae7497d701b354473d107e235f634a14aeb"
+    },
+    "lib/trash-jobs.js": {
+      "rev8": "13343784ad910aeb2cf217274e9effec4b8f7b37590368705ff1bc4b253c463d",
+      "candidate": "67693b6dc5ffe5bfea4b7b056efea6574bdf728f08a1e379a03ca98bc60d5b41"
+    },
+    "manifest.json": {
+      "rev8": "2004964148e1753c6a180a9f22aca3dcad8cc90316ebda4aed63993fe66e699b",
+      "candidate": "fd53c57ea37df4c34eb8e05fa426aede3e37ee562444121fabb9c4d21ded0fcf"
+    },
+    "panel.html": {
+      "rev8": "8369801260e15a630e4e7975f846b35f7695df97cd305fede37bc5dacc3b6643",
+      "candidate": "bde94e3dffb5fb6b04c835df62d4964643d5ad2d0937eee09c55d339177a6fbc"
+    },
+    "providers/claude/activity-profile.js": {
+      "rev8": "aed445dca43986b81e4d0adf926952a81ec767c4f214354f0855b5eb16426e57",
+      "candidate": "e88a758b82a3acbd7b3f114c12ecb98b868cff7a56061875605273ede6cbb7ef"
+    },
+    "providers/claude/background-profile.js": {
+      "rev8": "923fe41d87590661c0df614851922304f3afffc53569f3baa9d9b0cd9a31c468",
+      "candidate": "7bf09e2177b049784e4972313c5234755d62b71121875bac84c5f1ced3b4bc62"
+    },
+    "ui/provider-shell.js": {
+      "rev8": "38021d63abad51283ded3d077c92f5ad367f7acad6ef16118973632916ca2a43",
+      "candidate": "eff4ecc7d3060b94d21424ab6bb55239252b0dadd2e64a8065b0b951494b870a"
+    },
+    "ui/snapshot-vault.js": {
+      "rev8": "d4e3da252b1f291468f6479617779df548545b91d1fbdcb358e5f902233e4d95",
+      "candidate": "1d5e955a1f5221c5a9eff8e864e868f1a50518612dda2515e4a596482c5c752e"
+    },
+    "worker.js": {
+      "rev8": "47e15c089611de60cb2cc6b3299948094a44ee521a15267a0b74155223a9952d",
+      "candidate": "e13581579232b80b7fed59327d2afa35dc5be789ee96c06f6c1d98b132579398"
+    }
+  }
+}

@@ -29,5 +29,15 @@
     return {entity:'conversation',id:m[1],streaming:phase==='start',
       reason:phase==='start'?'request_started':phase==='complete'&&statusCode>=200&&statusCode<300?'request_completed':'request_failed'};
   }
-  (root.CAEProviderActivityProfiles ||= Object.create(null)).claude=Object.freeze({id:'claude',conversationSignals:false,snapshot,requestUrls,request});
+  // A successful, matched DELETE on this exact route is independent of
+  // inventory omission. The worker verifies both session observations.
+  const deletionUrls=Object.freeze(['https://claude.ai/api/organizations/*/chat_conversations/*']);
+  function deletion({url,method}){
+    if(method!=='DELETE')return null;let u;try{u=new URL(url);}catch{return null;}
+    if(u.origin!=='https://claude.ai'||u.username||u.password)return null;
+    const uuid='[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}';
+    const m=new RegExp('^/api/organizations/('+uuid+')/chat_conversations/('+uuid+')$','i').exec(u.pathname);
+    return m?{organizationId:m[1],id:m[2]}:null;
+  }
+  (root.CAEProviderActivityProfiles ||= Object.create(null)).claude=Object.freeze({id:'claude',conversationSignals:false,snapshot,requestUrls,request,deletionUrls,deletion});
 })(globalThis);
