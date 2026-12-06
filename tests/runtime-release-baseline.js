@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const rev41=require('./fixtures/v0.2.2-rev4.1-runtime.json'),actual41=scan().sort();
+ const rev5=require('./fixtures/v0.2.2-rev5-runtime.json'),actual5=scan().sort();
+ assert.equal(actual5.length,rev5.runtimeCount,'Unexpected rev.5 runtime file count');
+ for(const [p,h] of Object.entries(rev5.changes)){assert(actual5.includes(p));assert.notEqual(h.rev41,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed rev.5 delta: '+p);}
+ const rev41Hash=p=>rev5.changes[p]?.rev41||sha(p);
+ const rev41=require('./fixtures/v0.2.2-rev4.1-runtime.json'),actual41=actual5.filter(p=>rev5.changes[p]?.rev41!==null);
  assert.equal(actual41.length,rev41.runtimeCount,'Unexpected rev.4.1 runtime file count');
- for(const [p,h] of Object.entries(rev41.changes)){assert(actual41.includes(p));assert.notEqual(h.checkpoint,h.candidate);assert.equal(sha(p),h.candidate,'Unreviewed rev.4.1 delta: '+p);}
- const checkpointHash=p=>rev41.changes[p]?.checkpoint||sha(p);
+ for(const [p,h] of Object.entries(rev41.changes)){assert(actual41.includes(p));assert.notEqual(h.checkpoint,h.candidate);assert.equal(rev41Hash(p),h.candidate,'Unreviewed rev.4.1 delta: '+p);}
+ const checkpointHash=p=>rev41.changes[p]?.checkpoint||rev41Hash(p);
  const checkpoint=require('./fixtures/v0.2.2-regression-checkpoint-runtime.json'),runtime=actual41.filter(p=>rev41.changes[p]?.checkpoint!==null);
  assert.equal(runtime.length,checkpoint.runtimeCount,'Unexpected regression-checkpoint runtime file count');
  for(const [p,h] of Object.entries(checkpoint.changes)){assert(runtime.includes(p));assert.notEqual(h.rev4,h.candidate);assert.equal(checkpointHash(p),h.candidate,'Unreviewed regression checkpoint delta: '+p);}

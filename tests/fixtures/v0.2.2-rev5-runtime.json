@@ -1,0 +1,57 @@
+{
+  "runtimeCount": 129,
+  "changes": {
+    "lib/conversation-package.js": {
+      "rev41": "72cdff34a4976969449224491259adaa8a45a3aacc35a4a589ab43c864f5939b",
+      "candidate": "881ab1c8d02cb73288dfc9b174620878bc9cee5db9fd79f3e9eedb9d063d6cad"
+    },
+    "lib/csd-markup.js": {
+      "rev41": null,
+      "candidate": "75e46a68539aa3d3ba852ade1c23ab9c3d5a785df131dc50bfa711f88e5044a2"
+    },
+    "lib/csd-preview.js": {
+      "rev41": null,
+      "candidate": "0f8e42a97274bc753fc6cf976f2d3af5260dc5c7d085b6101116d2de5c5a9bc1"
+    },
+    "lib/structured-document.js": {
+      "rev41": null,
+      "candidate": "2b284daaeca8305febde9afd1757f1197834bdbbd2e43fbf88a5ffa9daa26020"
+    },
+    "manifest.json": {
+      "rev41": "ac862cd51ba99361ea12a7f2ae3b68066e91f82e57cd5c4dff96f298280f016a",
+      "candidate": "c50bef8405d56fe29227630a1bc550beb13a5072eb3d081249f77163ea2b9dca"
+    },
+    "panel.html": {
+      "rev41": "e107249cd8fb95ee2162c1a85cf6d9e69278712b0f467068a9c07b5dd31580c0",
+      "candidate": "0eda64bee6815d890f50788949e1c71cf5df006bbd1781e3cafb7bdd4befe455"
+    },
+    "panel.js": {
+      "rev41": "44ea35a0176f245254187a21e4e95dfa2008dbf0e027b88c1721fc73882433c6",
+      "candidate": "6f25499868d81af8f8b5322c949cce44402172a906fcf059b1756888dae4a566"
+    },
+    "popup.html": {
+      "rev41": "860fb4461be34def978a6c333b1380b9e814a4bb570ae086537bcc82408d087a",
+      "candidate": "8bf631a4b416813fc65bad8f0738a02789d2de741023d8d4f8a3cc10e0a64e48"
+    },
+    "providers/chatgpt/normalize.js": {
+      "rev41": "2bdb5df2873713a407fe2eff9b0fbb0d770934d62514d6c2ec5d5f17e70d6f76",
+      "candidate": "87e00702cbd174fa5e57c8f2bf13303669fb7baaaa47e92e0bbae37bd090beb1"
+    },
+    "providers/claude/normalize.js": {
+      "rev41": "1f6844305dc2052fa33de77f638339f4a517f7b37f2fdad5325c0c3fd719b3d0",
+      "candidate": "c97a98343ed7d740a4b0527c5d40f96013ec4ee3f9c5a4104a4f960b636ac5d2"
+    },
+    "styles.css": {
+      "rev41": "60c7985cfd07cb32ea88612c664b43b932182525d8db662d822d512967ec26d2",
+      "candidate": "5111f0f3dd4fcae4abcc4b9cca710c9e26d215214baf93455a4c2c2938b5b252"
+    },
+    "ui/provider-shell.js": {
+      "rev41": "1b3fd7c05e5e03b9a7d92e1e487362a807f46dd39c9fb446757ae36717eb2350",
+      "candidate": "459b047279d474f1b55c9d38e3ca72f2508add63b79e5987b804d7eb5e1b9cb3"
+    },
+    "ui/tools-service.js": {
+      "rev41": "f0960a8d016aab75074db8c3fcdc8ea289bb81d6922838eec2a21fbb81fe0ec5",
+      "candidate": "e37682c93750c4ce5a10b50d7a5a768a251342e4cc4a930b20d24e71fd0a15af"
+    }
+  }
+}

@@ -6,6 +6,16 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 The maintainer reports no observed defects in the 0.2.1.2 development candidate so far and approves starting Claude in parallel with targeted modularity work. See [Claude Core plan](docs/development/0.2.2-claude-core.md) and [exporter research](docs/research/2026-12-05-exporter-family-review.md). Preserve existing UI layout; add only the provider logo and automatically resolve the verified active-tab provider. No manual provider selector. This direction supersedes any suggestion of another pre-Claude architecture-only iteration or parallel maintenance line. The five inherited native failures, authenticated acceptance and #22 safety gates remain open. The manifest is not bumped until a new runtime is implemented.
 
+## 0.2.2 rev.5 — CSD Beta (2026-12-06)
+
+Maintainer reports rev.4.1 UAT passed (7/7); base 0.2.2.6 accepted for this intermediate revision before Claude monitoring. See #25, `docs/COMMON_STRUCTURED_DOCUMENT.md` and `release-notes/v0.2.2.7.md`.
+
+- [x] Shared CSD v1, native document observation identities and resource/attachment sections; preserve normalized Markdown and basic typed blocks.
+- [x] Developer mode only, full current branch: paired CSD JSON + standalone HTML ZIP, same snapshot, metadata-only attachments, no Vault or new permissions.
+- [x] Local 136/136 native regression; synthetic Chromium Popup and Side Panel for both providers, scoped reads and changed-conversation rejection. No physical file-open test (environment restriction).
+- [ ] Authenticated rev.5 comparison against provider and existing Markdown/ZIP; verify actual offline HTML, internal links, documents, citations, images, math and resource status. Iterate on missing content, not merely formatting.
+- [ ] Then proceed to separately safety-gated Claude background saving; keep ordinary Vault v2 and existing monitoring unchanged in rev.5. Full CSD renderer/format parity, production manual formats and optional future CSD Vault persistence/Archive Editor remain separate #25 work; no migration in this revision.
+
 ## 0.2.2 rev.2 — Diagnostics & Inventory Beta (2026-12-05)
 
 Initial authorized rev.1 UAT passed. Work remains on `dev/v0.2.2-claude-core`; 0.2.1 is frozen, no Store publication. See #23 and `release-notes/v0.2.2.2.md`.
@@ -48,7 +58,7 @@ Baseline: 0.2.2.5 regression checkpoint. Prioritize mature ChatGPT look and beha
 - [x] Claude verified Vault inventory before API refresh, retained local-only chat/resource evidence, saved Configuration with explicit refresh; isolated category reads, scope/handle revalidation and late result tests.
 - [x] Claude portable Markdown+ZIP with verified supported resource bytes and report, explicit extracted text, grouped source-message blocks. Bounded delivery; unavailable originals are reported rather than simulated.
 - [x] 133/133 native regression locally (Node v22.16.0), immutable historical fixtures and separate exact-delta fixture; synthetic Chromium actual Claude side panel, cache-first delayed API, Configuration action/picker, shared layout.
-- [ ] Authenticated UAT: both providers on same Test Vault, cached list/failed refresh, project dropdown/empty project, file selection/filter/delivery, popup, provider/Workspace switching, local edits and restart. Confirm physical output/hash and behavior parity; no blanket claim of complete unified controllers.
+- [x] Maintainer confirmed all seven planned rev.4.1 UAT checks on 2026-12-06; accepted baseline for rev.5. This is not a blanket claim of complete unified controllers or untested cases.
 - [ ] Finish common UI state/action and cache orchestration, remove legacy dispatch after safe shared job/transport migration, route capabilities rather than names, preserve accepted jobs and recovery. Claude currently uses generic provider-shell controller and existing scoped Snapshot worker; ChatGPT retains legacy durable job controller. Complete common export packaging and Vault relative-link reconciliation with verified evidence/local-edit protections, job history, then remaining Wiggle/native/configuration resources.
 - [ ] 0.2.3 common scheduling/lifecycle/monitoring only after verified manual archive parity and mandatory regression; #22 independently safety-gated. No Gemini/Grok adapters yet.
 

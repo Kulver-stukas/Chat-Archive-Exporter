@@ -31,6 +31,7 @@ assert.equal(full.sections.find(s=>s.fileId==='file_1').target.href,'attachments
 assert.equal(full.source,chat.source);
 assert.equal(C.publicUrl('https://example.org/a?sig=SECRET'),null);
 assert.equal(C.publicUrl('javascript:alert(1)'),null);
+assert.equal(C.publicUrl('https://claude.ai/api/organizations/secret'),null);
 assert.equal(C.companionPath('attachments/../secret'),null);
 assert.equal(C.companionPath('attachments/with space.pdf').href,'attachments/with%20space.pdf');
 const selected=C.build(chat,{providerId:'claude',selection:{...E.DEFAULTS,completeConversation:false,conversationId:chat.id,branchNode:chat.branchNode,messageIds:['a1']},attachmentResults:results});
@@ -39,4 +40,8 @@ assert.equal(selected.sections.filter(s=>s.type==='attachment').length,1);
 const bad=C.build(chat,{providerId:'chatgpt',attachmentResults:[{key:'u-file',status:'saved',localPath:'../secret',bytes:4,sha256:'a'.repeat(64)}]});
 assert.equal(bad.sections.find(s=>s.fileId==='file_1').target,null);
 assert.throws(()=>C.build(chat,{providerId:'chatgpt',selection:{completeConversation:false,conversationId:chat.id,branchNode:'wrong',messageIds:['u1']}}),/branch changed/);
-console.log('PASS: CSD selection, portable anchors, verified companion targets');
+const repeated=structuredClone(chat);repeated.messages[2].attachments.push(attachment('u-file','file_1','uploaded'));
+const occurrences=C.build(repeated,{providerId:'chatgpt',metadataOnly:true,attachmentResults:results});
+assert.equal(occurrences.sections.filter(s=>s.fileId==='file_1').length,2);
+assert(occurrences.sections.filter(s=>s.type==='attachment').every(s=>s.status==='not_requested'&&s.target===null));
+console.log('PASS: CSD 31 category masks, portable anchors, verified companion targets, resource occurrence identity');

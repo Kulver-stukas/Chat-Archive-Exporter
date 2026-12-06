@@ -2764,7 +2764,21 @@ function startLegacyPanel() {
   chrome.storage.local.get(U.KEY).then(r=>{prefs=U.preferences(r[U.KEY]);applyPreferences();}).catch(()=>{});
   ensureExportPreferences().catch(error=>fail(Error('Export settings unavailable: '+(error?.message||error))));
   if(['settings','tools','trash','activity','migration','configuration'].includes(location.hash.slice(1))&&SURFACE!=='panel')uiView=location.hash.slice(1);
-  globalThis.CAEProviderTools?.attach({descriptor:providers.legacy,status,
+  async function readCurrentCSD(){
+    const bound=selectionBinding(),generation=contextGeneration;
+    if(!bound||!state.port||state.currentContextPending||state.busy)throw Error('Open a verified current conversation first.');
+    const verify=async()=>{
+      const active=sourceTabId?await chrome.tabs.get(sourceTabId):(await chrome.tabs.query({active:true,currentWindow:true}))[0];
+      if(contextGeneration!==generation||!sameSelectionBinding(bound)||state.currentContextPending||active?.id!==bound.tabId||providers.resolve(active.url)?.id!==providers.legacy.id)throw Error('Current conversation or workspace changed.');
+      const fresh=await call('CAE_STATUS',{force:true},null,25000);
+      if(contextGeneration!==generation||!sameSelectionBinding(bound)||state.currentContextPending||fresh.accountId!==bound.accountId||fresh.currentId!==bound.conversationId||!providers.verified(fresh,bound.accountId))throw Error('Current conversation or workspace changed.');
+    };
+    await verify();const item=state.chats.find(c=>c.id===bound.conversationId)||{id:bound.conversationId,title:state.tab?.title||'Current chat'};
+    const chat=await call('CAE_GET_CHAT',{chat:item,expectedAccountId:bound.accountId});
+    if(chat?.id!==bound.conversationId)throw Error('Unexpected conversation identity.');await verify();
+    return {chat,workspace:state.scope.display,workspaceId:bound.accountId,verify};
+  }
+  globalThis.CAEProviderTools?.attach({descriptor:providers.legacy,status,readCurrent:readCurrentCSD,
     context:()=>({verified:providers.verified(state.scope)&&!state.currentContextPending,connected:!!state.port,vaultBound:!!state.directory,permission:state.vaultPermission,connectionCode:state.lastConnectionCode,monitoring:state.syncLoaded?!!state.sync?.enabled:null,accountId:state.scope?.accountId,tabId:state.tab?.id,epoch:contextGeneration}),
     read:async b=>{if(!b.connected)throw Error('Provider disconnected.');const result=await call('CAE_PROVIDER_DIAGNOSTICS',{expectedAccountId:b.accountId},null,30000);if(contextGeneration!==b.epoch||state.tab?.id!==b.tabId||!providers.verified(state.scope,b.accountId)||state.currentContextPending)throw Error('Workspace changed.');return result;}});
   applyModeView(state.mode);

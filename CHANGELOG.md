@@ -1,3 +1,9 @@
+## v0.2.2 rev.5 (0.2.2.7) — CSD Beta
+
+- Shared provider-neutral Common Structured Document v1, addressable native document observations and resource records, typed basic Markdown blocks with preserved normalized source.
+- Developer-only current chat export: one local ZIP containing JSON and standalone inert HTML from the same snapshot, attachment metadata only. Both providers; no Vault, permission or monitoring changes. #25 remains open.
+- Local native regression 136/136; synthetic Chromium checks on both provider surfaces and changed-conversation rejection. Authenticated rev.5 UAT and physical local HTML opening remain unverified. See `release-notes/v0.2.2.7.md`.
+
 ## v0.2.2 rev.4.1 (0.2.2.6) — Shared UI & Export Beta
 
 - Extract common primary-view layout, navigation, Current selection presentation, Chats and Files grouping/filtering, and Configuration document rendering into `ui/archive-views.js`. Provider profiles project records; legacy ChatGPT and provider-shell job/transport controllers still coexist.
