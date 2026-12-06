@@ -1,0 +1,98 @@
+{
+  "version": "0.2.2.13",
+  "parent": "13eec87dd6611984a11a7435fc0fb3ee2087c4e7",
+  "runtimeCount": 145,
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "storage",
+    "alarms",
+    "offscreen",
+    "scripting",
+    "downloads",
+    "webRequest"
+  ],
+  "hostPermissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*"
+  ],
+  "changes": {
+    "lib/background-monitor.js": {
+      "rev4": "fb7c8973bf052d00449b5569f0790c8e72c33cc18d525f5f23a3ad21f0b0fb99",
+      "candidate": "92fe050e61b4c21b0e9f7c177164f508173e60ee2f48f80044c8a17fbc121acf"
+    },
+    "lib/background-services.js": {
+      "rev4": "c0590448c78d13f3629304c4e74d937f02866b2a46e74df26d22301aaf01ae13",
+      "candidate": "e934a6134c5576b09778c71205f85ee221f7034cb257bf34a16dc1d70dd111eb"
+    },
+    "lib/vault-access.js": {
+      "rev4": null,
+      "candidate": "318a94730aa7c5e8647c572669974c8db5126f4bfc35dab6df3edce3b7aa8edc"
+    },
+    "lib/vault-context.js": {
+      "rev4": "d9a381169489f959305a11e3efe364d09857a33cfb1173713d14e78e8bcd5227",
+      "candidate": "3c4f84b21b0a12070a8971bc43633fbc822091d7db04e44958fa6353e9be2334"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev4": "2b50c73b9b69b080dc4e393979f3234573251ff9492de3bb95e40923cf729d4a",
+      "candidate": "4c47a03968fee25ee9a4a4d2d3cb689437591e40d4727bfc37bf73d70baf6395"
+    },
+    "manifest.json": {
+      "rev4": "efa51269e1bf27222f825106ebf8cb28caa87d63e29a7b449a6fcc2349d69b6c",
+      "candidate": "f910ba52c13ee9383f66183d9d03271431fe8db72e978359579e3bebae6cb35c"
+    },
+    "offscreen.html": {
+      "rev4": "69352fb65092de9b72f5fb60900e588777b0a0bca7a84f381f0f139608d2c5c0",
+      "candidate": "933d6fa2423af1963688bbc3de79d78b18a9c607a302e37846bbf35e6ae14868"
+    },
+    "offscreen.js": {
+      "rev4": "03fcff4a815f2b25f93d5e00407c4215e36ca54d480e8eaf01bc48849a2c7f39",
+      "candidate": "790440a8b6cc6be045c2c6c660a5e20d1c5aa419ee0016de0ab14865ec3f21a0"
+    },
+    "options.html": {
+      "rev4": "692cced4faafad1c6cf7648da56adfbb520fd64c9242cee096e7b99b1868c48c",
+      "candidate": "0fb939ba1f31ad304f6ebbb98c0a9715a104d765333dee82f2830b9027c5a211"
+    },
+    "panel.html": {
+      "rev4": "013764168da949792d2206e5941adbd1dd9beb2b0e1d27964930e459ff058132",
+      "candidate": "6e871ebc1adf9eb50c456178e7e536d4550cd1541df2c2aa13cb9610794a1703"
+    },
+    "panel.js": {
+      "rev4": "ec1a01d7c26323824c6151df08b445ad10b2f0abc2afd81e22256425e382a242",
+      "candidate": "53bac4b11ff2a7d76930477cc9c74e1c3e4eef3eb73b23bac6afdec75b62aa2c"
+    },
+    "popup.html": {
+      "rev4": "72706ce29411aa204ad74b5427ec1e132503aa2a291b0b9186b72c94d7469a83",
+      "candidate": "75e473379cffd18dacc13a93d24e5b4a11534069785c89c58f519e4e73d8e1a7"
+    },
+    "ui/polling-monitor.js": {
+      "rev4": "8562cd020c74789242502cd268adfbdd72a54a17ed52dd602338a05218a807b2",
+      "candidate": "6dc592eb4c28505441c0399e6af82f680da208b2d8e7dd4ed237387bdf6d25b2"
+    },
+    "ui/provider-shell.js": {
+      "rev4": "3982720c7509a27de81262442f3f2bfc499f462327e64e5df65ecd20abcc49ec",
+      "candidate": "979a49da1864a2ecc53dcd6652d8fe77dfe607967e0f574a7de9b27d78e16afc"
+    },
+    "ui/snapshot-vault.js": {
+      "rev4": "ad845e647d8c27d704e097e781b50e54bfda9032c1b4ea2d3639427ac8b9f38b",
+      "candidate": "ebb7d343cf9038548c2f466102a2f7f646fe52b9f937f174fb0dfe98116f060a"
+    },
+    "ui/state.js": {
+      "rev4": "f2dceb51e5a6e42b344f5ac9f6d5ec7513dc396aa92140ce26454d3f042e92bf",
+      "candidate": "575e7d3710f86c28f27ce2a08b8731925e67b3a51beed064f7f76591668c7c1d"
+    },
+    "ui/widget.js": {
+      "rev4": "decaa7b4ddfd0f8efeed78a7d38703eb119da2b255527e812747c14abb3ec83c",
+      "candidate": "9776ddd3118bc943302224eb04c60343a8db40c56630c274cb421aae3e759a6f"
+    },
+    "ui/worker-ui.js": {
+      "rev4": "cf90a1b1a7e1dc26a934b4309e7e4630c594d8959539beb57e0c56e91caa2552",
+      "candidate": "1dc652995cc7503fd2fe08c8aa647a520bad87a63f04032fbcd7f4437a2f1904"
+    },
+    "worker.js": {
+      "rev4": "bea59c6b16bff8af07ae3068b721addc342ba20c6a29afc6c0a4707a1ff189a9",
+      "candidate": "aed73afcf0385791dd8898ccde2c411aa2d87dbf0b3360719fe11fb480533362"
+    }
+  }
+}

@@ -53,11 +53,36 @@
     return {...state,...indicator([state])};
   }
   function pollingActivity(manual,sync){
-    if(!sync)return {icon:'attention',code:'?',symbol:'?',color:'#58636b',label:'Monitoring status unavailable',busy:false,monitoring:null};
-    const state={busy:running(manual)||sync.enabled&&sync.status==='running',monitoring:sync.enabled===true,blocked:sync.enabled===true&&(sync.alarmArmed===false||sync.status==='waiting'&&sync.lastCode!=='VAULT_BUSY'||sync.counts?.conflict>0),waiting:sync.enabled===true&&sync.status==='waiting'&&sync.lastCode==='VAULT_BUSY'};
+    if(!sync&&!running(manual)&&!needsAttention(manual))return {icon:'attention',code:'?',symbol:'?',color:'#58636b',label:'Monitoring status unavailable',busy:false,monitoring:null};
+    const jobWait=manual?.status==='waiting'&&manual.lastCode==='VAULT_BUSY';
+    const jobBlocked=needsAttention(manual)||['waiting','paused'].includes(manual?.status)&&!!manual.lastCode&&!jobWait;
+    const monitoring=sync?.enabled===true;
+    const state={busy:running(manual)||monitoring&&sync.status==='running',monitoring:sync?monitoring:null,
+      blocked:jobBlocked||monitoring&&(sync.alarmArmed===false||sync.status==='waiting'&&sync.lastCode!=='VAULT_BUSY'||sync.counts?.conflict>0),
+      waiting:jobWait||monitoring&&sync.status==='waiting'&&sync.lastCode==='VAULT_BUSY'};
     return {...state,...indicator([state])};
   }
+  // One presentation model for both legacy and polling-backed controllers.
+  function vaultPresentation({dir=null,candidate=null,permission='unknown',verified=false,repair=false,backgroundGranted=false,surface='panel'}={}){
+    const selected=dir||candidate,setup=surface==='popup'&&!dir;
+    const labels={granted:'connected',prompt:backgroundGranted?'background connected; confirm here':'confirmation required here',denied:'access denied',no_handle:'not connected',unsupported:'permission check unavailable',error:'permission check unavailable',unknown:'checking access'};
+    return {label:selected?'Vault: '+selected.name+' - '+(!verified?'verify workspace first':dir?permission==='granted'&&repair?'background access needs repair':labels[permission]||'checking access':'connect to this workspace'):'Vault not selected',
+      reconnectHidden:!setup&&(!verified&&!selected||verified&&!!dir&&permission==='granted'&&!repair),
+      reconnectLabel:setup?'Set up Vault':dir?'Reconnect Vault':'Connect Vault',reconnectDisabled:!setup&&!verified,
+      reconnectTitle:setup?'Open Vault setup in Settings.':verified?'Connect or restore this selected Vault.':'Verify the provider workspace first.',
+      folderLabel:dir?'Vault: '+dir.name+' · '+({granted:'write access available',prompt:'browser confirmation required to write; queued work is retained',denied:'write access denied by the browser',error:'permission check failed',unsupported:'File System Access permission API unavailable'}[permission]||'checking access'):candidate?'A saved Vault is available. Connect it to the verified workspace.':'No directory handle selected. Choose the existing Vault to reconnect it.',
+      authorizeLabel:!dir?'Connect Vault':['error','unsupported'].includes(permission)||repair?'Reselect original Vault…':permission==='denied'?'Review Vault access…':'Restore Vault access…'};
+  }
+  function paintActivity(document,a,unknown=false){
+    const icon=document.getElementById('appIcon'),badge=document.getElementById('activityBadge'),label=document.getElementById('overallStatus'),title=unknown?'Monitoring status unavailable':a.label;
+    if(icon){icon.src='icons/cae-'+a.icon+'-32.png';icon.alt=title;}
+    if(badge){badge.hidden=unknown;badge.textContent=a.code;badge.style.backgroundColor=a.color;badge.title=a.label;}
+    if(label)label.textContent=title;
+  }
+  function paintVault(document,input){const v=vaultPresentation(input),badge=document.getElementById('vaultBadge'),button=document.getElementById('headerReconnect');if(badge)badge.textContent=v.label;if(button){button.classList.toggle('hidden',v.reconnectHidden);button.textContent=v.reconnectLabel;button.disabled=v.reconnectDisabled;button.title=v.reconnectTitle;}return v;}
   function selection(ids,selected){const count=ids.filter(id=>selected.has(id)).length;return {count,checked:ids.length>0&&count===ids.length,mixed:count>0&&count<ids.length};}
-  const api={KEY,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection};root.CAEUIState=api;
+  const VAULT_CHANGED="cae.ui.vault-access.v1";
+  const invalidateVault=()=>Promise.resolve().then(()=>chrome.storage.local.set({[VAULT_CHANGED]:{at:Date.now()}})).catch(()=>{});
+  const api={KEY,VAULT_CHANGED,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

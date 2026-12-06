@@ -1,3 +1,11 @@
+## v0.2.3 rev.5 (0.2.2.13) - Common Vault & Status Beta
+
+- Common Vault access primitives: distinguish remembered candidate from a verified workspace binding; explicit user-gesture permission recovery, same-directory proof, scoped persistence and pinned-handle repair.
+- Restore Claude monitor and snapshot access without resetting enrollment, queued selection, cursor, counts, pause or server cooldown. Refuse changing a pinned root; reselect the original directory if browser permission checks fail.
+- Provider-scoped offscreen holder bindings coexist for ChatGPT and Claude. Releasing one provider does not release another. No passive permission prompts or new Chrome permissions.
+- Shared Vault/status presentation and indicator semantics in both panels. Refresh active provider status from acknowledged worker state and react to access and job changes in every view. Keep existing ChatGPT archive engines behind compatibility routes.
+- No Vault v2, CSD, provider endpoint or native artifact changes. Remaining job/UI consolidation and automated remote lifecycle detection are deferred. See `release-notes/v0.2.2.13.md`.
+
 ## v0.2.3 rev.4 (0.2.2.12) - Current Conversation Controller Beta
 
 - Common Current controller for ChatGPT and Claude: read-only activity subscriptions, independent refresh without monitoring or Vault, bounded fast follow-up, coalescing, retry deadlines and stale binding rejection. Preserve selected/expanded messages; new rows are not implicitly selected during refresh.

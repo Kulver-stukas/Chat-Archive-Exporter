@@ -9,14 +9,18 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const currentView=require('./fixtures/v0.2.3-rev4-runtime.json'),currentPaths=scan().sort();
+ const next=require('./fixtures/v0.2.3-rev5-runtime.json'),actualPaths=scan().sort();
+ assert.equal(actualPaths.length,next.runtimeCount,'Unexpected rev.5 runtime count');
+ for(const [p,h]of Object.entries(next.changes)){assert.notEqual(h.rev4,h.candidate);assert(actualPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.5 Vault/status delta: '+p);}
+ const nextParent=p=>Object.hasOwn(next.changes,p)?next.changes[p].rev4:sha(p);
+ const currentView=require('./fixtures/v0.2.3-rev4-runtime.json'),currentPaths=actualPaths.filter(p=>next.changes[p]?.rev4!==null);
  assert.equal(currentPaths.length,currentView.runtimeCount,'Unexpected rev.4 Current runtime file count');
  for(const [p,h]of Object.entries(currentView.changes)){
   assert.notEqual(h.rev3,h.candidate);
   if(h.candidate===null)assert(!currentPaths.includes(p),'Retired runtime remains: '+p);
-  else {assert(currentPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.4 Current delta: '+p);}
+  else {assert(currentPaths.includes(p));assert.equal(nextParent(p),h.candidate,'Unreviewed rev.4 Current delta: '+p);}
  }
- const currentParent=p=>Object.hasOwn(currentView.changes,p)?currentView.changes[p].rev3:sha(p);
+ const currentParent=p=>Object.hasOwn(currentView.changes,p)?currentView.changes[p].rev3:nextParent(p);
  const activity=require('./fixtures/v0.2.3-rev3-runtime.json'),activityPaths=[...new Set([...currentPaths.filter(p=>currentView.changes[p]?.rev3!==null),...Object.entries(currentView.changes).filter(([,h])=>h.candidate===null).map(([p])=>p)])].sort();
  assert.equal(activityPaths.length,activity.runtimeCount,'Unexpected rev.3 activity runtime file count');
  for(const [p,h] of Object.entries(activity.changes)){

@@ -6,6 +6,32 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 The maintainer reports no observed defects in the 0.2.1.2 development candidate so far and approves starting Claude in parallel with targeted modularity work. See [Claude Core plan](docs/development/0.2.2-claude-core.md) and [exporter research](docs/research/2026-12-05-exporter-family-review.md). Preserve existing UI layout; add only the provider logo and automatically resolve the verified active-tab provider. No manual provider selector. This direction supersedes any suggestion of another pre-Claude architecture-only iteration or parallel maintenance line. The five inherited native failures, authenticated acceptance and #22 safety gates remain open. The manifest is not bumped until a new runtime is implemented.
 
+## Agreed 0.2.3 roadmap (2026-12-06)
+
+### rev.5 - Common Vault & Status (0.2.2.13)
+
+- [x] Shared explicit connection/reconnection primitives, candidate vs bound handle, same-root recovery for pinned Claude jobs and monitoring, shared offscreen holder isolation, status presentation and invalidation.
+- [x] Preserve ChatGPT access/migration compatibility, existing scoped settings, Vault v2, Current and CSD behavior. No new permissions.
+- [ ] Authenticated UAT: upgrade in place, original directory reconnect after browser revokes grant, two providers in one browser, pause/resume, accepted jobs and permission errors; verify all icon/widget transitions. Complete common controller and pixel parity remains rev.8/9 work.
+
+### rev.6 - CSD Core & Export (0.2.2.14)
+
+- [ ] Canonical internal CSD for both providers; common typed content, resource/document identity, provenance and citations; preserve completeness/selection semantics.
+- [ ] Ordinary full/selected manual export in Markdown, JSON and HTML; common renderers and binary-safe delivery contract. Maintain legacy Markdown equivalence and Vault v2 layout; no CSD-on-disk schema migration.
+
+### rev.7 - Common Archive Jobs (0.2.2.15)
+
+- [ ] Unify manual/background/Library job lifecycle, durable queue and retry/recovery, provider evidence ports and independent resource monitoring. Remove legacy ChatGPT orchestration once parity is proven.
+
+### rev.8 - Common Trash & UI (0.2.2.16)
+
+- [ ] Common local Trash, tools and UI controllers. Explicit remote lifecycle evidence; do not infer deletion from partial inventories. Capability states: available, unsupported (hidden), plan_restricted, not_implemented, unknown (disabled with reason).
+
+### rev.9 - Provider Parity & Regression (0.2.2.17)
+
+- [ ] Functional and visual parity including pixel-diff fixtures with only provider data/logo/capability differences. Synthetic third adapter proves shared controller independence. Real-account UAT and release safety gates.
+- [ ] Native versioned Frame artifacts/canvas remain a distinct deferred adapter/data-model task (see evidence below).
+
 ## 0.2.3 rev.4 - Current Conversation Controller Beta (0.2.2.12)
 
 - [x] Common read-only Current controller for both providers, independent of monitor enrollment, Vault, Writer and archive polling. Event-triggered reads, bounded active cadence, retry retention and exact binding guards.

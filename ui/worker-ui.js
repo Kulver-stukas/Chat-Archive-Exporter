@@ -143,9 +143,9 @@
   }
   async function pollingWidget(b){
     const [sync,manual]=await Promise.all([pollingState(b).catch(()=>null),bounded('Manual job status',()=>root.CAEWorkspaceSnapshot.cachedInspect(b.providerId,b.accountId)).catch(()=>null)]);
-    const a=U.pollingActivity(manual,sync),V=root.CAEProviderStorageProfiles?.[b.providerId]?.writer();let vault='Not connected',vaultPermission='no_handle';
-    try{const dir=await bounded('Vault handle lookup',()=>V.restoreWorkspaceDirectory(b.accountId));if(dir){const v=await bounded('Vault permission check',()=>V.permissionState(dir));vaultPermission=v.state;vault=String(dir.name||'Vault')+' - '+(v.state==='granted'?'Connected':v.state);}}catch{vault='Access status unavailable';vaultPermission='unknown';}
-    return {verified:true,workspace:b.display,canExport:!!b.currentId,label:a.label,badge:a.code,symbol:a.symbol,badgeColor:a.color,icon:a.icon,busy:a.busy,monitoring:sync?.enabled??null,vault,vaultPermission,
+    const a=U.pollingActivity(manual,sync),V=root.CAEProviderStorageProfiles?.[b.providerId]?.writer();let vault='Not connected',vaultPermission='no_handle',warning='';
+    try{const dir=await bounded('Vault handle lookup',()=>V.restoreWorkspaceDirectory(b.accountId));if(dir){const v=await bounded('Vault permission check',()=>V.permissionState(dir));vaultPermission=v.state;vault=String(dir.name||'Vault')+' - '+({granted:'Connected',prompt:'Confirmation required',denied:'Access denied',error:'Permission check failed',unsupported:'Permission check unsupported'}[v.state]||'Access unknown');if(v.state==='error')warning='Vault access check: '+(v.errorName||'PermissionError');}}catch{vault='Access status unavailable';vaultPermission='unknown';warning='Vault access check: UNAVAILABLE';}
+    return {verified:true,workspace:b.display,canExport:!!b.currentId,label:a.label,badge:a.code,symbol:a.symbol,badgeColor:a.color,icon:a.icon,busy:a.busy,monitoring:sync?.enabled??null,vault,vaultPermission,warning,
       task:U.running(manual)?{kind:'Manual export',done:manual.cursor||0,total:manual.total||0}:null,
       monitoringSummary:sync?.enabled?'Polling Beta · '+(sync.alarmArmed?'scheduler armed':'scheduler not verified'):sync?'Monitoring disabled':'Monitoring status unavailable',
       manualSummary:manual?U.humanStatus(manual)+' · '+(manual.counts?.saved||0)+' saved':'No manual job recorded.',librarySummary:'Independent Library monitoring not available.',
@@ -201,7 +201,7 @@
         ?U.activity(m?.accountId===account?m:null,records.find(c=>c.account_id===account),sync[account])
         :U.indicator([U.activity(m,null,null),...records.map(c=>U.activity(null,c,null)),...Object.values(sync).map(c=>U.activity(null,null,c))]);
       }
-      if(d?.capabilities.pollingMonitoring){const [current]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(current?.id!==focused.id||current.url!==focused.url){iconAgain=true;return;}}
+      {const [current]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(current?.id!==focused?.id||current?.url!==focused?.url){iconAgain=true;return;}}
       if(chrome.action?.setIcon)await chrome.action.setIcon({path:{16:'icons/cae-'+status.icon+'-16.png',32:'icons/cae-'+status.icon+'-32.png'}});
       if(chrome.action?.setBadgeBackgroundColor)await chrome.action.setBadgeBackgroundColor({color:status.color});
       if(chrome.action?.setBadgeTextColor)await chrome.action.setBadgeTextColor({color:'#ffffff'});
@@ -211,7 +211,7 @@
   }
   function scheduleIcon(){clearTimeout(iconTimer);iconTimer=setTimeout(icon,180);}
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&Object.keys(changes).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2'].includes(k)||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')))scheduleIcon();
+    if(area==='local'&&Object.keys(changes).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')))scheduleIcon();
     if(area==='local'&&changes[U.KEY]?.newValue?.widgetEnabled){
       chrome.tabs.query({url:providers.list().filter(p=>p.id===providers.legacy.id||p.capabilities.pollingMonitoring).flatMap(p=>p.hostPatterns)}).then(async tabs=>{
         for(const tab of tabs)if(tab.id&&!tab.discarded)await ensureWidget(tab.id).catch(()=>{});

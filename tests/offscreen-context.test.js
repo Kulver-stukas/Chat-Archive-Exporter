@@ -5,7 +5,7 @@ const base=path.resolve(__dirname,'..'),source=p=>fs.readFileSync(path.join(base
   let open=false,created=0,closed=0,checks=0;
   const chrome={runtime:{id:'self',getURL:p=>'chrome-extension://self/'+p,
     getContexts:async()=>open?[{documentUrl:'chrome-extension://self/offscreen.html'}]:[],
-    sendMessage:async msg=>{checks++;assert.equal(msg.target,'cae-vault-context');return {ok:true,result:{available:true,permission:'granted'}};}},
+    sendMessage:async msg=>{checks++;assert.equal(msg.target,'cae-vault-context');return {ok:true,result:{available:true,permission:'granted',retainedCount:0}};}},
     offscreen:{createDocument:async o=>{created++;assert.deepEqual(Array.from(o.reasons),['BLOBS']);open=true;},closeDocument:async()=>{closed++;open=false;}}};
   const world={chrome,console};world.globalThis=world;vm.runInNewContext(source('lib/vault-context.js'),world);
   const helper=world.ChatArchiveVaultContext;
@@ -23,6 +23,8 @@ const base=path.resolve(__dirname,'..'),source=p=>fs.readFileSync(path.join(base
     restoreWorkspaceDirectory:async id=>{restores++;return dirs.get(id)||null;},
     lookupFile:async (h,path)=>{assert([r1,r2].includes(h));assert.equal(path,V.workspaceIndexPath('ChatGPT/Workspace_'+(h===r1?'account-one':'account-two')));return {handle:{getFile:async()=>{reads++;return new Blob(['index fixture']);}}};}
   },Blob,console};
+  const alternate={name:'Other provider Vault',queryPermission:async()=> 'granted'};
+  w.CAEProviderStorageProfiles={fixture:{writer:()=>({permissionState:V.permissionState,restoreWorkspaceDirectory:async id=>{assert.equal(id,'account-one');return alternate;},registeredWorkspace:async()=>null})}};
   vm.runInNewContext(source('offscreen.js'),w);
   const call=msg=>new Promise(resolve=>assert.equal(handler({target:'cae-vault-context',...msg},{id:'self'},resolve),true));
   const ck=(id,refresh=false)=>call({type:'CAE_VAULT_CONTEXT_CHECK',accountId:id,refresh});
@@ -37,6 +39,9 @@ const base=path.resolve(__dirname,'..'),source=p=>fs.readFileSync(path.join(base
   r1.queryPermission=async()=> 'granted';assert.equal((await ck('account-one')).result.permission,'granted');assert.equal(reads,2);
   dirs.set('account-one',r1);
   assert.equal((await ck('account-one',true)).result.retained,true);assert.equal(restores,2,'regrant refresh deserializes new handle');
+  assert.equal((await call({type:'CAE_VAULT_CONTEXT_CHECK',provider:'fixture',accountId:'account-one'})).result.permission,'granted');
+  let isolate=await call({type:'CAE_VAULT_CONTEXT_RECONCILE',accountIds:[]});assert.equal(isolate.result.retainedCount,1,'pausing legacy must not release another provider');
+  isolate=await call({type:'CAE_VAULT_CONTEXT_RECONCILE',provider:'fixture',accountIds:[]});assert.equal(isolate.result.retainedCount,0);
   let rec=await call({type:'CAE_VAULT_CONTEXT_RECONCILE',accountIds:['account-one','account-two']});
   assert.equal(rec.result.retainedCount,2);
   rec=await call({type:'CAE_VAULT_CONTEXT_RECONCILE',accountIds:['account-two']});assert.equal(rec.result.retainedCount,1);

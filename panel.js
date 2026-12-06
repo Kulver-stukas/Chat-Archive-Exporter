@@ -168,28 +168,14 @@ function startLegacyPanel() {
     }else if(!j){$('manualSummary').textContent=manualJob?.active?'A local export is running in another workspace.':'No manual export recorded.';
       $('progress').classList.add('hidden');$('cancel').classList.add('hidden');$('retryManual').classList.add('hidden');$('log').textContent='';$('log').classList.add('hidden');
     }
-    $('appIcon').src='icons/cae-'+a.icon+'-32.png';
     const unknown=a.code==='MAN'&&(!state.syncLoaded||!account||state.libraryStatusAccount!==account);
-    $('appIcon').alt=unknown?'Monitoring status unavailable':a.label;
-    const badge=$('activityBadge');badge.hidden=unknown;badge.textContent=a.code;badge.style.backgroundColor=a.color;badge.title=a.label;
-    $('overallStatus').textContent=unknown?'Monitoring status unavailable':a.label;
-    // A permission check in a newly opened UI document may return 'prompt'
-    // even while the background/offscreen writer still has a valid grant.
-    // Never describe that as Vault disconnection, or derive it from a canceled Save.
+    U.paintActivity(document,a,unknown);
     const bg=state.sync?.enabled&&state.sync?.access?.worker==='granted'&&state.sync?.access?.offscreen==='granted';
-    const permission={granted:'connected',prompt:bg?'background connected; confirm here':'confirmation required here',
-      denied:'access denied',no_handle:'not connected',unsupported:'permission check unavailable',
-      error:'permission check unavailable',unknown:'checking access'};
     const selected=state.directory||state.vaultCandidate,verified=providers.verified(state.scope)&&!state.currentContextPending;
-    $('vaultBadge').textContent=selected?'Vault: '+selected.name+' - '+(!verified?'verify workspace first':state.directory?permission[state.vaultPermission]||'checking access':'connect to this workspace'):'Vault not selected';
-    const setup=SURFACE==='popup'&&!state.directory;
-    $('headerReconnect').classList.toggle('hidden',!setup&&(!selected||verified&&!!state.directory&&state.vaultPermission==='granted'&&!vaultRepairNeeded()));
-    $('headerReconnect').textContent=setup?'Set up Vault':state.directory?'Reconnect Vault':'Connect Vault';
-    $('headerReconnect').disabled=!setup&&!verified;
+    U.paintVault(document,{dir:state.directory,candidate:state.vaultCandidate,permission:state.vaultPermission,verified,repair:vaultRepairNeeded(),backgroundGranted:bg,surface:SURFACE});
     $('reconnect').classList.toggle('required-action',!verified);
     $('toolsReconnectVault').classList.toggle('required-action',state.vaultPermission!=='granted');
     $('pickFolder').classList.toggle('required-action',!state.directory||vaultRepairNeeded());
-    $('headerReconnect').title=setup?'Open Vault setup in Settings.':verified?'Connect or restore this selected Vault.':'Reconnect ChatGPT first; the workspace must be verified.';
     $('quickVault').disabled=onboardingBlocked()||state.busy||state.currentContextPending||!state.port||!state.scope?.observed||!state.scope.currentId||!state.directory;
     $('showWidget').disabled=!state.scope?.observed||!state.tab;
     $('showWidget').textContent='Show / hide widget on this tab';
@@ -1154,7 +1140,7 @@ function startLegacyPanel() {
       await syncCommand('CAE_MANUAL_WAKE',{accountId:account}).catch(()=>{});
       if(state.libraryJob?.job?.status==='permission_required')await syncCommand('CAE_LIBRARY_JOB_RESUME',{accountId:account}).catch(()=>{});
       await refreshLibraryState(true,state.mode==='library'&&uiView==='export').catch(()=>{});refreshSharedActivity(true).catch(()=>{});
-      refreshLibraryControls();status('Original Vault reselected. Settings, enrollment date and accepted jobs retained.');return;
+      refreshLibraryControls();await U.invalidateVault();status('Original Vault reselected. Settings, enrollment date and accepted jobs retained.');return;
     }
     restored=null;restoreChecked=null;state.vaultCandidate=dir;
     if(account&&stillHere()){
@@ -1165,18 +1151,18 @@ function startLegacyPanel() {
     catch(e){log('WARNING: Vault folder could not be remembered: '+e.message);}
     await refreshVaultStatus();refreshLibraryControls();await discoverPreferences();
     await refreshLibraryState(true,state.mode==='library'&&uiView==='export').catch(()=>{});refreshSharedActivity(true).catch(()=>{});
-    status(state.directory===dir?'Vault selected. Existing files and indexes will be reused.':'Vault selected. Verify ChatGPT and connect it to this workspace.');
+    await U.invalidateVault();status(state.directory===dir?'Vault selected. Existing files and indexes will be reused.':'Vault selected. Verify ChatGPT and connect it to this workspace.');
   }
   async function grantVaultAccess() {
     if(['error','unsupported'].includes(state.vaultPermission)||state.vaultPermission==='granted'&&vaultRepairNeeded())return selectFolder();
     if(!providers.verified(state.scope)||state.currentContextPending)throw Error('Reconnect ChatGPT and verify the workspace before reconnecting its Vault.');
     const dir=state.directory||state.vaultCandidate,account=state.scope.accountId,context=contextGeneration;
     if (!dir) throw new Error('Choose a Vault directory first.');
-    if (!(await ChatArchiveVault.hasPermission(dir, true)))
-      throw new Error('Vault write permission was not granted.');
+    if(globalThis.CAEVaultAccess)await globalThis.CAEVaultAccess.grant(ChatArchiveVault,dir);
+    else if (!(await ChatArchiveVault.hasPermission(dir, true)))throw new Error('Vault write permission was not granted.');
     if(context!==contextGeneration||!providers.verified(state.scope,account)||state.currentContextPending)throw Error('Workspace changed during Vault connection. Reconnect from the intended workspace.');
-    await ChatArchiveVault.rememberWorkspaceDirectory(account,dir);
-    await ChatArchiveVault.rememberDirectory(dir);
+    if(globalThis.CAEVaultAccess)await globalThis.CAEVaultAccess.persist(ChatArchiveVault,account,dir,{check:()=>{if(context!==contextGeneration||!providers.verified(state.scope,account)||state.currentContextPending)throw Error('Workspace changed during Vault connection.');}});
+    else {await ChatArchiveVault.rememberWorkspaceDirectory(account,dir);await ChatArchiveVault.rememberDirectory(dir);}
     if(context!==contextGeneration||!providers.verified(state.scope,account)||state.currentContextPending)throw Error('Workspace changed during Vault connection.');
     state.directory=dir;state.vaultCandidate=dir;
     await refreshVaultStatus();
@@ -1185,7 +1171,7 @@ function startLegacyPanel() {
     if(libraryAccount())await syncCommand('CAE_LIBRARY_JOB_RESUME',{accountId:libraryAccount()}).catch(()=>{});
     refreshLibraryControls();await discoverPreferences();
     await refreshLibraryState(true,state.mode==='library'&&uiView==='export').catch(()=>{});refreshSharedActivity(true).catch(()=>{});
-    status('Vault write access granted; accepted jobs may resume.');
+    await U.invalidateVault();status('Vault write access granted; accepted jobs may resume.');
   }
   function downloadBlob(blob, name) {
     const url = URL.createObjectURL(blob);
@@ -2710,7 +2696,7 @@ function startLegacyPanel() {
   $('openMonitor').addEventListener('click',()=>openPanel('monitor'));$('modeMonitor').addEventListener('click',()=>route('activity'));
   $('openStableSettings').addEventListener('click',()=>openOptions('settings'));
   for(const id of ['headerReconnect','toolsReconnectVault'])$(id).addEventListener('click',()=>{
-    if(id==='headerReconnect'&&SURFACE==='popup'&&!state.directory){openPanel('settings');return;}
+    if(id==='headerReconnect'&&!state.directory){if(SURFACE==='popup'){openPanel('settings');return;}if(!state.vaultCandidate){route('settings');return;}}
     grantVaultAccess().catch(fail);
   });
   $('vaultOnboardingNotice')?.addEventListener('click',()=>migrationHeld()?openMigrationAssistant(false):SURFACE==='popup'?openPanel('settings'):route('settings'));
