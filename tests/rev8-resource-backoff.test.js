@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');require('../contracts/provider');require('../contracts/background');
+const M=require('../lib/background-monitor');let now=Date.parse('2026-12-06T22:40:00Z'),store={},alarm=null,calls=0,revision=now-120000,behavior='conflict';
+const account='test',iso=x=>new Date(x).toISOString(),row=()=>({id:'chat',title:'Fixture',updated:iso(revision),created:iso(now-3600000),projectId:'',archived:false,projectMembershipKnown:true});
+const records={chat:{title:'Fixture',updated:iso(revision-100000),project_id:'',archived:false,sha256:'old'}};
+const io={validAccount:a=>a===account,get:async k=>structuredClone(k===null?store:{[k]:store[k]}),set:async o=>Object.assign(store,structuredClone(o)),getAlarm:async()=>alarm,createAlarm:async(_,when)=>alarm={scheduledTime:when},clearAlarm:async()=>alarm=null,verify:async()=>{},bind:async()=> 'vault',directory:async()=> 'vault',index:async()=>records,inventory:async()=>({tabId:1,items:[row()]}),capture:async()=>{calls++;if(behavior==='busy')throw Object.assign(Error('busy'),{code:'VAULT_BUSY',busySource:'local_lock'});if(behavior==='conflict')return {status:'conflict',code:'RESOURCE_DOWNGRADE',candidateSaved:true};records.chat={title:'Fixture',updated:iso(revision),project_id:'',archived:false,sha256:'new'};return {status:'saved'};}};
+const o={provider:'fixture',account,tabId:1,enrollment:'all'},boot=()=>M.create({id:o.provider,io,capabilities:{},now:()=>now});
+(async()=>{let m=boot();await m.enable(o);await m.tick();assert.equal(calls,1);let s=await m.inspect(o);assert.equal(s.resourceConflicts,1);assert.equal(s.captureHistory.at(-1).candidateSaved,true);assert.equal(s.nextResourceRetry,now+900000);
+ now+=121000;m=boot();await m.startup();await m.tick();assert.equal(calls,1);s=await m.inspect(o);assert.equal(s.scanStats.resourceDeferred,1);
+ revision=now-90000;now+=121000;behavior='busy';await m.tick();s=await m.inspect(o);assert.equal(s.queue,1);assert.equal(s.failureHistory.at(-1).busySource,'local_lock');
+ now+=60001;behavior='saved';await m.tick();s=await m.inspect(o);assert.equal(s.queue,0);assert.equal(s.resourceConflicts,0);assert.equal(s.counts.saved,1);
+ revision=now-90000;now+=121000;behavior='conflict';await m.tick();assert.equal((await m.inspect(o)).resourceConflicts,1);now+=61000;await m.scanNow(o);await m.tick();assert.equal(calls,5);await m.pause(o);
+ console.log('PASS: durable revision-specific resource conflict backoff, new revision, writer retry, explicit check and recovery');
+})().catch(e=>{console.error(e);process.exitCode=1;});

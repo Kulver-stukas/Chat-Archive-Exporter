@@ -88,16 +88,17 @@
   async function readStatus(b,{history=false}={}){
     const identity={provider:b.providerId||providers.legacy.id,workspace:b.accountId};
     const poll=identity.provider!==providers.legacy.id,librarySupported=!!root.CAECatalogJobs?.supports(identity.provider);
+    const trashStatus=()=>root.ChatArchiveTrashJobs?.inspect(b.accountId,identity.provider)??Promise.reject(Error('Trash status unavailable.'));
     const settled=await Promise.allSettled(poll?[
-      bounded('Manual job status',()=>root.CAEWorkspaceSnapshot.cachedInspect(identity.provider,b.accountId)),pollingState(b),librarySupported?bounded('Library status',()=>root.CAECatalogJobs.inspect({provider:identity.provider,account:b.accountId})):Promise.resolve(null)
+      bounded('Manual job status',()=>root.CAEWorkspaceSnapshot.cachedInspect(identity.provider,b.accountId)),pollingState(b),librarySupported?bounded('Library status',()=>root.CAECatalogJobs.inspect({provider:identity.provider,account:b.accountId})):Promise.resolve(null),bounded('Trash status',trashStatus)
     ]:[bounded('Manual job status',()=>root.ChatArchiveManualJobs.inspect(b.accountId)),
       bounded('Library status',()=>root.ChatArchiveLibraryJobs.inspect(b.accountId,false)),
       bounded('Monitoring status',()=>root.ChatArchiveSync.inspect(b.accountId)),
-      history?bounded('Saved workspace activity',()=>workspaceHistory(b.accountId,b.display)):Promise.resolve(null)]);
+      history?bounded('Saved workspace activity',()=>workspaceHistory(b.accountId,b.display)):Promise.resolve(null),bounded('Trash status',trashStatus)]);
     const values=settled.map(r=>r.status==='fulfilled'?r.value:null),known=settled.map(r=>r.status==='fulfilled');
-    if(poll)return S.fromPolling(values[0],values[1],{identity,manualKnown:known[0],monitorKnown:known[1],librarySupported,library:values[2],libraryKnown:known[2]});
+    if(poll)return S.fromPolling(values[0],values[1],{identity,manualKnown:known[0],monitorKnown:known[1],librarySupported,library:values[2],libraryKnown:known[2],trashSupported:!!root.ChatArchiveTrashJobs,trash:values[3],trashKnown:known[3]});
     const [manual,library,sync,receipts]=values;
-    return S.withReceipts(S.fromLegacy(manual?.accountId===b.accountId?manual:null,library,sync,{identity,manualKnown:known[0],libraryKnown:known[1],monitorKnown:known[2]}),receipts);
+    return S.withReceipts(S.fromLegacy(manual?.accountId===b.accountId?manual:null,library,sync,{identity,manualKnown:known[0],libraryKnown:known[1],monitorKnown:known[2],trash:values[4],trashKnown:known[4]}),receipts);
   }
   async function widgetState(sender){
     let b;

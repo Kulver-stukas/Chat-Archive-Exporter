@@ -1,0 +1,47 @@
+{
+  "version": "0.2.2.18",
+  "parent": "8c48dcc70eb7e275c5ed8688226059a54ed3ed21",
+  "runtimeCount": 151,
+  "changes": {
+    "contracts/status.js": {
+      "rev7": "5ae17404f8e342892f3343d30980e42e91a852b06ed79ed39757662dd6adcd10",
+      "candidate": "0c2c53c6548c3c2f47eea0480cb53823e078a503dc1b018fcde2f806aadcbb13"
+    },
+    "lib/archive-jobs.js": {
+      "rev7": "711958242437205797f7b500714fcc49f5566a9c8566b918d2d7d1185efa3b02",
+      "candidate": "2cbc146307772d975e3b87cae2d8a77942a288c55336d921864af89071f650fe"
+    },
+    "lib/background-monitor.js": {
+      "rev7": "fbb87e110611fe55907ebb198748f13f4036a664be1fa6225aef7e74b47beecc",
+      "candidate": "75c689a238d6b0bf0e4ad29eaae82620c37b9841754ff08c19b4e2faaadfe4cb"
+    },
+    "lib/trash-jobs.js": {
+      "rev7": "40863712090b2b7c4f61114aeac3ad4fe0d0d078eeb19a4f50c6a7bbdf069238",
+      "candidate": "270043cdfde3bfd6d7ff9db5ee6ca698f89d62434e7b124249825b0419577b66"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev7": "a2f4383c44258d0fdf89efd2d99e8d6671f9c07fe8a077dd30558ebfc2ff752e",
+      "candidate": "09cea2e429665e6b21a9a6aedb6b5e424fa720c47bd1b2cc97861ded2b970b5f"
+    },
+    "manifest.json": {
+      "rev7": "9eb827a94833ae4e18b7e02ad59e68a86aee97833fde157aad49cec3e1a344a1",
+      "candidate": "2004964148e1753c6a180a9f22aca3dcad8cc90316ebda4aed63993fe66e699b"
+    },
+    "panel.html": {
+      "rev7": "e128d3cab8ac87f773d47b80d9603f433e12a4ccd02ac765be92f72d1e45a7bc",
+      "candidate": "8369801260e15a630e4e7975f846b35f7695df97cd305fede37bc5dacc3b6643"
+    },
+    "ui/provider-shell.js": {
+      "rev7": "451b4d88d446589ead09e4bb2f76ee4d6265dfd5307b5e2fe2cb92ef0a3b1dae",
+      "candidate": "38021d63abad51283ded3d077c92f5ad367f7acad6ef16118973632916ca2a43"
+    },
+    "ui/snapshot-vault.js": {
+      "rev7": "221e1c3e3ba7778c62d94cde17fc7169e33c9042c8e7d31c129e1fa879bc63ed",
+      "candidate": "49b0620fbd027d727d40a775e64a6e99b091d2f6483d50b1046c8c693690cb22"
+    },
+    "ui/worker-ui.js": {
+      "rev7": "ba190f266804ca133f58385673a1529d8b67f25c0d2f2c96e11fe5824fa5b933",
+      "candidate": "1771d2176ea1eb5df64cc71c7f816df80225d67f648f31c5287b8b18837e2b88"
+    }
+  }
+}

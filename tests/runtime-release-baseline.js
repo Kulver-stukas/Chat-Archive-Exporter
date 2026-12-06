@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const jobs=require('./fixtures/v0.2.3-rev7-runtime.json'),jobPaths=scan().sort();
+ const rev8=require('./fixtures/v0.2.3-rev8-runtime.json'),rev8Paths=scan().sort();
+ assert.equal(rev8Paths.length,rev8.runtimeCount,'Unexpected rev.8 runtime count');
+ for(const [p,h] of Object.entries(rev8.changes)){assert.notEqual(h.rev7,h.candidate);assert(rev8Paths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.8 delta: '+p);}
+ const rev8Parent=p=>Object.hasOwn(rev8.changes,p)?rev8.changes[p].rev7:sha(p);
+ const jobs=require('./fixtures/v0.2.3-rev7-runtime.json'),jobPaths=rev8Paths.filter(p=>rev8.changes[p]?.rev7!==null);
  assert.equal(jobPaths.length,jobs.runtimeCount,'Unexpected rev.7 runtime count');
- for(const [p,h]of Object.entries(jobs.changes)){assert.notEqual(h.rev6,h.candidate);assert(jobPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.7 archive-job delta: '+p);}
- const jobsParent=p=>Object.hasOwn(jobs.changes,p)?jobs.changes[p].rev6:sha(p);
+ for(const [p,h]of Object.entries(jobs.changes)){assert.notEqual(h.rev6,h.candidate);assert(jobPaths.includes(p));assert.equal(rev8Parent(p),h.candidate,'Unreviewed rev.7 archive-job delta: '+p);}
+ const jobsParent=p=>Object.hasOwn(jobs.changes,p)?jobs.changes[p].rev6:rev8Parent(p);
  const core=require('./fixtures/v0.2.3-rev6-runtime.json'),corePaths=jobPaths.filter(p=>jobs.changes[p]?.rev6!==null);
  assert.equal(corePaths.length,core.runtimeCount,'Unexpected rev.6 runtime count');
  for(const [p,h]of Object.entries(core.changes)){assert.notEqual(h.rev52,h.candidate);assert(corePaths.includes(p));assert.equal(jobsParent(p),h.candidate,'Unreviewed rev.6 CSD delta: '+p);}
