@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {createEnvironment}=require('./manual-fixtures');
 (async()=>{
- const e=createEnvironment(),box=e.box;vm.runInContext(fs.readFileSync(__dirname+'/../providers/chatgpt/background-inventory.js','utf8'),box);
+ const e=createEnvironment(),box=e.box;vm.runInContext(fs.readFileSync(__dirname+'/../lib/legacy-background-inventory.js','utf8'),box);
  const I=box.ChatArchiveBackgroundInventory,P={INTERVALS:{configMs:1e9,projectsMs:1e9,chatsMs:10},enqueue:(s,t)=>s.queue.push(t)};
  const id=e.chat(1).id,ledger={chats:{[id]:{path:'ChatGPT/Workspace_test/_Unassigned/Chat.md',sha256:'a'.repeat(64),project_id:e.pid}}};
  const state={scope:'active',enrollment:'tracked',prefix:'ChatGPT/Workspace_test',queue:[],next_config_scan:1e15,next_project_scan:1e15,next_chat_scan:0};

@@ -21,7 +21,7 @@ const P=require('../lib/sync-policy'),{createEnvironment}=require('./manual-fixt
  assert(!P.absenceObservation(cfg,{count:1},absent,now).move,'partial catalog has no completed observation');
  assert(P.absenceObservation({}, {count:3},absent,now).move,'background three full observations still work');
  assert(P.absenceObservation({}, {count:1},{state:'deleted'},now).move,'explicit deletion remains immediate');
- const e=createEnvironment(),box=e.box;vm.runInContext(fs.readFileSync(__dirname+'/../providers/chatgpt/background-inventory.js','utf8'),box);
+ const e=createEnvironment(),box=e.box;vm.runInContext(fs.readFileSync(__dirname+'/../lib/legacy-background-inventory.js','utf8'),box);
  const I=box.ChatArchiveBackgroundInventory,id=e.chat(1).id,ledger={chats:{[id]:{path:'ChatGPT/Workspace_test/_Unassigned/Chat.md',sha256:'a'.repeat(64)}}};
  const state={scope:'workspace',enrollment:'all',prefix:'ChatGPT/Workspace_test',queue:[],next_config_scan:1e15,next_project_scan:1e15,next_chat_scan:now+P.INTERVALS.chatsMs,foreground_at:now,foreground_dirty:true};
  I.schedule(state,ledger,[],true,now,P);

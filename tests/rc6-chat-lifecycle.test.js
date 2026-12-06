@@ -20,7 +20,7 @@ const {createEnvironment}=require('./manual-fixtures');
  }finally{await release();}
  await e.submit(e.opts('rc6-reappeared-chat-123456',[{...c,archived:false}]));assert.equal((await e.drain()).status,'completed');
  const restored=JSON.parse(await e.read(await e.workspacePath('.cae/chats.json'))).chats[c.id];assert(!restored.local_restore_at&&!restored.path.includes('/Archived/'));
- const box=e.box;vm.runInContext(fs.readFileSync(__dirname+'/../providers/chatgpt/background-inventory.js','utf8'),box);
+ const box=e.box;vm.runInContext(fs.readFileSync(__dirname+'/../lib/legacy-background-inventory.js','utf8'),box);
  const I=box.ChatArchiveBackgroundInventory,P={INTERVALS:{configMs:1e9,projectsMs:1e9,chatsMs:1},enqueue:(s,t)=>s.queue.push(t)};
  const state={scope:'workspace',enrollment:'tracked',prefix:await e.workspacePrefix(),queue:[],next_config_scan:1e15,next_project_scan:1e15,next_chat_scan:0};
  const ledger={chats:{[c.id]:restored}};

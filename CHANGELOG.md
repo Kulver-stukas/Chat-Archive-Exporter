@@ -1,3 +1,10 @@
+## v0.2.3 rev.3 (0.2.2.11) - Activity Controller Separation Beta
+
+- Extract passive ChatGPT/Claude page observation profiles and a common opt-in activity controller. Route typed hints through verified Worker subscriptions; preserve accepted ChatGPT stream/settle behavior. Claude exposes navigation/sidebar hints only, with no claim of response-completion or remote-deletion events.
+- Move the existing ChatGPT inventory and Library workflows into explicitly named compatibility controllers under `lib/`; preserve their algorithms. Remove legacy button manipulation from the content bridge; the shared widget already owns presentation.
+- Schedule Claude polling by its persisted next deadline rather than an independently phased minute timer. Keep durable recovery alarms, a minimum one-minute capture yield, server cooldown across restart, scoped queues and revision settlement.
+- Add metadata-only signal diagnostics, burst coalescing, pause-race checks and cold-worker scope verification tests. Permissions, provider endpoints and Vault v2 remain unchanged. See `release-notes/v0.2.2.11.md` for validation and limits.
+
 ## v0.2.3 rev.2 (0.2.2.10) - Monitoring Separation Beta
 
 - Common Worker-side background composition; passive provider observation profiles and independent shared widget injection. Retain legacy ChatGPT engine unchanged.

@@ -2,9 +2,9 @@
 
 **Persistent local archive of ChatGPT conversations, file libraries, projects and settings, with opt-in background monitoring.**
 
-CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep your archive in a folder you choose (including an Obsidian Vault), rather than in a developer-operated cloud library. ChatGPT is currently the only supported provider.
+CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep your archive in a folder you choose (including an Obsidian Vault), rather than in a developer-operated cloud library. The stable release supports ChatGPT; this development branch also includes Claude Beta support.
 
-> Development branch 0.2.1 rev.1 (0.2.1.1): provider architecture preparation and external illustration references. See [candidate notes](release-notes/v0.2.1.1.md). Claude is not yet supported. The stable release remains 0.2.0.29.
+> Development branch **0.2.3 rev.3 (0.2.2.11)**: passive provider observations, a shared page activity controller, verified Worker subscriptions, and deadline-based Claude polling. Claude navigation/sidebar hints can request earlier API checks; same-route response completion remains polling-based. Automatic Claude deletion/restoration is unsupported. See [candidate notes](release-notes/v0.2.2.11.md). The stable release remains 0.2.0.29.
 
 > **v0.2.0 rev.7.3 (0.2.0.29)** adds durable queued Trash actions, optional detailed writer-claim diagnostics, guarded receipt reconciliation, shorter guarded monitoring batches and a read-only Scheduled tasks view with Markdown export. The non-BETA display name and existing permissions are retained. Designated the first non-Beta release on 2026-12-04 after maintainer acceptance, including full account migration. Known limitations: native regression 111/121; verified legacy retirement and full Project lifecycle remain open. See [release notes](release-notes/v0.2.0.29.md).
 

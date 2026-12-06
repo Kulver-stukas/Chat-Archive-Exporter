@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/library-vault.js","lib/vault-integrity.js","lib/library-policy.js","lib/sync-policy.js","lib/vault-transfer.js","lib/export-selection.js","lib/sync.js","lib/configuration-writer.js","providers/chatgpt/background-inventory.js"];
+const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/library-vault.js","lib/vault-integrity.js","lib/library-policy.js","lib/sync-policy.js","lib/vault-transfer.js","lib/export-selection.js","lib/sync.js","lib/configuration-writer.js","lib/legacy-background-inventory.js"];
 const code=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 const run=async function runCommonWriterFixture(code){
   'use strict';
@@ -158,7 +158,7 @@ const run=async function runCommonWriterFixture(code){
   ok((await P.checkTrackedSources(cfg,recs,async()=>{throw Error('unexpected probe');},n+1000)).length===0,'probe cadence bounded');
   ok((await P.checkTrackedSources(cfg,recs,async()=> 'missing',n+60001)).length===0,'missing item rescan cooldown');
   ok((await P.checkTrackedSources({...cfg,sources:false,source_presence_next_at:0},recs,async()=> 'missing',n+120000)).length===0,'monitor off prevents repair');
-  const adapter={};new Function('globalThis',code['providers/chatgpt/background-inventory.js'])(adapter);
+  const adapter={};new Function('globalThis',code['lib/legacy-background-inventory.js'])(adapter);
   cfg.queue=[{id:'connectors:busy',kind:'connectors'}];cfg.next_config_scan=n+P.INTERVALS.configMs;cfg.next_chat_scan=n+P.INTERVALS.chatsMs;
   adapter.ChatArchiveBackgroundInventory.schedule(cfg,{chats:{}},[],true,n,P);
   ok(cfg.next_project_scan===0,'due inventory not lost behind existing inventory');

@@ -19,7 +19,7 @@ const box={location:{pathname:'/c/11111111-1111-1111-1111-111111111111'},
     opened++;assert.equal(opts.headers.Authorization,'Bearer PRIVATE');return new Response(bytes);
   }})}};
 vm.runInContext(fs.readFileSync(__dirname+'/../content.js','utf8'),require('./provider-bootstrap').boot(box));
-assert.equal(retired,1);
+assert.equal(retired,0,'The attachment bridge must not manipulate UI; the shared widget owns legacy button suppression.');
 const event=()=>({listeners:[],addListener(fn){this.listeners.push(fn);}});
 function port(sender='extension'){
   let seq=0;const pending=new Map();

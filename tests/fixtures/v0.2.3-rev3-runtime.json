@@ -1,0 +1,83 @@
+{
+  "description": "Explicit reviewed delta from 0.2.3 rev.2 to rev.3: passive activity profiles, common subscription/controller, deadline scheduler, legacy controller relocation. Historical fixtures are immutable.",
+  "baseCommit": "5cbfdaa5f91aa18edd41295236c34c69b25d19ee",
+  "runtimeCount": 141,
+  "changes": {
+    "content.js": {
+      "rev2": "5861211a2289037870a24a72f36a37400055657d985731aa3106aff7d7fa968e",
+      "candidate": "01bcd4ff28b2a7986f8c079bf8c922e399e1dc8b8f935104453c583d1fe7585e"
+    },
+    "lib/background-activity.js": {
+      "rev2": null,
+      "candidate": "a02dfadf9ce97aca946a1775371c8b211f7d5a2d1f2029624da7575548caad4e"
+    },
+    "lib/background-monitor.js": {
+      "rev2": "e5098209088554ca207011bd2758393cc830fc4a5cec84df104ee2aab70f5f55",
+      "candidate": "84513c9667cadf3e475135f4e490506eaba96cc6bdc4643a677821d864edcbd7"
+    },
+    "lib/background-services.js": {
+      "rev2": "5109cfd37811cdd38ea0bbb0a5590429000f4b68b674e7d73bea74825dfb9510",
+      "candidate": "c0590448c78d13f3629304c4e74d937f02866b2a46e74df26d22301aaf01ae13"
+    },
+    "lib/legacy-background-inventory.js": {
+      "rev2": null,
+      "candidate": "4605d33a0d0f30b83fb9b4e80b6e3ffe7ebe1e436176fc73bb611de7d421ecdf"
+    },
+    "lib/legacy-library-scan.js": {
+      "rev2": null,
+      "candidate": "86a99a1af595fdfb3cbdcde4e7fa69ce40bc8480238f2c84a771bc43f50068cc"
+    },
+    "lib/tab-activity.js": {
+      "rev2": null,
+      "candidate": "3c36ea4e102b2d5bf86a98822c3a0a77f3784dd6f0a296040ceb0e1e56f88c99"
+    },
+    "lib/tab-bootstrap.js": {
+      "rev2": "2ea84e57468682d88473f942c845452ddcff2a1275ab97d652a0464fd0dd7c97",
+      "candidate": "8f6628da31526804d56953e23a2200de7bc4c9518fd05484e9d0d1523e20a886"
+    },
+    "manifest.json": {
+      "rev2": "f6f9661a750baccd9967118a6fe795ad3d9af55786f47591d2f9feac88ab5f8f",
+      "candidate": "81a2381b98b6ac4c1d69f85428333822c1243280bc87af61e9063a31fea87b63"
+    },
+    "providers/chatgpt/activity-profile.js": {
+      "rev2": null,
+      "candidate": "e21ac468360be4270c35f620498e857a4ed42c4247874ee2c4585b4f84deda29"
+    },
+    "providers/chatgpt/background-inventory.js": {
+      "rev2": "a75e4e48c06686d3326e55d4ce182cbe047589c0636ff7ce646afb5864fadab0",
+      "candidate": null
+    },
+    "providers/chatgpt/background-profile.js": {
+      "rev2": "79e9a43c3ab97345b3f4c6e07e52d0b2c55de407c84f7b4d5c55aed81c68be12",
+      "candidate": "e3a4b03438c3d2700db44d874ededc509019d585470dcaa6da30865d919c9cf7"
+    },
+    "providers/chatgpt/descriptor.js": {
+      "rev2": "64916512802d7799bcbe48617b2ebf6667dcf94833deb35ee94126a559444a0d",
+      "candidate": "4c1b33b58de12b66bca90ccb721821b87f445cd285e76e2b03d08c373f12fe7e"
+    },
+    "providers/chatgpt/library-scan.js": {
+      "rev2": "9d0e323f32ac5a3c8cc7b359f68ae42783169e25a3fc818b1c58eac38e4a4a1d",
+      "candidate": null
+    },
+    "providers/claude/activity-profile.js": {
+      "rev2": null,
+      "candidate": "8e46ba944664442d2c20803d71bbe584e90d21c98a0ce5f89cccdf85051442b5"
+    },
+    "providers/claude/background-profile.js": {
+      "rev2": "7343e9e2b5f736be0324b0d0af2506159b259318c1d6344cd89ac4569e1d98e2",
+      "candidate": "77d2b5889fdf87940208b8e1333e9afe27cf676be6b0b78f0278d828c20209bf"
+    },
+    "sync-watch.js": {
+      "rev2": "7628301cc4aeced57815dd6f877e8a6b624958b81652e0191ec5f822bc8b17dd",
+      "candidate": "96549822b3151b5cb6abf171b9a4caeadb1c6b77af106d4ccb514da5d266e616"
+    },
+    "ui/polling-monitor.js": {
+      "rev2": "13696692342e39778dfaa6775d2de95150ffc42be802816fed81d0292e19a667",
+      "candidate": "b58390bcf411dd21dc09a943b75d868f91ad292e701b635043478d291168eca0"
+    },
+    "worker.js": {
+      "rev2": "158d4c4c77784f6d54c2a8eaf6072a29d4dcce35e373a4927813e71ac5fd5887",
+      "candidate": "f0790c774556dab6c850e93cb70bd7af046b3bb9ba91d34a4cccd408a50c7a1a"
+    }
+  }
+}

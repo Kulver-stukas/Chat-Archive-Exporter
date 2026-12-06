@@ -24,8 +24,8 @@
   const observedProjectId=pathname=>/\/g\/(g-p-[a-f0-9]{32})(?:[-/]|$)/i.exec(pathname)?.[1]||'';
   const descriptor=C.defineProvider({id:'chatgpt',displayName:'ChatGPT',logo:'icons/provider-chatgpt.svg',hostPatterns:hosts,matchesUrl,
     accountInfo,conversationId,routeProjectId,observedConversationId,observedProjectId,
-    // Declarative and recovery injection use the same ordered bridge files.
-    bridgeFiles:['contracts/provider.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','lib/provider-diagnostics.js','lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','providers/chatgpt/normalize.js','providers/chatgpt/config-inventory.js','providers/chatgpt/original-policy.js','lib/source-transfer.js','providers/chatgpt/library-inventory.js','providers/chatgpt/http.js','providers/chatgpt/api.js','lib/content-runtime.js','content.js','sync-watch.js'],
+    // Provider bridge only. Common bootstrap owns activity subscriptions and UI.
+    bridgeFiles:['contracts/provider.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','lib/provider-diagnostics.js','lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','providers/chatgpt/normalize.js','providers/chatgpt/config-inventory.js','providers/chatgpt/original-policy.js','lib/source-transfer.js','providers/chatgpt/library-inventory.js','providers/chatgpt/http.js','providers/chatgpt/api.js','lib/content-runtime.js','content.js'],
     operations:['status','listAll','getChat','getWorkspaceSnapshot','sourceLocation','backgroundPage','libraryInventory','libraryPage','assetLocation','attachmentLocation','conversationLifecycle'],
     capabilities:{conversations:true,projects:true,customGpts:true,library:true,images:true,configuration:true,schedules:true,backgroundMonitoring:true,selectiveExport:true,originals:true,visibleThinking:true}});
   root.ChatArchiveChatGPTDescriptor=descriptor;

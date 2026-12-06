@@ -89,8 +89,11 @@ The source baseline is rev.3 hotfix 2 (0.2.0.5). The v0.1 line is frozen; future
 | `contracts/resources.js` | Pure provider/workspace/resource tuple, overlap predicate and fail-closed handling of unknown resource sets. No browser or provider dependencies. |
 | `lib/job-transport.js` | Injectable verified-tab selection and semantic operation transport; provider-specific wire names and verification supplied by a profile. |
 | `providers/chatgpt/job-profile.js` | Legacy RPC mapping, manual list-item normalization, layout, context planning and chat projection. |
-| `providers/chatgpt/background-inventory.js` | Provider-specific conversation/project/configuration inventory, enrichment and projection; common controller supplies storage and queue callbacks. |
-| `providers/chatgpt/library-scan.js` | ChatGPT-specific graph traversal, image/reference discovery, detail and catalog assembly phases. |
+| `lib/legacy-background-inventory.js` | Compatibility controller for existing ChatGPT conversation/project/configuration queues, lifecycle and projections. Provider API translation stays in the adapter. |
+| `lib/legacy-library-scan.js` | Compatibility controller for existing Library graph traversal, detail and catalog assembly phases; preserves accepted behavior pending common workflow migration. |
+| `providers/*/activity-profile.js` | Passive, bounded page snapshots. No listeners, timers, API calls, background policy or UI mutations. |
+| `lib/tab-activity.js` | Shared opt-in page observer lifecycle, sampling, settling and typed hint delivery. |
+| `lib/background-activity.js` | Shared Worker subscription authorization, verified account binding, burst coalescing and pause/cooldown handling. |
 | `providers/chatgpt/project-metadata.js` | Existing project metadata normalization and rendering; `lib/meta.js` retained as a compatibility facade for tests. |
 | `providers/chatgpt/storage-profile.js` | Existing directory taxonomy, paths, index schema identifiers, revision comparison and conservative logical write resource sets. |
 | `lib/manual-jobs.js`, `lib/sync.js`, `lib/library-jobs.js` | Existing durable job state, scheduling, checkpoints, retries, spool, commit and cancellation; invoke the new adapters. Some legacy-shaped payload and source/attachment handling remains. |

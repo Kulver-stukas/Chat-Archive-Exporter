@@ -8,5 +8,5 @@
   return C.event({entity:'conversation',action:'activity',evidence:'hint',id:m.conversationId,at:Number(m.sampledAt)||at,projectId:typeof m.projectId==='string'?m.projectId:'',streaming:Boolean(m.streaming),initial:Boolean(m.initial),signature:String(m.signature||'').slice(0,200)});
  }
  root.CAEProviderBackgroundProfiles ||= Object.create(null);
- root.CAEProviderBackgroundProfiles.chatgpt=Object.freeze({id:'chatgpt',decodeLegacy:decode,observations:Object.freeze({conversationLifecycle:'existing',resources:'existing',nativeDocuments:'via_conversation'})});
+ root.CAEProviderBackgroundProfiles.chatgpt=Object.freeze({id:'chatgpt',decodeLegacy:decode,observations:Object.freeze({conversationLifecycle:'existing',resources:'existing',nativeDocuments:'via_conversation',liveSignals:'local_activity_hints',conversationCompletion:'local_observation'})});
 })(globalThis);

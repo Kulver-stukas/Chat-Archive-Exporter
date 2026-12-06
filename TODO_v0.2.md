@@ -6,6 +6,16 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 The maintainer reports no observed defects in the 0.2.1.2 development candidate so far and approves starting Claude in parallel with targeted modularity work. See [Claude Core plan](docs/development/0.2.2-claude-core.md) and [exporter research](docs/research/2026-12-05-exporter-family-review.md). Preserve existing UI layout; add only the provider logo and automatically resolve the verified active-tab provider. No manual provider selector. This direction supersedes any suggestion of another pre-Claude architecture-only iteration or parallel maintenance line. The five inherited native failures, authenticated acceptance and #22 safety gates remain open. The manifest is not bumped until a new runtime is implemented.
 
+## 0.2.3 rev.3 - Activity Controller Separation Beta (0.2.2.11)
+
+- [x] Passive provider activity snapshots; common page controller owns opt-in, sampling, lifecycle, settling and normalized hints. Preserve ChatGPT behavior through its compatibility port.
+- [x] Shared Worker subscription service verifies provider/account, preserves opt-in and cooldown, handles pause during subscription enable, and coalesces changed-page hints. No adapter starts background work or changes UI.
+- [x] Move legacy ChatGPT inventory/Library workflow policy out of `providers/` without rewriting algorithms. Shared widget owns legacy button suppression.
+- [x] Replace fixed-phase polling alarms with durable deadline scheduling and recovery alarms; retain settlement, independent workspace queues, capture yield and backoff.
+- [ ] Authenticated rev.3 UAT: actual Claude scan lag, navigation/sidebar signals, restart/pause/resume, account switch and ChatGPT completion parity. Chromium fixture execution is unavailable in the current environment; do not carry forward rev.2 browser passes as rev.3 results.
+- [ ] Obtain a sanitized Claude live DOM fixture before adding reliable same-route turn/stream-completion observations. Navigation hints alone do not provide ChatGPT-equivalent response latency.
+- [ ] Unify the remaining legacy scheduling/lifecycle/resource policy behind common controllers with behavioral parity tests. Verified remote deletion/restoration evidence is still required before automatic Claude Trash support.
+
 ## 0.2.3 rev.2 - Monitoring Separation Beta (0.2.2.10)
 
 - [x] Authenticated rev.1.1 diagnostics confirm successful Claude polling; normal 15-minute interval dominates observed scan time. Missing conversations do not prove deletion.

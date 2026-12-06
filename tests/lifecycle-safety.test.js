@@ -31,14 +31,14 @@ const context=vm.createContext({window, document, location, chrome, ChatArchiveA
   __CAE_CONTENT_BOOT_VERSION:'0.1.8',setInterval:cb=>{interval.push(cb)}, clearInterval:()=>{}, setTimeout:()=>{}});
 require('./provider-bootstrap').boot(context);
 vm.runInContext(source,context,{filename:'content.js'});
-assert(!nodes.has('cae-inpage-button'),'A new content-script boot retires the legacy page button.');
+assert(nodes.has('cae-inpage-button'),'Content bridge must not control UI; the shared widget owns legacy button suppression.');
 assert.strictEqual(window.fetch, fetch);
 assert.equal(interval.length,0,'Content bridge installs no page-button polling timer.');
 for(const route of ['/','/c/6ada08d0-8d20-83e9-b455-f1d305791006','/g/g-p-project/c/6ada08d0-8d20-83e9-b455-f1d305791006']){
   location.pathname=route;
   for(let n=0;n<3;n++)vm.runInContext(source,context,{filename:'content.js'});
-  assert.equal(nodes.size,0,'Reinjection/navigation must not create a page export button.');
+  assert.equal(nodes.size,1,'Reinjection/navigation must not create or remove UI elements.');
 }
 assert.equal(bridgeListeners,1,'Repeated content injection keeps one bridge listener.');
 assert.strictEqual(window.fetch,fetch,'Provider fetch remains uninstrumented.');
-console.log('PASS: no automatic fetch, no page-world bridge, no DOM observer/polling, legacy button retired and bridge boot idempotent');
+console.log('PASS: no automatic fetch, no page-world bridge, no DOM observer/polling, UI untouched by bridge and bridge boot idempotent');

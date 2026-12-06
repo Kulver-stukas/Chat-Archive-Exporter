@@ -92,11 +92,6 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
     });
   }
 
-  // Export controls live in the popup and side panel. Remove a legacy button
-  // left by an older content-script context without installing page UI/timers.
-  const retireLegacyButton=()=>document.getElementById('cae-inpage-button')?.remove();
-  retireLegacyButton();
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',retireLegacyButton,{once:true});
   runtime.onConnect.addListener(connect);
   try {
     runtime.onMessage.addListener((msg, sender, reply) => {
