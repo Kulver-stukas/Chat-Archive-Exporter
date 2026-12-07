@@ -1,0 +1,31 @@
+{
+  "version": "0.2.2.21",
+  "parent": "d657f8f5626828e0c21384e93ab38edddf16a35b",
+  "runtimeCount": 153,
+  "changes": {
+    "contracts/status.js": {
+      "rev82": "3074c1ded6d812359f0a015c5d5724c7a559276ed272029cba6f2691228c6959",
+      "candidate": "3fdc066e5b7233e8b4437e4dacec791c3924b6c3711bcf98df27b10b55c7b722"
+    },
+    "lib/archive-jobs.js": {
+      "rev82": "c2eb11fecda880ae93c3d1114fdd495e52b07699d054a23287e56bfa2e4678c5",
+      "candidate": "5376f6811876b821fd9378e595f74ed4340a9c59797cf0e287a5b06b8e187bd8"
+    },
+    "lib/background-monitor.js": {
+      "rev82": "bdac9007268a3f8918d29203819c6c7cfd6782e476735255f46932fb0f26c5b1",
+      "candidate": "cd412977a1fe94b295b713c9e857ace35b9b8af129077149a9cfabe20a321cbc"
+    },
+    "lib/catalog-jobs.js": {
+      "rev82": "a707010363a5c541ad76349f4bae247f193dc43af2c1e15d6ecf1ce43e0c30f2",
+      "candidate": "13c0c453781443c56d093a5bbf5ee940a3202c64772452c1185c390df4602301"
+    },
+    "manifest.json": {
+      "rev82": "aeec1457a4aa6254b8f21c8e1cea832003f753535e56994765c128e0ae64f84b",
+      "candidate": "e9044ba33d3835df99b7746306802e62ac8a8587f90faf5e6d0cbdb3a3f76fac"
+    },
+    "ui/catalog-monitor.js": {
+      "rev82": "c39fbab452d9c1f9282bfa8e75d3a9f18ad75dc674765e9dc30b83f51d1a9790",
+      "candidate": "33e372c90f6a2fe95b9023f6d39713e0534aa2b9df3486b43afbc72f1d1d7a85"
+    }
+  }
+}

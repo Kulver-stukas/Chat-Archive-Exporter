@@ -16,11 +16,15 @@ const missing=S.fromPolling(null,{enabled:true,status:'idle',counts:{saved:22},a
 assert.equal(S.fromLegacy(null,null,null).activity.code,'MAN');assert.equal(S.fromPolling(null,null).activity.code,'?');assert.equal(S.fromLegacy(null,null,null,{libraryKnown:false}).activity.monitoring,null);
 assert.equal(S.fromLegacy(null,null,null,{libraryKnown:false}).activity.code,'?');
 assert.equal(S.fromPolling(null,{enabled:true,status:'waiting',lastCode:'VAULT_BUSY',alarmArmed:true}).activity.code,'WAIT');
-assert.equal(S.fromPolling(null,{enabled:true,status:'waiting',lastCode:'WAIT_TAB',alarmArmed:true}).activity.code,'ATT');
+assert.equal(S.fromPolling(null,{enabled:true,status:'waiting',lastCode:'WAIT_TAB',alarmArmed:true}).activity.code,'WAIT');
 assert.equal(S.fromPolling(null,{enabled:false,status:'paused',alarmArmed:false,counts:{conflict:2}}).activity.code,'MAN');
 const oldConflict={enabled:true,status:'idle',alarmArmed:true,counts:{saved:20,conflict:28},resourceConflicts:0,activeCaptureConflicts:0};
 assert.equal(S.fromPolling(null,oldConflict).activity.code,'IDLE');
 assert.equal(S.fromPolling(null,{...oldConflict,resourceConflicts:1}).activity.code,'ATT');
+assert.equal(S.fromPolling(null,{...oldConflict,resourceConflicts:1,resourceActionRequired:0}).activity.code,'IDLE');
+assert.equal(S.fromPolling(null,{...oldConflict,resourceConflicts:1,resourceActionRequired:1}).activity.code,'ATT');
+assert.equal(S.fromPolling(null,oldConflict,{librarySupported:true,library:{enabled:true,job:{status:'waiting',lastCode:'WAIT_TAB',autoRetry:true}}}).activity.code,'WAIT');
+assert.equal(S.fromPolling(null,oldConflict,{librarySupported:true,library:{enabled:true,job:{status:'paused',lastCode:'VAULT_PERMISSION_REQUIRED'}}}).activity.code,'ATT');
 assert.equal(S.fromPolling(null,{...oldConflict,activeCaptureConflicts:1}).activity.code,'ATT');
 assert.equal(S.fromPolling(null,oldConflict).monitor.counts.captureConflicts,28);
 const trashJob={action:'move',status:'complete',active:false,done:1,total:1,message:'Finished 1 selected items.'};

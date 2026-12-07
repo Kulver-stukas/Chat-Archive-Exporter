@@ -7,12 +7,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..'),baseline=require('./fixtures/v0.2.1-rev2-runtime.json');
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
-function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
+function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const commonTrash=require('./fixtures/v0.2.3-rev8.2-runtime.json'),trashPaths=scan().sort();
+ const stabilization=require('./fixtures/v0.2.3-rev8.3-runtime.json'),stabilizedPaths=scan().sort();
+ assert.equal(stabilizedPaths.length,stabilization.runtimeCount,'Unexpected rev.8.3 runtime count');
+ for(const [p,h]of Object.entries(stabilization.changes)){assert.notEqual(h.rev82,h.candidate);assert(stabilizedPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.8.3 delta: '+p);}
+ const stabilizedParent=p=>Object.hasOwn(stabilization.changes,p)?stabilization.changes[p].rev82:sha(p);
+ const commonTrash=require('./fixtures/v0.2.3-rev8.2-runtime.json'),trashPaths=stabilizedPaths.filter(p=>stabilization.changes[p]?.rev82!==null);
  assert.equal(trashPaths.length,commonTrash.runtimeCount,'Unexpected rev.8.2 runtime count');
- for(const [p,h]of Object.entries(commonTrash.changes)){assert.notEqual(h.rev81,h.candidate);assert(trashPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.8.2 delta: '+p);}
- const trashParent=p=>Object.hasOwn(commonTrash.changes,p)?commonTrash.changes[p].rev81:sha(p);
+ for(const [p,h]of Object.entries(commonTrash.changes)){assert.notEqual(h.rev81,h.candidate);assert(trashPaths.includes(p));assert.equal(stabilizedParent(p),h.candidate,'Unreviewed rev.8.2 delta: '+p);}
+ const trashParent=p=>Object.hasOwn(commonTrash.changes,p)?commonTrash.changes[p].rev81:stabilizedParent(p);
  const hot=require('./fixtures/v0.2.3-rev8.1-runtime.json'),hotPaths=trashPaths.filter(p=>commonTrash.changes[p]?.rev81!==null);
  assert.equal(hotPaths.length,hot.runtimeCount,'Unexpected rev.8.1 runtime count');
  for(const [p,h]of Object.entries(hot.changes)){assert.notEqual(h.rev8,h.candidate);assert(hotPaths.includes(p));assert.equal(trashParent(p),h.candidate,'Unreviewed rev.8.1 delta: '+p);}
