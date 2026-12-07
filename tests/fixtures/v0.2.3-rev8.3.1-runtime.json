@@ -22,6 +22,46 @@
     "manifest.json": {
       "rev83": "e9044ba33d3835df99b7746306802e62ac8a8587f90faf5e6d0cbdb3a3f76fac",
       "candidate": "e736cc30798410e7faf34da9a1b6e320adba2c4ff720ebc5bb323d0fb10362bf"
+    },
+    "ui/trash-controller.js": {
+      "rev83": "a29bc0783ad2ce0d359908dfd866abb3d7b84ad74c444a88f7e5e120067094de",
+      "candidate": "808675547808dc8d22a86192df2234204b4a3520db3547c2b68f4eeb542de94b"
+    },
+    "ui/archive-views.js": {
+      "rev83": "3afec448ae023b7e4f6d5f5b87d61be120b5b7703a10bc530d66156b2654c87d",
+      "candidate": "f857367e4d8a9a0481c1fcc7e65e6ce9e8b8492edb6de25cadbc925534d5e43e"
+    },
+    "ui/tree.js": {
+      "rev83": "14eb2d59f32c3481b7523896a86ae72c4c6e2e3b1d8ee193d64f3a19efe5fdbb",
+      "candidate": "92fe9ae6e38759b64289fba6e8ca4fcd382345dc6dc8fbfe591531e86e8663f0"
+    },
+    "panel.js": {
+      "rev83": "d25e6128eb605d6c75d1bff2edba3cd06e1334dbbff5f624ba7aa57834c9e717",
+      "candidate": "eaca112595e627d767efc49b788e3f26bd8bd68831ed23fb4b27b858d28be9e4"
+    },
+    "ui/provider-shell.js": {
+      "rev83": "2ca057a5297166d6cba04231b9d337086f6dfd0db09e907c63afe9f834dd3859",
+      "candidate": "fca69738c97e98cae94e34a6d6dcff5ef6fe7d53df95dbb61ee70403ee8f2e97"
+    },
+    "panel.html": {
+      "rev83": "40f3edb6b02c66d64eff4a6d1dcef3a7a29cecd0439762cc79864991f1e0c487",
+      "candidate": "12cf32b446f9da91ec1813f7b7bd7dbf349dc8aac03b68238c8bf0793e2ccab3"
+    },
+    "popup.html": {
+      "rev83": "139b12b63bfcb16c6d33c7ba524c543a6591f408196fd89be0d43cc6b544dee7",
+      "candidate": "d5faa39d7ae0550652d127211dc97523dae3aa74c802fede0be722c142b3a84d"
+    },
+    "options.html": {
+      "rev83": "615f2a0eff0921f305b15dfdaa6e5d6f8b1f1c533a7a1313bd8132de862ace72",
+      "candidate": "5c127c4666cee80c995cfa194502eeaf46131784f015f3b77dcdf8312e82daef"
+    },
+    "ui/state.js": {
+      "rev83": "3865a2dd48365b1c0c8398d8dcc27fc3f51db30537a8cbb0b1625e0ec531ce13",
+      "candidate": "e592ae127278373bd6d3ced495f21112364b1ac1a10d82b5dcb7d5b90a9e81e8"
+    },
+    "ui/polling-monitor.js": {
+      "rev83": "54579f86fd6acb3bd5b47759a4881da609ed4b5538c6b09d48b71f26d36db927",
+      "candidate": "712f428dbe558d1e72ccce3e63f062c716541e1db30db23928bdda739f45a6e5"
     }
   }
 }

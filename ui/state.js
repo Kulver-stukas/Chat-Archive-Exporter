@@ -34,6 +34,11 @@
       authorizeLabel:!dir?'Connect Vault':['error','unsupported'].includes(permission)||repair?'Reselect original Vault…':permission==='denied'?'Review Vault access…':'Restore Vault access…'};
   }
   const noticeIds=['messageSelectionStatus','chatArchiveHint','librarySummary','configurationReadStatus','configurationRefreshStatus','restoreHint','trashListStatus','accessState','catalogStamp'];
+  function monitorDiagnosticReport({provider,version,format,raw,vaultPermission,commandError}){
+    const {events,verifiedMissing,sourceOutcomes,logs,...safe}=raw||{};
+    const projected=S.monitor(raw,{format,known:!!raw});
+    return {schema:'cae.background-monitor-diagnostics.v1',version,provider,format,exportedAt:new Date().toISOString(),vaultPermission:vaultPermission||'unknown',verified:!!raw,commandError:commandError||null,state:raw?{...safe,eventCount:events?.length||0,verifiedMissingCount:verifiedMissing?.length||0,logs:projected.logs}:null,summary:projected};
+  }
   function paintNotice(document,{view,mode,surface,selector=false}={}){
     const $=id=>document.getElementById(id),target=$('sectionNotice');if(!target)return;
     const ids=view==='export'?(mode==='all'?['chatArchiveHint']:mode==='library'?['librarySummary']:selector?['messageSelectionStatus']:[]):view==='configuration'?['configurationReadStatus','configurationRefreshStatus']:view==='settings'?['restoreHint']:view==='trash'?['trashListStatus']:view==='activity'?['accessState']:view==='tools'&&surface!=='popup'?['catalogStamp']:[];
@@ -52,6 +57,6 @@
   function selection(ids,selected){const count=ids.filter(id=>selected.has(id)).length;return {count,checked:ids.length>0&&count===ids.length,mixed:count>0&&count<ids.length};}
   const VAULT_CHANGED="cae.ui.vault-access.v1";
   const invalidateVault=()=>Promise.resolve().then(()=>chrome.storage.local.set({[VAULT_CHANGED]:{at:Date.now()}})).catch(()=>{});
-  const api={KEY,VAULT_CHANGED,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,status:S};root.CAEUIState=api;
+  const api={KEY,VAULT_CHANGED,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

@@ -721,7 +721,7 @@ function startLegacyPanel() {
       if(!r||r.deleted||listed.has(id))continue;
       const detail=verified.get(id);
       retained.push({id,title:r.title,projectId:r.project_id,project:r.project_id?state.projects.find(p=>p.id===r.project_id)?.name||r.path.slice(e.value.prefix.length+1).replace(/^Archived\/Chats\//,'').split('/')[0]:'',
-        gptId:r.gpt_id,gptName:r.gpt_name,created:r.created,updated:r.updated,archived:detail?detail.state==='archived':r.archived,detailVerified:!!detail,localOnly:!detail,locallyRestored:!!r.local_restore_at,deleted:r.deleted===true});
+        gptId:r.gpt_id,gptName:r.gpt_name,created:r.created,updated:r.updated,archived:detail?detail.state==='archived':r.archived,detailVerified:!!detail,localOnly:!detail,canMoveLocal:!detail&&!r.local_restore_at,locallyRestored:!!r.local_restore_at,deleted:r.deleted===true});
     }
     return [...visible,...retained];
   }
@@ -741,7 +741,7 @@ function startLegacyPanel() {
     $('chatArchiveHint').textContent=(retained?retained+' saved chat(s) awaiting provider verification. ':'')+(!state.listComplete&&state.listSource==='live_api'?'Provider inventory incomplete.':'');
     $('chatArchiveHint').classList.toggle('hidden',!rows.length||!$('chatArchiveHint').textContent.trim());
     const projects=state.projects.filter(p=>ChatArchivePaths.isProject(p.id)).map(p=>({...p,id:ChatArchivePaths.canonical(p.id)}));
-    CAEArchiveViews.chatList({rows,projects,project:chatProjection,archiveLabel:'Archived (OpenAI)',emptyProjects:true,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,onProject:openConfigurationProject,onMoveRestored:id=>trashController?.moveRestored(id),onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},onSelect:(ids,on)=>{for(const id of ids){if(id.startsWith('project:')){on?state.selectedProjects.add(id.slice(8)):state.selectedProjects.delete(id.slice(8));}else{on?state.selected.add(id):state.selected.delete(id);}}renderChats();}});
+    CAEArchiveViews.chatList({rows,projects,project:chatProjection,archiveLabel:'Archived (OpenAI)',emptyProjects:true,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,onProject:openConfigurationProject,onMoveRestored:(id,unlisted)=>trashController?.moveRestored(id,unlisted),onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},onSelect:(ids,on)=>{for(const id of ids){if(id.startsWith('project:')){on?state.selectedProjects.add(id.slice(8)):state.selectedProjects.delete(id.slice(8));}else{on?state.selected.add(id):state.selected.delete(id);}}renderChats();}});
     state.archiveCollapseInitialized=true;refreshSelectionUi();
   }
   function showCachedChatList(data,account,source){
@@ -1495,7 +1495,7 @@ function startLegacyPanel() {
     try{
       const pending=chrome.runtime.sendMessage({type,...extra});
       // Read requests can expire; never automatically retry a mutating command.
-      const readOnly=['CAE_MANUAL_STATUS','CAE_SYNC_STATUS','CAE_LIBRARY_JOB_STATUS','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_UI_WORKSPACE_HISTORY','CAE_EXPORT_PREFS_GET','CAE_UI_CHAT_CACHE','CAE_VAULT_DIAGNOSTICS','CAE_TRASH_STATUS'].includes(type)||type==='CAE_ARCHIVE_JOB'&&extra.kind==='trash'&&['inspect','review','reviewRestored'].includes(extra.action);
+      const readOnly=['CAE_MANUAL_STATUS','CAE_SYNC_STATUS','CAE_LIBRARY_JOB_STATUS','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_UI_WORKSPACE_HISTORY','CAE_EXPORT_PREFS_GET','CAE_UI_CHAT_CACHE','CAE_VAULT_DIAGNOSTICS','CAE_TRASH_STATUS'].includes(type)||type==='CAE_ARCHIVE_JOB'&&extra.kind==='trash'&&['inspect','review','reviewRestored','reviewLocal'].includes(extra.action);
       const response=readOnly?await deadline(pending,type,12000):await pending;
       if(!response?.ok)throw Object.assign(new Error(response?.error||'No response to '+type+' from the background controller.'),{code:response?.code});
       return response.result;
@@ -1556,6 +1556,7 @@ function startLegacyPanel() {
     $('syncApply').disabled=popupMonitoringApplying||applyingRestored||state.busy||!editable||!(isSyncDirty()||quickLibraryDirty())||(quickLibraryDirty()&&$('libraryMonitor').disabled);
     if(!pending)$('restoreHint').classList.add('hidden');
     $('syncPause').disabled=!editable||!enabled;
+    if($('pollingDiagnostics'))$('pollingDiagnostics').disabled=!state.scope||!canEditSync(state.scope.accountId);
     for(const id of ['syncEnabled','syncScope','syncEnrollment'])
       $(id).disabled=popupMonitoringApplying||state.busy||!editable;
     // Project Sources are subordinate to chat/background monitoring, including
@@ -2322,6 +2323,13 @@ function startLegacyPanel() {
     }finally{popupMonitoringApplying=false;refreshLibraryControls();updateSyncApply();}
   }
   $('syncApply').addEventListener('click',()=>applyMonitoring().catch(e=>{fail(e);refreshSync(true).catch(()=>{});refreshLibraryState().catch(()=>{});}));
+  $('pollingDiagnostics')?.addEventListener('click',async()=>{
+    const a=state.scope?.accountId,g=contextGeneration;if(!a||!canEditSync(a))return;
+    try{let raw=null,code=null;try{raw=await syncCommand('CAE_SYNC_STATUS',{accountId:a});}catch(e){code=connectionCode(e);}
+      if(g!==contextGeneration||!canEditSync(a))throw Error('Workspace changed; export diagnostics again.');
+      exportDiagnosticJson(U.monitorDiagnosticReport({provider:providers.legacy.id,version:chrome.runtime.getManifest().version,format:'legacy',raw,vaultPermission:state.vaultPermission,commandError:code}),'CAE-background-monitor-'+providers.legacy.id);
+    }catch(e){fail(e);}
+  });
   $('syncPause').addEventListener('click',async()=>{
     if(!canEditSync(state.syncAccountId))return;
     try{await syncCommand('CAE_SYNC_PAUSE',{accountId:state.scope.accountId});await refreshSync(true);}catch(e){fail(e);}
