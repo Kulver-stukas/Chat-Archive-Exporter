@@ -83,7 +83,7 @@ function startLegacyPanel() {
   }
   let onboarding=null, onboardingDir=null, onboardingAccount=null, onboardingAt=0;
   const offeredVaults=new Map();
-  let retainedCheck=null,trashViewBinding=null;
+  let retainedCheck=null,trashController=null;
   function onboardingCurrent(){return state.directory&&state.vaultPermission==='granted'&&providers.verified(state.scope)&&!state.currentContextPending&&
     onboardingDir===state.directory&&onboardingAccount===state.scope?.accountId?onboarding:null;}
   function onboardingUI(){return ChatArchiveVaultOnboarding.uiPolicy(onboardingCurrent());}
@@ -109,11 +109,7 @@ function startLegacyPanel() {
       $('retainedStatus').textContent=o?.indexChanged?'The retained workspace index changed. Review the v1 archive.':
         retainedCheck?.message||(o?.lastChanged?'The last file comparison found changes in the retained v1 archive.':completed?(o.snapshot?'Migration complete. A baseline is available for file comparison.':'Migration complete. Record a first comparison point for this older import.'):'Review or resume a verified legacy archive.');
     }
-    if(trashViewBinding&&(!integrityCurrent(trashViewBinding)||state.vaultPermission!=='granted')){
-      trashViewBinding=null;for(const id of ['trashJobs','trashMonitorJobs'])$(id)?.replaceChildren();trashRows=[];trashSelection.clear();trashExpanded.clear();trashSelectionScope=null;trashButtons();$('trashList')?.replaceChildren();
-      if($('trashListStatus'))$('trashListStatus').textContent='Reconnect the current Vault to read Trash.';
-      showTrashMarker(0);
-    }
+    trashController?.invalidateIfChanged();trashController?.controls();
     box.classList.toggle('hidden',!show);
     $('vaultOnboardingNotice')?.classList.toggle('hidden',!show||uiView==='settings'||uiView==='tools'||uiView==='migration');
     $('postMigrationHint')?.classList.toggle('hidden',!(o?.state==='completed'&&!o.session&&policy.review));
@@ -2208,132 +2204,16 @@ function startLegacyPanel() {
     }catch(e){b.message='Comparison incomplete. '+e.message;}
     finally{b.running=false;renderOnboarding();}
   });
-  let trashReadAt=0,trashReading=false,trashReadQueued=false,trashRestoring=false,trashSeenKey=null;
-  let trashRows=[],trashSelection=new Set(),trashExpanded=new Set(),trashSelectionScope=null;
-  const trashToken=([id,row])=>JSON.stringify([row.kind||'chat',id,row.path,row.sha256,row.deleted_observed_at]);
-  function trashButtons(){
-    const total=trashRows.length,n=trashRows.filter(r=>trashSelection.has(trashToken(r))).length;
-    $('trashSelectAll').checked=total>0&&n===total;$('trashSelectAll').indeterminate=n>0&&n<total;
-    $('trashSelectAll').disabled=trashRestoring||trashReading||!total;
-    $('trashSelectedCount').textContent=n+' selected';
-    for(const id of ['restoreTrashSelected','deleteTrashSelected'])$(id).disabled=trashRestoring||trashReading||!n;
-    for(const node of $('trashList').querySelectorAll('input[type=checkbox]')){node.disabled=trashRestoring||trashReading;node.checked=trashSelection.has(node.value);}
-  }
-  function showTrashMarker(count){
-    const button=$('openTrash');if(!button)return;
-    button.classList.toggle('has-new',count>0);$('trashNewMark')?.classList.toggle('hidden',!count);
-    button.title=count?'Trash · '+count+' new item(s)':'Trash';button.setAttribute('aria-label',button.title);
-  }
-  function confirmTrashPurge(selected){
-    const dialog=$('trashConfirm');if(!dialog||dialog.open)return Promise.resolve(false);
-    const files=selected.filter(([,r])=>r.kind==='file').length;
-    $('trashConfirmCount').textContent=selected.length+' selected item(s): '+(selected.length-files)+' conversation(s), '+files+' file(s).';
-    dialog.returnValue='cancel';
-    return new Promise(resolve=>{
-      dialog.addEventListener('close',()=>resolve(dialog.returnValue==='delete'),{once:true});
-      dialog.showModal();dialog.querySelector('[value=cancel]').focus();
-    });
-  }
-  async function actOnTrash(purge){
-    const b=trashViewBinding,selected=trashRows.filter(r=>trashSelection.has(trashToken(r)));
-    if(trashRestoring||trashReading||!selected.length||!integrityCurrent(b))return;
-    if(purge&&!await confirmTrashPurge(selected))return;
-    // Modal is asynchronous; revalidate the exact original selection and scope.
-    if(trashRestoring||trashReading||!integrityCurrent(b)||trashViewBinding?.account!==b.account||trashViewBinding?.context!==b.context||trashViewBinding?.dir!==b.dir||selected.some(r=>!trashRows.some(x=>trashToken(x)===trashToken(r))||!trashSelection.has(trashToken(r))))return;
-    trashRestoring=true;trashButtons();
-    const requestId=crypto.randomUUID();
-    try{
-      maintenanceCheck(b);
-      if(state.vaultPermission!=='granted'||onboardingBlocked()||maintenanceBusy)throw Error('Reconnect the reviewed Vault and finish maintenance.');
-      await ChatArchiveManualStore.bind(requestId,b.dir);maintenanceCheck(b);
-      const items=selected.map(([id,row])=>({id,kind:row.kind==='file'?'file':'chat',path:row.path,sha256:row.sha256,bytes:row.bytes,deleted_at:row.deleted_observed_at}));
-      const job=await syncCommand('CAE_TRASH_SUBMIT',{options:{requestId,accountId:b.account,prefix:b.prefix,action:purge?'purge':'restore',confirmed:purge,items}});
-      if(integrityCurrent(b)){for(const r of selected)trashSelection.delete(trashToken(r));status('Trash job accepted: '+items.length+' item(s). It will run when the Writer is free.');await refreshTrashJobs();}
-    }catch(e){fail(e);}
-    finally{trashRestoring=false;trashButtons();}
-  }
-  let trashJobsRead=null;
-  async function refreshTrashJobs(){
-    const b=trashViewBinding;if(!integrityCurrent(b))return;
-    if(trashJobsRead)return trashJobsRead;
-    const p=(async()=>{try{
-      const rows=await syncCommand('CAE_TRASH_STATUS',{accountId:b.account});if(trashViewBinding!==b||!integrityCurrent(b)||!Array.isArray(rows))return;
-      const jobs=rows.filter(j=>j.prefix===b.prefix&&j.epoch===b.epoch),recent=jobs.filter(j=>j.active).concat(jobs.filter(j=>!j.active).slice(-1));
-      for(const id of ['trashJobs','trashMonitorJobs']){
-        const target=$(id);if(!target)continue;target.replaceChildren();
-        for(const j of recent){const el=document.createElement('div'),label=document.createElement('p');label.className='hint';label.textContent=(j.action==='purge'?'Delete':'Restore')+' · '+j.status+' · '+j.done+'/'+j.total+' · '+j.message;el.append(label);
-          if(j.active){const cancel=document.createElement('button');cancel.textContent='Cancel remaining';cancel.className='small';cancel.addEventListener('click',async()=>{if(!integrityCurrent(b))return;try{await syncCommand('CAE_TRASH_CANCEL',{accountId:b.account,jobId:j.id});await refreshTrashJobs();}catch(e){fail(e);}});el.append(cancel);}
-          if(j.failed){const info=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('ul');summary.textContent=j.failed+' item(s) not completed';for(const r of j.results.filter(r=>r.status==='failed')){const li=document.createElement('li');li.textContent=r.reason;body.append(li);}info.append(summary,body);el.append(info);}
-          target.append(el);
-        }
-      }
-    }catch{/* The saved Trash list remains available during controller restart. */}})().finally(()=>{if(trashJobsRead===p)trashJobsRead=null;});trashJobsRead=p;return p;
-  }
-  async function readTrash(force=false){
-    const list=$('trashList'),line=$('trashListStatus');if(!line)return;
-    const b={dir:state.directory,account:state.scope?.accountId,context:contextGeneration};
-    if(!b.dir||!b.account||state.vaultPermission!=='granted'||!integrityCurrent(b)){
-      trashViewBinding=null;for(const id of ['trashJobs','trashMonitorJobs'])$(id)?.replaceChildren();trashSeenKey=null;trashRows=[];trashSelection.clear();trashExpanded.clear();trashSelectionScope=null;showTrashMarker(0);list.replaceChildren();trashButtons();line.textContent='Reconnect the current Vault to read Trash.';return;
-    }
-    if(trashRestoring){trashReadQueued=true;return;}
-    if(trashReading){trashReadQueued=trashReadQueued||force||trashViewBinding?.dir!==b.dir||trashViewBinding?.account!==b.account||trashViewBinding?.context!==b.context;return;}
-    if(!force&&trashViewBinding?.dir===b.dir&&trashViewBinding?.account===b.account&&trashViewBinding?.context===b.context&&Date.now()-trashReadAt<8000)return;
-    trashReading=true;trashViewBinding=b;trashReadAt=Date.now();trashButtons();
-    if(uiView==='trash')line.textContent='Reading the current Vault…';
-    const current=()=>trashViewBinding===b&&integrityCurrent(b)&&state.vaultPermission==='granted';
-    try{
-      const v=ChatArchiveVault,reg=await v.registeredWorkspace(b.dir,b.account);
-      const ledger=reg&&await v.readJson(b.dir,v.workspaceIndexPath(reg.prefix));
-      if(!current())return;
-      if(!reg||!ledger){trashRows=[];trashSelection.clear();trashExpanded.clear();showTrashMarker(0);list.replaceChildren();line.textContent='This workspace has no saved chat index.';return;}
-      b.prefix=reg.prefix;
-      const manifest=await v.readJson(b.dir,globalThis.CAEVaultLayout.workspaceManifest(reg.prefix));if(!current())return;
-      b.epoch=JSON.stringify([manifest?.created_at,ledger.created_at]);
-      const evidence=CAEUIChatListCache.vaultEvidence(ledger,b.account,reg.prefix);
-      if(!evidence)throw Error('The workspace chat index could not be verified.');
-      const resources=await v.readIndex(b.dir,reg.prefix,b.account);
-      const rows=Object.entries(evidence.records).filter(([,r])=>r?.deleted);
-      const chatCount=rows.length;
-      for(const [id,r] of Object.entries(resources.sources||{})){
-        if(!id.startsWith(b.account+'|')||!r?.deleted_at||!Number.isFinite(Date.parse(r.deleted_at))||!v.validPath(r.original_path)||!r.original_path.startsWith(reg.prefix+'/')||r.path!==reg.prefix+'/Deleted/Files/'+r.original_path.slice(reg.prefix.length+1)||!Number.isSafeInteger(r.bytes)||r.bytes<0||!/^[a-f0-9]{64}$/i.test(r.sha256||''))continue;
-        rows.push([id,{...r,kind:'file',title:r.name||r.stored_filename||r.file_id,deleted_observed_at:r.deleted_at}]);
-      }
-      rows.sort((a,b)=>String(b[1].deleted_observed_at).localeCompare(String(a[1].deleted_observed_at)));
-      if(!current())return;
-      const key='cae.ui.trash-seen.v2.'+b.account+'.'+ChatArchiveHash.hex(new TextEncoder().encode(reg.prefix+'|'+(ledger.created_at||''))).slice(0,24);
-      const markers=rows.map(([id,r])=>id+'|'+r.deleted_observed_at),saved=(await chrome.storage.local.get(key))[key];
-      if(!current())return;
-      trashSeenKey=key;
-      const seen=new Set(Array.isArray(saved)?saved:[]),newCount=markers.filter(id=>!seen.has(id)).length;
-      list.replaceChildren();
-      if(trashSelectionScope!==key){trashSelection.clear();trashExpanded.clear();trashSelectionScope=key;}
-      trashRows=rows;const available=new Set(rows.map(trashToken));
-      trashSelection=new Set([...trashSelection].filter(t=>available.has(t)));trashExpanded=new Set([...trashExpanded].filter(t=>available.has(t)));
-      trashButtons();
-      if(uiView==='trash'&&SURFACE!=='popup'){
-        for(const [id,row] of rows){
-          const token=trashToken([id,row]),entry=document.createElement('li'),check=document.createElement('input'),details=document.createElement('details'),name=document.createElement('summary'),info=document.createElement('p');
-          check.type='checkbox';check.value=token;check.checked=trashSelection.has(token);check.setAttribute('aria-label','Select '+(row.title||id));
-          check.addEventListener('change',()=>{check.checked?trashSelection.add(token):trashSelection.delete(token);trashButtons();});
-          name.textContent=(row.kind==='file'?'File · ':'Chat · ')+(row.title||'Untitled chat');name.title=name.textContent;info.className='hint';
-          info.textContent=(row.deletion_evidence==='presumed_deleted'?'Presumed deleted':row.deletion_evidence==='provider_flag'?'Provider-confirmed deletion':'Previously confirmed locally')+' · '+new Date(row.deleted_observed_at).toLocaleString()+' · '+(row.original_path||row.path)+(row.purge_pending?' · Interrupted purge; retry Delete selected.':'');
-          details.open=trashExpanded.has(token);details.addEventListener('toggle',()=>{details.open?trashExpanded.add(token):trashExpanded.delete(token);});details.append(name,info);
-          if(!seen.has(id+'|'+row.deleted_observed_at))entry.classList.add('trash-new');entry.append(check,details);list.append(entry);
-        }
-        // Acknowledge only a successfully rendered full Trash view, and only
-        // the exact rows read. Later arrivals remain new.
-        if(current()&&uiView==='trash'){await chrome.storage.local.set({[key]:markers});if(current())showTrashMarker(0);}
-      }else showTrashMarker(newCount);
-      if(current())refreshTrashJobs().catch(()=>{});
-      if(current())line.textContent=chatCount+' chat(s), '+(rows.length-chatCount)+' file(s) in Trash.'+(newCount?' '+newCount+' new.':'')+(Object.values(evidence.records).some(r=>!r)?' Some index records could not be verified.':'');
-    }catch(e){if(current()){trashRows=[];trashSelection.clear();list.replaceChildren();showTrashMarker(0);line.textContent=e.message;}}
-    finally{trashReading=false;trashButtons();if(trashReadQueued){trashReadQueued=false;readTrash(true).catch(()=>{});}}
-  }
-  $('trashSelectAll').addEventListener('change',()=>{trashSelection=new Set($('trashSelectAll').checked?trashRows.map(trashToken):[]);trashButtons();});
-  $('restoreTrashSelected').addEventListener('click',()=>actOnTrash(false).catch(fail));
-  $('deleteTrashSelected').addEventListener('click',()=>actOnTrash(true).catch(fail));
-  $('reloadTrash')?.addEventListener('click',()=>readTrash(true).catch(fail));
-  globalThis.chrome?.storage?.onChanged?.addListener((changes,area)=>{if(area==='local'&&changes['cae.trash-jobs.v1']){refreshTrashJobs().catch(()=>{});refreshChatVault(true).catch(()=>{});refreshLibraryState(true).catch(()=>{});readTrash(true).catch(()=>{});}});
+  // Common Trash UI. The legacy shell supplies only its verified binding,
+  // onboarding/maintenance gate and the existing chat/Library refresh hooks.
+  trashController=globalThis.CAEUITrashController.attach({provider:providers.legacy.id,legacyProvider:providers.legacy.id,writer:()=>ChatArchiveVault,profile:globalThis.ChatArchiveStorageProfile,surface:SURFACE,
+    binding:()=>providers.verified(state.scope)&&!state.currentContextPending?{account:state.scope.accountId,context:contextGeneration,tabId:state.tab?.id,dir:state.directory,permission:state.vaultPermission}:null,
+    canWrite:b=>integrityCurrent(b)&&state.vaultPermission==='granted'&&!onboardingBlocked()&&!maintenanceBusy,
+    beforeMutation:async b=>maintenanceCheck(b),
+    command:(action,b,extra)=>syncCommand('CAE_ARCHIVE_JOB',{kind:'trash',action,options:{provider:providers.legacy.id,account:b.account,tabId:b.tabId,...extra}}),
+    notice:()=>renderStatusNotice(),status,fail});
+  function readTrash(force=false){return trashController?.read(force)||Promise.resolve();}
+  globalThis.chrome?.storage?.onChanged?.addListener((changes,area)=>{if(area==='local'&&changes['cae.trash-jobs.v1']){refreshChatVault(true).catch(()=>{});refreshLibraryState(true).catch(()=>{});}});
   $('openMigrationAssistant')?.addEventListener('click',()=>openMigrationAssistant(false));
   $('legacyImportConfirmed')?.addEventListener('change',async()=>{
     if(!$('legacyImportConfirmed').checked){legacyPrepared=false;refreshLegacyButtons();return;}
@@ -2460,7 +2340,6 @@ function startLegacyPanel() {
   });
   for(const id of ['syncEnabled','syncScope','syncEnrollment','syncSources'])
     $(id).addEventListener('change',updateSyncApply);
-  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&trashSeenKey&&changes[trashSeenKey]&&!(uiView==='trash'&&SURFACE!=='popup'))readTrash(true).catch(()=>{});});
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area==='local'&&changes['cae.background.v2']){refreshSync().catch(()=>{});const a=state.scope?.accountId,change=changes['cae.background.v2'];
       if(change.oldValue?.workspaces?.[a]?.trash_revision!==change.newValue?.workspaces?.[a]?.trash_revision)readTrash(true).catch(()=>{});

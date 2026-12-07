@@ -18,6 +18,11 @@ assert.equal(S.fromLegacy(null,null,null,{libraryKnown:false}).activity.code,'?'
 assert.equal(S.fromPolling(null,{enabled:true,status:'waiting',lastCode:'VAULT_BUSY',alarmArmed:true}).activity.code,'WAIT');
 assert.equal(S.fromPolling(null,{enabled:true,status:'waiting',lastCode:'WAIT_TAB',alarmArmed:true}).activity.code,'ATT');
 assert.equal(S.fromPolling(null,{enabled:false,status:'paused',alarmArmed:false,counts:{conflict:2}}).activity.code,'MAN');
+const oldConflict={enabled:true,status:'idle',alarmArmed:true,counts:{saved:20,conflict:28},resourceConflicts:0,activeCaptureConflicts:0};
+assert.equal(S.fromPolling(null,oldConflict).activity.code,'IDLE');
+assert.equal(S.fromPolling(null,{...oldConflict,resourceConflicts:1}).activity.code,'ATT');
+assert.equal(S.fromPolling(null,{...oldConflict,activeCaptureConflicts:1}).activity.code,'ATT');
+assert.equal(S.fromPolling(null,oldConflict).monitor.counts.captureConflicts,28);
 assert(!S.safeLine('Bearer secret https://example.com/private?token=secret').includes('secret'));
 const dom=()=>{const nodes={};return {getElementById:k=>nodes[k]??(nodes[k]={textContent:'',classList:{toggle(){}}})};};
 const d1=dom(),d2=dom();U.paintManual(d1,legacy.manual);U.paintManual(d2,polling.manual);assert.equal(d1.getElementById('manualSummary').textContent,d2.getElementById('manualSummary').textContent);assert.equal(d2.getElementById('progress').value,1);assert.match(d2.getElementById('log').textContent,/Chat saved/);

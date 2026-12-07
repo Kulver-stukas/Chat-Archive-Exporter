@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const hot=require('./fixtures/v0.2.3-rev8.1-runtime.json'),hotPaths=scan().sort();
+ const commonTrash=require('./fixtures/v0.2.3-rev8.2-runtime.json'),trashPaths=scan().sort();
+ assert.equal(trashPaths.length,commonTrash.runtimeCount,'Unexpected rev.8.2 runtime count');
+ for(const [p,h]of Object.entries(commonTrash.changes)){assert.notEqual(h.rev81,h.candidate);assert(trashPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.8.2 delta: '+p);}
+ const trashParent=p=>Object.hasOwn(commonTrash.changes,p)?commonTrash.changes[p].rev81:sha(p);
+ const hot=require('./fixtures/v0.2.3-rev8.1-runtime.json'),hotPaths=trashPaths.filter(p=>commonTrash.changes[p]?.rev81!==null);
  assert.equal(hotPaths.length,hot.runtimeCount,'Unexpected rev.8.1 runtime count');
- for(const [p,h]of Object.entries(hot.changes)){assert.notEqual(h.rev8,h.candidate);assert(hotPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.8.1 delta: '+p);}
- const hotParent=p=>Object.hasOwn(hot.changes,p)?hot.changes[p].rev8:sha(p);
+ for(const [p,h]of Object.entries(hot.changes)){assert.notEqual(h.rev8,h.candidate);assert(hotPaths.includes(p));assert.equal(trashParent(p),h.candidate,'Unreviewed rev.8.1 delta: '+p);}
+ const hotParent=p=>Object.hasOwn(hot.changes,p)?hot.changes[p].rev8:trashParent(p);
  const rev8=require('./fixtures/v0.2.3-rev8-runtime.json'),rev8Paths=hotPaths.filter(p=>hot.changes[p]?.rev8!==null);
  assert.equal(rev8Paths.length,rev8.runtimeCount,'Unexpected rev.8 runtime count');
  for(const [p,h] of Object.entries(rev8.changes)){assert.notEqual(h.rev7,h.candidate);assert(rev8Paths.includes(p));assert.equal(hotParent(p),h.candidate,'Unreviewed rev.8 delta: '+p);}
