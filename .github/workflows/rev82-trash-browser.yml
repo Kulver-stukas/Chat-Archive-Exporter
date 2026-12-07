@@ -1,0 +1,30 @@
+name: Rev.8.2 common Trash browser regression
+on:
+  push:
+    branches: ['dev/v0.2.2-rev8-trash-ui']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Browser test dependencies
+        run: |
+          python -m pip install playwright
+          chrome=$(command -v google-chrome || command -v chromium || true)
+          if [ -z "$chrome" ]; then
+            python -m playwright install --with-deps chromium
+            chrome=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
+          fi
+          echo "CAE_CHROMIUM_PATH=$chrome" >> "$GITHUB_ENV"
+      - name: Common Trash and existing navigation regression
+        run: |
+          set -euo pipefail
+          python tests/common-trash-ui-browser.py
+          python tests/rc6-navigation-browser.py
+          python tests/shared-service-ui-browser.py

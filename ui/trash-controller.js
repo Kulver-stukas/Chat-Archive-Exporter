@@ -67,7 +67,7 @@
     if(view())line('Reading the current Vault…');
     try{
      const r=await I.read(writer(),profile,b.dir,b.account);if(g!==generation||!current(b))return;
-     if(!r.prefix){clearList('This workspace has no saved chat index.');return;}
+     if(!r.prefix){clearList('This workspace has no saved chat index.');await refreshJobs();return;}
      const nextKey=key(b,r),same=previous&&seenKey===nextKey&&previous.epoch===r.epoch&&await sameEntry(previous.binding.dir,b.dir);
      const saved=(await chrome.storage.local.get(nextKey))[nextKey];if(g!==generation||!current(b))return;
      if(!same){selected.clear();expanded.clear();}
@@ -78,10 +78,10 @@
      if(view()&&full()&&document.visibilityState==='visible'){
       // Only an actually rendered full view acknowledges the exact rows read.
       if(newCount||markers.length!==seenMarkers.size)await chrome.storage.local.set({[nextKey]:markers});
-      if(g===generation&&current(b)&&view())marker(0);
+      if(g===generation&&current(b)&&view()&&full())marker(0);
      }else marker(newCount);
      await refreshJobs();
-    }catch(e){if(g===generation&&current(b))clearList(e.message||'Trash unavailable.');}
+    }catch(e){if(g===generation&&current(b)){clearList(e.message||'Trash unavailable.');await refreshJobs();}}
    })();reading=readTask;controls();
    try{await readTask;}finally{if(reading===readTask)reading=null;controls();if(queued&&!busy){queued=false;read(true).catch(fail);}}
   }

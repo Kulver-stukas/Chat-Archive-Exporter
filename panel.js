@@ -1507,7 +1507,7 @@ function startLegacyPanel() {
     try{
       const pending=chrome.runtime.sendMessage({type,...extra});
       // Read requests can expire; never automatically retry a mutating command.
-      const readOnly=['CAE_MANUAL_STATUS','CAE_SYNC_STATUS','CAE_LIBRARY_JOB_STATUS','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_UI_WORKSPACE_HISTORY','CAE_EXPORT_PREFS_GET','CAE_UI_CHAT_CACHE','CAE_VAULT_DIAGNOSTICS','CAE_TRASH_STATUS'].includes(type);
+      const readOnly=['CAE_MANUAL_STATUS','CAE_SYNC_STATUS','CAE_LIBRARY_JOB_STATUS','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_UI_WORKSPACE_HISTORY','CAE_EXPORT_PREFS_GET','CAE_UI_CHAT_CACHE','CAE_VAULT_DIAGNOSTICS','CAE_TRASH_STATUS'].includes(type)||type==='CAE_ARCHIVE_JOB'&&extra.kind==='trash'&&['inspect','review'].includes(extra.action);
       const response=readOnly?await deadline(pending,type,12000):await pending;
       if(!response?.ok)throw Object.assign(new Error(response?.error||'No response to '+type+' from the background controller.'),{code:response?.code});
       return response.result;

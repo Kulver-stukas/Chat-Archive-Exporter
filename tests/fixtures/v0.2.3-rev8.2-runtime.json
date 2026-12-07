@@ -5,7 +5,7 @@
   "changes": {
     "contracts/status.js": {
       "rev81": "a98c06c75731a86259563eb10766c91cee984ccb80a90d3efeebcd146a3de00a",
-      "candidate": "b757ae7d62e18f32854ffb5322d790e6f8868063185d566b5976a1cd719a0a4a"
+      "candidate": "3074c1ded6d812359f0a015c5d5724c7a559276ed272029cba6f2691228c6959"
     },
     "lib/background-monitor.js": {
       "rev81": "4a8f37db299bd80dbac01026d5da1d3d488ce0e7a7f4b65df80b5f879a97eb40",
@@ -13,11 +13,11 @@
     },
     "lib/trash-index.js": {
       "rev81": null,
-      "candidate": "533f45ccce29ac0bd3575a5186416f470083a648d669a9f045263ef8a44128d5"
+      "candidate": "a87be667002f7c4d89810d6927536b029e9f048fcffeafe5107b3a53f29b8c64"
     },
     "lib/trash-jobs.js": {
       "rev81": "67693b6dc5ffe5bfea4b7b056efea6574bdf728f08a1e379a03ca98bc60d5b41",
-      "candidate": "ede8bc32d5f4202a3784611aba73024e65d178325516f05db234aae3cc822d26"
+      "candidate": "20f358e9748c8f9a3dec324f2341b06f49a9c5cc2ff56cbd9df7c9f13772b82e"
     },
     "manifest.json": {
       "rev81": "fd53c57ea37df4c34eb8e05fa426aede3e37ee562444121fabb9c4d21ded0fcf",
@@ -33,7 +33,7 @@
     },
     "panel.js": {
       "rev81": "f52503d8c87da074043d55e65334d3b9fea2a5df164bffe01a19367565525655",
-      "candidate": "036baed15d1c3f53c3bcfe29357212d4aa50a48c34e5f7a21aaee11264376630"
+      "candidate": "54a0af49f17a3c9e27847b86a192935cfc5090b3211f6b4390a7151d07272c29"
     },
     "popup.html": {
       "rev81": "16304950d7d29eb24269209d8e810de7765f259af18496b16ee9ab92d71e3dd1",
@@ -49,11 +49,19 @@
     },
     "ui/trash-controller.js": {
       "rev81": null,
-      "candidate": "ea5de0d705b2deeba1c978c233b1be011c546050d89611d6d2149c711b800550"
+      "candidate": "74ef0dfc8a2ea3a7872c603f6f320e36de4858afc04f584b6956c0bab37c09bf"
     },
     "worker.js": {
       "rev81": "e13581579232b80b7fed59327d2afa35dc5be789ee96c06f6c1d98b132579398",
       "candidate": "e2f6f90e1cfbbb73230495e38f2f649d4f341cc149354447bb7e48bcd9e122c5"
+    },
+    "ui/worker-ui.js": {
+      "rev81": "1771d2176ea1eb5df64cc71c7f816df80225d67f648f31c5287b8b18837e2b88",
+      "candidate": "82c06119f962e13ebd5834f12d6a55081aec46cf5c5194c8959c5466c356f3e0"
+    },
+    "ui/widget.js": {
+      "rev81": "b03f9ecabf7c217139cab659256835cc1fa10454f6df6a757bf18a886ddf4bcf",
+      "candidate": "de3dc2e870d2d6cb2f776d9b473aca1b6206a475a6c43e83f44309d8f75985ce"
     }
   }
 }

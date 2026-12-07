@@ -29,7 +29,7 @@ const exercise=async function exercise(MF,code,read){
       return nodes.get(id);
     }
     const fixture=new Function('$','MF0','dir','account','ctrl','calls','errors','plans','clone', 'code', 
-      "const globalThis={CAEMigrationFlow:MF0};const structuredClone=clone;const crypto={randomUUID:()=> 'request-1234567890'};"+
+      "const globalThis={CAEMigrationFlow:MF0,CAEUITrashController:{attach:()=>({read:async()=>{}})}};let trashController=null;const providers={legacy:{id:'chatgpt'},verified:()=>true};const structuredClone=clone;const crypto={randomUUID:()=> 'request-1234567890'};"+
       "const state={directory:dir,scope:{accountId:account,display:'Jag Mohan',archiveIdentity:null},tab:{id:1},chats:[],projects:[],listAccountId:account,listSource:'live_api',listLoadedAt:0};"+
       "let contextGeneration=1,manualJob=null,manualSubmitting=false,restored=null,restoreChecked=null,uiView='settings',SURFACE='panel';"+
       "let o={state:'legacy',legacy_state:'present',session:false};const onboardingCurrent=()=>o,onboardingUI=()=>({review:o?.legacy_state==='present'});"+

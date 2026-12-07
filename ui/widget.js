@@ -35,12 +35,14 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
     <div class="field"><b>Manual export:</b><div id="manual">Unknown</div></div>
     <div class="field"><b>Library task:</b><div id="library">Unknown</div></div>
     <div class="field"><b>Chat monitoring:</b><div id="sync">Unknown</div><div id="since" class="muted"></div><div id="syncMessage" class="muted"></div></div>
+    <div class="field" id="trashTask" hidden><b>Trash task:</b><div id="trashSummary"></div></div>
     <progress id="bar" hidden></progress>
     <button id="logsToggle" title="Show or hide export, inventory and monitoring logs." class="log-button" aria-expanded="false">Show logs ▾</button>
     <div id="long" class="logs" hidden>
       <div class="log-group"><div class="log-title">Export log</div><pre id="manualLog" class="log">No recent entries.</pre></div>
       <div class="log-group"><div class="log-title">Inventory log</div><pre id="inventoryLog" class="log">No recent entries.</pre></div>
       <div class="log-group"><div class="log-title">Monitoring log</div><pre id="monitoringLog" class="log">No recent entries.</pre></div>
+      <div class="log-group" id="trashLogGroup" hidden><div class="log-title">Trash log</div><pre id="trashLog" class="log">No recent entries.</pre></div>
     </div>
     <div class="buttons"><button id="chats" title="Open conversation selection in the side panel.">Chats</button><button id="files" title="Open Library / Images selection in the side panel.">Files</button><button id="settings" title="Open settings in the side panel.">Settings</button></div>
     <p id="error" class="error" role="status"></p>
@@ -90,8 +92,8 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
     put('manual',v?.manualSummary||(verified?'No manual export recorded.':'Unknown'));put('library',v?.librarySummary||(verified?'No Library task recorded.':'Unknown'));
     put('sync',v?.syncSummary||(verified?'Off':'Unknown'));
     put('since',v?.syncVault?`Vault: ${v.syncVault}${v.syncSince?' · Since: '+new Date(v.syncSince).toLocaleString():''}`:'');
-    put('syncMessage',v?.syncMessage||'');
-    for(const [id,key] of [['manualLog','manual'],['inventoryLog','inventory'],['monitoringLog','monitoring']]){
+    put('syncMessage',v?.syncMessage||'');put('trashSummary',v?.trashSummary||'');get('trashTask').hidden=!verified||!v?.trashSummary;get('trashLogGroup').hidden=!verified||!v?.logs?.trash?.length;
+    for(const [id,key] of [['manualLog','manual'],['inventoryLog','inventory'],['monitoringLog','monitoring'],['trashLog','trash']]){
       const lines=v?.logs?.[key];put(id,Array.isArray(lines)&&lines.length?lines.join('\n'):'No recent entries.');
     }
     get('settings').classList.toggle('required-action',!verified||['prompt','denied','error','unknown','unsupported','no_handle'].includes(v?.vaultPermission));
