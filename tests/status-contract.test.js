@@ -30,6 +30,8 @@ assert.equal(S.fromPolling(null,oldConflict).monitor.counts.captureConflicts,28)
 const trashJob={action:'move',status:'complete',active:false,done:1,total:1,message:'Finished 1 selected items.'};
 assert.match(S.trashSummary(S.trash([trashJob])),/Move to Trash · complete · 1\/1/);
 assert.equal(S.trashSummary(S.trash([])),'');
+assert.match(S.trashSummary(S.trash([{...trashJob,action:'purge',createdAt:'2026-12-01',finishedAt:'2026-12-07'},{...trashJob,createdAt:'2026-12-03',finishedAt:'2026-12-06'}])),/Delete · complete/);
+assert.match(S.trashSummary(S.trash([{...trashJob,action:'move_restored'}])),/Move to Trash · complete/);
 assert.equal(S.fromPolling(null,oldConflict,{trashSupported:true,trashKnown:true,trash:[{...trashJob,status:'waiting',active:true,lastCode:'VAULT_BUSY'}]}).activity.code,'WAIT');
 assert(!S.safeLine('Bearer secret https://example.com/private?token=secret').includes('secret'));
 const dom=()=>{const nodes={};return {getElementById:k=>nodes[k]??(nodes[k]={textContent:'',classList:{toggle(){}}})};};

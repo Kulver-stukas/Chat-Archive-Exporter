@@ -128,7 +128,7 @@
     return {project_id:project,file_id:m[2]};
   }
   const api=Object.freeze({providerId,folderName,controlFolder,validAccount,validPrefix,registrationPath,resourceIndexPath,claimDir,workspaceSchema,indexSchema,workspaceSpec,containerSpec,containerSpecs,knownProjects,
-    resourcePath,resourceKeys,maintenanceSourceIdentity,canonical,isProject,isGPT,gptId,gptLabel,createLayout,chatTimestamp,chatFingerprint,projectFromHeader,sameChatRevision});
+    resourcePath,resourceKeys,localResourceTrash:true,maintenanceSourceIdentity,canonical,isProject,isGPT,gptId,gptLabel,createLayout,chatTimestamp,chatFingerprint,projectFromHeader,sameChatRevision});
   root.ChatArchiveStorageProfile=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

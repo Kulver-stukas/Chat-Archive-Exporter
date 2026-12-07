@@ -5,11 +5,11 @@
   "changes": {
     "contracts/status.js": {
       "rev82": "3074c1ded6d812359f0a015c5d5724c7a559276ed272029cba6f2691228c6959",
-      "candidate": "3fdc066e5b7233e8b4437e4dacec791c3924b6c3711bcf98df27b10b55c7b722"
+      "candidate": "cc945e2765c41c31f2558fc490243bdc8b74d61d2190547bbe86160a7cc21f59"
     },
     "lib/archive-jobs.js": {
       "rev82": "c2eb11fecda880ae93c3d1114fdd495e52b07699d054a23287e56bfa2e4678c5",
-      "candidate": "5376f6811876b821fd9378e595f74ed4340a9c59797cf0e287a5b06b8e187bd8"
+      "candidate": "79740e12bb5e993384fb06ca6944bda18a154530ccb55dba0267ea94953d6253"
     },
     "lib/background-monitor.js": {
       "rev82": "bdac9007268a3f8918d29203819c6c7cfd6782e476735255f46932fb0f26c5b1",
@@ -26,6 +26,22 @@
     "ui/catalog-monitor.js": {
       "rev82": "c39fbab452d9c1f9282bfa8e75d3a9f18ad75dc674765e9dc30b83f51d1a9790",
       "candidate": "33e372c90f6a2fe95b9023f6d39713e0534aa2b9df3486b43afbc72f1d1d7a85"
+    },
+    "lib/trash-index.js": {
+      "rev82": "a87be667002f7c4d89810d6927536b029e9f048fcffeafe5107b3a53f29b8c64",
+      "candidate": "469b49f1f4cfaa2d37e5931cd0de43ce3944d8b97d319ad80b27f080598b3a66"
+    },
+    "providers/claude/storage-profile.js": {
+      "rev82": "85c6160aceb06d061922d76b52d3604955aced372beee142bc63fa74c314f2aa",
+      "candidate": "c4bc57ec2b582424f169ecb659807af5b78f608e7136fdd73d6f8d306a551a56"
+    },
+    "providers/chatgpt/storage-profile.js": {
+      "rev82": "bb4218fe01dcf8d0e71c0a1e0968bb993a235e2140bcd07e534bce4b4dcfd8b1",
+      "candidate": "a35f2800e2df98b44c99ec6f3bd070031b4e37c9f5b016246356d7618a5bcb14"
+    },
+    "lib/trash-jobs.js": {
+      "rev82": "20f358e9748c8f9a3dec324f2341b06f49a9c5cc2ff56cbd9df7c9f13772b82e",
+      "candidate": "8ad3c7526a76673611a89c2a5e3bf9d0307ff6b783e2ef14f007fb9ec2723883"
     }
   }
 }
