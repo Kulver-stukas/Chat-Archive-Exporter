@@ -1,0 +1,83 @@
+{
+  "version": "0.2.2.23",
+  "parent": "f5f9c985e5af4b90f08662f31a509e5867a90ad1",
+  "runtimeCount": 158,
+  "changes": {
+    "contracts/capabilities.js": {
+      "rev831": null,
+      "candidate": "51d1f6fbe161e6ec6bb9bf18ce9c882b5705f6fa91278560e749a1f98a948d30"
+    },
+    "contracts/capability-catalog.js": {
+      "rev831": null,
+      "candidate": "41b2e59ea12e8a184175284d659d43ce2fe28a2d586f6fb5a1d77c8d20d8fdd3"
+    },
+    "contracts/provider.js": {
+      "rev831": "265c4ea0194b63d911ac248dd4c6e566d21f1189716e3293e3d3851c84471617",
+      "candidate": "44fb6771c98d77a7489668c20c8bc4bb0189151178c1286aed2ab97876a5b330"
+    },
+    "lib/background-host.js": {
+      "rev831": "e45dbc4d17e1dcf1ff20b73bbe736059a3092ca817211eaaac23156533883c8b",
+      "candidate": "b9e6f1e95cd9c69fc476f59d970d99fdd995166dface48f4d729d04ffaf3875b"
+    },
+    "lib/capability-runtime.js": {
+      "rev831": null,
+      "candidate": "335c594bdd8086d9d640ba3d694d8eb2ae7d30eebac4382b86ed7cb57ae927af"
+    },
+    "lib/job-transport.js": {
+      "rev831": "6e116b159eb316012eee3e54458733e9ff3b2aeed34e259c105844baaad44828",
+      "candidate": "ccb132854a83f75965cf09e7a5071469b937cacc32f518a7a4bf3356f77141af"
+    },
+    "manifest.json": {
+      "rev831": "e736cc30798410e7faf34da9a1b6e320adba2c4ff720ebc5bb323d0fb10362bf",
+      "candidate": "5005e8f65cbc1d1befcabf16db8aec798b5b5f90d695146eda445eac22056aee"
+    },
+    "options.html": {
+      "rev831": "5c127c4666cee80c995cfa194502eeaf46131784f015f3b77dcdf8312e82daef",
+      "candidate": "6ba4d568d3f7046eaa65154f5f0ed8b2e04df0afc898fda9ba85e655036d37ec"
+    },
+    "panel.html": {
+      "rev831": "12cf32b446f9da91ec1813f7b7bd7dbf349dc8aac03b68238c8bf0793e2ccab3",
+      "candidate": "d81d5eb4b51f27b44e42cf62a2854c867f47046c22345fc64f33acf3a8b23d56"
+    },
+    "panel.js": {
+      "rev831": "eaca112595e627d767efc49b788e3f26bd8bd68831ed23fb4b27b858d28be9e4",
+      "candidate": "5598f1d14d104d9f35a39abb96df447eb248677474387e5e07bb39ecd840b5d8"
+    },
+    "popup.html": {
+      "rev831": "d5faa39d7ae0550652d127211dc97523dae3aa74c802fede0be722c142b3a84d",
+      "candidate": "5f2082e200b2d5f526f753e0c2f6dbd500b9b4a8f649097cc3d87cb999dec70a"
+    },
+    "providers/chatgpt/capabilities.js": {
+      "rev831": null,
+      "candidate": "40b0b89660e407ce06fc2e3006c4eae502a4a0ca340d84298d93493e469cd059"
+    },
+    "providers/chatgpt/descriptor.js": {
+      "rev831": "c5c8e931c9e9a4b94f2706b1ea309908abf7917905ff40b5e749a8f8ca7a8c64",
+      "candidate": "21d99bc07257caa7e91443d58fb2930f393c664c27f1a92e076e3d902cb211a2"
+    },
+    "providers/claude/capabilities.js": {
+      "rev831": null,
+      "candidate": "5738672201f4c1e895f5e72e14ecccacb5d73decf3d08d8e22041bc14192776b"
+    },
+    "providers/claude/descriptor.js": {
+      "rev831": "5c526da1775f265c3e838eeb1a48a9ad3bc313772b26d65f0116bb8cc8401e0f",
+      "candidate": "61d10869efb2de4c1ccd92051859f6624c62c8c08783698155c03c29589cd514"
+    },
+    "providers/registry.js": {
+      "rev831": "8055e3c00c7da60c55d2bf0e098155dfa5c8e58a1d60ba182b7f03f31bc6354a",
+      "candidate": "6801d91f7e6ebf2ac799c353f25139d1f5b498deca7b220855545e8d8132933d"
+    },
+    "ui/provider-shell.js": {
+      "rev831": "fca69738c97e98cae94e34a6d6dcff5ef6fe7d53df95dbb61ee70403ee8f2e97",
+      "candidate": "707f6d8063b8cfceb4c8c33ef8056221d889614354125389425c3d93fc9f1fa0"
+    },
+    "ui/tools-service.js": {
+      "rev831": "e37682c93750c4ce5a10b50d7a5a768a251342e4cc4a930b20d24e71fd0a15af",
+      "candidate": "1eea1456781de3bdf4093f3e64c8240b0d2a5ee10cb385543fda6f79bee91db6"
+    },
+    "worker.js": {
+      "rev831": "e2f6f90e1cfbbb73230495e38f2f649d4f341cc149354447bb7e48bcd9e122c5",
+      "candidate": "b00a942c3a66b4c7a114e2ebb3e60be6e82429235b33f8c1ce532d30f28491d7"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-require('../contracts/provider.js');
+require('../contracts/capability-catalog.js');require('../contracts/capabilities.js');require('../contracts/provider.js');
 const C=require('../contracts/background.js'),M=require('../lib/background-monitor.js');
 
 function fixture(){

@@ -19,7 +19,7 @@ b.ChatArchiveProviders={...registry,list:()=>[...registry.list(),{id:'fixture'}]
 const ports=b.CAEBackgroundServices.createPorts();assert.deepEqual(Array.from(ports,p=>p.id),['chatgpt','claude','fixture']);
 assert.equal(ports.find(p=>p.id==='fixture').alarm,'cae-provider-monitor-v1-fixture');
 // Exercise actual common clock/state with a rev.1.1 persisted schedule.
-require('../contracts/provider.js');require('../contracts/background.js');const M=require('../lib/background-monitor.js');
+require('../contracts/capability-catalog.js');require('../contracts/capabilities.js');require('../contracts/provider.js');require('../contracts/background.js');const M=require('../lib/background-monitor.js');
 const initial=Date.parse('2026-12-06T12:00:00Z');let now=initial,updated=initial-300000,inventoryDuration=2100,captureDuration=3800,reads=0,writes=0,fail=false;
 const key=M.KEY+JSON.stringify(['fixture','account']),store={[key]:{schema:'cae.background-monitor.v1',provider:'fixture',account:'account',tabId:1,handle:'vault',enabled:true,enrollment:'all',since:initial-1000000,status:'idle',pending:[],lastScan:initial,nextScan:initial+900000,lastCapture:initial-50000,counts:{saved:4},events:[]}};
 let alarm=true;const records={chat:{title:'Example',updated:new Date(updated).toISOString(),project_id:'',archived:false}};

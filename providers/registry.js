@@ -1,6 +1,6 @@
-/* Composition root. Only ChatGPT is registered in the parity release.
- * All persisted records are legacy ChatGPT records; do not route a legacy job
- * to a newly installed adapter merely because its host matches. */
+/* Composition root for the installed ChatGPT and Claude adapters.
+ * The legacy identifier selects compatibility ports only; provider/account
+ * bindings remain explicit and cannot be reassigned by host recognition. */
 (function(root){
   'use strict';
   root.ChatArchiveProviders=root.ChatArchiveProviderContracts.createRegistry([root.ChatArchiveChatGPTDescriptor,root.ChatArchiveClaudeDescriptor].filter(Boolean),'chatgpt');

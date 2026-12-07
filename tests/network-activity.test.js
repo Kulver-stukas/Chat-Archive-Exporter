@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const base=path.join(__dirname,'..'),read=file=>fs.readFileSync(path.join(base,file),'utf8');
 const env=vm.createContext({URL,URLSearchParams});
-for(const file of ['contracts/provider.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','contracts/background.js','providers/chatgpt/activity-profile.js','providers/claude/activity-profile.js','lib/network-activity.js'])vm.runInContext(read(file),env,{filename:file});
+for(const file of ['contracts/capability-catalog.js','contracts/capabilities.js','contracts/provider.js','providers/chatgpt/capabilities.js','providers/claude/capabilities.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','contracts/background.js','providers/chatgpt/activity-profile.js','providers/claude/activity-profile.js','lib/network-activity.js'])vm.runInContext(read(file),env,{filename:file});
 const org='aaaaaaaa-1111-4222-8333-000000000001',chat='bbbbbbbb-1111-4222-8333-000000000002';
 const url=`https://claude.ai/api/organizations/${org}/chat_conversations/${chat}/completion`;
 const flush=()=>new Promise(resolve=>setImmediate(resolve));

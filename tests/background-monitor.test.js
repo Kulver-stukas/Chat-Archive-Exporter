@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict');require('../contracts/provider.js');require('../contracts/background.js');const M=require('../lib/background-monitor.js');
+const assert=require('node:assert/strict');require('../contracts/capability-catalog.js');require('../contracts/capabilities.js');require('../contracts/provider.js');require('../contracts/background.js');const M=require('../lib/background-monitor.js');
 let now=Date.parse('2026-12-06T10:00:00Z');const iso=t=>new Date(t).toISOString(),row=(id,extra={})=>({id,title:id,created:iso(now-120000),updated:iso(now-90000),projectId:'',projectMembershipKnown:true,archived:false,...extra});
 const records={tracked:{updated:iso(now-300000),title:'tracked',project_id:'',archived:false},same:{updated:iso(now-90000),title:'same',project_id:'',archived:false},trash:{updated:iso(now-300000),title:'trash',deleted_observed_at:'x'},ahead:{updated:iso(now+1000)}};
 const rows=[row('tracked'),row('same'),row('trash'),row('ahead'),row('unknown',{projectMembershipKnown:false}),row('recent',{updated:iso(now-1000)}),row('new'),row('old',{created:iso(now-3600000)}),row('unknown-age',{created:null})];

@@ -1,7 +1,7 @@
 name: Rev.8.2 common Trash browser regression
 on:
   push:
-    branches: ['dev/v0.2.2-rev8-trash-ui']
+    branches: ['dev/v0.2.2-rev8-trash-ui', 'dev/v0.2.2-rev9-capability-contract']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,3 +28,4 @@ jobs:
           python tests/common-trash-ui-browser.py
           python tests/rc6-navigation-browser.py
           python tests/shared-service-ui-browser.py
+          python tests/capability-report-browser.py

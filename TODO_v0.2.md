@@ -2,11 +2,25 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
-## Current development direction — 0.2.2 Claude Core (2026-12-05)
+## Current checkpoint — rev.9.1 Capability Contract (0.2.2.23, 2026-12-07)
+
+The accepted sequence is documented in `docs/development/0.2.3-common-runtime-capabilities-plan.md`. This section supersedes the older milestone numbering and synthetic-third-provider release gate below. Stable `0.2.0.29` and the current two-provider behavior remain preservation baselines. See the rev.9.1 checkpoint notes and capability parity ledger in `docs/development/`.
+
+- [x] Implement pure versioned feature vocabulary, strict declaration/evidence/operation validation, effective readiness/coverage resolution, and policy validation/evaluation without rewriting saved choices.
+- [x] Register bounded ChatGPT and Claude declarations and preserve existing flags/status/command compatibility. Derive local features from registered common services and compatible storage; retain Claude file-Trash identity gate.
+- [x] Integrate a verified, read-only Worker capability query into common support reports; reject explicitly unsupported Scope/Enrollment before the existing monitoring port is called.
+- [x] Add the rev.9.1 composition prefix and separate runtime-delta layer, preserving immutable historical fixtures. Establish the checkpoint ledger with current owners, command/guard evidence and remaining migration gates.
+- [ ] Record exact-candidate native, browser, syntax/package and CI outcomes; complete authenticated two-provider upgrade/report/context-switch acceptance. Contract checks do not establish real API or physical Vault parity.
+- [ ] Remaining rev.9: Common Activity envelope/projections/portable receipts, typed common Preferences with safe backward reads, common control model and exhaustive behavior ledger. Preserve provenance, user choices and explicit activation; no permissions/jobs/tabs/alarms imported as preferences.
+- [ ] rev.10: common monitoring scheduling, Scope/Enrollment, retry, buffer, catalog and lifecycle/reconciliation policy; preserve all mature ChatGPT behavior and existing accepted jobs through versioned conversion.
+- [ ] rev.11: finish common UI, service/tool controllers and durable export/download jobs; retire each compatibility path only after command, restart/cancel/receipt and UI parity.
+- [ ] Deferred issues: #27 Claude Vault reconnect occasionally requires root reselection; #28 generated-image deletion no longer reliably reaches ChatGPT local Trash; #29 duplicate Claude Files/Artifacts entries. Keep observations separate from unverified causes; this checkpoint does not fix them.
+
+## Historical development direction — 0.2.2 Claude Core (2026-12-05)
 
 The maintainer reports no observed defects in the 0.2.1.2 development candidate so far and approves starting Claude in parallel with targeted modularity work. See [Claude Core plan](docs/development/0.2.2-claude-core.md) and [exporter research](docs/research/2026-12-05-exporter-family-review.md). Preserve existing UI layout; add only the provider logo and automatically resolve the verified active-tab provider. No manual provider selector. This direction supersedes any suggestion of another pre-Claude architecture-only iteration or parallel maintenance line. The five inherited native failures, authenticated acceptance and #22 safety gates remain open. The manifest is not bumped until a new runtime is implemented.
 
-## Agreed 0.2.3 roadmap (2026-12-06)
+## Historical 0.2.3 roadmap (2026-12-06)
 
 ### rev.5 - Common Vault & Status (0.2.2.13)
 

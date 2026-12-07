@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const base=path.join(__dirname,'..'),read=file=>fs.readFileSync(path.join(base,file),'utf8');
 const id='aaaaaaaa-1111-2222-3333-444444444444';
-const files=['contracts/provider.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js',
+const files=['contracts/capability-catalog.js','contracts/capabilities.js','contracts/provider.js','providers/chatgpt/capabilities.js','providers/claude/capabilities.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js',
   'contracts/background.js','providers/chatgpt/activity-profile.js','providers/claude/activity-profile.js','lib/content-runtime.js','lib/tab-activity.js'];
 const denied=()=>assert.fail('Passive profile must not access runtime, DOM or scheduling during registration.');
 const passive={};

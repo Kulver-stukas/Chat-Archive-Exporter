@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const base=path.join(__dirname,'..'),read=file=>fs.readFileSync(path.join(base,file),'utf8');
 const env=vm.createContext({URL,URLSearchParams});
-for(const file of ['contracts/provider.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','contracts/background.js','providers/chatgpt/activity-profile.js','providers/claude/activity-profile.js','lib/activity-hub.js','lib/network-activity.js'])vm.runInContext(read(file),env,{filename:file});
+for(const file of ['contracts/capability-catalog.js','contracts/capabilities.js','contracts/provider.js','providers/chatgpt/capabilities.js','providers/claude/capabilities.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','contracts/background.js','providers/chatgpt/activity-profile.js','providers/claude/activity-profile.js','lib/activity-hub.js','lib/network-activity.js'])vm.runInContext(read(file),env,{filename:file});
 const C=env.CAEBackgroundContract,chat='bbbbbbbb-1111-4222-8333-000000000002';
 const hint=()=>C.event({entity:'conversation',action:'activity',evidence:'hint',id:chat,reason:'request_completed',at:1000,streaming:false});
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
@@ -40,7 +40,7 @@ function harness(){
   ChatArchiveProviders:env.ChatArchiveProviders,CAEBackgroundContract:C,CAEProviderActivityProfiles:env.CAEProviderActivityProfiles,
   CAEActivityHub:env.CAEActivityHub,CAENetworkActivity:env.CAENetworkActivity,
   CAEBackgroundHostFactory:{create:()=>background},CAEBackgroundServices:{createPorts:()=>({})},ChatArchiveManualJobs:{ALARM:'manual',startup:async()=>{},resume:async()=>{}}});
- for(const f of ['lib/archive-job-runtime.js','lib/archive-jobs.js'])vm.runInContext(read(f),worker,{filename:f});
+ for(const f of ['lib/archive-job-runtime.js','lib/archive-jobs.js','lib/capability-runtime.js'])vm.runInContext(read(f),worker,{filename:f});
  vm.runInContext(read('worker.js'),worker,{filename:'worker.js'});const route=chrome.runtime.onMessage.listeners[0];
  const ui={id:'self',url:'chrome-extension://self/panel.html'},content={id:'self',url:'https://claude.ai/',tab:{id:7,url:'https://claude.ai/'},frameId:0};
  const command={type:'CAE_CURRENT_WATCH',tabId:7,providerId:'claude',subscriberId:'panel_1',enabled:true};

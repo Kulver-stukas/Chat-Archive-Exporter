@@ -1,12 +1,12 @@
 # CAE Provider Capability Contract — v1
 
-**Status:** public-facing specification draft, 2026-12-07. Proposed for rev.9 and subsequent common-runtime work. This is not a released adapter ABI, a runtime validation claim, or a mechanism for loading arbitrary third-party scripts into the installed extension.
+**Status:** public-facing v1 specification, with an installed two-provider implementation checkpoint in rev.9.1 (`0.2.2.23`), 2026-12-07. Rev.9.1 implements declaration/catalog validation, effective resolution and separate policy evaluation, plus verified read-only support reporting and monitoring-mode admission. It retains the current engines and preference stores. The complete common-runtime migration remains in progress; this is not a released third-party adapter ABI or a mechanism for loading arbitrary scripts into the extension. See the [checkpoint boundaries](../development/0.2.3-rev9.1-capability-contract.md) and [parity ledger](../development/0.2.3-capability-parity-ledger.md).
 
 **Audience:** adapter authors, maintainers, researchers and coding agents investigating an additional chat provider.
 
 **Companions:** [declaration JSON Schema](provider-capabilities-v1.schema.json), [research starting declaration](provider-capabilities.research-template.json), [common-runtime implementation plan](../development/0.2.3-common-runtime-capabilities-plan.md).
 
-The words MUST, MUST NOT, SHOULD and MAY express requirements of the proposed contract. Current runtime support must be verified separately. The specification is intended to be usable without reading the entire legacy ChatGPT implementation.
+The words MUST, MUST NOT, SHOULD and MAY express requirements of the contract. The rev.9.1 checkpoint implements the boundaries identified above; other common-runtime and provider-integration requirements remain acceptance gates. Per-feature implementation support and live readiness must still be verified separately. The specification is intended to be usable without reading the entire legacy ChatGPT implementation.
 
 ## 1. Purpose and boundaries
 
@@ -248,7 +248,9 @@ Completion of an adapter requires tests of actual commands and writer behavior a
 
 ## 8. Compatibility and contribution
 
-This is a draft v1 specification; its machine-readable schema describes the proposed declaration, not the existing 0.2.2.20 runtime format. During rev.9, the feature catalog, semantic validator, effective resolver, operation bindings and compatibility projections must be implemented and tested. Until then declarations are research artifacts, not installable adapters.
+Rev.9.1 (`0.2.2.23`) implements the v1 declaration shape for the installed ChatGPT and Claude descriptors: the pure Feature Catalog, semantic admission with evidence/operation dependencies, effective readiness/coverage resolution, typed policy evaluation and compatibility projections. Worker composition derives available common services from actual registrations and compatible storage, and a verified read-only query supplies the shared support report. The existing monitoring command host rejects explicitly unsupported mode choices. Existing engines, accepted jobs and preference storage remain in place. Common Activity, common portable Preferences, complete shared controls and subsequent monitoring/job migration are separate gates.
+
+The JSON Schema remains structural validation; passing it alone does not admit a feature or prove evidence/hooks/runtime readiness. Declaration data cannot install code, create a service, grant a permission, authorize a job or activate stored policy. The public specification is not a released extensible adapter ABI. Third-party declarations remain research/contribution artifacts until their code, hosts, mappings and tests are reviewed and bundled through the maintained extension build.
 
 Contributors may propose a new feature ID or report a gap with its semantics, evidence, common behavior, dependencies, safety implications and tests. Do not change the common engine merely to mirror a provider-specific UI or private API. Where a feature genuinely cannot be expressed, extend the public vocabulary through a reviewed compatible revision. Keep the specification, schema, feature catalog and tests in sync. Do not expand support claims without evidence.
 

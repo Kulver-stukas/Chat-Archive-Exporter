@@ -1,3 +1,11 @@
+## v0.2.3 rev.9.1 (0.2.2.23) - Capability Contract Beta
+
+- Add a pure versioned Feature Catalog, strict declaration admission, registered evidence/operation checks, scoped effective-capability resolution and separate typed user-policy evaluation. Support, declared/observed coverage, readiness and verified empty remain distinct.
+- Declare the actual bounded ChatGPT and Claude implementations. Preserve legacy boolean/status compatibility; derive local capabilities from registered common services and compatible storage. Unknown vocabulary stays inert, and Claude local file Trash remains gated by missing resource identity.
+- Add the UI-only read-only `CAE_CAPABILITIES` Worker query with existing tab/account verification. Shared Tools support reports include its redacted capability section. Reject explicitly unsupported monitor Scope/Enrollment before the existing engine port runs; preserve current defaults, accepted jobs and stored preferences.
+- Add a separate reviewed runtime-baseline layer and a checkpoint parity ledger. Historical fixtures remain immutable. No new permissions, provider-side mutations, adapter loader, Vault/CSD migration or additional provider.
+- Common Activity/Preferences, complete shared controls, monitoring-engine extraction and durable UI/job parity remain later slices. Issues #27–#29 remain deferred. See `docs/development/0.2.3-rev9.1-capability-contract.md` for implementation boundaries and verification gates; no prior test counts are carried forward as this build's results.
+
 ## v0.2.3 rev.7 (0.2.2.17) - Common Archive Jobs Beta
 
 - Share actual serialization, wake timers, alarm reconciliation, due-row selection, retry deadlines and isolated worker lifecycle dispatch across existing archive engines; centralize scoped archive commands and old wire aliases in an archive-job host.

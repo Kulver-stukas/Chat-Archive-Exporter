@@ -9,10 +9,18 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const rev831=require('./fixtures/v0.2.3-rev8.3.1-runtime.json'),rev831Paths=scan().sort();
+ const rev91=require('./fixtures/v0.2.3-rev9.1-runtime.json'),rev91Paths=scan().sort();
+ assert.equal(rev91Paths.length,rev91.runtimeCount,'Unexpected rev.9.1 runtime count');
+ for(const [p,h]of Object.entries(rev91.changes)){
+  assert.notEqual(h.rev831,h.candidate);
+  if(h.candidate===null)assert(!rev91Paths.includes(p),'Retired rev.9.1 runtime remains: '+p);
+  else {assert(rev91Paths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.9.1 delta: '+p);}
+ }
+ const rev91Parent=p=>Object.hasOwn(rev91.changes,p)?rev91.changes[p].rev831:sha(p);
+ const rev831=require('./fixtures/v0.2.3-rev8.3.1-runtime.json'),rev831Paths=[...new Set([...rev91Paths.filter(p=>rev91.changes[p]?.rev831!==null),...Object.entries(rev91.changes).filter(([,h])=>h.candidate===null).map(([p])=>p)])].sort();
  assert.equal(rev831Paths.length,rev831.runtimeCount,'Unexpected rev.8.3.1 runtime count');
- for(const [p,h]of Object.entries(rev831.changes)){assert.notEqual(h.rev83,h.candidate);assert(rev831Paths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.8.3.1 delta: '+p);}
- const rev831Parent=p=>Object.hasOwn(rev831.changes,p)?rev831.changes[p].rev83:sha(p);
+ for(const [p,h]of Object.entries(rev831.changes)){assert.notEqual(h.rev83,h.candidate);assert(rev831Paths.includes(p));assert.equal(rev91Parent(p),h.candidate,'Unreviewed rev.8.3.1 delta: '+p);}
+ const rev831Parent=p=>Object.hasOwn(rev831.changes,p)?rev831.changes[p].rev83:rev91Parent(p);
  const stabilization=require('./fixtures/v0.2.3-rev8.3-runtime.json'),stabilizedPaths=rev831Paths.filter(p=>rev831.changes[p]?.rev83!==null);
  assert.equal(stabilizedPaths.length,stabilization.runtimeCount,'Unexpected rev.8.3 runtime count');
  for(const [p,h]of Object.entries(stabilization.changes)){assert.notEqual(h.rev82,h.candidate);assert(stabilizedPaths.includes(p));assert.equal(rev831Parent(p),h.candidate,'Unreviewed rev.8.3 delta: '+p);}

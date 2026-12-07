@@ -29,7 +29,15 @@
   function defineProvider(spec){
     if(!spec||typeof spec.id!=='string'||!idPattern.test(spec.id)||typeof spec.matchesUrl!=='function'||!Array.isArray(spec.hostPatterns)||!spec.hostPatterns.length||!Array.isArray(spec.bridgeFiles)||!Array.isArray(spec.operations)||!spec.operations.includes('status'))throw Error('Invalid provider descriptor.');
     if(new Set(spec.operations).size!==spec.operations.length||spec.operations.some(op=>!knownOperations.includes(op)))throw Error('Unknown or repeated provider operation.');
-    return Object.freeze({...spec,hostPatterns:Object.freeze([...spec.hostPatterns]),bridgeFiles:Object.freeze([...spec.bridgeFiles]),operations:Object.freeze([...spec.operations]),capabilities:Object.freeze({...spec.capabilities})});
+    const K=root.CAECapabilities;
+    if(!K)throw Error('Capability contract must load before provider descriptors.');
+    // A descriptor without a declaration may still be used by isolated old
+    // fixtures. Its legacy flags cannot establish any executable capability.
+    const capabilityDeclaration=K.normalize(spec.capabilityDeclaration||{schema:K.SCHEMA,provider:spec.id,features:{}},
+      {provider:spec.id,operations:spec.operations,evidence:spec.capabilityEvidence||{}});
+    const capabilities=K.compatibilityFlags(capabilityDeclaration,spec.capabilities||{});
+    if(spec.capabilityDeclaration&&Object.keys(capabilities).some(k=>capabilities[k]!==spec.capabilities[k]))throw Error('Capability compatibility declaration mismatch.');
+    return Object.freeze({...spec,hostPatterns:Object.freeze([...spec.hostPatterns]),bridgeFiles:Object.freeze([...spec.bridgeFiles]),operations:Object.freeze([...spec.operations]),capabilityDeclaration,capabilities});
   }
   function operationClient(descriptor,getImplementation){
     const result=Object.create(null);

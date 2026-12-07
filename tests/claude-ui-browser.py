@@ -9,7 +9,7 @@ with sync_playwright() as p:
  errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
  for surface in ['panel','popup']:
   page.set_content(re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>','',(root/(surface+'.html')).read_text(),flags=re.S));page.add_style_tag(content=(root/'styles.css').read_text());page.add_script_tag(content=mock)
-  for f in ['contracts/provider.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','lib/export-selection.js','lib/current-conversation.js','lib/markdown-primitives.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/markdown.js','lib/hash.js','lib/zip.js','providers/claude/ui-profile.js','ui/provider-view.js','ui/tools-service.js','ui/provider-shell.js']:
+  for f in ['contracts/capability-catalog.js','contracts/capabilities.js','contracts/provider.js','providers/chatgpt/capabilities.js','providers/claude/capabilities.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','lib/export-selection.js','lib/current-conversation.js','lib/markdown-primitives.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/markdown.js','lib/hash.js','lib/zip.js','providers/claude/ui-profile.js','ui/provider-view.js','ui/tools-service.js','ui/provider-shell.js']:
    page.add_script_tag(content=(root/f).read_text())
   page.evaluate("CAEProviderShell.start(()=>{throw Error('Legacy controller entered on Claude')})")
   page.wait_for_function("document.querySelector('#scope').textContent.includes('Claude - Test User')")

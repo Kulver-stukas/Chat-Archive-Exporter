@@ -1720,7 +1720,7 @@ function startLegacyPanel() {
     if(state.listSource!=='live_api'||state.listLoadedAt<started||state.listAccountId!==account)
       throw Error('A fresh provider list is required. Review again when connected.');
   }
-  $('reviewReconciliation')?.addEventListener('click',async()=>{
+  async function reviewReconciliation(){
     if(reconciliationBusy)return;
     reconciliation=null;reconciliationBusy=true;
     $('trashCandidates')?.replaceChildren();
@@ -1762,8 +1762,9 @@ function startLegacyPanel() {
       line.textContent=items.length+' indexed chats available for recheck; '+missing+' retained, not listed; '+report.unsaved.length+' unsaved provider chats. '+(report.inventory_complete?'Inventory complete.':'Inventory incomplete; absence cannot be evaluated.');
     }catch(e){reconciliationError(line,e);}
     finally{reconciliationBusy=false;reconciliationControls();}
-  });
-  $('refreshReviewedChats')?.addEventListener('click',async()=>{
+  }
+  $('reviewReconciliation')?.addEventListener('click',reviewReconciliation);
+  async function refreshReviewedChats(){
     if(reconciliationBusy)return;
     const r=reconciliation,line=$('reconciliationStatus');
     reconciliationBusy=true;reconciliationControls();
@@ -1777,7 +1778,8 @@ function startLegacyPanel() {
       line.textContent='Recheck accepted for '+r.items.length+' saved chats. See Monitor for progress. Export comparison remains available.';
     }catch(e){reconciliationError(line,e);}
     finally{reconciliationBusy=false;reconciliationControls();}
-  });
+  }
+  $('refreshReviewedChats')?.addEventListener('click',refreshReviewedChats);
   $('moveConfirmedChats')?.addEventListener('click',async()=>{
     if(reconciliationBusy)return;
     const r=reconciliation,line=$('trashStatus'),V=ChatArchiveVault,results=[];
@@ -2591,6 +2593,7 @@ function startLegacyPanel() {
     return {chat,workspace:state.scope.display,workspaceId:bound.accountId,verify};
   }
   globalThis.CAEProviderTools?.attach({descriptor:providers.legacy,status,readCurrent:readCurrentCSD,
+    capabilityServices:{reconciliation:{review:reviewReconciliation,refresh:refreshReviewedChats}},
     context:()=>({verified:providers.verified(state.scope)&&!state.currentContextPending,connected:!!state.port,vaultBound:!!state.directory,permission:state.vaultPermission,connectionCode:state.lastConnectionCode,monitoring:state.syncLoaded?!!state.sync?.enabled:null,accountId:state.scope?.accountId,tabId:state.tab?.id,epoch:contextGeneration}),
     read:async b=>{if(!b.connected)throw Error('Provider disconnected.');const result=await call('CAE_PROVIDER_DIAGNOSTICS',{expectedAccountId:b.accountId},null,30000);if(contextGeneration!==b.epoch||state.tab?.id!==b.tabId||!providers.verified(state.scope,b.accountId)||state.currentContextPending)throw Error('Workspace changed.');return result;}});
   applyModeView(state.mode);
