@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 claude=next(ast.literal_eval(n.value) for n in ast.parse((root/'tests/shared-archive-ui-browser.py').read_text()).body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='mock' for t in n.targets))
 fixture=r'''provider=>{
  const old=provider==='chatgpt',account=old?__ui.scope.accountId:mock.scope.accountId;
- const p=CAEProviderStorageProfiles[provider].profile,prefix=p.folderName+'/Workspace_Fixture',created='2026-12-01T00:00:00Z',epoch=JSON.stringify([created,created]);
+ const p=old?ChatArchiveStorageProfile:CAEProviderStorageProfiles[provider].profile,prefix=p.folderName+'/Workspace_Fixture',created='2026-12-01T00:00:00Z',epoch=JSON.stringify([created,created]);
  const chatId='dddddddd-1111-4222-8333-000000000001',fileId=account+'|library:fixture',dir={name:'Fixture Vault',isSameEntry:async other=>other===dir};
  const chat={conversation_id:chatId,title:'Deleted chat',path:prefix+'/Deleted/Chats/_Unassigned/Deleted chat.md',original_path:prefix+'/_Unassigned/Deleted chat.md',bytes:4,sha256:'a'.repeat(64),deleted_observed_at:'2026-12-06T12:00:00Z',deletion_evidence:'provider_flag'};
  const file={name:'Deleted file.txt',path:prefix+'/Deleted/Files/_Library/Deleted file.txt',original_path:prefix+'/_Library/Deleted file.txt',bytes:3,sha256:'b'.repeat(64),deleted_at:'2026-12-06T12:01:00Z',deletion_evidence:'presumed_deleted'};
@@ -78,13 +78,13 @@ with sync_playwright() as p:
     page.locator('#restoreTrashSelected').click()
     page.wait_for_function("document.querySelectorAll('#trashList li').length===1 && !document.querySelector('#trashSelectAll').disabled")
     assert page.locator('#trashList summary').all_text_contents()==['File · Deleted file.txt']
-    assert 'Restore · complete · 1/1' in page.locator('#trashJobs').inner_text()
+    page.wait_for_function("document.querySelector('#trashJobs').textContent.includes('Restore · complete · 1/1')")
     page.locator('#trashSelectAll').check()
     page.locator('#deleteTrashSelected').click()
     page.locator('#trashConfirm [value=delete]').click()
     page.wait_for_function("document.querySelector('#trashListStatus').textContent.includes('0 chat(s), 0 file(s) in Trash.')")
     assert page.evaluate("trashFixture.calls.filter(m=>m.action==='submit').map(m=>[m.options.action,m.options.items[0].kind])")==[['restore','chat'],['purge','file']]
-    assert 'Delete · complete · 1/1' in page.locator('#trashJobs').inner_text()
+    page.wait_for_function("document.querySelector('#trashJobs').textContent.includes('Delete · complete · 1/1')")
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
    assert not errors,errors
    print('PASS:',provider,surface,'shared scoped Trash, unread behavior, details, selection and worker jobs',flush=True)

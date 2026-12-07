@@ -62,6 +62,10 @@
     "ui/widget.js": {
       "rev81": "b03f9ecabf7c217139cab659256835cc1fa10454f6df6a757bf18a886ddf4bcf",
       "candidate": "de3dc2e870d2d6cb2f776d9b473aca1b6206a475a6c43e83f44309d8f75985ce"
+    },
+    "lib/archive-jobs.js": {
+      "rev81": "2cbc146307772d975e3b87cae2d8a77942a288c55336d921864af89071f650fe",
+      "candidate": "c2eb11fecda880ae93c3d1114fdd495e52b07699d054a23287e56bfa2e4678c5"
     }
   }
 }
