@@ -1,0 +1,105 @@
+{
+  "schema": "cae.provider-capabilities.v1",
+  "provider": "example-provider",
+  "features": {
+    "identity.session": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "inventory.chats": {
+      "support": "unknown",
+      "coverage": "unknown",
+      "facets": {
+        "active_chats": "unknown",
+        "archived_chats": "unknown",
+        "owned_active_projects": "unknown",
+        "shared_projects": "unknown",
+        "archived_projects": "unknown"
+      }
+    },
+    "inventory.projects": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "inventory.archive": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "inventory.containers.gpts": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "conversation.read": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "conversation.current": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "conversation.thinking.visible": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "inventory.resources": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "resources.originals": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "resources.extracted": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "resources.native_documents": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "configuration.account": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "configuration.workspace": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "configuration.projects": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "configuration.schedules": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "configuration.skills": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "monitor.chats": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "monitor.project_sources": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "monitor.resources.metadata": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "lifecycle.chat.deletion_observation": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "lifecycle.chat.restoration_observation": {
+      "support": "unknown",
+      "coverage": "unknown"
+    },
+    "lifecycle.resource.deletion_observation": {
+      "support": "unknown",
+      "coverage": "unknown"
+    }
+  }
+}
