@@ -167,14 +167,14 @@ function harness(id,settings={}){
    set('ChatArchiveLibraryJobs',{monitor:f,inspect:f});set('CAECatalogJobs',{supports:id=>id==='claude',monitor:f,inspect:f});
    set('ChatArchiveTrashJobs',{review:f,submitFor:f,inspect:f});set('ChatArchiveVaultIntegrity',{scan:f,createForWriter:f});
    set('ChatArchiveVaultMaintenance',{build:f,run:f});set('ChatArchiveVaultImport',{plan:f,accept:f,runEntry:f});
-   set('ChatArchiveWorkspaceActivity',{read:f,publish:f});set('ChatArchiveVaultDiagnostics',{reportFor:f});
+   set('ChatArchiveWorkspaceActivity',{read:f,publish:f});set('CAECommonActivity',{supports:id=>['chatgpt','claude'].includes(id),inspect:f,record:f});set('ChatArchiveVaultDiagnostics',{reportFor:f});
    set('CAEPortablePreferences',{read:f,write:f});set('CAEUINavigation',{remember:f,restore:f});
    set('CAEConversationPackage',{build:f});set('ChatArchiveZip',{makeZip:f});set('CAEProviderTools',{attach:f});
    const ports={chatgpt:{enable:f,pause:f,inspect:f,hint:f},claude:{enable:f,pause:f,inspect:f,prepareDeletion:f,completeDeletion:f}};
    const options={registry:R,background:{port:id=>ports[id]}};
    const legacy=runtimeApi.servicesFor(R.get('chatgpt'),options),other=runtimeApi.servicesFor(R.get('claude'),options);
-   for(const id of ['renderer','selection','workspace_export','writer','monitor','resource_monitor','chat_lifecycle','trash','integrity','diagnostics','navigation'])assert.equal(legacy[id]&&other[id],true,id);
-   for(const id of ['activity','preferences','legacy_import','maintenance','download','resource_lifecycle']){assert.equal(legacy[id],true,id);assert.equal(other[id],false,id+' falsely claimed Claude implementation');}
+   for(const id of ['renderer','selection','workspace_export','writer','monitor','resource_monitor','chat_lifecycle','trash','integrity','diagnostics','navigation','activity'])assert.equal(legacy[id]&&other[id],true,id);
+   for(const id of ['preferences','legacy_import','maintenance','download','resource_lifecycle']){assert.equal(legacy[id],true,id);assert.equal(other[id],false,id+' falsely claimed Claude implementation');}
    assert.equal(other.reconciliation,true);assert.equal(legacy.reconciliation,false);
    assert.equal(runtimeApi.servicesFor(R.get('claude'),{...options,ui:true}).download,true);
    assert.equal(runtimeApi.servicesFor(R.get('chatgpt'),{...options,ui:true}).reconciliation,false);

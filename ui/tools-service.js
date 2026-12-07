@@ -4,7 +4,44 @@
  const KEY='cae.tools.developerMode.v1', $=id=>document.getElementById(id);
  const safeCode=c=>typeof c==='string'&&/^(?:WORKSPACE_(?:UNVERIFIED|CHANGED)|AUTH_REQUIRED|API_COOLDOWN|SESSION_TIMEOUT|SESSION_INVALID_RESPONSE|NETWORK_ERROR|INVALID_RESPONSE|INCOMPLETE_CONTENT|INCOMPLETE_INVENTORY|TAB_UNAVAILABLE|BRIDGE_UNAVAILABLE|VAULT_BUSY|VAULT_PERMISSION_REQUIRED|HTTP_[1-5][0-9]{2})$/.test(c)?c:null;
  function apply(enabled){document.body.dataset.developerMode=enabled?'on':'off';if($('developerMode'))$('developerMode').checked=enabled;}
+ // The same envelope/name/transaction projection for every provider surface.
+ function filename(provider,name,at=new Date()){const p=/^[a-z][a-z0-9_-]*$/.test(provider)?provider:'unknown';const n=String(name).replace(/^CAE-/i,'').replace(new RegExp('-'+p+'$'),'').replace(/[^a-zA-Z0-9_-]/g,'-');return 'CAE-'+n+'-'+p+'-'+at.toISOString().replace(/[:.]/g,'-')+'.json';}
+ function downloadJSON(provider,name,value,{serialized=false}={}){const body=serialized?value:JSON.stringify(value,null,2)+'\n';const url=URL.createObjectURL(new Blob([body],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=filename(provider,name);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+ async function writerTransactions(V,dir,account,{check=()=>{}}={}){check();const report=await V.inspectTransactions(dir,account,{check});check();const rows=await V.inspectWriterClaims(dir);check();report.writer_claims=V.writerClaimSummary(rows,account);if(V.writerDiagnostics){try{report.writer_diagnostics=await V.writerDiagnostics(dir,account);}catch{report.writer_diagnostics={status:'unavailable'};}check();}report.extension_version=chrome.runtime.getManifest().version;return report;}
+ function trashCommitted(changes,provider,account){
+  if(!account)return false;
+  if(provider==='chatgpt'){const ch=changes['cae.background.v2'],before=ch?.oldValue?.workspaces?.[account]?.trash_revision||0,after=ch?.newValue?.workspaces?.[account]?.trash_revision||0;if(after>before)return true;}
+  const change=changes['cae.trash-jobs.v1'];if(!change)return false;
+  const rows=v=>(Array.isArray(v?.jobs)?v.jobs:[]).filter(j=>(j.provider||'chatgpt')===provider&&(j.account??j.accountId)===account);
+  const success=j=>Array.isArray(j.results)?j.results.filter(r=>['saved','deleted','recovered'].includes(r.status)).length:Number(j.saved)||0;
+  const before=new Map(rows(change.oldValue).map(j=>[j.id,success(j)]));
+  return rows(change.newValue).some(j=>success(j)>(before.get(j.id)||0));
+ }
+ function attachHistory({descriptor,context,status}){
+  const host=$('manualActivity');if(!host||typeof document.createElement!=='function')return null;
+  const provider=descriptor.id,box=document.createElement('details'),heading=document.createElement('summary'),line=document.createElement('p'),actions=document.createElement('div'),refresh=document.createElement('button'),download=document.createElement('button'),rows=document.createElement('pre');
+  box.id='commonActivityHistory';heading.textContent='Activity history (all jobs)';line.className='hint';actions.className='actions';refresh.className=download.className='small';refresh.type=download.type='button';refresh.textContent='Refresh activity history';download.textContent='Download activity history';rows.className='log';rows.id='commonActivityRows';actions.append(refresh,download);box.append(heading,line,actions,rows);host.append(box);
+  let bound=null,report=null,serial=0,busy=false;
+  const binding=()=>{const c=context();return c.verified&&Number.isInteger(c.tabId)&&c.accountId?{provider,account:c.accountId,tabId:c.tabId,context_epoch:c.epoch}:null;};
+  const equal=(a,b)=>(!a&&!b)||a&&b&&a.account===b.account&&a.tabId===b.tabId&&a.context_epoch===b.context_epoch;
+  function sync(){const b=binding();if(!equal(b,bound)){bound=b;serial++;busy=false;report=null;rows.textContent='';line.textContent=b?'Open or refresh to read recorded activity.':'Verify workspace to read history.';}refresh.disabled=!b||busy;download.disabled=!b||busy;}
+  async function read(save=false){sync();const b=bound;if(!b||busy)return;const n=++serial;busy=true;refresh.disabled=download.disabled=true;line.textContent='Reading recorded activity…';
+   try{const reply=await chrome.runtime.sendMessage({type:'CAE_ACTIVITY_HISTORY',options:b});if(n!==serial||!equal(b,binding()))return;const r=reply?.result;if(!reply?.ok||r?.schema!=='cae.archive-activity.v1'||r.provider!==provider||r.account_id!==b.account||r.context_epoch!==b.context_epoch||!Array.isArray(r.events))throw Error('Activity history unavailable.');
+    report=r;const state=Object.entries(r.current||{}).map(([k,x])=>k+': '+(!x.known?'unknown':(x.status||'idle')+(x.requires_action?' (attention required)':x.waiting?' (automatic retry)':'')));
+    rows.textContent=[...state,'',...r.events.slice().reverse().map(e=>[e.at,e.subsystem,e.operation,e.status,e.code,e.partial_saved?'partial saved':null].filter(Boolean).join(' · '))].join('\n');
+    line.textContent=r.events.length+' historical events · '+(r.source_errors?.length?'partial read':'current read')+'. History does not authorize work or prove current errors.';
+    if(save){const {context_epoch,...packet}=report;downloadJSON(provider,'activity-history',packet);status('Activity history download started.');}
+   }catch(e){if(n===serial&&equal(b,binding())){report=null;rows.textContent='';line.textContent='Activity history unavailable. Reconnect and retry.';}}
+   finally{if(n===serial){busy=false;sync();}}
+  }
+  box.addEventListener('toggle',()=>{if(box.open)read();});refresh.addEventListener('click',()=>read());download.addEventListener('click',()=>read(true));
+  chrome.storage.onChanged?.addListener((changes,area)=>{sync();if(area==='local'&&bound&&Object.hasOwn(changes,'cae.archive-activity.v1.'+JSON.stringify([provider,bound.account]))&&report&&!busy)line.textContent='New activity recorded. Refresh to update history.';});
+  line.textContent='Verify workspace to read history.';sync();return {sync};
+ }
+ root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,writerTransactions,trashCommitted});
+
  function attach({descriptor,context,read,status,readCurrent=null,capabilityServices={}}){
+  const history=attachHistory({descriptor,context,status});
   const toggle=$('developerMode');if(!toggle)return;
   apply(false);let changing=false;chrome.storage.local.get(KEY).then(v=>{if(!changing)apply(v[KEY]===true);}).catch(()=>{});
   toggle.addEventListener('change',async()=>{changing=true;const value=toggle.checked;toggle.disabled=true;try{await chrome.storage.local.set({[KEY]:value});apply(value);}catch{apply(!value);status('Developer mode preference could not be saved.');}finally{toggle.disabled=false;changing=false;}});
@@ -25,7 +62,7 @@
    if(local.verified){try{const data=await read(local);if(!current()||data?.schema!=='cae.provider-diagnostics.v1'||data.provider!==provider||data.scopeVerified!==true)throw Error('Diagnostic scope unavailable');report.diagnosticsAvailable=true;const events=Array.isArray(data.events)?data.events:[];report.summary={events:events.length,errors:events.filter(e=>e.outcome==='error').length,operations:events.filter(e=>e.kind==='operation').length,http:events.filter(e=>e.kind==='http').length};if(detail)report.providerDiagnostics=data;}catch{if(!current())throw Error('Diagnostic context changed.');report.reason='provider_diagnostics_unavailable';}}
    else report.reason='workspace_unverified';return JSON.stringify(report,null,2)+'\n';
   }
-  const download=(text,name)=>{const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='CAE-'+name+'-'+provider+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);};
+  const download=(text,name)=>downloadJSON(provider,name,text,{serialized:true});
   const button=(id,fn)=>$(id)?.addEventListener('click',async()=>{const b=$(id);b.disabled=true;try{await fn();}catch{status('Diagnostic report unavailable. Reconnect the provider and retry.');}finally{b.disabled=false;}});
   button('downloadSupportReport',async()=>{download(await collect(false),'support');status('Support report download started.');});
   button('downloadProviderDiagnostics',async()=>{download(await collect(true),'provider-diagnostics');status('Provider diagnostics download started.');});
@@ -44,6 +81,7 @@
    }catch(e){status('CSD preview not exported: '+String(e?.message||'Unavailable'));}finally{csd.disabled=false;}});
   }
   button('copySupportReport',async()=>{const text=await collect(false);try{await navigator.clipboard.writeText(text);status('Support report copied.');}catch{const area=$('supportReportText');area.value=text;area.classList.remove('hidden');area.focus();area.select();status('Select and copy the support report.');}});
+  return history;
  }
  root.CAEProviderTools=Object.freeze({attach,KEY});
 })(globalThis);

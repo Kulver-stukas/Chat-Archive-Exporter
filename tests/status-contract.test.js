@@ -39,3 +39,6 @@ const d1=dom(),d2=dom();U.paintManual(d1,legacy.manual);U.paintManual(d2,polling
 U.paintMonitor(d2,polling.monitor);assert.match(d2.getElementById('monitorDetails').textContent,/Scheduler: armed/);assert.match(d2.getElementById('syncLog').textContent,/Chat capture saved/);
 assert(!read('ui/worker-ui.js').includes('function pollingWidget('));assert(read('panel.js').includes('U.paintMonitor(document'));assert(read('ui/polling-monitor.js').includes('paintMonitor(document'));assert(read('ui/snapshot-vault.js').includes('paintManual(document'));
 console.log('PASS: pure versioned status contract, index vs capture semantics, honest unknown/unavailable states, common UI projection and polling histories');
+
+assert.notEqual(S.fromLegacy({status:'failed',active:false},null,null).activity.code,'ATT');
+assert.equal(S.fromLegacy({status:'review_required',active:false},null,null).activity.code,'ATT');

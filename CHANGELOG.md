@@ -1,3 +1,10 @@
+## v0.2.3 rev.9.2 (0.2.2.24) - Common Activity & Diagnostics Beta
+
+- Add a bounded, provider/account-scoped common activity journal with read-only legacy projections and current status separated from historical events.
+- Expose shared history and diagnostic JSON downloads with provider/timestamp filenames and normalized writer transaction/claim metadata.
+- Refresh chat lists from confirmed Trash commits without waiting for scheduled inventory checks; preserve deletion safeguards.
+- Preserve Vault format, permissions, native histories, portable receipts and existing Current selector behavior. Portable settings/history migration remains pending.
+
 ## v0.2.3 rev.9.1 (0.2.2.23) - Capability Contract Beta
 
 - Add a pure versioned Feature Catalog, strict declaration admission, registered evidence/operation checks, scoped effective-capability resolution and separate typed user-policy evaluation. Support, declared/observed coverage, readiness and verified empty remain distinct.

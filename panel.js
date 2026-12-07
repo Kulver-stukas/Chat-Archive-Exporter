@@ -486,7 +486,9 @@ function startLegacyPanel() {
     refreshButtons();updateSyncApply();
     if(!value)scheduleReconnect(150);
   }
+  let historyUI=null;
   function refreshButtons(){
+    historyUI?.sync();
     if(messageSelection&&!sameSelectionBinding(messageSelection))invalidateMessageSelection('Checking active conversation…',true);
     document.body.classList.toggle('message-selector-active',selectorActive());
     // The top action opens the selector; once open, only its footer submits
@@ -745,7 +747,7 @@ function startLegacyPanel() {
     state.archiveCollapseInitialized=true;refreshSelectionUi();
   }
   function showCachedChatList(data,account,source){
-    if(!data?.items?.length||state.scope?.accountId!==account||state.listLoadedAt>0)return false;
+    if(!Array.isArray(data?.items)||state.scope?.accountId!==account||state.listLoadedAt>0)return false;
     // Selection is by stable chat ID, never by title; preserve existing choices.
     state.chats=data.items;state.projects=data.projects||[];state.listAccountId=account;
     state.listSource=source||'saved';state.selected=new Set([...state.selected].filter(id=>data.items.some(c=>c.id===id)));
@@ -768,7 +770,7 @@ function startLegacyPanel() {
         if(!valid())return null;
         state.chatVaultEvidence=v?.vault?.account_id===account?{dir,context,value:v.vault}:null;
         state.chatVaultAt=Date.now();
-        if(v?.items?.length&&showCachedChatList(v,account,v.source||'Vault')){
+        if((v?.items?.length||v?.vault&&Array.isArray(v.items))&&showCachedChatList(v,account,v.source||'Vault')){
           const C=globalThis.CAEUIChatListCache;
           chrome.storage.local.set({[C.key(account)]:C.envelope(account,v.source,v.items,v.projects)}).catch(()=>{});
         }else if(state.listAccountId===account&&state.chats.length)renderChats();
@@ -776,6 +778,13 @@ function startLegacyPanel() {
       }catch(e){if(valid()){state.chatVaultEvidence=null;if(state.chats.length)renderChats();log('WARNING: Vault chat index unavailable: '+e.message);}return null;}
       finally{if(state.chatVaultRead===read)state.chatVaultRead=null;}
     })();state.chatVaultRead=read;return read.promise;
+  }
+  async function refreshChatAfterCommit(){
+    const account=state.scope?.accountId,dir=state.directory,context=contextGeneration;
+    if(!account||!dir)return;
+    await state.chatVaultRead?.promise?.catch(()=>{});
+    if(state.scope?.accountId!==account||state.directory!==dir||contextGeneration!==context)return;
+    await refreshChatVault(true);
   }
   async function hydrateCachedChats(account){
     const C=globalThis.CAEUIChatListCache;
@@ -1676,7 +1685,7 @@ function startLegacyPanel() {
   function integrityCurrent(b){return b&&state.directory===b.dir&&state.scope?.accountId===b.account&&
     contextGeneration===b.context&&!state.currentContextPending&&providers.verified(state.scope);}
   function exportDiagnosticJson(value,base){
-    downloadBlob(new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/json'}),base+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json');
+    globalThis.CAEUIDiagnosticExport.downloadJSON('chatgpt',base,value);
     status('Diagnostic download started. Verify the file in browser Downloads.');
   }
   // Bind the in-memory review to the same physical handle, account and
@@ -2037,11 +2046,9 @@ function startLegacyPanel() {
       const dir=verifiedClaimDirectory(),account=state.scope.accountId,context=contextGeneration,b={dir,account,context};
       const check=()=>{if(!integrityCurrent(b))throw Error('Workspace changed; export again.');};
       check();line.textContent='Reading transaction receipts…';
-      const report=await ChatArchiveVault.inspectTransactions(dir,account,{check});check();
-      const rows=await ChatArchiveVault.inspectWriterClaims(dir);check();
-      report.writer_claims=ChatArchiveVault.writerClaimSummary(rows,account);
-      if(ChatArchiveVault.writerDiagnostics){try{report.writer_diagnostics=await ChatArchiveVault.writerDiagnostics(dir,account);}catch{report.writer_diagnostics={status:'unavailable'};}check();}
-      report.extension_version=chrome.runtime.getManifest().version;
+      const report=await globalThis.CAEUIDiagnosticExport.writerTransactions(ChatArchiveVault,dir,account,{check});check();
+      const rows=report.writer_claims;
+
       const [sync,library]=await Promise.allSettled([syncCommand('CAE_SYNC_STATUS',{accountId:account}),syncCommand('CAE_LIBRARY_JOB_STATUS',{accountId:account,withCatalog:false})]);check();
       const c=sync.status==='fulfilled'?sync.value:null,l=library.status==='fulfilled'?library.value:null;
       report.monitoring={chat:c?{enabled:c.enabled,scope:c.scope||null,status:c.status,queue:c.queue||0,tracked:c.trackedChats||0,last_run:c.lastRun||null,next_attempt:c.nextAttempt||null,...c.monitoring}:{status:'unavailable'},
@@ -2204,7 +2211,12 @@ function startLegacyPanel() {
     command:(action,b,extra)=>syncCommand('CAE_ARCHIVE_JOB',{kind:'trash',action,options:{provider:providers.legacy.id,account:b.account,tabId:b.tabId,...extra}}),
     notice:()=>renderStatusNotice(),status,fail});
   function readTrash(force=false){return trashController?.read(force)||Promise.resolve();}
-  globalThis.chrome?.storage?.onChanged?.addListener((changes,area)=>{if(area==='local'&&changes['cae.trash-jobs.v1']){refreshChatVault(true).catch(()=>{});refreshLibraryState(true).catch(()=>{});}});
+  globalThis.chrome?.storage?.onChanged?.addListener((changes,area)=>{
+    if(area==='local'&&globalThis.CAEUIDiagnosticExport?.trashCommitted(changes,'chatgpt',state.scope?.accountId)){
+      refreshChatAfterCommit().catch(()=>{});readTrash(true).catch(()=>{});
+      if(changes['cae.trash-jobs.v1'])refreshLibraryState(true).catch(()=>{});
+    }
+  });
   $('openMigrationAssistant')?.addEventListener('click',()=>openMigrationAssistant(false));
   $('legacyImportConfirmed')?.addEventListener('change',async()=>{
     if(!$('legacyImportConfirmed').checked){legacyPrepared=false;refreshLegacyButtons();return;}
@@ -2340,7 +2352,7 @@ function startLegacyPanel() {
     $(id).addEventListener('change',updateSyncApply);
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area==='local'&&changes['cae.background.v2']){refreshSync().catch(()=>{});const a=state.scope?.accountId,change=changes['cae.background.v2'];
-      if(change.oldValue?.workspaces?.[a]?.trash_revision!==change.newValue?.workspaces?.[a]?.trash_revision)readTrash(true).catch(()=>{});
+      // Confirmed Trash revisions are handled by the shared commit observer.
       if(state.mode==='all'&&uiView==='export'){
         const before=change.oldValue?.workspaces?.[a]?.last_complete_chat_scan,after=change.newValue?.workspaces?.[a]?.last_complete_chat_scan;
         const oldRevision=change.oldValue?.workspaces?.[a]?.inventory_revision,newRevision=change.newValue?.workspaces?.[a]?.inventory_revision;
@@ -2592,7 +2604,7 @@ function startLegacyPanel() {
     if(chat?.id!==bound.conversationId)throw Error('Unexpected conversation identity.');await verify();
     return {chat,workspace:state.scope.display,workspaceId:bound.accountId,verify};
   }
-  globalThis.CAEProviderTools?.attach({descriptor:providers.legacy,status,readCurrent:readCurrentCSD,
+  historyUI=globalThis.CAEProviderTools?.attach({descriptor:providers.legacy,status,readCurrent:readCurrentCSD,
     capabilityServices:{reconciliation:{review:reviewReconciliation,refresh:refreshReviewedChats}},
     context:()=>({verified:providers.verified(state.scope)&&!state.currentContextPending,connected:!!state.port,vaultBound:!!state.directory,permission:state.vaultPermission,connectionCode:state.lastConnectionCode,monitoring:state.syncLoaded?!!state.sync?.enabled:null,accountId:state.scope?.accountId,tabId:state.tab?.id,epoch:contextGeneration}),
     read:async b=>{if(!b.connected)throw Error('Provider disconnected.');const result=await call('CAE_PROVIDER_DIAGNOSTICS',{expectedAccountId:b.accountId},null,30000);if(contextGeneration!==b.epoch||state.tab?.id!==b.tabId||!providers.verified(state.scope,b.accountId)||state.currentContextPending)throw Error('Workspace changed.');return result;}});

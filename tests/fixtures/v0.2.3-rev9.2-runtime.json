@@ -1,0 +1,79 @@
+{
+  "version": "0.2.2.24",
+  "parent": "495138267ff6671eaa70c1d407ef25bd71ee7692",
+  "runtimeCount": 159,
+  "changes": {
+    "manifest.json": {
+      "rev91": "5005e8f65cbc1d1befcabf16db8aec798b5b5f90d695146eda445eac22056aee",
+      "candidate": "906db3e1bcba892f51ad1f8f1efea568c41f7cdc36e2370d4b7143adfccc03df"
+    },
+    "worker.js": {
+      "rev91": "b00a942c3a66b4c7a114e2ebb3e60be6e82429235b33f8c1ce532d30f28491d7",
+      "candidate": "e4096f4d5a4423f2ae89bb1c25500bf4b4976022500293dadfef1a968989b999"
+    },
+    "lib/common-activity.js": {
+      "rev91": null,
+      "candidate": "bb243a1c962419e7d8de855771978d30391a2be21444636503023a60b5bdd7ac"
+    },
+    "lib/background-monitor.js": {
+      "rev91": "cd412977a1fe94b295b713c9e857ace35b9b8af129077149a9cfabe20a321cbc",
+      "candidate": "5ae66eaaf475a50ac3908fcb037a41cd6aef8469cc68c057240195825896bb9e"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev91": "09cea2e429665e6b21a9a6aedb6b5e424fa720c47bd1b2cc97861ded2b970b5f",
+      "candidate": "e8f1cbca97989709df75dedf922066379df6e8103a66ec0e9a78e7dad28e8524"
+    },
+    "lib/sync.js": {
+      "rev91": "54e710eff95cf2b1f637dc92187907e8f6777fa736891e13db0cd704a6c48e68",
+      "candidate": "b0587728deabedd956d1c23e71bd6f2785bfb37e1ffb8d39d916194267a00521"
+    },
+    "lib/library-jobs.js": {
+      "rev91": "969846b01db38d5569a75fe199c1af418019c34f4bb26152ba7ddc5b536f548f",
+      "candidate": "3900aa28be037fb9f80b685e47719c5b6fe8ae6cf4a515b9d9788790a6a2ede0"
+    },
+    "lib/manual-jobs.js": {
+      "rev91": "51ff71219059ffa91aec4880ac3b38ca9026c0604d0dd633566da31bae039648",
+      "candidate": "70c53abdd979f82bfcd81f1a5eac07e5954be7d8523434274c1ca050816efcd7"
+    },
+    "lib/catalog-jobs.js": {
+      "rev91": "13c0c453781443c56d093a5bbf5ee940a3202c64772452c1185c390df4602301",
+      "candidate": "e0759b1fd5bf4b89ccbc6b26efc0ea93c67f02e39526dbb9a4ec28fdb7f678d5"
+    },
+    "lib/trash-jobs.js": {
+      "rev91": "f1a7873e98881b01fd1098a31cf9cea35716d7736f93ca2d5016a83ae9b61a88",
+      "candidate": "cb90e7708e61afaa5fa1e00a5248a43c2c38084bcbefcf857cf7d24f82c72162"
+    },
+    "lib/vault.js": {
+      "rev91": "b1badf9442ecdd76e9eec4d5ea9a924f9646e298d37a9d8703c9d75d69ab9807",
+      "candidate": "5d671fdb9e244b90e58c9f917431c9873212e95b96c0cad809047be21f686601"
+    },
+    "lib/capability-runtime.js": {
+      "rev91": "335c594bdd8086d9d640ba3d694d8eb2ae7d30eebac4382b86ed7cb57ae927af",
+      "candidate": "988f650c33b8c35be50bfc49b17ac6d8aada3366e82c6f5ce3131434b9f14af1"
+    },
+    "contracts/status.js": {
+      "rev91": "35b9dd359b777aebc6cf27611c9dd8b50d2a193d79ec64b03e59657687dcc551",
+      "candidate": "df1e6609cd685b6b29343d4ad6acc4af916cafb9a310877dfe6f0c55b01ff24c"
+    },
+    "ui/tools-service.js": {
+      "rev91": "1eea1456781de3bdf4093f3e64c8240b0d2a5ee10cb385543fda6f79bee91db6",
+      "candidate": "022b2df0cf363f995791ad0b1e474c6dca0f4791b02bd794243dd25ec9761c39"
+    },
+    "ui/snapshot-vault.js": {
+      "rev91": "ec431267ab554123f1a072af7d7109b5a54b30abb0f1a78ab87e099b52e1f590",
+      "candidate": "f1100db64f9e49cb7362521fced09c204b5f9acace7c283690b6b6017f5b6c52"
+    },
+    "ui/polling-monitor.js": {
+      "rev91": "712f428dbe558d1e72ccce3e63f062c716541e1db30db23928bdda739f45a6e5",
+      "candidate": "2d6d6cfbaf687df29d0274f6ecabf59ac281d63b96c0bfd6ad4797c20bd50c1e"
+    },
+    "panel.js": {
+      "rev91": "5598f1d14d104d9f35a39abb96df447eb248677474387e5e07bb39ecd840b5d8",
+      "candidate": "a05d603ae8835698c9adea590741c9d5a4d7f75497e4dce4b12f40062b58f636"
+    },
+    "ui/provider-shell.js": {
+      "rev91": "707f6d8063b8cfceb4c8c33ef8056221d889614354125389425c3d93fc9f1fa0",
+      "candidate": "fdf73bc594a1a208138e3f7eab922e4aee63e20421e32b7e9474f16760ad54fe"
+    }
+  }
+}

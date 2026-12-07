@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict'),A=require('../lib/common-activity.js');
+(async()=>{
+ const a='test-account',b='other-account',p='chatgpt',q='claude',at='2026-12-08T01:00:00.000Z',job='11111111-1111-4111-8111-111111111111';
+ let db={},writes=0;
+ const store=A.createStore({get:async k=>({[k]:db[k]}),set:async x=>{writes++;Object.assign(db,x);},valid:(provider,account)=>[p,q].includes(provider)&&[a,b].includes(account)});
+ const manual={accountId:a,id:job,status:'completed',active:false,finishedAt:at,destination:'vault',counts:{saved:1},logs:[{at,level:'warning',message:'private filename / token=secret'}]};
+ await Promise.all([store.record(p,a,'manual',manual,'legacy'),store.record(p,a,'manual',manual,'legacy')]);
+ assert.equal(writes,1);const h=await store.read(p,a);assert.equal(h.length,2);
+ assert.equal(h.find(x=>x.operation==='export').counts.saved,1);assert(h.every(x=>x.requires_action===null));
+ assert(!JSON.stringify(h).includes('private filename'));assert(!JSON.stringify(h).includes('secret'));
+ assert.equal((await store.read(q,a)).length,0);assert.equal((await store.read(p,b)).length,0);
+ assert.equal(A.project(p,b,'manual',manual,'legacy').length,0);
+ assert.equal(A.project(p,a,'trash',[{provider:q,accountId:a,active:false,status:'complete',action:'purge',finishedAt:at}],'common').length,0);
+ await store.record(q,a,'chat_monitoring',{provider:q,account:a,captureHistory:[{at,status:'conflict',code:'RESOURCE_DOWNGRADE',candidateSaved:true}]} ,'polling');
+ const cl=await store.read(q,a);assert.equal(cl[0].code,'RESOURCE_DOWNGRADE');assert.equal(cl[0].partial_saved,true);assert.equal(cl[0].requires_action,null);
+ assert.equal(A.merge(p,a,h,cl).length,h.length);
+ const many=Array.from({length:200},(_,i)=>({...h[0],at:new Date(Date.parse(at)+i*1000).toISOString()}));
+ assert.equal(A.merge(p,a,many).length,A.LIMIT);
+ db[A.key(p,b)]={schema:'future'};await assert.rejects(store.record(p,b,'manual',{...manual,accountId:b},'legacy'));assert.equal(db[A.key(p,b)].schema,'future');
+ console.log('PASS: scope, historical/action separation, redaction, deduplication, concurrent append, bounded history, malformed store protection');
+})().catch(e=>{console.error(e);process.exitCode=1;});
