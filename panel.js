@@ -467,20 +467,8 @@ function startLegacyPanel() {
   }
   // The active section contributes a separate notice so connection refreshes
   // do not erase it. Keep detailed diagnostic results next to their controls.
-  const noticeIds=['messageSelectionStatus','chatArchiveHint','librarySummary','configurationReadStatus','configurationRefreshStatus','restoreHint','trashListStatus','accessState','catalogStamp'];
-  const serviceViews=['settings','tools','trash'];
-  function renderStatusNotice(){
-    const target=$('sectionNotice');if(!target)return;
-    const ids=uiView==='export'?(state.mode==='all'?['chatArchiveHint']:state.mode==='library'?['librarySummary']:selectorVisible()?['messageSelectionStatus']:[]):
-      uiView==='configuration'?['configurationReadStatus','configurationRefreshStatus']:uiView==='settings'?['restoreHint']:uiView==='trash'?['trashListStatus']:uiView==='activity'?['accessState']:uiView==='tools'&&SURFACE!=='popup'?['catalogStamp']:[];
-    const messages=ids.map(id=>$(id)).filter(n=>n&&!n.classList.contains('hidden')&&n.textContent.trim());
-    const signature=JSON.stringify(messages.map(n=>n.textContent.trim()));
-    if(target.dataset.signature!==signature){
-      target.dataset.signature=signature;target.replaceChildren();
-      for(const n of messages){const marker=document.createElement('span');marker.className='notice-dot'+(/unavailable|incomplete|failed|error|could not|reconnect|conflict/i.test(n.textContent)?' notice-error':'');marker.textContent=' ● ';target.append(marker,document.createTextNode(n.textContent.trim()));}
-    }
-    $('serviceBack').classList.toggle('hidden',!(uiView==='tools'||SURFACE==='popup'&&serviceViews.includes(uiView)));
-  }
+  const noticeIds=U.noticeIds;
+  function renderStatusNotice(){U.paintNotice(document,{view:uiView,mode:state.mode,surface:SURFACE,selector:selectorVisible()});}
   function status(message) { $('status').textContent = message; $('status').dataset.error='false';renderStatusNotice(); }
   function log(message) {
     $('log').classList.remove('hidden');
@@ -726,7 +714,7 @@ function startLegacyPanel() {
   function visibleWorkspaceChats(){
     const e=state.chatVaultEvidence;
     if(!e||e.dir!==state.directory||state.currentContextPending||e.context!==contextGeneration||e.value.account_id!==state.scope?.accountId||state.listAccountId!==state.scope?.accountId)return state.chats;
-    const visible=state.chats.filter(c=>!e.value.records[c.id]?.deleted);
+    const visible=state.chats.filter(c=>!e.value.records[c.id]?.deleted).map(c=>({...c,locallyRestored:!!e.value.records[c.id]?.local_restore_at}));
     if(state.listSource!=='live_api')return visible;
     const listed=new Set(state.chats.map(c=>c.id)),retained=[],verified=new Map((state.syncAccountId===state.scope?.accountId?state.sync?.verifiedMissing||[]:[]).filter(r=>Date.now()-r.at<15*60_000&&['active','archived'].includes(r.state)).map(r=>[r.id,r]));
     for(const [id,r] of Object.entries(e.value.records)){
@@ -753,7 +741,7 @@ function startLegacyPanel() {
     $('chatArchiveHint').textContent=(retained?retained+' saved chat(s) awaiting provider verification. ':'')+(!state.listComplete&&state.listSource==='live_api'?'Provider inventory incomplete.':'');
     $('chatArchiveHint').classList.toggle('hidden',!rows.length||!$('chatArchiveHint').textContent.trim());
     const projects=state.projects.filter(p=>ChatArchivePaths.isProject(p.id)).map(p=>({...p,id:ChatArchivePaths.canonical(p.id)}));
-    CAEArchiveViews.chatList({rows,projects,project:chatProjection,archiveLabel:'Archived (OpenAI)',emptyProjects:true,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,onProject:openConfigurationProject,onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},onSelect:(ids,on)=>{for(const id of ids){if(id.startsWith('project:')){on?state.selectedProjects.add(id.slice(8)):state.selectedProjects.delete(id.slice(8));}else{on?state.selected.add(id):state.selected.delete(id);}}renderChats();}});
+    CAEArchiveViews.chatList({rows,projects,project:chatProjection,archiveLabel:'Archived (OpenAI)',emptyProjects:true,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,onProject:openConfigurationProject,onMoveRestored:id=>trashController?.moveRestored(id),onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},onSelect:(ids,on)=>{for(const id of ids){if(id.startsWith('project:')){on?state.selectedProjects.add(id.slice(8)):state.selectedProjects.delete(id.slice(8));}else{on?state.selected.add(id):state.selected.delete(id);}}renderChats();}});
     state.archiveCollapseInitialized=true;refreshSelectionUi();
   }
   function showCachedChatList(data,account,source){
@@ -1507,7 +1495,7 @@ function startLegacyPanel() {
     try{
       const pending=chrome.runtime.sendMessage({type,...extra});
       // Read requests can expire; never automatically retry a mutating command.
-      const readOnly=['CAE_MANUAL_STATUS','CAE_SYNC_STATUS','CAE_LIBRARY_JOB_STATUS','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_UI_WORKSPACE_HISTORY','CAE_EXPORT_PREFS_GET','CAE_UI_CHAT_CACHE','CAE_VAULT_DIAGNOSTICS','CAE_TRASH_STATUS'].includes(type)||type==='CAE_ARCHIVE_JOB'&&extra.kind==='trash'&&['inspect','review'].includes(extra.action);
+      const readOnly=['CAE_MANUAL_STATUS','CAE_SYNC_STATUS','CAE_LIBRARY_JOB_STATUS','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_UI_WORKSPACE_HISTORY','CAE_EXPORT_PREFS_GET','CAE_UI_CHAT_CACHE','CAE_VAULT_DIAGNOSTICS','CAE_TRASH_STATUS'].includes(type)||type==='CAE_ARCHIVE_JOB'&&extra.kind==='trash'&&['inspect','review','reviewRestored'].includes(extra.action);
       const response=readOnly?await deadline(pending,type,12000):await pending;
       if(!response?.ok)throw Object.assign(new Error(response?.error||'No response to '+type+' from the background controller.'),{code:response?.code});
       return response.result;

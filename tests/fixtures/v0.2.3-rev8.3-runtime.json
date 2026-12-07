@@ -42,6 +42,54 @@
     "lib/trash-jobs.js": {
       "rev82": "20f358e9748c8f9a3dec324f2341b06f49a9c5cc2ff56cbd9df7c9f13772b82e",
       "candidate": "8ad3c7526a76673611a89c2a5e3bf9d0307ff6b783e2ef14f007fb9ec2723883"
+    },
+    "ui/state.js": {
+      "rev82": "a1044e671a99b9f20d19aff12491215cf82af6b42328d775c9cb38a4fb4bfb60",
+      "candidate": "3865a2dd48365b1c0c8398d8dcc27fc3f51db30537a8cbb0b1625e0ec531ce13"
+    },
+    "ui/polling-monitor.js": {
+      "rev82": "7667b64af2abecaaf245e5c810580e15c5ea7883b20a80ed88b308abe1d7ee21",
+      "candidate": "54579f86fd6acb3bd5b47759a4881da609ed4b5538c6b09d48b71f26d36db927"
+    },
+    "panel.js": {
+      "rev82": "54a0af49f17a3c9e27847b86a192935cfc5090b3211f6b4390a7151d07272c29",
+      "candidate": "d25e6128eb605d6c75d1bff2edba3cd06e1334dbbff5f624ba7aa57834c9e717"
+    },
+    "ui/provider-shell.js": {
+      "rev82": "f91b7633d0b3b3048f422e7679f48055def1472f17d11a5540f10b5ff59bf5c4",
+      "candidate": "2ca057a5297166d6cba04231b9d337086f6dfd0db09e907c63afe9f834dd3859"
+    },
+    "ui/snapshot-vault.js": {
+      "rev82": "5f126896464e8e085ba5a6473f2a0f7e787476d9c29b9edee3303608165de353",
+      "candidate": "ec431267ab554123f1a072af7d7109b5a54b30abb0f1a78ab87e099b52e1f590"
+    },
+    "ui/archive-views.js": {
+      "rev82": "426cc07d16280fd1402b31f19091af713e84370dce36c2ca201e081fb54b9524",
+      "candidate": "3afec448ae023b7e4f6d5f5b87d61be120b5b7703a10bc530d66156b2654c87d"
+    },
+    "ui/tree.js": {
+      "rev82": "37c7639f7b5f9b31570cbbd1cb4988562da4b2eba06a9bc235f5287858feae7c",
+      "candidate": "14eb2d59f32c3481b7523896a86ae72c4c6e2e3b1d8ee193d64f3a19efe5fdbb"
+    },
+    "panel.html": {
+      "rev82": "4e7057305f8dc5cbcf6d212f81611e399921ce61dbedc132f234b18beb52b68b",
+      "candidate": "40f3edb6b02c66d64eff4a6d1dcef3a7a29cecd0439762cc79864991f1e0c487"
+    },
+    "popup.html": {
+      "rev82": "e4aacc290d105b0fd3acb7b764f7e5e2034c065f2fef37d4328144910c7df181",
+      "candidate": "139b12b63bfcb16c6d33c7ba524c543a6591f408196fd89be0d43cc6b544dee7"
+    },
+    "options.html": {
+      "rev82": "b09a7e57f91b7eda8e116167f455ad3e41297bdf747f456867cd0eb0d702c21e",
+      "candidate": "615f2a0eff0921f305b15dfdaa6e5d6f8b1f1c533a7a1313bd8132de862ace72"
+    },
+    "ui/trash-controller.js": {
+      "rev82": "74ef0dfc8a2ea3a7872c603f6f320e36de4858afc04f584b6956c0bab37c09bf",
+      "candidate": "a29bc0783ad2ce0d359908dfd866abb3d7b84ad74c444a88f7e5e120067094de"
+    },
+    "ui/worker-ui.js": {
+      "rev82": "82c06119f962e13ebd5834f12d6a55081aec46cf5c5194c8959c5466c356f3e0",
+      "candidate": "d57f0da1fdc20534007d98130bba1fef2efda1656c704fc8b5cef1306d9d200a"
     }
   }
 }

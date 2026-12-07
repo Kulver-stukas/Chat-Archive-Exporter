@@ -23,12 +23,13 @@ fixture=r'''provider=>{
   if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='trash'){
    const o=m.options;calls.push(structuredClone(m));if(o.provider!==provider||o.account!==account)return {ok:false,error:'Wrong scope'};
    if(m.action==='inspect')return {ok:true,result:structuredClone(jobs)};
-   if(m.action==='review'){const r=await CAELocalTrashIndex.read(V,p,dir,account);return {ok:true,result:{provider,accountId:account,...r,reviewId:'fresh-review'}};}
+   if(m.action==='review'||m.action==='reviewRestored'){const r=await CAELocalTrashIndex.read(V,p,dir,account);return {ok:true,result:{provider,accountId:account,...r,items:m.action==='reviewRestored'?r.restored:r.items,reviewId:'fresh-review'}};}
    if(m.action==='submit'){
-    const r=await CAELocalTrashIndex.read(V,p,dir,account),tokens=new Set(r.items.map(CAELocalTrashIndex.token));
-    if(o.reviewId!=='fresh-review'||o.epoch!==epoch||o.prefix!==prefix||o.action==='purge'&&o.confirmed!==true||o.items.some(x=>!tokens.has(CAELocalTrashIndex.token(x))))return {ok:false,error:'Unverified selection'};
-    for(const x of o.items)delete (x.kind==='file'?index.sources:ledger.chats)[x.id];
-    const j={provider,accountId:account,prefix,epoch,id:o.requestId,action:o.action,status:'complete',total:o.items.length,done:o.items.length,active:false,failed:0,message:'Finished selected items.'};jobs.push(j);chrome.storage.onChanged.fire({'cae.trash-jobs.v1':{newValue:{jobs}}},'local');return {ok:true,result:j};
+    const r=await CAELocalTrashIndex.read(V,p,dir,account),move=o.action==='move_restored',token=move?x=>JSON.stringify(CAELocalTrashIndex.restoredEvidence(x)):CAE_LOCAL_TOKEN(),tokens=new Set((move?r.restored:r.items.filter(x=>!x.action_unavailable)).map(token));
+    function CAE_LOCAL_TOKEN(){return CAELocalTrashIndex.token;}
+    if(o.reviewId!=='fresh-review'||o.epoch!==epoch||o.prefix!==prefix||['purge','move_restored'].includes(o.action)&&o.confirmed!==true||o.items.some(x=>!tokens.has(token(x))))return {ok:false,error:'Unverified selection'};
+    for(const x of o.items){const map=x.kind==='file'?index.sources:ledger.chats,r=map[x.id];if(o.action==='restore'&&x.kind==='chat'){r.path=r.original_path;r.local_restore_at='2026-12-07T12:00:00Z';delete r.original_path;delete r.deleted_observed_at;delete r.deletion_evidence;}else if(move){r.original_path=r.path;r.path=prefix+'/Deleted/Chats/'+r.path.slice(prefix.length+1);r.deleted_observed_at='2026-12-07T12:01:00Z';r.deletion_evidence='user_confirmed';delete r.local_restore_at;}else delete map[x.id];}
+    const j={provider,accountId:account,prefix,epoch,id:o.requestId,action:o.action,status:'complete',total:o.items.length,done:o.items.length,active:false,failed:0,message:'Finished selected items.',createdAt:new Date().toISOString(),finishedAt:new Date().toISOString(),finishOrder:jobs.length+1};jobs.unshift(j);chrome.storage.onChanged.fire({'cae.trash-jobs.v1':{newValue:{jobs}}},'local');return {ok:true,result:j};
    }
   }
   if(!old&&m.type==='CAE_BACKGROUND_STATUS')return {ok:true,result:{enabled:true,status:'idle',alarmArmed:true,enrollment:'all',queue:0,counts:{saved:20,conflict:28},resourceConflicts:0,activeCaptureConflicts:0}};
@@ -66,9 +67,11 @@ with sync_playwright() as p:
     assert not page.locator('#trashList details p').first.is_visible()
     page.locator('#trashList summary').first.click()
     assert 'Presumed deleted' in page.locator('#trashList details p').first.inner_text()
+    assert page.locator('#sectionNotice .notice-dot').count()==1
+    assert page.locator('#trashList li').first.locator('input').is_disabled()==(provider=='claude')
     page.locator('#trashSelectAll').check()
     page.locator('#deleteTrashSelected').click()
-    assert page.locator('#trashConfirm').is_visible() and '2 selected item(s)' in page.locator('#trashConfirmCount').inner_text()
+    assert page.locator('#trashConfirm').is_visible() and ('2 selected item(s)' if provider=='chatgpt' else '1 selected item(s)') in page.locator('#trashConfirmCount').inner_text()
     page.locator('#trashConfirm [value=cancel]').click()
     page.wait_for_function("!document.querySelector('#trashConfirm').open && !document.querySelector('#trashSelectAll').disabled")
     assert page.locator('#trashSelectAll').is_checked()
@@ -76,15 +79,31 @@ with sync_playwright() as p:
     page.locator('#trashSelectAll').uncheck()
     page.locator('#trashList li').last.locator('input').check()
     page.locator('#restoreTrashSelected').click()
-    page.wait_for_function("document.querySelectorAll('#trashList li').length===1 && !document.querySelector('#trashSelectAll').disabled")
+    page.wait_for_function("document.querySelectorAll('#trashList li').length===1 && document.querySelectorAll('#restoredLocalList li').length===1")
     assert page.locator('#trashList summary').all_text_contents()==['File · Deleted file.txt']
     page.wait_for_function("document.querySelector('#trashJobs').textContent.includes('Restore · complete · 1/1')")
-    page.locator('#trashSelectAll').check()
+    page.locator('#restoredLocalSummary').click()
+    page.locator('#restoredLocalList button').click()
+    assert page.locator('#moveRestoredConfirm').is_visible()
+    page.locator('#moveRestoredConfirm [value=cancel]').click()
+    page.wait_for_function("!document.querySelector('#moveRestoredConfirm').open && !document.querySelector('#restoredLocalList button').disabled")
+    page.locator('#restoredLocalList button').click()
+    page.locator('#moveRestoredConfirm [value=move]').click()
+    page.wait_for_function("document.querySelectorAll('#trashList li').length===2 && document.querySelector('#restoredLocalSection').classList.contains('hidden') && !document.querySelector('#trashSelectAll').disabled")
+    page.wait_for_function("document.querySelector('#trashJobs').textContent.includes('Move to Trash · complete · 1/1')")
+    page.locator('#trashList li').first.locator('input').check()
     page.locator('#deleteTrashSelected').click()
     page.locator('#trashConfirm [value=delete]').click()
-    page.wait_for_function("document.querySelector('#trashListStatus').textContent.includes('0 chat(s), 0 file(s) in Trash.')")
-    assert page.evaluate("trashFixture.calls.filter(m=>m.action==='submit').map(m=>[m.options.action,m.options.items[0].kind])")==[['restore','chat'],['purge','file']]
+    page.wait_for_function("document.querySelector('#trashListStatus').textContent.includes('0 chat(s), 1 file(s) in Trash.')")
+    assert page.evaluate("trashFixture.calls.filter(m=>m.action==='submit').map(m=>[m.options.action,m.options.items[0].kind])")==[['restore','chat'],['move_restored','chat'],['purge','chat']]
     page.wait_for_function("document.querySelector('#trashJobs').textContent.includes('Delete · complete · 1/1')")
+    if provider=='chatgpt':
+     page.locator('#trashSelectAll').check()
+     page.locator('#deleteTrashSelected').click()
+     page.locator('#trashConfirm [value=delete]').click()
+     page.wait_for_function("document.querySelector('#trashListStatus').textContent.includes('0 chat(s), 0 file(s) in Trash.')")
+    else:
+     assert page.locator('#trashList li').first.locator('input').is_disabled()
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
    assert not errors,errors
    print('PASS:',provider,surface,'shared scoped Trash, unread behavior, details, selection and worker jobs',flush=True)

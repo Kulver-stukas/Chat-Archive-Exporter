@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x;};
-  function render(target,{groups,selected,collapsed,onSelect,onToggle,onGroupAction,disabled=false,kind='chat'}){
+  function render(target,{groups,selected,collapsed,onSelect,onToggle,onGroupAction,onItemAction,disabled=false,kind='chat'}){
     const scrollTop=target.scrollTop;
     const focusKey=target.contains(document.activeElement)?document.activeElement?.dataset?.focusKey:null;
     target.replaceChildren();target.setAttribute('role','list');
@@ -35,7 +35,7 @@
           b.addEventListener('change',()=>onSelect([item.id],b.checked));row.append(b);
         }else{const dash=el('span','unavailable-mark','\u2014');dash.title=item.reason||'Not selectable';row.append(dash);}
         const text=el('div','item-copy');const title=el('span','chat-text',item.title);title.title=item.title;text.append(title);
-        if(item.note)text.append(el('span','library-note',item.note));row.append(text);
+        if(item.note)text.append(el('span','library-note',item.note));if(item.actionLabel&&typeof onItemAction==='function'){const button=el('button','small move-restored-local',item.actionLabel);button.type='button';button.disabled=disabled;button.dataset.focusKey='move-restored:'+item.id;button.setAttribute('aria-label','Move restored local copy to Trash: '+item.title);button.title='Move only this local restored copy to Trash';button.addEventListener('click',()=>onItemAction(item.id));text.append(button);}row.append(text);
         if(item.badge){const badge=el('span','item-badge',item.badge);badge.title=item.reason||item.badge;row.append(badge);}
         body.append(row);
       }
