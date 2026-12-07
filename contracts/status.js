@@ -37,7 +37,7 @@
   return {kind:'library',availability,known:true,job:j?{kind:j.kind,status:j.status,active:j.active!==false,detail:safeLine(j.detail),finishedAt:j.finished_at||null,progress:{done:count(j.kind==='archive'?j.files_done:j.checked),total:count(j.kind==='archive'?j.total_files:j.total_details)}}:null,logs:logEntries(raw?.events),flags:flags(j,{monitoring:!!raw?.enabled}),receipt:null};
  }
  function recentTrashJobs(rows){const jobs=Array.isArray(rows)?rows:[],time=j=>Date.parse(j.finishedAt||j.createdAt)||0;return jobs.filter(j=>j.active).concat(jobs.filter(j=>!j.active).sort((a,b)=>time(b)-time(a)||(b.finishOrder||0)-(a.finishOrder||0)||String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,1));}
- function trashActionLabel(action){return ({move:'Move to Trash',move_restored:'Move to Trash',restore:'Restore',purge:'Delete'})[action]||'Trash';}
+ function trashActionLabel(action){return ({move:'Move to Trash',move_restored:'Move to Trash',move_local:'Move to Trash',restore:'Restore',purge:'Delete'})[action]||'Trash';}
  function trashJobText(j){return trashActionLabel(j.action)+' · '+j.status+' · '+(j.progress?.done??count(j.done))+'/'+(j.progress?.total??count(j.total))+(j.message?' · '+safeLine(j.message):'');}
  function trash(rows,{known=true,availability=CAP.AVAILABLE}={}){
   if(availability!==CAP.AVAILABLE)return unavailable('trash',availability);if(!known)return unavailable('trash');

@@ -1,0 +1,27 @@
+{
+  "version": "0.2.2.22",
+  "parent": "2932458ec993d7a6ab9bf95e8c0b2c3f40efb145",
+  "runtimeCount": 153,
+  "changes": {
+    "lib/trash-index.js": {
+      "rev83": "469b49f1f4cfaa2d37e5931cd0de43ce3944d8b97d319ad80b27f080598b3a66",
+      "candidate": "bd9272e9179860d72de319437f62c91573f3ab108e40db01742186477b9afa44"
+    },
+    "lib/trash-jobs.js": {
+      "rev83": "8ad3c7526a76673611a89c2a5e3bf9d0307ff6b783e2ef14f007fb9ec2723883",
+      "candidate": "f1a7873e98881b01fd1098a31cf9cea35716d7736f93ca2d5016a83ae9b61a88"
+    },
+    "lib/archive-jobs.js": {
+      "rev83": "79740e12bb5e993384fb06ca6944bda18a154530ccb55dba0267ea94953d6253",
+      "candidate": "018a7af505fdde14a016f95ee8bcbe0489da23ad1221251a26b7053746187545"
+    },
+    "contracts/status.js": {
+      "rev83": "cc945e2765c41c31f2558fc490243bdc8b74d61d2190547bbe86160a7cc21f59",
+      "candidate": "35b9dd359b777aebc6cf27611c9dd8b50d2a193d79ec64b03e59657687dcc551"
+    },
+    "manifest.json": {
+      "rev83": "e9044ba33d3835df99b7746306802e62ac8a8587f90faf5e6d0cbdb3a3f76fac",
+      "candidate": "e736cc30798410e7faf34da9a1b6e320adba2c4ff720ebc5bb323d0fb10362bf"
+    }
+  }
+}
