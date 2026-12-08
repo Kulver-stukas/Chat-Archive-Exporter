@@ -55,8 +55,62 @@
   }
   function paintVault(document,input){const v=vaultPresentation(input),badge=document.getElementById('vaultBadge'),button=document.getElementById('headerReconnect');if(badge)badge.textContent=v.label;if(button){button.classList.toggle('hidden',v.reconnectHidden);button.textContent=v.reconnectLabel;button.disabled=v.reconnectDisabled;button.title=v.reconnectTitle;}return v;}
   function selection(ids,selected){const count=ids.filter(id=>selected.has(id)).length;return {count,checked:ids.length>0&&count===ids.length,mixed:count>0&&count<ids.length};}
+
+  // Bulk selections belong to a verified provider/workspace, not a tab,
+  // inventory generation, filter, panel document or Current conversation.
+  const selectionKinds=Object.freeze(['chats','projects','resources']);
+  const emptySelection=()=>Object.fromEntries(selectionKinds.map(k=>[k,new Set()]));
+  const selectionKey=identity=>identity&&/^[a-z][a-z0-9_-]{0,63}$/.test(identity.providerId)&&
+    typeof identity.accountId==='string'&&identity.accountId.trim()
+    ?'cae.ui.selection.v1:'+JSON.stringify([identity.providerId,identity.accountId]):null;
+  const cleanIds=value=>Array.isArray(value)?[...new Set(value.filter(id=>typeof id==='string'&&id.trim()))]:[];
+  const selectionWrites=new Set();
+  async function flushSelections(){while(selectionWrites.size)await Promise.allSettled([...selectionWrites]);}
+  function createSelectionController(storage=globalThis.chrome?.storage?.session,onError=()=>{}){
+    let key=null,generation=0,sets=emptySelection();
+    const cache=new Map();
+    function suspend(){generation++;key=null;sets=emptySelection();return sets;}
+    async function bind(identity){
+      const target=selectionKey(identity),g=++generation;key=null;sets=emptySelection();
+      if(!target)return null;
+      await flushSelections();
+      const next=emptySelection();
+      await Promise.all(selectionKinds.map(async kind=>{
+        const name=target+':'+kind;let ids=cache.get(name)||[];
+        if(storage?.get)try{const stored=await storage.get(name);ids=cleanIds(stored?.[name]);cache.set(name,ids);}
+        catch{onError('Session selection could not be restored; review the selection.');}
+        next[kind]=new Set(ids);
+      }));
+      if(g!==generation)return null;
+      key=target;sets=next;return sets;
+    }
+    function matches(identity){return !!key&&key===selectionKey(identity);}
+    function save(kind,source){
+      if(!key||!selectionKinds.includes(kind)||source!==sets[kind])return false;
+      const name=key+':'+kind,ids=cleanIds([...source]);cache.set(name,ids);
+      if(storage?.set){
+        let task;
+        try{task=Promise.resolve(storage.set({[name]:ids}));}
+        catch{task=Promise.reject(Error('Session selection storage unavailable'));}
+        task=task.catch(()=>onError('Selection retained in this panel only; session storage unavailable.')).finally(()=>selectionWrites.delete(task));
+        selectionWrites.add(task);
+      }
+      return true;
+    }
+    return {bind,suspend,matches,save};
+  }
+  function selectionCoverage(selected,available,visible=available){
+    const known=new Set(available),shown=new Set(visible);
+    return {unresolved:[...selected].filter(id=>!known.has(id)),hidden:[...selected].filter(id=>known.has(id)&&!shown.has(id))};
+  }
+  function requireSelected(selected,available,label='items'){
+    const missing=selectionCoverage(selected,available).unresolved;
+    if(missing.length)throw Error(missing.length+' selected '+label+' not currently verified or eligible. Refresh the inventory, or clear and reselect.');
+    return [...selected];
+  }
+
   const VAULT_CHANGED="cae.ui.vault-access.v1";
   const invalidateVault=()=>Promise.resolve().then(()=>chrome.storage.local.set({[VAULT_CHANGED]:{at:Date.now()}})).catch(()=>{});
-  const api={KEY,VAULT_CHANGED,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
+  const api={KEY,VAULT_CHANGED,createSelectionController,flushSelections,selectionCoverage,requireSelected,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

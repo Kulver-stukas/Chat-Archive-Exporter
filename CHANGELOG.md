@@ -1,3 +1,9 @@
+## v0.2.3 rev.9.3 (0.2.2.25) - Common Selection Controller Beta
+
+- Issue #30: separate bulk chat, empty-project and resource selections from the active tab and inventory lifecycle; persist verified provider/workspace selections for the browser session.
+- Preserve hidden and unresolved selections; prevent exporting unresolved objects and recheck the Vault binding at submission. Current message selections remain conversation/branch-bound.
+- Keep existing Vault schema, permissions, background jobs and capability declarations; live QA-0004 is required before acceptance.
+
 ## v0.2.3 rev.9.2 (0.2.2.24) - Common Activity & Diagnostics Beta
 
 - Add a bounded, provider/account-scoped common activity journal with read-only legacy projections and current status separated from historical events.

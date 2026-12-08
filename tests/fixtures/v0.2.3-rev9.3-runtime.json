@@ -1,0 +1,31 @@
+{
+  "version": "0.2.2.25",
+  "parent": "8e1a478cc52c2e3285e6811960d56fb71efa4a5b",
+  "runtimeCount": 159,
+  "changes": {
+    "manifest.json": {
+      "rev92": "906db3e1bcba892f51ad1f8f1efea568c41f7cdc36e2370d4b7143adfccc03df",
+      "candidate": "d8ad63ee0f66d6141a2aaaed68558b9438a258c174615060ba258a60f87fb2e5"
+    },
+    "ui/state.js": {
+      "rev92": "e592ae127278373bd6d3ced495f21112364b1ac1a10d82b5dcb7d5b90a9e81e8",
+      "candidate": "fc0ccaf727928261bc6b030a56b0aeb48ae756e54e283ad4a9b279a243cd98a7"
+    },
+    "ui/provider-shell.js": {
+      "rev92": "fdf73bc594a1a208138e3f7eab922e4aee63e20421e32b7e9474f16760ad54fe",
+      "candidate": "b3553b57ffbfceb0951b99460deb951a8acc5fe23afbcea3dd0e9895cbceac60"
+    },
+    "panel.js": {
+      "rev92": "a05d603ae8835698c9adea590741c9d5a4d7f75497e4dce4b12f40062b58f636",
+      "candidate": "b14fcf730feca7015eab33eda85fe669d752c565a51644abfe1e2dcbe2a75b48"
+    },
+    "ui/snapshot-vault.js": {
+      "rev92": "f1100db64f9e49cb7362521fced09c204b5f9acace7c283690b6b6017f5b6c52",
+      "candidate": "a31531d0ec1cd0c41ec0d49a80dfdb8a971741dd12d7b6ef5281bf31ffb7e027"
+    },
+    "lib/export-selection.js": {
+      "rev92": "b94ed353720f446baba539fdd6f8a5d2a6c47a5e8cc2d77faa6a0236c4163b09",
+      "candidate": "04bcf661d0829c71e5dc9bf414aaaf3568ea99ea0dc47d785e3a0a096946e940"
+    }
+  }
+}
