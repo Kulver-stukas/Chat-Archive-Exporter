@@ -200,7 +200,9 @@ const run=async function runCommonWriterFixture(code){
   ok(kept.selected.size===2&&!kept.selected.has('q2'),'Select all does not select future rows');
   const branch={...first,branchNode:'replacement',messages:[first.messages[0],msg('replacement','assistant','Different answer')]};
   kept=E.reconcileRows(first,branch,new Set(['q1','a1']),new Set(['a1']));
-  ok(kept.selected.size===1&&kept.selected.has('q1')&&kept.lost===1&&!kept.expanded.has('a1'),'replacement removes invalid selected row');
+  // rev.9.3 / Issue #30: divergent Current branches require explicit reselection,
+  // including formerly selected shared-prefix rows; normal append remains covered above.
+  ok(kept.selected.size===0&&kept.expanded.size===0&&kept.lost===2,'divergent branch clears stale selection and expansion for review');
   ok(E.selectorSignature(first)!==E.selectorSignature(next)&&E.selectorSignature(first)===E.selectorSignature(JSON.parse(JSON.stringify(first))),'changed signature only');
   await rejects(async()=>E.validate(next,{...E.DEFAULTS,completeConversation:false,conversationId:cid,branchNode:first.branchNode,messageIds:['a1']}),e=>e.code==='SELECTION_CHANGED','frozen selection cannot change branch');
   const final=await im.exports.create(a.root.ChatArchiveVault).scan(root,{accountId:A,full:true});
