@@ -1,5 +1,7 @@
 # Common background architecture - 0.2.3 rev.4
 
+> **Scheduling update — 2026-12-08.** This is the rev.4 design checkpoint. The accepted [0.2.2 roadmap](development/0.2.2-architecture-completion-roadmap.md) places common monitoring in rev.13 after scoped storage/writer, CSD and common capture/jobs. Keep the documented observation, deadline and safety semantics; do not replace mature ChatGPT policy with a weaker polling-only implementation.
+
 Baseline: rev.3 / 0.2.2.11, commit `137b7a1be0d099d18cf3bacfa1a4c75fe2f8dd93`. Provider observations, controller policy and presentation have separate owners. Rev.4 adds independent Current subscriptions and passive request metadata observation. Vault v2, provider host access and the Memory exclusion are unchanged; `webRequest` is the one added general permission.
 
 ## Responsibilities

@@ -1,5 +1,7 @@
 # Current Conversation — 0.2.3 rev.4
 
+> **Integration update — 2026-12-08.** The accepted [0.2.2 roadmap](development/0.2.2-architecture-completion-roadmap.md) retains the read-only Current contract and common selection; strict capture/export convergence is rev.12 and shared UI retirement rev.14. This is historical rev.4 evidence, not the latest UI behavior.
+
 Baseline: 0.2.2.11 / commit `137b7a1be0d099d18cf3bacfa1a4c75fe2f8dd93`.
 
 ## Ownership

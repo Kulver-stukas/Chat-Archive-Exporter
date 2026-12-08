@@ -2,7 +2,22 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
-## Current checkpoint — rev.9.1 Capability Contract (0.2.2.23, 2026-12-07)
+## Accepted roadmap — 0.2.2 architecture completion (2026-12-08)
+
+The maintainer approved [the revised roadmap](docs/development/0.2.2-architecture-completion-roadmap.md). This is the authoritative future sequence, superseding earlier prospective rev.10/11 plans and older 0.2.3 milestone names. Keep historical entries below as evidence. Baseline rev.9.4 / manifest 0.2.2.26, commit b0deef34; both exact-commit GitHub regression workflows green; QA-0005 still open.
+
+- [ ] rev.9.x — finish stabilization (#27–#30), current QA and exhaustive parity baseline.
+- [ ] rev.10 — Common Storage & Writer Coordination (#7/#6): Storage Port, exact scoped locks, per-workspace installation fingerprints, proven local orphan recovery; v2 authority unchanged.
+- [ ] rev.11 — Complete CSD & Common Renderers (#31): standalone public CSD round-trip, portable reader, no ordinary compatibility-sidecar dependency, MD/HTML/JSON.
+- [ ] rev.12 — Common Capture & Archive Jobs: inventory, resource identity and transfer, durable capture and delivery/recovery.
+- [ ] rev.13 — Common Monitoring & Lifecycle: common scheduling, enrollment, scope, queues, evidence and retries, preserving accepted semantics.
+- [ ] rev.14 — Common UI & Service Controllers: one shell, Activity/Preferences/Tools, Trash, maintenance; retire alternate legacy runtime only after parity.
+- [ ] rev.15 — 0.2.2 RC: provider and storage substitution, architecture audit, full regression, authenticated two-provider UAT and maintainer acceptance.
+- [ ] 0.2.3 — Vault v3 canonical CSD and recoverable migration (#26); third real provider via accepted contracts. No automatic migration or production third adapter before 0.2.2 acceptance.
+
+Revision labels are gates, not allocated build numbers; split into independently tested slices. #25 optional PDF/DOCX and strict foreign-writer arbitration research may proceed separately. No schema or runtime changes in this checkpoint.
+
+## Historical checkpoint — rev.9.1 Capability Contract (0.2.2.23, 2026-12-07)
 
 The accepted sequence is documented in `docs/development/0.2.3-common-runtime-capabilities-plan.md`. This section supersedes the older milestone numbering and synthetic-third-provider release gate below. Stable `0.2.0.29` and the current two-provider behavior remain preservation baselines. See the rev.9.1 checkpoint notes and capability parity ledger in `docs/development/`.
 

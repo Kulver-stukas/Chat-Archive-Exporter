@@ -1,5 +1,7 @@
 # CSD Core & Export — rev.6 (0.2.2.16)
 
+> **Target update — 2026-12-08.** The text below records rev.6 implementation, not the final CSD contract. [The accepted 0.2.2 roadmap](development/0.2.2-architecture-completion-roadmap.md) and #31 require a self-contained public CSD, portable standalone reader/validator, and MD/HTML/JSON renderer inputs without the private compatibility sidecar in ordinary paths (rev.11, integrated rev.12–13). Retain backward readers for accepted legacy checkpoints. Vault v2 MD remains authoritative until the separately accepted v3 migration (#26).
+
 ## Boundary and compatibility
 
 `lib/csd-core.js` is the shared document boundary between the verified normalized provider snapshot and the export renderers. It compiles a `cae.csd-core.v1` internal document containing the existing public `cae.structured-document.v1` plus a private compatibility projection. Providers remain responsible for retrieval, stable identifiers, provenance and normalization. The compiler does not access provider APIs, the filesystem, browser tabs or Memory.

@@ -1,5 +1,7 @@
 # Common Structured Document (CSD) v1 — experimental contract
 
+> **Status update — 2026-12-08.** This is the historical rev.5 experimental contract. See [rev.6 CSD Core](CSD_CORE_AND_EXPORT.md), then the accepted [0.2.2 completion roadmap](development/0.2.2-architecture-completion-roadmap.md) and #31 for target semantics. Complete portable CSD before v3; do not mistake the preview schema/sidecar for the final independent renderer contract.
+
 CAE 0.2.2 rev.5 (0.2.2.7), based on the maintainer-accepted 0.2.2.6 (`1f58fb956626cacea834e50062d7cafba95ed523`). Related: #5, #21, #24, #25.
 
 ## Boundaries

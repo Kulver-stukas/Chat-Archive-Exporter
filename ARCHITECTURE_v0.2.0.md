@@ -1,5 +1,7 @@
 # CAE v0.2.0 architecture — rev.3
 
+> **Historical architecture checkpoint.** The [accepted 0.2.2 completion roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) defines the future two-provider Core, Storage Port, Common Writer, controllers and release gates. The following v0.2.0 evidence remains unchanged.
+
 Baseline: v0.1.9 Beta 2, GitHub commit `c1c166f1248b8f931240e1fb7211c51545e324d1`. Functional parity, not a new feature release. Issue #5 defines the milestone; the UX backlog in #4 is deferred.
 
 ## Implemented boundary
