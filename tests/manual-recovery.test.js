@@ -17,8 +17,8 @@ const assert=require('node:assert/strict');const {createEnvironment}=require('./
  // Interrupted file/index commit: a durable staged exact payload permits safe adoption.
  e=createEnvironment();o=e.opts('job-orphan-12345',[e.chat(1)],'vault','current');await e.submit(o);
  const open=e.box.ChatArchiveVault.openStore;let fail=true;
- e.box.ChatArchiveVault.openStore=async dir=>{const v=await open(dir),write=v.writeText;v.writeText=async(path,text,opts)=>{
-   if(fail&&opts.kind==='chats'){fail=false;await e.box.ChatArchiveVault.writeFile(dir,path,text);throw Error('Simulated worker termination before index commit');}
+ e.box.ChatArchiveVault.openStore=async (dir,options)=>{const v=await open(dir,options),write=v.writeText;v.writeText=async(path,text,opts)=>{
+   if(fail&&opts.kind==='chats'){fail=false;await e.box.ChatArchiveVault.writeFile(dir,path,text,{requireGuard:true,accountId:e.account,guardToken:options.guardToken});throw Error('Simulated worker termination before index commit');}
    return write(path,text,opts);
  };return v;};
  await e.C.tick();assert.equal((await e.C.inspect()).status,'retry_wait');
@@ -28,8 +28,8 @@ const assert=require('node:assert/strict');const {createEnvironment}=require('./
  const idx=JSON.parse(await e.read(await e.workspacePath('.cae/chats.json')));assert.equal(Object.keys(idx.chats).length,1);
  // A newer on-disk revision must not be replaced by an older delayed manual payload.
  e=createEnvironment();o=e.opts('job-newer-12345',[e.chat(1)],'vault','current');await e.submit(o);
- const realOpen=e.box.ChatArchiveVault.openStore;e.box.ChatArchiveVault.openStore=async dir=>{
-   const v=await realOpen(dir);v.writeText=async()=>{throw Error('Transient write failure');};return v;
+ const realOpen=e.box.ChatArchiveVault.openStore;e.box.ChatArchiveVault.openStore=async (dir,options)=>{
+   const v=await realOpen(dir,options);v.writeText=async()=>{throw Error('Transient write failure');};return v;
  };
  await e.C.tick();const staged=(await e.S.entries(o.requestId))[0];assert(staged);
  e.reload();const guarded=await e.guardedStore(),v=guarded.v;

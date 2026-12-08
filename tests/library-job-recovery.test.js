@@ -10,7 +10,7 @@ const {createLibraryEnvironment,fid}=require('./library-job-fixtures');
  // Model a process interruption after close() but before the source-index commit.
  const original=e.box.ChatArchiveVault.openStore;
  let fail=true;
- e.box.ChatArchiveVault.openStore=async dir=>{const v=await original(dir);const complete=v.completeSource.bind(v);
+ e.box.ChatArchiveVault.openStore=async (dir,options)=>{const v=await original(dir,options);const complete=v.completeSource.bind(v);
    v.completeSource=async(...args)=>{if(fail){fail=false;throw Error('Injected index interruption');}return complete(...args);};return v;};
  let state=await e.drainLib();assert.equal(state.job.status,'retry_wait');
  const calls=e.libCalls.filter(x=>x.type==='CAE_ASSET_START').length;
