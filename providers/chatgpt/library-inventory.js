@@ -251,6 +251,30 @@
       source_only_records:sourceOnly.size};
     return catalog;
   }
+  // Different pages may provide a gallery-only observation and a positive
+  // file ID for the same gallery entry. Resolve only an unambiguous mapping
+  // within this fresh scan, not a title, size or historical association.
+  function galleryObservations(images) {
+    const known=new Map(),metadata=new Map();
+    for(const x of images||[]){
+      if(!goodNode(x?.gallery_id))continue;
+      if(goodFile(x.file_id)){let ids=known.get(x.gallery_id);if(!ids)known.set(x.gallery_id,ids=new Set());ids.add(x.file_id);}
+      else if(!metadata.has(x.gallery_id))metadata.set(x.gallery_id,x);
+    }
+    return (images||[]).filter(x=>goodFile(x.file_id)||known.get(x.gallery_id)?.size!==1).map(x=>{
+      const other=known.get(x.gallery_id)?.size===1?metadata.get(x.gallery_id):null;
+      return other&&goodFile(x.file_id)?{...x,title:x.title??other.title,width:x.width??other.width,height:x.height??other.height,created_at:x.created_at??other.created_at,conversation_id:x.conversation_id??other.conversation_id}:x;
+    });
+  }
+  // An unresolved live gallery entry may still refer to a previously observed
+  // file. This evidence can defer an absence decision only; it is never proof
+  // of presence, never authorizes a restore, and never fabricates a file ID.
+  function uncertainGalleryFiles(previous,images,liveIds) {
+    const unknown=new Set((images||[]).filter(x=>goodNode(x?.gallery_id)&&!goodFile(x.file_id)).map(x=>x.gallery_id));
+    const live=new Set(liveIds||[]),held=new Set();
+    for(const item of previous?.items||[])if(goodFile(item.file_id)&&!live.has(item.file_id)&&Array.isArray(item.gallery_ids)&&item.gallery_ids.some(id=>unknown.has(id)))held.add(item.file_id);
+    return [...held];
+  }
   function buildCatalog(nodes, images, details = new Map()) {
     const byId = new Map();
     const folders = [];
@@ -293,7 +317,7 @@
       }
       e.image_gen_attribution ||= n.image_gen_attribution;
     }
-    for (const img of images) {
+    for (const img of galleryObservations(images)) {
       const id = img.file_id ? 'file:'+img.file_id : img.gallery_id ? 'gallery:'+img.gallery_id : null;
       if (!id) continue;
       let e = byId.get(id);
@@ -338,7 +362,7 @@
     }
     return {items:entries,folders,summary};
   }
-  root.ChatArchiveChatGPTLibraryInventory = {goodFile,goodNode,fileFromGallery,fromNode,fromImage,fromDetail,sourceReference,buildPlacements,sourceOnlyRecord,linkCatalog,originFor,formatClass,buildCatalog};
+  root.ChatArchiveChatGPTLibraryInventory = {goodFile,goodNode,fileFromGallery,fromNode,fromImage,fromDetail,sourceReference,buildPlacements,sourceOnlyRecord,linkCatalog,originFor,formatClass,buildCatalog,galleryObservations,uncertainGalleryFiles};
   root.ChatArchiveLibraryInventory=root.ChatArchiveChatGPTLibraryInventory; // legacy job-facing contract
   if(typeof module!=='undefined'&&module.exports)module.exports=root.ChatArchiveChatGPTLibraryInventory;
 })(typeof window !== 'undefined' ? window : globalThis);

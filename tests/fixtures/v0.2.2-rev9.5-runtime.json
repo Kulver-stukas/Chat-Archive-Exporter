@@ -1,0 +1,35 @@
+{
+  "version": "0.2.2.27",
+  "parent": "cdeee292a810926d4002f63fba3e58418cef6aa6",
+  "runtimeCount": 159,
+  "changes": {
+    "manifest.json": {
+      "rev94": "cc82af190c6c5f72ed04bdf970390fff1b7877d35aacfbe09de06832244c0c6e",
+      "candidate": "dd22ebe3a94f6cf499289d17779b8bdb19d97a9e4d876d59d8cd3057dce53f21"
+    },
+    "lib/resource-catalog.js": {
+      "rev94": "47c7104ccf099d83134046d98885b57200526a1fe8c932baa7f4b1a7df4d40d6",
+      "candidate": "7323252e6bcb8e238df6ebb4acd4091424264eaae9337b3f3beff6860e72ff0d"
+    },
+    "providers/claude/api.js": {
+      "rev94": "5504f3f80c73c7f4f85659c2db21036f5d9eaded57114f5b5abd0621387a9880",
+      "candidate": "a80811e91ed11d1809181e5ed240f45419be2fec1c54e46b92d028cebf0b597c"
+    },
+    "providers/claude/ui-profile.js": {
+      "rev94": "2e8b0b121cd2fb623fd3930c09559e19d19c6abdfb6c5b45c8ea3361c7a5fe94",
+      "candidate": "6f43faa53de30c0fdfcc9a8da3320bd2ad0ec9920e21b982f170883d318fcdf7"
+    },
+    "lib/legacy-library-scan.js": {
+      "rev94": "86a99a1af595fdfb3cbdcde4e7fa69ce40bc8480238f2c84a771bc43f50068cc",
+      "candidate": "62f11b13896b3468b5d8e0dd98d6ba292cb88118db200b1bef376c504ece7616"
+    },
+    "providers/chatgpt/library-inventory.js": {
+      "rev94": "407cd4a38e08a72e1fdebf3ef0da1e2aee16c69768bfd33a11501af295485208",
+      "candidate": "a8a59e79501539fe635ce40112d358f5f89e69b4a3cb725ac9fe56d26231f8a3"
+    },
+    "lib/library-vault.js": {
+      "rev94": "e8e164b9ef7027bea64f6256947a42b36be855c5067aedeb76568c656bd467a8",
+      "candidate": "2f60aee675e22bee10969463ba2391ab17fd39dc0262340a6e1a9efd008e234f"
+    }
+  }
+}

@@ -1,3 +1,9 @@
+## v0.2.2 rev.9.5 (0.2.2.27) - Resource Evidence Beta
+
+- #29: classify standalone Claude conversation-component images using observed MIME (including existing saved catalogs). Keep unproven Wiggle/file aliases as distinct metadata-only records. Preserve stronger representation metadata and placements on exact-ID merge; never deduplicate by filename/size.
+- #28: retain positive generated-image file identities across gallery pages, merge unambiguous same-gallery observations, and defer absence decisions for previously linked files when a live gallery entry has unresolved identity. Record redacted lifecycle holds/partial scans. Existing three-complete-observation Trash rule, restore protections and Writer checks remain.
+- Maintainer accepted 0.2.2.26 by manual testing; exact runtime CI checkpoint b0deef34 passed. QA-0006 verifies resource evidence and remaining field reproduction; issues remain open pending evidence. No Vault schema, permissions, monitoring policy or coordination changes. rev.10 Storage/Writer follows stabilization.
+
 ## v0.2.3 rev.9.4 (0.2.2.26) - Common Vault Recovery Beta
 
 - Issue #27: distinguish browser permission, saved workspace binding and background-job access. An already-granted retained handle with stale background state takes the repair route, not a mandatory folder picker.

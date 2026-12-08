@@ -6,7 +6,7 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 The maintainer approved [the revised roadmap](docs/development/0.2.2-architecture-completion-roadmap.md). This is the authoritative future sequence, superseding earlier prospective rev.10/11 plans and older 0.2.3 milestone names. Keep historical entries below as evidence. Baseline rev.9.4 / manifest 0.2.2.26, commit b0deef34; both exact-commit GitHub regression workflows green; QA-0005 still open.
 
-- [ ] rev.9.x — finish stabilization (#27–#30), current QA and exhaustive parity baseline.
+- [ ] rev.9.x — finish stabilization (#27–#30), current QA and exhaustive parity baseline. Maintainer accepted 0.2.2.26 manually (2026-12-08); rev.9.5 / 0.2.2.27 addresses resource evidence (#28/#29), with authenticated QA-0006 pending. Remaining exact identity, generated-image deletion reproduction and parity coverage stay explicit.
 - [ ] rev.10 — Common Storage & Writer Coordination (#7/#6): Storage Port, exact scoped locks, per-workspace installation fingerprints, proven local orphan recovery; v2 authority unchanged.
 - [ ] rev.11 — Complete CSD & Common Renderers (#31): standalone public CSD round-trip, portable reader, no ordinary compatibility-sidecar dependency, MD/HTML/JSON.
 - [ ] rev.12 — Common Capture & Archive Jobs: inventory, resource identity and transfer, durable capture and delivery/recovery.
