@@ -17,8 +17,8 @@ class Dir{constructor(name='Vault'){this.kind='directory';this.name=name;this.ch
  async queryPermission(){return this.granted?'granted':'denied';}
  async isSameEntry(x){return x===this;}}
 const root=new Dir(),db=new Map(),storage={},calls=[],alarms=new Map();
-let lockHeld=false,errNext=null,connectorFail=false;const binarySources=new Map(),detailOverrides=new Map();const waiters=[];
-const locks={request:async(name,opts,cb)=>{if(opts.ifAvailable&&lockHeld)return cb(null);if(lockHeld)await new Promise(r=>waiters.push(r));lockHeld=true;try{return await cb({name});}finally{lockHeld=false;waiters.shift()?.();}}};
+let errNext=null,connectorFail=false;const binarySources=new Map(),detailOverrides=new Map();
+const locks=require('./fake-web-locks').createFakeWebLocks();
 const account='account-one',pid='g-p-11111111111111111111111111111111';let scopeAccount=account;
 let remote=[],projects=[],schedulePrompt='Archived full prompt',scheduleFail=false,activeTab={id:1,active:true,windowId:1,url:'https://chatgpt.com/c/aaaaaaaa-1111-2222-3333-444444444444'};
 const chrome={storage:{local:{get:async k=>({[k]:structuredClone(storage[k])}),set:async x=>Object.assign(storage,structuredClone(x))}},

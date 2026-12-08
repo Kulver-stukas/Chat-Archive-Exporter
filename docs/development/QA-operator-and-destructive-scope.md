@@ -21,3 +21,7 @@ Applies to all subsequent authenticated CAE QA protocols. Per-test protocol may 
 - Report PASS/FAIL/BLOCKED/NOT TESTED per case. Separate operator confirmation, runtime/MCP evidence, UI results and disk/transaction evidence. Use UTC timestamps and redact identities. Do not publish raw logs or automatically close issues. Do not run unbounded tasks or induce a crash on the real Test Vault.
 
 A destructive fixture is optional to a case only where the protocol says so. A block does not grant permission to use an existing chat instead.
+
+## Self-contained handoff (QA-0009 onward)
+
+Include all applicable permission boundaries and preparation confirmations in the actual tester prompt. A repository document is optional supporting context; inability to access it does not itself block a fully self-contained prompt. Confirm restart/reconnect and provenance for the current build, not a previous one. A destructive case requires exact saved evidence; use pre-purge and post-purge observations separately. If a diagnostic download is blocked, return the readable evidence in the conversation rather than claiming a file exists.

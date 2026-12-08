@@ -24,7 +24,7 @@ PREFIX = [
 MODULES = PREFIX + [
     'contracts/resources.js', 'contracts/vault-layout.js',
     'providers/chatgpt/storage-profile.js', 'providers/claude/storage-profile.js',
-    'lib/vault.js', 'providers/chatgpt/job-profile.js',
+    'lib/writer-coordinator.js', 'lib/vault.js', 'providers/chatgpt/job-profile.js',
     'providers/claude/job-profile.js', 'lib/sync-rpc.js', 'lib/job-transport.js',
     'lib/capability-runtime.js', 'ui/tools-service.js',
 ]

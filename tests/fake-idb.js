@@ -3,7 +3,7 @@
  * Not shipped in the extension. Data survive simulated MV3 worker restarts. */
 function createFakeIndexedDB(){
  const databases=new Map();
- const clone=x=>x===undefined?undefined:structuredClone(x);
+ const clone=x=>{if(x===undefined)return undefined;if(x?.kind==='directory'&&typeof x.isSameEntry==='function')return x;if(Array.isArray(x)&&x.every(r=>r?.key&&r.handle?.kind==='directory'&&typeof r.handle.isSameEntry==='function'))return x.map(r=>({key:r.key,handle:r.handle}));return structuredClone(x);};
  const match=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  function requestAction(tx,fn){
   const r={result:undefined,error:null,onsuccess:null,onerror:null};

@@ -1848,14 +1848,14 @@ function startLegacyPanel() {
         if(!['deleted','unavailable'].includes(response.state)){
           results.push({id:row.id,state:'provider_available',observation:response});resolveRow('Still available; retained');continue;
         }
-        const at=new Date().toISOString(),unlock=await V.acquireLock(true);
+        const at=new Date().toISOString(),unlock=await V.acquireLock(true,{rootHandle:b.dir,workspaceId:b.account});
         if(!unlock)throw Error('Vault busy; retry after writers release.');
         let release;
         try{
           maintenanceCheck(b);release=await V.acquireVaultGuard(b.dir,unlock,{workspaceId:b.account,operation:'manual_export'});
           maintenanceCheck(b);const reg=await V.registeredWorkspace(b.dir,b.account);
           if(reg?.prefix!==r.report.workspace_prefix)throw Error('Vault registration changed; review again.');
-          const store=await V.openStore(b.dir,{requireGuard:true});
+          const store=await V.openStore(b.dir,{requireGuard:true,guardToken:unlock});
           await store.useWorkspace(reg.prefix,b.account);maintenanceCheck(b);
           const outcome=await store.trashChat(row.id,row.record,{at,evidence:response.state==='deleted'?'provider_flag':'user_confirmed'});
           results.push({id:row.id,observation:response,outcome});
@@ -2066,10 +2066,10 @@ function startLegacyPanel() {
     const button=$('reconcileWriterReceipts');button.disabled=true;let unlock,release;
     try{
       const dir=verifiedClaimDirectory(),account=state.scope.accountId,b={dir,account,context:contextGeneration};
-      maintenanceCheck(b);unlock=await ChatArchiveVault.acquireLock(true);if(!unlock)throw Error('Writer busy; review receipts later.');
+      maintenanceCheck(b);unlock=await ChatArchiveVault.acquireLock(true,{rootHandle:dir,workspaceId:account});if(!unlock)throw Error('Writer busy; review receipts later.');
       release=await ChatArchiveVault.acquireVaultGuard(dir,unlock,{workspaceId:account,operation:'manual_export',trigger:'recovery'});maintenanceCheck(b);
       const reg=await ChatArchiveVault.registeredWorkspace(dir,account);if(!reg)throw Error('Registered Workspace required.');
-      const v=await ChatArchiveVault.openStore(dir,{requireGuard:true});await v.useWorkspace(reg.prefix,account);maintenanceCheck(b);
+      const v=await ChatArchiveVault.openStore(dir,{requireGuard:true,guardToken:unlock});await v.useWorkspace(reg.prefix,account);maintenanceCheck(b);
       const result=await v.reconcileVerifiedReceipts();maintenanceCheck(b);
       status('Reconciled '+result.reconciled.length+' of '+result.unresolved_before+' unresolved receipts; uncertain records retained. No payload removed.');
     }catch(e){fail(e);}finally{try{await release?.();}catch(e){fail(e);}finally{await unlock?.();button.disabled=false;}}

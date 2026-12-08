@@ -1,0 +1,55 @@
+{
+  "version": "0.2.2.30",
+  "parent": "3353e57d07bfc0664d0bce5d8a9a1e2aaffe7856",
+  "runtimeCount": 161,
+  "changes": {
+    "lib/library-vault.js": {
+      "rev102": "b56c33ba56e38f532a052152b10c9c4aa8ccbb7dcb41e13e448910067231f519",
+      "candidate": "2d98751bc524091bba4ad136a396a4841ce9c7049f2d2fd12bf8fd2cf72a1479"
+    },
+    "lib/manual-jobs.js": {
+      "rev102": "70c53abdd979f82bfcd81f1a5eac07e5954be7d8523434274c1ca050816efcd7",
+      "candidate": "856ef8369bb948517e7348cf6560c95f54c42dce0ce48b7a7a4dcfcf75516856"
+    },
+    "lib/portable-preferences.js": {
+      "rev102": "1835e746380ee76e35770c18a2c637617e90dc8ea2a36f6ca76ef145c29ff80e",
+      "candidate": "8b3f240c3e2272d89c077a59b54ff9732c83272576d97d13af64baed587132d2"
+    },
+    "lib/sync.js": {
+      "rev102": "24921c7c1dbd0ff3215d1ddf0d99000958626583e2de079da891dd12d13ec6a9",
+      "candidate": "66f99e5213e5668e1bab504dfc16ffdf2427d32c2a594c8eb5eea35b554a4a63"
+    },
+    "lib/trash-jobs.js": {
+      "rev102": "cb90e7708e61afaa5fa1e00a5248a43c2c38084bcbefcf857cf7d24f82c72162",
+      "candidate": "131b6b8897c1ba4ddde29f0c310ad80e9cd5533d1c5616a2aebe8939118e43d4"
+    },
+    "lib/vault.js": {
+      "rev102": "e49d42caeafa36db3d7229b3f7b06a9f0ba4b8928296a6629b99033c35971260",
+      "candidate": "fabf30b8ffe403d0a43e77c75a76eb9e7416a3d4e34e084b3946a6254f004bc1"
+    },
+    "lib/workspace-activity.js": {
+      "rev102": "f7955abd3e4192d74a6d85127bf6bd92f0cdf7097012478ecd039a131fa6f18d",
+      "candidate": "d28bb4128dda810d486d16995581491261987c4163a5616da842bac6bebb0ab5"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev102": "1dee6dc6b877f85d834b3890fcf413fdf3bd8d4ff7d2a75f48a4aef931c64fbe",
+      "candidate": "e5b06ad67b7eb8082e57204c0b7af987e727d3f703a98443198b1cecf2b26ec4"
+    },
+    "lib/writer-coordinator.js": {
+      "rev102": "7add0c305a5412ab74763935d5007e90b77d53390bea53c6b028ea6fbea45de5",
+      "candidate": "e2383a1714d95f5d32c1c0707aa6f902bb0a8ddeed56dc0dd0e62b930fe177c8"
+    },
+    "manifest.json": {
+      "rev102": "6de0ddbadc3a20893bc94493c23bc1253278af22c081134bab3c6f4f2b37ffef",
+      "candidate": "9fa64f50a94f8ffb78f72c3a089d972e8614511f721aca4bc6fa0cd8cc00c1df"
+    },
+    "panel.js": {
+      "rev102": "ad39b7012aa1b1c1f06bbfb1437fa9a4da3b2fad3db19d9a5091d16cf4e898dd",
+      "candidate": "8e8d179819eb45421dc31a151a4641be9670a5701ace2905bb3a396e949978a7"
+    },
+    "ui/snapshot-vault.js": {
+      "rev102": "8a8c0a15ec831ca64581f9114158a32f74640a2ef805d9d5cbe0f853d9f2c676",
+      "candidate": "7eadd19d1325aa1d08d4ad217b53e0e339568033562711f5e5652271f2e4d510"
+    }
+  }
+}

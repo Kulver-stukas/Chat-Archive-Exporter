@@ -161,8 +161,8 @@ const run=async function runCommonWriterFixture(code){
   const otherRelease=await hold(W,B);await otherRelease();
   const review=await W.inspectWriterClaims(root,A);
   ok(await W.clearWriterClaims(root,review,true,A)===1,'explicit reviewed claim cleanup');
-  // The old release is harmless if its uniquely named file was already removed.
-  await rel();
+  // A release callback whose local authority ended must not remove disk claims.
+  await rejects(()=>rel(),e=>e.code==='VAULT_GUARD_RELEASE','expired local token cannot release a claim');
   g=await guarded(W,B,PB);await m(g.s,PB+'/_sources.md',B+'|metadata:sources','workspace B sources');await g.release();
   let idx=await indexA();
   ok(idx.metadata[kA]&&(await indexB()).metadata[kB]&&(await indexB()).metadata[B+'|metadata:sources'],'both workspace records survive guarded alternation');

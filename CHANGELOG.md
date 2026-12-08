@@ -1,3 +1,9 @@
+## v0.2.2 rev.10.3 (0.2.2.30) - Scoped Writer Beta
+
+- #7: local lock scope is verified root + provider + workspace; separate shared root admission and exclusive root maintenance, short registry lock. Preserve old global lock as shared/exclusive mixed-version barrier. Unknown physical identity remains conservative. No Vault format migration.
+- Explicit originating writer tokens replace implicit scoped guard lookup in ordinary writers. Keep v2 physical claims, exact evidence and explicit reviewed cleanup. Protect concurrent installation identity and trace updates; expose redacted local_scope.
+- QA-0008: bounded lifecycle acceptance; fix missing coordinator dependency in capability browser fixture without weakening assertions. Add scoped concurrency/alias/maintenance/compatibility tests and self-contained QA-0009 with explicit operator prep and disposable-fixture authority. Defer adapter, fingerprints, orphan recovery and final signal mapping.
+
 ## v0.2.2 rev.10.2 (0.2.2.29) - Common Writer Coordinator Beta
 
 - #7: extract shared local Web Lock and persistent claim coordination, registration and maintenance barriers, installation identity and writer diagnostics into lib/writer-coordinator.js. Retain existing lock names, scope, claim schema, recovery policy and public writer facade. Storage retains physical registry/index/journal/transaction code.

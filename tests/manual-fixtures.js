@@ -25,7 +25,7 @@ class Dir{
 }
 function createEnvironment(){
  const fake=createFakeIndexedDB(),handles=new Map(),root=new Dir(),storage={},calls=[],alarms=new Map(),downloads=[];
- let now=Date.parse('2026-11-12T02:00:00Z'),locked=false,box,controller,err=null;
+ let now=Date.parse('2026-11-12T02:00:00Z'),box,controller,err=null;
  const account='workspace-one',pid='g-p-11111111111111111111111111111111';
  const chat=(n,title='Chat '+n)=>({id:`aaaaaaaa-1111-2222-3333-${String(n).padStart(12,'0')}`,title,
    created:'2026-11-01T12:00:00Z',updated:'2026-11-02T12:00:00Z',projectId:pid,project:'Project test'});
@@ -43,7 +43,7 @@ function createEnvironment(){
     search:async o=>downloads.filter(x=>(o.id==null||x.id===o.id)&&(!o.url||x.url===o.url)),
     cancel:async id=>{const d=downloads.find(x=>x.id===id);if(d)d.state='interrupted';}}
  };
- const locks={request:async(n,o,f)=>{if(locked)return f(null);locked=true;try{return await f({name:n});}finally{locked=false;}}};
+ const locks=require('./fake-web-locks').createFakeWebLocks();
  env.reload=()=>{
    const FakeDate=class extends Date{constructor(...x){super(...(x.length?x:[now]));}static now(){return now;}};
    box={console,Blob,Response,TextEncoder,TextDecoder,Uint8Array,ArrayBuffer,URL,AbortController,WritableStream,

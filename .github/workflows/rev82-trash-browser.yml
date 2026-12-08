@@ -29,3 +29,4 @@ jobs:
           python tests/rc6-navigation-browser.py
           python tests/shared-service-ui-browser.py
           python tests/capability-report-browser.py
+          python tests/rev103-scoped-writer-browser.py
