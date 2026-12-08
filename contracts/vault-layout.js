@@ -30,7 +30,32 @@ function allocate({label,token,side='suffix',occupied=[],prefix='',infix='',max=
 const safeProvider=x=>typeof x==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(x);
 function providerNamespace(provider){if(!safeProvider(provider))throw Error('Invalid provider namespace.');return provider;}
 function registration(provider,account){if(typeof account!=='string'||!/^[a-zA-Z0-9_-]{3,120}$/.test(account))throw Error('Invalid workspace identity.');return '.cae/providers/'+providerNamespace(provider)+'/'+account+'.json';}
-const api={schemaVersion,segment,allocate,fold,safeId,
+// V2 control-file bounds. Read checks raw file bytes; publication checks the
+// actual UTF-8 serialization. No truncation and no implicit archive migration.
+const controlMaxBytes=16*1024*1024,libraryMaxItems=15000;
+function libraryError(code,reading=false){
+  return Object.assign(Error(reading?'Existing Library inventory is not a valid snapshot of this workspace. It was preserved for review.':code==='LIMIT'?'Final Library inventory exceeds the supported item or UTF-8 byte limit. Last committed snapshot preserved.':'Final Library inventory is not a valid snapshot of this workspace.'),{code:reading?'VAULT_SCHEMA':code});
+}
+function validateLibraryPacket(packet,account,{reading=false}={}){
+  if(!packet||packet.schema!=='cae.library-vault.v1'||packet.account_id!==account||
+     !Array.isArray(packet.catalog?.items)||!Number.isFinite(Date.parse(packet.baseline_at||''))||
+     (packet.catalog.active_scope?.account_id&&packet.catalog.active_scope.account_id!==account))throw libraryError('VAULT_SCHEMA',reading);
+  if(packet.catalog.items.length>libraryMaxItems)throw libraryError('LIMIT',reading);
+  return packet;
+}
+function validateLibraryText(text,account){
+  if(typeof text!=='string')throw libraryError('VAULT_SCHEMA');
+  if(new TextEncoder().encode(text).byteLength>controlMaxBytes)throw libraryError('LIMIT');
+  let packet;try{packet=JSON.parse(text);}catch{throw libraryError('VAULT_SCHEMA');}
+  validateLibraryPacket(packet,account);return text;
+}
+function serializeLibraryPacket(packet,account){
+  validateLibraryPacket(packet,account);
+  const text=JSON.stringify(packet,null,2)+'\n';
+  if(new TextEncoder().encode(text).byteLength>controlMaxBytes)throw libraryError('LIMIT');
+  return text;
+}
+const api={schemaVersion,segment,allocate,fold,safeId,controlMaxBytes,libraryMaxItems,validateLibraryPacket,validateLibraryText,serializeLibraryPacket,
   rootManifest:'.cae/vault.json',
   workspaceRegistration:registration,
   providerClaimRoot:provider=>'.cae/writers/'+providerNamespace(provider),

@@ -1,3 +1,9 @@
+## v0.2.2 rev.10.1 (0.2.2.28) - Storage Contract Beta
+
+- #7/#10: pure provider-neutral scope, mutation intent, precondition and writer outcome contracts; distinguish unscoped legacy busy from verified workspace contention. Add bounded Library storage-failure observations, not new badge or lock policy.
+- #33: share v2 Library envelope/count validation and 16 MiB UTF-8 write bound with the control-file reader. Validate final post-link/post-merge and locally reconciled candidates before lifecycle, validate staged and direct indexed publications; preflight prospective catalog update before explicit Trash purge. Preserve last valid snapshot without truncation.
+- Initial mutation audit and Storage Port design; existing global Web Lock, claims, permissions and Vault v2 retained. No Claude adapter changes, no v3 migration. QA-0007 and CI are distinct acceptance gates.
+
 ## v0.2.2 rev.9.5 (0.2.2.27) - Resource Evidence Beta
 
 - #29: classify standalone Claude conversation-component images using observed MIME (including existing saved catalogs). Keep unproven Wiggle/file aliases as distinct metadata-only records. Preserve stronger representation metadata and placements on exact-ID merge; never deduplicate by filename/size.

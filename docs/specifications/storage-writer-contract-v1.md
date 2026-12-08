@@ -1,0 +1,37 @@
+# Storage & Writer Contract v1 — rev.10.1
+
+Status: initial design and pure value implementation in contracts/storage-writer.js. Not a full Storage Port or new lock protocol. #7, #10, #33; extends runtime-evidence-and-signals. Vault v2 remains authoritative.
+
+## Boundary and protocol
+
+The adapter supplies verified scope and normalized observations. Controllers own policy, capture, selection, scheduling, retry and requested mutation. Writer Coordinator owns admission, owner/session/operation evidence, release and recovery policy. Storage implementation owns physical root verification, logical-to-physical mapping, conditional publication and journal. UI, renderers and Activity do not grant authority.
+
+- Scope: workspace/registry/maintenance; opaque storage-issued rootKey, and provider + workspaceId for workspace. A syntactically valid key is not physical identity proof. Derivation, alias-handle equality, mixed-version barrier and acquisition order remain rev.10.2–3. No new root identity file in this revision.
+- Intent: operationId, operation enum, exact scope, bounded unique logical records, create/update/remove with explicit expectedRevision (null only for create). Logical IDs, not paths. Multi-scope coordination remains a later implementation; no implicit lock upgrade.
+- Outcome: correlated scope and operationId, typed status/reason, pendingWrite, requiresAction, optional retryAt. Committed/recovered/unchanged require verified transaction/revision evidence. Noncommitted results cannot carry commit authority. Validation is structural; trusted services must actually establish the identity and receipt. Consumers verify correlation with admitted intent. Unknown is not success.
+- Legacy failure observation: allowlisted fixed code/reason, not a verified outcome. VAULT_BUSY may mean global browser lock or uncertain claim. Do not infer exact scope contention, owner death, permission or user action. Library view exposes storageFailure/lastCode; clears transient evidence on successful step. No new ATT/STOP policy.
+
+## Proposed Storage Port
+
+| Operation | Input | Authority / result |
+| --- | --- | --- |
+| verifyRoot / bindScope | trusted handle or injected backend locator, verified logical scope | opaque identity + capability and compatibility evidence; passive reads never prompt |
+| readCommitted / enumerate | exact scope, logical record type/ID, bounded cursor | record/revision/coverage or typed missing/unknown/error |
+| prepare | validated intent, typed records/assets, expected revisions | bounded staged write set, not commit |
+| admit | scope/intent, owner/session/operation | scoped admission, retry, permission or review |
+| commit | admitted transaction, verified pin, expected revision | conditional publication, verify bytes/index, receipt or conflict |
+| recover | exact scoped journal/claim | idempotent reconciliation, retry, or ambiguity; no age-only takeover |
+| release | exact admitted operation | remove only verified own claim; separate release failure |
+| registry / maintenance | explicit scope/root, approved confirmation | short root registration/maintenance barrier as required |
+
+No unsupported atomic multi-file/distributed guarantees. Storage implementations are injected; physical v2 layout must not leak into generic controllers after migration. Existing concrete functions remain until parity tests pass. Provider/Storage Substitution is a later release gate.
+
+## v2 Library preflight (#33)
+
+Shared existing envelope check (schema, scoped account, item array/count, baseline timestamp, optional active account) and 15,000-item limit. Reader checks raw control-file bytes, 16 MiB; publisher checks exact UTF-8 including formatting/newline. Compact historical JSON can remain readable even when pretty serialization would exceed the cap. No truncation or implicit migration. New invalid/oversized packet rejected with VAULT_SCHEMA/LIMIT; typed resource_limit observation for the latter. Already unreadable snapshot is preserved, requires review.
+
+Post-link/post-merge candidate validated even if unchanged. Read-only local reconciliation and another validation precede absence/lifecycle decisions. After valid lifecycle work the resulting catalog is revalidated before publication. Later local metadata expansion can still reject the final publication after a lifecycle action based on complete valid preflight evidence; preserve journal/index evidence and previous committed catalog, no false successful snapshot. Fully transactional catalog + lifecycle publication remains later Storage Port work. Validate restored staged packet before lock, validate latest existing snapshot before overwrite, check direct indexed Library writes (including import), and prepare/validate prospective Library update before explicit purge removes bytes. Existing guarded commit, hash and local-edit protection retained.
+
+Recovery for existing oversized/corrupt snapshot: stop the affected Library monitor, preserve original bytes/indexes and backup, use read-only diagnostics; no automatic truncation or rewrite. Segmentation/repair requires reviewed migration. Keep prior valid snapshot and no absence advancement for a limited scan.
+
+Tests include exact item/UTF-8 limits, +1, invalid scope/schema, durable/direct invalid packet, valid previous snapshot and job lifecycle preflight. Combined enumeration/real near-limit scans, full Chromium UAT, and complete Storage Port implementation remain distinct coverage.

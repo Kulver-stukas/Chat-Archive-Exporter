@@ -1,0 +1,35 @@
+{
+  "version": "0.2.2.28",
+  "parent": "0be3ba1e5be69280d4c14fc732ac8a846fbfffee",
+  "runtimeCount": 160,
+  "changes": {
+    "manifest.json": {
+      "rev95": "dd22ebe3a94f6cf499289d17779b8bdb19d97a9e4d876d59d8cd3057dce53f21",
+      "candidate": "e0d458b4718a23a702dd2fd85478c51e15b28fa189d0fc1690aa4a2b6bfac203"
+    },
+    "contracts/storage-writer.js": {
+      "rev95": null,
+      "candidate": "e6bd69d35365bdffcb3dd4269a8bf9d06dc75c5b46ae90327133f48984ffe361"
+    },
+    "contracts/vault-layout.js": {
+      "rev95": "1bada585495fa3d543b1370c5bf09ff9f00f98f7cda37188f5ca1634089acaa3",
+      "candidate": "9b544e6b4c5947377c7c37b1c1a2c2999771e6d1e33f3898b44db87f15fed0c9"
+    },
+    "lib/vault.js": {
+      "rev95": "5d671fdb9e244b90e58c9f917431c9873212e95b96c0cad809047be21f686601",
+      "candidate": "89ab57597b0561d02bd01cb35b44c61dcafdbc51b6e73f1efffbdd56d104fd2b"
+    },
+    "lib/library-vault.js": {
+      "rev95": "2f60aee675e22bee10969463ba2391ab17fd39dc0262340a6e1a9efd008e234f",
+      "candidate": "b56c33ba56e38f532a052152b10c9c4aa8ccbb7dcb41e13e448910067231f519"
+    },
+    "lib/library-jobs.js": {
+      "rev95": "ce3e0e76f32565bf2ab8e7be14b3e3b725ec0c372c6ff47f1d67746b8dbf9f98",
+      "candidate": "cf74c20d5c4a5fc5b8fe2a32307f7287dd987260f52df310dcca57a6212ba9d7"
+    },
+    "worker.js": {
+      "rev95": "e4096f4d5a4423f2ae89bb1c25500bf4b4976022500293dadfef1a968989b999",
+      "candidate": "281d923a0b6981a920487447372c82724ea42027df360a1494ab4e68638e5daa"
+    }
+  }
+}
