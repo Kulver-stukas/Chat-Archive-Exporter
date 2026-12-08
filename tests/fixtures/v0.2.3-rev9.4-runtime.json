@@ -1,0 +1,59 @@
+{
+  "version": "0.2.2.26",
+  "parent": "8524bdf35d69740310f00a1efd3c6bbbf26cca1f",
+  "runtimeCount": 159,
+  "changes": {
+    "manifest.json": {
+      "rev93": "d8ad63ee0f66d6141a2aaaed68558b9438a258c174615060ba258a60f87fb2e5",
+      "candidate": "cc82af190c6c5f72ed04bdf970390fff1b7877d35aacfbe09de06832244c0c6e"
+    },
+    "lib/vault-access.js": {
+      "rev93": "318a94730aa7c5e8647c572669974c8db5126f4bfc35dab6df3edce3b7aa8edc",
+      "candidate": "2b31cdf4c33510632ce61f3af4e3cff3e2f57d570f3b2961075fae0d11e9c07c"
+    },
+    "lib/archive-jobs.js": {
+      "rev93": "018a7af505fdde14a016f95ee8bcbe0489da23ad1221251a26b7053746187545",
+      "candidate": "00ee69b70bf742000b09eeb9502ea95a8fe07bbca30418cef26784c1d4f22572"
+    },
+    "lib/background-services.js": {
+      "rev93": "9f9081d36e0ba1eb5418f7df7327854e903705537be6e48eb82fa46a6c1a7902",
+      "candidate": "c0e2b1121656a6a585419e16096adaec88f1ae53ac4630d9f2e44ff5e81921d4"
+    },
+    "lib/background-monitor.js": {
+      "rev93": "5ae66eaaf475a50ac3908fcb037a41cd6aef8469cc68c057240195825896bb9e",
+      "candidate": "bfc01c7da6f827ef2d648af78fdcc871ded8e7d58d4841ef6b8675c5aa817934"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev93": "e8f1cbca97989709df75dedf922066379df6e8103a66ec0e9a78e7dad28e8524",
+      "candidate": "abdda3152a45c1992fae7870ec73b4d5f49ec8b3c776964acbd3b02f74618749"
+    },
+    "lib/catalog-jobs.js": {
+      "rev93": "e0759b1fd5bf4b89ccbc6b26efc0ea93c67f02e39526dbb9a4ec28fdb7f678d5",
+      "candidate": "cc64dbf774548d37caabd06ce6f5903bed2ff790c94e6a11e02f9dca2c9b243e"
+    },
+    "lib/sync.js": {
+      "rev93": "b0587728deabedd956d1c23e71bd6f2785bfb37e1ffb8d39d916194267a00521",
+      "candidate": "24921c7c1dbd0ff3215d1ddf0d99000958626583e2de079da891dd12d13ec6a9"
+    },
+    "lib/library-jobs.js": {
+      "rev93": "3900aa28be037fb9f80b685e47719c5b6fe8ae6cf4a515b9d9788790a6a2ede0",
+      "candidate": "ce3e0e76f32565bf2ab8e7be14b3e3b725ec0c372c6ff47f1d67746b8dbf9f98"
+    },
+    "ui/state.js": {
+      "rev93": "fc0ccaf727928261bc6b030a56b0aeb48ae756e54e283ad4a9b279a243cd98a7",
+      "candidate": "ea81dcb700dfa5182d055020d8227acaf3f18a50c8aa226968547e7af364e561"
+    },
+    "ui/snapshot-vault.js": {
+      "rev93": "a31531d0ec1cd0c41ec0d49a80dfdb8a971741dd12d7b6ef5281bf31ffb7e027",
+      "candidate": "8a8c0a15ec831ca64581f9114158a32f74640a2ef805d9d5cbe0f853d9f2c676"
+    },
+    "panel.js": {
+      "rev93": "b14fcf730feca7015eab33eda85fe669d752c565a51644abfe1e2dcbe2a75b48",
+      "candidate": "ad39b7012aa1b1c1f06bbfb1437fa9a4da3b2fad3db19d9a5091d16cf4e898dd"
+    },
+    "ui/provider-shell.js": {
+      "rev93": "b3553b57ffbfceb0951b99460deb951a8acc5fe23afbcea3dd0e9895cbceac60",
+      "candidate": "36b56bff06b19bf905aa28d96ba6278dd89b9b12430de3842d2c094965403c7b"
+    }
+  }
+}

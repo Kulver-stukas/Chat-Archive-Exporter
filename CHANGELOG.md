@@ -1,3 +1,10 @@
+## v0.2.3 rev.9.4 (0.2.2.26) - Common Vault Recovery Beta
+
+- Issue #27: distinguish browser permission, saved workspace binding and background-job access. An already-granted retained handle with stale background state takes the repair route, not a mandatory folder picker.
+- Explicit recovery rechecks already-bound verified open workspaces sharing the same physical Vault. Skip foreign/unverified roots and missing bindings; no background prompts or new bindings.
+- Recover permission-blocked jobs with same-directory pins and preserve Stop/Pause, enrollment, unrelated cooldowns, accepted selections and existing writer guards. Clarify provider session status and add redacted recovery decision events.
+- rev.9.3 selection navigation accepted by maintainer; QA-0004-R had partial MCP coverage. QA-0005 and full regression remain separate gates.
+
 ## v0.2.3 rev.9.3 (0.2.2.25) - Common Selection Controller Beta
 
 - Issue #30: separate bulk chat, empty-project and resource selections from the active tab and inventory lifecycle; persist verified provider/workspace selections for the browser session.

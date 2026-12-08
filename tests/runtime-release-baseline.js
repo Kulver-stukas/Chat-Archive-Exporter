@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const rev93=require('./fixtures/v0.2.3-rev9.3-runtime.json'),rev93Paths=scan().sort();
+ const rev94=require('./fixtures/v0.2.3-rev9.4-runtime.json'),rev94Paths=scan().sort();
+ assert.equal(rev94Paths.length,rev94.runtimeCount,'Unexpected rev.9.4 runtime count');
+ for(const [p,h] of Object.entries(rev94.changes)){assert.notEqual(h.rev93,h.candidate);assert(rev94Paths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.9.4 recovery delta: '+p);}
+ const rev94Parent=p=>Object.hasOwn(rev94.changes,p)?rev94.changes[p].rev93:sha(p);
+ const rev93=require('./fixtures/v0.2.3-rev9.3-runtime.json'),rev93Paths=rev94Paths;
  assert.equal(rev93Paths.length,rev93.runtimeCount,'Unexpected rev.9.3 runtime count');
- for(const [p,h] of Object.entries(rev93.changes)){assert.notEqual(h.rev92,h.candidate);assert(rev93Paths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.9.3 selection delta: '+p);}
- const rev93Parent=p=>Object.hasOwn(rev93.changes,p)?rev93.changes[p].rev92:sha(p);
+ for(const [p,h] of Object.entries(rev93.changes)){assert.notEqual(h.rev92,h.candidate);assert(rev93Paths.includes(p));assert.equal(rev94Parent(p),h.candidate,'Unreviewed rev.9.3 selection delta: '+p);}
+ const rev93Parent=p=>Object.hasOwn(rev93.changes,p)?rev93.changes[p].rev92:rev94Parent(p);
  const rev92=require('./fixtures/v0.2.3-rev9.2-runtime.json'),rev92Paths=rev93Paths;
  assert.equal(rev92Paths.length,rev92.runtimeCount,'Unexpected rev.9.2 runtime count');
  for(const [p,h]of Object.entries(rev92.changes)){

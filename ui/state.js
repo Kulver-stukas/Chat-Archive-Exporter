@@ -31,7 +31,7 @@
       reconnectLabel:setup?'Set up Vault':dir?'Reconnect Vault':'Connect Vault',reconnectDisabled:!setup&&!verified,
       reconnectTitle:setup?'Open Vault setup in Settings.':verified?'Connect or restore this selected Vault.':'Verify the provider workspace first.',
       folderLabel:dir?'Vault: '+dir.name+' · '+({granted:'write access available',prompt:'browser confirmation required to write; queued work is retained',denied:'write access denied by the browser',error:'permission check failed',unsupported:'File System Access permission API unavailable'}[permission]||'checking access'):candidate?'A saved Vault is available. Connect it to the verified workspace.':'No directory handle selected. Choose the existing Vault to reconnect it.',
-      authorizeLabel:!dir?'Connect Vault':['error','unsupported'].includes(permission)||repair?'Reselect original Vault…':permission==='denied'?'Review Vault access…':'Restore Vault access…'};
+      authorizeLabel:!dir?'Connect Vault':permission==='unsupported'?'Reselect original Vault…':permission==='granted'&&repair?'Repair background access…':permission==='error'?'Retry Vault access…':permission==='denied'?'Review Vault access…':'Restore Vault access…'};
   }
   const noticeIds=['messageSelectionStatus','chatArchiveHint','librarySummary','configurationReadStatus','configurationRefreshStatus','restoreHint','trashListStatus','accessState','catalogStamp'];
   function monitorDiagnosticReport({provider,version,format,raw,vaultPermission,commandError}){

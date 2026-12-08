@@ -33,7 +33,7 @@
    assert(c);if(g!==generation)return;job=next;jobKnown=known;await trash.read();assert(c);if(g!==generation)return;controls();if(active.has(previous)&&known&&!active.has(job?.status))onCatalog?.().catch(()=>{});
    clearTimeout(poll);if(active.has(job?.status)||trash.snapshot().jobs.some(j=>j.active)||!known)poll=setTimeout(()=>refresh().catch(()=>{}),8000);
   }
-  async function completeBinding(c,h,original){
+  async function completeBinding(c,h,original,reuse=false){
    await verify();assert(c);
    // Recheck active pins immediately before changing an existing binding.
    // Unknown controller state is conservative, never permission to switch roots.
@@ -46,11 +46,12 @@
      original=previous;
     }
    }
-   await root.CAEVaultAccess.persist(V,c.scope.accountId,h,{check:()=>assert(c),original,locked:true});
+   if(reuse)h=await root.CAEVaultAccess.boundGranted(V,c.scope.accountId,h);
+   else await root.CAEVaultAccess.persist(V,c.scope.accountId,h,{check:()=>assert(c),original,locked:true});
    assert(c);dir=candidate=h;permission='granted';accessError=null;
    // The worker independently verifies and repairs durable job bindings. A
    // grant in this UI is not proof that the worker can access the directory.
-   try{const result=await command('CAE_VAULT_ACCESS_READY',c);if(result&&Object.hasOwn(result,'job')){job=result.job;jobKnown=true;}await onAccessReady?.();}finally{await root.CAEUIState.invalidateVault();}
+   try{const result=await command('CAE_VAULT_ACCESS_READY',c,{recoverLinked:true});if(result&&Object.hasOwn(result,'job')){job=result.job;jobKnown=true;}await onAccessReady?.();return result;}finally{await root.CAEUIState.invalidateVault();}
   }
   async function change(pick){
    const c=context();if(!c.scope||repairing)throw Error('Verify Workspace first.');
@@ -59,17 +60,19 @@
    // directory can be repaired. A remembered candidate has no write authority.
    const previous=dir,original=previous&&(pinned()||!jobKnown||monitorActive()==null||repairNeeded())?previous:null;
    if(pick&&pinned()&&!repairNeeded())throw Error('Pause monitoring and stop active jobs before changing the Vault.');
-   let h=dir||candidate;repairing=true;generation++;controls();
+   let h=dir||candidate;const action=pick?'pick':root.CAEVaultAccess.reconnectAction({dir,candidate,permission});
+   root.ChatArchiveVaultDiagnostics?.appendFor(descriptor.id,c.scope.accountId,'ui_vault_recovery',{panel:permission,stage:action}).catch(()=>{});
+   repairing=true;generation++;controls();
    try{
     if(pick){if(typeof showDirectoryPicker!=='function')throw Error('Folder picker unavailable. Open persistent Settings.');h=await showDirectoryPicker({mode:'readwrite',id:'chat-archive-exporter-vault'});}
-    else await root.CAEVaultAccess.grant(V,h);
-    assert(c);await completeBinding(c,h,pick?original:previous);
-    status('Vault write access granted; accepted jobs may resume.');
+    else if(action==='grant')await root.CAEVaultAccess.grant(V,h);
+    assert(c);const result=await completeBinding(c,h,pick?original:previous,action==='repair');
+    status(result?.failures?.length?'Vault permission granted; background recovery incomplete. See Access Diagnostics.':'Vault access verified; accepted jobs may resume.');
    }finally{repairing=false;await refresh().catch(()=>{});controls();}
    if(c.epoch===context().epoch&&!original&&h!==previous)onBindingChange?.();
   }
   async function choose(){return change(true);}
-  async function reconnect(){if(surface==='popup'&&!dir)return openSettings?.();if(!dir&&!candidate||['error','unsupported'].includes(permission)||repairNeeded()&&permission==='granted')return choose();return change(false);}
+  async function reconnect(){if(surface==='popup'&&!dir)return openSettings?.();return root.CAEVaultAccess.reconnectAction({dir,candidate,permission})==='pick'?choose():change(false);}
   async function submit(kind,idsOverride,{stay=false}={}){const c=context();if(!c.scope||repairing)throw Error('Verify Workspace and complete Vault connection first.');if(!dir||permission!=='granted'){route('settings');status('Choose or reconnect the Vault first.');return;}if(kind==='snapshot'&&fullReview!==c.epoch)throw Error('Review the full snapshot first.');if(kind==='snapshot'){fullReview=null;show('snapshotFullReview',false);}const chosenIds=kind==='selected'?[...(idsOverride||selected())]:undefined,chosenResources=kind==='resources'?structuredClone(resources?.()||[]):undefined,boundDir=dir;if(kind==='selected'&&!chosenIds.length||kind==='resources'&&!chosenResources.length)throw Error('Select verified items first.');await verify();assert(c);const current=await V.restoreWorkspaceDirectory(c.scope.accountId);if(!current)throw Error('Connect the Vault to this Workspace first.');await V.verifySameDirectory(current,boundDir);assert(c);if(dir!==boundDir)throw Error('Vault binding changed.');job=await command('CAE_SNAPSHOT_SUBMIT',c,{kind,currentId:c.scope.currentId,ids:chosenIds,resourceItems:chosenResources});controls();status('Manual Vault job accepted.');if(!stay){if(accepted)await accepted();else if(surface==='panel')route('monitor',false);}clearTimeout(poll);poll=setTimeout(()=>refresh().catch(()=>{}),2000);return job;}
   const download=(x,n)=>root.CAEUIDiagnosticExport.downloadJSON(descriptor.id,n,x);
   const button=(id,fn)=>$(id)?.addEventListener('click',()=>Promise.resolve().then(fn).catch(e=>status(String(e.message||e))));
