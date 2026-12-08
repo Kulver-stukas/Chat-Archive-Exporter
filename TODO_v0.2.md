@@ -17,6 +17,16 @@ The maintainer approved [the revised roadmap](docs/development/0.2.2-architectur
 
 Revision labels are gates, not allocated build numbers; split into independently tested slices. #25 optional PDF/DOCX and strict foreign-writer arbitration research may proceed separately. No schema or runtime changes in this checkpoint.
 
+## QA-0006 triage and architecture handoff — 2026-12-08
+
+See [sanitized QA triage](docs/development/0.2.2-rev9.5-QA-0006-triage.md) and [common runtime evidence/signals contract supplement](docs/specifications/runtime-evidence-and-signals.md). rev.9.5 field QA confirms Claude image classification and original/component distinction; exact aliases and lifecycle remain unverified. No fixture originals confirmed archived, so deletion/restore not attempted. Exact installed commit provenance unknown; profile/root operator-confirmed in the addendum. Do not mark #28/#29 or full UAT passed.
+
+- [ ] Defer Claude-specific original/Wiggle alias/artifact revision and SPA evidence investigation (#29/#35); common identity/coverage/outcome requirements remain rev.11–14. No speculative provider-specific implementation now.
+- [ ] Keep #28 ChatGPT generated-image discovery and lifecycle evidence open; common capture/lifecycle rev.12–13, then archived-original fixture QA. Distinguish category completeness from resource completeness.
+- [ ] rev.10.1 / proposed 0.2.2.28: #7 Phase A audit, Storage Port and writer result/coordination contract; #33 final packet reader/writer validation safety gate. Do not remove existing guards during audit. Record #34 cancellation/deadline contract and fix any reproduced unsafe mutation path without delaying common architecture for optional adapter coverage.
+- [ ] #10/#5: common typed current state vs historical Activity; scoped ATT/STOP/WAIT and recoverability, typed scan/hold/commit evidence and correlated counts. Start at rev.10 writer boundary; extend rev.12–14. No provider-specific badge logic.
+- [ ] Preserve all prior regression and UAT obligations; defer adapter functionality, not demonstrated scope/integrity risks. Track remaining authenticated QA and candidate provenance at RC.
+
 ## Historical checkpoint — rev.9.1 Capability Contract (0.2.2.23, 2026-12-07)
 
 The accepted sequence is documented in `docs/development/0.2.3-common-runtime-capabilities-plan.md`. This section supersedes the older milestone numbering and synthetic-third-provider release gate below. Stable `0.2.0.29` and the current two-provider behavior remain preservation baselines. See the rev.9.1 checkpoint notes and capability parity ledger in `docs/development/`.
