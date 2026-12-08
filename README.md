@@ -63,6 +63,8 @@ For developers, the architectural goal is to make provider adapters and storage 
 
 ## Release and development
 
+Development uses an independent QA and provider API research workflow in a designated test browser. Standing guidance is separated from build-specific assignments; authenticated-provider evidence complements automated regression. See [QA Engineer & Provider API Researcher](docs/QA_AND_PROVIDER_RESEARCH.md).
+
 The first non-Beta release is **v0.2.0.29**. The maintainer accepted it after field testing that included full account migration. The release records 111 of 121 native regression suites passing and identifies the ten outstanding failures. Complete Project lifecycle handling, verified legacy retirement and remaining personalization coverage are tracked separately. [Release notes and known limitations](release-notes/v0.2.0.29.md)
 
 For an unpacked installation, use the build from the matching GitHub release. For development, run `python3 tools/run_regression.py`. [Historical engineering backlog](TODO_v0.2.md) · [Released architecture](ARCHITECTURE_v0.2.0.md) · [Vault schema](VAULT_SCHEMA_V2.md) · [Changelog](CHANGELOG.md) · [Release procedure](RELEASING.md) · [Historical README](README-history.md)
