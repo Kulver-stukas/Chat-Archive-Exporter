@@ -1,5 +1,7 @@
 # v0.2 engineering backlog
 
+> **Development sequence updated 2026-12-08.** See the maintainer-approved [0.2.2 architecture completion roadmap](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/0.2.2-architecture-completion-roadmap.md) in the active development branch. It supersedes prospective milestone dates and sequencing below: complete the shared two-provider architecture, CSD and Storage Port on Vault v2 first; Vault v3 and a third provider follow in 0.2.3. This file retains the historical stable-release backlog.
+
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
 ## Stable baseline — 0.2.0.29 (2026-12-04)

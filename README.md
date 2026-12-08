@@ -47,8 +47,22 @@ CAE is an independent open-source Manifest V3 extension for Chromium browsers, i
 
 Processing takes place in your browser. CAE has no developer-operated archive server, advertising or analytics. Account and project Memory are excluded. CAE does not change provider settings or delete provider content. The archive is unencrypted. Protect its folder as you would the original conversations. Native Spaces, Pages and Sites are outside this release’s scope. Plugin and connector inventories describe available references and metadata. CAE is independent of OpenAI. [Privacy policy](PRIVACY.md)
 
+## Development roadmap
+
+The released extension currently supports ChatGPT. A two-provider development build (ChatGPT and Claude) is being consolidated into a provider-neutral architecture; it is not yet the stable Chrome Web Store release.
+
+| Milestone | Development goal |
+| --- | --- |
+| **0.2.2 — Shared Core** | Complete the two-provider extension with one capability-driven UI, capture/export and monitoring pipeline, independent workspace write coordination and a portable Common Structured Document (CSD). Keep existing Vault v2 archives compatible. |
+| **0.2.3 — Portable Vault and provider expansion** | Introduce Vault Schema v3 with canonical CSD records and recoverable migration, then integrate a third provider through the established adapter contracts. |
+| **Later 0.3.x — Archive & Research** | Develop independent offline archive readers, exploration and research tools on top of the portable data format. |
+
+For developers, the architectural goal is to make provider adapters and storage implementations replaceable without rewriting common controllers. CSD should preserve supported conversation structure, source references, native document revisions and verified resource relationships, and render to Markdown, HTML or JSON without a live provider session. Both real-provider acceptance tests and provider/storage substitution tests are required before the next milestone. New capabilities remain subject to the evidence available from each provider.
+
+[Detailed engineering roadmap](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/0.2.2-architecture-completion-roadmap.md) · [Writer coordination (#7)](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/7) · [CSD & Portable Core (#31)](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/31) · [Vault v3 (#26)](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/26) · [Product direction](MANIFESTO.md)
+
 ## Release and development
 
 The first non-Beta release is **v0.2.0.29**. The maintainer accepted it after field testing that included full account migration. The release records 111 of 121 native regression suites passing and identifies the ten outstanding failures. Complete Project lifecycle handling, verified legacy retirement and remaining personalization coverage are tracked separately. [Release notes and known limitations](release-notes/v0.2.0.29.md)
 
-For an unpacked installation, use the build from the matching GitHub release. For development, run `python3 tools/run_regression.py`. [Roadmap](TODO_v0.2.md) · [Architecture](ARCHITECTURE_v0.2.0.md) · [Vault schema](VAULT_SCHEMA_V2.md) · [Changelog](CHANGELOG.md) · [Release procedure](RELEASING.md) · [Historical README](README-history.md)
+For an unpacked installation, use the build from the matching GitHub release. For development, run `python3 tools/run_regression.py`. [Historical engineering backlog](TODO_v0.2.md) · [Released architecture](ARCHITECTURE_v0.2.0.md) · [Vault schema](VAULT_SCHEMA_V2.md) · [Changelog](CHANGELOG.md) · [Release procedure](RELEASING.md) · [Historical README](README-history.md)

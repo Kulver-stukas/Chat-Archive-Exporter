@@ -1,5 +1,7 @@
 # Chat Archive — Product Manifesto
 
+> **Engineering sequence update — 2026-12-08.** The product direction remains a draft. The maintainer-approved [development roadmap](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/0.2.2-architecture-completion-roadmap.md) now separates the 0.2.2 common architecture and portable CSD gate from 0.2.3 Vault v3 canonical persistence, recoverable migration and third-provider integration. Section 8 records the earlier product-level sequence; the accepted roadmap controls current engineering priorities. No implementation dates or commercial commitments are implied.
+
 **Draft v0.1 · 2026-12-06 · Proposed product direction, not a release announcement**
 
 ## 1. Purpose
