@@ -1,7 +1,7 @@
 importScripts('contracts/capability-catalog.js','contracts/capabilities.js','contracts/provider.js','providers/chatgpt/capabilities.js','providers/claude/capabilities.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js');
 importScripts('contracts/resources.js','contracts/storage-writer.js','contracts/vault-layout.js','providers/chatgpt/storage-profile.js','providers/claude/storage-profile.js','providers/chatgpt/job-profile.js','providers/claude/job-profile.js','lib/legacy-background-inventory.js','lib/legacy-library-scan.js','lib/job-transport.js','lib/archive-job-runtime.js');
 importScripts('lib/export-selection.js','lib/export-preferences.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js','lib/normalize.js','providers/chatgpt/config-inventory.js','lib/hash.js','lib/paths.js','lib/configuration-document.js','providers/chatgpt/configuration-profile.js','providers/chatgpt/project-metadata.js','lib/configuration-reader.js','lib/configuration-writer.js','lib/sources.js',
-  'lib/vault.js','lib/vault-access.js','lib/portable-preferences.js','providers/chatgpt/legacy-v1.js','lib/vault-import-v1.js','lib/vault-onboarding.js','lib/workspace-activity.js','lib/vault-transfer.js','lib/sync-policy.js','lib/sync-spool.js','lib/sync-rpc.js','lib/vault-context.js','lib/vault-diagnostics.js','lib/sync.js','lib/tab-bootstrap.js','lib/manual-store.js','lib/manual-attachments.js','lib/manual-jobs.js','lib/trash-index.js','lib/trash-jobs.js',
+  'lib/writer-coordinator.js','lib/vault.js','lib/vault-access.js','lib/portable-preferences.js','providers/chatgpt/legacy-v1.js','lib/vault-import-v1.js','lib/vault-onboarding.js','lib/workspace-activity.js','lib/vault-transfer.js','lib/sync-policy.js','lib/sync-spool.js','lib/sync-rpc.js','lib/vault-context.js','lib/vault-diagnostics.js','lib/sync.js','lib/tab-bootstrap.js','lib/manual-store.js','lib/manual-attachments.js','lib/manual-jobs.js','lib/trash-index.js','lib/trash-jobs.js',
   'providers/chatgpt/library-inventory.js','lib/library-policy.js','lib/library-store.js','lib/library-vault.js','lib/library-jobs.js','lib/resource-catalog.js','lib/workspace-snapshot.js');
 importScripts('contracts/background.js','lib/background-host.js','lib/background-monitor.js','lib/background-activity.js','providers/chatgpt/background-profile.js','providers/claude/background-profile.js','lib/background-services.js');
 importScripts('providers/chatgpt/activity-profile.js','providers/claude/activity-profile.js','lib/activity-hub.js','lib/network-activity.js','lib/catalog-jobs.js','lib/archive-jobs.js','lib/capability-runtime.js','contracts/status.js','lib/common-activity.js');
@@ -29,6 +29,7 @@ function caeMessageContext(sender) {
   return '';
 }
 
+const rootBridgeReason=e=>globalThis.ChatArchiveJobTransport?.bridgeReason?.(e?.bridgeReason)??null;
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const context=caeMessageContext(sender);
   if(!context||message?.target)return false;
@@ -55,11 +56,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if(message?.type==='CAE_ARCHIVE_JOB'){
     if(context!=='ui')return false;
-    Promise.resolve().then(()=>archiveJobs.command(message.kind,message.action,message.options||{})).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code}));return true;
+    Promise.resolve().then(()=>archiveJobs.command(message.kind,message.action,message.options||{})).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code,bridgeReason:rootBridgeReason(e)}));return true;
   }
   if(context==='ui'||context==='chat'&&message.type==='CAE_MANUAL_QUICK'){
     const run=archiveJobs.compatibility(message,{context,sender,activeTab:async()=>(await chrome.tabs.query({active:true,lastFocusedWindow:true}))[0]?.id});
-    if(run){Promise.resolve().then(run).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code}));return true;}
+    if(run){Promise.resolve().then(run).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code,bridgeReason:rootBridgeReason(e)}));return true;}
   }
   if(message?.type?.startsWith('CAE_ONBOARDING_')){
     if(context!=='ui')return false;

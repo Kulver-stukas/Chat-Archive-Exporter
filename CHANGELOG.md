@@ -1,3 +1,9 @@
+## v0.2.2 rev.10.2 (0.2.2.29) - Common Writer Coordinator Beta
+
+- #7: extract shared local Web Lock and persistent claim coordination, registration and maintenance barriers, installation identity and writer diagnostics into lib/writer-coordinator.js. Retain existing lock names, scope, claim schema, recovery policy and public writer facade. Storage retains physical registry/index/journal/transaction code.
+- #27/#10: preserve allowlisted ensure failure reasons in common worker/polling diagnostics, distinguish RPC disconnect and timeout, retain BRIDGE_UNAVAILABLE in Activity, clear obsolete polling UI command errors after verified status. Failed fresh status is not verified cached state.
+- QA-0008 and reusable operator/destructive-scope protocol; record MCP restart/reconnect after upgrade and explicit disposable fixture deletion/purge authority. #28/#29/#31/#35 remain deferred; no provider adapter changes, no new locks, no fingerprints or auto claim cleanup, no v3 migration.
+
 ## v0.2.2 rev.10.1 (0.2.2.28) - Storage Contract Beta
 
 - #7/#10: pure provider-neutral scope, mutation intent, precondition and writer outcome contracts; distinguish unscoped legacy busy from verified workspace contention. Add bounded Library storage-failure observations, not new badge or lock policy.

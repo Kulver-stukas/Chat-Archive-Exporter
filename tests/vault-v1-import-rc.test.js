@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/vault.js","lib/library-vault.js","lib/vault-integrity.js","providers/chatgpt/legacy-v1.js","lib/vault-import-v1.js","lib/portable-preferences.js","lib/export-selection.js","providers/chatgpt/job-profile.js","lib/markdown-primitives.js","providers/chatgpt/markdown-profile.js","lib/csd-markup.js", "lib/structured-document.js", "lib/csd-core.js", "lib/csd-preview.js", "lib/markdown.js","lib/normalize.js","providers/chatgpt/library-inventory.js","lib/library-policy.js","lib/vault-onboarding.js"];
+const paths=["contracts/resources.js","contracts/vault-layout.js","providers/chatgpt/storage-profile.js","lib/hash.js","lib/writer-coordinator.js","lib/vault.js","lib/library-vault.js","lib/vault-integrity.js","providers/chatgpt/legacy-v1.js","lib/vault-import-v1.js","lib/portable-preferences.js","lib/export-selection.js","providers/chatgpt/job-profile.js","lib/markdown-primitives.js","providers/chatgpt/markdown-profile.js","lib/csd-markup.js", "lib/structured-document.js", "lib/csd-core.js", "lib/csd-preview.js", "lib/markdown.js","lib/normalize.js","providers/chatgpt/library-inventory.js","lib/library-policy.js","lib/vault-onboarding.js"];
 const code=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 const run=async function runCommonWriterFixture(code){
   'use strict';
@@ -51,6 +51,7 @@ const run=async function runCommonWriterFixture(code){
     const init=(path,extra={})=>{const m={exports:{}};new Function('globalThis','module','TextEncoder','TextDecoder','Blob','navigator','structuredClone',...Object.keys(extra),code[path])(root,m,Enc,Dec,File,nav,clone,...Object.values(extra));return m.exports;};
     init('contracts/resources.js');init('contracts/vault-layout.js');const storage=init('providers/chatgpt/storage-profile.js');const hash=init('lib/hash.js');
     const P={...storage,inertFilename:n=>n+'.cae-file',safe:(n)=>String(n)};root.ChatArchivePaths=P;
+    init('lib/writer-coordinator.js');
     return {V:init('lib/vault.js',{ChatArchiveHash:hash,ChatArchivePaths:P}),H:hash,root};
   }
 
