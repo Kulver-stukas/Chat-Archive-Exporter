@@ -13,7 +13,7 @@
     },
     "lib/vault.js": {
       "rev103": "fabf30b8ffe403d0a43e77c75a76eb9e7416a3d4e34e084b3946a6254f004bc1",
-      "candidate": "ecf66cd6940651a31d744ac6439436cabba5b8ec4eb8f5faec3f800bf734945"
+      "candidate": "ecf66cd6940651a31d744ac643943e6cabba5b8ec4eb8f5faec3f800bf734945"
     },
     "lib/workspace-snapshot.js": {
       "rev103": "e5b06ad67b7eb8082e57204c0b7af987e727d3f703a98443198b1cecf2b26ec4",

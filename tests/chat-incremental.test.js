@@ -22,7 +22,7 @@ const {createEnvironment}=require('./manual-fixtures');
   assert.equal(first.updated,item.updated);assert.equal(first.listed_updated_ms,Date.parse(item.updated));
   assert(Number.isFinite(Date.parse(first.saved_at)));assert.equal(first.sha256,sha(await e.read(path)));
   await restart();assert.equal((await decide(item)).action,'skip','repeat needs no detail fetch across sessions');
-  assert.equal((await decide({...item,title:'Chat\n'})).action,'skip','trailing newline must match Markdown title');
+  assert.equal((await v.decideChat({...item,title:'Chat\n'},{key,path})).action,'skip','trailing newline must match Markdown title');
   assert.equal((await save(item,md(item).replace('2026-11-09T17:40:15.442Z','2026-12-09T08:56:55.792Z'))).status,'recovered','volatile export timestamp alone must not rewrite verified bytes');
   assert.equal((await ledger()).chats[item.id].sha256,first.sha256);
   assert.equal((await ledger()).chats[item.id].exported,first.exported);
