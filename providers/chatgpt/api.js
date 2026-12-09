@@ -7,8 +7,8 @@
   if(!provider)throw Error('ChatGPT provider not registered.');
   const accountInfo=provider.accountInfo;
   const {getSession,getJSON,sleep}=globalThis.ChatArchiveChatGPTHttp.createClient(provider);
-  async function status(force = false) {
-    const s = await getSession(force);
+  async function status(force = false,signal) {
+    const s = await getSession(force,signal);
     return { ...accountInfo(s), user: s?.user?.email || '', origin: location.origin,
       currentId: provider.conversationId(location.pathname) };
   }
@@ -485,13 +485,13 @@
   async function sourceLocation(fileId, projectId, expectedAccountId, signal, background = false) {
     if (!/^file[_-][a-zA-Z0-9_-]{1,120}$/.test(fileId || '') || !/^g-p-[a-zA-Z0-9-]{1,120}$/.test(projectId || ''))
       throw new Error('Invalid source/project identifier.');
-    if (signal?.aborted) throw new Error('Source request cancelled.');
-    const session = await getSession();
+    if (signal?.aborted) throw Object.assign(Error('Source request cancelled.'),{code:'CANCELLED'});
+    const session = await getSession(false,signal);
     const scope = accountInfo(session);
     if (expectedAccountId && expectedAccountId !== scope.accountId) throw new Error('Workspace changed; source download stopped.');
     const data = await getJSON(`/backend-api/files/download/${encodeURIComponent(fileId)}?gizmo_id=${encodeURIComponent(projectId)}&inline=false`, 0, { signal, background, expectedAccountId });
     if (typeof data?.download_url !== 'string' || !data.download_url) throw new Error('API did not return a source download URL.');
-    const freshSession = await getSession();
+    const freshSession = await getSession(false,signal);
     if (scope.accountId && scope.accountId !== accountInfo(freshSession).accountId) throw new Error('Workspace changed; source download stopped.');
     const headers = { Authorization: `Bearer ${freshSession.accessToken}` };
     if (scope.accountId) headers['ChatGPT-Account-Id'] = scope.accountId;
@@ -502,7 +502,7 @@
   // Manual, read-only inventory. This function never requests download URLs,
   // file bytes, Memory, adjacent accounts, or project source content.
   async function libraryInventory(expectedAccountId, progress = () => {}, options = {}) {
-    const initial = await status(true);
+    const initial = await status(true,options.signal);
     if (!initial.observed || !initial.accountId || initial.accountId !== expectedAccountId)
       throw new Error('A verified active workspace is required for Library inventory.');
     const I = window.ChatArchiveChatGPTLibraryInventory;
@@ -516,7 +516,7 @@
     };
     const mark = (part, message) => progress({phase:'library',detail:message,component:part});
     const fetchScoped = path => {
-      if(options.signal?.aborted)throw new Error('Library inventory cancelled.');
+      if(options.signal?.aborted)throw Object.assign(Error('Library inventory cancelled.'),{code:'CANCELLED'});
       return getJSON(path,0,{expectedAccountId,verifyFreshScope:true,signal:options.signal});
     };
     const MAX_PAGES = 120, MAX_NODES = 15000, MAX_FOLDERS = 700, MAX_DETAILS = 1200;
@@ -729,13 +729,13 @@
       }
       if(i%12===0||i+batch.length===chosen.length)
         mark('descriptors',`File origins: ${Math.min(i+batch.length,chosen.length)}/${chosen.length} checked`);
-      if(!stopEnrichment && i+batch.length<chosen.length)await sleep(100);
-      if(options.signal?.aborted)throw Error('Library inventory cancelled.');
+      if(!stopEnrichment && i+batch.length<chosen.length)await sleep(100,options.signal);
+      if(options.signal?.aborted)throw Object.assign(Error('Library inventory cancelled.'),{code:'CANCELLED'});
     }
     collections.descriptors.skipped+=Math.max(0,chosen.length-collections.descriptors.attempted);
     if(collections.descriptors.skipped)collections.descriptors.status='partial';
-    if(options.signal?.aborted)throw new Error('Library inventory cancelled.');
-    const end=await status(true);
+    if(options.signal?.aborted)throw Object.assign(Error('Library inventory cancelled.'),{code:'CANCELLED'});
+    const end=await status(true,options.signal);
     if(!end.observed||end.accountId!==expectedAccountId)throw new Error('Workspace changed during library inventory; results discarded.');
     const catalog=I.linkCatalog(I.buildCatalog(nodes,images,details),projectRefs);
     collections.project_links.matched=catalog.project_source_refs.matched;
@@ -841,7 +841,7 @@
     const I=window.ChatArchiveChatGPTLibraryInventory;
     const check=async()=>{
       if(signal?.aborted)throw Object.assign(Error('Library operation stopped.'),{code:'CANCELLED'});
-      const s=await status(true);
+      const s=await status(true,signal);
       if(!s.observed||!expectedAccountId||s.accountId!==expectedAccountId)
         throw Object.assign(Error('Workspace changed; Library operation paused.'),{code:'WORKSPACE_CHANGED'});
       return s;
@@ -915,13 +915,13 @@
     const conversationFile=conversationId&&typeof fileId==='string'&&/^file[_-][a-zA-Z0-9_-]{1,120}$/.test(fileId);
     if((!window.ChatArchiveChatGPTLibraryInventory.goodFile(fileId)&&!conversationFile)||!expectedAccountId)throw Error('Invalid Library file identifier.');
     if(conversationId&&!/^[a-zA-Z0-9_-]{10,100}$/.test(conversationId))throw Error('Invalid conversation identifier.');
-    const before=await status(true);
+    const before=await status(true,signal);
     if(!before.observed||before.accountId!==expectedAccountId)throw Object.assign(Error('Workspace changed.'),{code:'WORKSPACE_CHANGED'});
     if(context?.nativeLibraryId){
       if(!/^libfile_[A-Za-z0-9_-]{8,140}$/.test(context.nativeLibraryId))throw Error('Invalid native report Library ID.');
       const data=await getJSON('/backend-api/files/library/files/'+encodeURIComponent(context.nativeLibraryId)+'/deep-research',0,{expectedAccountId,verifyFreshScope:true,signal});
       const warnings=[],markdown=ChatArchiveChatGPTNormalize.nativeResearchMarkdown(data,warnings);
-      const fresh=await status(true);if(!fresh.observed||fresh.accountId!==expectedAccountId)throw Object.assign(Error('Workspace changed.'),{code:'WORKSPACE_CHANGED'});
+      const fresh=await status(true,signal);if(!fresh.observed||fresh.accountId!==expectedAccountId)throw Object.assign(Error('Workspace changed.'),{code:'WORKSPACE_CHANGED'});
       return {nativeMarkdown:markdown,warnings};
     }
     const project=context?.projectId||'';
@@ -932,7 +932,7 @@
     const j=await getJSON('/backend-api/files/download/'+encodeURIComponent(fileId)+suffix,0,
       {expectedAccountId,verifyFreshScope:true,signal});
     if(typeof j?.download_url!=='string'||!j.download_url)throw Error('No original download URL returned.');
-    const session=await getSession(true),after=accountInfo(session);
+    const session=await getSession(true,signal),after=accountInfo(session);
     if(!after.observed||after.accountId!==expectedAccountId)throw Object.assign(Error('Workspace changed.'),{code:'WORKSPACE_CHANGED'});
     return {downloadUrl:j.download_url,origin:location.origin,
       headers:{Authorization:`Bearer ${session.accessToken}`,'ChatGPT-Account-Id':expectedAccountId}};
@@ -961,8 +961,8 @@
     const N=globalThis.ChatArchiveChatGPTNormalize,E=globalThis.ChatArchiveExportSelection;
     if(!N||!E)fail('ATTACHMENT_UNAVAILABLE','Attachment helpers are unavailable. Reload the ChatGPT tab.');
     const check=async()=>{
-      if(signal?.aborted)fail('SOURCE_ABORTED','Attachment request cancelled.');
-      const s=await status(true);
+      if(signal?.aborted)fail('CANCELLED','Attachment request cancelled.');
+      const s=await status(true,signal);
       if(!s.observed||s.accountId!==expectedAccountId)fail('WORKSPACE_CHANGED','Workspace changed; attachment download stopped.');
     };
     await check();
@@ -1005,9 +1005,9 @@
       await check();
       if(j?.status==='error'||typeof j?.download_url!=='string'||!j.download_url)
         fail('ATTACHMENT_UNAVAILABLE','The generated file is unavailable or its sandbox has expired.');
-      const session=await getSession(true),scope=accountInfo(session);
+      const session=await getSession(true,signal),scope=accountInfo(session);
       if(!scope.observed||scope.accountId!==expectedAccountId)fail('WORKSPACE_CHANGED','Workspace changed; attachment download stopped.');
-      if(signal?.aborted)fail('SOURCE_ABORTED','Attachment request cancelled.');
+      if(signal?.aborted)fail('CANCELLED','Attachment request cancelled.');
       return {downloadUrl:j.download_url,origin:location.origin,
         headers:{Authorization:`Bearer ${session.accessToken}`,'ChatGPT-Account-Id':expectedAccountId}};
     } catch(e){

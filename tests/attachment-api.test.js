@@ -114,7 +114,7 @@ function environment(){
   e=environment();e.resolverBody={status:'error',error_code:'ace_pod_expired',error_message:'PRIVATE-RESPONSE'};
   await assert.rejects(e.api.attachmentLocation(e.sandbox(),A),x=>x.code==='ATTACHMENT_UNAVAILABLE'&&!x.message.includes('PRIVATE'));
   e=environment();const abort=new AbortController();abort.abort();
-  await assert.rejects(e.api.attachmentLocation(e.file(),A,abort.signal),x=>x.code==='SOURCE_ABORTED');
+  await assert.rejects(e.api.attachmentLocation(e.file(),A,abort.signal),x=>x.code==='CANCELLED');
   assert.equal(e.calls.length,0);
   assert(!e.calls.some(x=>/memory|memories|accounts\/check|\/backend-api\/pages/.test(x.path)));
   console.log('PASS: exact attachment binding, original file/sandbox resolvers, active branch/workspace guards, safe unavailable outcomes and cancellation');

@@ -34,6 +34,14 @@
     "panel.js": {
       "rev104": "d6530f84ecfb59731f80f9ff44d042fb63154e9dfc573bd3919b5f1631d6586a",
       "candidate": "c1a5244926968dadd2554acd288f6415a2d6ba639a58e69c2f7c377d9aba489e"
+    },
+    "providers/chatgpt/http.js": {
+      "rev104": "31d9562a2c59e10ac55c4d5b437743ef74262d4024bb90e4cac104ab04dafeb1",
+      "candidate": "2b0cdd20364b4b8cc2d30bd47d11a9b55e8ac23aa2c7f5eb9638eadf72f0282c"
+    },
+    "providers/chatgpt/api.js": {
+      "rev104": "229cf1b6b62456f014f232bf75f4ccec5593377e3499ccd89d751fad22423bed",
+      "candidate": "30a7df20e91cf535c42ae7ee6cd0db00eb6800c006d6153e2786a5eb786d60cf"
     }
   }
 }
