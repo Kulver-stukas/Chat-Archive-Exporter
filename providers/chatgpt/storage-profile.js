@@ -81,7 +81,7 @@
     return {prefix,folder,projectPath,gptPath,chatPath(item){
       const base=gptId(item.gptId)?gptPath(item.gptId,item.gptName):projectPath(item.projectId,item.project);
       const parent=item.archived===true?prefix+'/Archived/Chats/'+base.slice(prefix.length+1):base;
-      return parent+'/'+safe(item.title||'Untitled chat',100)+' ['+safe(item.id,80)+'].md';
+      return parent+'/'+safe(normalizeChatTitle(item.title)||'Untitled chat',100)+' ['+safe(item.id,80)+'].md';
     }};
   }
   function chatTimestamp(value) {
@@ -95,11 +95,13 @@
     const ms = Date.parse(String(value));
     return Number.isFinite(ms) ? ms : null;
   }
+  // Match the Markdown frontmatter representation; keep actual title changes.
+  const normalizeChatTitle=value=>String(value??'').replace(/[\r\n]+/g,' ').trim();
   function chatFingerprint(chat) {
     const updated = chatTimestamp(chat?.updated);
     if (updated === null || !chat?.id) return null; // Never infer unchanged from created_at alone.
     return JSON.stringify({ id: String(chat.id), updated_ms: updated,
-      title: String(chat.title || ''), project_id: canonical(chat.projectId || ''),
+      title: normalizeChatTitle(chat.title), project_id: canonical(chat.projectId || ''),
       archived:Boolean(chat.archived),gpt_id:gptId(chat.gptId||''),
       gpt_name:String(chat.gptName||'') });
   }
@@ -107,15 +109,20 @@
     const match = String(fields?.source || '').match(/\/g\/(g-p-[a-f0-9]{32})(?:[-/]|$)/i);
     return match ? canonical(match[1]) : '';
   }
-  function sameChatRevision(item,previous){
+  function revisionDifferences(item,previous){
     const listed=chatTimestamp(item?.updated);
-    if(!previous||listed===null)return false;
-    return String(item.title||'')===previous.title&&canonical(item.projectId||'')===canonical(previous.project_id||'')&&
-      (typeof item.archived!=='boolean'||Boolean(item.archived)===Boolean(previous.archived))&&
-      (!item.gptId||gptId(item.gptId)===gptId(previous.gpt_id))&&
-      (!item.gptName||String(item.gptName)===String(previous.gpt_name||''))&&
-      (previous.listed_updated_ms===listed||(previous.updated_ms!==null&&previous.updated_ms!==undefined&&listed<=previous.updated_ms));
+    if(!previous)return ['unindexed'];
+    if(!item)return ['updated'];
+    const fields=[];
+    if(listed===null||!(previous.listed_updated_ms===listed||(previous.updated_ms!==null&&previous.updated_ms!==undefined&&listed<=previous.updated_ms)))fields.push('updated');
+    if(normalizeChatTitle(item.title)!==normalizeChatTitle(previous.title))fields.push('title');
+    if(canonical(item.projectId||'')!==canonical(previous.project_id||''))fields.push('project_id');
+    if(typeof item.archived==='boolean'&&Boolean(item.archived)!==Boolean(previous.archived))fields.push('archived');
+    if(item.gptId&&gptId(item.gptId)!==gptId(previous.gpt_id))fields.push('gpt_id');
+    if(item.gptName&&String(item.gptName)!==String(previous.gpt_name||''))fields.push('gpt_name');
+    return fields;
   }
+  function sameChatRevision(item,previous){return revisionDifferences(item,previous).length===0;}
   // Reconstruct identity only from a scoped committed receipt's opaque key,
   // never from a filename or the current contents of a Library document.
   function maintenanceSourceIdentity(key,path,prefix,account,containers){
@@ -128,7 +135,7 @@
     return {project_id:project,file_id:m[2]};
   }
   const api=Object.freeze({providerId,folderName,controlFolder,validAccount,validPrefix,registrationPath,resourceIndexPath,claimDir,workspaceSchema,indexSchema,workspaceSpec,containerSpec,containerSpecs,knownProjects,
-    resourcePath,resourceKeys,localResourceTrash:true,maintenanceSourceIdentity,canonical,isProject,isGPT,gptId,gptLabel,createLayout,chatTimestamp,chatFingerprint,projectFromHeader,sameChatRevision});
+    resourcePath,resourceKeys,localResourceTrash:true,maintenanceSourceIdentity,canonical,isProject,isGPT,gptId,gptLabel,createLayout,chatTimestamp,chatFingerprint,projectFromHeader,normalizeChatTitle,revisionDifferences,sameChatRevision});
   root.ChatArchiveStorageProfile=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

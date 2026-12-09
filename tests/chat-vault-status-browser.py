@@ -20,7 +20,7 @@ with sync_playwright() as p:
  page.locator('#modeAll').click();page.wait_for_function("document.querySelectorAll('.chat-row').length===4 && document.querySelectorAll('.chat-checkbox[data-archived=true]').length===2")
  assert page.locator('.chat-row').filter(has_text='Provider archived only').locator('.item-badge').count()==0
  assert 'ChatGPT archive' in page.locator('.chat-row').filter(has_text='Provider archived only').inner_text()
- assert 'update pending' in page.locator('.chat-row').filter(has_text='Older copy').inner_text()
+ assert 'update available' in page.locator('.chat-row').filter(has_text='Older copy').inner_text()
  page.locator('#chatArchived').select_option('archived');assert page.locator('.chat-row').count()==2
  assert 'Manual saved' in page.locator('#groupList').inner_text() and 'Background saved' in page.locator('#groupList').inner_text()
  page.locator('#chatArchived').select_option('active');assert page.locator('.chat-row').count()==2

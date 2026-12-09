@@ -1,3 +1,11 @@
+## v0.2.2 rev.10.4 (0.2.2.31) - Selection & Resource Reconciliation Beta
+
+- Submit only the verified subset of selected chats, Projects and resources; retain selection intent and explicitly identify omitted/unverified rows. Keep workspace-bound validation.
+- Normalize ChatGPT title comparison and fingerprints to Markdown title representation. Preserve identical indexed payloads when only the export timestamp differs; retain local-edit and lifecycle protections.
+- Distinguish Claude conversation completeness, decoded resource-reference coverage, inventory availability and unverified original retrieval. A fresh verified read with known references can reconcile canonical text without claiming original retrieval; genuine reference downgrades retain a partial candidate. Historical PartialChats remain intact.
+- Describe outdated revisions as update available, refresh the saved index after terminal manual export and add bounded revision-field and scheduler diagnostics.
+- No new permissions, Vault schema migration or change to Scoped Writer coordination. Browser UAT, independent retry of missing external illustrations and separate performance evaluation remain open.
+
 ## v0.2.2 rev.10.3 (0.2.2.30) - Scoped Writer Beta
 
 - #7: local lock scope is verified root + provider + workspace; separate shared root admission and exclusive root maintenance, short registry lock. Preserve old global lock as shared/exclusive mixed-version barrier. Unknown physical identity remains conservative. No Vault format migration.

@@ -22,7 +22,7 @@
   return {projectId:chosen.id,projectMembershipKnown:chosen.known,archiveStateKnown:!(a!==null&&b!==null&&a!==b)&&(a!==null||b!==null),archived:(a??b)===true};
  }
  const nonnegative=x=>Number.isSafeInteger(x)&&x>=0?x:null;
- function fileResource(f,m,chatId,org,attachment=false){const fid=attachment?f.id:f.file_uuid;if(!uuid(fid))return null;
+ function fileResource(f,m,chatId,org,attachment=false){const fid=attachment?f?.id:f?.file_uuid;if(!uuid(fid))return null;
   const size=nonnegative(attachment?f.file_size:f.size_bytes),mime=str(attachment?f.file_type:f.media_type)||null;
   const original=(!attachment&&uuid(org)&&f.original_asset?.url==='/api/organizations/'+org+'/files/'+fid+'/contents'&&size!==null&&!!mime);
   const extracted=attachment&&typeof f.extracted_content==='string'&&(f.extracted_content.length>0||size===0);
@@ -48,11 +48,11 @@
     else warn('Unsupported content block.','resources');
    }
    if(!parts.length&&str(m.text))add(m.text);if(body.some(t=>/https:\/\/claude\.ai\/artifact\//.test(t)))warn('Native Claude document linked; original representation not yet resolved.');flush();
-   const files=[...(Array.isArray(m.files)?m.files:[]).map(f=>[f,false]),...(Array.isArray(m.attachments)?m.attachments:[]).map(f=>[f,true])];if(files.length){const attachments=files.map(([f,extracted],i)=>{const r=fileResource(f,m,expected,org,extracted);if(r)resources.push(r);return {key:m.uuid+'_file_'+i,messageId:m.uuid,origin:role==='user'?'uploaded':'generated',name:label(f.file_name||f.name),fileId:r?.fileId||null,sizeBytes:r?.size??null,mimeType:r?.mime||null,mediaClass:r?.mime?.startsWith('image/')?'image':'file',resourceId:r?.id||null};});emit(m,role,'',m.uuid+'_files',{attachments});warn('File references; archived representations are tracked in the resource catalog.');}
+   const files=[...(Array.isArray(m.files)?m.files:[]).map(f=>[f,false]),...(Array.isArray(m.attachments)?m.attachments:[]).map(f=>[f,true])];if(files.length){const attachments=files.map(([f,extracted],i)=>{const r=fileResource(f,m,expected,org,extracted);if(r)resources.push(r);else warn('File reference identity unavailable.');return {key:m.uuid+'_file_'+i,messageId:m.uuid,origin:role==='user'?'uploaded':'generated',name:label(f?.file_name||f?.name),fileId:r?.fileId||null,sizeBytes:r?.size??null,mimeType:r?.mime||null,mediaClass:r?.mime?.startsWith('image/')?'image':'file',resourceId:r?.id||null};});emit(m,role,'',m.uuid+'_files',{attachments});warnings.add('File references; archived representations are tracked in the resource catalog.');}
    if(m.sync_sources?.length)warn('Connected source references are not archived in this Beta.');
    if(!messages.some(x=>x.sourceMessageId===m.uuid)&&!(parts.length&&parts.every(b=>['tool_use','tool_result'].includes(b.type)&&(['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)||memoryTools.has(b.tool_use_id))))){warn('A message has no verified content representation.','conversation');emit(m,role,'[Content unavailable]',m.uuid);}
   }
-  const place=placement(raw,row);if(!place.projectMembershipKnown||!place.archiveStateKnown)warn('Conversation placement metadata not verified.','metadata');return {id:expected,title:label(raw.name),source:'https://claude.ai/chat/'+expected,created:raw.created_at,updated:raw.updated_at,...place,branchNode:raw.current_leaf_message_uuid,messages,resources,warnings:[...warnings],completeness,excludedCategories:[...excluded],complete:Object.values(completeness).every(Boolean)};
+  const place=placement(raw,row);if(!place.projectMembershipKnown||!place.archiveStateKnown)warn('Conversation placement metadata not verified.','metadata');const resourceReferencesComplete=completeness.resources;if(resources.length)completeness.resources=false;return {id:expected,title:label(raw.name),source:'https://claude.ai/chat/'+expected,created:raw.created_at,updated:raw.updated_at,...place,branchNode:raw.current_leaf_message_uuid,messages,resources,warnings:[...warnings],completeness,resourceReferencesComplete,excludedCategories:[...excluded],complete:Object.values(completeness).every(Boolean)};
  }
  // Current is an explicitly read-only projection. A missing provider leaf is
  // usable only for a single connected pending chain; it is never archive proof.
@@ -99,7 +99,7 @@
   };
   if(state!=='complete'){c.completeness.conversation=false;c.complete=false;}
   // The lightweight Current request deliberately does not traverse inventories.
-  c.completeness.resources=false;c.complete=false;c.resourceInventoryComplete=false;
+  c.completeness.resources=false;c.complete=false;c.resourceInventoryComplete=false;c.resourceReferencesComplete=false;
   c.current={status:state,readOnly:true,branchSource:pendingBranch?'pending_chain':'provider'};
   c.transient=state!=='complete';return c;
  }

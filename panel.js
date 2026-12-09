@@ -516,7 +516,8 @@ function startLegacyPanel() {
     if(messageSelection)refreshMessageSelectionCount();else $('downloadMessages').disabled=true;
     const chatCoverage=U.selectionCoverage(state.selected,eligibleChatIds(),filteredChats().map(c=>c.id)),projectCoverage=U.selectionCoverage(state.selectedProjects,eligibleProjectIds());
     const unresolved=chatCoverage.unresolved.length+projectCoverage.unresolved.length;
-    $('exportSelected').disabled=($('outputFolder').checked&&onboardingBlocked())||state.busy||!selectionReady()||!!unresolved||!(state.selected.size||state.selectedProjects.size);
+    const verifiedCount=state.selected.size+state.selectedProjects.size-unresolved;
+    $('exportSelected').disabled=($('outputFolder').checked&&onboardingBlocked())||state.busy||!selectionReady()||!verifiedCount;
     $('clearSelection').disabled=!selectionReady()||state.busy||!(state.selected.size||state.selectedProjects.size);
     $('snapshotSettings').disabled=onboardingBlocked()||state.busy||!state.port||!state.scope?.observed||!state.directory;$('snapshotFull').disabled=$('snapshotSettings').disabled;
     $('refreshLibrary').disabled=onboardingBlocked()||state.busy||state.librarySubmitting||!!state.libraryJob?.job?.active||!state.port||!state.scope?.observed||!state.directory;
@@ -524,8 +525,8 @@ function startLegacyPanel() {
     $('selectedCount').textContent=`${state.selected.size} chats${state.selectedProjects.size?' + '+state.selectedProjects.size+' empty Projects':''} selected`;
     const hidden=chatCoverage.hidden.length;
     if(hidden)$('selectedCount').textContent+=` (${hidden} hidden by filters)`;
-    if(unresolved)$('selectedCount').textContent+=` (${unresolved} not currently verified)`;
-    $('exportSelected').textContent=$('outputFolder').checked?'Save selection to Vault':'Download selection ZIP';
+    if(unresolved)$('selectedCount').textContent+=` (${unresolved} not currently verified; excluded from this export)`;
+    $('exportSelected').textContent=unresolved?($('outputFolder').checked?'Save verified selection to Vault':'Download verified selection ZIP'):($('outputFolder').checked?'Save selection to Vault':'Download selection ZIP');
     const title=(sameSelectionBinding(messageSelection)?messageSelection?.chat?.title:null)||state.chats.find(c=>c.id===state.scope?.currentId)?.title||state.tab?.title?.replace(/\s*[-|]\s*ChatGPT$/i,'');
     $('currentTitle').textContent=state.scope?.currentId?(title||'Current conversation'):'Open a ChatGPT conversation';
     $('currentTitle').title=state.scope?.currentId?(title||'Current conversation'):'';
@@ -915,7 +916,7 @@ function startLegacyPanel() {
     $('libraryGrantVault').classList.toggle('hidden',!state.directory||state.vaultPermission==='granted'&&!vaultRepairNeeded());
     $('libraryVaultName').textContent=state.directory?`Vault: ${state.directory.name} (${state.vaultPermission})`:'Choose a Vault before starting.';
     const coverage=U.selectionCoverage(state.librarySelected,eligibleResourceIds(),libraryVisible.filter(libraryEligible).map(f=>f.id));
-    $('libraryArchive').disabled=onboardingBlocked()||!selectionReady()||!verified||active||state.librarySubmitting||!j?.baseline_at||!state.librarySelected.size||!!coverage.unresolved.length;
+    $('libraryArchive').disabled=onboardingBlocked()||!selectionReady()||!verified||active||state.librarySubmitting||!j?.baseline_at||state.librarySelected.size===coverage.unresolved.length;
     $('libraryClear').disabled=!selectionReady()||active||state.librarySubmitting||!state.librarySelected.size;
     $('librarySelectAll').disabled=!selectionReady()||active||!state.library;
     const eligibleIds=new Set(libraryVisible.filter(libraryEligible).map(f=>f.id));
@@ -923,7 +924,7 @@ function startLegacyPanel() {
     const visibleIds=libraryVisible.filter(libraryEligible).map(f=>f.id),sel=U.selection(visibleIds,state.librarySelected);
     $('librarySelectAll').checked=sel.checked;$('librarySelectAll').indeterminate=sel.mixed;
     const hiddenCount=coverage.hidden.length;
-    $('librarySelectedCount').textContent=`${state.librarySelected.size} selected`+(hiddenCount?` (${hiddenCount} hidden by filters)`:'')+(coverage.unresolved.length?` (${coverage.unresolved.length} not currently verified or eligible)`:'');
+    $('librarySelectedCount').textContent=`${state.librarySelected.size} selected`+(hiddenCount?` (${hiddenCount} hidden by filters)`:'')+(coverage.unresolved.length?` (${coverage.unresolved.length} not currently verified or eligible; excluded from this export)`:'');
     const job=j?.job,saved=state.sharedActivity?.account_id===libraryAccount()?state.sharedActivity.library:null;
     $('refreshLibrary').textContent=state.libraryAccountId===libraryAccount()&&state.library?'Refresh inventory':'Start inventory';
     const useSaved=saved&&!job?.active&&(!job||!job.finished_at||Date.parse(saved.finished_at)>Date.parse(job.finished_at));
@@ -1011,7 +1012,7 @@ function startLegacyPanel() {
     if(state.librarySubmitting)return;
     try{
       if(!selectionReady())throw Error('Reconnect the original workspace first.');
-      const ids=U.requireSelected(state.librarySelected,eligibleResourceIds(),'resources'),account=state.scope.accountId,tabId=state.tab?.id,dir=state.directory,g=contextGeneration;
+      const ids=U.verifiedSelection(state.librarySelected,eligibleResourceIds()),account=state.scope.accountId,tabId=state.tab?.id,dir=state.directory,g=contextGeneration;
       if(!ids.length||!dir)throw Error('Select eligible resources and connect the Vault first.');
       state.librarySubmitting=true;refreshButtons();
       const current=await ChatArchiveVault.restoreWorkspaceDirectory(account);if(!current)throw Error('Workspace Vault binding unavailable.');await ChatArchiveVault.verifySameDirectory(current,dir);
@@ -1248,13 +1249,13 @@ function startLegacyPanel() {
   async function exportChats(items,options={}) {
     if(options.reviewBinding)maintenanceCheck(options.reviewBinding);
     if (state.busy || manualSubmitting){if(options.reviewBinding)throw Error('Finish the current export first.');return;}
-    if (!items.length&&!state.selectedProjects.size) { status('No conversations or Projects selected.'); return; }
+    if (!items.length&&!(options.selectedProjects??[...state.selectedProjects]).length) { status('No verified conversations or Projects selected.'); return; }
     if (!state.scope?.observed || !state.scope?.accountId) { status('Connect to a verified workspace first.'); return; }
     manualSubmitting=true;markBusy(true);
     const destination=options.destination||($('outputFolder').checked?'vault':'download'),exportMode=options.mode||state.mode,documentFormat=globalThis.CAEArchiveViews?.documentFormat?.()||'markdown';
     const boundScope={...state.scope},boundTab=state.tab?.id,boundDirectory=state.directory,boundContext=contextGeneration;
     const isSelection=exportMode==='all'&&Number.isSafeInteger(options.selectionCount)&&!options.forceRefresh;
-    const selectedProjects=exportMode==='all'&&!options.forceRefresh?[...state.selectedProjects]:[],projectSnapshot=state.projects.map(p=>({...p})),totalChats=visibleWorkspaceChats().filter(c=>!c.localOnly).length;
+    const selectedProjects=exportMode==='all'&&!options.forceRefresh?(options.selectedProjects??[...state.selectedProjects]):[],projectSnapshot=state.projects.map(p=>({...p})),totalChats=visibleWorkspaceChats().filter(c=>!c.localOnly).length;
     const requestId=crypto.randomUUID();
     try {
       // Permission comes from this user action; never from a hidden controller.
@@ -1275,7 +1276,7 @@ function startLegacyPanel() {
         ...(exportMode==='all'&&destination==='download'?{batchPreferences:{...exportPrefs,completeConversation:true}}:{}),
         selectedProjectIds:selectedProjects,forceRefresh:options.forceRefresh===true,
         ...(Number.isSafeInteger(options.selectionCount)?{selectionCount:options.selectionCount,listCount:totalChats}:{}),
-        fullWorkspace:!options.forceRefresh&&exportMode==='all'&&(options.explicitFullSnapshot===true||state.listComplete===true&&totalChats>0&&items.length===totalChats)}});
+        fullWorkspace:!options.forceRefresh&&exportMode==='all'&&(options.explicitFullSnapshot===true||!options.selectionOmitted&&state.listComplete===true&&totalChats>0&&items.length===totalChats)}});
       showManual(j);
       // Reconciliation is a multi-step Tools workflow. Keep its reviewed
       // snapshot on screen; the accepted worker job runs independently.
@@ -2521,9 +2522,11 @@ function startLegacyPanel() {
   $('exportCurrent').addEventListener('click', () => currentChat().catch(fail));
   $('exportSelected').addEventListener('click', () => {
     if(!selectionReady()||state.busy)return;
-    try{U.requireSelected(state.selected,eligibleChatIds(),'chats');U.requireSelected(state.selectedProjects,eligibleProjectIds(),'projects');}catch(e){status(e.message);return;}
-    const items=visibleWorkspaceChats().filter(c=>!c.localOnly&&state.selected.has(c.id));
-    exportChats(items,{selectionCount:state.selected.size});
+    const ids=new Set(U.verifiedSelection(state.selected,eligibleChatIds())),selectedProjects=U.verifiedSelection(state.selectedProjects,eligibleProjectIds());
+    const items=visibleWorkspaceChats().filter(c=>!c.localOnly&&ids.has(c.id));
+    const selectionOmitted=state.selected.size+state.selectedProjects.size-items.length-selectedProjects.length;
+    if(!items.length&&!selectedProjects.length){status('No verified items selected.');return;}
+    exportChats(items,{selectionCount:items.length,selectedProjects,selectionOmitted});
   });
   $('snapshotSettings').addEventListener('click',()=>snapshotSettings().catch(fail));
   let fullSnapshotBinding=null;
@@ -2552,7 +2555,7 @@ function startLegacyPanel() {
       const before=change.oldValue?.workspaces?.[account]?.configuration_revision||0,after=change.newValue?.workspaces?.[account]?.configuration_revision||0;
       if(after!==before&&after>0)requestConfigurationReload();
     }
-    if(area==='local'&&changes['cae.manual-status.v2']){configurationObserveJob(changes['cae.manual-status.v2'].newValue);refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});if(state.mode==='all'&&uiView==='export')refreshChatVault().catch(()=>{});const j=changes['cae.manual-status.v2'].newValue;if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')readTrash(true).catch(()=>{});if(j?.mode==='migration'&&!j.active&&j.accountId===state.scope?.accountId)refreshVaultStatus().then(()=>refreshOnboarding(state.directory,state.scope?.accountId,true)).then(()=>refreshLibraryState(true)).catch(()=>{});}
+    if(area==='local'&&changes['cae.manual-status.v2']){configurationObserveJob(changes['cae.manual-status.v2'].newValue);refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});const j=changes['cae.manual-status.v2'].newValue;if(state.mode==='all'&&uiView==='export'){if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')refreshChatAfterCommit().catch(()=>{});else refreshChatVault().catch(()=>{});}if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')readTrash(true).catch(()=>{});if(j?.mode==='migration'&&!j.active&&j.accountId===state.scope?.accountId)refreshVaultStatus().then(()=>refreshOnboarding(state.directory,state.scope?.accountId,true)).then(()=>refreshLibraryState(true)).catch(()=>{});}
   });
   refreshManual().catch(e=>log('Manual export controller unavailable: '+e.message));
   setPanelModeFromSession().catch(()=>{});

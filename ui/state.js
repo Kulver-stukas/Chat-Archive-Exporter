@@ -103,6 +103,11 @@
     const known=new Set(available),shown=new Set(visible);
     return {unresolved:[...selected].filter(id=>!known.has(id)),hidden:[...selected].filter(id=>known.has(id)&&!shown.has(id))};
   }
+  // Retain selection intent; submit only the verified intersection.
+  function verifiedSelection(selected,available){
+    const known=new Set(available);
+    return [...selected].filter(id=>known.has(id));
+  }
   function requireSelected(selected,available,label='items'){
     const missing=selectionCoverage(selected,available).unresolved;
     if(missing.length)throw Error(missing.length+' selected '+label+' not currently verified or eligible. Refresh the inventory, or clear and reselect.');
@@ -111,6 +116,6 @@
 
   const VAULT_CHANGED="cae.ui.vault-access.v1";
   const invalidateVault=()=>Promise.resolve().then(()=>chrome.storage.local.set({[VAULT_CHANGED]:{at:Date.now()}})).catch(()=>{});
-  const api={KEY,VAULT_CHANGED,createSelectionController,flushSelections,selectionCoverage,requireSelected,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
+  const api={KEY,VAULT_CHANGED,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

@@ -10,6 +10,7 @@ assert.deepEqual(items.map(i=>C.archiveStatus(i,e,account)),['current','current'
 assert.equal(C.archiveStatus(items[0],e,account,false),'saved','disk-only preview cannot establish current provider revision');
 assert.equal(C.archiveStatus({...items[0],updated:null},e,account),'unknown');
 assert.equal(C.archiveStatus({...items[0],title:'Changed'},e,account),'outdated');
+assert.equal(C.archiveStatus({...items[0],title:items[0].title+'\n'},e,account),'current');
 assert.equal(C.archiveStatus(items[0],e,'workspace_b'),'unknown');
 assert.equal(C.fromIndex(null,{schema:'cae.background-mirror.v1',account,prefix,chats:ledger.chats},account,prefix).vault,null);
 assert.equal(C.vaultEvidence({...ledger,schema:'cae.workspace-chats.v1'},account,prefix),null,'v1 ledger is not active v2 evidence');

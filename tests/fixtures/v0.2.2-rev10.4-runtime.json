@@ -1,0 +1,55 @@
+{
+  "version": "0.2.2.31",
+  "parent": "6b18a1f64aa85cebc79f1d4bfa9141b3863556d6",
+  "runtimeCount": 161,
+  "changes": {
+    "lib/sync-policy.js": {
+      "rev103": "536ff5e23dae7fa5fb64b190c58ec53583cd3921b7dfd52c75e6bdf0f4f2fc2a",
+      "candidate": "dc3b3f400e085f685976685aa0d9a79b94f84bb446e017c645feb854315159fe"
+    },
+    "lib/sync.js": {
+      "rev103": "66f99e5213e5668e1bab504dfc16ffdf2427d32c2a594c8eb5eea35b554a4a63",
+      "candidate": "c08388ee97b421e57903311f633ccfa809249d1aaf69292c76f688fdbc068038"
+    },
+    "lib/vault.js": {
+      "rev103": "fabf30b8ffe403d0a43e77c75a76eb9e7416a3d4e34e084b3946a6254f004bc1",
+      "candidate": "ecf66cd6940651a31d744ac6439436cabba5b8ec4eb8f5faec3f800bf734945"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev103": "e5b06ad67b7eb8082e57204c0b7af987e727d3f703a98443198b1cecf2b26ec4",
+      "candidate": "a27322c1f7f07c314e2a89c1c2483300b4bb03be874bcea29c1221fba1dc4536"
+    },
+    "manifest.json": {
+      "rev103": "9fa64f50a94f8ffb78f72c3a089d972e8614511f721aca4bc6fa0cd8cc00c1df",
+      "candidate": "5d84a655e178573921334dbfd574b443021877aac56cd43c8c7cba3ebe0c01d4"
+    },
+    "panel.js": {
+      "rev103": "8e8d179819eb45421dc31a151a4641be9670a5701ace2905bb3a396e949978a7",
+      "candidate": "d6530f84ecfb59731f80f9ff44d042fb63154e9dfc573bd3919b5f1631d6586a"
+    },
+    "providers/chatgpt/storage-profile.js": {
+      "rev103": "a35f2800e2df98b44c99ec6f3bd070031b4e37c9f5b016246356d7618a5bcb14",
+      "candidate": "5bf6db4766dfe564640e5d973dfe6db2b66fbdceac4417c42da6d626523fed3d"
+    },
+    "providers/claude/api.js": {
+      "rev103": "a80811e91ed11d1809181e5ed240f45419be2fec1c54e46b92d028cebf0b597c",
+      "candidate": "6ed6812abc934ce52774f44bd9ab9d9d434b0fe4d85f11a9c5647688f09c8860"
+    },
+    "providers/claude/normalize.js": {
+      "rev103": "9984b39521f5649a15afd13b65e0585d3bf3fd76794b1cf32a12239b6585bae3",
+      "candidate": "0edf3abd8ea2e109faf956544ba21ca55a3b79d7bd2ac38404e2b6b9d088bc46"
+    },
+    "ui/archive-views.js": {
+      "rev103": "f857367e4d8a9a0481c1fcc7e65e6ce9e8b8492edb6de25cadbc925534d5e43e",
+      "candidate": "a37b559a7439000e69e6588b6c6d983077b9a9ac22186fd02bbc9983e2254659"
+    },
+    "ui/provider-shell.js": {
+      "rev103": "36b56bff06b19bf905aa28d96ba6278dd89b9b12430de3842d2c094965403c7b",
+      "candidate": "0f3cfebc9dc336a4208c1cbed6163ecf7bdc87b3a19d147324ccc68dba027692"
+    },
+    "ui/state.js": {
+      "rev103": "ea81dcb700dfa5182d055020d8227acaf3f18a50c8aa226968547e7af364e561",
+      "candidate": "af8414be2cbd314d36418fb064bd98062b3e4a05c1094ddd2ae58f0cebb6c124"
+    }
+  }
+}

@@ -12,6 +12,7 @@ const A=id('chatgpt','workspace-a'),B=id('claude','workspace-a'),C=id('chatgpt',
  assert.deepEqual(U.selectionCoverage(a.chats,['same-id'],[]),{unresolved:['hidden'],hidden:['same-id']});
  assert.throws(()=>U.requireSelected(a.chats,['same-id'],'chats'),/not currently verified/);
  assert.deepEqual(U.requireSelected(a.chats,['same-id','hidden']),['same-id','hidden']);
+ assert.deepEqual(U.verifiedSelection(a.chats,['same-id']),['same-id']);assert.deepEqual(U.verifiedSelection(a.chats,[]),[]);assert.deepEqual([...a.chats],['same-id','hidden']);
  ui.suspend();assert(!ui.matches(A));assert(!ui.save('chats',a.chats));
  a=await ui.bind(A);assert.deepEqual([...a.chats],['same-id','hidden']);
  // Provider round trip, document recreation and same raw IDs across workspaces.
@@ -32,6 +33,6 @@ const A=id('chatgpt','workspace-a'),B=id('claude','workspace-a'),C=id('chatgpt',
  assert.equal(E.reconcileRows(old,next,selected,new Set()).selected.size,0);
  const append={...old,branchNode:'q2',messages:[...old.messages,{id:'q2',role:'user',content:'Next'}]};
  assert(E.reconcileRows(old,append,selected,new Set()).selected.size>0);
- for(const path of ['panel.js','ui/provider-shell.js']){const code=fs.readFileSync(require('node:path').join(__dirname,'..',path),'utf8');assert(code.includes('createSelectionController'));assert(code.includes('requireSelected'));assert(code.includes('selectionCoverage'));}
+ for(const path of ['panel.js','ui/provider-shell.js']){const code=fs.readFileSync(require('node:path').join(__dirname,'..',path),'utf8');assert(code.includes('createSelectionController'));assert(code.includes('verifiedSelection'));assert(code.includes('selectionCoverage'));}
  console.log('PASS: scoped selection, partial inventory, navigation, reload, provider/account isolation, Clear, stale read and divergent Current branch');
 })().catch(e=>{console.error(e);process.exitCode=1;});
