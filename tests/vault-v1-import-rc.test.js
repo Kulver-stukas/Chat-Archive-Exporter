@@ -83,9 +83,9 @@ const run=async function runCommonWriterFixture(code){
   let loc=await V.lookupFile(root,cp);loc.handle.data[loc.handle.data.length-1]^=1;
   let d=await g.s.decideChat({id:cid,title:'Test',updated:'2026-11-20T01:02:03Z'},{key:A+'|'+cid,path:cp});
   ok(d.action==='fetch','modified chat requests provider data');
-  const edited=await getText(cp),conflict=await chat('provider authoritative');
-  ok(conflict.status==='conflict'&&conflict.code==='LOCAL_EDIT','common writer protects locally edited chat');
-  ok(await getText(cp)===edited,'local edit preserved');
+  const editedCanonicalFixture=await getText(cp),canonicalFixtureConflict=await chat('provider authoritative');
+  ok(canonicalFixtureConflict.status==='conflict'&&canonicalFixtureConflict.code==='LOCAL_EDIT','common writer protects locally edited chat');
+  ok(await getText(cp)===editedCanonicalFixture,'local edit preserved');
   loc.handle.data[loc.handle.data.length-1]^=1; // restore exact indexed fixture bytes
   ok((await chat('provider authoritative')).status==='saved','verified original permits normal provider refresh');
   ok((await getText(cp)).endsWith('provider authoritative'),'provider refresh updates intact tracked chat');
