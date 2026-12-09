@@ -58,7 +58,7 @@
   // destination, format and verified local archive binding.
   function chatDelivery(row,{vault=false,format='markdown',localAvailable=false}={}){
     if(!row||row.deleted||row.purge_pending)return null;
-    if(row.localOnly||row.locallyRestored)return !vault&&format==='markdown'&&localAvailable?'local':null;
+    if(row.localOnly||row.locallyRestored&&!row.providerVerified)return !vault&&format==='markdown'&&localAvailable?'local':null;
     return 'provider';
   }
   function selection(ids,selected){const count=ids.filter(id=>selected.has(id)).length;return {count,checked:ids.length>0&&count===ids.length,mixed:count>0&&count<ids.length};}

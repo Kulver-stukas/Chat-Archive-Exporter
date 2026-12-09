@@ -33,16 +33,17 @@ const {createEnvironment}=require('./manual-fixtures');
  const repeat=await e.S.get('job-repeat-12345');
  assert.equal(repeat.audit.outcome_counts.verified_current,5);
  assert(repeat.audit.outcomes.every(x=>x.reason==='Archived version matches workspace index.'&&x.actual_path));
- // v2 treats provider-backed chat Markdown as authoritative. A local edit forces a verified detail fetch.
+ // rev.10.5 preserves external local Markdown edits; a verified detail fetch may detect a conflict but must not overwrite them.
  const path=ledger.chats[items[0].id].path;const loc=await e.box.ChatArchiveVault.lookupFile(e.root,path);
  const w=await loc.handle.createWritable();await w.write((await e.read(path))+'\nLOCAL EDIT');await w.close();
  e.calls.length=0;await e.submit(e.opts('job-conflict-12345',[{...items[0],updated:'2026-11-12T01:00:00Z'}]));done=await e.drain();
- assert.equal(done.counts.saved,1);assert(!(await e.read(path)).endsWith('LOCAL EDIT'));assert.equal(e.calls.filter(x=>x.type==='CAE_GET_CHAT').length,1);
+ assert.equal(done.counts.saved,0);assert.equal(done.counts.conflict,1);assert((await e.read(path)).endsWith('LOCAL EDIT'));assert.equal(e.calls.filter(x=>x.type==='CAE_GET_CHAT').length,1);
  const conflict=await e.S.get('job-conflict-12345');
- assert.equal(conflict.audit.outcome_counts.saved,1);assert.equal(conflict.audit.outcomes[0].actual_path,path);
+ assert.equal(conflict.audit.outcome_counts.conflict,1);assert.equal(conflict.audit.outcomes[0].actual_path,path);
  const updated=JSON.parse(await e.read(await e.workspacePath('.cae/chats.json'))).chats[items[0].id];
  const saved=await (await e.box.ChatArchiveVault.lookupFile(e.root,path)).handle.getFile();
- assert.equal(updated.sha256,await e.box.ChatArchiveVault.digestStream(saved),'provider refresh indexed exact bytes');
+ assert.equal(updated.sha256,ledger.chats[items[0].id].sha256,'conflict retains original index evidence');
+ assert.notEqual(updated.sha256,await e.box.ChatArchiveVault.digestStream(saved),'edited local bytes are not silently adopted');
  await assert.rejects(()=>e.submit({...e.opts('job-mismatch-12345',items),selectionCount:6}),/does not match the UI selection/);
- console.log('PASS: durable manual Vault jobs across controller replacement, selective project Sources, binary bytes, idempotent acceptance, repeat skips and verified provider refresh');
+ console.log('PASS: durable manual Vault jobs across controller replacement, selective project Sources, binary bytes, idempotent acceptance, repeat skips and local edit protection');
 })().catch(e=>{console.error(e);process.exitCode=1;});

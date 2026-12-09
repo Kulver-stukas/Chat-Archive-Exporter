@@ -10,6 +10,8 @@ const assert=require('node:assert/strict'),{createEnvironment}=require('./manual
     assert.equal(U.chatDelivery(c,{localAvailable:true}),'local');
   }
   assert.equal(U.chatDelivery({id:'live'},{vault:true}),'provider');
+  assert.equal(U.chatDelivery({...restored,providerVerified:true},{vault:true}),'provider');
+  assert.equal(U.chatDelivery({...restored,providerVerified:true,localOnly:true},{vault:true}),null);
   assert.equal(U.chatDelivery({...row,deleted:true},{localAvailable:true}),null);
   const e=createEnvironment(),item=e.chat(1);
   await e.box.ChatArchiveVault.rememberWorkspaceDirectory(e.account,e.root);

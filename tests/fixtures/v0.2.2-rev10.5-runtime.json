@@ -17,11 +17,11 @@
     },
     "lib/manual-jobs.js": {
       "rev104": "856ef8369bb948517e7348cf6560c95f54c42dce0ce48b7a7a4dcfcf75516856",
-      "candidate": "23cbd99dddad176e43185cda55f28c7a4cf2da1854381578edd6812261602e2f"
+      "candidate": "c2e948c14e7006a50c5b58a81133f351bb239197d2aa616b31d0413c5048de22"
     },
     "ui/state.js": {
       "rev104": "af8414be2cbd314d36418fb064bd98062b3e4a05c1094ddd2ae58f0cebb6c124",
-      "candidate": "df5b295cf2688e89782941c8c74f53f1199753580f8608852d756b2aee933580"
+      "candidate": "7db6a92adcd1eea15e0c6056c5eab0222061b37a4cba58f3d11804d19bc0e547"
     },
     "ui/archive-views.js": {
       "rev104": "a37b559a7439000e69e6588b6c6d983077b9a9ac22186fd02bbc9983e2254659",
@@ -33,7 +33,7 @@
     },
     "panel.js": {
       "rev104": "d6530f84ecfb59731f80f9ff44d042fb63154e9dfc573bd3919b5f1631d6586a",
-      "candidate": "704a54c70d19552af35c885f92b88c0019ad67c7f2f1182e17c6fcd4559fbbcb"
+      "candidate": "c1a5244926968dadd2554acd288f6415a2d6ba639a58e69c2f7c377d9aba489e"
     }
   }
 }

@@ -739,14 +739,14 @@ function startLegacyPanel() {
   function visibleWorkspaceChats(){
     const e=state.chatVaultEvidence;
     if(!e||e.dir!==state.directory||state.currentContextPending||e.context!==contextGeneration||e.value.account_id!==state.scope?.accountId||state.listAccountId!==state.scope?.accountId)return state.chats;
-    const visible=state.chats.filter(c=>!e.value.records[c.id]?.deleted).map(c=>({...c,locallyRestored:!!e.value.records[c.id]?.local_restore_at}));
+    const visible=state.chats.filter(c=>!e.value.records[c.id]?.deleted).map(c=>({...c,providerVerified:state.listSource==='live_api',locallyRestored:!!e.value.records[c.id]?.local_restore_at}));
     if(state.listSource!=='live_api')return visible;
     const listed=new Set(state.chats.map(c=>c.id)),retained=[],verified=new Map((state.syncAccountId===state.scope?.accountId?state.sync?.verifiedMissing||[]:[]).filter(r=>Date.now()-r.at<15*60_000&&['active','archived'].includes(r.state)).map(r=>[r.id,r]));
     for(const [id,r] of Object.entries(e.value.records)){
       if(!r||r.deleted||listed.has(id))continue;
       const detail=verified.get(id);
       retained.push({id,title:r.title,projectId:r.project_id,project:r.project_id?state.projects.find(p=>p.id===r.project_id)?.name||r.path.slice(e.value.prefix.length+1).replace(/^Archived\/Chats\//,'').split('/')[0]:'',
-        gptId:r.gpt_id,gptName:r.gpt_name,created:r.created,updated:r.updated,archived:detail?detail.state==='archived':r.archived,detailVerified:!!detail,localOnly:!detail,canMoveLocal:!detail&&!r.local_restore_at,locallyRestored:!!r.local_restore_at,deleted:r.deleted===true});
+        gptId:r.gpt_id,gptName:r.gpt_name,created:r.created,updated:r.updated,archived:detail?detail.state==='archived':r.archived,detailVerified:!!detail,providerVerified:!!detail,localOnly:!detail,canMoveLocal:!detail&&!r.local_restore_at,locallyRestored:!!r.local_restore_at,deleted:r.deleted===true});
     }
     return [...visible,...retained];
   }
@@ -1257,7 +1257,7 @@ function startLegacyPanel() {
     const destination=options.destination||($('outputFolder').checked?'vault':'download'),exportMode=options.mode||state.mode,documentFormat=globalThis.CAEArchiveViews?.documentFormat?.()||'markdown';
     const boundScope={...state.scope},boundTab=state.tab?.id,boundDirectory=state.directory,boundContext=contextGeneration;
     const isSelection=exportMode==='all'&&Number.isSafeInteger(options.selectionCount)&&!options.forceRefresh;
-    const selectedProjects=exportMode==='all'&&!options.forceRefresh?(options.selectedProjects??[...state.selectedProjects]):[],projectSnapshot=state.projects.map(p=>({...p})),totalChats=visibleWorkspaceChats().filter(c=>!c.localOnly&&!c.locallyRestored).length;
+    const selectedProjects=exportMode==='all'&&!options.forceRefresh?(options.selectedProjects??[...state.selectedProjects]):[],projectSnapshot=state.projects.map(p=>({...p})),totalChats=visibleWorkspaceChats().filter(c=>!c.localOnly&&(!c.locallyRestored||c.providerVerified)).length;
     const requestId=crypto.randomUUID();
     try {
       // Permission comes from this user action; never from a hidden controller.
@@ -2539,7 +2539,7 @@ function startLegacyPanel() {
   function hideFullSnapshot(){fullSnapshotBinding=null;$('snapshotFullReview').classList.add('hidden');}
   $('snapshotFull').addEventListener('click',()=>{if($('snapshotFull').disabled)return;fullSnapshotBinding={account:state.scope.accountId,tab:state.tab?.id,dir:state.directory,context:contextGeneration};$('snapshotFullReview').classList.remove('hidden');});
   $('snapshotFullCancel').addEventListener('click',hideFullSnapshot);
-  $('snapshotFullConfirm').addEventListener('click',async()=>{const b=fullSnapshotBinding;hideFullSnapshot();try{const check=()=>{if(!b||state.scope?.accountId!==b.account||state.tab?.id!==b.tab||state.directory!==b.dir||contextGeneration!==b.context||state.busy||manualSubmitting)throw Error('Workspace or Vault changed. Reopen the snapshot review.');};check();const before=state.listLoadedAt;await loadList();check();if(state.listSource!=='live_api'||state.listLoadedAt===before||state.listAccountId!==b.account)throw Error('Fresh chat inventory unavailable.');const rows=visibleWorkspaceChats().filter(c=>!c.localOnly&&!c.locallyRestored);if(!rows.length){await snapshotSettings();return;}await exportChats(rows,{mode:'all',destination:'vault',explicitFullSnapshot:true});}catch(e){fail(e);}});
+  $('snapshotFullConfirm').addEventListener('click',async()=>{const b=fullSnapshotBinding;hideFullSnapshot();try{const check=()=>{if(!b||state.scope?.accountId!==b.account||state.tab?.id!==b.tab||state.directory!==b.dir||contextGeneration!==b.context||state.busy||manualSubmitting)throw Error('Workspace or Vault changed. Reopen the snapshot review.');};check();const before=state.listLoadedAt;await loadList();check();if(state.listSource!=='live_api'||state.listLoadedAt===before||state.listAccountId!==b.account)throw Error('Fresh chat inventory unavailable.');const rows=visibleWorkspaceChats().filter(c=>!c.localOnly&&(!c.locallyRestored||c.providerVerified));if(!rows.length){await snapshotSettings();return;}await exportChats(rows,{mode:'all',destination:'vault',explicitFullSnapshot:true});}catch(e){fail(e);}});
   $('search').addEventListener('input', renderChats);
   $('selectAll').addEventListener('change', e => {
     if(!selectionReady()||state.busy)return;

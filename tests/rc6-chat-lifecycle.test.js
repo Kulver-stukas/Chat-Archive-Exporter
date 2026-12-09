@@ -18,6 +18,9 @@ const {createEnvironment}=require('./manual-fixtures');
   await assert.rejects(v.trashChat(c.id,rr,{at,evidence:'provider_flag'}),/protected/);
   assert.equal(await V.lookupFile(e.root,moved.path),null);
  }finally{await release();}
+ e.failNext(Object.assign(Error('Conversation unavailable'),{httpStatus:404}));
+ await e.submit(e.opts('rc6-absent-restored-123456',[{...c,archived:false}]));const absent=await e.drain();assert.equal(absent.counts.skipped,1);assert.equal(absent.counts.failed,0);
+ const retained=JSON.parse(await e.read(await e.workspacePath('.cae/chats.json'))).chats[c.id];assert(retained.local_restore_at&&retained.path.includes('/Archived/'));
  await e.submit(e.opts('rc6-reappeared-chat-123456',[{...c,archived:false}]));assert.equal((await e.drain()).status,'completed');
  const restored=JSON.parse(await e.read(await e.workspacePath('.cae/chats.json'))).chats[c.id];assert(!restored.local_restore_at&&!restored.path.includes('/Archived/'));
  const box=e.box;vm.runInContext(fs.readFileSync(__dirname+'/../lib/legacy-background-inventory.js','utf8'),box);
