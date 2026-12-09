@@ -54,6 +54,13 @@
     if(label)label.textContent=title;
   }
   function paintVault(document,input){const v=vaultPresentation(input),badge=document.getElementById('vaultBadge'),button=document.getElementById('headerReconnect');if(badge)badge.textContent=v.label;if(button){button.classList.toggle('hidden',v.reconnectHidden);button.textContent=v.reconnectLabel;button.disabled=v.reconnectDisabled;button.title=v.reconnectTitle;}return v;}
+  // Selection intent is persistent; eligibility is specific to the chosen
+  // destination, format and verified local archive binding.
+  function chatDelivery(row,{vault=false,format='markdown',localAvailable=false}={}){
+    if(!row||row.deleted||row.purge_pending)return null;
+    if(row.localOnly||row.locallyRestored)return !vault&&format==='markdown'&&localAvailable?'local':null;
+    return 'provider';
+  }
   function selection(ids,selected){const count=ids.filter(id=>selected.has(id)).length;return {count,checked:ids.length>0&&count===ids.length,mixed:count>0&&count<ids.length};}
 
   // Bulk selections belong to a verified provider/workspace, not a tab,
@@ -116,6 +123,6 @@
 
   const VAULT_CHANGED="cae.ui.vault-access.v1";
   const invalidateVault=()=>Promise.resolve().then(()=>chrome.storage.local.set({[VAULT_CHANGED]:{at:Date.now()}})).catch(()=>{});
-  const api={KEY,VAULT_CHANGED,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
+  const api={KEY,VAULT_CHANGED,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

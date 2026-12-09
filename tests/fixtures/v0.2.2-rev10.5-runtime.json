@@ -1,0 +1,39 @@
+{
+  "version": "0.2.2.32",
+  "parent": "caae87967ee11b7cdd3815e03c767a3cde3f1f06",
+  "runtimeCount": 161,
+  "changes": {
+    "manifest.json": {
+      "rev104": "5d84a655e178573921334dbfd574b443021877aac56cd43c8c7cba3ebe0c01d4",
+      "candidate": "589fb6b06863898059bcb2110858a8cb6d0272664c5171ea862893a9250d9913"
+    },
+    "lib/vault.js": {
+      "rev104": "ecf66cd6940651a31d744ac643943e6cabba5b8ec4eb8f5faec3f800bf734945",
+      "candidate": "9bb70d9ec024a9f281d68e4572f6b69067f0492f0ba9a14400e039a778f7615d"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev104": "a27322c1f7f07c314e2a89c1c2483300b4bb03be874bcea29c1221fba1dc4536",
+      "candidate": "01627dee4afafcf9cbae69ff8ab7beedb93192317e3f290bdd26956506979881"
+    },
+    "lib/manual-jobs.js": {
+      "rev104": "856ef8369bb948517e7348cf6560c95f54c42dce0ce48b7a7a4dcfcf75516856",
+      "candidate": "23cbd99dddad176e43185cda55f28c7a4cf2da1854381578edd6812261602e2f"
+    },
+    "ui/state.js": {
+      "rev104": "af8414be2cbd314d36418fb064bd98062b3e4a05c1094ddd2ae58f0cebb6c124",
+      "candidate": "df5b295cf2688e89782941c8c74f53f1199753580f8608852d756b2aee933580"
+    },
+    "ui/archive-views.js": {
+      "rev104": "a37b559a7439000e69e6588b6c6d983077b9a9ac22186fd02bbc9983e2254659",
+      "candidate": "1924506270e1d845a14e03c3783d9b85bb659194d1e1db0f452bb0b68e7ce238"
+    },
+    "ui/provider-shell.js": {
+      "rev104": "0f3cfebc9dc336a4208c1cbed6163ecf7bdc87b3a19d147324ccc68dba027692",
+      "candidate": "a74d6e1b708d91305488fe71a09fb9e72420bfb9b3468f911c698a60ee30d96b"
+    },
+    "panel.js": {
+      "rev104": "d6530f84ecfb59731f80f9ff44d042fb63154e9dfc573bd3919b5f1631d6586a",
+      "candidate": "704a54c70d19552af35c885f92b88c0019ad67c7f2f1182e17c6fcd4559fbbcb"
+    }
+  }
+}

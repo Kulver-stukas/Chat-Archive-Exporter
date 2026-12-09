@@ -21,8 +21,10 @@ function startLegacyPanel() {
   const selectionReady=()=>!!state.port&&!state.currentContextPending&&selections.matches(selectionIdentity());
   function assignSelections(s){state.selected=s.chats;state.selectedProjects=s.projects;state.librarySelected=s.resources;}
   function saveSelection(kind){const set={chats:state.selected,projects:state.selectedProjects,resources:state.librarySelected}[kind];return selectionReady()&&selections.save(kind,set);}
-  const eligibleChatIds=()=>state.listAccountId===state.scope?.accountId?visibleWorkspaceChats().filter(c=>!c.localOnly).map(c=>c.id):[];
-  const eligibleProjectIds=()=>state.listAccountId===state.scope?.accountId?state.projects.filter(p=>ChatArchivePaths.isProject(p.id)).map(p=>ChatArchivePaths.canonical(p.id)):[];
+  const localArchiveAvailable=c=>!!state.directory&&state.vaultPermission==='granted'&&state.chatVaultEvidence?.dir===state.directory&&state.chatVaultEvidence?.context===contextGeneration&&state.chatVaultEvidence?.value?.account_id===state.scope?.accountId&&!!state.chatVaultEvidence?.value?.records?.[c.id]&&!state.chatVaultEvidence.value.records[c.id].deleted;
+  const chatDelivery=c=>U.chatDelivery(c,{vault:$('outputFolder').checked,format:CAEArchiveViews.documentFormat(),localAvailable:localArchiveAvailable(c)});
+  const eligibleChatIds=()=>state.listAccountId===state.scope?.accountId?visibleWorkspaceChats().filter(c=>chatDelivery(c)).map(c=>c.id):[];
+  const eligibleProjectIds=()=>$('outputFolder').checked&&state.listAccountId===state.scope?.accountId?state.projects.filter(p=>ChatArchivePaths.isProject(p.id)).map(p=>ChatArchivePaths.canonical(p.id)):[];
   const eligibleResourceIds=()=>state.libraryAccountId===state.scope?.accountId?(state.library?.items||[]).filter(libraryEligible).map(f=>f.id):[];
   const EXPORT_PREFS_KEY='cae.export.preferences.v1';
   const EXPORT_FIELDS=['questions','answers','thinking','uploadedFiles','generatedFiles'];
@@ -749,10 +751,10 @@ function startLegacyPanel() {
     return [...visible,...retained];
   }
   function providerState(c){return c.localOnly?(c.deleted?'deleted':'unavailable'):state.listSource!=='live_api'?'unknown':c.archived?'archived':'active';}
-  function chatProjection(c){return CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)});}
+  function chatProjection(c){const p=CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)}),delivery=chatDelivery(c);return {...p,selectable:!!delivery,note:p.note+(delivery==='local'?' · ZIP: saved Markdown only':'')};}
   function filteredChats(){return CAEArchiveViews.chatFilter(visibleWorkspaceChats(),chatProjection,CAEArchiveViews.chatFilters());}
   function refreshSelectionUi(){
-    const ids=filteredChats().filter(c=>!c.localOnly).map(c=>c.id),v=U.selection(ids,state.selected);
+    const ids=filteredChats().filter(c=>chatDelivery(c)).map(c=>c.id),v=U.selection(ids,state.selected);
     $('selectAll').checked=v.checked;$('selectAll').indeterminate=v.mixed;$('selectAll').disabled=!selectionReady()||state.busy||!ids.length;
     refreshButtons();
   }
@@ -763,7 +765,7 @@ function startLegacyPanel() {
     $('chatArchiveHint').textContent=(retained?retained+' saved chat(s) awaiting provider verification. ':'')+(!state.listComplete&&state.listSource==='live_api'?'Provider inventory incomplete.':'');
     $('chatArchiveHint').classList.toggle('hidden',!rows.length||!$('chatArchiveHint').textContent.trim());
     const projects=state.projects.filter(p=>ChatArchivePaths.isProject(p.id)).map(p=>({...p,id:ChatArchivePaths.canonical(p.id)}));
-    CAEArchiveViews.chatList({rows,projects,project:chatProjection,archiveLabel:'Archived (OpenAI)',emptyProjects:true,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,disabled:!selectionReady()||state.busy,onProject:openConfigurationProject,onMoveRestored:(id,unlisted)=>trashController?.moveRestored(id,unlisted),onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},onSelect:(ids,on)=>{if(renderedContext!==contextGeneration||!selectionReady()||state.busy)return;let chats=false,projects=false;for(const id of ids){if(id.startsWith('project:')){on?state.selectedProjects.add(id.slice(8)):state.selectedProjects.delete(id.slice(8));projects=true;}else{on?state.selected.add(id):state.selected.delete(id);chats=true;}}if(chats)saveSelection('chats');if(projects)saveSelection('projects');renderChats();}});
+    CAEArchiveViews.chatList({rows,projects,project:chatProjection,archiveLabel:'Archived (OpenAI)',emptyProjects:$('outputFolder').checked,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,disabled:!selectionReady()||state.busy,onProject:openConfigurationProject,onMoveRestored:(id,unlisted)=>trashController?.moveRestored(id,unlisted),onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},onSelect:(ids,on)=>{if(renderedContext!==contextGeneration||!selectionReady()||state.busy)return;let chats=false,projects=false;for(const id of ids){if(id.startsWith('project:')){on?state.selectedProjects.add(id.slice(8)):state.selectedProjects.delete(id.slice(8));projects=true;}else{on?state.selected.add(id):state.selected.delete(id);chats=true;}}if(chats)saveSelection('chats');if(projects)saveSelection('projects');renderChats();}});
     state.archiveCollapseInitialized=true;refreshSelectionUi();
   }
   function showCachedChatList(data,account,source){
@@ -1255,7 +1257,7 @@ function startLegacyPanel() {
     const destination=options.destination||($('outputFolder').checked?'vault':'download'),exportMode=options.mode||state.mode,documentFormat=globalThis.CAEArchiveViews?.documentFormat?.()||'markdown';
     const boundScope={...state.scope},boundTab=state.tab?.id,boundDirectory=state.directory,boundContext=contextGeneration;
     const isSelection=exportMode==='all'&&Number.isSafeInteger(options.selectionCount)&&!options.forceRefresh;
-    const selectedProjects=exportMode==='all'&&!options.forceRefresh?(options.selectedProjects??[...state.selectedProjects]):[],projectSnapshot=state.projects.map(p=>({...p})),totalChats=visibleWorkspaceChats().filter(c=>!c.localOnly).length;
+    const selectedProjects=exportMode==='all'&&!options.forceRefresh?(options.selectedProjects??[...state.selectedProjects]):[],projectSnapshot=state.projects.map(p=>({...p})),totalChats=visibleWorkspaceChats().filter(c=>!c.localOnly&&!c.locallyRestored).length;
     const requestId=crypto.randomUUID();
     try {
       // Permission comes from this user action; never from a hidden controller.
@@ -1266,8 +1268,12 @@ function startLegacyPanel() {
         if(isSelection){const current=await ChatArchiveVault.restoreWorkspaceDirectory(boundScope.accountId);if(!current)throw Error('Workspace Vault binding unavailable.');await ChatArchiveVault.verifySameDirectory(current,boundDirectory);}
         await ChatArchiveManualStore.bind(requestId,boundDirectory);
         if(options.reviewBinding)maintenanceCheck(options.reviewBinding);
+      }else if(items.some(c=>c.localArchive===true)){
+        if(!boundDirectory||!await ChatArchiveVault.hasPermission(boundDirectory,false))throw Error('Reconnect the original Vault to read local conversations.');
+        await ChatArchiveVault.verifySameDirectory(boundDirectory,await ChatArchiveVault.restoreWorkspaceDirectory(boundScope.accountId));
+        await ChatArchiveManualStore.bind(requestId,boundDirectory);
       }
-      if(isSelection&&(boundContext!==contextGeneration||!selectionReady()||destination==='vault'&&state.directory!==boundDirectory)||state.scope?.accountId!==boundScope.accountId||state.tab?.id!==boundTab||
+      if(isSelection&&(boundContext!==contextGeneration||!selectionReady()||(destination==='vault'||items.some(c=>c.localArchive===true))&&state.directory!==boundDirectory)||state.scope?.accountId!==boundScope.accountId||state.tab?.id!==boundTab||
         exportMode==='current'&&state.scope?.currentId!==items[0]?.id)throw Error('Workspace or conversation changed before acceptance. Start again in the intended workspace.');
       const j=await syncCommand('CAE_MANUAL_SUBMIT',{options:{requestId,
         accountId:boundScope.accountId,display:boundScope.display,identity:boundScope.archiveIdentity||null,tabId:boundTab,
@@ -2516,14 +2522,14 @@ function startLegacyPanel() {
   $('libraryContextFilter').addEventListener('change', renderLibrary);
   $('pickFolder').addEventListener('click', () => selectFolder().catch(fail));
   $('authorizeVault').addEventListener('click', () => grantVaultAccess().catch(fail));
-  for(const id of ['outputDownload','outputFolder'])$(id).addEventListener('change',refreshButtons);
+  CAEArchiveViews.bindDestination?.(()=>{if(state.mode==='all')renderChats();else refreshButtons();});
   $('reconnect').addEventListener('click', () => reconnect({force:true}).catch(fail));
   $('loadAll').addEventListener('click',()=>{if(SURFACE!=='panel')openPanel('all',true);else{mode('all');ensureListLoaded(true);}});
   $('exportCurrent').addEventListener('click', () => currentChat().catch(fail));
   $('exportSelected').addEventListener('click', () => {
     if(!selectionReady()||state.busy)return;
     const ids=new Set(U.verifiedSelection(state.selected,eligibleChatIds())),selectedProjects=U.verifiedSelection(state.selectedProjects,eligibleProjectIds());
-    const items=visibleWorkspaceChats().filter(c=>!c.localOnly&&ids.has(c.id));
+    const items=visibleWorkspaceChats().filter(c=>ids.has(c.id)&&chatDelivery(c)).map(c=>({...c,localArchive:chatDelivery(c)==='local'}));
     const selectionOmitted=state.selected.size+state.selectedProjects.size-items.length-selectedProjects.length;
     if(!items.length&&!selectedProjects.length){status('No verified items selected.');return;}
     exportChats(items,{selectionCount:items.length,selectedProjects,selectionOmitted});
@@ -2533,11 +2539,11 @@ function startLegacyPanel() {
   function hideFullSnapshot(){fullSnapshotBinding=null;$('snapshotFullReview').classList.add('hidden');}
   $('snapshotFull').addEventListener('click',()=>{if($('snapshotFull').disabled)return;fullSnapshotBinding={account:state.scope.accountId,tab:state.tab?.id,dir:state.directory,context:contextGeneration};$('snapshotFullReview').classList.remove('hidden');});
   $('snapshotFullCancel').addEventListener('click',hideFullSnapshot);
-  $('snapshotFullConfirm').addEventListener('click',async()=>{const b=fullSnapshotBinding;hideFullSnapshot();try{const check=()=>{if(!b||state.scope?.accountId!==b.account||state.tab?.id!==b.tab||state.directory!==b.dir||contextGeneration!==b.context||state.busy||manualSubmitting)throw Error('Workspace or Vault changed. Reopen the snapshot review.');};check();const before=state.listLoadedAt;await loadList();check();if(state.listSource!=='live_api'||state.listLoadedAt===before||state.listAccountId!==b.account)throw Error('Fresh chat inventory unavailable.');const rows=state.chats.filter(c=>!c.localOnly);if(!rows.length){await snapshotSettings();return;}await exportChats(rows,{mode:'all',destination:'vault',explicitFullSnapshot:true});}catch(e){fail(e);}});
+  $('snapshotFullConfirm').addEventListener('click',async()=>{const b=fullSnapshotBinding;hideFullSnapshot();try{const check=()=>{if(!b||state.scope?.accountId!==b.account||state.tab?.id!==b.tab||state.directory!==b.dir||contextGeneration!==b.context||state.busy||manualSubmitting)throw Error('Workspace or Vault changed. Reopen the snapshot review.');};check();const before=state.listLoadedAt;await loadList();check();if(state.listSource!=='live_api'||state.listLoadedAt===before||state.listAccountId!==b.account)throw Error('Fresh chat inventory unavailable.');const rows=visibleWorkspaceChats().filter(c=>!c.localOnly&&!c.locallyRestored);if(!rows.length){await snapshotSettings();return;}await exportChats(rows,{mode:'all',destination:'vault',explicitFullSnapshot:true});}catch(e){fail(e);}});
   $('search').addEventListener('input', renderChats);
   $('selectAll').addEventListener('change', e => {
     if(!selectionReady()||state.busy)return;
-    for (const item of filteredChats().filter(c=>!c.localOnly)) e.target.checked ? state.selected.add(item.id) : state.selected.delete(item.id);
+    for (const item of filteredChats().filter(c=>chatDelivery(c))) e.target.checked ? state.selected.add(item.id) : state.selected.delete(item.id);
     saveSelection('chats');renderChats();
   });
   $('clearSelection').addEventListener('click', () => { if(!selectionReady()||state.busy)return;state.selected.clear();state.selectedProjects.clear();saveSelection('chats');saveSelection('projects');renderChats(); });
@@ -2566,7 +2572,7 @@ function startLegacyPanel() {
 
   for(const [id,view] of [['navExport','export'],['navActivity','activity'],['navSettings','settings'],['openTools','tools'],['openSettings','settings'],['openTrash','trash']])$(id).addEventListener('click',()=>route(uiView===view&&['tools','settings','trash'].includes(view)?'export':view));
   CAEArchiveViews.prepareServiceUI(SURFACE);
-  CAEArchiveViews.bindDocumentFormat?.(()=>{setDownloadLabels();if(messageSelection)refreshMessageSelectionCount();});
+  CAEArchiveViews.bindDocumentFormat?.(()=>{setDownloadLabels();if(messageSelection)refreshMessageSelectionCount();if(state.mode==='all')renderChats();});
   $('serviceBack').addEventListener('click',()=>{if(SURFACE==='options'&&uiView==='tools')$('toolsBack').click();else route(SURFACE==='popup'?'export':previousView);});
   if(typeof MutationObserver==='function'){
     const observer=new MutationObserver(renderStatusNotice);
