@@ -1,0 +1,379 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cae:csd:semantic:2",
+  "title": "CAE public CSD v1 envelope — semantic revision 2",
+  "type": "object",
+  "required": [
+    "schema",
+    "semanticVersion",
+    "id",
+    "identity",
+    "title",
+    "selection",
+    "completeness",
+    "capture",
+    "presentation",
+    "revision",
+    "messages",
+    "sections",
+    "resourceLinks",
+    "communication",
+    "references",
+    "relations",
+    "excludedCategories",
+    "warnings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "cae.structured-document.v1"
+    },
+    "semanticVersion": {
+      "const": 2
+    },
+    "id": {
+      "$ref": "#/$defs/address"
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "providerId",
+        "workspaceId",
+        "conversationId",
+        "branchNode"
+      ],
+      "properties": {
+        "providerId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "workspaceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branchNode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "title": {
+      "type": "string"
+    },
+    "selection": {
+      "type": "object",
+      "required": [
+        "completeConversation",
+        "categories",
+        "messageIds"
+      ],
+      "properties": {
+        "completeConversation": {
+          "type": "boolean"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "questions",
+              "answers",
+              "thinking",
+              "uploadedFiles",
+              "generatedFiles"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "messageIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "completeness": {
+      "type": "object",
+      "properties": {
+        "conversation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "resources": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "metadata": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "capture": {
+      "type": "object",
+      "required": [
+        "conversation",
+        "resources",
+        "metadata",
+        "toolActivity"
+      ],
+      "properties": {
+        "toolActivity": {
+          "enum": [
+            "unsupported",
+            "partial",
+            "reported_complete",
+            "excluded"
+          ]
+        }
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "required": [
+        "mode",
+        "providerLabel",
+        "timeZone"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "archive",
+            "selected"
+          ]
+        },
+        "providerLabel": {
+          "type": "string"
+        },
+        "timeZone": {
+          "type": "string"
+        }
+      }
+    },
+    "revision": {
+      "type": "object",
+      "required": [
+        "providerUpdated",
+        "branchNode",
+        "capturedAt",
+        "semanticSha256",
+        "compiler"
+      ],
+      "properties": {
+        "semanticSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "compiler": {
+          "const": "cae.csd.semantic.v2"
+        }
+      }
+    },
+    "messages": {
+      "type": "array",
+      "maxItems": 20000,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "messageId",
+          "sourceMessageId",
+          "role",
+          "order",
+          "groupOrder",
+          "contentState",
+          "archiveDisposition",
+          "children"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/address"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant",
+              "thinking"
+            ]
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "groupOrder": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contentState": {
+            "enum": [
+              "observed",
+              "resource_only",
+              "empty",
+              "excluded"
+            ]
+          },
+          "archiveDisposition": {
+            "enum": [
+              "normal",
+              "omitted",
+              "selection_only"
+            ]
+          },
+          "children": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "logicalId",
+          "revisionId",
+          "identityEvidence"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/address"
+          },
+          "type": {
+            "enum": [
+              "native_document",
+              "attachment",
+              "external_media",
+              "tool_activity"
+            ]
+          },
+          "logicalId": {
+            "$ref": "#/$defs/address"
+          },
+          "revisionId": {
+            "$ref": "#/$defs/address"
+          }
+        }
+      }
+    },
+    "communication": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/address"
+      }
+    },
+    "resourceLinks": {
+      "type": "array"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/address"
+          },
+          "type": {
+            "const": "external_reference"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "type",
+          "target",
+          "state",
+          "placement"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/address"
+          },
+          "from": {
+            "$ref": "#/$defs/address"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "observed",
+              "unresolved"
+            ]
+          },
+          "placement": {
+            "type": "object",
+            "required": [
+              "kind",
+              "order"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excludedCategories": {
+      "type": "array",
+      "contains": {
+        "const": "account_and_project_memory"
+      }
+    }
+  },
+  "$defs": {
+    "address": {
+      "type": "string",
+      "pattern": "^[a-z]+-[0-9a-f]+$"
+    }
+  }
+}

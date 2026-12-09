@@ -1,0 +1,18 @@
+# QA-0014 — Portable CSD (0.2.2.34 / rev.11)
+
+Use the exact successful CI artifact; record commit/run/artifact and independently confirm runtime manifest. Dedicated test Chrome and verified ChatGPT/Claude QA workspaces only. Test Vault v2 remains unchanged; do not migrate, reconcile, delete, purge or export Memory. Do not collect hidden tool traffic or raw private provider payloads. Operator may perform native panel/download steps if MCP cannot; distinguish evidence. Stop after a Chrome/download engine hang.
+
+| ID | Procedure | Expected evidence |
+| --- | --- | --- |
+| TC-00 | Confirm build, scope, root; record full integrity before and after ordinary disposable fixture captures. | No unexpected findings or writer regressions; retain known QA-0012 edited file finding separately. |
+| CSD-01 | Create a disposable chat per provider with two or more turns, ordinary code fence, Cyrillic/emoji, table, formulas, repeated safe links with distinct targets. Export JSON and HTML using Current/Chats. | semanticVersion 2, correct identities and observed order, repeated occurrences, no hidden payloads. |
+| CSD-02 | Tools Developer mode CSD+HTML ZIP, extract exact JSON, run node tools/csd-reader.js validate/markdown/html using checked-out code matching build in an offline environment. Resolve selected anchors. | JSON validates; independent reader regenerates supported source and HTML, no provider/Vault access or network. Compare same snapshot and transfer policy; separate capture times not byte-equivalence test. |
+| CSD-03 | Use existing authorized disposable native document/artifact fixtures with available content; if possible edit native document and export current observed branch. | Native content retained, logical identity distinct from observed revision and placement. Don't infer unobserved revisions. |
+| CSD-04 | Export selected nonadjacent messages, answers only and attachments only; compare JSON and MD; edit prompt/regenerate and export again. | No excluded message content, correct group/branch/order, distinct content hash on change, no merge of separate responses. |
+| CSD-05 | Use disposable generated/uploaded resource with verified original; export JSON ZIP and inspect companion paths/bytes/SHA; compare metadata-only Developer export. | Same semantic identity, distinct transfer evidence, verified companion targets, absent originals explicit. |
+| CSD-06 | Re-export unchanged observed revision with equivalent selection and capture policy. | Stable logical/occurrence IDs and semantic hash despite capture time; distinguish actual changed provider metadata/coverage. |
+| CSD-07 | Inspect user-visible Analysis panel in disposable successful/blocked case if available; compare typed capture coverage. | Dedicated Analysis capture is not claimed yet (#32). No hidden tool traffic; if visible data absent, record unsupported/partial, not PASS for native Analysis extraction. Synthetic typed representation tested by CI. |
+| LOC-01/02 | Remaining QA-0013 Writer safety cases, only authorized disposable fixture and exact backup. | Both preserve local edits; restore exact indexed bytes and fresh update works. Track separately from CSD. |
+| TC-final | Integrity and diagnostics both providers; report unsupported capture, all actual archive and reader artifacts and checks. | No new corruption; exact provenance and PASS/FAIL/BLOCKED/NOT TESTED per case. |
+
+Do not repeat full prior QA; prioritize serialized JSON round-trip, native objects, selection and comparison of ordinary rendering. #36/#37 are not fixed here. Do not treat legacy and transitional controllers as completed common jobs.

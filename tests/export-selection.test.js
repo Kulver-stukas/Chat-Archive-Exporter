@@ -93,14 +93,14 @@ assert.throws(()=>E.validate(chat,{...choose,messageIds:['a2'],answers:false,thi
 const filesOnly={...E.DEFAULTS,questions:false,answers:false,thinking:false};
 assert.deepEqual(E.rows(chat,filesOnly).map(r=>r.eligible),[true,true,false,true]);
 const planned=E.attachments(chat,filesOnly);
-const results=planned.map((a,i)=>({key:a.key,status:i===1?'failed':'saved',localPath:'attachments/'+a.origin+'/'+(i===0?'input (1).txt':'image.png')}));
+const results=planned.map((a,i)=>({key:a.key,status:i===1?'failed':'saved',bytes:3,sha256:'a'.repeat(64),representation:'original',localPath:'attachments/'+a.origin+'/'+(i===0?'input (1).txt':'image.png')}));
 const filesMd=N.renderMarkdown(chat,{...base,exportSelection:filesOnly,attachmentResults:results});
 assert(filesMd.includes('attachments/uploaded/input%20(1).txt'));
 assert(filesMd.includes('result.txt — unavailable (download failed)'));
 assert(!filesMd.includes('FIRST QUESTION')&&!filesMd.includes('FIRST ANSWER')&&!filesMd.includes('FIRST THOUGHT'));
 assert(!filesMd.includes('sandbox:/mnt/data/'));
 for(const bad of ['../escape.txt','/root/file','https://example.com/file','attachments/%2e%2e/escape','attachments/a\\b','attachments/a\n.md']){
-  const unsafe=N.renderMarkdown(chat,{...base,exportSelection:filesOnly,attachmentResults:[{key:planned[0].key,status:'saved',localPath:bad}]});
+  const unsafe=N.renderMarkdown(chat,{...base,exportSelection:filesOnly,attachmentResults:[{key:planned[0].key,status:'saved',bytes:3,sha256:'a'.repeat(64),representation:'original',localPath:bad}]});
   assert(!unsafe.includes('](<'+bad+'>)'));
   assert(unsafe.includes('input.txt — unavailable'));
 }

@@ -1,3 +1,10 @@
+## v0.2.2 rev.11 (0.2.2.34) - Portable CSD Beta
+
+- Add semantic revision 2 to public CSD v1 envelope: ordered communication, source representations, object/observation identity, typed occurrence relations, independent semantic hash and explicit coverage.
+- New checkpoints contain only public CSD; Markdown reconstructs from its public tree. Preserve narrow v1 checkpoint reader. Add offline validator, resolver and MD/HTML/JSON reference CLI.
+- Typed user-visible tool activity representation; provider Analysis discovery remains unsupported until verified (#32). No Memory/hidden tool capture. Verified companion links only; preserve Vault v2 and no new permissions.
+- QA-0014 and #31 gate; shared job migration follows rev.12.
+
 ## v0.2.2 rev.10.6 (0.2.2.33) - Writer and Diagnostics Beta
 
 - Enforce canonical chat local-edit protection in shared Vault writer for every ordinary caller; retain exact-byte index recovery and verified revision replacement. Legacy online monitor records typed local conflict.
