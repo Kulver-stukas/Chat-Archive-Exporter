@@ -78,14 +78,9 @@ function startLegacyPanel() {
     Promise.all([saved,opened]).then(()=>{if(SURFACE==='popup')window.close();}).catch(fail);
   }
   async function acceptedExport(){
-    if(SURFACE==='popup'){route('export');status('Export accepted. Open Monitor in the side panel for progress.');return;}
-    if(SURFACE!=='panel'){route('activity');return;}
-    if($('keepPanelOpen').checked||!prefs.autoClosePanel){uiView='activity';applyModeView(state.mode);return;}
-    if(typeof chrome.sidePanel?.close!=='function'){
-      uiView='activity';applyModeView(state.mode);status('Accepted. This Chrome version cannot close the panel automatically.');return;
-    }
-    try{await chrome.sidePanel.close({windowId:uiWindowId??state.tab?.windowId});}
-    catch(e){uiView='activity';applyModeView(state.mode);status('Accepted. You can close the panel; the job continues.');}
+    const result=await U.acceptedExport({surface:SURFACE,keepOpen:$('keepPanelOpen').checked,autoClose:prefs.autoClosePanel,close:typeof chrome.sidePanel?.close==='function'?o=>chrome.sidePanel.close(o):null,windowId:uiWindowId??state.tab?.windowId});
+    if(result==='retained')status('Export accepted. Open Monitor for progress.');
+    else if(result==='close_unavailable'||result==='close_failed')status('Export accepted. The job continues; close the panel manually if desired.');
   }
   function vaultRepairNeeded(){
     const bad=['error','unsupported','denied','no_handle','prompt'];
@@ -2657,9 +2652,8 @@ function startLegacyPanel() {
       const fresh=await call('CAE_STATUS',{force:true},null,25000);
       if(contextGeneration!==generation||!sameSelectionBinding(bound)||state.currentContextPending||fresh.accountId!==bound.accountId||fresh.currentId!==bound.conversationId||!providers.verified(fresh,bound.accountId))throw Error('Current conversation or workspace changed.');
     };
-    await verify();const item=state.chats.find(c=>c.id===bound.conversationId)||{id:bound.conversationId,title:state.tab?.title||'Current chat'};
-    const chat=await call('CAE_GET_CHAT',{chat:item,expectedAccountId:bound.accountId});
-    if(chat?.id!==bound.conversationId)throw Error('Unexpected conversation identity.');await verify();
+    const item=state.chats.find(c=>c.id===bound.conversationId)||{id:bound.conversationId,title:state.tab?.title||'Current chat'};
+    const chat=await globalThis.CAEConversationPackage.readVerified({id:bound.conversationId,verify,read:()=>call('CAE_GET_CHAT',{chat:item,expectedAccountId:bound.accountId})});
     return {chat,workspace:state.scope.display,workspaceId:bound.accountId,verify};
   }
   historyUI=globalThis.CAEProviderTools?.attach({descriptor:providers.legacy,status,readCurrent:readCurrentCSD,

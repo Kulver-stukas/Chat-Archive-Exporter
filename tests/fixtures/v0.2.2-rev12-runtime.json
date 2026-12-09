@@ -1,0 +1,51 @@
+{
+  "version": "0.2.2.35",
+  "parent": "54e72fede7c84d9af86ef317aa50f3c5194e0f22",
+  "runtimeCount": 161,
+  "changes": {
+    "lib/conversation-package.js": {
+      "rev11": "b36bdf5a75ed727dfc683f9ad3c47b061f6dbe7358f5eb188547e7e9971f511a",
+      "candidate": "cf4c6ac2d4d541cbad15446fd5dcf86c613523f0df63c70c0b0886dd222d80f1"
+    },
+    "lib/manual-jobs.js": {
+      "rev11": "184203010403e7fd2fc3b1226db0ac7befd23299d98e5747356fbaaaa4bba718",
+      "candidate": "714d116f9dddb590800eacf1f6d3067d2697848f05354be6c3fb412942b4b771"
+    },
+    "lib/csd-markup.js": {
+      "rev11": "75e46a68539aa3d3ba852ade1c23ab9c3d5a785df131dc50bfa711f88e5044a2",
+      "candidate": "7ba98d981dc0360ca1f5ce14693fdd7882f491bfa3522a0976f97635518816cc"
+    },
+    "worker.js": {
+      "rev11": "328e2efb021fa360941d3afa1adc99fe8dee231feab072e038e6bc11dcb563e4",
+      "candidate": "a539b724a03538fd5d42c60786708c19df8f20aecb87fb15751dfe035cd8d89b"
+    },
+    "lib/csd-preview.js": {
+      "rev11": "2837f42bc582dfe4f7ed9f5f6ff85bce25c40df0b37972747693be7469b20670",
+      "candidate": "48bf3da48f4a450aa1ef02b6f26a10cdeb7fc3e1216b6080b46be83ec46bef54"
+    },
+    "ui/provider-shell.js": {
+      "rev11": "a8bf9a35c31da0888ae8053b77b3fe24e27fe4655bd520c8986345d0db962180",
+      "candidate": "99e8fcade232e09fd7ecc0e1adcbd9b571a8683aeaacd2328f879f781aeb0ed3"
+    },
+    "panel.js": {
+      "rev11": "522396f6bd76eeebde970cc23d21dd5e43bcb428aa9630dad9e8e68f4466b980",
+      "candidate": "82b41590153630791ce62ef7f182c9b6c254efd204f13efdf25a36baa0a6e523"
+    },
+    "ui/tools-service.js": {
+      "rev11": "52a6bbf7f246fafabbedaee79f1d7d9f08dc5c04cd50374dd2dc4ffff31921a2",
+      "candidate": "042c34fd706052b41847f568dc55ef6d48410dfe497101329e69689e92bc3814"
+    },
+    "ui/state.js": {
+      "rev11": "7db6a92adcd1eea15e0c6056c5eab0222061b37a4cba58f3d11804d19bc0e547",
+      "candidate": "f63b1bfe91daebeb2d799582ad510e13cf616ee98984353142ea090003a0a103"
+    },
+    "options.html": {
+      "rev11": "f8cf3d97b901d5a2b2b917ae590821b106719921d14b2712919aa9b7dde31e42",
+      "candidate": "0d6311e249a649f68c707055026982cf3f20d04da92721622ead250c0932c405"
+    },
+    "manifest.json": {
+      "rev11": "41200dadc45458988bc921bbb9ef97a3d7e1caed9559dd2933b51fde422e64df",
+      "candidate": "821ca3f4f318de10b9daeedc7f76a8e4340fe8ddf105de85544d937d0062d48c"
+    }
+  }
+}

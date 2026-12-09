@@ -42,7 +42,27 @@
   chrome.storage.onChanged?.addListener((changes,area)=>{sync();if(area==='local'&&bound&&Object.hasOwn(changes,'cae.archive-activity.v1.'+JSON.stringify([provider,bound.account]))&&report&&!busy)line.textContent='New activity recorded. Refresh to update history.';});
   line.textContent='Verify workspace to read history.';sync();return {sync};
  }
- root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,writerTransactions,trashCommitted,diagnosticDeadline});
+ // A browser download receipt is evidence of admission/delivery, not of
+ // inspecting the destination file. Never repeat an uncertain submission.
+ async function downloadBlob(blob,name,{api=chrome.downloads}={}){
+  const url=URL.createObjectURL(blob);let release=false;
+  try{
+   if(typeof api?.download!=='function'){
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);release=true;return {id:null,state:'unobservable'};
+   }
+   const id=await api.download({url,filename:name,saveAs:false,conflictAction:'uniquify'});
+   let row=null;if(Number.isInteger(id)&&typeof api.search==='function')try{row=(await diagnosticDeadline(()=>api.search({id}),3000))?.find(r=>r.id===id)||null;}catch{}
+   const state=root.CAEConversationPackage.downloadObservation(row);
+   setTimeout(()=>URL.revokeObjectURL(url),['complete','interrupted'].includes(state)?1000:300000);release=true;
+   return {id:Number.isInteger(id)?id:null,state};
+  }finally{if(!release)URL.revokeObjectURL(url);}
+ }
+ function downloadStatus(r,label='Export'){
+  const suffix=Number.isInteger(r.id)?' (Chrome download #'+r.id+')':'';
+  return label+': '+({complete:'download completed',interrupted:'download interrupted',in_progress:'download accepted; in progress',unobservable:'download requested; completion unverified'}[r.state]||'delivery unverified')+suffix+'.';
+ }
+ root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,downloadBlob,downloadStatus,writerTransactions,trashCommitted,diagnosticDeadline});
 
  function attach({descriptor,context,read,status,readCurrent=null,capabilityServices={}}){
   const history=attachHistory({descriptor,context,status});
@@ -80,8 +100,8 @@
     const result=await root.CAECSDPreview.buildPackage(snapshot.chat,{providerId:provider,workspace:snapshot.workspace,workspaceId:snapshot.workspaceId,exportedAt:new Date().toISOString()});
     await snapshot.verify();if(document.body.dataset.developerMode!=='on')throw Error('Developer mode was disabled.');
     const title=String(result.document.title||'conversation').normalize('NFC').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/[.\s]+$/g,'').trim();
-    const url=URL.createObjectURL(result.blob),a=document.createElement('a');a.href=url;a.download='CAE-CSD-'+provider+'-'+(Array.from(title).slice(0,80).join('')||'conversation')+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    status('CSD and HTML download started. Attachment metadata only.');
+    const receipt=await downloadBlob(result.blob,'CAE-CSD-'+provider+'-'+(Array.from(title).slice(0,80).join('')||'conversation')+'.zip');
+    status(downloadStatus(receipt,'CSD and HTML')+' Attachment metadata only.');
    }catch(e){status('CSD preview not exported: '+String(e?.message||'Unavailable'));}finally{csd.disabled=false;}});
   }
   button('copySupportReport',async()=>{const text=await collect(false);try{await navigator.clipboard.writeText(text);status('Support report copied.');}catch{const area=$('supportReportText');area.value=text;area.classList.remove('hidden');area.focus();area.select();status('Select and copy the support report.');}});

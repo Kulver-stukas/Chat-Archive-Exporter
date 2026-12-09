@@ -123,6 +123,13 @@
 
   const VAULT_CHANGED="cae.ui.vault-access.v1";
   const invalidateVault=()=>Promise.resolve().then(()=>chrome.storage.local.set({[VAULT_CHANGED]:{at:Date.now()}})).catch(()=>{});
-  const api={KEY,VAULT_CHANGED,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
+  // Accepted jobs may continue independently; retaining a panel must retain
+  // its initiating view rather than silently navigating to Monitor.
+  async function acceptedExport({surface,keepOpen,autoClose,close,windowId}={}){
+   if(surface!=='panel'||keepOpen||!autoClose)return 'retained';
+   if(typeof close!=='function')return 'close_unavailable';
+   try{await close({windowId});return 'closed';}catch{return 'close_failed';}
+  }
+  const api={KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

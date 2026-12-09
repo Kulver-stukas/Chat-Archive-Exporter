@@ -1,3 +1,10 @@
+## v0.2.2 rev.12 (0.2.2.35) - Common Export Beta (integration slice A)
+
+- Share verified capture, selected CSD preparation/finalization, ZIP naming and reports across direct Claude and durable ChatGPT exports; freeze selected intent and preserve verified local-only Markdown receipts.
+- Direct/Developer downloads use Chrome download IDs and distinguish accepted, completed, interrupted and unverified delivery. Retain initiating view when panel stays open (#37).
+- Fix single-line display math and bare prose URL typed projection; preserve Markdown source. No Vault v2 or permission changes.
+- Separate durable lanes, native Docs/Analysis extraction and full common inventory/transfer/job integration remain open. QA-0015.
+
 ## v0.2.2 rev.11 (0.2.2.34) - Portable CSD Beta
 
 - Add semantic revision 2 to public CSD v1 envelope: ordered communication, source representations, object/observation identity, typed occurrence relations, independent semantic hash and explicit coverage.
