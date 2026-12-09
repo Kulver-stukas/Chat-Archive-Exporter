@@ -49,15 +49,46 @@
   const revision=formatRevision;root.chrome?.storage?.local?.get(FORMAT_KEY).then(r=>{if(revision===formatRevision)apply(r[FORMAT_KEY]);}).catch(()=>{});
   root.chrome?.storage?.onChanged?.addListener((changes,area)=>{if(area==='local'&&changes[FORMAT_KEY]){formatRevision++;apply(changes[FORMAT_KEY].newValue);}});
  }
- const DESTINATION_KEY='cae.export.destination.v1';let destinationInitialized=false,destinationRevision=0;
- function bindDestination(onChange=()=>{}){
-  if(destinationInitialized)return;destinationInitialized=true;
-  const zip=$('outputDownload'),vault=$('outputFolder');if(!zip||!vault)return;
-  const apply=value=>{vault.checked=value==='vault';zip.checked=!vault.checked;onChange();};
-  for(const n of [zip,vault])n.addEventListener('change',()=>{destinationRevision++;const value=vault.checked?'vault':'download';apply(value);root.chrome?.storage?.local?.set({[DESTINATION_KEY]:value}).catch(()=>{});});
-  const revision=destinationRevision;root.chrome?.storage?.local?.get(DESTINATION_KEY).then(r=>{if(revision===destinationRevision&&r[DESTINATION_KEY]!=null)apply(r[DESTINATION_KEY]);}).catch(()=>{});
-  root.chrome?.storage?.onChanged?.addListener((changes,area)=>{if(area==='local'&&changes[DESTINATION_KEY]){destinationRevision++;apply(changes[DESTINATION_KEY].newValue);}});
+ // Destination is UI intent for a browser tab, never a browser-wide
+ // preference or authority to write. Session storage survives panel recreation
+ // but does not reuse a stale tab ID across browser restarts.
+ const DESTINATION_KEY='cae.export.destination.v2.';
+ function createDestinationController(storage,onChange=()=>{}){
+  const normalize=v=>v==='vault'?'vault':'download';
+  let tabId=null,value='download',generation=0,pending=null;
+  const apply=v=>{value=normalize(v);onChange(value);};
+  function bind(id){
+   id=Number.isInteger(id)&&id>=0?id:null;
+   if(tabId===id)return pending||Promise.resolve(value);
+   tabId=id;const g=++generation;apply('download');
+   if(id===null){pending=null;return Promise.resolve(value);}
+   const key=DESTINATION_KEY+id;
+   const task=Promise.resolve().then(()=>storage?.get(key)).then(r=>{if(g===generation&&tabId===id)apply(r?.[key]);}).catch(()=>{}).then(()=>value);
+   pending=task;task.finally(()=>{if(pending===task)pending=null;});return task;
+  }
+  async function choose(v){
+   if(tabId===null)return;
+   const key=DESTINATION_KEY+tabId;++generation;apply(v);
+   try{await storage?.set({[key]:value});}catch{/* UI intent remains local to this panel */}
+  }
+  function observe(changes,area){
+   if(area!=='session'||tabId===null)return;
+   const change=changes[DESTINATION_KEY+tabId];if(!change)return;
+   ++generation;apply(change.newValue);
+  }
+  return {bind,choose,observe,value:()=>value,tabId:()=>tabId};
  }
+ let destinationController=null;
+ function bindDestination(onChange=()=>{}){
+  if(destinationController)return destinationController;
+  const zip=$('outputDownload'),vault=$('outputFolder');if(!zip||!vault)return null;
+  const apply=value=>{vault.checked=value==='vault';zip.checked=!vault.checked;onChange();};
+  destinationController=createDestinationController(root.chrome?.storage?.session,apply);
+  for(const node of [zip,vault])node.addEventListener('change',()=>destinationController.choose(vault.checked?'vault':'download'));
+  root.chrome?.storage?.onChanged?.addListener(destinationController.observe);
+  apply('download');return destinationController;
+ }
+ function bindDestinationTab(tabId){return destinationController?.bind(tabId)||Promise.resolve('download');}
  function downloadLabels(prefs,selector,files=null,{zip=true}={}){const withFiles=prefs.uploadedFiles||prefs.generatedFiles,main=$('exportCurrent'),summary=$('exportContentSummary').textContent,format=documentFormat(),ext={markdown:'.md',json:'.csd.json',html:'.html'}[format],label={markdown:'MD',json:'JSON',html:'HTML'}[format];main.textContent=!prefs.completeConversation?'Select messages':withFiles&&zip&&format==='markdown'?'Download':'Download '+label;main.title=selector?'Use Download selection below; Refresh reloads the current conversation.':!prefs.completeConversation?'Open the message selector. '+summary:'Download the complete conversation. '+summary+'. '+(withFiles&&zip?'ZIP if original files are included; otherwise '+ext+'.':label+' ('+ext+').');$('exportMenuToggle').title='Export format and content settings: '+summary+'. Saved for all tabs.';if(files!==null){$('downloadMessages').textContent=files>0&&zip?'Download selection as .zip':'Download selection as '+ext;$('downloadMessages').title=files>0&&zip?`${files} file reference(s) selected. ZIP includes ${label}, obtainable originals and a report.`:'Download the selected message content as '+label+' ('+ext+').';}}
  function preferences(p){const keys=['questions','answers','thinking','uploadedFiles','generatedFiles'],labels={questions:'Question',answers:'Answers',thinking:'Thinking',uploadedFiles:'Uploaded files',generatedFiles:'Generated files'},n=keys.filter(k=>p[k]).length;$('currentSelect').checked=p.completeConversation;$('exportAll').checked=n===keys.length;$('exportAll').indeterminate=n>0&&n<keys.length;for(const node of document.querySelectorAll('[data-export-field]'))node.checked=p[node.dataset.exportField];txt('exportContentSummary',(n===keys.length?'All content':n?keys.filter(k=>p[k]).map(k=>labels[k]).join(', '):'No content selected')+(p.completeConversation?' · Complete conversation':' · Choose messages in the side panel'));}
  function configFields(target,fields,isCurrent){const C=root.CAEConfigurationDocument;for(const f of fields){const row=el('div','configuration-field');row.append(el('div','configuration-label',f.label));if(f.verbatim&&typeof f.value==='string'&&f.state!=='unknown'&&f.state!=='empty'){const body=el('pre','configuration-text',f.value),copy=el('button','small configuration-copy','Copy text');copy.type='button';copy.addEventListener('click',async()=>{if(!isCurrent())return;try{await navigator.clipboard.writeText(f.value);copy.textContent='Copied';}catch{if(!isCurrent())return;const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(body);selection.removeAllRanges();selection.addRange(range);copy.textContent='Selected for copying';}});row.append(body,copy);}else if(Array.isArray(f.value)&&f.value.length){const list=el('ul','configuration-list');for(const x of f.value)list.append(el('li','',String(x)));row.append(list);}else row.append(el('div','configuration-value'+(['unknown','unavailable','empty'].includes(f.state)?' configuration-unavailable':''),C.labelValue(f)));if(f.note)row.append(el('p','hint',f.note));target.append(row);}}
@@ -65,5 +96,5 @@
  // Cache publication and live publication use the same context token. A late
  // cache can enrich evidence but never replace a newer live list.
  async function cacheFirst({read,refresh,valid,onSaved,onLive,onError}){let live=false,problem=null;const cached=Promise.resolve().then(read).then(v=>{if(valid()&&v)onSaved(v,live);}).catch(()=>{});const fresh=Promise.resolve().then(refresh).then(v=>{if(valid()){live=true;onLive(v);}}).catch(e=>{problem=e;});await Promise.all([cached,fresh]);if(problem&&valid())onError(problem);}
- const api={chatFilter,chatFilters,chatGroups,chatList,fileFilter,fileFilters,fileGroups,fileList,mainLayout,mainView,prepareServiceUI,selectionCount,downloadLabels,documentFormat,bindDocumentFormat,bindDestination,preferences,configuration,cacheFirst};root.CAEArchiveViews=api;if(typeof module!=='undefined')module.exports=api;
+ const api={chatFilter,chatFilters,chatGroups,chatList,fileFilter,fileFilters,fileGroups,fileList,mainLayout,mainView,prepareServiceUI,selectionCount,downloadLabels,documentFormat,bindDocumentFormat,bindDestination,bindDestinationTab,createDestinationController,preferences,configuration,cacheFirst};root.CAEArchiveViews=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

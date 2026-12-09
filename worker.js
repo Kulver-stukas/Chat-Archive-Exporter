@@ -150,6 +150,7 @@ async function ensureAndArm(tabId) {
 chrome.tabs.onActivated.addListener(x=>{
   ensureAndArm(x.tabId).catch(()=>{});observeEnabledAccess('tab_activated');
 });
+chrome.tabs.onRemoved?.addListener(id=>{chrome.storage.session?.remove?.('cae.export.destination.v2.'+id)?.catch(()=>{});});
 chrome.tabs.onUpdated.addListener((id,change,tab)=>{
   if(tab.active && change.status==='complete') {
     // Let document_idle declarative injection complete on fresh navigation.

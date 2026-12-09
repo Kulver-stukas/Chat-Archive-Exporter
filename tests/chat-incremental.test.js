@@ -59,7 +59,12 @@ const {createEnvironment}=require('./manual-fixtures');
   assert.equal(await e.read(path),edited);
   assert.equal((await v.writeText(path,md(item),{kind:'chats',key,remoteChat:item,recovery:true,protectLocal:true})).status,'conflict','buffered commit cannot overwrite same-size local edit');
   assert.equal(await e.read(path),edited);
-  const newer={...item,updated:'2026-11-10T00:00:00Z'};await save(newer,md(newer).replace('Old content','Verified new text'));
+  const newer={...item,updated:'2026-11-10T00:00:00Z'};
+  const conflict=await save(newer,md(newer).replace('Old content','Verified new text'));
+  assert.equal(conflict.status,'conflict');assert.equal(conflict.code,'LOCAL_EDIT');assert.equal(await e.read(path),edited);
+  assert.equal((await ledger()).chats[item.id].sha256,first.sha256);
+  // Restoring the exact previously indexed bytes resolves the fixture edit.
+  await raw(path,md(item));assert.equal((await save(newer,md(newer).replace('Old content','Verified new text'))).status,'saved');
   assert.equal((await save(item)).status,'skipped','delayed older revision cannot roll back newer archive');
   const {dir,filename}=await V.parentDirectory(e.root,path);await dir.removeEntry(filename);
   assert.equal((await decide(newer)).action,'fetch','missing local copy must be restored');

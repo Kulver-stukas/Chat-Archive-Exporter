@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const rev105=require('./fixtures/v0.2.2-rev10.5-runtime.json'),rev105Paths=scan().sort();
+ const rev106=require('./fixtures/v0.2.2-rev10.6-runtime.json'),rev106Paths=scan().sort();
+ assert.equal(rev106Paths.length,rev106.runtimeCount,'Unexpected rev.10.6 runtime count');
+ for(const [p,h] of Object.entries(rev106.changes)){assert.notEqual(h.rev105,h.candidate);assert(rev106Paths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.10.6 safety delta: '+p);}
+ const rev106Parent=p=>Object.hasOwn(rev106.changes,p)?rev106.changes[p].rev105:sha(p);
+ const rev105=require('./fixtures/v0.2.2-rev10.5-runtime.json'),rev105Paths=rev106Paths.filter(p=>rev106.changes[p]?.rev105!==null);
  assert.equal(rev105Paths.length,rev105.runtimeCount,'Unexpected rev.10.5 runtime count');
- for(const [p,h] of Object.entries(rev105.changes)){assert.notEqual(h.rev104,h.candidate);assert(rev105Paths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.10.5 archive delta: '+p);}
- const rev105Parent=p=>Object.hasOwn(rev105.changes,p)?rev105.changes[p].rev104:sha(p);
+ for(const [p,h] of Object.entries(rev105.changes)){assert.notEqual(h.rev104,h.candidate);assert(rev105Paths.includes(p));assert.equal(rev106Parent(p),h.candidate,'Unreviewed rev.10.5 archive delta: '+p);}
+ const rev105Parent=p=>Object.hasOwn(rev105.changes,p)?rev105.changes[p].rev104:rev106Parent(p);
  const rev104=require('./fixtures/v0.2.2-rev10.4-runtime.json'),rev104Paths=rev105Paths.filter(p=>rev105.changes[p]?.rev104!==null);
  assert.equal(rev104Paths.length,rev104.runtimeCount,'Unexpected rev.10.4 runtime count');
  for(const [p,h] of Object.entries(rev104.changes)){assert.notEqual(h.rev103,h.candidate);assert(rev104Paths.includes(p));assert.equal(rev105Parent(p),h.candidate,'Unreviewed rev.10.4 reconciliation delta: '+p);}

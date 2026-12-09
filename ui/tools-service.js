@@ -17,28 +17,32 @@
   const before=new Map(rows(change.oldValue).map(j=>[j.id,success(j)]));
   return rows(change.newValue).some(j=>success(j)>(before.get(j.id)||0));
  }
+ function diagnosticDeadline(read,ms=30000){
+  let timer;return Promise.race([Promise.resolve().then(read),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error('Diagnostic read timed out.'),{code:'TIMEOUT'})),ms);})]).finally(()=>clearTimeout(timer));
+ }
  function attachHistory({descriptor,context,status}){
   const host=$('manualActivity');if(!host||typeof document.createElement!=='function')return null;
   const provider=descriptor.id,box=document.createElement('details'),heading=document.createElement('summary'),line=document.createElement('p'),actions=document.createElement('div'),refresh=document.createElement('button'),download=document.createElement('button'),rows=document.createElement('pre');
-  box.id='commonActivityHistory';heading.textContent='Activity history (all jobs)';line.className='hint';actions.className='actions';refresh.className=download.className='small';refresh.type=download.type='button';refresh.textContent='Refresh activity history';download.textContent='Download activity history';rows.className='log';rows.id='commonActivityRows';actions.append(refresh,download);box.append(heading,line,actions,rows);host.append(box);
+  box.id='commonActivityHistory';heading.textContent='Activity history (common summary)';line.className='hint';actions.className='actions';refresh.className=download.className='small';refresh.type=download.type='button';refresh.textContent='Refresh activity history';download.textContent='Download activity history';rows.className='log';rows.id='commonActivityRows';actions.append(refresh,download);box.append(heading,line,actions,rows);host.append(box);
   let bound=null,report=null,serial=0,busy=false;
   const binding=()=>{const c=context();return c.verified&&Number.isInteger(c.tabId)&&c.accountId?{provider,account:c.accountId,tabId:c.tabId,context_epoch:c.epoch}:null;};
   const equal=(a,b)=>(!a&&!b)||a&&b&&a.account===b.account&&a.tabId===b.tabId&&a.context_epoch===b.context_epoch;
   function sync(){const b=binding();if(!equal(b,bound)){bound=b;serial++;busy=false;report=null;rows.textContent='';line.textContent=b?'Open or refresh to read recorded activity.':'Verify workspace to read history.';}refresh.disabled=!b||busy;download.disabled=!b||busy;}
   async function read(save=false){sync();const b=bound;if(!b||busy)return;const n=++serial;busy=true;refresh.disabled=download.disabled=true;line.textContent='Reading recorded activity…';
-   try{const reply=await chrome.runtime.sendMessage({type:'CAE_ACTIVITY_HISTORY',options:b});if(n!==serial||!equal(b,binding()))return;const r=reply?.result;if(!reply?.ok||r?.schema!=='cae.archive-activity.v1'||r.provider!==provider||r.account_id!==b.account||r.context_epoch!==b.context_epoch||!Array.isArray(r.events))throw Error('Activity history unavailable.');
+   try{const reply=await diagnosticDeadline(()=>chrome.runtime.sendMessage({type:'CAE_ACTIVITY_HISTORY',options:b}));if(n!==serial||!equal(b,binding()))return;const r=reply?.result;if(!reply?.ok||r?.schema!=='cae.archive-activity.v1'||r.provider!==provider||r.account_id!==b.account||r.context_epoch!==b.context_epoch||!Array.isArray(r.events))throw Error('Activity history unavailable.');
     report=r;const state=Object.entries(r.current||{}).map(([k,x])=>k+': '+(!x.known?'unknown':(x.status||'idle')+(x.requires_action?' (attention required)':x.waiting?' (automatic retry)':'')));
-    rows.textContent=[...state,'',...r.events.slice().reverse().map(e=>[e.at,e.subsystem,e.operation,e.status,e.code,e.partial_saved?'partial saved':null].filter(Boolean).join(' · '))].join('\n');
-    line.textContent=r.events.length+' historical events · '+(r.source_errors?.length?'partial read':'current read')+'. History does not authorize work or prove current errors.';
+    const sources=Object.entries(r.source_coverage||{}).map(([k,x])=>k+': '+x.status+' · '+x.origin+' · '+x.coverage+(x.code?' · '+x.code:''));
+    rows.textContent=[...state,'',...sources,'',...r.events.slice().reverse().map(e=>[e.at,e.subsystem,e.operation,e.status,e.code,e.partial_saved?'partial saved':null].filter(Boolean).join(' · '))].join('\n');
+    line.textContent=r.events.length+' retained events · '+(r.source_errors?.length?'partial read: '+r.source_errors.join(', '):'sources read')+'. Common summary only; see native diagnostics for details.';
     if(save){const {context_epoch,...packet}=report;downloadJSON(provider,'activity-history',packet);status('Activity history download started.');}
-   }catch(e){if(n===serial&&equal(b,binding())){report=null;rows.textContent='';line.textContent='Activity history unavailable. Reconnect and retry.';}}
+   }catch(e){if(n===serial&&equal(b,binding())){report=null;rows.textContent='';line.textContent=e?.code==='TIMEOUT'?'Activity history timed out. Refresh to retry.':'Activity history unavailable. Reconnect and retry.';}}
    finally{if(n===serial){busy=false;sync();}}
   }
   box.addEventListener('toggle',()=>{if(box.open)read();});refresh.addEventListener('click',()=>read());download.addEventListener('click',()=>read(true));
   chrome.storage.onChanged?.addListener((changes,area)=>{sync();if(area==='local'&&bound&&Object.hasOwn(changes,'cae.archive-activity.v1.'+JSON.stringify([provider,bound.account]))&&report&&!busy)line.textContent='New activity recorded. Refresh to update history.';});
   line.textContent='Verify workspace to read history.';sync();return {sync};
  }
- root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,writerTransactions,trashCommitted});
+ root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,writerTransactions,trashCommitted,diagnosticDeadline});
 
  function attach({descriptor,context,read,status,readCurrent=null,capabilityServices={}}){
   const history=attachHistory({descriptor,context,status});

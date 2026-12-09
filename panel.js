@@ -574,6 +574,7 @@ function startLegacyPanel() {
     if (!tab || !providers.isLegacyUrl(tab.url)) {
       if (state.port) disconnect();
       state.tab = null;
+      await CAEArchiveViews.bindDestinationTab(null);
       state.scope = null;state.currentContextPending=false;assignSelections(selections.suspend());if(state.chats.length)renderChats();if(state.library)renderLibrary();
       if(messageAutoPending)messageStatus('Open a ChatGPT conversation to continue.');
       $('scope').textContent = 'Open an active ChatGPT tab';
@@ -664,6 +665,8 @@ function startLegacyPanel() {
     if(previousAccount&&previousAccount!==scope.accountId){state.selected.clear();state.selectedProjects.clear();state.chats=[];state.projects=[];state.listAccountId=null;state.listLoadedAt=0;state.listSource=null;state.sync=null;state.syncLoaded=false;state.librarySelected.clear();}
     const restoredSelection=await selections.bind(providers.identity(scope));
     if(!restoredSelection||context!==contextGeneration||state.port!==activePort)return null;
+    await CAEArchiveViews.bindDestinationTab(tab.id);
+    if(context!==contextGeneration||state.port!==activePort)return null;
     assignSelections(restoredSelection);
     state.scope = scope;state.directory=null;state.chatVaultEvidence=null;state.chatVaultAt=0;state.sharedActivity=null;state.libraryLoadError=null;state.lastConnectionCode=null;
     chrome.runtime.sendMessage({type:'CAE_UI_BIND',tabId:tab.id,accountId:scope.accountId,display:scope.display,observed:scope.observed}).catch(()=>{});
@@ -1900,7 +1903,7 @@ function startLegacyPanel() {
       const b=maintenanceBindingNow();await refreshLibraryState(true);maintenanceCheck(b);
       const j=state.libraryJob;
       if(!j)throw Error('No Library job state is available.');
-      exportDiagnosticJson({schema:'cae.library-diagnostics.v1',account_id:b.account,job:j.job||null,report:j.report||null,
+      exportDiagnosticJson({schema:'cae.library-diagnostics.v1',producer:'legacy_library_jobs',coverage:'native_library_job_and_report',account_id:b.account,job:j.job||null,report:j.report||null,
         baseline_at:j.baseline_at||null,enabled:!!j.enabled},'CAE-library-job');
     }catch(e){fail(e);}
   });
@@ -2053,6 +2056,8 @@ function startLegacyPanel() {
     if(!integrityReport||!integrityCurrent(integrityBinding)){integrityReport=null;integrityBinding=null;$('downloadVaultIntegrity').disabled=true;status('Workspace changed; scan again.');return;}
     exportDiagnosticJson(integrityReport,'CAE-vault-integrity');
   });
+  if($('downloadManualAudit'))$('downloadManualAudit').title='Legacy manual controller: retained native job audits (not the common Activity summary).';
+  if($('downloadLibraryDiagnostics'))$('downloadLibraryDiagnostics').title='Legacy Library controller: native job and download report.';
   $('downloadManualAudit')?.addEventListener('click',async()=>{
     const button=$('downloadManualAudit');button.disabled=true;
     try{
@@ -2065,7 +2070,7 @@ function startLegacyPanel() {
         detail_available:!!j.audit,delivery:j.delivery_outcome||null
       }));
       if(context!==contextGeneration||state.scope?.accountId!==account||state.currentContextPending||!providers.verified(state.scope))throw Error('Workspace changed; export diagnostics again.');
-      exportDiagnosticJson({schema:'cae.manual-job-diagnostics.v1',account_id:account,extension_version:chrome.runtime.getManifest().version,
+      exportDiagnosticJson({schema:'cae.manual-job-diagnostics.v1',producer:'legacy_manual_jobs',coverage:'retained_native_jobs',account_id:account,extension_version:chrome.runtime.getManifest().version,
         retained_jobs:jobs.length,exported_at:new Date().toISOString(),jobs},'CAE-manual-job-diagnostics');
     }catch(e){fail(e);}finally{button.disabled=false;}
   });
@@ -2433,6 +2438,7 @@ function startLegacyPanel() {
     if(sourceTabId||Number.isInteger(info?.windowId)&&Number.isInteger(ownWindow)&&info.windowId!==ownWindow)return;
     if(info?.tabId===state.tab?.id&&!state.currentContextPending)return;
     contextGeneration++;state.currentContextPending=true;
+    CAEArchiveViews.bindDestinationTab(info?.tabId).catch(()=>{});
     const bound=messageSelection||messageLoadBinding;
     if(Number.isInteger(info?.tabId)&&(bound?info.tabId!==bound.tabId:messageAutoAccount&&selectorActive()))invalidateMessageSelection('Checking active conversation…',true);
     else clearMessageAutoTimer();

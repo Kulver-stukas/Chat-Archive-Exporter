@@ -335,6 +335,22 @@ async function drain(C){for(let n=0;n<30;n++){await C.tick();const c=C._state()?
  // capture drains. The conflicting capture is retained, not marked committed.
  let dLedger=await s.ChatArchiveVault.readJson(root,s.ChatArchiveVault.workspaceIndexPath(layout.prefix));
  const archivedPath=dLedger.chats[archived.id].path;
+ // Online legacy capture must obey the same canonical Writer invariant.
+ const originalOnline=await (await s.ChatArchiveVault.lookupFile(root,archivedPath)).handle.getFile().then(f=>f.text());
+ const originalIndex=dLedger.chats[archived.id].sha256;
+ const onlineEdit=originalOnline+'\nLOCAL ONLINE EDIT\n';
+ await s.ChatArchiveVault.writeFile(root,archivedPath,new TextEncoder().encode(onlineEdit));
+ cfg=C._state().workspaces[account];cfg.status='idle';cfg.blocked_until=0;
+ const onlineItem={...archived,updated:new Date(now+30000).toISOString()};
+ cfg.queue=[{id:'chat:'+archived.id,kind:'chat',item:onlineItem,forceDetail:true,notBefore:0,attempts:0}];
+ cfg.next_chat_scan=cfg.next_project_scan=now+99999999;
+ detailOverrides.set(archived.id,{...onlineItem,detailText:'Online changed provider response'});
+ await C.tick();
+ assert.equal(await (await s.ChatArchiveVault.lookupFile(root,archivedPath)).handle.getFile().then(f=>f.text()),onlineEdit);
+ assert.equal((await s.ChatArchiveVault.readJson(root,s.ChatArchiveVault.workspaceIndexPath(layout.prefix))).chats[archived.id].sha256,originalIndex);
+ assert(C._state().workspaces[account].logs.some(x=>x.code==='LOCAL_EDIT'),'online capture exposes typed local conflict');
+ await s.ChatArchiveVault.writeFile(root,archivedPath,new TextEncoder().encode(originalOnline));
+ detailOverrides.delete(archived.id);
  const localModification='USER LOCAL EDIT: do not overwrite';
  root.granted=false;cfg=C._state().workspaces[account];cfg.status='permission_denied';cfg.blocked_until=0;
  cfg.queue=[{id:'chat:'+archived.id,kind:'chat',

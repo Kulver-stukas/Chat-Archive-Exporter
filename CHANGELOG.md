@@ -1,3 +1,11 @@
+## v0.2.2 rev.10.6 (0.2.2.33) - Writer and Diagnostics Beta
+
+- Enforce canonical chat local-edit protection in shared Vault writer for every ordinary caller; retain exact-byte index recovery and verified revision replacement. Legacy online monitor records typed local conflict.
+- Remember Chats ZIP/Vault in per-tab session state; no profile-wide destination broadcast or stale browser restart preference.
+- Bound common Activity source and UI reads; expose source origin, scope, coverage and explicit unavailable/empty/not-applicable states. Keep native job audits distinct from bounded common event projections.
+- Label legacy manual/Library reports; Claude native diagnostics explicitly latest-only and include separate catalog monitor evidence. Show actual integrity counts in Claude UI.
+- Document report/delivery migration ledger. Preserve current ZIP layouts; common CSD then shared durable capture, ZIP, delivery and reports remain rev.11–12; no cosmetic format alignment. QA-0013 covers local conflicts, tab isolation and diagnostics. No new permissions or Vault migration.
+
 ## v0.2.2 rev.10.4 (0.2.2.31) - Selection & Resource Reconciliation Beta
 
 - Submit only the verified subset of selected chats, Projects and resources; retain selection intent and explicitly identify omitted/unverified rows. Keep workspace-bound validation.
