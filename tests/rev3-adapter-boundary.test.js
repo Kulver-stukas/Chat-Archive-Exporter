@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const base=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(base,p),'utf8');
-const files=['lib/markdown-primitives.js','lib/export-selection.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/markdown.js','lib/source-transfer.js'];
+const files=['lib/hash.js','lib/markdown-primitives.js','lib/export-selection.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/markdown.js','lib/source-transfer.js'];
 const context=vm.createContext({Date,URL,TextEncoder,Uint8Array,AbortController,setTimeout,clearTimeout,btoa,console});
 for(const f of files)vm.runInContext(read(f),context,{filename:f});
 assert.equal(context.ChatArchiveChatGPTNormalize,undefined);
