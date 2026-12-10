@@ -19,6 +19,7 @@ jobs:
       - name: Run every native test suite
         run: python3 tools/run_regression.py
       - name: Syntax and RC package validation
+        id: package
         if: always()
         run: |
           set -euo pipefail
@@ -26,6 +27,21 @@ jobs:
           python3 tools/package_extension.py dist/chat-archive-exporter-${{ steps.build.outputs.version }}-source.zip
           python3 tools/package_store.py dist/chat-archive-exporter-${{ steps.build.outputs.version }}-store.zip
           git archive --format=zip --prefix=chat-archive-exporter/ -o dist/checkout-${{ steps.build.outputs.version }}.zip HEAD
+          python3 tools/verify_package.py dist/chat-archive-exporter-${{ steps.build.outputs.version }}-source.zip dist/chat-archive-exporter-${{ steps.build.outputs.version }}-store.zip
+      - uses: actions/setup-python@v5
+        if: always() && steps.package.outcome == 'success'
+        with:
+          python-version: '3.12'
+      - name: Install Chromium for real extension startup
+        if: always() && steps.package.outcome == 'success'
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Packaged extension startup (MV3)
+        if: always() && steps.package.outcome == 'success'
+        run: |
+          set -euo pipefail
+          python tools/verify_package.py --smoke dist/chat-archive-exporter-${{ steps.build.outputs.version }}-source.zip dist/chat-archive-exporter-${{ steps.build.outputs.version }}-store.zip 2>&1 | tee dist/startup-smoke.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

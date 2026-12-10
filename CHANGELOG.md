@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.5.1 (0.2.2.41) - Packaging and startup verification Beta
+
+- Correct the stale rev.12.4 display version in the rev.12.5 manifest; use a new build number to distinguish the distributed 0.2.2.40 candidate.
+- Validate both standard CI ZIP layouts against the checkout, including case-sensitive entry paths, exact bytes, runtime references, CRC and manifest version/name. Add a real MV3 extension installation/worker startup smoke check in CI with clean Chromium profiles.
+- The reported importScripts NetworkError is not yet reproduced: the referenced ChatGPT capabilities script exists in both 0.2.2.40 packages and matches the source. Local extension installation is blocked by the managed browser policy. No provider/runtime logic, Vault layout, permissions or export behavior changed in this hotfix.
+- Keep QA-0020 open; a startup smoke check is not authenticated provider acceptance.
+
 ## v0.2.2 rev.12.5 (0.2.2.40) - Common Archive Runtime & Storage Port Beta
 
 - Add common per-conversation archive capture/read/commit with verified semantic revision, opaque revision precondition, scoped V2 backend and executable test-only JSON backend matrix. New manual Vault jobs stage CSD; retain historical Markdown checkpoints. Workspace Snapshot uses the same record commit boundary, but its scheduler and V2 partial-candidate policy remain separate.

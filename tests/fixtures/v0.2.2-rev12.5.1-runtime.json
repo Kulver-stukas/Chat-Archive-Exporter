@@ -1,0 +1,11 @@
+{
+  "version": "0.2.2.41",
+  "versionName": "0.2.2 rev.12.5.1 (Beta - Common Archive Runtime & Storage Port)",
+  "runtimeCount": 164,
+  "changes": {
+    "manifest.json": {
+      "rev125": "4283ad1e50b736087de4db1e7b4fc9478b8a25b89427e1380d7cc6e016788d1b",
+      "candidate": "5de724c5d9b43f5d1bbb6f7fde7c553725ead034fbbf482f95553b5d984ac235"
+    }
+  }
+}
