@@ -29,11 +29,11 @@ function createEnvironment(){
  const account='workspace-one',pid='g-p-11111111111111111111111111111111';
  const chat=(n,title='Chat '+n)=>({id:`aaaaaaaa-1111-2222-3333-${String(n).padStart(12,'0')}`,title,
    created:'2026-11-01T12:00:00Z',updated:'2026-11-02T12:00:00Z',projectId:pid,project:'Project test'});
- const env={root,handles,storage,calls,downloads,account,pid,chat,context:null,tabAvailable:true,scopeAccount:account,
+ const env={root,handles,storage,calls,downloads,account,pid,chat,context:null,tabAvailable:true,scopeAccount:account,tabProvider:'chatgpt',scopeCurrentId:chat(1).id,resourcePayloads:new Map(),
    blobs:new Map(),remote:new Map(),normalizedChats:new Map(),downloadState:'complete',prepareCalls:0,syncState:{workspaces:{},cooldown_until:0}};
  const chrome={storage:{local:{get:async k=>({[k]:structuredClone(storage[k])}),set:async x=>Object.assign(storage,structuredClone(x))}},
   alarms:{get:async n=>alarms.get(n),create:async(n,x)=>alarms.set(n,x),clear:async n=>alarms.delete(n)},
-  tabs:{get:async id=>{if(!env.tabAvailable)throw Error('Missing');return {id,url:'https://chatgpt.com/c/'+chat(1).id,active:true,windowId:1};},query:async()=>[]},
+  tabs:{get:async id=>{if(!env.tabAvailable)throw Error('Missing');return {id,url:env.tabProvider==='claude'?'https://claude.ai/chat/'+env.scopeCurrentId:'https://chatgpt.com/c/'+env.scopeCurrentId,active:true,windowId:1};},query:async()=>[]},
   runtime:{id:'test',getURL:p=>'chrome-extension://test/'+p,sendMessage:async m=>{
     if(m.type==='CAE_MANUAL_PREPARE'){env.prepareCalls++;const j=await box.ChatArchiveManualStore.get(m.jobId);
       return {ok:true,result:{url:'blob:chrome-extension://test/'+m.jobId+'-'+env.prepareCalls,filename:j.mode==='current'?'chat.md':'export.zip'}};
@@ -51,14 +51,15 @@ function createEnvironment(){
      indexedDB:fake.indexedDB,IDBKeyRange:fake.IDBKeyRange,navigator:{locks},
      setTimeout:(fn,ms)=>{if(ms>800&&ms<=1400){now+=ms;queueMicrotask(fn);}return 1;},clearTimeout(){}};
    vm.createContext(box);require('./provider-bootstrap').boot(box);
-   for(const f of ['export-selection','export-preferences','normalize','hash','paths','meta','sources','vault','vault-transfer','manual-store','manual-attachments'])vm.runInContext(fs.readFileSync(path.join(base,'lib/'+f+'.js'),'utf8'),box);
+   for(const f of ['export-selection','export-preferences','normalize','hash','paths','meta','sources','vault','vault-transfer','manual-store','manual-attachments','resource-catalog'])vm.runInContext(fs.readFileSync(path.join(base,'lib/'+f+'.js'),'utf8'),box);
+   vm.runInContext(fs.readFileSync(path.join(base,'providers/claude/storage-profile.js'),'utf8'),box);
    box.ChatArchiveManualStore.bind=async(k,h)=>handles.set(k,h);
    box.ChatArchiveManualStore.directory=async k=>handles.get(k)||null;
    box.ChatArchiveVaultContext={ensure:async()=>true,reconcile:async()=>true};
    box.ChatArchiveSync={isRunning:()=>false,_state:()=>env.syncState,wake(){},deferNetwork:async u=>{env.syncState.cooldown_until=u;}};
    box.ChatArchiveSyncRPC={connect:()=>{let source=null,done=false;return {close(){},async call(type,o={}){
      calls.push({type,...structuredClone(o)});
-     if(type==='CAE_STATUS')return {accountId:env.scopeAccount,observed:true};
+     if(type==='CAE_STATUS')return {accountId:env.scopeAccount,observed:true,providerId:env.tabProvider,currentId:env.scopeCurrentId};
      if(err){const e=err;err=null;throw e;}
      if(env.onCall)await env.onCall(type,o);
      if(type==='CAE_GET_CHAT'){
@@ -68,6 +69,7 @@ function createEnvironment(){
          messages:[{role:'user',content:'Prompt',time:x.created,text:'Prompt',blocks:[{type:'text',text:'Prompt'}],created:x.created},
                    {role:'assistant',content:x.body||'Response',time:x.updated,text:x.body||'Response',blocks:[{type:'text',text:x.body||'Response'}],created:x.updated}],warnings:[]};
      }
+     if(type==='CAE_RESOURCE_READ'){const r=env.resourcePayloads.get(o.resource.id);if(!r)throw Object.assign(Error('Unavailable original'),{httpStatus:404});return structuredClone(r);}
      if(type==='CAE_CONTEXT')return structuredClone(env.context||{captured_at:'2026-11-12T02:00:00Z',projects:[],projects_complete:true,personalization:null,warnings:[]});
      if(type==='CAE_SOURCE_START'||type==='CAE_ATTACHMENT_START'){
        source=env.blobs.get(o.fileId||o.attachment?.fileId||o.attachment?.sandboxPath);done=false;

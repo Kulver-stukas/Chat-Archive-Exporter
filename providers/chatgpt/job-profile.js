@@ -53,12 +53,13 @@
       addProject(j,projectId,project);
       const out={...item,title:chat.title,project,projectId,gptId,gptName,archived:chat.archiveObserved===true?chat.archived===true:Boolean(item.archived),
         ...(j.mode==='current'?{created:chat.created,updated:chat.updated}:{})};const path=layout(j).chatPath(out);
-      const document=root.CAECSDCore.compile({...chat,projectId,archived:out.archived},{providerId:'chatgpt',workspace:j.display,workspaceId:j.account,exportedAt,archive:true});
-      const text=root.ChatArchiveNormalize.renderDocument(document,{workspace:j.display,project,gptId,gptName,exportedAt});
-    return {out,path,text};
+      const record=root.CAEArchiveStoragePort.capture({...chat,projectId,archived:out.archived},{conversationId:item.id,providerId:descriptor.id,workspace:j.display,workspaceId:j.account,exportedAt});
+      const info={workspace:j.display,project,gptId,gptName,exportedAt:record.core.document.exportedAt};
+      const text=root.CAECSDCore.projectArchive(record,root.ChatArchiveNormalize,'markdown',info).text;
+    return {out,path,text,record,info};
   }
   const wire=Object.freeze({"status":"CAE_STATUS","list":"CAE_LIST","chat":"CAE_GET_CHAT","workspaceSnapshot":"CAE_CONTEXT","backgroundPage":"CAE_BG_PAGE","conversationLifecycle":"CAE_CONVERSATION_LIFECYCLE","libraryInventory":"CAE_LIBRARY_INVENTORY","libraryPage":"CAE_LIBRARY_PAGE","sourceStart":"CAE_SOURCE_START","sourceRead":"CAE_SOURCE_READ","sourceClose":"CAE_SOURCE_CLOSE","attachmentStart":"CAE_ATTACHMENT_START","assetStart":"CAE_ASSET_START"});
   const descriptor=root.ChatArchiveProviders.legacy;
-  root.ChatArchiveJobProfile=Object.freeze({descriptor,wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,containerSpecs,planManualContext,manualChat});
+  root.ChatArchiveJobProfile=Object.freeze({descriptor,exportResources:'stream',legacyVault:true,storage:()=>root.ChatArchiveStorageProfile,writer:()=>root.ChatArchiveVault,renderer:()=>root.ChatArchiveNormalize,networkState:()=>root.ChatArchiveSync?._state?.(),networkBusy:()=>root.ChatArchiveSync?.isRunning?.(),deferNetwork:t=>root.ChatArchiveSync?.deferNetwork?.(t),wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,containerSpecs,planManualContext,manualChat});
   root.CAEProviderJobProfiles ||= Object.create(null);root.CAEProviderJobProfiles[descriptor.id]=root.ChatArchiveJobProfile;
 })(globalThis);

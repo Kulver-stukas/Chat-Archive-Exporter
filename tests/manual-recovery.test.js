@@ -33,7 +33,8 @@ const assert=require('node:assert/strict');const {createEnvironment}=require('./
  };
  await e.C.tick();const staged=(await e.S.entries(o.requestId))[0];assert(staged);
  e.reload();const guarded=await e.guardedStore(),v=guarded.v;
- const newer=(await staged.blob.text()).replace('updated: "2026-11-02T12:00:00Z"','updated: "2026-11-11T12:00:00Z"')+'\nNEWER';
+ const oldDocument=JSON.parse(await staged.blob.text());assert.equal(staged.archive_checkpoint,'cae.archive-record.v1');const previousProjection=e.box.CAECSDCore.render(oldDocument,e.box.ChatArchiveNormalize,'markdown',staged.projection_info).text;
+ const newer=previousProjection.replace('updated: "2026-11-02T12:00:00Z"','updated: "2026-11-11T12:00:00Z"')+'\nNEWER';
  await v.writeText(staged.path,newer,{kind:'chats',key:e.account+'|'+e.chat(1).id,remoteChat:{...e.chat(1),updated:'2026-11-11T12:00:00Z'}});await guarded.release();
  e.advance(70000);j=await e.drain();assert.equal(j.counts.skipped,1);assert((await e.read(staged.path)).endsWith('NEWER'));
  console.log('PASS: manual permission/workspace waits, shared cooldown, staged orphan recovery, no detail refetch and no stale downgrade');

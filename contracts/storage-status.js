@@ -1,0 +1,47 @@
+/* Common Storage & Writer status presentation contract. Stable keys are not
+ * localized strings. Only this catalog owns list labels and explanations. */
+(function(root){'use strict';
+ const entries={
+  current:['up to date','success','Current provider revision; local file verified in the last bounded sample. Not a full Vault audit.'],
+  saved:['saved','success','Indexed local copy present. File inventory may have checked size only, not its checksum.'],
+  local_edit:['local edit','warning','Local file differs from indexed bytes.'],
+  file_missing:['file missing','danger','Indexed file is absent.'],
+  partial_update:['partial update','warning','Saved revision has incomplete capture coverage.'],
+  update_available:['update available','warning','Saved revision differs from the last conversation list.'],
+  unchecked:['indexed · unchecked','neutral','Indexed file has not been verified in this bounded sample.'],
+  checking:['checking…','neutral','Checking local file integrity.'],
+  restored:['restored locally','success','Protected local restore. Move to Trash only by explicit confirmation.'],
+  unavailable:['N/A','neutral','No verified archive evidence.'],
+  not_saved:['not saved','neutral','No local archived copy.'],
+  size_mismatch:['size mismatch','warning','Local size differs from index.'],
+  hash_mismatch:['hash mismatch','warning','Local checksum differs from index.'],
+  not_indexed:['not indexed','neutral','Local copy is not indexed.'],
+  pending:['pending','neutral','Archive operation is pending.'],
+  conflict:['conflict','warning','Resource identity or archive evidence conflicts.'],
+  failed:['failed','danger','Archive operation failed.'],
+  source_saved:['saved source','success','Verified original in Project Sources Vault export.'],
+  source_unverified:['source unverified','neutral','Source copy has not been verified.'],
+  source:['source','neutral','Project Source reference.']
+ };
+ const catalog=Object.freeze(Object.fromEntries(Object.entries(entries).map(([key,[label,tone,description]])=>[key,Object.freeze({key,label,tone,description})])));
+ const get=key=>Object.hasOwn(catalog,key)?catalog[key]:null;
+ function chatKey(p,restored=false){
+  const integrity={modified:'local_edit',missing:'file_missing',unverified:'unchecked',checking:'checking'};
+  if(Object.hasOwn(integrity,p.integrity))return integrity[p.integrity];
+  if(restored)return 'restored';
+  if(p.currency==='current'&&p.integrity!=='verified')return 'unchecked';
+  if(p.integrity==='verified'&&p.captureComplete===false&&p.currency!=='outdated')return 'partial_update';
+  return ({current:'current',outdated:'update_available',saved:'saved',missing:'not_saved'})[p.currency]||(p.unavailable?'unavailable':null);
+ }
+ function fileKey({local,eligible,conflict=false,failed=false,sourceVerified=false,sourceUnverified=false,source=false,unavailable=false}={}){
+  if(conflict)return 'conflict';
+  const localKeys={missing:'file_missing',size_mismatch:'size_mismatch',hash_mismatch:'hash_mismatch',unknown:'unavailable',unverified:'unchecked',not_indexed:'not_indexed',pending:'pending',checking:'checking'};
+  if(Object.hasOwn(localKeys,local))return localKeys[local];
+  if(sourceVerified)return sourceUnverified?'source_unverified':'source_saved';
+  if(local==='present'||local==='indexed')return 'saved';
+  if(failed)return 'failed';
+  if(eligible)return 'not_saved';
+  return source?'source':unavailable?'unavailable':null;
+ }
+ const api=Object.freeze({catalog,get,chatKey,fileKey});root.CAEStorageStatus=api;if(typeof module!=='undefined')module.exports=api;
+})(globalThis);

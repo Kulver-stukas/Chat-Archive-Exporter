@@ -1,3 +1,17 @@
+## v0.2.2 rev.12.5 (0.2.2.40) - Common Archive Runtime & Storage Port Beta
+
+- Add common per-conversation archive capture/read/commit with verified semantic revision, opaque revision precondition, scoped V2 backend and executable test-only JSON backend matrix. New manual Vault jobs stage CSD; retain historical Markdown checkpoints. Workspace Snapshot uses the same record commit boundary, but its scheduler and V2 partial-candidate policy remain separate.
+- Both providers export `cae.archive-job-diagnostics.v1` with retained durable jobs, explicit snapshot coverage, bounded capture and transition evidence, resource progress and browser delivery observations. Monitor exposes stable operation ID.
+- Preserve exact local edits in an indexed, verified backup before opt-in replacement (#39). Refuse replacement if backup cannot be verified. No change to default policy, permissions or production Vault format.
+- #41 tracks common Monitoring and hierarchical Tools / Service UI in rev.13–14. See `docs/development/0.2.2-rev12.5-common-archive-runtime.md` and QA-0020. Rev.12 remains open pending full orchestration and storage substitution, plus authenticated UAT.
+
+## v0.2.2 rev.12.4 (0.2.2.39) - Common Durable Export Jobs Beta
+
+- Browser delivery for Claude Current, Selection and Chats ZIP now runs through the same durable manual-job executor as ChatGPT. Provider-qualified requests, checkpoints, cancellation, retry, delivery reconciliation and scoped progress survive panel closure; provider profiles retain only supported resource transport and compatibility policy. No new endpoint, host access, permission or Vault migration.
+- Common Storage & Writer list status catalog (`contracts/storage-status.js`): stable machine keys, English labels, descriptions and semantic tones. Chats and Files use the shared tree renderer and theme-aware CSS; incomplete capture, local integrity and revision currency stay independent. Unsampled records are not promoted to verified current.
+- `ArchiveRecord` in CSD core separates normalized conversation capture from output projection. Both current Vault capture routes consume the common record; Vault v2 retains its existing Markdown, indexing, local-edit and resource downgrade protections. JSON projection is tested, not enabled as a new Vault backend.
+- See `docs/development/0.2.2-rev12.4-common-durable-export.md` and QA-0019. Manual Vault / Workspace Snapshot consolidation and typed storage-port substitution remain open; rev.12 is not closed by this candidate.
+
 ## v0.2.2 rev.12.3 (0.2.2.38) - Archive Consistency Beta
 
 - QA-0017 follow-up: bounded local file integrity in Chats for both providers, independent of indexed revision; preserve selection and provider export. Vault v2 opt-in exact indexed revision restoration (#39); preserve is default and other conflicts remain protected.

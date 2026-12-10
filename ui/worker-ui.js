@@ -90,7 +90,7 @@
     const poll=identity.provider!==providers.legacy.id,librarySupported=!!root.CAECatalogJobs?.supports(identity.provider);
     const trashStatus=()=>root.ChatArchiveTrashJobs?.inspect(b.accountId,identity.provider)??Promise.reject(Error('Trash status unavailable.'));
     const settled=await Promise.allSettled(poll?[
-      bounded('Manual job status',()=>root.CAEWorkspaceSnapshot.cachedInspect(identity.provider,b.accountId)),pollingState(b),librarySupported?bounded('Library status',()=>root.CAECatalogJobs.inspect({provider:identity.provider,account:b.accountId})):Promise.resolve(null),bounded('Trash status',trashStatus)
+      bounded('Manual job status',async()=>{const [d,s]=await Promise.all([root.ChatArchiveManualJobs.inspect(b.accountId,identity.provider),root.CAEWorkspaceSnapshot.cachedInspect(identity.provider,b.accountId)]);return d?.active?d:['queued','running','waiting','paused'].includes(s?.status)?s:d&&(!s||String(d.updatedAt||'')>String(s.updated_at||''))?d:s;}),pollingState(b),librarySupported?bounded('Library status',()=>root.CAECatalogJobs.inspect({provider:identity.provider,account:b.accountId})):Promise.resolve(null),bounded('Trash status',trashStatus)
     ]:[bounded('Manual job status',()=>root.ChatArchiveManualJobs.inspect(b.accountId)),
       bounded('Library status',()=>root.ChatArchiveLibraryJobs.inspect(b.accountId,false)),
       bounded('Monitoring status',()=>root.ChatArchiveSync.inspect(b.accountId)),
@@ -129,7 +129,7 @@
     if(!C||!root.ChatArchiveLibraryStore.validId(accountId))throw Error('Invalid workspace.');
     const cfg=root.ChatArchiveSync._state?.()?.workspaces?.[accountId]||null;
     let prefix=cfg?.prefix||root.ChatArchivePaths.createLayout(display).prefix;
-    let ledger=null,mirror=null,integrity=null;
+    let ledger=null,mirror=null,integrity=null,capture=Object.create(null);
     // No permission prompt, migration or write. If this UI context cannot read
     // the user's Vault, try the already verified background mirror instead.
     try{
@@ -137,13 +137,13 @@
       if(dir&&(await root.ChatArchiveVault.permissionState(dir))?.state==='granted'){
         prefix=await root.ChatArchiveVault.resolveWorkspacePrefix(dir,prefix,accountId);
         ledger=await root.ChatArchiveVault.readJson(dir,root.ChatArchiveVault.workspaceIndexPath(prefix));
-        if(ledger?.account_id===accountId&&ledger.schema===root.ChatArchiveVault.WORKSPACE_SCHEMA&&root.ChatArchiveVault.sampleChatIntegrity)integrity=await root.ChatArchiveVault.sampleChatIntegrity(dir,prefix,ledger.chats);
+        if(ledger?.account_id===accountId&&ledger.schema===root.ChatArchiveVault.WORKSPACE_SCHEMA&&root.ChatArchiveVault.sampleChatIntegrity)integrity=await root.ChatArchiveVault.sampleChatIntegrity(dir,prefix,ledger.chats,capture);
         const bound=await root.ChatArchiveVault.restoreWorkspaceDirectory(accountId);
         if(!bound||typeof dir.isSameEntry!=='function'||!await root.ChatArchiveVault.deadline(dir.isSameEntry(bound),3000,'Chat index binding verification'))ledger=null;
       }
     }catch(_e){ledger=null;}
     try{mirror=await root.ChatArchiveSyncSpool.readMirror(accountId,prefix);}catch(_e){}
-    const result=C.fromIndex(ledger,mirror,accountId,prefix);if(result?.vault)result.vault.integrity=ledger&&integrity||{};return result;
+    const result=C.fromIndex(ledger,mirror,accountId,prefix);if(result?.vault){result.vault.integrity=ledger&&integrity||{};result.vault.captureComplete=ledger?capture:{};}return result;
   }
   async function ensureWidget(tabId){
     const t=await chrome.tabs.get(tabId);if(!(providers.isLegacyUrl(t?.url)||providers.resolve(t?.url)?.capabilities.pollingMonitoring)||t.discarded)throw Error('Activate a supported provider tab first.');
@@ -184,7 +184,7 @@
   }
   function scheduleIcon(){clearTimeout(iconTimer);iconTimer=setTimeout(icon,180);}
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&Object.keys(changes).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')||k.startsWith('cae.catalog-job.v1.')))scheduleIcon();
+    if(area==='local'&&Object.keys(changes).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.manual-status.v2.')||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')||k.startsWith('cae.catalog-job.v1.')))scheduleIcon();
     if(area==='local'&&changes[U.KEY]?.newValue?.widgetEnabled){
       chrome.tabs.query({url:providers.list().filter(p=>p.id===providers.legacy.id||p.capabilities.pollingMonitoring).flatMap(p=>p.hostPatterns)}).then(async tabs=>{
         for(const tab of tabs)if(tab.id&&!tab.discarded)await ensureWidget(tab.id).catch(()=>{});

@@ -18,7 +18,7 @@
   }
   function paintManual(document,m){
     const summary=document.getElementById('manualSummary'),progress=document.getElementById('progress'),log=document.getElementById('log');
-    if(summary)summary.textContent=S.manualSummary(m);
+    if(summary)summary.textContent=S.manualSummary(m)+(m.job?.operationId?'\nOperation ID: '+m.job.operationId:'');
     if(progress){const p=m.job?.progress;progress.max=Math.max(1,p?.total||0);progress.value=p?.done||0;progress.classList.toggle('hidden',!p||!!m.receipt);}
     if(log){log.textContent=S.logLines(m.logs).join('\n');log.classList.toggle('hidden',!log.textContent);log.scrollTop=log.scrollHeight;}
   }

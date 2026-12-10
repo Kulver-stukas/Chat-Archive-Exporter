@@ -6,7 +6,7 @@ const A=require('../ui/archive-views.js'),P=globalThis.CAEProviderUIProfiles;
 const project='aaaaaaaa-1111-4222-8333-000000000001',gizmo='g-p-1234567890abcdef1234567890abcdef';
 const model=(id,p)=>({id,title:'Example '+id,projectId:p,project:'Research',updated:'2026-12-05T00:00:00Z',archived:false});
 const filters={query:'',container:'all',archive:'all',remote:'all'};
-const projectOf=(p,x)=>p.chatView(x,{currency:'current',remote:'active',vaultAvailable:true});
+const projectOf=(p,x)=>({...p.chatView(x,{currency:'current',remote:'active',vaultAvailable:true}),integrity:'verified'});
 const left=A.chatGroups([model('one',gizmo),model('two','')],[{id:gizmo,name:'Research'}],x=>projectOf(P.chatgpt,x),filters);
 const right=A.chatGroups([model('one',project),model('two','')],[{id:project,name:'Research'}],x=>projectOf(P.claude,x),filters);
 const shape=gs=>gs.map(g=>({name:g.name,action:g.actionLabel,items:g.items.map(x=>({id:x.id,title:x.title,badge:x.badge,selectable:x.selectable})),count:g.countText}));
@@ -14,7 +14,7 @@ assert.deepEqual(shape(left),shape(right));assert.equal(right.find(x=>x.name==='
 assert.equal(A.chatGroups([model('one',project)],[],x=>projectOf(P.claude,x),{...filters,query:'absent'}).length,0);
 const f={id:'file',name:'Image.png',mime:'image/png',mime_type:'image/png',origin:'uploaded',media_class:'image',requestable:true,archiveStatus:'indexed',archive_eligibility:{selectable:true},representation:'original'};
 const files={query:'',context:'all',origin:'all',media:'all',archive:'all'};
-const l=A.fileGroups([f],x=>P.chatgpt.fileView(x,{local:'present',eligible:false,badge:'Saved'}),files),r=A.fileGroups([f],P.claude.fileView,files);
+const l=A.fileGroups([f],x=>P.chatgpt.fileView(x,{local:'present',eligible:false,statusKey:'saved'}),files),r=A.fileGroups([f],P.claude.fileView,files);
 assert.deepEqual(shape(l.groups),shape(r.groups));assert.equal(r.groups[0].items[0].archived,true);assert.equal(A.fileGroups([f],P.claude.fileView,{...files,archive:'missing'}).filtered.length,0);
 // Blank search must never become the literal select fallback "all".
 const nodes=new Map();globalThis.document={getElementById:id=>nodes.get(id)||{value:''}};assert.equal(A.chatFilters().query,'');assert.equal(A.fileFilters().query,'');

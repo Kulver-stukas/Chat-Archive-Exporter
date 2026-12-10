@@ -41,13 +41,13 @@ const run=async function runMigrationGuardRegression(source,baseline=null){
         if(state.failReport){state.failReport=false;throw error('VAULT_GUARD_UNAVAILABLE','Injected interrupted report write');}
         reports.push(JSON.parse(body));return {};
       }};
-    const root={ChatArchiveProviders:{isLegacyUrl:()=>true},
+    const root={ChatArchiveProviders:{legacy:{id:'chatgpt'},isLegacyUrl:()=>true},
       ChatArchiveJobProfile:{normalizedItem:x=>x,layout:()=>({}),addProject:()=>{}},
       ChatArchiveSync:{isRunning:()=>false,inspect:async()=>({enabled:false}),_state:()=>({workspaces:{}})},
       ChatArchiveLibraryJobs:{inspect:async()=>({enabled:false})},
       ChatArchiveLegacyV1:{assertQuiet:async dir=>{if(dir.disk!==disk)throw Error('Wrong Vault');}},
       ChatArchiveVaultContext:{ensure:async()=>true,reconcile:async()=>true},
-      ChatArchiveJobTransport:{legacy:()=>({findVerified:async()=>({tabId:1,rpc:{close(){}}})})},
+      ChatArchiveJobTransport:{forProvider:()=>({findVerified:async()=>({tabId:1,rpc:{close(){}}})})},
       ChatArchiveVaultImport:{runEntry:async(dir,store,row,ctx)=>{
         if(dir.disk!==disk)throw Error('Wrong Vault entry');store.check();processed.push(row.id);
         return {kind:row.kind,id:row.id,status:row.kind==='chat'?'refreshed_chat':'already_v2',target:row.target};
@@ -57,6 +57,7 @@ const run=async function runMigrationGuardRegression(source,baseline=null){
     const fixtureConsole={warn(...args){throw Error('Controller warning: '+args.map(x=>x?.stack||String(x)).join(' '));},error(...args){throw Error(args.join(' '));}};
     let C;
     new Function('globalThis','chrome','setTimeout','clearTimeout','console',fs.readFileSync(path.join(__dirname,'../lib/archive-job-runtime.js'),'utf8'))(root,chrome,()=>1,()=>{},fixtureConsole);
+    new Function('globalThis',fs.readFileSync(path.join(__dirname,'../lib/archive-job-diagnostics.js'),'utf8'))(root);
     const reload=src=>{
       new Function('globalThis','ChatArchiveManualStore','ChatArchiveVault','ChatArchivePaths','chrome','setTimeout','clearTimeout','console',
         src)(root,S,V,{createLayout:()=>({prefix:PREFIX})},chrome,()=>1,()=>{},fixtureConsole);

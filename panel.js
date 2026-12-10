@@ -751,7 +751,7 @@ function startLegacyPanel() {
   }
   function providerState(c){return c.localOnly?(c.deleted?'deleted':'unavailable'):state.listSource!=='live_api'?'unknown':c.archived?'archived':'active';}
   function chatIntegrity(c){const e=state.chatVaultEvidence;return e&&e.dir===state.directory&&e.context===contextGeneration&&e.value?.account_id===state.scope?.accountId&&e.value.records?.[c.id]?(e.value.integrity?.[c.id]||'unverified'):null;}
-  function chatProjection(c){const p=CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)}),delivery=chatDelivery(c);return {...p,integrity:chatIntegrity(c),selectable:!!delivery,note:p.note+(delivery==='local'?' · ZIP: saved Markdown only':'')};}
+  function chatProjection(c){const p=CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)}),delivery=chatDelivery(c);return {...p,integrity:chatIntegrity(c),captureComplete:state.chatVaultEvidence?.value?.captureComplete?.[c.id]??null,selectable:!!delivery,note:p.note+(delivery==='local'?' · ZIP: saved Markdown only':'')};}
   function filteredChats(){return CAEArchiveViews.chatFilter(visibleWorkspaceChats(),chatProjection,CAEArchiveViews.chatFilters());}
   function refreshSelectionUi(){
     const ids=filteredChats().filter(c=>chatDelivery(c)).map(c=>c.id),v=U.selection(ids,state.selected);
@@ -879,23 +879,14 @@ function startLegacyPanel() {
   const libraryArchived=f=>libraryLocalState(f)==='present';
   function libraryEligible(f){return !f.local_trash&&!f.local_purged&&!!f.archive_eligibility?.selectable&&!['present','unknown','pending'].includes(libraryLocalState(f));}
   function libraryBadge(f){
-    const local=libraryLocalState(f);
-    if(local==='missing')return 'Missing';
-    if(local==='size_mismatch')return 'Size mismatch';
-    if(local==='hash_mismatch')return 'Hash mismatch';
-    if(local==='unknown'||local==='unverified')return 'Unverified';
-    if(local==='not_indexed')return 'Not indexed';
-    if(local==='pending')return 'Pending';
-    if(f.source_copy_verified)return state.vaultPermission==='granted'&&!state.libraryLoadError?'Saved Source':'Source unverified';
-    if(libraryArchived(f))return 'Saved';
-    return f.archive?.status==='failed'?'Failed':libraryEligible(f)?'Not saved':f.managed_by_project_sources?'Source':'';
+    return CAEStorageStatus.fileKey({local:libraryLocalState(f),eligible:libraryEligible(f),failed:f.archive?.status==='failed',sourceVerified:f.source_copy_verified,sourceUnverified:state.vaultPermission!=='granted'||!!state.libraryLoadError,source:f.managed_by_project_sources});
   }
   function renderLibrary(){
     const catalog=state.libraryAccountId===libraryAccount()?state.library:null;
     if(!catalog){$('libraryGroups').replaceChildren();$('librarySummary').textContent=state.libraryLoadError?'Saved inventory unavailable: '+state.libraryLoadError:state.libraryRefresh?'Loading saved inventory…':'No saved inventory for this workspace.';$('libraryCount').textContent='No inventory loaded.';libraryVisible=[];refreshButtons();return;}
     const activeItems=catalog.items.filter(f=>!f.local_trash&&!f.local_purged),summary={...catalog.summary,total:activeItems.length,library_files:activeItems.filter(f=>!f.source_only).length,project_source_only:activeItems.filter(f=>f.source_only).length};
     $('librarySummary').textContent=`${summary.total||0} records (${summary.library_files||0} in Library, ${summary.project_source_only||0} Source-only) - ${catalog.status||'unknown'} - ${summary.project_source_excluded||0} verified Source copies excluded`;
-    const project=f=>CAEProviderUIProfiles.chatgpt.fileView(f,{local:libraryLocalState(f),eligible:libraryEligible(f),badge:libraryBadge(f)});
+    const project=f=>CAEProviderUIProfiles.chatgpt.fileView(f,{local:libraryLocalState(f),eligible:libraryEligible(f),statusKey:libraryBadge(f)});
     const renderedContext=contextGeneration;
     libraryVisible=CAEArchiveViews.fileList({rows:catalog.items,project,selected:state.librarySelected,collapsed:libraryCollapsed,disabled:!selectionReady()||!!state.libraryJob?.job?.active,warnings:catalog.warnings,
       onToggle:id=>{libraryCollapsed.has(id)?libraryCollapsed.delete(id):libraryCollapsed.add(id);renderLibrary();},onSelect:(ids,on)=>{if(renderedContext!==contextGeneration||!selectionReady()||state.libraryJob?.job?.active)return;for(const id of ids)on?state.librarySelected.add(id):state.librarySelected.delete(id);saveSelection('resources');renderLibrary();}});
@@ -2054,22 +2045,17 @@ function startLegacyPanel() {
     if(!integrityReport||!integrityCurrent(integrityBinding)){integrityReport=null;integrityBinding=null;$('downloadVaultIntegrity').disabled=true;status('Workspace changed; scan again.');return;}
     exportDiagnosticJson(integrityReport,'CAE-vault-integrity');
   });
-  if($('downloadManualAudit'))$('downloadManualAudit').title='Legacy manual controller: retained native job audits (not the common Activity summary).';
+  if($('downloadManualAudit'))$('downloadManualAudit').title='Retained archive job diagnostics, scoped to the verified provider and Workspace.';
   if($('downloadLibraryDiagnostics'))$('downloadLibraryDiagnostics').title='Legacy Library controller: native job and download report.';
   $('downloadManualAudit')?.addEventListener('click',async()=>{
     const button=$('downloadManualAudit');button.disabled=true;
     try{
       const scope=state.scope,account=scope?.accountId,context=contextGeneration;
       if(!providers.verified(scope)||state.currentContextPending)throw Error('Verify the current Workspace first.');
-      const jobs=(await ChatArchiveManualStore.list()).filter(j=>j.account===account).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at))).map(j=>({
-        operation_id:j.id,mode:j.mode,destination:j.destination,status:j.status,created_at:j.created_at,finished_at:j.finished_at||null,
-        workspace_prefix:j.prefix,total_chats:j.total_chats??j.items?.length??0,chats_done:j.chat_index,counts:j.counts,
-        selected_ids:j.audit?.selected_ids||j.items?.map(x=>x.id)||[],audit:j.audit||null,
-        detail_available:!!j.audit,delivery:j.delivery_outcome||null
-      }));
+      const reply=await root.CAEUIDiagnosticExport.diagnosticDeadline(()=>chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'diagnostics',action:'inspect',options:{provider:providers.legacy.id,account,tabId:state.tab?.id??state.tabId}}));
       if(context!==contextGeneration||state.scope?.accountId!==account||state.currentContextPending||!providers.verified(state.scope))throw Error('Workspace changed; export diagnostics again.');
-      exportDiagnosticJson({schema:'cae.manual-job-diagnostics.v1',producer:'legacy_manual_jobs',coverage:'retained_native_jobs',account_id:account,extension_version:chrome.runtime.getManifest().version,
-        retained_jobs:jobs.length,exported_at:new Date().toISOString(),jobs},'CAE-manual-job-diagnostics');
+      const report=reply?.result;if(!reply?.ok||report?.schema!=='cae.archive-job-diagnostics.v1'||report.provider!==providers.legacy.id||report.account_id!==account)throw Error('Manual job diagnostics unavailable.');
+      exportDiagnosticJson(report,'CAE-manual-job-diagnostics');
     }catch(e){fail(e);}finally{button.disabled=false;}
   });
   $('reconcileWriterReceipts')?.addEventListener('click',async()=>{

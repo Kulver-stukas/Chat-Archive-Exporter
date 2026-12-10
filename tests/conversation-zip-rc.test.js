@@ -1,12 +1,12 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["lib/manual-jobs.js","lib/manual-output.js","lib/markdown-primitives.js","providers/chatgpt/markdown-profile.js","lib/csd-markup.js", "lib/structured-document.js", "lib/csd-core.js", "lib/csd-preview.js", "lib/conversation-package.js", "lib/markdown.js","lib/normalize.js","lib/export-selection.js","lib/hash.js","lib/manual-attachments.js"];
+const paths=["lib/manual-jobs.js","lib/archive-job-diagnostics.js","lib/manual-output.js","lib/markdown-primitives.js","providers/chatgpt/markdown-profile.js","lib/csd-markup.js", "lib/structured-document.js", "lib/csd-core.js", "lib/csd-preview.js", "lib/conversation-package.js", "lib/markdown.js","lib/normalize.js","lib/export-selection.js","lib/hash.js","lib/manual-attachments.js"];
 const code=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(__dirname,'..',p),'utf8')]));
 const run=async function(code){
   let n=0;const ok=(x,m)=>{if(!x)throw Error(m);n++;};
   class Enc{encode(s){return Uint8Array.from(unescape(encodeURIComponent(String(s))),c=>c.charCodeAt(0))}}
   class B{constructor(parts){const arr=parts.map(x=>typeof x==='string'?new Enc().encode(x):new Uint8Array(x));this.data=new Uint8Array(arr.reduce((s,x)=>s+x.length,0));let at=0;for(const x of arr){this.data.set(x,at);at+=x.length;}this.size=this.data.length;}async text(){return decodeURIComponent(escape(Array.from(this.data,c=>String.fromCharCode(c)).join('')));}async arrayBuffer(){return this.data.slice().buffer;}}
-  const root={};for(const p of ['lib/hash.js','lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/conversation-package.js','lib/markdown.js','lib/normalize.js','lib/manual-attachments.js'])new Function('globalThis','TextEncoder','Blob',code[p])(root,Enc,B);
+  const root={};for(const p of ['lib/hash.js','lib/export-selection.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/conversation-package.js','lib/markdown.js','lib/normalize.js','lib/manual-attachments.js','lib/archive-job-diagnostics.js'])new Function('globalThis','TextEncoder','Blob',code[p])(root,Enc,B);
   root.ChatArchivePaths={safe:x=>String(x),sourceFilename:x=>x};
   const H=root.ChatArchiveHash,E=root.ChatArchiveExportSelection,N=root.ChatArchiveNormalize;
   const chat=(id,body,file)=>({id,title:'Same title',branchNode:'a1',messages:[{id:'u1',role:'user',textContent:'Question'},{id:'a1',role:'assistant',textContent:body,attachments:[{key:'file:'+file,fileId:file,name:'image.png',origin:'generated',mediaClass:'image',messageId:'a1',sizeBytes:4}]}]});
@@ -23,7 +23,7 @@ const run=async function(code){
   const call=async(_job,type,params)=>{network.push(type);if(type==='chat')return params.chat.id===first.id?first:second;if(type==='attachmentStart'){activeBytes=new Uint8Array(params.attachment.fileId==='file_one'?[1,2,3,4]:[5,6,7,8]);read=false;return {contentType:'image/png'};}throw Error('Unexpected request '+type);};
   const rpc={call:async(type)=>{network.push(type);if(type==='sourceClose')return {};if(type==='sourceRead'){if(read)return {done:true,totalBytes:activeBytes.length};read=true;return {done:false,byteLength:activeBytes.length,base64:'fixture'};}throw Error('Unexpected RPC');}};
   const src=code['lib/manual-jobs.js'];const steps=src.slice(src.indexOf('  const selectionFor='),src.indexOf('  async function stepChat('));
-  const f=new Function('root','P','S','Blob','ChatArchiveHash','ChatArchiveNormalize','call','rpc','save','chatOutcome','note','error','cancelledIds','MAX_CHAT',steps+';return {stepSelectedChat,stepAttachment,stepSelectedMarkdown};')(root,root.ChatArchivePaths,S,B,H,N,call,rpc,async()=>{},()=>{},()=>{},(code,msg)=>Object.assign(Error(msg),{code}),new Set(),12*1024*1024);
+  const f=new Function('root','P','S','Blob','ChatArchiveHash','ChatArchiveNormalize','call','rpc','save','chatOutcome','note','error','cancelledIds','MAX_CHAT','providerOf','profileOf','rendererOf',steps+';return {stepSelectedChat,stepAttachment,stepSelectedMarkdown};')(root,root.ChatArchivePaths,S,B,H,N,call,rpc,async()=>{},()=>{},()=>{},(code,msg)=>Object.assign(Error(msg),{code}),new Set(),12*1024*1024,()=>'chatgpt',()=>({exportResources:'stream'}),()=>N);
   for(let i=0;i<2;i++){await f.stepSelectedChat(j);while(j.phase==='attachments')await f.stepAttachment(j);await f.stepSelectedMarkdown(j);}
   await f.stepSelectedChat(j);
   ok(j.phase==='deliver'&&j.counts.saved===2&&j.batch_attachment_counts.saved===2,'two chat pipeline completes');

@@ -1,0 +1,110 @@
+{
+  "version": "0.2.2.39",
+  "runtimeCount": 162,
+  "changes": {
+    "contracts/status.js": {
+      "rev123": "8f850dddd0d03eaa85a20bf1c5d58e3345a9b95384dd7dd3066e27fa520b8fcf",
+      "candidate": "3250f4b8088efd7a11330c9751a6ae9b3eca74018c98e9eb40518e43e2e05c09"
+    },
+    "contracts/storage-status.js": {
+      "rev123": null,
+      "candidate": "2ea53fd8b2d7abee20048e848381cc0a7d1a4999eb7add23567b52110c577951"
+    },
+    "lib/archive-jobs.js": {
+      "rev123": "00ee69b70bf742000b09eeb9502ea95a8fe07bbca30418cef26784c1d4f22572",
+      "candidate": "adf0f44260f9d73389fcc5c5f44b6f1c4383e39a30c7fa130803da30653a99d5"
+    },
+    "lib/common-activity.js": {
+      "rev123": "b8db66507f4b9106cac3bc94fcd70ef451f8f57120052ee7b43d61b178e8495f",
+      "candidate": "8be198ea624b6c6f5ab13a6a9ec222e3f64f1c63fd2874494f54582cda1c6583"
+    },
+    "lib/conversation-package.js": {
+      "rev123": "86d586cb494cc3bd6aabebe935fe820d1b8cb5ca21a893be85177921c093414d",
+      "candidate": "ec37f0b9e139ec8ad2a03b478c4d327f607bb47874e0d5363a3c445bb8b2b937"
+    },
+    "lib/csd-core.js": {
+      "rev123": "3209293cb9cbcd49c8e1ba9fe3418712c06bd230c8bdd1a2e030aa2700a104d8",
+      "candidate": "fa63c1782b2358315b175e2b64436e4247cb8a88f76ae101957650fb8555f56d"
+    },
+    "lib/manual-attachments.js": {
+      "rev123": "12ea635e7938bd6a6d74a68cb014e99c4aae8af33da0ad321093fb8f6340d92f",
+      "candidate": "e4dcc4fa10287c8eccf565c2d8fcb87ca28967eba3732b838566e317929c67e5"
+    },
+    "lib/manual-jobs.js": {
+      "rev123": "e9436e608c4dc547029ed0e865defb8709ee8c918b6348babf457b7668a67d70",
+      "candidate": "0c16688981f932ac0d612020e2c85d359a70fa8a84ec682dbd0aceeeb43cefc5"
+    },
+    "lib/manual-output.js": {
+      "rev123": "8cb32dc882f75ea73af576a02c4583dee3c7ce14536c617d9e98cec9f4736888",
+      "candidate": "93bac83fb542c6b9e1fd64d76d92eb2f461f611a9389b76da4d00fea205a50d1"
+    },
+    "lib/vault.js": {
+      "rev123": "abc7b5eda19d1b00131b16c45e6084eb41a85a5d85504b1133f8c4c323162836",
+      "candidate": "82963e57d59b8501442d701c1423e713fd6a96d36ea97dfabb5dfb11c25bb65e"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev123": "b030d72a720b107b7ad708d1b789ecece7852743c792b5e1b72cf265beff904d",
+      "candidate": "6c463b9bd3835d4a8994c8ebfb38cbaf0cda7ce4e2a0b0459a20b794cb6ffb96"
+    },
+    "manifest.json": {
+      "rev123": "da6dbcbfc96d827b66030c305539436bde65e1d31f78fd7f6ab89b1d11797980",
+      "candidate": "22950c8f417fa22b3ffc2db54212bab4b77d91b6d3ff9228ab8022357e49c1b0"
+    },
+    "options.html": {
+      "rev123": "0d6311e249a649f68c707055026982cf3f20d04da92721622ead250c0932c405",
+      "candidate": "0ded81427bacf3ae91b506400e37148a7a1c610c2efcf63fa3d8016d72cc83e6"
+    },
+    "panel.html": {
+      "rev123": "c8ab992df3986ad947e957fbb3023dfd6a39b4c3c35bb3384df0103b711a4a00",
+      "candidate": "9f3a90f36e8b2853f5f1a38862f9a0ccc6a8a169a8208d5dba1dbb3b87a3d405"
+    },
+    "panel.js": {
+      "rev123": "61b10526543ac11a50862442d8ea43dd8cecdb35bc5d3f693b93ef52ccd7f035",
+      "candidate": "f0a371c95ee4010a249e53beb5f469f8c019c43acb8cbc371558f41fbc9bdfe5"
+    },
+    "popup.html": {
+      "rev123": "ba4dae8215a916d2bf3a1f3534e444e091be2d9713ec018d2c2963071da98aca",
+      "candidate": "c6641805c0aadcd30f50b3f4b29d9d915e41ab475c8b3f44685d7c00b5cfe96c"
+    },
+    "providers/chatgpt/job-profile.js": {
+      "rev123": "5967338c86ec1d2f14d3dc219b07588d5ff574f5f462480af518813ec06ee511",
+      "candidate": "fe55225a64e9fc5b8c9cb835307ab15e8ea8f81a24bc58bb25e2089052a72ba5"
+    },
+    "providers/chatgpt/ui-profile.js": {
+      "rev123": "f01cb181317344eaa366f6d4e054c20e96c3e5e7e91bde49390bbd02890f852d",
+      "candidate": "bb0c04ff8edfc4b7ec21d2f825f2f40e902c72adb234e742dc4a6cba6fe18cfa"
+    },
+    "providers/claude/job-profile.js": {
+      "rev123": "76bedf665533b2d3086872e85ae7f2f1241f7329e503b5d35fcd2ef1299e4dd9",
+      "candidate": "db882a6fdc0216699afeff05425094c6a457f81752b3b4a4ec55cd7c8e49ed69"
+    },
+    "providers/claude/ui-profile.js": {
+      "rev123": "6f43faa53de30c0fdfcc9a8da3320bd2ad0ec9920e21b982f170883d318fcdf7",
+      "candidate": "ff523d16b15504dc15338005027411bac41b0c5d7e3ab1f7ae2ca326d1f6f9df"
+    },
+    "styles.css": {
+      "rev123": "e49701553d3a3a37b7f43c3e0ea132fddb434d08e5ebbcc5711b2d572bb4d172",
+      "candidate": "b85cf34901010427351d199598822ff42103684c4414c9bb03efd2d5b5954ffe"
+    },
+    "ui/archive-views.js": {
+      "rev123": "7b5813584f2c7f177988fc5487ee8f8827dfbfeb29f19fae9c154191186d4ae4",
+      "candidate": "f239c4046ad50be6cbee17697dce47498f6f0432061549d05dd22a4161a234d3"
+    },
+    "ui/provider-shell.js": {
+      "rev123": "cbf62c5a67bba9d6f92053c802957baf3300ed5f0db537fe36874372005c54e1",
+      "candidate": "a8b58f0a44666cfcbf30c333b0231c6b0bab5c790ceb9cd4e5e370670d068c23"
+    },
+    "ui/snapshot-vault.js": {
+      "rev123": "5f2ada8684b182c8cd0cec4c0f3f3c1973c06408eb100261ec737675c0976a16",
+      "candidate": "cf1d4c77deafe4378fa0143a85770e6156dfc5a0637cc5a21006f2c3810cb226"
+    },
+    "ui/tree.js": {
+      "rev123": "92fe9ae6e38759b64289fba6e8ca4fcd382345dc6dc8fbfe591531e86e8663f0",
+      "candidate": "7e6f6487198a57bdca0f15c7f4a9ab1237e68154acc9254e373f23cc7091ed36"
+    },
+    "ui/worker-ui.js": {
+      "rev123": "8fb08f5377317a411114b057d1154d227c0e83b8ab67f2380d2857de6e79be8f",
+      "candidate": "8aa3fc32adceff287891bfd4c486144ae015a9ea756f5e2e411120f83eb3b110"
+    }
+  }
+}

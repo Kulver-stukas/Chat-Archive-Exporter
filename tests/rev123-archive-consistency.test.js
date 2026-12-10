@@ -13,7 +13,7 @@ const assert=require('node:assert/strict'),{createEnvironment,Dir}=require('./ma
  const lock=await V.acquireLock(true,{rootHandle:e.root,workspaceId:e.account});let release;try{release=await V.acquireVaultGuard(e.root,lock,{workspaceId:e.account,operation:'manual_export'});const s=await V.openStore(e.root,{requireGuard:true,guardToken:lock});await s.useWorkspace(reg.prefix,e.account);
  const remote={...item,updated:rec.updated,providerReadAt:e.box.Date.now()};const opts={kind:'chats',key:e.account+'|'+item.id,remoteChat:remote,protectLocal:true};
  const wrong=await s.writeText(rec.path,body+'\nDifferent provider body\n',opts);assert.equal(wrong.code,'LOCAL_EDIT');
- const repaired=await s.writeText(rec.path,body,opts);assert.equal(repaired.code,'LOCAL_EDIT_REPLACED');assert.equal(await e.read(rec.path),body);
+ const repaired=await s.writeText(rec.path,body,opts);assert.equal(repaired.code,'LOCAL_EDIT_REPLACED');assert.equal(await e.read(rec.path),body);assert(repaired.local_backup_path.includes('/_Snapshots/LocalEdits/'));assert.equal(await e.read(repaired.local_backup_path),body.replace('Prompt','Xrompt'));const backup=Object.values(s.index.metadata).find(x=>x.path===repaired.local_backup_path);assert.equal(backup.sha256,repaired.previous_sha256);
  }finally{await release?.();await lock();}
  assert.equal((await sample())[item.id],'verified');await V.setLocalEditPolicy(e.root,e.account,'preserve');assert.equal(await V.readLocalEditPolicy(e.root,e.account),'preserve');
  await loc.dir.removeEntry(loc.filename);assert.equal((await sample())[item.id],'missing');

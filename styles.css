@@ -118,3 +118,13 @@ body:not([data-developer-mode="on"]) [data-developer-only]{display:none!importan
 @media(prefers-reduced-motion:reduce){#developerMode,#developerMode::before{transition:none}}
 
 .download-format{display:flex;align-items:center;gap:8px;font-size:12px}.download-format select{flex:1;min-width:0;padding:5px 6px;font-size:12px}.batch-format{margin:8px 0 10px}.export-content-menu .download-format select{max-width:140px}
+
+/* Common Storage & Writer status tones; the catalog supplies semantic keys. */
+:root{--status-success:#166534;--status-warning:#9a3412;--status-danger:#b91c1c;--status-neutral:var(--muted)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--status-success:#86efac;--status-warning:#fdba74;--status-danger:#fca5a5}}
+:root[data-theme=dark]{--status-success:#86efac;--status-warning:#fdba74;--status-danger:#fca5a5}
+.item-badge[data-tone]{background:none;font-weight:500;text-align:right;flex-shrink:0;padding-inline:2px}
+.item-badge[data-tone=success]{color:var(--status-success)}
+.item-badge[data-tone=warning]{color:var(--status-warning)}
+.item-badge[data-tone=danger]{color:var(--status-danger)}
+.item-badge[data-tone=neutral]{color:var(--status-neutral)}
