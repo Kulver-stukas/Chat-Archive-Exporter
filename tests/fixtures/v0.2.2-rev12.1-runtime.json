@@ -1,0 +1,43 @@
+{
+  "version": "0.2.2.36",
+  "parent": "e8aba0f523acf9053b696c65defb04ab997eab4d",
+  "runtimeCount": 161,
+  "changes": {
+    "lib/conversation-package.js": {
+      "rev12": "cf4c6ac2d4d541cbad15446fd5dcf86c613523f0df63c70c0b0886dd222d80f1",
+      "candidate": "cdff0e84eb9fa0e25b186b89c24446031b1f7da34b2d89d338b31547d666bc51"
+    },
+    "lib/manual-attachments.js": {
+      "rev12": "ca75d56a6a75b7deb889c368daa2c41d2c98a8952da3f7dd1770238ad3794553",
+      "candidate": "12ea635e7938bd6a6d74a68cb014e99c4aae8af33da0ad321093fb8f6340d92f"
+    },
+    "lib/manual-jobs.js": {
+      "rev12": "714d116f9dddb590800eacf1f6d3067d2697848f05354be6c3fb412942b4b771",
+      "candidate": "51c91cda1d73909d1d32af334b8fc5aca7507d7b8cfc1f875d8e3e2cc08dd954"
+    },
+    "lib/csd-core.js": {
+      "rev12": "ff287c92ac29f275ed7e1a620f9c94ef6252713539bfeb58ef0a706cfd327b08",
+      "candidate": "3209293cb9cbcd49c8e1ba9fe3418712c06bd230c8bdd1a2e030aa2700a104d8"
+    },
+    "lib/markdown.js": {
+      "rev12": "b70204c3487c031cadc76ff1840ba3c38b58ae08aa4806deb0de3d5609d0c87d",
+      "candidate": "4c3c239455d1fc578d7fd50c8e22f9d11cfd1c9057ddc8bbc902880367159555"
+    },
+    "lib/csd-markup.js": {
+      "rev12": "7ba98d981dc0360ca1f5ce14693fdd7882f491bfa3522a0976f97635518816cc",
+      "candidate": "510dbf3ce8f3d71d7a560a5ee7e54753aa536843b1a6ca8581d57571ba07e268"
+    },
+    "lib/markdown-primitives.js": {
+      "rev12": "cba931529d758b5072404f3e3dd4bdf905c308efa947fe167362c02b34a89f84",
+      "candidate": "89dd5eb379ebc7514b1fb2dc824e94bd667898593eef8f99195942b71727fea0"
+    },
+    "providers/chatgpt/normalize.js": {
+      "rev12": "87e00702cbd174fa5e57c8f2bf13303669fb7baaaa47e92e0bbae37bd090beb1",
+      "candidate": "d75caa76b8ae7770b0fcadbdc0d4b790b415bd60b29d4288a671a6f65a3167fc"
+    },
+    "manifest.json": {
+      "rev12": "821ca3f4f318de10b9daeedc7f76a8e4340fe8ddf105de85544d937d0062d48c",
+      "candidate": "09f4508742d1d1e7861f5d60766b10a1d8f1899166c5557dcfa72495d4e25b91"
+    }
+  }
+}

@@ -136,6 +136,21 @@ function unpack(bytes,crc){
   report=JSON.parse(files.get('export-report.json'));assert.equal(report.counts.unavailable,2);
   await runtime.command('CAE_MANUAL_RELEASE',o.requestId);
 
+  // A catalog-only resource is part of the frozen complete-conversation
+  // package plan even when there is no message attachment or read route.
+  e=createEnvironment();o=fixture(e,'job-catalog-only-output-12345',{completeConversation:true});o.documentFormat='json';
+  const catalogChat=e.normalizedChats.get(e.chat(1).id);
+  for(const m of catalogChat.messages)m.attachments=[];
+  catalogChat.resources=[{id:'catalog:one',name:'Known file.png',origin:'unknown',size:20,mime:'image/png',representation:'metadata_only',requestable:false,placements:[{chatId:catalogChat.id}]}];
+  catalogChat.resourceInventoryComplete=true;catalogChat.resourceReferencesComplete=false;
+  await e.submit(o);j=await e.drain();assert.equal(j.status,'download_pending',JSON.stringify(j));
+  runtime=offscreen(e);reply=await runtime.command('CAE_MANUAL_PREPARE',o.requestId);assert(reply.ok,JSON.stringify(reply));
+  files=unpack(new Uint8Array(await(await fetch(reply.result.url)).arrayBuffer()),runtime.world.ChatArchiveZip.crc32);
+  assert.equal(files.size,2);report=JSON.parse(files.get('export-report.json'));assert.equal(report.partial,true);assert.equal(report.counts.unavailable,1);assert.equal(report.files[0].errorCode,'CATALOG_ONLY_UNVERIFIED');assert.equal(report.resource_coverage.inventory_complete,true);
+  const catalogDoc=JSON.parse(files.get([...files.keys()].find(p=>p.endsWith('.csd.json'))));assert.equal(catalogDoc.sections.length,1);assert.equal(catalogDoc.sections[0].status,'unavailable');assert.equal(catalogDoc.sections[0].target,null);
+  assert.equal(e.calls.filter(c=>c.type==='CAE_ATTACHMENT_START').length,0);
+  await runtime.command('CAE_MANUAL_RELEASE',o.requestId);
+
   // Stop after a captured snapshot gives a marked partial bundle without fetching originals.
   e=createEnvironment();o=fixture(e,'job-selected-output-partial-12345');await e.submit(o);
   e.onCall=async type=>{if(type==='CAE_GET_CHAT')await e.C.cancel(o.requestId);};

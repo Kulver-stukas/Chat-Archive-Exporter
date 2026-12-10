@@ -68,7 +68,11 @@
     const href = urlString(url);
     if (!href) return '';
     const title = asString(label).trim();
-    const visible = title.includes('utm_source=chatgpt.com') && urlString(title) === href ? href : title;
+    // A provider URL marker can already contain a Markdown-escaped colon.
+    // Repair only a label that independently resolves to this exact destination.
+    const plainUrl=title.replace(/^(https?)\\+:(?=\/\/)/i,'$1:');
+    const visible = plainUrl!==title&&urlString(plainUrl)===href?plainUrl:
+      title.includes('utm_source=chatgpt.com') && urlString(title) === href ? href : title;
     const display = visible.replace(/[\r\n]+/g, ' ').replace(/\\/g, '\\\\')
       .replace(/\[/g, '\\[').replace(/\]/g, '\\]') || href;
     // Angle-bracket form safely handles parentheses in URLs.

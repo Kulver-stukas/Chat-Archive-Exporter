@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.1 (0.2.2.36) - Export Evidence Beta (integration slice B)
+
+- QA-0015: share a frozen package plan including scoped catalog-only resources in direct Claude and durable ChatGPT exports. Report unresolved originals without attempting unverified reads; keep resource coverage independent of transfer outcomes. Standardize zero counters and mark incomplete selected transfer reports partial.
+- Preserve typed CSD math for both TeX delimiter styles; project to Obsidian dollar delimiters in Markdown outside code; repair escaped URL labels only when independently equal to the known destination.
+- Preserve raw ambiguous user-composer text pending provider-shaped evidence; retain RESOURCE_DOWNGRADE and inventory admission protections. No new provider transport, permissions or Vault layout changes.
+- QA-0016 and separate RES-0004 resource-downgrade research. Durable Claude job migration and authenticated acceptance remain open.
+
 ## v0.2.2 rev.12 (0.2.2.35) - Common Export Beta (integration slice A)
 
 - Share verified capture, selected CSD preparation/finalization, ZIP naming and reports across direct Claude and durable ChatGPT exports; freeze selected intent and preserve verified local-only Markdown receipts.
