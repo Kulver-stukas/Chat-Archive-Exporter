@@ -21,6 +21,18 @@
   const a=typeof raw.is_archived==='boolean'?raw.is_archived:null,b=listed&&typeof row.is_archived==='boolean'?row.is_archived:null;
   return {projectId:chosen.id,projectMembershipKnown:chosen.known,archiveStateKnown:!(a!==null&&b!==null&&a!==b)&&(a!==null||b!==null),archived:(a??b)===true};
  }
+ // Exact path correlation is private to this normalized read. A local_resource
+ // is an occurrence, not a stable provider object ID or authorization to fetch.
+ const localRefs=new WeakMap();
+ const localPath=x=>typeof x==='string'&&x.length<=500&&x.startsWith('/mnt/user-data/')&&!/[\\\x00-\x1f]/.test(x)&&x.split('/').slice(1).every(p=>p&&p!=='.'&&p!=='..');
+ function correlateLocalResources(c,rows){
+  const byPath=new Map();for(const r of rows){if(r.kind!=='Conversation file'||r.components?.length!==1)continue;const path=r.components[0].path,matches=byPath.get(path)||[];matches.push(r);byPath.set(path,matches);}
+  for(const ref of localRefs.get(c)||[]){const matches=(byPath.get(ref.path)||[]).filter(r=>!ref.attachment.mimeType||!r.mime||ref.attachment.mimeType===r.mime);
+   if(matches.length!==1){c.resourceReferencesComplete=false;if(!c.warnings.includes('Local resource reference could not be correlated with scoped inventory.'))c.warnings.push('Local resource reference could not be correlated with scoped inventory.');continue;}
+   const r=matches[0];r.origin='generated';if(!r.placements.some(p=>p.messageId===ref.attachment.messageId))r.placements.push({chatId:c.id,messageId:ref.attachment.messageId});ref.attachment.resourceId=r.id;
+  }
+  localRefs.delete(c);
+ }
  const nonnegative=x=>Number.isSafeInteger(x)&&x>=0?x:null;
  function fileResource(f,m,chatId,org,attachment=false){const fid=attachment?f?.id:f?.file_uuid;if(!uuid(fid))return null;
   const size=nonnegative(attachment?f.file_size:f.size_bytes),mime=str(attachment?f.file_type:f.media_type)||null;
@@ -34,25 +46,31 @@
   const warn=(message,area='resources')=>{warnings.add(message);completeness[area]=false;};
   for(const m of raw.chat_messages){if(!uuid(m?.uuid)||map.has(m.uuid))fail('Invalid or duplicate message identity.');map.set(m.uuid,m);}
   let p=raw.current_leaf_message_uuid,seen=new Set();while(p&&p!==zero){if(seen.has(p)||!map.has(p))fail('Active branch has a cycle or missing ancestor.');seen.add(p);const m=map.get(p);branch.push(m);p=m.parent_message_uuid;if(p!==null&&p!==zero&&!uuid(p))fail('Invalid parent identity.');}
-  if(!branch.length)fail('No active messages.');branch.reverse();const messages=[],artifacts=new Map(),resources=[];const successfulTools=new Set(branch.flatMap(m=>Array.isArray(m.content)?m.content:[]).filter(b=>b.type==='tool_result'&&b.is_error===false&&typeof b.tool_use_id==='string').map(b=>b.tool_use_id));
+  if(!branch.length)fail('No active messages.');branch.reverse();const messages=[],artifacts=new Map(),resources=[],refs=[];const successfulTools=new Set(branch.flatMap(m=>Array.isArray(m.content)?m.content:[]).filter(b=>b.type==='tool_result'&&b.is_error===false&&typeof b.tool_use_id==='string').map(b=>b.tool_use_id));
   const memoryTools=new Set(branch.flatMap(m=>Array.isArray(m.content)?m.content:[]).filter(b=>b.type==='tool_use'&&['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)).map(b=>b.id));
   const emit=(m,role,content,id,extra={})=>messages.push({id,sourceMessageId:m.uuid,parentId:m.parent_message_uuid,role,content,time:m.created_at,model:role==='user'?'':str(raw.model),...extra});
   for(const m of branch){if(!['human','assistant'].includes(m.sender)){warn('Unknown sender; message content unavailable.','conversation');continue;}const role=m.sender==='human'?'user':'assistant';if(m.truncated||m.sender==='assistant'&&!['end_turn','stop_sequence'].includes(m.stop_reason))warn('One or more responses ended before a complete answer was available.','conversation');
-   const parts=Array.isArray(m.content)?m.content:[];let n=0,body=[],structured=[];
+   const parts=Array.isArray(m.content)?m.content:[];let n=0,body=[],structured=[],localAttachments=[];
    const add=(text,part=null)=>{body.push(text);structured.push(part||{type:'markdown',text});};
    const flush=()=>{if(body.length){emit(m,role,body.join('\n\n'),m.uuid+(n?'_'+n:''),structured.some(x=>x.type==='native_document')?{structuredBlocks:structured}:{});n++;body=[];structured=[];}};
    for(const b of parts){if(b.type==='text'){if(typeof b.text!=='string')warn('Text block unavailable.','conversation');else add(b.text);if(Array.isArray(b.citations)&&b.citations.length){const refs=b.citations.map(c=>{const u=c?.url||c?.source?.url;return typeof u==='string'&&/^https?:\/\//i.test(u)&&!/[\s<>]/.test(u)&&!/[?&](?:token|sig|signature|access_token|x-amz-[^=]+|x-goog-[^=]+)=/i.test(u)?u:null;}).filter(Boolean);if(refs.length)add('Sources:\n'+[...new Set(refs)].map(u=>'- <'+u+'>').join('\n'));if(refs.length!==b.citations.length)warn('One or more citation targets unavailable.');}}
     else if(b.type==='thinking'||b.type==='redacted_thinking'){flush();const summaries=Array.isArray(b.summaries)?b.summaries.map(s=>str(s?.summary)).filter(Boolean):[];const t=summaries.length?'Provider-supplied thinking summary:\n'+summaries.join('\n\n'):'Thinking text unavailable / redacted.';emit(m,'thinking',t,m.uuid+'_thinking_'+n++);}
     else if(b.type==='tool_use'||b.type==='tool_result'){if(['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)||memoryTools.has(b.tool_use_id)){excluded.add('memory_tool_payloads');continue;}const input=b.input;const artifact=b.type==='tool_use'&&['artifacts','artifact','antArtifact'].includes(b.name)&&input&&typeof input==='object';if(artifact){if(!successfulTools.has(b.id)){warn('Artifact operation has no verified successful result.');continue;}const key=str(input.id),op=input.command||input.action,prior=artifacts.get(key);let value=null;if(key&&op==='create'&&!prior&&typeof input.content==='string')value=input.content;else if(key&&op==='rewrite'&&prior&&typeof input.content==='string')value=input.content;else if(key&&op==='update'&&prior&&typeof input.old_str==='string'&&input.old_str&&typeof input.new_str==='string'&&prior.content.split(input.old_str).length===2)value=prior.content.replace(input.old_str,input.new_str);if(value!==null){const contentType=str(input.type)||prior?.contentType||null;artifacts.set(key,{content:value,contentType});const fence='`'.repeat(Math.max(3,1+(value.match(/`+/g)||[]).reduce((n,x)=>Math.max(n,x.length),0)));add('**Artifact: '+label(input.title||key)+' ('+op+')**\n\n'+fence+'\n'+value+'\n'+fence,{type:'native_document',kind:'artifact',providerDocumentId:key,title:label(input.title||key),format:['text/markdown','markdown'].includes(contentType)?'markdown':'source',contentType,text:value,observationId:b.id||m.uuid});}else warn('Artifact revision could not be reconstructed unambiguously; preceding revisions retained.');}
-     else if(b.type==='tool_use'){const t=b.display_content?.type==='text'?str(b.display_content.text):'';if(t)add('Tool activity: '+t);else warn('Tool activity has no verified text representation.');}else warn('Tool result omitted: no verified user-visible textual representation.');}
+     else if(b.type==='tool_use'){const t=b.display_content?.type==='text'?str(b.display_content.text):'';if(t)add('Tool activity: '+t);else warn('Tool activity has no verified text representation.');}else{
+      const items=Array.isArray(b.content)?b.content:[],locals=items.filter(x=>x?.type==='local_resource');
+      if(locals.length&&b.is_error!==true){for(const x of locals){if(refs.length>=5000||!localPath(x.file_path)||typeof x.name!=='string'||!x.name.trim()||x.name.length>300){warn('Invalid local resource reference.');continue;}const mime=typeof x.mime_type==='string'&&/^[a-z0-9.+_-]+\/[a-z0-9.+_-]+$/i.test(x.mime_type)?x.mime_type:null;const attachment={key:m.uuid+'_local_'+localAttachments.length,messageId:m.uuid,origin:'generated',name:label(x.name),fileId:null,sizeBytes:null,mimeType:mime,mediaClass:mime?.startsWith('image/')?'image':'file',resourceId:null,relationship:'conversation_local_resource'};localAttachments.push(attachment);refs.push({path:x.file_path,attachment});}
+       warnings.add('Local resource references observed; original bytes not verified.');if(items.some(x=>!['local_resource','text'].includes(x?.type)))warn('Unrecognized tool result content.');
+      }else if(items.length&&items.every(x=>x?.type==='text'))warnings.add('Text-only tool result omitted; no resource reference observed in that result.');else warn('Tool result omitted: no verified user-visible textual representation.');
+     }}
     else warn('Unsupported content block.','resources');
    }
    if(!parts.length&&str(m.text))add(m.text);if(body.some(t=>/https:\/\/claude\.ai\/artifact\//.test(t)))warn('Native Claude document linked; original representation not yet resolved.');flush();
    const files=[...(Array.isArray(m.files)?m.files:[]).map(f=>[f,false]),...(Array.isArray(m.attachments)?m.attachments:[]).map(f=>[f,true])];if(files.length){const attachments=files.map(([f,extracted],i)=>{const r=fileResource(f,m,expected,org,extracted);if(r)resources.push(r);else warn('File reference identity unavailable.');return {key:m.uuid+'_file_'+i,messageId:m.uuid,origin:role==='user'?'uploaded':'generated',name:label(f?.file_name||f?.name),fileId:r?.fileId||null,sizeBytes:r?.size??null,mimeType:r?.mime||null,mediaClass:r?.mime?.startsWith('image/')?'image':'file',resourceId:r?.id||null};});emit(m,role,'',m.uuid+'_files',{attachments});warnings.add('File references; archived representations are tracked in the resource catalog.');}
+   if(localAttachments.length)emit(m,role,'',m.uuid+'_local_resources',{attachments:localAttachments});
    if(m.sync_sources?.length)warn('Connected source references are not archived in this Beta.');
    if(!messages.some(x=>x.sourceMessageId===m.uuid)&&!(parts.length&&parts.every(b=>['tool_use','tool_result'].includes(b.type)&&(['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)||memoryTools.has(b.tool_use_id))))){warn('A message has no verified content representation.','conversation');emit(m,role,'[Content unavailable]',m.uuid);}
   }
-  const place=placement(raw,row);if(!place.projectMembershipKnown||!place.archiveStateKnown)warn('Conversation placement metadata not verified.','metadata');const resourceReferencesComplete=completeness.resources;if(resources.length)completeness.resources=false;return {id:expected,title:label(raw.name),source:'https://claude.ai/chat/'+expected,created:raw.created_at,updated:raw.updated_at,...place,branchNode:raw.current_leaf_message_uuid,messages,resources,warnings:[...warnings],completeness,resourceReferencesComplete,excludedCategories:[...excluded],complete:Object.values(completeness).every(Boolean)};
+  const place=placement(raw,row);if(!place.projectMembershipKnown||!place.archiveStateKnown)warn('Conversation placement metadata not verified.','metadata');const resourceReferencesComplete=completeness.resources;if(resources.length||refs.length)completeness.resources=false;const result={id:expected,title:label(raw.name),source:'https://claude.ai/chat/'+expected,created:raw.created_at,updated:raw.updated_at,...place,branchNode:raw.current_leaf_message_uuid,messages,resources,warnings:[...warnings],completeness,resourceReferencesComplete,excludedCategories:[...excluded],complete:Object.values(completeness).every(Boolean)};localRefs.set(result,refs);return result;
  }
  // Current is an explicitly read-only projection. A missing provider leaf is
  // usable only for a single connected pending chain; it is never archive proof.
@@ -103,6 +121,6 @@
   c.current={status:state,readOnly:true,branchSource:pendingBranch?'pending_chain':'provider'};
   c.transient=state!=='complete';return c;
  }
- root.CAEClaudeNormalize={uuid,scope,conversation,current,label,membership,placement,fileResource};
+ root.CAEClaudeNormalize={uuid,scope,conversation,current,label,membership,placement,fileResource,correlateLocalResources};
  if(typeof module!=='undefined')module.exports=root.CAEClaudeNormalize;
 })(globalThis);

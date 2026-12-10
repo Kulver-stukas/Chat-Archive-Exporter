@@ -32,6 +32,12 @@ function unpack(buf){const b=Buffer.from(buf),out={};for(let at=0;b.readUInt32LE
   assert.equal(P.prepare(chat,{context:ctx,selection:{...E.DEFAULTS,completeConversation:false,conversationId:'conv',branchNode:'a',messageIds:['a']}}).files.length,0);
   const meta=P.prepare(chat,{context:ctx,selection:E.DEFAULTS,metadataOnly:true}).core.document;assert(meta.sections.every(s=>s.status==='not_requested'));assert.equal(meta.revision.semanticSha256,d.revision.semanticSha256);
  }
+ // A correlated local resource is selectable by occurrence, but never a
+ // verified original. Preserve its metadata size and keep one report entry.
+ const local={...chat,resources:[r('local','generated',[{chatId:'conv',messageId:'a'}])],messages:[chat.messages[0],{...chat.messages[1],attachments:[{key:'local-1',messageId:'a',name:'fixture.png',origin:'generated',relationship:'conversation_local_resource',resourceId:'local',sizeBytes:null,mimeType:'image/png'}]}]};
+ const renderer=M.createRenderer({providerId:'claude',displayName:'Claude',defaultSource:()=>'',mapSandboxLinks:F.mapSandboxLinks}),selection={...E.DEFAULTS,completeConversation:false,conversationId:'conv',branchNode:'a',messageIds:['a']};
+ const plan=P.prepare(local,{context,selection});assert.equal(plan.files.length,1);assert.equal(plan.files[0].catalogOnly,true);assert.equal(plan.files[0].sizeBytes,20);assert.equal(plan.core.document.sections.length,1);assert.equal(plan.core.document.sections[0].expectedBytes,20);
+ const built=await P.build({chat:local,selection,documentContext:context,documentFormat:'json',markdownRenderer:renderer,read:async()=>{throw Error('No speculative read');},valid:()=>true,filename:'Local'});assert.equal(built.results.length,1);assert.equal(built.results[0].code,'CATALOG_ONLY_UNVERIFIED');assert.equal(built.results[0].expectedBytes,20);assert.equal(built.results[0].bytes,0);
  assert.deepEqual(P.batchReport({selectionCount:1,prepared:1,failed:0}).attachment_counts,{saved:0,unavailable:0,failed:0,skipped:0,cancelled:0});
  console.log('PASS: catalog-only evidence and no speculative reads; common selection and reports, portable semantic hash, TeX source and presentation, URL label repair');
 })().catch(e=>{console.error(e);process.exitCode=1;});

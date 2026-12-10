@@ -9,5 +9,16 @@ const inlines=blocks.flatMap(b=>b.children||[]);assert(inlines.some(x=>x.href===
 const json=JSON.stringify(d);assert(!json.includes('FORBIDDEN_OTHER_CHAT')&&!json.includes('FORBIDDEN_RAW')&&!json.includes('sig=token'));
 const html=P.render(d);assert(html.includes('<table>')&&html.includes('<strong>Bold</strong>')&&html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));assert(!/<script\b|<img\b|href="javascript:|href="sandbox:/i.test(html));assert(html.includes('Content-Security-Policy')&&html.includes('not_requested'));for(const x of html.matchAll(/href="#([^"]+)"/g))assert(html.includes('id="'+x[1]+'"'));
 const subset=C.build(chat,{providerId:'claude',selection:{...E.DEFAULTS,completeConversation:false,conversationId:'c',branchNode:'a',messageIds:['a']},metadataOnly:true});assert.equal(subset.resourceLinks.length,0);
+// QA-0016: escaped prompt code and escaped answer dollars are literal.
+const markup=require('../lib/csd-markup'),math=require('../lib/markdown-primitives').markdownMath;
+const escapedDollar=String.raw`\$\$E = mc\^2\$\$`;
+assert.deepEqual(markup.inline(escapedDollar,()=>({})),[{type:'text',raw:escapedDollar,text:escapedDollar}]);
+const escapedTicks='\\`\\`\\`',escapedExample=escapedTicks+'text\\\n$E = mc^2$\\\n'+String.raw`\\(x^2 + y^2\\)`+'\\\n'+escapedTicks+'\\';
+assert.equal(markup.parse(escapedExample)[0].children[0].raw,escapedExample);assert.equal(markup.parse(escapedExample)[0].children[0].type,'text');
+assert.equal(markup.inline(String.raw`$x\$y$`,()=>({}))[0].type,'inline_math');
+assert.equal(markup.parse('Before\n\\[\na=b\n\\]')[1].type,'math');
+assert.equal(math('Before\n$$\na=b\n$$\nAfter'),'Before\n\n$$\na=b\n$$\n\nAfter');
+assert.equal(math(String.raw`Before \[a=b\] After`),'Before \n\n$$\na=b\n$$\n\n After');
+const qa=C.build({id:'qa',messages:[{id:'q',role:'user',content:escapedExample},{id:'a',role:'assistant',content:escapedDollar}]},{providerId:'chatgpt',metadataOnly:true});const qaHTML=P.render(qa);assert(!qaHTML.includes('class="math"'));assert(qaHTML.includes('$$E = mc^2$$'));assert.equal(qa.messages[0].children[0].text,escapedExample);
 function unpack(b){let offset=0,files={};while(b.readUInt32LE(offset)===0x04034b50){const method=b.readUInt16LE(offset+8),packed=b.readUInt32LE(offset+18),n=b.readUInt16LE(offset+26),extra=b.readUInt16LE(offset+28),name=b.subarray(offset+30,offset+30+n).toString(),start=offset+30+n+extra,raw=b.subarray(start,start+packed);files[name]=(method===8?zlib.inflateRawSync(raw):raw).toString();offset=start+packed;}return files;}
 (async()=>{const p=await P.buildPackage(chat,{providerId:'claude',exportedAt:'2026-12-06T00:00:00Z'}),files=unpack(Buffer.from(await p.blob.arrayBuffer()));assert.deepEqual(Object.keys(files),['conversation.csd.json','conversation.html']);const doc=JSON.parse(files['conversation.csd.json']);assert.equal(files['conversation.html'],P.render(doc));assert.equal(doc.messages[0].children[0].text,source);console.log('PASS: typed preview blocks, exact source, links, metadata-only catalog, inert HTML and same-snapshot ZIP');})().catch(e=>{console.error(e);process.exitCode=1;});

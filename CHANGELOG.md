@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.2 (0.2.2.37) - Export Fidelity Beta
+
+- QA-0016: distinguish escaped Markdown delimiters and paired literal fenced examples from actual inline math/code. Keep normalized CSD source and isolate display-math blocks in Markdown with paragraph boundaries; HTML decodes Markdown hard breaks for display only.
+- QA-0012: polling providers verify a rotating bounded sample of settled, indexed local chat files independently of provider revision metadata. Preserve local edits, expose LOCAL_EDIT, recover missing files only through a verified capture; do not weaken the common writer guard.
+- RES-0004: preserve Claude local_resource occurrences and correlate only unique exact paths in scoped Wiggle metadata. No new original transfer route, path-based stable provider identity claim, or new permissions. Record resource downgrade evidence, retaining existing canonical safety checks.
+- QA-0017 authenticated acceptance is required. Durable job migration, export UI progress/auto-close (#38), and unverified original retrieval remain separate.
+
 ## v0.2.2 rev.12.1 (0.2.2.36) - Export Evidence Beta (integration slice B)
 
 - QA-0015: share a frozen package plan including scoped catalog-only resources in direct Claude and durable ChatGPT exports. Report unresolved originals without attempting unverified reads; keep resource coverage independent of transfer outcomes. Standardize zero counters and mark incomplete selected transfer reports partial.

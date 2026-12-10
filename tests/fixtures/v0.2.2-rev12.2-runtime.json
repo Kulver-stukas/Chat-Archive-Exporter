@@ -1,0 +1,55 @@
+{
+  "version": "0.2.2.37",
+  "parent": "e5f13c0162b2a03a99f0d5231da7d819201ecc99",
+  "runtimeCount": 161,
+  "changes": {
+    "contracts/status.js": {
+      "rev121": "df1e6609cd685b6b29343d4ad6acc4af916cafb9a310877dfe6f0c55b01ff24c",
+      "candidate": "8f850dddd0d03eaa85a20bf1c5d58e3345a9b95384dd7dd3066e27fa520b8fcf"
+    },
+    "lib/background-monitor.js": {
+      "rev121": "8673ff99815e32996e394b570728086dc4fbcc37a58036e9082675529f90673b",
+      "candidate": "a3c08c5624211fd20bedb8d1bb8cd95f2f890e6e5fd68fc5d9629d5b075ba7a8"
+    },
+    "lib/background-services.js": {
+      "rev121": "c0e2b1121656a6a585419e16096adaec88f1ae53ac4630d9f2e44ff5e81921d4",
+      "candidate": "e971205d2814cd20c5cf70ff975afb1f737d862bac7add5a0e4886f5ca518d00"
+    },
+    "lib/conversation-package.js": {
+      "rev121": "c5f9d63e9611fe2c21081e79a78ac50c3e31d6d02a722f459266599461525463",
+      "candidate": "4b9d2ed59118bd54d5509d4e5b9a894f169a6e398e0f57a559caea0928ff3ac4"
+    },
+    "lib/csd-markup.js": {
+      "rev121": "510dbf3ce8f3d71d7a560a5ee7e54753aa536843b1a6ca8581d57571ba07e268",
+      "candidate": "ea27f62b7bb8349170c2e54b32444f3a46cb42c705ff2c05c36804ed2e7a48a5"
+    },
+    "lib/csd-preview.js": {
+      "rev121": "48bf3da48f4a450aa1ef02b6f26a10cdeb7fc3e1216b6080b46be83ec46bef54",
+      "candidate": "b1dab7d47dcaac28763303d0118802d71041dd64e0ba30faa77d80ea77122cc0"
+    },
+    "lib/markdown-primitives.js": {
+      "rev121": "89dd5eb379ebc7514b1fb2dc824e94bd667898593eef8f99195942b71727fea0",
+      "candidate": "ae56075221112a841db33485d99b3b357255afb665e6d001d53fbdd42d2cc261"
+    },
+    "lib/structured-document.js": {
+      "rev121": "c2b0ac84fedd595559aba370599e7422d6b29530cc223666a3a2e0530614cd9b",
+      "candidate": "d72c0f26a463793a9c4bd4a782adae0c33e1e963f495d048a0d8404365f4a9e3"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev121": "01627dee4afafcf9cbae69ff8ab7beedb93192317e3f290bdd26956506979881",
+      "candidate": "d241187a8324a21c90d60aa25f6411c213cc172ae6e4bbb8920467dd7614b6ee"
+    },
+    "manifest.json": {
+      "rev121": "09f4508742d1d1e7861f5d60766b10a1d8f1899166c5557dcfa72495d4e25b91",
+      "candidate": "dabdfc45fcccfaffcb086f1d9f732dc67e5d1c3e9f225eed5dc48f3efea84715"
+    },
+    "providers/claude/api.js": {
+      "rev121": "6ed6812abc934ce52774f44bd9ab9d9d434b0fe4d85f11a9c5647688f09c8860",
+      "candidate": "1b789a922246a7644c48166031f979f42add296eb3db4749177e7d98515a9d12"
+    },
+    "providers/claude/normalize.js": {
+      "rev121": "0edf3abd8ea2e109faf956544ba21ca55a3b79d7bd2ac38404e2b6b9d088bc46",
+      "candidate": "3bb5131546534a745a9eab55ec4ae5b55648f2c6b9870419468342defafaa04c"
+    }
+  }
+}

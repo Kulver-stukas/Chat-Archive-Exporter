@@ -25,7 +25,7 @@ assert(md.includes('workspace: "Business workspace"'));
 assert(md.includes('> [!info]- Work log (provided by ChatGPT)'));
 assert(md.includes('> **Comparing sources**')&&md.includes('> Use API first.'));
 assert(md.indexOf('> [!info]- Work log')<md.indexOf('Final with'));
-assert(md.includes('Final with \n$$\nx^2\n$$\n'));
+assert(md.includes('Final with \n\n$$\nx^2\n$$\n\n')); // display math must be a separate paragraph
 assert(md.includes('Text **bold**, $x^2$'));
 assert(md.includes('and $a+b$'));
 assert(!md.includes('Ignore me'));
