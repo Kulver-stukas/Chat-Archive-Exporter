@@ -5,7 +5,7 @@
   "changes": {
     "lib/conversation-package.js": {
       "rev12": "cf4c6ac2d4d541cbad15446fd5dcf86c613523f0df63c70c0b0886dd222d80f1",
-      "candidate": "cdff0e84eb9fa0e25b186b89c24446031b1f7da34b2d89d338b31547d666bc51"
+      "candidate": "c5f9d63e9611fe2c21081e79a78ac50c3e31d6d02a722f459266599461525463"
     },
     "lib/manual-attachments.js": {
       "rev12": "ca75d56a6a75b7deb889c368daa2c41d2c98a8952da3f7dd1770238ad3794553",
