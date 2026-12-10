@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.3 (0.2.2.38) - Archive Consistency Beta
+
+- QA-0017 follow-up: bounded local file integrity in Chats for both providers, independent of indexed revision; preserve selection and provider export. Vault v2 opt-in exact indexed revision restoration (#39); preserve is default and other conflicts remain protected.
+- Claude: distinguish provably append-only incomplete captures from unsafe downgrades; expose active conflict identity and evidence, retain conservative candidate/backoff behavior. No new original transfer route or artifact-context stripping.
+- Batch reports distinguish capture completeness, preparation and subsequent browser delivery; improve escaped prompt Markdown and HTML hard-break projection while retaining normalized CSD source.
+- Consolidated findings and deferred work in `docs/development/0.2.2-rev12.3-archive-consistency.md`; targeted QA-0018. No Vault layout or permission changes. Authenticated acceptance required.
+
 ## v0.2.2 rev.12.2 (0.2.2.37) - Export Fidelity Beta
 
 - QA-0016: distinguish escaped Markdown delimiters and paired literal fenced examples from actual inline math/code. Keep normalized CSD source and isolate display-math blocks in Markdown with paragraph boundaries; HTML decodes Markdown hard breaks for display only.

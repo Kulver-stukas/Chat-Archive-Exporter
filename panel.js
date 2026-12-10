@@ -21,7 +21,7 @@ function startLegacyPanel() {
   const selectionReady=()=>!!state.port&&!state.currentContextPending&&selections.matches(selectionIdentity());
   function assignSelections(s){state.selected=s.chats;state.selectedProjects=s.projects;state.librarySelected=s.resources;}
   function saveSelection(kind){const set={chats:state.selected,projects:state.selectedProjects,resources:state.librarySelected}[kind];return selectionReady()&&selections.save(kind,set);}
-  const localArchiveAvailable=c=>!!state.directory&&state.vaultPermission==='granted'&&state.chatVaultEvidence?.dir===state.directory&&state.chatVaultEvidence?.context===contextGeneration&&state.chatVaultEvidence?.value?.account_id===state.scope?.accountId&&!!state.chatVaultEvidence?.value?.records?.[c.id]&&!state.chatVaultEvidence.value.records[c.id].deleted;
+  const localArchiveAvailable=c=>!!state.directory&&state.vaultPermission==='granted'&&state.chatVaultEvidence?.dir===state.directory&&state.chatVaultEvidence?.context===contextGeneration&&state.chatVaultEvidence?.value?.account_id===state.scope?.accountId&&!!state.chatVaultEvidence?.value?.records?.[c.id]&&!state.chatVaultEvidence.value.records[c.id].deleted&&!['missing','modified'].includes(chatIntegrity(c));
   const chatDelivery=c=>U.chatDelivery(c,{vault:$('outputFolder').checked,format:CAEArchiveViews.documentFormat(),localAvailable:localArchiveAvailable(c)});
   const eligibleChatIds=()=>state.listAccountId===state.scope?.accountId?visibleWorkspaceChats().filter(c=>chatDelivery(c)).map(c=>c.id):[];
   const eligibleProjectIds=()=>$('outputFolder').checked&&state.listAccountId===state.scope?.accountId?state.projects.filter(p=>ChatArchivePaths.isProject(p.id)).map(p=>ChatArchivePaths.canonical(p.id)):[];
@@ -46,6 +46,7 @@ function startLegacyPanel() {
     // Service views are local; the popup exposes only their operational subset.
     previousView=['tools','migration','trash','settings'].includes(uiView)?previousView:uiView;uiView=view;applyModeView(state.mode);
     if(remember&&SURFACE==='panel'&&['activity','configuration'].includes(view))globalThis.CAEUINavigation?.remember('chatgpt',view).catch(()=>{});
+    if(view==='settings')refreshLocalEditPolicy?.();
     if(view==='trash')readTrash(true).catch(fail);
     if(view==='migration'||view==='configuration')document.querySelector('main')?.scrollTo(0,0);
     if(view==='configuration'){if(configurationLive()&&state.directory)requestConfigurationReload();else configurationControls();}
@@ -749,7 +750,8 @@ function startLegacyPanel() {
     return [...visible,...retained];
   }
   function providerState(c){return c.localOnly?(c.deleted?'deleted':'unavailable'):state.listSource!=='live_api'?'unknown':c.archived?'archived':'active';}
-  function chatProjection(c){const p=CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)}),delivery=chatDelivery(c);return {...p,selectable:!!delivery,note:p.note+(delivery==='local'?' · ZIP: saved Markdown only':'')};}
+  function chatIntegrity(c){const e=state.chatVaultEvidence;return e&&e.dir===state.directory&&e.context===contextGeneration&&e.value?.account_id===state.scope?.accountId&&e.value.records?.[c.id]?(e.value.integrity?.[c.id]||'unverified'):null;}
+  function chatProjection(c){const p=CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)}),delivery=chatDelivery(c);return {...p,integrity:chatIntegrity(c),selectable:!!delivery,note:p.note+(delivery==='local'?' · ZIP: saved Markdown only':'')};}
   function filteredChats(){return CAEArchiveViews.chatFilter(visibleWorkspaceChats(),chatProjection,CAEArchiveViews.chatFilters());}
   function refreshSelectionUi(){
     const ids=filteredChats().filter(c=>chatDelivery(c)).map(c=>c.id),v=U.selection(ids,state.selected);
@@ -1067,6 +1069,7 @@ function startLegacyPanel() {
     })().finally(()=>{if(holderReadyPending===p)holderReadyPending=null;});
     holderReadyPending=p;return p;
   }
+  function refreshLocalEditPolicy(){if(!CAEArchiveViews.localEditPolicyControl)return;refreshLocalEditPolicy.control ||= CAEArchiveViews.localEditPolicyControl(()=>ChatArchiveVault,()=>({dir:state.directory,account:state.scope?.accountId,ready:!state.currentContextPending&&providers.verified(state.scope)&&state.vaultPermission==='granted'}),status);refreshLocalEditPolicy.control();}
   async function refreshVaultStatus() {
     if(vaultStatusRun)return vaultStatusRun;
     const dir=state.directory,account=state.scope?.accountId;
@@ -1109,7 +1112,7 @@ function startLegacyPanel() {
       }
     })().finally(()=>{
       if(vaultStatusRun===operation)vaultStatusRun=null;
-      uiRefresh();renderOnboarding();readTrash().catch(()=>{});
+      uiRefresh();renderOnboarding();if(uiView==='settings')refreshLocalEditPolicy();readTrash().catch(()=>{});
       if(state.mode==='all'&&uiView==='export'&&state.chats.length){renderChats();if(!state.currentContextPending)refreshChatVault().catch(()=>{});}
       if(dir!==state.directory||account!==state.scope?.accountId)refreshVaultStatus().catch(()=>{});
     });
@@ -2424,7 +2427,7 @@ function startLegacyPanel() {
     if(document.visibilityState!=='visible'||state.currentContextPending||!providers.verified(state.scope)||state.vaultPermission!=='granted')return;
     refreshSharedActivity().catch(()=>{});
     if(uiView==='export'&&state.mode==='library')refreshLibraryState(true,false).catch(()=>{});
-    if(uiView==='export'&&state.mode==='all'){if(state.sync?.enabled)ensureListLoaded().catch(()=>{});else refreshChatVault(true).catch(()=>{});}
+    if(uiView==='export'&&state.mode==='all'){refreshChatVault(true).catch(()=>{});if(state.sync?.enabled)ensureListLoaded().catch(()=>{});}
     readTrash().catch(()=>{});
   },30000);
   window.addEventListener('online',()=>{state.autoFailures=0;state.nextAutoAttempt=0;scheduleReconnect(300,true);ensureExportPreferences().catch(()=>{});});
