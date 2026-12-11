@@ -2,9 +2,9 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
-## Accepted roadmap — 0.2.2 architecture completion (2026-12-08)
+## Accepted roadmap — modular architecture and staged production releases (2026-12-11)
 
-The maintainer approved [the revised roadmap](docs/development/0.2.2-architecture-completion-roadmap.md). This is the authoritative future sequence, superseding earlier prospective rev.10/11 plans and older 0.2.3 milestone names. Keep historical entries below as evidence. Baseline rev.9.4 / manifest 0.2.2.26, commit b0deef34; both exact-commit GitHub regression workflows green; QA-0005 still open.
+The maintainer approved [the revised roadmap](docs/development/0.2.2-architecture-completion-roadmap.md). This is the authoritative future sequence, superseding the previous two-provider release milestone, older 0.2.3 sequencing and the historical plans below. See [mandatory multi-provider qualification](docs/development/multi-provider-release-qualification.md). Keep historical entries below as evidence. Baseline rev.9.4 / manifest 0.2.2.26, commit b0deef34; both exact-commit GitHub regression workflows green; QA-0005 still open.
 
 - [ ] rev.9.x — finish stabilization (#27–#30), current QA and exhaustive parity baseline. Maintainer accepted 0.2.2.26 manually (2026-12-08); rev.9.5 / 0.2.2.27 addresses resource evidence (#28/#29), with authenticated QA-0006 pending. Remaining exact identity, generated-image deletion reproduction and parity coverage stay explicit.
 - [ ] rev.10 — Common Storage & Writer Coordination (#7/#6): Storage Port, exact scoped locks, per-workspace installation fingerprints, proven local orphan recovery; v2 authority unchanged.
@@ -12,10 +12,13 @@ The maintainer approved [the revised roadmap](docs/development/0.2.2-architectur
 - [ ] rev.12 — Common Capture & Archive Jobs: inventory, resource identity and transfer, durable capture and delivery/recovery.
 - [ ] rev.13 — Common Monitoring & Lifecycle: common scheduling, enrollment, scope, queues, evidence and retries, preserving accepted semantics.
 - [ ] rev.14 — Common UI & Service Controllers: one shell, Activity/Preferences/Tools, Trash, maintenance; retire alternate legacy runtime only after parity.
-- [ ] rev.15 — 0.2.2 RC: provider and storage substitution, architecture audit, full regression, authenticated two-provider UAT and maintainer acceptance.
-- [ ] 0.2.3 — Vault v3 canonical CSD and recoverable migration (#26); third real provider via accepted contracts. No automatic migration or production third adapter before 0.2.2 acceptance.
+- [ ] rev.15 — architecture validation, not a Store RC: provider and storage substitution, architecture audit, full regression, authenticated ChatGPT and supported development-adapter UAT, maintainer acceptance.
+- [ ] Subsequent revisions — Vault v3 canonical CSD and recoverable migration (#26), independent offline reading, verified original reuse, local-edit protection and rollback.
+- [ ] ChatGPT-only production release (target 0.2.3, provisional): v3, preservation of all released ChatGPT workflows including automatic chat monitoring and existing Library catalog/source policies; exact-package regression, UAT, no other provider hosts or scripts, explicit acceptance.
+- [ ] Multi-provider qualification (target 0.3.0, provisional): Claude, Gemini and Grok each pass identity, complete observed Current prompts/responses and native response documents, resource inventory and generated image/standard document originals, explicit user personalization, **automatic opt-in background chat monitoring**, common CSD and Vault v3. ChatGPT regression passes. No separate public rollout of partially qualified providers; historical inventory, full Projects/Notebooks, all branches, advanced media and optional configuration coverage may expand later.
+- [ ] Reconcile the maintainer-reported Store 0.2.1.2 with the exact submitted artifact and immutable GitHub release. The archived 0.2.1.2 development notes are not publication proof; do not reconstruct and assert identity.
 
-Revision labels are gates, not allocated build numbers; split into independently tested slices. #25 optional PDF/DOCX and strict foreign-writer arbitration research may proceed separately. No schema or runtime changes in this checkpoint.
+Revision labels are gates, not allocated build numbers; split into independently tested slices. #25 optional PDF/DOCX and strict foreign-writer arbitration research may proceed separately. No schema or runtime changes in this documentation checkpoint. Remaining historical backlog entries retain their evidence and issue ownership, not authority to change the above sequence.
 
 ## Deferred detailed settings revision (2026-12-11, #4 / #41)
 

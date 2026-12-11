@@ -7,6 +7,18 @@
 - The v0.2.0 maintenance history remains available. `main` is the stable source line after maintainer acceptance; subsequent adapter work should use a separate development branch until accepted. Retain the v0.1 baseline and historical release assets.
 - `release/v<manifest-version>`: immutable publication branch for each intended store version. Keep historical beta tags and assets unchanged.
 
+## Staged production profiles (accepted 2026-12-11)
+
+The [release qualification document](docs/development/multi-provider-release-qualification.md) is normative for the forthcoming modular releases. Build/test profiles are distinct from capability flags:
+
+- Development/QA: include reviewed experimental adapters only in explicit test builds. Keep exact source commit, version, provider allowlist, permissions and test evidence.
+- ChatGPT-only production: after rev.13–15 and Vault v3 acceptance, build from the same core with only ChatGPT registered, its host permissions/content scripts, and no executable additional-provider modules, routes or UI. Verify the packaged manifest, dependency closure, absence of extra host access and complete ChatGPT regression including background monitoring.
+- Four-provider production: enable ChatGPT, Claude, Gemini and Grok only after each additional provider passes every mandatory gate (including opt-in automatic background monitoring) and ChatGPT parity is verified. Full optional parity is not required, but a failed/blocked/untested mandatory feature blocks publication. No separate public experimental adapter rollout.
+
+The planned version names 0.2.3 and 0.3.0 are provisional, not build numbers or publication approvals. Before Store submission, inspect the exact runtime-only ZIP and test the actual packaged profile; no unreviewed privilege expansion, dynamic remote code or alternate private runtime.
+
+The maintainer reports 0.2.1 rev.2 (0.2.1.2) already published in the Store. As of this documentation checkpoint, GitHub's published release list still ends at v0.2.0.29 and the 0.2.1.2 development note does not verify the submitted bytes. Recover/verify the exact source and Store artifact before creating a matching immutable release; do not relabel an unverified reconstruction.
+
 ## Chrome Web Store and GitHub
 
 Store listing: https://chromewebstore.google.com/detail/chat-archive-exporter-bet/jpnelmkbbgpjfnpldfecjffhidffdpjb
