@@ -9,7 +9,7 @@ The maintainer approved [the revised roadmap](docs/development/0.2.2-architectur
 - [ ] rev.9.x — finish stabilization (#27–#30), current QA and exhaustive parity baseline. Maintainer accepted 0.2.2.26 manually (2026-12-08); rev.9.5 / 0.2.2.27 addresses resource evidence (#28/#29), with authenticated QA-0006 pending. Remaining exact identity, generated-image deletion reproduction and parity coverage stay explicit.
 - [ ] rev.10 — Common Storage & Writer Coordination (#7/#6): Storage Port, exact scoped locks, per-workspace installation fingerprints, proven local orphan recovery; v2 authority unchanged.
 - [ ] rev.11 — Complete CSD & Common Renderers (#31): standalone public CSD round-trip, portable reader, no ordinary compatibility-sidecar dependency, MD/HTML/JSON.
-- [ ] rev.12 — Common Capture & Archive Jobs: inventory, resource identity and transfer, durable capture and delivery/recovery. Rev.12.7 (0.2.2.43) is the closure candidate; QA-0022 and remaining exit-gate review must pass before marking complete.
+- [ ] rev.12 — Common Capture & Archive Jobs: inventory, resource identity and transfer, durable capture and delivery/recovery. QA-0022 failed WR-02 on rev.12.7 (0.2.2.43); rev.12.7.1 (0.2.2.44) fixes order-dependent session-receipt verification. QA-0022A and the remaining exit-gate review must pass before marking complete.
 - [ ] Optional GitHub-only developer release after rev.12 exit-gate acceptance: exact accepted 0.2.2 build, source/tag, regression/UAT evidence and limitations; no Chrome Web Store submission. This is not a production or final architecture gate.
 - [ ] rev.13 — Common Monitoring & Lifecycle: common scheduling, enrollment, scope, queues, evidence and retries, preserving accepted semantics.
 - [ ] rev.14 — Common UI & Service Controllers: one shell, Activity/Preferences/Tools, Trash, maintenance; retire alternate legacy runtime only after parity.
@@ -20,6 +20,10 @@ The maintainer approved [the revised roadmap](docs/development/0.2.2-architectur
 - Store 0.2.1.2 is the last single-provider legacy production build; GitHub v0.2.0.29 is the distinct stable developer reference. Retain provenance for both; exact historical Store artifact reconciliation is not a rev.12 developer release blocker.
 
 Revision labels are gates, not allocated build numbers; split into independently tested slices. #25 optional PDF/DOCX and strict foreign-writer arbitration research may proceed separately. No schema or runtime changes in this documentation checkpoint. Remaining historical backlog entries retain their evidence and issue ownership, not authority to change the above sequence.
+
+## Large-workspace Integrity follow-up (2026-12-11)
+
+- [ ] A working Vault scan reached the 30,000-file enumeration limit before observing indexed payloads: 120 chats, 111 resources, 17 metadata; 248 unobserved records, zero verified hashes, one pending source commit. Report was correctly provisional/incomplete. Investigate actual file distribution (journal/history/snapshots and archive payloads) without deleting or changing production data. Separate indexed-path byte verification from bounded unindexed discovery, support resumable enumeration and explicit coverage; do not treat an enumeration limit as absence or merely increase the global cap. Add scale fixtures and coverage tests to common maintenance/Integrity work. This is separate from the Writer receipt hotfix; no production Integrity PASS is established.
 
 ## Deferred detailed settings revision (2026-12-11, #4 / #41)
 

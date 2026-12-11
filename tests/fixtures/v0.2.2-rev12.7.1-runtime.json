@@ -1,0 +1,15 @@
+{
+  "version": "0.2.2.44",
+  "versionName": "0.2.2 rev.12.7.1 (Beta - Writer Receipt Round-trip Fix)",
+  "runtimeCount": 164,
+  "changes": {
+    "lib/writer-coordinator.js": {
+      "rev127": "f82c59e151110b242fa34f765b07131fba72cd0a71ca40f344b65b4f80fcb02e",
+      "candidate": "794951a54d095f393b2034782d211d20bf30165d45168e2a465e78f592cff94b"
+    },
+    "manifest.json": {
+      "rev127": "60abe6765c7bb83e5c545b6553d50fac263106fc6dbdf19bf0478e72234cf5af",
+      "candidate": "22217c181ec7dd0fc6cf5a636d5967e9c051772ff94a1f287d3a6cca0ab036b0"
+    }
+  }
+}

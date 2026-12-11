@@ -47,6 +47,69 @@ def verify(archive, prefix):
         return manifest
 
 
+def writer_receipt_smoke(worker):
+    # A new CI browser profile and a private OPFS test directory. Exercise the
+    # shipped coordinator with real Chrome storage.session and Web Locks; no
+    # user-selected directory, provider login, or archived data is involved.
+    result = worker.evaluate("""async () => {
+      const check=(ok,msg)=>{if(!ok)throw Error(msg);};
+      const probeKey='cae.ci.receipt-order-probe', probe={z:'last',a:'first',m:null};
+      await chrome.storage.session.set({[probeKey]:probe});
+      const observed=(await chrome.storage.session.get(probeKey))[probeKey];
+      const orderChanged=JSON.stringify(probe)!==JSON.stringify(observed);
+      check(observed?.z===probe.z&&observed.a===probe.a&&observed.m===null,'Chrome storage round-trip lost data');
+      await chrome.storage.session.remove(probeKey);
+      const opfs=await navigator.storage.getDirectory(), folder='cae-ci-'+crypto.randomUUID();
+      const dir=await opfs.getDirectoryHandle(folder,{create:true}), key=crypto.randomUUID(), providers=[];
+      try {
+        for(const provider of ['chatgpt','claude']){
+          const V=globalThis.CAEProviderJobProfiles[provider].writer();
+          const account=provider==='chatgpt'?crypto.randomUUID():crypto.randomUUID()+'_'+crypto.randomUUID();
+          const receiptKey='cae.writer-recovery.v1.'+key+'.'+provider+'.'+account;
+          const make=()=>globalThis.CAEWriterCoordinator.create({storage:V.storage,
+            registrationClaimDir:globalThis.ChatArchiveVault.storage.claimDir,
+            parentDirectory:V.parentDirectory,isMissing:e=>e?.name==='NotFoundError',deadline:p=>p,
+            assertAllowed:async()=>{},localAccountKey:a=>'ci:'+provider+':'+a,
+            rootIdentity:async h=>await h.isSameEntry(dir)?key:null});
+          const acquire=async C=>{
+            const token=await C.acquireLock(true,{rootHandle:dir,workspaceId:account});
+            check(token,'Local Web Lock not acquired');
+            try { const release=await C.acquireVaultGuard(dir,token,{workspaceId:account,operation:'manual_export',jobId:'ci-receipt'});
+              return {token,release}; }
+            catch(e){await token();throw e;}
+          };
+          const C=make(),h=await acquire(C);
+          try {
+            const row=(await chrome.storage.session.get(receiptKey))[receiptKey];
+            check(row?.phase==='active','No confirmed active receipt');
+            const claims=await C.inspectWriterClaims(dir,account);
+            check(claims.length===1&&claims[0].raw===row.raw,'Claim bytes not verified');
+            await h.release();
+            check(!(await chrome.storage.session.get(receiptKey))[receiptKey],'Receipt not cleared');
+            check((await C.inspectWriterClaims(dir,account)).length===0,'Claim not released');
+          } finally {await h.token();}
+          // A fresh coordinator and reacquired native lock emulate worker
+          // restart, retaining the same real Chrome session receipt.
+          const old=await acquire(C), row=(await chrome.storage.session.get(receiptKey))[receiptKey];
+          await old.token();
+          const next=make(), resumed=await acquire(next);
+          try {
+            const fresh=(await chrome.storage.session.get(receiptKey))[receiptKey];
+            check(fresh?.name!==row?.name&&fresh?.phase==='active','Interrupted claim not reconciled');
+            check((await next.inspectWriterClaims(dir,account)).length===1,'Unexpected number of claims');
+            await resumed.release();
+            check((await next.inspectWriterClaims(dir,account)).length===0,'Recovered claim not released');
+            check(!(await chrome.storage.session.get(receiptKey))[receiptKey],'Recovered receipt not cleared');
+          } finally {await resumed.token();}
+          providers.push(provider);
+        }
+        return {providers,orderChanged};
+      } finally {await opfs.removeEntry(folder,{recursive:true});}
+    }""")
+    assert result['providers'] == ['chatgpt', 'claude'], result
+    print('PASS actual Chrome storage.session / writer claim round-trip (OPFS, both providers); property order changed:', result['orderChanged'], flush=True)
+
+
 def smoke(archive, prefix, manifest):
     from playwright.sync_api import sync_playwright
     with tempfile.TemporaryDirectory() as tmp:
@@ -77,6 +140,7 @@ def smoke(archive, prefix, manifest):
                 page.wait_for_function('expected => document.querySelector(".version")?.textContent === expected', arg=expected, timeout=15000)
                 assert not errors, errors
                 print(f'PASS {archive.name}: actual MV3 service worker and panel version', flush=True)
+                writer_receipt_smoke(worker)
             finally:
                 context.close()
 

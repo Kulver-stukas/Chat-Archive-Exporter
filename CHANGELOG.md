@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.7.1 (0.2.2.44) - Writer Receipt Round-trip Fix Beta
+
+- QA-0022 and a working Vault exposed a rev.12.7 ordinary-write regression: the new session receipt read-back used order-sensitive `JSON.stringify` equality. Reordered but identical receipt fields caused `VAULT_GUARD_UNAVAILABLE` before physical claim publication, despite granted directory permission and no blocking claims. The native reproduction confirms this failure mechanism; actual browser read-back is checked separately in CI.
+- Compare the exact set and values of scalar receipt fields independently of key order; raw physical claim content remains byte-exact. Missing, added or modified fields still fail closed. No change to recovery scope, foreign-claim handling, claim removal policy, archive format, permissions or scheduler.
+- Reproduce the old failure with reordered session storage; test both adapters, same-session recovery and tampered receipts. Add an actual Chrome storage.session and scoped Writer claim round-trip smoke test on private OPFS fixtures in clean packaged MV3 profiles. This test is not authenticated Vault UAT.
+- QA-0022 failed WR-02; repeat the targeted ordinary-write and recovery gate (QA-0022A) on this candidate. Working Vault Integrity was provisional at the 30,000-file enumeration limit; no verified hashes, so no integrity PASS inferred. Rev.12 remains open; no Store promotion.
+
 ## v0.2.2 rev.12.7 (0.2.2.43) - Archive Recovery & Execution Closure Beta
 
 - Recover an exact scoped writer claim after service-worker interruption using verified same-browser-session publication evidence, the physical root identity and a reacquired Web Lock. Preserve unknown, foreign, altered and previous-browser-session claims for explicit review. Recover matching interrupted registration markers; no time-based takeover.

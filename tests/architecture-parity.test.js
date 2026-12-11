@@ -10,7 +10,7 @@ assert(!/chatgpt\.com|backend-api|chrome\.|document\.|indexedDB/.test(code),'gen
 const m=require('../manifest.json'),boot=require('./provider-bootstrap').boot({window:{}});
 const vm=require('node:vm');vm.runInContext(fs.readFileSync(path.join(base,'providers/chatgpt/api.js'),'utf8'),boot);
 assert.deepEqual(Object.keys(boot.window.ChatArchiveApi).sort(),Array.from(boot.ChatArchiveProviders.legacy.operations).sort(),'legacy API must implement exactly the declared operations');
-const release=require('./fixtures/v0.2.2-rev12.7-runtime.json');
+const release=require('./fixtures/v0.2.2-rev12.7.1-runtime.json');
 assert.equal(m.version,release.version);
 assert.equal(m.version_name,release.versionName);
 console.log(`PASS: ${unchanged} unchanged runtime/assets, ${changed} exactly reviewed changes from stable 0.2.0.29, pure contract layer and exact declared API`);
