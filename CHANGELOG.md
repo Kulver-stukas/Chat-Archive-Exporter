@@ -1,3 +1,11 @@
+## v0.2.2 rev.12.6 (0.2.2.42) - Unified Archive Execution Beta
+
+- Manual Vault and Workspace Snapshot use a shared bounded phase runner and archive-item capture/stage/commit/acknowledge/release sequence. Snapshot stages CSD and bounded observation evidence, reuses verified checkpoints, and keeps existing writer guards.
+- Move V2 partial-revision comparison/candidate placement to the Storage Port. Recover same-placement interrupted commits only with matching journal and byte evidence. Keep previous local-edit protections and V2 layout.
+- Add typed archive job results separating capture, preparation, storage, delivery, and cumulative resource outcomes; retain native fields for compatibility. Fix both providers' diagnostic export through one scoped UI handler.
+- Test a durable multi-chat conversation batch against V2 and independent serialized JSON storage for both providers. Existing job admission, metadata/resource planning and background/lifecycle lanes remain; this is not an authenticated acceptance or proof of complete storage substitutability of all phases.
+- Defer detailed Export Settings and common settings navigation to a separate revision (#4/#41); quick controls unchanged. See TODO and QA-0021. No new permission, schema migration or Store promotion.
+
 ## v0.2.2 rev.12.5.1 (0.2.2.41) - Packaging and startup verification Beta
 
 - Correct the stale rev.12.4 display version in the rev.12.5 manifest; use a new build number to distinguish the distributed 0.2.2.40 candidate.

@@ -20,6 +20,18 @@
  function diagnosticDeadline(read,ms=30000){
   let timer;return Promise.race([Promise.resolve().then(read),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error('Diagnostic read timed out.'),{code:'TIMEOUT'})),ms);})]).finally(()=>clearTimeout(timer));
  }
+ async function archiveJobDiagnostics({binding,check=()=>{},send=message=>chrome.runtime.sendMessage(message),download=downloadJSON}){
+  const {provider,account,tabId}=binding||{};
+  if(!provider||!account||!Number.isInteger(tabId))throw Error('Verify the current Workspace first.');
+  check();const reply=await diagnosticDeadline(()=>send({type:'CAE_ARCHIVE_JOB',kind:'diagnostics',action:'inspect',options:{provider,account,tabId}}));check();
+  const report=reply?.result;if(!reply?.ok||report?.schema!=='cae.archive-job-diagnostics.v1'||report.provider!==provider||report.account_id!==account)throw Error('Manual job diagnostics unavailable.');
+  download(provider,'manual-job-diagnostics',report);return report;
+ }
+ function bindArchiveJobDiagnostics(button,{binding,check,fail,status=()=>{},download}){
+  if(!button)return;let busy=false;button.addEventListener('click',async()=>{if(busy)return;busy=true;button.disabled=true;try{
+   const b=binding();await archiveJobDiagnostics({binding:b,check:()=>check(b),download});status('Archive job diagnostics download started.');
+  }catch(e){fail(e);}finally{busy=false;button.disabled=false;}});
+ }
  function attachHistory({descriptor,context,status}){
   const host=$('manualActivity');if(!host||typeof document.createElement!=='function')return null;
   const provider=descriptor.id,box=document.createElement('details'),heading=document.createElement('summary'),line=document.createElement('p'),actions=document.createElement('div'),refresh=document.createElement('button'),download=document.createElement('button'),rows=document.createElement('pre');
@@ -62,7 +74,7 @@
   const suffix=Number.isInteger(r.id)?' (Chrome download #'+r.id+')':'';
   return label+': '+({complete:'download completed',interrupted:'download interrupted',in_progress:'download accepted; in progress',unobservable:'download requested; completion unverified'}[r.state]||'delivery unverified')+suffix+'.';
  }
- root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,downloadBlob,downloadStatus,writerTransactions,trashCommitted,diagnosticDeadline});
+ root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,downloadBlob,downloadStatus,writerTransactions,trashCommitted,diagnosticDeadline,archiveJobDiagnostics,bindArchiveJobDiagnostics});
 
  function attach({descriptor,context,read,status,readCurrent=null,capabilityServices={}}){
   const history=attachHistory({descriptor,context,status});

@@ -1,0 +1,59 @@
+{
+  "version": "0.2.2.42",
+  "versionName": "0.2.2 rev.12.6 (Beta - Unified Archive Execution)",
+  "runtimeCount": 164,
+  "changes": {
+    "contracts/status.js": {
+      "rev1251": "cf03d6667f35a8bcd14a38338c4cd19004b7c69480b3f1d5c10d638f998d92ca",
+      "candidate": "ea64cd83ecce2a187380447d62d5405ca3ca57a3600d1fdba3cafd0ef8b56daf"
+    },
+    "lib/archive-job-diagnostics.js": {
+      "rev1251": "8523883b7f810992fe52d2b8ac47a3348dbb9bbdb8d9e0f749cafb3a640181bc",
+      "candidate": "c2e5bf04fecea43fda965808f4f4d038e89a46216cc1fe03503763a9c567b0bc"
+    },
+    "lib/archive-job-runtime.js": {
+      "rev1251": "20cc56568cf7b2219b02ecfe9047c882737c39e2f65a796f9dddba8c283235aa",
+      "candidate": "54e566570d0eea19c127a5a32df6147830e05b558695ae369354b749c4ca2b51"
+    },
+    "lib/archive-storage-port.js": {
+      "rev1251": "d4d97aec55f0e0a8536aaafd71b4c329ba52827f193a88fd2dbb48e9eb57d8d1",
+      "candidate": "d7bbce7328a1300ae6d1a0963014ff33a58b21bd8a90042e587bcdf4bf616e0c"
+    },
+    "lib/manual-jobs.js": {
+      "rev1251": "31d8d049a81f4ff027416c5ded3810c93250eb8d353a08d257f8a56acb0b31fc",
+      "candidate": "e040e7424854226c33e14d190902fafc976a61cd57878cb8ab3230b9697d0de2"
+    },
+    "lib/manual-store.js": {
+      "rev1251": "8e55a4cbacd949f81c0ca2980152a7d7117fd53b23b22b411698bb623b00dece",
+      "candidate": "9f54ce37c6238375de4b254dc9ffc0f6d291507c3f30ee34dd2ac96a27440eaf"
+    },
+    "lib/vault.js": {
+      "rev1251": "4db9a92c385e82dff03911aabd9959b691f79510706680a36b9820d0da7d9714",
+      "candidate": "acb6064bf2ca61f88147e4795a9025bcaa65f81dd9f7f740dfe018e0861f2281"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev1251": "5f2e620db6b5e8e1b1696562b2ef3374860586a27b123f38289d2a1db7e9efbc",
+      "candidate": "4c7fb8382443f4dc142d3a88b624cb7125769b1002d5d1f3202469298b6e8d48"
+    },
+    "manifest.json": {
+      "rev1251": "5de724c5d9b43f5d1bbb6f7fde7c553725ead034fbbf482f95553b5d984ac235",
+      "candidate": "40214212d4b3a7e080cf5acc4278a7951225d141734cf76d3baf62b3717b9852"
+    },
+    "panel.js": {
+      "rev1251": "66f1aaed5802633bf531d485f92f5c5c4c97b14ba647e46c1e3480d4976bd6b1",
+      "candidate": "a43a4b7f8d848cb7ce38c9a68c42fd00d5d04033cbccd27602d22d13e02b872d"
+    },
+    "providers/claude/job-profile.js": {
+      "rev1251": "db882a6fdc0216699afeff05425094c6a457f81752b3b4a4ec55cd7c8e49ed69",
+      "candidate": "ca50bc3943a69bd9f4f6cd0f86232806243c34c390c0723e6056e605973b8564"
+    },
+    "ui/snapshot-vault.js": {
+      "rev1251": "5144b3723e25650931e7eca8fef0146cada66cc923a92f8b3a64592de87e0f26",
+      "candidate": "7764270a53463de73a5699b8bbf893ddd8114843a4bf982ed8edbe00a5d1dfc5"
+    },
+    "ui/tools-service.js": {
+      "rev1251": "042c34fd706052b41847f568dc55ef6d48410dfe497101329e69689e92bc3814",
+      "candidate": "7e383506ca0d47f44fed6fc764a2c8208b9283848ce2ccc86a4a4fc37dcc293a"
+    }
+  }
+}

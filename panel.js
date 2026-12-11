@@ -2047,17 +2047,9 @@ function startLegacyPanel() {
   });
   if($('downloadManualAudit'))$('downloadManualAudit').title='Retained archive job diagnostics, scoped to the verified provider and Workspace.';
   if($('downloadLibraryDiagnostics'))$('downloadLibraryDiagnostics').title='Legacy Library controller: native job and download report.';
-  $('downloadManualAudit')?.addEventListener('click',async()=>{
-    const button=$('downloadManualAudit');button.disabled=true;
-    try{
-      const scope=state.scope,account=scope?.accountId,context=contextGeneration;
-      if(!providers.verified(scope)||state.currentContextPending)throw Error('Verify the current Workspace first.');
-      const reply=await root.CAEUIDiagnosticExport.diagnosticDeadline(()=>chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'diagnostics',action:'inspect',options:{provider:providers.legacy.id,account,tabId:state.tab?.id??state.tabId}}));
-      if(context!==contextGeneration||state.scope?.accountId!==account||state.currentContextPending||!providers.verified(state.scope))throw Error('Workspace changed; export diagnostics again.');
-      const report=reply?.result;if(!reply?.ok||report?.schema!=='cae.archive-job-diagnostics.v1'||report.provider!==providers.legacy.id||report.account_id!==account)throw Error('Manual job diagnostics unavailable.');
-      exportDiagnosticJson(report,'CAE-manual-job-diagnostics');
-    }catch(e){fail(e);}finally{button.disabled=false;}
-  });
+  globalThis.CAEUIDiagnosticExport.bindArchiveJobDiagnostics($('downloadManualAudit'),{
+    binding:()=>{const scope=state.scope;if(!providers.verified(scope)||state.currentContextPending)throw Error('Verify the current Workspace first.');return {provider:providers.legacy.id,account:scope.accountId,tabId:state.tab?.id??state.tabId,epoch:contextGeneration};},
+    check:b=>{if(b.epoch!==contextGeneration||state.scope?.accountId!==b.account||(state.tab?.id??state.tabId)!==b.tabId||state.currentContextPending||!providers.verified(state.scope))throw Error('Workspace changed; export diagnostics again.');},fail,status});
   $('reconcileWriterReceipts')?.addEventListener('click',async()=>{
     const button=$('reconcileWriterReceipts');button.disabled=true;let unlock,release;
     try{
