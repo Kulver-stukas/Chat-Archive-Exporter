@@ -1,3 +1,11 @@
+## v0.2.2 rev.12.8 (0.2.2.45) - Hierarchical Service Journals Beta
+
+- Common scoped service-journal engine and recurring maintenance: target 1024 eligible receipts per immutable notebook, 256 older notebooks per logical journal group, bounded physical segments, exact evidence and catalog-before-retirement checkpoints. No historical expiry or payload deletion.
+- Writer transaction stream; retain required loose recovery receipts and legacy packs. History-aware explicit repair. Normative Vault v3 stream contract: `docs/specifications/vault-service-journal-v1.md`. Other service-stream runtime integration remains open.
+- Shared Tools controls: once-per-Workspace compatibility confirmation, hourly maintenance, pause, schedule now and report. No permission or canonical Vault schema change.
+- Separate payload enumeration from indexed verification; skip exact no-op index-record writes outside active transactions. Broader churn and scalable historical reconstruction remain open.
+- QA-0023 targeted acceptance on disposable copies. QA-0022A and remaining rev.12 architecture gate stay open. No Store promotion.
+
 ## v0.2.2 rev.12.7.1 (0.2.2.44) - Writer Receipt Round-trip Fix Beta
 
 - QA-0022 and a working Vault exposed a rev.12.7 ordinary-write regression: the new session receipt read-back used order-sensitive `JSON.stringify` equality. Reordered but identical receipt fields caused `VAULT_GUARD_UNAVAILABLE` before physical claim publication, despite granted directory permission and no blocking claims. The native reproduction confirms this failure mechanism; actual browser read-back is checked separately in CI.

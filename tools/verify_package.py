@@ -110,6 +110,38 @@ def writer_receipt_smoke(worker):
     print('PASS actual Chrome storage.session / writer claim round-trip (OPFS, both providers); property order changed:', result['orderChanged'], flush=True)
 
 
+def service_journal_smoke(worker):
+    # Actual Chrome FileSystemDirectoryHandle I/O with production journal
+    # engine, private OPFS only. Reduced thresholds keep the smoke bounded;
+    # real Workspace binding/Writer admission is a separate QA-0023 gate.
+    result = worker.evaluate("""async () => {
+      const J=globalThis.CAEServiceJournal;
+      if(!J||!globalThis.CAEJournalMaintenance)throw Error('Service journal modules unavailable');
+      const opfs=await navigator.storage.getDirectory(), folder='cae-ci-journal-'+crypto.randomUUID();
+      const dir=await opfs.getDirectoryHandle(folder,{create:true});
+      const providers=[];
+      async function parent(path,create=false){const a=path.split('/'),name=a.pop();let h=dir;for(const p of a)h=await h.getDirectoryHandle(p,{create});return {h,name};}
+      async function read(path,max){try{const {h,name}=await parent(path);const f=await (await h.getFileHandle(name)).getFile();if(f.size>max)return {oversized:true};const text=await f.text();return {text,evidence:J.evidence(text)};}catch(e){if(e.name==='NotFoundError')return {evidence:null,text:null};throw e;}}
+      async function put(path,text,expected){const prior=await read(path,64*1024*1024);if(expected?!J.equal(prior.evidence,expected):prior.evidence!==null)throw Error('Changed source');const {h,name}=await parent(path,true),stream=await (await h.getFileHandle(name,{create:true})).createWritable();await stream.write(text);await stream.close();}
+      async function list(path){try{const {h}=await parent(path+'/placeholder');const rows=[];for await(const [name,f] of h.entries())rows.push({name,kind:f.kind,modified:f.kind==='file'?(await f.getFile()).lastModified:null});return rows;}catch(e){if(e.name==='NotFoundError')return [];throw e;}}
+      try {
+        for(const provider of ['chatgpt','claude']){
+          const scope={provider,account:crypto.randomUUID(),prefix:(provider==='chatgpt'?'ChatGPT':'Claude')+'/Workspace_CI'},p=J.layout(scope,J.transactionPolicy),original=new Map();let now=Date.now();
+          const io={validPath:p=>p.startsWith(scope.prefix+'/')&&!p.includes('..'),uuid:()=>crypto.randomUUID(),check:async()=>{},read,put,list,assert:async(path,ev)=>{if(!J.equal((await read(path,64*1024*1024)).evidence,ev))throw Error('Evidence changed');},remove:async(path,ev)=>{await io.assert(path,ev);const {h,name}=await parent(path);await h.removeEntry(name);}};
+          const engine=()=>J.create({scope,io,limits:{notebook:4,journal:2,scan:16,remove:8},now:()=>now});
+          for(let i=0;i<10;i++){const id=crypto.randomUUID(),name='tx-'+id+'.json',at=new Date(now-7200000+i*1000).toISOString(),text=JSON.stringify({schema:'cae.write-transaction.v2',id,account_id:scope.account,kind:'control',key:'ci',path:scope.prefix+'/.cae/sync.json',phase:'committed',operation:'background_update',created_at:at,updated_at:at});original.set(name,text);await put(p.loose+'/'+name,text,null);}
+          const drain=async()=>{for(let i=0;i<40;i++){const r=await engine().step();if(!r.more)return;}throw Error('Journal smoke did not settle');};
+          await drain();let state=await engine().status({inventory:true});if(state.physical.notebooks!==2||state.physical.loose!==2)throw Error('L1 counts');now+=7200000;await drain();state=await engine().status({inventory:true});if(state.physical.notebooks||state.physical.segments!==1)throw Error('L2 counts');
+          for await(const b of engine().history()){if(b.error||!b.indexed)throw Error('Invalid journal history');for(const r of b.rows){if(original.get(r.name)!==r.text)throw Error('Changed receipt');original.delete(r.name);}}
+          for(const r of await list(p.loose)){const value=await read(p.loose+'/'+r.name,65536);if(original.get(r.name)!==value.text)throw Error('Changed loose receipt');original.delete(r.name);}if(original.size)throw Error('Missing receipt');providers.push(provider);
+        }
+        return providers;
+      }finally{await opfs.removeEntry(folder,{recursive:true});}
+    }""")
+    assert result == ['chatgpt', 'claude'], result
+    print('PASS actual OPFS hierarchical journal engine, both levels and exact receipt history (reduced thresholds)', flush=True)
+
+
 def smoke(archive, prefix, manifest):
     from playwright.sync_api import sync_playwright
     with tempfile.TemporaryDirectory() as tmp:
@@ -141,6 +173,7 @@ def smoke(archive, prefix, manifest):
                 assert not errors, errors
                 print(f'PASS {archive.name}: actual MV3 service worker and panel version', flush=True)
                 writer_receipt_smoke(worker)
+                service_journal_smoke(worker)
             finally:
                 context.close()
 

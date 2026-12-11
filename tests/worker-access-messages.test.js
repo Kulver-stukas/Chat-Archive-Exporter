@@ -3,8 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 (async()=>{
  const event=()=>({listeners:[],addListener(fn){this.listeners.push(fn);}});
  const routed=[],probes=[];let acknowledged=0;
- const chrome={runtime:{id:'self',getURL:p=>'chrome-extension://self/'+p,onMessage:event(),onConnect:event(),onStartup:event(),onInstalled:event()},
- downloads:{onChanged:event()},alarms:{onAlarm:event()},tabs:{onActivated:event(),onUpdated:event(),query:async()=>[]},windows:{onFocusChanged:event(),WINDOW_ID_NONE:-1}};
+ const chrome={storage:{local:{get:async()=>({}),set:async()=>{}}},runtime:{id:'self',getURL:p=>'chrome-extension://self/'+p,onMessage:event(),onConnect:event(),onStartup:event(),onInstalled:event()},
+ downloads:{onChanged:event()},alarms:{onAlarm:event(),clear:async()=>true},tabs:{onActivated:event(),onUpdated:event(),query:async()=>[]},windows:{onFocusChanged:event(),WINDOW_ID_NONE:-1}};
  Object.defineProperty(chrome.runtime,'lastError',{get(){acknowledged++;return {message:'receiver gone'};}});
  const C={startup:async()=>{},enable:async()=>({}),pause:async()=>({}),inspect:async()=>({}),resume:async()=>({}),
  accessReady:async id=>{routed.push(id);return {enabled:true};},probeAccess:async(id,e,opts)=>{probes.push({id,e,opts});},

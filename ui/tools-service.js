@@ -7,7 +7,7 @@
  // The same envelope/name/transaction projection for every provider surface.
  function filename(provider,name,at=new Date()){const p=/^[a-z][a-z0-9_-]*$/.test(provider)?provider:'unknown';const n=String(name).replace(/^CAE-/i,'').replace(new RegExp('-'+p+'$'),'').replace(/[^a-zA-Z0-9_-]/g,'-');return 'CAE-'+n+'-'+p+'-'+at.toISOString().replace(/[:.]/g,'-')+'.json';}
  function downloadJSON(provider,name,value,{serialized=false}={}){const body=serialized?value:JSON.stringify(value,null,2)+'\n';const url=URL.createObjectURL(new Blob([body],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=filename(provider,name);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
- async function writerTransactions(V,dir,account,{check=()=>{}}={}){check();const report=await V.inspectTransactions(dir,account,{check});check();const rows=await V.inspectWriterClaims(dir);check();report.writer_claims=V.writerClaimSummary(rows,account);if(V.writerDiagnostics){try{report.writer_diagnostics=await V.writerDiagnostics(dir,account);}catch{report.writer_diagnostics={status:'unavailable'};}check();}report.extension_version=chrome.runtime.getManifest().version;return report;}
+ async function writerTransactions(V,dir,account,{check=()=>{}}={}){check();const report=await V.inspectTransactions(dir,account,{check});check();const rows=await V.inspectWriterClaims(dir);check();report.writer_claims=V.writerClaimSummary(rows,account);if(V.writerDiagnostics){try{report.writer_diagnostics=await V.writerDiagnostics(dir,account);}catch{report.writer_diagnostics={status:'unavailable'};}check();}if(V.journalStatus)try{report.service_journal=await V.journalStatus(dir,account);}catch{report.service_journal={status:'unavailable'};}check();report.extension_version=chrome.runtime.getManifest().version;return report;}
  function trashCommitted(changes,provider,account){
   if(!account)return false;
   if(provider==='chatgpt'){const ch=changes['cae.background.v2'],before=ch?.oldValue?.workspaces?.[account]?.trash_revision||0,after=ch?.newValue?.workspaces?.[account]?.trash_revision||0;if(after>before)return true;}
@@ -77,7 +77,7 @@
  root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,downloadBlob,downloadStatus,writerTransactions,trashCommitted,diagnosticDeadline,archiveJobDiagnostics,bindArchiveJobDiagnostics});
 
  function attach({descriptor,context,read,status,readCurrent=null,capabilityServices={}}){
-  const history=attachHistory({descriptor,context,status});
+  const history=attachHistory({descriptor,context,status}),journal=root.CAEUIJournalMaintenance?.attach({descriptor,context,status});
   const toggle=$('developerMode');if(!toggle)return;
   apply(false);let changing=false;chrome.storage.local.get(KEY).then(v=>{if(!changing)apply(v[KEY]===true);}).catch(()=>{});
   toggle.addEventListener('change',async()=>{changing=true;const value=toggle.checked;toggle.disabled=true;try{await chrome.storage.local.set({[KEY]:value});apply(value);}catch{apply(!value);status('Developer mode preference could not be saved.');}finally{toggle.disabled=false;changing=false;}});
@@ -117,7 +117,7 @@
    }catch(e){status('CSD preview not exported: '+String(e?.message||'Unavailable'));}finally{csd.disabled=false;}});
   }
   button('copySupportReport',async()=>{const text=await collect(false);try{await navigator.clipboard.writeText(text);status('Support report copied.');}catch{const area=$('supportReportText');area.value=text;area.classList.remove('hidden');area.focus();area.select();status('Select and copy the support report.');}});
-  return history;
+  return journal?{sync(){history?.sync();journal.sync();}}:history;
  }
  root.CAEProviderTools=Object.freeze({attach,KEY});
 })(globalThis);

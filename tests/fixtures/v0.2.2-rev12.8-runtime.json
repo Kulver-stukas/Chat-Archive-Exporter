@@ -1,0 +1,59 @@
+{
+  "version": "0.2.2.45",
+  "versionName": "0.2.2 rev.12.8 (Beta - Hierarchical Service Journals)",
+  "runtimeCount": 167,
+  "changes": {
+    "lib/archive-jobs.js": {
+      "rev1271": "4879f870d80dc84602d16e2880a7453fc97219d0bd73c8d2a574106546ebdb79",
+      "candidate": "5c6c05df4a5f04991e0a0849b5141d7650fea406a30342023f4237ab7d81286c"
+    },
+    "lib/journal-maintenance.js": {
+      "rev1271": null,
+      "candidate": "bff9e11afb7c2cfe2f2c6d0069bad21ce97946bcff3a408b46ed621ab95818d7"
+    },
+    "lib/service-journal.js": {
+      "rev1271": null,
+      "candidate": "b765b0e1924100ac9da8e8da6b642ac9d77371f3eae4fcf28b2f0b5c0719cb62"
+    },
+    "lib/vault-integrity.js": {
+      "rev1271": "a52df7e2e9b1cc9ab0cbe995e49c6227f28cded0e8ea40294cf83c09395c33c1",
+      "candidate": "1eff15330b494f184af94471c0bbc24849e564ab2ae67af75516da79daa96d8a"
+    },
+    "lib/vault-maintenance.js": {
+      "rev1271": "ca237847520225c7b768f9391735b91c16819395c00af0c58b9dcf16f39f38f8",
+      "candidate": "0034e582d09bf1d5795fd174e2ef20b920a1f35bbd1797528b7769bda676e966"
+    },
+    "lib/vault.js": {
+      "rev1271": "acb6064bf2ca61f88147e4795a9025bcaa65f81dd9f7f740dfe018e0861f2281",
+      "candidate": "faab5b5dba086737a57643a64cb2015d0e42968eea5de7b43b43280650b98730"
+    },
+    "lib/writer-coordinator.js": {
+      "rev1271": "794951a54d095f393b2034782d211d20bf30165d45168e2a465e78f592cff94b",
+      "candidate": "a8a49fb327131b502e164bf9b09099c69bef3b69db6468788540da0b3d42fb56"
+    },
+    "manifest.json": {
+      "rev1271": "22217c181ec7dd0fc6cf5a636d5967e9c051772ff94a1f287d3a6cca0ab036b0",
+      "candidate": "e1d808c17cfbfcaf8d4f05b233a69696b663a584c48baf8219c6c1f5b50f5d2a"
+    },
+    "panel.html": {
+      "rev1271": "9f3a90f36e8b2853f5f1a38862f9a0ccc6a8a169a8208d5dba1dbb3b87a3d405",
+      "candidate": "5584ebcd6b8e1bcc7550cd9171f099c6ac6bf079754fa857a2ea2d04df9db634"
+    },
+    "ui/journal-maintenance.js": {
+      "rev1271": null,
+      "candidate": "e84139588f5f08ce04581b7f1334f7cbc6d0da5dcec31879b0731b9e0c011594"
+    },
+    "ui/provider-shell.js": {
+      "rev1271": "a8b58f0a44666cfcbf30c333b0231c6b0bab5c790ceb9cd4e5e370670d068c23",
+      "candidate": "5fa5169ca8183ce51f50f8c892dd631956994c456869aa7a954b10afa6046751"
+    },
+    "ui/tools-service.js": {
+      "rev1271": "7e383506ca0d47f44fed6fc764a2c8208b9283848ce2ccc86a4a4fc37dcc293a",
+      "candidate": "eea60cce219c3fe3121f90fee8355d756cac3e96a89848e49ac0049c45c039ef"
+    },
+    "worker.js": {
+      "rev1271": "50333fc6feb1943281d2e4c8685f5eb303d513a64daf8d03320ba98a686b321c",
+      "candidate": "476b91138c74c1bf41fb9a48e459d914df1b27c462389ff700e9676968c2f10a"
+    }
+  }
+}

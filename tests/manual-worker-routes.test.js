@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 (async()=>{
  const event=()=>({listeners:[],addListener(fn){this.listeners.push(fn);}}),called=[];
- const chrome={runtime:{id:'self',getURL:p=>'chrome-extension://self/'+p,onMessage:event(),onConnect:event(),onStartup:event(),onInstalled:event()},
+ const chrome={storage:{local:{get:async()=>({}),set:async()=>{}}},runtime:{id:'self',getURL:p=>'chrome-extension://self/'+p,onMessage:event(),onConnect:event(),onStartup:event(),onInstalled:event()},
   downloads:{onChanged:event()},alarms:{onAlarm:event(),clear:async()=>true},tabs:{onActivated:event(),onUpdated:event(),query:async()=>[{id:7}]},windows:{onFocusChanged:event(),WINDOW_ID_NONE:-1}};
  const manual={ALARM:'manual'};for(const k of ['submit','quick','inspect','cancel','retry','resume','startup','downloadChanged','tick'])manual[k]=async arg=>{called.push([k,arg]);return {id:'job12345'};};
  const sync={ALARM:'auto',startup:async()=>{},_state:()=>({workspaces:{}}),armTab:async()=>{},probeAccess:async()=>{},tick:async()=>{}};

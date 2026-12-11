@@ -32,7 +32,7 @@ function harness(){
 
  // Exercise the actual Worker authorization boundary with inert archive services.
  const event=()=>({listeners:[],addListener(fn){this.listeners.push(fn);}}),watch=[],notifications=[],monitor=[];
- const chrome={runtime:{id:'self',getURL:p=>'chrome-extension://self/'+p,onMessage:event(),onConnect:event(),onStartup:event(),onInstalled:event(),sendMessage:async m=>notifications.push(m)},
+ const chrome={storage:{local:{get:async()=>({}),set:async()=>{}}},runtime:{id:'self',getURL:p=>'chrome-extension://self/'+p,onMessage:event(),onConnect:event(),onStartup:event(),onInstalled:event(),sendMessage:async m=>notifications.push(m)},
   alarms:{onAlarm:event(),clear:async()=>true},downloads:{onChanged:event()},windows:{onFocusChanged:event(),WINDOW_ID_NONE:-1},
   tabs:{onActivated:event(),onUpdated:event(),get:async id=>({id,url:'https://claude.ai/'}),query:async()=>[],sendMessage:async(...args)=>watch.push(args)}};
  const background={hint:async(...args)=>{monitor.push(args);return {accepted:false};},armTab:async()=>false,startup:async()=>{},alarm:async()=>{},observeAccess(){}};
@@ -40,7 +40,7 @@ function harness(){
   ChatArchiveProviders:env.ChatArchiveProviders,CAEBackgroundContract:C,CAEProviderActivityProfiles:env.CAEProviderActivityProfiles,
   CAEActivityHub:env.CAEActivityHub,CAENetworkActivity:env.CAENetworkActivity,
   CAEBackgroundHostFactory:{create:()=>background},CAEBackgroundServices:{createPorts:()=>({})},ChatArchiveManualJobs:{ALARM:'manual',startup:async()=>{},resume:async()=>{}}});
- for(const f of ['lib/archive-job-runtime.js','lib/archive-jobs.js','lib/capability-runtime.js'])vm.runInContext(read(f),worker,{filename:f});
+ for(const f of ['lib/archive-job-runtime.js','lib/journal-maintenance.js','lib/archive-jobs.js','lib/capability-runtime.js'])vm.runInContext(read(f),worker,{filename:f});
  vm.runInContext(read('worker.js'),worker,{filename:'worker.js'});const route=chrome.runtime.onMessage.listeners[0];
  const ui={id:'self',url:'chrome-extension://self/panel.html'},content={id:'self',url:'https://claude.ai/',tab:{id:7,url:'https://claude.ai/'},frameId:0};
  const command={type:'CAE_CURRENT_WATCH',tabId:7,providerId:'claude',subscriberId:'panel_1',enabled:true};

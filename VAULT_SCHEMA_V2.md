@@ -86,3 +86,7 @@ The rev.7.1 checked write boundary is a reusable implementation reference, not a
 ## Optional external-tool compatibility (RC5)
 
 A root `.obsidianignore` may be created once during authorized guarded workspace initialization, only when absent. It is not a control file, archive index, or authority. Existing contents are untouched. The file supplies gitignore-style paths for compatible Obsidian community plugins, not a native Obsidian integration. No `.obsidian` files are created or changed.
+
+### Hierarchical service journals (rev.12.8)
+
+[Vault service journals v1](docs/specifications/vault-service-journal-v1.md) extends the internal v2 service layer with versioned notebooks and immutable journal segments for Writer transactions. It preserves legacy packs and required loose evidence. This is a Vault v3 design component, not canonical v3 migration. Enable only after all participating writers/readers are compatible or stopped. Every future accumulating service stream requires an explicit compaction/retention policy.

@@ -21,6 +21,12 @@ The maintainer approved [the revised roadmap](docs/development/0.2.2-architectur
 
 Revision labels are gates, not allocated build numbers; split into independently tested slices. #25 optional PDF/DOCX and strict foreign-writer arbitration research may proceed separately. No schema or runtime changes in this documentation checkpoint. Remaining historical backlog entries retain their evidence and issue ownership, not authority to change the above sequence.
 
+## Hierarchical service journals (rev.12.8, #42 / Vault v3 #26)
+
+- [x] Define [Vault service journals v1](docs/specifications/vault-service-journal-v1.md). Implement Writer transaction stream, hourly recurring compaction after scoped compatibility confirmation, immutable blocks and checkpoints. No expiry of unique history.
+- [ ] QA-0023: actual Writer/GC, large disposable Vaults, multiple writers, sustained throughput and direct indexed Integrity. Preserve QA-0022A and remaining rev.12 gate.
+- [ ] Extend the common or equivalent bounded hierarchy/ring/control policy to every accumulating service stream (repair/migration, jobs, activity/lifecycle and diagnostics) after defining readers, dependencies and retention proofs. Qualify old pack conversion, scalable historical indexing/reconstruction, and v3 migration. Measure and reduce no-op churn.
+
 ## Large-workspace Integrity follow-up (2026-12-11)
 
 - [ ] A working Vault scan reached the 30,000-file enumeration limit before observing indexed payloads: 120 chats, 111 resources, 17 metadata; 248 unobserved records, zero verified hashes, one pending source commit. Report was correctly provisional/incomplete. Investigate actual file distribution (journal/history/snapshots and archive payloads) without deleting or changing production data. Separate indexed-path byte verification from bounded unindexed discovery, support resumable enumeration and explicit coverage; do not treat an enumeration limit as absence or merely increase the global cap. Add scale fixtures and coverage tests to common maintenance/Integrity work. This is separate from the Writer receipt hotfix; no production Integrity PASS is established.
