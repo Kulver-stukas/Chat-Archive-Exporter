@@ -7,6 +7,12 @@
 - The v0.2.0 maintenance history remains available. `main` is the stable source line after maintainer acceptance; subsequent adapter work should use a separate development branch until accepted. Retain the v0.1 baseline and historical release assets.
 - `release/v<manifest-version>`: immutable publication branch for each intended store version. Keep historical beta tags and assets unchanged.
 
+## Staged production profiles (accepted 2026-12-11)
+
+The [mandatory provider qualification](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/multi-provider-release-qualification.md) and [detailed engineering roadmap](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/0.2.2-architecture-completion-roadmap.md) control future packaging. Development/QA may include reviewed experimental adapters; the next production package includes only ChatGPT after common architecture, Vault v3, recoverable migration and full released-feature regression (including automatic background monitoring). Exclude other provider modules, registrations, UI, content scripts and host permissions from that package. Public multi-provider support is a single later release with ChatGPT, Claude, Gemini and Grok after all three additional providers meet every mandatory gate, including automatic opt-in background chat monitoring. Test exact package contents and real authenticated behavior before release. Product targets 0.2.3 and 0.3.0 are provisional; this policy does not allocate versions or authorize publication.
+
+The maintainer reports Store 0.2.1.2 as published. GitHub's published release list still ends at v0.2.0.29 as of this checkpoint. Recover and verify the exact submitted artifact/source before publishing a corresponding immutable GitHub release; do not identify a development checkpoint or reconstructed ZIP as the submitted build without evidence.
+
 ## Chrome Web Store and GitHub
 
 Store listing: https://chromewebstore.google.com/detail/chat-archive-exporter-bet/jpnelmkbbgpjfnpldfecjffhidffdpjb

@@ -1,6 +1,6 @@
 # v0.2 engineering backlog
 
-> **Development sequence updated 2026-12-08.** See the maintainer-approved [0.2.2 architecture completion roadmap](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/0.2.2-architecture-completion-roadmap.md) in the active development branch. It supersedes prospective milestone dates and sequencing below: complete the shared two-provider architecture, CSD and Storage Port on Vault v2 first; Vault v3 and a third provider follow in 0.2.3. This file retains the historical stable-release backlog.
+> **Development sequence updated 2026-12-11.** See the accepted [detailed engineering roadmap](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/0.2.2-architecture-completion-roadmap.md) and [mandatory provider qualification](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/multi-provider-release-qualification.md) on the active development branch. Finish rev.13–15 common architecture, then Vault v3 and recoverable migration for a fully qualified ChatGPT-only production release. The later four-provider release requires Claude, Gemini and Grok each to pass the same mandatory minimum: Current prompts/responses and substantive native documents, Library inventory and generated image/document originals, explicit personalization, verified identity, automatic opt-in background monitoring, CSD and Vault v3. The older prospective sequences below are historical evidence, not current release gates. The maintainer reports Store 0.2.1.2; exact GitHub artifact reconciliation is pending.
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
@@ -12,7 +12,7 @@ The three field reports contain 3,815 committed, 3 aborted, 19 unresolved and ze
 
 The outstanding finalization work remains open below as maintenance, not as a claim of completed functionality. Verified v1 retirement is still read-only; no automatic deletion of old archives. Do not close umbrella issues merely because the stable designation changed.
 
-## Proposed next development sequence — Claude as the second real provider
+## Historical proposed development sequence — Claude as the second real provider (superseded 2026-12-11)
 
 The plan is proposed for maintainer review; it does not start a new implementation or authorize additional browser host permissions by itself.
 

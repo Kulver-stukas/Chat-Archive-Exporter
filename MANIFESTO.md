@@ -1,6 +1,6 @@
 # Chat Archive — Product Manifesto
 
-> **Engineering sequence update — 2026-12-08.** The product direction remains a draft. The maintainer-approved [development roadmap](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/0.2.2-architecture-completion-roadmap.md) now separates the 0.2.2 common architecture and portable CSD gate from 0.2.3 Vault v3 canonical persistence, recoverable migration and third-provider integration. Section 8 records the earlier product-level sequence; the accepted roadmap controls current engineering priorities. No implementation dates or commercial commitments are implied.
+> **Engineering sequence update — 2026-12-11.** The product direction remains a draft. The accepted [detailed engineering roadmap](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/0.2.2-architecture-completion-roadmap.md) and [mandatory provider qualification](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/multi-provider-release-qualification.md) supersede the former two-provider/third-provider release sequence. Finish the modular architecture, CSD and Vault v3 for a ChatGPT-only production release first; then qualify Claude, Gemini and Grok together, including automatic background monitoring, before public multi-provider support. No implementation dates or commercial commitments are implied.
 
 **Draft v0.1 · 2026-12-06 · Proposed product direction, not a release announcement**
 
@@ -137,13 +137,13 @@ No account/project Memory collection is introduced. User-authored configuration 
 
 ## 8. Engineering and release sequence
 
-1. Complete provider separation and validate the second real provider; continue the independent manual-document-export track (#25).
-2. Stabilize CSD as a versioned semantic contract, reuse its existing experimental implementation, and prove renderer parity, scope and provenance.
-3. Implement a portable Core read/validate/resolve/render layer and experimental CSD persistence with the v2 writer unchanged as authority.
-4. Specify and test Vault v3, including recoverable migration from v2, original reuse, concurrent access, revision/lifecycle semantics and independent readers. Activate only after verification and user choice.
-5. Implement Explorer (free offline navigation and search) against the stable format. Evaluate desktop sync integration separately from desktop reading.
+1. Complete provider-neutral runtime, common monitoring/lifecycle, common UI, portable CSD and Storage Port; validate provider and storage substitution on the development line (rev.13–15).
+2. Implement canonical Vault v3, recoverable migration and independent reading, with original-byte preservation and explicit activation/rollback.
+3. Qualify and publish the next ChatGPT-only production build, preserving existing features and opt-in automatic background monitoring. No additional-provider permissions or runtime registrations in this package.
+4. Independently harden and qualify Claude, Gemini and Grok on the same core. Each must support Current prompts/responses and substantive native documents, generated image/document inventory and originals, explicit personalization, automatic opt-in monitoring, verified identity and transactional CSD/Vault v3 storage. Release all four together only after the mandatory baseline and ChatGPT regression pass.
+5. Establish the independent archive reader/indexing path and prototype Explorer navigation and search. Optional renderers and external integrations may proceed separately.
 6. Prototype Research with local retrieval, source anchors, incremental indexes and a representative multilingual corpus. Evaluate retrieval quality, privacy, resource requirements and costs before selecting a commercial implementation.
 
-The roadmap does not require completion of every proposed adapter before contract work can proceed, and the active provider and document-export development branches should not be disrupted. No release number or delivery date is assigned.
+The roadmap does not require completion of every proposed adapter before contract work can proceed, and the active provider and document-export development branches should not be disrupted. Target product versions 0.2.3 and 0.3.0 are provisional; no final build number or delivery date is assigned.
 
 The immediate engineering work is the CSD/Vault v3 contract and transition, not a desktop rewrite or the implementation of a Premium service. Success means that another program can use a copied Vault offline, faithfully reconstruct the archived data and address its sources without access to a provider session, CAE's browser storage or a proprietary service.

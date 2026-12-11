@@ -2,7 +2,7 @@
 
 Keep a local copy of a ChatGPT workspace as it changes. Choose a folder as your **Vault**. CAE saves conversations as Markdown alongside project instructions, source inventories, available original files, and readable snapshots of settings and scheduled tasks. You can open the files in a text editor or Obsidian even after closing ChatGPT.
 
-[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/chat-archive-exporter/jpnelmkbbgpjfnpldfecjffhidffdpjb) · [First stable release · v0.2.0.29](https://github.com/Kulver-stukas/Chat-Archive-Exporter/releases/tag/v0.2.0.29) · [Privacy](PRIVACY.md)
+[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/chat-archive-exporter/jpnelmkbbgpjfnpldfecjffhidffdpjb) · [First stable GitHub release · v0.2.0.29](https://github.com/Kulver-stukas/Chat-Archive-Exporter/releases/tag/v0.2.0.29) · [Privacy](PRIVACY.md)
 
 ![Chats in the released extension, with a project selected for export](docs/screenshots/v0.2.0.29/01-workspace.png)
 
@@ -49,22 +49,25 @@ Processing takes place in your browser. CAE has no developer-operated archive se
 
 ## Development roadmap
 
-The released extension currently supports ChatGPT. A two-provider development build (ChatGPT and Claude) is being consolidated into a provider-neutral architecture; it is not yet the stable Chrome Web Store release.
+The published extension supports **ChatGPT only**. Development is focused on a modular archive core, with provider-specific adapters separated from the common capture, export, storage, monitoring and UI services. Claude is a development adapter; Gemini and Grok are research/integration candidates, not current public support.
 
 | Milestone | Development goal |
 | --- | --- |
-| **0.2.2 — Shared Core** | Complete the two-provider extension with one capability-driven UI, capture/export and monitoring pipeline, independent workspace write coordination and a portable Common Structured Document (CSD). Keep existing Vault v2 archives compatible. |
-| **0.2.3 — Portable Vault and provider expansion** | Introduce Vault Schema v3 with canonical CSD records and recoverable migration, then integrate a third provider through the established adapter contracts. |
-| **Later 0.3.x — Archive & Research** | Develop independent offline archive readers, exploration and research tools on top of the portable data format. |
+| **Shared Core — rev.13–15** | Finish common automatic monitoring and lifecycle, common UI and service controllers, portable Common Structured Document (CSD), independent workspace writer and substitutable Storage Port; validate the architecture and preserve existing ChatGPT behavior. |
+| **Next ChatGPT-only production release — target 0.2.3** | Complete Vault Schema v3 with canonical CSD records, verified originals, recoverable v2 migration and offline reading. Release only ChatGPT, retaining its established features including opt-in background monitoring. |
+| **Multi-provider production release — target 0.3.0** | Release ChatGPT, Claude, Gemini and Grok together, only after every additional provider demonstrates the required minimum on real accounts. |
+| **Later — Archive & Research** | Independent offline archive readers, exploration and research tools using the portable archive. |
 
-For developers, the architectural goal is to make provider adapters and storage implementations replaceable without rewriting common controllers. CSD should preserve supported conversation structure, source references, native document revisions and verified resource relationships, and render to Markdown, HTML or JSON without a live provider session. Both real-provider acceptance tests and provider/storage substitution tests are required before the next milestone. New capabilities remain subject to the evidence available from each provider.
+The minimum for each additional provider includes verified account identity, reliable capture of current conversation prompts and responses (including substantive native documents), a Library inventory with actual generated image and standard document originals, explicit user personalization, **automatic opt-in background chat monitoring**, and safe archival through CSD and Vault v3. Full parity in optional provider-specific features is not required; incomplete or untested mandatory capabilities block the multi-provider release. Account/project Memory and inferred personal profiles remain excluded.
 
-[Detailed engineering roadmap](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/0.2.2-architecture-completion-roadmap.md) · [Writer coordination (#7)](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/7) · [CSD & Portable Core (#31)](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/31) · [Vault v3 (#26)](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/26) · [Product direction](MANIFESTO.md)
+Development and public packages share the same core, but the next Store package will register only ChatGPT and request only its required provider permissions. Experimental adapters may be tested in development independently. No dates or final version numbers are promised. Neither a valid adapter contract nor a passing isolated test alone qualifies a provider for release.
+
+[detailed engineering roadmap](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/0.2.2-architecture-completion-roadmap.md) · [mandatory provider qualification](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/dev/v0.2.2-rev9-capability-contract/docs/development/multi-provider-release-qualification.md) · [Writer coordination (#7)](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/7) · [CSD & Portable Core (#31)](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/31) · [Vault v3 (#26)](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/26) · [Product direction](MANIFESTO.md)
 
 ## Release and development
 
 Development uses an independent QA and provider API research workflow in a designated test browser. Standing guidance is separated from build-specific assignments; authenticated-provider evidence complements automated regression. See [QA Engineer & Provider API Researcher](docs/QA_AND_PROVIDER_RESEARCH.md).
 
-The first non-Beta release is **v0.2.0.29**. The maintainer accepted it after field testing that included full account migration. The release records 111 of 121 native regression suites passing and identifies the ten outstanding failures. Complete Project lifecycle handling, verified legacy retirement and remaining personalization coverage are tracked separately. [Release notes and known limitations](release-notes/v0.2.0.29.md)
+The first non-Beta GitHub release is **v0.2.0.29**. The maintainer reports that **0.2.1 rev.2 (0.2.1.2)** is published in the Chrome Web Store; verification of the exact submitted artifact and matching GitHub release is pending. The notes and screenshots below describe the historical v0.2.0.29 release. The maintainer accepted it after field testing that included full account migration. The release records 111 of 121 native regression suites passing and identifies the ten outstanding failures. Complete Project lifecycle handling, verified legacy retirement and remaining personalization coverage are tracked separately. [Release notes and known limitations](release-notes/v0.2.0.29.md)
 
 For an unpacked installation, use the build from the matching GitHub release. For development, run `python3 tools/run_regression.py`. [Historical engineering backlog](TODO_v0.2.md) · [Released architecture](ARCHITECTURE_v0.2.0.md) · [Vault schema](VAULT_SCHEMA_V2.md) · [Changelog](CHANGELOG.md) · [Release procedure](RELEASING.md) · [Historical README](README-history.md)
