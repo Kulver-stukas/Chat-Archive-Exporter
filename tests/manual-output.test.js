@@ -25,6 +25,10 @@ const {createEnvironment}=require('./manual-fixtures');
  await command('CAE_MANUAL_RELEASE');await assert.rejects(fetch(url),'released object URL revoked');
  // Cancellation report replaces the same path, not a duplicate ZIP member.
  const j=await e.S.get(o.requestId);j.cancel_requested=true;
+ // Stop with all requested members prepared is not a partial package.
+ j.package_partial=false;await e.S.put(j);r=await command('CAE_MANUAL_PREPARE');assert(!r.result.filename.includes('-partial.zip'));await command('CAE_MANUAL_RELEASE');
+ // A genuinely partial staged package retains the partial suffix.
+ j.package_partial=true;await e.S.put(j);
  const partial=new TextEncoder().encode('PARTIAL EXPORT');await e.S.stage(j,'partial-report',j.prefix+'/export-report.json',new Blob([partial]),{store:false,sha256:e.box.ChatArchiveHash.hex(partial)});
  r=await command('CAE_MANUAL_PREPARE');assert(r.result.filename.includes('-partial.zip'));
  fs.writeFileSync('/tmp/cae-manual-partial.zip',new Uint8Array(await(await fetch(r.result.url)).arrayBuffer()));

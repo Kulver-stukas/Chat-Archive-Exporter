@@ -1,3 +1,11 @@
+## v0.2.2 rev.12.7 (0.2.2.43) - Archive Recovery & Execution Closure Beta
+
+- Recover an exact scoped writer claim after service-worker interruption using verified same-browser-session publication evidence, the physical root identity and a reacquired Web Lock. Preserve unknown, foreign, altered and previous-browser-session claims for explicit review. Recover matching interrupted registration markers; no time-based takeover.
+- Admit independent manual jobs per provider/workspace (bounded to eight active jobs); serialize execution slices fairly, isolate delayed/blocked jobs, preserve cancellation controls and scoped status. Migration remains exclusive. Verify offline archived bytes without acquiring the global writer for a read-only download.
+- Separate cancellation, actual package completeness and observed browser delivery; record completed downloads even after Stop. Use specific storage outcome codes or an explicit unavailable-reason code instead of inventing skip evidence.
+- Add native recovery and adversarial claim tests, metadata-stage permission interruption/reconnect, scope admission/non-starvation and cancellation receipt tests. Preserve all historical runtime fixtures. No permissions, Vault format, new settings or Store changes.
+- Closure candidate only: QA-0022 and review of remaining rev.12 resource/catalog/metadata orchestration gates are required before acceptance. Full browser restart without same-session evidence is not automatic claim recovery. See development notes and QA-0022.
+
 ## v0.2.2 rev.12.6 (0.2.2.42) - Unified Archive Execution Beta
 
 - Manual Vault and Workspace Snapshot use a shared bounded phase runner and archive-item capture/stage/commit/acknowledge/release sequence. Snapshot stages CSD and bounded observation evidence, reuses verified checkpoints, and keeps existing writer guards.

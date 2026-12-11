@@ -23,15 +23,15 @@ class Dir{
  async queryPermission(){return this.granted?'granted':'prompt';}
  async isSameEntry(x){return x===this;}
 }
-function createEnvironment(){
- const fake=createFakeIndexedDB(),handles=new Map(),root=new Dir(),storage={},calls=[],alarms=new Map(),downloads=[];
+function createEnvironment({sessionRecovery=false}={}){
+ const fake=createFakeIndexedDB(),handles=new Map(),root=new Dir(),storage={},session={},calls=[],alarms=new Map(),downloads=[];
  let now=Date.parse('2026-11-12T02:00:00Z'),box,controller,err=null;
  const account='workspace-one',pid='g-p-11111111111111111111111111111111';
  const chat=(n,title='Chat '+n)=>({id:`aaaaaaaa-1111-2222-3333-${String(n).padStart(12,'0')}`,title,
    created:'2026-11-01T12:00:00Z',updated:'2026-11-02T12:00:00Z',projectId:pid,project:'Project test'});
- const env={root,handles,storage,calls,downloads,account,pid,chat,context:null,tabAvailable:true,scopeAccount:account,tabProvider:'chatgpt',scopeCurrentId:chat(1).id,resourcePayloads:new Map(),
+ const env={root,handles,storage,session,calls,downloads,account,pid,chat,context:null,tabAvailable:true,scopeAccount:account,tabProvider:'chatgpt',scopeCurrentId:chat(1).id,resourcePayloads:new Map(),
    blobs:new Map(),remote:new Map(),normalizedChats:new Map(),downloadState:'complete',prepareCalls:0,syncState:{workspaces:{},cooldown_until:0}};
- const chrome={storage:{local:{get:async k=>({[k]:structuredClone(storage[k])}),set:async x=>Object.assign(storage,structuredClone(x))}},
+ const chrome={storage:{local:{get:async k=>({[k]:structuredClone(storage[k])}),set:async x=>Object.assign(storage,structuredClone(x))},...(sessionRecovery?{session:{get:async k=>({[k]:structuredClone(session[k])}),set:async x=>Object.assign(session,structuredClone(x)),remove:async k=>{delete session[k];}}}:{})},
   alarms:{get:async n=>alarms.get(n),create:async(n,x)=>alarms.set(n,x),clear:async n=>alarms.delete(n)},
   tabs:{get:async id=>{if(!env.tabAvailable)throw Error('Missing');return {id,url:env.tabProvider==='claude'?'https://claude.ai/chat/'+env.scopeCurrentId:'https://chatgpt.com/c/'+env.scopeCurrentId,active:true,windowId:1};},query:async()=>[]},
   runtime:{id:'test',getURL:p=>'chrome-extension://test/'+p,sendMessage:async m=>{

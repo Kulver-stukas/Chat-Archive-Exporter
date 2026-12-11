@@ -1,0 +1,39 @@
+{
+  "version": "0.2.2.43",
+  "versionName": "0.2.2 rev.12.7 (Beta - Archive Recovery & Execution Closure)",
+  "runtimeCount": 164,
+  "changes": {
+    "lib/archive-job-diagnostics.js": {
+      "rev126": "c2e5bf04fecea43fda965808f4f4d038e89a46216cc1fe03503763a9c567b0bc",
+      "candidate": "974ae1241a4d8c93fb2d9697a7d704a56f7ebe1677fe28fcea7520cb85dd6ee8"
+    },
+    "lib/archive-storage-port.js": {
+      "rev126": "d7bbce7328a1300ae6d1a0963014ff33a58b21bd8a90042e587bcdf4bf616e0c",
+      "candidate": "c4448494ea12748258aabbeea9ae79080d7e6ed5d0c5330297dfd496ab6dee95"
+    },
+    "lib/conversation-package.js": {
+      "rev126": "ec37f0b9e139ec8ad2a03b478c4d327f607bb47874e0d5363a3c445bb8b2b937",
+      "candidate": "fb9fb79aae0fe60c06794e87615f43c1cf58385b91394a9b7c92b52640e7fb3f"
+    },
+    "lib/manual-jobs.js": {
+      "rev126": "e040e7424854226c33e14d190902fafc976a61cd57878cb8ab3230b9697d0de2",
+      "candidate": "537940e33b5b9b3f50e7c8a41d073f14ce22a51778634e30a919c98c962a160d"
+    },
+    "lib/manual-output.js": {
+      "rev126": "93bac83fb542c6b9e1fd64d76d92eb2f461f611a9389b76da4d00fea205a50d1",
+      "candidate": "c8422a743c9ebdec1a9debfd5738f4d825143189d90fa52795d2377011bca6dd"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev126": "4c7fb8382443f4dc142d3a88b624cb7125769b1002d5d1f3202469298b6e8d48",
+      "candidate": "cb4c469c1485be2dbc819a9bc41e4eb26bacb3a9a8ea9e8c8a280ff9d3fa1fe7"
+    },
+    "lib/writer-coordinator.js": {
+      "rev126": "e2383a1714d95f5d32c1c0707aa6f902bb0a8ddeed56dc0dd0e62b930fe177c8",
+      "candidate": "f82c59e151110b242fa34f765b07131fba72cd0a71ca40f344b65b4f80fcb02e"
+    },
+    "manifest.json": {
+      "rev126": "40214212d4b3a7e080cf5acc4278a7951225d141734cf76d3baf62b3717b9852",
+      "candidate": "60abe6765c7bb83e5c545b6553d50fac263106fc6dbdf19bf0478e72234cf5af"
+    }
+  }
+}
