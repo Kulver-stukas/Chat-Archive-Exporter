@@ -2,6 +2,21 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
+## Current work after three audits · 2026-12-12
+
+**Development reference 0.2.2.46 rev.12.9, `df9a996d`. Rev.12 remains open.** Use the [consolidated work plan](docs/development/0.2.2-audit-action-plan.md) and [validation matrix](docs/development/0.2.2-audit-validation-matrix.md). The review sequence below is proposed within the 11 December milestones. It reserves no build numbers. The rev.9.4 reference in the accepted roadmap records its starting point.
+
+- [x] Record QA-0022A successful Writer retry, QA-0023 small-set scheduling and QA-0024/0024A evidence in #42 / #43. Carry forward the tested Claude advances, automatic prior-copy preservation, repeat-save controls and cleared WAIT. Keep untested cases distinct.
+- [ ] **12.10 · P0** Protect an equal-time sibling before replacement (#44). Keep the best verified inventory evidence, latest observation and unknown coverage distinct (#43, #9). Add A1–A3 controls including failed preservation and replay.
+- [ ] **12.10 · P0 in parallel** Suppress control-file writes on runtime-only changes while preserving portable configuration, recovery and cross-client behavior (#42, #7). Measure WE-01. Record a decision on the reversible automatic packing pause in #42 / #26 before changing policy.
+- [ ] **12.10 · independent corrections** Preserve literal Claude Artifact text A4 (#40). Restore action visibility and remove stale notices before broad Chromium UAT (#45). Keep UI fixes separate from Writer changes.
+- [ ] **12.11** Define active recovery, committed state and bounded history. Verify direct indexed Integrity, dense and sparse A5 workloads, interruptions, old readers, SJ-03–08 and DC-08 (#42, #26). No retirement of unique evidence.
+- [ ] **12.11** Extract verified receipt reconciliation into one scoped service (#47). Exercise typed outcomes, a first localized result and package checks (#46, #48).
+- [ ] **12.12 / rev.12 review** Converge manual, snapshot and catalog jobs, remaining observations and independent resource retry (#5, #21, #24, #29, #30, #43). Show progress at origin through verified handoff or durable Vault outcome (#37, #38). Cover RR-03/05/06, remaining DC-05 and same-revision enrichment. Record exact-artifact acceptance separately.
+- [ ] **rev.13** One scheduler, queue migration, scope, lifecycle, monitoring drafts and history (#10, #19, #22, #28, #33–36, #47). Preserve released ChatGPT monitoring behavior.
+- [ ] **rev.14** Common Monitor/Tools, service and operational views, accessible navigation, contextual export settings and locale coverage (#4, #23, #36–38, #41, #45–47). Retire alternate UI paths only after parity.
+- [ ] **rev.15 and later** Validate provider/backend substitution, real user flows, recovery, language and package exclusions (#5, #31, #48). Then #26 and the accepted staged product gates below.
+
 ## Accepted roadmap — modular architecture and staged production releases (2026-12-11)
 
 The maintainer approved [the revised roadmap](docs/development/0.2.2-architecture-completion-roadmap.md). This is the authoritative future sequence, superseding the previous two-provider release milestone, older 0.2.3 sequencing and the historical plans below. See [mandatory multi-provider qualification](docs/development/multi-provider-release-qualification.md). Keep historical entries below as evidence. Baseline rev.9.4 / manifest 0.2.2.26, commit b0deef34; both exact-commit GitHub regression workflows green; QA-0005 still open.
@@ -22,6 +37,8 @@ The maintainer approved [the revised roadmap](docs/development/0.2.2-architectur
 Revision labels are gates, not allocated build numbers; split into independently tested slices. #25 optional PDF/DOCX and strict foreign-writer arbitration research may proceed separately. No schema or runtime changes in this documentation checkpoint. Remaining historical backlog entries retain their evidence and issue ownership, not authority to change the above sequence.
 
 ## Hierarchical service journals (rev.12.8, #42 / Vault v3 #26)
+
+> **12 December review.** These entries describe the implemented v1 policy. #42 records the source-write measurements and a proposed pause of new automatic packing. Resolve that policy and its equivalent scale tests before extending the hierarchy. Preserve compatibility and in-flight recovery. No pause, deletion, conversion or policy change is enacted here.
 
 - [x] Define [Vault service journals v1](docs/specifications/vault-service-journal-v1.md). Implement Writer transaction stream, hourly recurring compaction after scoped compatibility confirmation, immutable blocks and checkpoints. No expiry of unique history.
 - [ ] QA-0023: actual Writer/GC, large disposable Vaults, multiple writers, sustained throughput and direct indexed Integrity. Preserve QA-0022A and remaining rev.12 gate.
@@ -625,5 +642,7 @@ Future scope; delivery revision open. Add a format choice to manual download of 
 - [ ] Authenticated UAT on Free/Business, physical cross-profile writer interruptions, remaining ten historical regression failures, whole-Project lifecycle and reviewed v1 retirement. Keep #18 deferred.
 
 ## Rev.12.9 — independent dialogue coverage (#43)
+
+Historical implementation checkpoint. For subsequent QA-0024A disposition and open cases see the [current work plan](docs/development/0.2.2-audit-action-plan.md) and #42 / #43.
 
 Core dialogue vs optional coverage, status separation, semantic no-op and safe observed archive advancement. Keep authenticated QA-0024, QA-0023 real scale/interruptions, full ChatGPT observation-path convergence, independent resource retry, historical evidence retention and per-job report journal migration open. Native retrieval remains #40. No rev.12 gate closure by this checkpoint alone.
