@@ -121,6 +121,18 @@
   c.current={status:state,readOnly:true,branchSource:pendingBranch?'pending_chain':'provider'};
   c.transient=state!=='complete';return c;
  }
- root.CAEClaudeNormalize={uuid,scope,conversation,current,label,membership,placement,fileResource,correlateLocalResources};
+ function observeConversation(raw,expected,workspaceId,org=null,{scope='selected_path'}={}){
+  const O=root.CAEConversationObservation||(typeof require==='function'?require('../../lib/conversation-observation.js'):null);
+  if(!uuid(expected)||raw?.uuid!==expected||raw.is_temporary!==false||!Array.isArray(raw.chat_messages)||!uuid(raw.current_leaf_message_uuid))fail('Conversation identity or active branch unavailable.');
+  const topology=raw.chat_messages.map(m=>({id:uuid(m?.uuid)&&m.uuid!==zero?m.uuid:null,parentId:m?.parent_message_uuid===zero?null:m?.parent_message_uuid}));
+  const map=new Map(raw.chat_messages.map(m=>[m.uuid,m]));
+  return O.capture({identity:{providerId:'claude',workspaceId,kind:O.KIND,artifactId:expected,namespace:null},topology,active:raw.current_leaf_message_uuid,scope,decode:(leaf,ids)=>{
+    const c=conversation({...raw,current_leaf_message_uuid:leaf},expected,org);
+    const known=new Set(['text','thinking','redacted_thinking','tool_use','tool_result']);
+    if(ids.some(id=>(map.get(id)?.content||[]).some(b=>!known.has(b?.type)))||map.get(leaf)?.sender!=='assistant')c.completeness.conversation=false;
+    return c;
+   }});
+ }
+ root.CAEClaudeNormalize={uuid,scope,conversation,current,observeConversation,label,membership,placement,fileResource,correlateLocalResources};
  if(typeof module!=='undefined')module.exports=root.CAEClaudeNormalize;
 })(globalThis);

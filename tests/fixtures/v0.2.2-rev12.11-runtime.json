@@ -1,0 +1,27 @@
+{
+  "version": "0.2.2.48",
+  "versionName": "0.2.2 rev.12.11 — Artifact Observation (checkpoint 1)",
+  "runtimeCount": 169,
+  "changes": {
+    "contracts/artifact-observation.js": {
+      "rev1210": null,
+      "candidate": "14238551df70f7e775d899cf8e7195234b8fe1b0dd2b51fc7db91bb4412297a9"
+    },
+    "lib/conversation-observation.js": {
+      "rev1210": null,
+      "candidate": "5c7ba7b1b7e43a4941f0eb41493c8ed5338f744bd07dd48a5dac8dcdbc5ce555"
+    },
+    "providers/chatgpt/normalize.js": {
+      "rev1210": "d75caa76b8ae7770b0fcadbdc0d4b790b415bd60b29d4288a671a6f65a3167fc",
+      "candidate": "0a7f96201bb43b3b11d555136249d096ba87fc072293204b701a2780737bc21d"
+    },
+    "providers/claude/normalize.js": {
+      "rev1210": "3510bc78733170dc7c6eb13690d33fbc1ac4751227aaa3f5afcc24794f71b0fe",
+      "candidate": "9471c69c8567d78ee335f1ecad7c2800cae8b5498128705c8089f962fc43ff25"
+    },
+    "lib/conversation-package.js": {
+      "rev1210": "fb9fb79aae0fe60c06794e87615f43c1cf58385b91394a9b7c92b52640e7fb3f",
+      "candidate": "3aa81d9b3566a9869f54330268a41befe9115a896270e67ba45e8fd48aecb2c7"
+    }
+  }
+}
