@@ -50,6 +50,34 @@
     "manifest.json": {
       "rev1211": "c633dc2d3fbcc349aecd4d2d7a4d46706f1345127db36016beefffadbec1e673",
       "candidate": "2b880618bb4354dedac13cc629f246b896c4ca265c5f915c19aac08836ef3731"
+    },
+    "contracts/provider.js": {
+      "rev1211": "c11f6b07b9409fb85e8e6fe3e94eacfdd25b7d07057c0d7e577ef5e347b8a5d1",
+      "candidate": "c164195a016af18212a84697d4f90b651837dae3e83fa13642ee917edc05dbd6"
+    },
+    "lib/manual-jobs.js": {
+      "rev1211": "537940e33b5b9b3f50e7c8a41d073f14ce22a51778634e30a919c98c962a160d",
+      "candidate": "0ff60e3555b013aa24f90d9e23da9f188ee7c7d6d25f079a3f2460e099306768"
+    },
+    "lib/archive-jobs.js": {
+      "rev1211": "5c6c05df4a5f04991e0a0849b5141d7650fea406a30342023f4237ab7d81286c",
+      "candidate": "d6ebdb29c8cd2019c3a589f62ea266e3a0c236f2c7ff93cc2b3df9ad97675498"
+    },
+    "lib/conversation-package.js": {
+      "rev1211": "3aa81d9b3566a9869f54330268a41befe9115a896270e67ba45e8fd48aecb2c7",
+      "candidate": "0a1649bda2ea7c5ff0d40c9e98aa8a8431da1e5fecebadd603331d46e5d77728"
+    },
+    "lib/paths.js": {
+      "rev1211": "b6265a901ad9014efd5d255026f2d8875e6219cc3136fd4cd8772c6b5fa773b3",
+      "candidate": "3e0d1139e93c9fb67039f1d8f08cfb1fdc54ee887b45fe1a04ddeb010f647da9"
+    },
+    "lib/archive-job-diagnostics.js": {
+      "rev1211": "f9806f5f464c5084bdf0d3c4a658497bff043880443ec5013e3bdabb9a51b2e1",
+      "candidate": "96631c904b3fb99709ff69a3ac8d45ce73bcbd6ba63acab349a701e68b03c213"
+    },
+    "lib/manual-attachments.js": {
+      "rev1211": "e4dcc4fa10287c8eccf565c2d8fcb87ca28967eba3732b838566e317929c67e5",
+      "candidate": "85a4000cb5b94b9e3ad1653e1313a2aaa77d7a2004145a296d306235623cd19e"
     }
   }
 }
