@@ -1,0 +1,26 @@
+# QA assignment register
+
+The [mandatory QA handoff rules](QA-operator-and-destructive-scope.md) require a separate versioned Markdown document for every issued QA task, including follow-ups. This is an assignment index, not an acceptance report.
+
+## Recovered historical assignments and current handoff
+
+| ID | Assignment | Provenance / disposition |
+|---|---|---|
+| QA-0001 | [QA-0001-MCP-Capability-Test](QA-0001-MCP-Capability-Test.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |
+| QA-0002 | [QA-0002-Native-Side-Panel-Capability](QA-0002-Native-Side-Panel-Capability.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |
+| QA-0003 | [QA-0003-Two-Provider-Functional-Smoke](QA-0003-Two-Provider-Functional-Smoke.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |
+| QA-0003B | [QA-0003B-Export-Verification-and-Target-Recovery](QA-0003B-Export-Verification-and-Target-Recovery.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |
+| QA-0003C | [QA-0003C-Local-File-Access-Capability](QA-0003C-Local-File-Access-Capability.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |
+| QA-0003D | [QA-0003D-Claude-Selection-Stability](QA-0003D-Claude-Selection-Stability.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |
+| QA-0024A | [QA-0024A-Dialogue-Coverage-and-Write-Economy](QA-0024A-Dialogue-Coverage-and-Write-Economy.md) | Issued 0.2.2.46 instruction recovered from conversation export; two private fixture IDs replaced with aliases. |
+| QA-0021 | [Unified Archive Execution](QA-0021-Unified-Archive-Execution.md) | Five original steps recovered from the rev.12.6 repository document. |
+| QA-0025 | [Transaction Lifecycle & Write Economy](QA-0025-Transaction-Lifecycle-and-Write-Economy.md) | Full 0.2.2.47 handoff, renamed by maintainer from draft QA-0024B; pending green CI and actual execution. |
+
+Existing QA-0004–QA-0020 and QA-0022–QA-0024 documents are retained without rewriting. See the directory for the original individually numbered files.
+
+## Outstanding historical recovery
+
+- QA-0011: execution and result are referenced in the historical QA conversation, but the original standalone instruction was not available in the retrieved export (the link to the original document has no recoverable body). Do not reconstruct a purported original from the subsequent report. Recover the exact assignment from its original source if available.
+- Other unrecorded continuations: if discovered, archive their actual issued instructions as separate documents; absence of a numbered file is not proof that a run was issued or performed.
+
+For historical records, preserve the original target and test criteria. A restored protocol grants no authority to run tests now.

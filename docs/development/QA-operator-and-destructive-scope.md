@@ -2,6 +2,10 @@
 
 Applies to all subsequent authenticated CAE QA protocols. Per-test protocol may narrow, never silently broaden, these rules.
 
+## Mandatory repository record (all QA assignments)
+
+Before handoff, the developer must commit the complete standalone QA protocol under `docs/development/QA-NNNN-Topic.md`. Every numbered continuation, retest or intermediate protocol (`QA-NNNNA`, `QA-NNNNB`, etc.) gets its own document; never silently replace the preceding assignment. Include target manifest/build, provenance or preflight fields, scope/authorization, test IDs, acceptance criteria, stop conditions and reporting requirements. Link the assignment from the relevant revision plan, backlog and/or issue. A chat draft alone is not a repository record. Corrections retain the original commit history; new independent runs receive a distinct ID. Archive historical instructions with source provenance and mark any missing original instead of inventing it. Use aliases for private fixture identifiers and exact mappings only in the authorized operator handoff. Reports and raw diagnostic evidence are separate from assignments and may contain private data: publish only sanitized summaries. This requirement applies to AI and human testers, including intermediate checks.
+
 ## Before sending a QA instruction (operator, not the AI tester)
 
 1. Download the exact candidate source ZIP from the successful GitHub Actions run, record source commit/run/artifact ID and preferably SHA-256, unpack to the existing dedicated QA installation path. Confirm the target is not the production profile or published Web Store copy. Ensure no active manual/Trash/migration task or hung Chrome operation.
