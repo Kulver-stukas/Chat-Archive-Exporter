@@ -1,0 +1,55 @@
+{
+  "version": "0.2.2.47",
+  "versionName": "0.2.2 rev.12.10 — Transaction Lifecycle & Write Economy",
+  "runtimeCount": 167,
+  "changes": {
+    "contracts/storage-status.js": {
+      "rev129": "fac685494c6def5e3841c68dc46e011eaa3e694a37ad3c887baf7be8d708cdb5",
+      "candidate": "94b010c5a9d7be74593d0f908f95a91b33f8f202f41d9afb71b4ca31b08afe2c"
+    },
+    "lib/archive-storage-port.js": {
+      "rev129": "a03b5c3f70ee88ac4ea0e6caa5ddf2daa8a99f32eacdda2a4817e9f1402d124a",
+      "candidate": "82d838a712d13bbe0db19a25389eb955341427641cd3cd8ac67c760d76db33e5"
+    },
+    "lib/sync-policy.js": {
+      "rev129": "dc3b3f400e085f685976685aa0d9a79b94f84bb446e017c645feb854315159fe",
+      "candidate": "d92baa52874b54bf598ca1f7a35fdb70a165c43005760f63713b5386accb1f3c"
+    },
+    "lib/sync.js": {
+      "rev129": "d8c8623dc4d15310cf75e16ae65e3361b8b07b27b5860d553f0be050c8173cbd",
+      "candidate": "7a1a7d78ee148c6d6802d1827c51cd56dfdca4338e545b10e3821c5620d27972"
+    },
+    "lib/vault.js": {
+      "rev129": "4173de11b86c35ae12a4dd9fe64ed2de56043488f704108ab1a9a61e54e0531d",
+      "candidate": "1231d9ebd150a03f4085eb2d78a6cc43a6f5846a9622224e0a993b4aedde1550"
+    },
+    "manifest.json": {
+      "rev129": "1fe58e27512daa1abbff3d35c806d43a846962f94630b4e204da7cf6e118d1c7",
+      "candidate": "93bb2ae27db259e3c6390398d6f891c94aec4e4ab4725dbc8fa2fbfd5965ef9e"
+    },
+    "panel.html": {
+      "rev129": "5584ebcd6b8e1bcc7550cd9171f099c6ac6bf079754fa857a2ea2d04df9db634",
+      "candidate": "4dd381f245ce02d942944597dda3e31b1ae5b69e4003c4905691ec62cfbf5f0a"
+    },
+    "panel.js": {
+      "rev129": "7b9249f9d7ecbb924b42c85869b037d31c54c256665c606af765b64ad9aa2a69",
+      "candidate": "2c5c3e7a83827aadd2fa9191e40c86058f60bc51973caf51fcf9b96991abe198"
+    },
+    "providers/claude/normalize.js": {
+      "rev129": "3bb5131546534a745a9eab55ec4ae5b55648f2c6b9870419468342defafaa04c",
+      "candidate": "3510bc78733170dc7c6eb13690d33fbc1ac4751227aaa3f5afcc24794f71b0fe"
+    },
+    "styles.css": {
+      "rev129": "b85cf34901010427351d199598822ff42103684c4414c9bb03efd2d5b5954ffe",
+      "candidate": "8e9eecc97f02cca2b199a940327ef624a31032ab0d1316aaab0dc751a0969ba5"
+    },
+    "ui/provider-shell.js": {
+      "rev129": "30d3eb7aef8e906e4c6a2de03acf3c7d9577514f65e84c6ce1a96b94230ba537",
+      "candidate": "4f59516ae9088673cefc469dd59208a255822cf3148c9e44cde34e2ff7f954bf"
+    },
+    "ui/state.js": {
+      "rev129": "b11dd15600172c15d5505ffa73742b443fc677ff4c6cb3d7a5504cc7130c814f",
+      "candidate": "7b8cb5e306f7c85486ba214cf0d18677289378c617c0bf5a82bce2e1919f98b0"
+    }
+  }
+}

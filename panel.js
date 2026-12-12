@@ -477,7 +477,7 @@ function startLegacyPanel() {
   // do not erase it. Keep detailed diagnostic results next to their controls.
   const noticeIds=U.noticeIds;
   function renderStatusNotice(){U.paintNotice(document,{view:uiView,mode:state.mode,surface:SURFACE,selector:selectorVisible()});}
-  function status(message) { $('status').textContent = message; $('status').dataset.error='false';renderStatusNotice(); }
+  function status(message,owner='') { const current=uiView==='export'?'export/'+state.mode:uiView;if(owner&&owner!==current)return;$('status').textContent=message;$('status').dataset.owner=owner;$('status').dataset.error='false';renderStatusNotice(); }
   function log(message) {
     $('log').classList.remove('hidden');
     $('log').textContent = ($('log').textContent + `[${new Date().toLocaleTimeString()}] ${message}\n`).slice(-120000);
@@ -540,7 +540,7 @@ function startLegacyPanel() {
     if(SURFACE!=='panel'&&name!=='current'){openPanel(name);return;}
     state.mode=name;uiView='export';applyModeView(name);refreshButtons();
     if(remember&&SURFACE==='panel')globalThis.CAEUINavigation?.remember('chatgpt',name).catch(()=>{});
-    if(name==='library'&&!state.libraryJob?.job?.active)status('Loading saved inventory from Vault…');
+    if(name==='library'&&!state.libraryJob?.job?.active)status('Loading saved inventory from Vault…','export/library');
     if(name==='all')ensureListLoaded().catch(fail);
     if(name==='library')refreshLibraryState(true,true).catch(fail);
   }
@@ -825,9 +825,9 @@ function startLegacyPanel() {
     if(!account){status('Open an authenticated ChatGPT tab to load conversations.');return;}
     $('loadAll').disabled=true;
     try {
-      status(state.chats.length?'Refreshing conversations; saved list remains available…':'Loading conversations…');
+      status(state.chats.length?'Refreshing conversations; saved list remains available…':'Loading conversations…','export/all');
       const listPort=state.port,listScope=account;
-      const data=await call('CAE_LIST',{},p=>status(p.detail));
+      const data=await call('CAE_LIST',{},p=>status(p.detail,'export/all'));
       if(state.port!==listPort||state.scope?.accountId!==listScope||data.scope?.accountId!==listScope)
         throw Error('Workspace changed. Discarded the old chat list.');
       state.scope=data.scope;state.warnings=data.warnings||[];
@@ -837,7 +837,7 @@ function startLegacyPanel() {
       $('scope').textContent=globalThis.CAEProviderUIProfiles?.chatgpt?.scopeLine(data.scope)||`${data.scope.display} · ${String(listScope).slice(0,8)}`;
       $('listSummary').textContent=`${state.chats.length} current chats in ${state.projects.length} projects. ${state.warnings.length?'Warnings: '+state.warnings.length:''}`;
       for(const w of state.warnings)log('WARNING: '+w);
-      renderChats();status(`Updated list: ${state.chats.length} conversations.`);
+      renderChats();status(`Updated list: ${state.chats.length} conversations.`,'export/all');
       // This UI-only metadata cache never writes to Vault and cannot change
       // Chat Archive Exporter indexes or the underlying export semantics.
       const C=globalThis.CAEUIChatListCache;
@@ -846,7 +846,7 @@ function startLegacyPanel() {
     }catch(error){
       if(state.scope?.accountId!==account)return;
       if(state.chats.length){
-        status('Showing saved chat list. Could not update from ChatGPT: '+error.message);
+        status('Showing saved chat list. Could not update from ChatGPT: '+error.message,'export/all');
         $('listSummary').textContent=`${state.chats.length} saved chats · update unavailable`;
         log('WARNING: Live chat-list refresh failed; cached rows preserved: '+error.message);
       }else fail(error);
@@ -958,12 +958,12 @@ function startLegacyPanel() {
           // Paint the existing catalog before starting the optional one-shot
           // metadata update. Never create the first baseline automatically.
           if(updateAPI&&j?.baseline_at&&j.catalog&&state.mode==='library'&&uiView==='export'){
-            status('Saved inventory loaded from Vault. Checking for updates if due.');
+            status('Saved inventory loaded from Vault. Checking for updates if due.','export/library');
             j=await syncCommand('CAE_LIBRARY_JOB_REFRESH_ONCE',{options});
             if(!valid()||dir!==state.directory)return;applyLibraryState(j,account);
-            status(j?.job?.active?'Saved inventory displayed; checking API for updates.':'Saved inventory loaded from Vault.');
-          }else if(updateAPI&&!j?.catalog)status('No saved inventory. Use Start inventory.');
-        }catch(e){if(valid()&&dir===state.directory){state.libraryLoadError=e.message;renderLibrary();if(updateAPI)status(state.library?'Showing saved inventory; update unavailable.':'Could not read the saved inventory: '+e.message);}}
+            status(j?.job?.active?'Saved inventory displayed; checking API for updates.':'Saved inventory loaded from Vault.','export/library');
+          }else if(updateAPI&&!j?.catalog)status('No saved inventory. Use Start inventory.','export/library');
+        }catch(e){if(valid()&&dir===state.directory){state.libraryLoadError=e.message;renderLibrary();if(updateAPI)status(state.library?'Showing saved inventory; update unavailable.':'Could not read the saved inventory: '+e.message,'export/library');}}
       }
       if(j?.job?.active||j?.enabled){
         const bound=await ChatArchiveLibraryStore.directory(account);

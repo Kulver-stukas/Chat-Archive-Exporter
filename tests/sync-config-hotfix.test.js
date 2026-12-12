@@ -12,7 +12,8 @@ assert(start>=0&&end>start);
   const c={account_id:'account-test',prefix:'Workspace_test',enabled:true,scope:'workspace',enrollment:'tracked',sources:true,totals:{chats_saved:1},queue:[]};
   assert(await save(c,{}));assert.equal(writes,1);
   stored.updated_at='prior-time';assert.equal(await save(c,{}),false);assert.equal(writes,1);assert.equal(stored.updated_at,'prior-time');
-  c.totals.chats_saved=2;assert(await save(c,{}));assert.equal(writes,2);
-  c.sources=false;assert(await save(c,{}));assert.equal(writes,3);
+  Object.assign(stored,{status:'idle',message:'old',queued_jobs:1,tracked_chats:2,totals:{chats_saved:1}});
+  for(let i=0;i<30;i++){c.totals.chats_saved=i;c.status='running';c.message='observation '+i;c.queue=[{id:i}];c.tracked_chats=i;assert.equal(await save(c,{}),false);}
+  assert.equal(writes,1);c.sources=false;assert(await save(c,{}));assert.equal(writes,2);assert.equal(stored.sources,false);assert.equal('totals' in stored,false);assert.equal(c.totals.chats_saved,29);
   console.log('PASS: four actual saveConfig scenarios');
 })().catch(e=>{console.error(e);process.exitCode=1;});

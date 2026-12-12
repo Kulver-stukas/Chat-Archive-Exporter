@@ -45,6 +45,8 @@
     const messages=ids.map($).filter(n=>n&&!n.classList.contains('hidden')&&n.textContent.trim()).map(n=>n.textContent.trim());
     const signature=JSON.stringify(messages);
     if(target.dataset.signature!==signature){target.dataset.signature=signature;target.replaceChildren();for(const message of messages){const marker=document.createElement('span');marker.className='notice-dot'+(/unavailable|incomplete|failed|error|could not|reconnect|conflict/i.test(message)?' notice-error':'');marker.textContent=' ● ';target.append(marker,document.createTextNode(message));}}
+    const status=$('status'),owner=view==='export'?'export/'+mode:view;
+    if(status){const primary=status.textContent.trim();status.hidden=!!(status.dataset.owner&&status.dataset.owner!==owner)||!!(status.dataset.error!=='true'&&primary&&messages.some(m=>m===primary||m.endsWith(' · '+primary)));}
     $('serviceBack')?.classList.toggle('hidden',!(view==='tools'||surface==='popup'&&['settings','tools','trash'].includes(view)));
   }
   function paintActivity(document,a,unknown=false){

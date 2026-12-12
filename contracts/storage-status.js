@@ -7,6 +7,7 @@
   local_edit:['local edit','warning','Local file differs from indexed bytes.'],
   file_missing:['file missing','danger','Indexed file is absent.'],
   partial_update:['partial update','warning','Dialogue capture is incomplete or its completeness is not independently established.'],
+  dialogue_unverified:['dialogue unverified','neutral','Listed revision matches verified local bytes; dialogue completeness is not established.'],
   update_available:['update available','warning','Saved revision differs from the last conversation list.'],
   unchecked:['indexed · unchecked','neutral','Indexed file has not been verified in this bounded sample.'],
   checking:['checking…','neutral','Checking local file integrity.'],
@@ -31,10 +32,12 @@
   if(restored)return 'restored';
   if(p.currency==='current'&&p.integrity!=='verified')return 'unchecked';
   if(p.integrity==='verified'&&p.currency!=='outdated'&&(p.captureCoverage?.conversation===false||p.captureComplete===false&&p.captureCoverage?.conversation!==true))return 'partial_update';
+  if(p.currency==='current'&&p.captureCoverage?.conversation!==true)return 'dialogue_unverified';
   return ({current:'current',outdated:'update_available',saved:'saved',missing:'not_saved'})[p.currency]||(p.unavailable?'unavailable':null);
  }
  function coverageNote(p){
-  if(p.integrity!=='verified'||p.captureCoverage?.conversation!==true)return '';
+  if(p.integrity!=='verified')return '';
+  if(p.captureCoverage?.conversation!==true)return p.captureCoverage?.conversation===false?'Dialogue capture incomplete':'Dialogue completeness not established';
   const c=p.captureCoverage,notes=[];
   if(c.references===false)notes.push('Resource references incomplete');
   if(c.inventory===false)notes.push('Resource inventory incomplete');
