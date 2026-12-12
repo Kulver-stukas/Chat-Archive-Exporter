@@ -35,7 +35,9 @@ const {createEnvironment}=require('./manual-fixtures');
  await command('CAE_MANUAL_RELEASE');
  // New job already staged as a single .md. No accidental ZIP wrapping.
  j.id='job-single-output-12345';j.mode='current';j.batch_download=false;j.exportSelection=null;j.staged_bytes=0;j.cancel_requested=false;j.items=[e.chat(1)];await e.S.put(j);
- await e.S.stage(j,'chat:'+e.chat(1).id,'ChatGPT/Workspace test/chat.md',new Blob(['## Prompt:\nExact $x$\n']),{store:false});
+ await assert.rejects(e.S.stage(j,'foreign','ChatGPT/Workspace test/chat.md',new Blob(['invalid']),{store:false}),/Invalid staged file/,'contract Download cannot stage a physical Vault path');
+ await assert.rejects(e.S.stage(j,'foreign',j.prefix+'/../chat.md',new Blob(['invalid']),{store:false}),/Invalid staged file/,'path traversal is rejected');
+ await e.S.stage(j,'chat:'+e.chat(1).id,j.prefix+'/chat.md',new Blob(['## Prompt:\nExact $x$\n']),{store:false});
  r=await command('CAE_MANUAL_PREPARE',j.id);assert.equal(r.result.filename,'chat.md');assert.equal(await(await fetch(r.result.url)).text(),'## Prompt:\nExact $x$\n');
  await command('CAE_MANUAL_RELEASE',j.id);
  console.log('PASS: offscreen actual ZIP and Markdown Blob assembly, idempotent URL, partial report replacement, release, sender isolation');
