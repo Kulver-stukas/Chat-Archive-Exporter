@@ -12,7 +12,7 @@ function environment(){
    const value=structuredClone(e.raw);e.afterBody?.();return Response.json(value);
   }};
  box.window=box;require('./provider-bootstrap').boot(box);
- for(const p of ['providers/chatgpt/api.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+p,'utf8'),box);
+ for(const p of ['contracts/artifact-observation.js','lib/conversation-observation.js','providers/chatgpt/api.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+p,'utf8'),box);
  e.box=box;e.api=box.ChatArchiveApi;return e;
 }
 (async()=>{
@@ -25,6 +25,13 @@ function environment(){
  e.raw.mapping.answer.message.status='finished_successfully';e.raw.mapping.answer.message.content.parts=['Final'];
  view=await e.api.readCurrent({id:cid},account);assert.equal(view.current.status,'complete');assert.equal(view.transient,false);assert.equal(view.messages.at(-1).content,'Final');
  const full=await e.api.getChat({id:cid},account);assert.equal(full.current,undefined);assert.equal(full.messages.at(-1).content,'Final');
+ e.raw.mapping.other={id:'other',parent:'prompt',children:[],message:{author:{role:'assistant'},status:'finished_successfully',content:{content_type:'text',parts:['Other branch']}}};
+ const client=e.box.ChatArchiveProviders.clientFor('chatgpt',()=>e.api);
+ const path=await client.observeConversation({id:cid},account,{requireCurrent:true});assert.equal(path.content.data.paths.length,1);assert.equal(path.coverage.dialogue,true);assert(!JSON.stringify(path).includes('Other branch'));
+ const graph=await client.observeConversation({id:cid},account,{scope:'observed_graph',requireCurrent:true});assert.equal(graph.content.data.paths.length,2);assert(!JSON.stringify(graph).includes('FIXTURE-SECRET'));
+ assert.equal(e.box.CAEConversationObservation.project(graph).messages.at(-1).content,'Final');
+ e.afterBody=()=>{e.box.location.pathname='/c/bbbbbbbb-1111-4222-8333-444444444444';};
+ await assert.rejects(client.observeConversation({id:cid},account,{requireCurrent:true}),err=>err.code==='WORKSPACE_CHANGED');
  e=environment();e.raw.current_node=null;await assert.rejects(e.api.readCurrent({id:cid},account),err=>err.code==='INCOMPLETE_CONTENT');
  e=environment();e.raw.conversation_id='foreign';await assert.rejects(e.api.readCurrent({id:cid},account),err=>err.code==='INCOMPLETE_CONTENT');
  e=environment();e.raw.workspace_id='foreign';await assert.rejects(e.api.readCurrent({id:cid},account),err=>err.code==='INCOMPLETE_CONTENT');

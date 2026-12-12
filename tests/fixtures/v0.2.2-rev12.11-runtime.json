@@ -5,11 +5,11 @@
   "changes": {
     "contracts/artifact-observation.js": {
       "rev1210": null,
-      "candidate": "14238551df70f7e775d899cf8e7195234b8fe1b0dd2b51fc7db91bb4412297a9"
+      "candidate": "d1f0c9c05da5f1d097276337a794acb67102be65f170f89028f1bf865af9ecaf"
     },
     "lib/conversation-observation.js": {
       "rev1210": null,
-      "candidate": "5c7ba7b1b7e43a4941f0eb41493c8ed5338f744bd07dd48a5dac8dcdbc5ce555"
+      "candidate": "69b2c377579759b5a6bf39bef07b5811c4fb7be5fc61bcf4341741e03e665e7e"
     },
     "providers/chatgpt/normalize.js": {
       "rev1210": "d75caa76b8ae7770b0fcadbdc0d4b790b415bd60b29d4288a671a6f65a3167fc",
@@ -62,6 +62,10 @@
     "manifest.json": {
       "rev1210": "93bb2ae27db259e3c6390398d6f891c94aec4e4ab4725dbc8fa2fbfd5965ef9e",
       "candidate": "c633dc2d3fbcc349aecd4d2d7a4d46706f1345127db36016beefffadbec1e673"
+    },
+    "worker.js": {
+      "rev1210": "476b91138c74c1bf41fb9a48e459d914df1b27c462389ff700e9676968c2f10a",
+      "candidate": "75b93f4be69b9920c3fdc9b1e0ea0cd04993d0c43cc6e192c54f4e3fb473f79d"
     }
   }
 }

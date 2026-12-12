@@ -17,7 +17,7 @@
  }walk(v,0);if(JSON.stringify(v).length>MAX_JSON)fail('Observation JSON limit.','OBSERVATION_LIMIT');return v;}
  function canonical(v){if(Array.isArray(v))return '['+v.map(canonical).join(',')+']';if(obj(v))return '{'+Object.keys(v).sort(cmp).map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}';return JSON.stringify(v);}
  function digest(v){const H=root.ChatArchiveHash||(typeof require==='function'?require('../lib/hash.js'):null);if(!H)fail('Hash helper unavailable.','OBSERVATION_HASH');return H.hex(new TextEncoder().encode(canonical(v)));}
- function identity(x){if(!keys(x,['providerId','workspaceId','kind','artifactId','namespace'])||!/^[a-z][a-z0-9_-]{0,63}$/.test(x.providerId||'')||!opaque(x.workspaceId)||!type(x.kind)||!opaque(x.artifactId)||x.namespace!==null&&!opaque(x.namespace))fail('Invalid scoped artifact identity.');return x;}
+ function identity(x){if(!keys(x,['providerId','workspaceId','kind','artifactId','namespace'])||typeof x.providerId!=='string'||!/^[a-z][a-z0-9_-]{0,63}$/.test(x.providerId)||!opaque(x.workspaceId)||!type(x.kind)||!opaque(x.artifactId)||x.namespace!==null&&!opaque(x.namespace))fail('Invalid scoped artifact identity.');return x;}
  const sameIdentity=(a,b)=>canonical(identity(a))===canonical(identity(b));
  const dimensions=Object.freeze(['dialogue','graph','references','inventory','originals','metadata']);
  function typed(x,extra=[]){return keys(x,['id','type','version','data','requiredFor',...extra])&&opaque(x.id)&&type(x.type)&&version(x.version)&&Array.isArray(x.requiredFor)&&x.requiredFor.length<=32&&new Set(x.requiredFor).size===x.requiredFor.length&&x.requiredFor.every(opaque);}
@@ -27,7 +27,7 @@
   const t=identity(x.identity);if(t.providerId!==doc.identity.providerId||t.workspaceId!==doc.identity.workspaceId)fail('Cross-scope relation not admitted.','OBSERVATION_SCOPE');
   if(sameIdentity(t,doc.identity)&&x.elementId!==null&&x.revisionId===null&&!ids.has(x.elementId))fail('Dangling local artifact address.');
  }
- function semantic(d){const sort=x=>[...x].sort((a,b)=>cmp(a.id,b.id));return digest({schema:d.schema,identity:d.identity,content:d.content,metadata:d.metadata,coverage:d.coverage,elements:sort(d.elements),relations:sort(d.relations),extensions:sort(d.extensions.filter(x=>x.ownership==='provider'))});}
+ function semantic(d){const sort=x=>[...x].sort((a,b)=>cmp(a.id,b.id));return digest({schema:d.schema,identity:d.identity,content:d.content,metadata:d.metadata,coverage:d.coverage,elements:sort(d.elements),relations:sort(d.relations.filter(x=>x.ownership==='provider')),extensions:sort(d.extensions.filter(x=>x.ownership==='provider'))});}
  function validate(d,{expectedIdentity=null,verifyHash=true}={}){
   jsonValue(d);
   if(!keys(d,['schema','identity','content','metadata','coverage','elements','relations','extensions','revision'])||d.schema!==SCHEMA)fail('Unsupported observation core.','OBSERVATION_VERSION');
@@ -39,12 +39,12 @@
   for(const e of d.elements){if(!typed(e))fail('Invalid typed element.');add(e);}
   for(const e of d.extensions){if(!typed(e,['ownership'])||!['provider','local','presentation'].includes(e.ownership))fail('Invalid typed extension.');add(e);}
   const targets=new Set(ids);
-  for(const r of d.relations){if(!typed(r,['from','target']))fail('Invalid typed relation.');add(r);if(r.from!==null&&!targets.has(r.from))fail('Dangling source address.');address(r.target,d,targets);}
+  for(const r of d.relations){if(!typed(r,['from','target','ownership'])||!['provider','local','presentation'].includes(r.ownership))fail('Invalid typed relation.');add(r);if(r.from!==null&&!targets.has(r.from))fail('Dangling source address.');address(r.target,d,targets);}
   const r=d.revision;if(!keys(r,['providerUpdated','hashVersion','semanticSha256'])||r.providerUpdated!==null&&typeof r.providerUpdated!=='string'||r.hashVersion!==1||!/^[a-f0-9]{64}$/.test(r.semanticSha256||''))fail('Unsupported observation hash rules.','OBSERVATION_VERSION');
   if(verifyHash&&semantic(d)!==r.semanticSha256)fail('Observation semantic digest mismatch.','OBSERVATION_HASH');return d;
  }
  function make({identity:i,content,metadata={},coverage,elements=[],relations=[],extensions=[],providerUpdated=null}){
-  const d=copy({schema:SCHEMA,identity:i,content,metadata,coverage,elements,relations,extensions,revision:{providerUpdated,hashVersion:1,semanticSha256:'0'.repeat(64)}});
+  const value={schema:SCHEMA,identity:i,content,metadata,coverage,elements,relations,extensions,revision:{providerUpdated,hashVersion:1,semanticSha256:'0'.repeat(64)}};jsonValue(value);const d=copy(value);
   validate(d,{verifyHash:false});d.revision.semanticSha256=semantic(d);return validate(d);
  }
  function requireKnown(d,op,supports){validate(d);for(const r of [...d.elements,...d.relations,...d.extensions])if(r.requiredFor.includes(op)&&!supports(r.type,r.version))fail('Unsupported required observation semantics.','OBSERVATION_UNSUPPORTED');return d;}

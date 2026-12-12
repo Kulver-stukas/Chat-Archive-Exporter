@@ -52,13 +52,17 @@ const box={URL,AbortSignal,document:{cookie:'lastActiveOrg='+org,title:'Current 
  }
  throw Error('Unexpected fan-out endpoint');
 }};
-vm.createContext(box);for(const p of ['normalize','api'])vm.runInContext(fs.readFileSync(__dirname+'/../providers/claude/'+p+'.js','utf8'),box);
+box.TextEncoder=TextEncoder;box.Uint8Array=Uint8Array;vm.createContext(box);for(const p of ['lib/hash.js','contracts/artifact-observation.js','lib/conversation-observation.js','providers/claude/normalize.js','providers/claude/api.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+p,'utf8'),box);
 (async()=>{
  const api=box.CAEProviderReadApi,scope=user+'_'+org;
  let read=await api.readCurrent({id:chat},scope);assert.equal(read.current.status,'pending');assert.equal(calls.length,3,'two identity checks and one chat GET');
  assert.equal(calls.filter(p=>p.includes('/chat_conversations/')).length,1);
  await assert.rejects(api.getChat({id:chat},scope),/active branch unavailable/);
  body=full;read=await api.readCurrent({id:chat},scope);assert.equal(read.current.status,'complete');
+ body={...full,chat_messages:[prompt,answer,message(id(88),a,'assistant','Other branch','end_turn')]};
+ const path=await api.observeConversation({id:chat},scope,{requireCurrent:true});assert.equal(path.content.data.paths.length,1);assert(!JSON.stringify(path).includes('Other branch'));
+ const graph=await api.observeConversation({id:chat},scope,{scope:'observed_graph',requireCurrent:true});assert.equal(graph.content.data.paths.length,2);assert.equal(box.CAEConversationObservation.project(graph).messages.at(-1).content,'Fixture answer');
+ body=full;
  const before=calls.length;await assert.rejects(api.readCurrent({id:chat},'foreign'),/workspace changed/i);assert.equal(calls.length,before+1,'foreign account cannot request chat');
  box.location.pathname='/chat/'+id(99);await assert.rejects(api.readCurrent({id:chat},scope),/Current conversation changed/);
  box.location.pathname='/chat/'+chat;afterBody=()=>{box.location.pathname='/chat/'+id(99);};await assert.rejects(api.readCurrent({id:chat},scope),/Current conversation changed/);

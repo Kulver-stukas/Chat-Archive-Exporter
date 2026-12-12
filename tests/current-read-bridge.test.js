@@ -5,6 +5,7 @@ const id='aaaaaaaa-1111-4222-8333-444444444444';
 async function exercise(provider){
  const calls=[],runtime={id:'fixture-extension',getManifest:()=>require('../manifest.json'),onConnect:event(),onMessage:event()};
  const implementation={getChat:async(item,expected)=>{calls.push(['archive',item.id,expected]);return {id:item.id,messages:[]};},readCurrent:async(item,expected)=>{calls.push(['current',item.id,expected]);return {id:item.id,current:{status:'pending',readOnly:true},messages:[]};}};
+ implementation.observeConversation=async(item,expected,options)=>{calls.push(['observation',item.id,expected,options.scope]);return {identity:{artifactId:item.id}};};
  const origin=provider==='claude'?'https://claude.ai':'https://chatgpt.com',pathname=(provider==='claude'?'/chat/':'/c/')+id;
  const box={chrome:{runtime},location:{href:origin+pathname,origin,pathname},console,setTimeout,clearTimeout,ChatArchiveApi:implementation,CAEProviderReadApi:implementation};
  box.window=box;const context=require('./provider-bootstrap').boot(box);
@@ -19,5 +20,7 @@ async function exercise(provider){
  implementation.readCurrent=undefined;
  await port.onMessage.callbacks[0]({id:3,type:'CAE_GET_CURRENT_CHAT',chat:{id},expectedAccountId:'scoped-account'});
  assert.match(replies[2].error,/operation unavailable/);assert.equal(calls.length,2,'missing Current operation never falls back to archive work');
+ await port.onMessage.callbacks[0]({id:4,type:'CAE_OBSERVE_CONVERSATION',chat:{id},expectedAccountId:'scoped-account',scope:'observed_graph'});assert.equal(replies[3].result.identity.artifactId,id);assert.deepEqual(calls[2],['observation',id,'scoped-account','observed_graph']);
+ implementation.observeConversation=undefined;await port.onMessage.callbacks[0]({id:5,type:'CAE_OBSERVE_CONVERSATION',chat:{id},expectedAccountId:'scoped-account'});assert.match(replies[4].error,/operation unavailable/);assert.equal(calls.length,3);
 }
 (async()=>{await exercise('claude');await exercise('chatgpt');console.log('PASS: separate scoped Current/archive RPCs for both providers, foreign-port rejection and no archive fallback');})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -27,13 +27,20 @@ const unsupported=clone(rawG);unsupported.mapping[a].message.content.content_typ
 assert.throws(()=>L.observeConversation({...rawL,current_leaf_message_uuid:null},cid,workspace,id(90)),/active branch/i);
 const cyc=clone(rawL);cyc.chat_messages.push({uuid:id(80),parent_message_uuid:id(81),sender:'human',content:[]},{uuid:id(81),parent_message_uuid:id(80),sender:'assistant',content:[]});assert.equal(L.observeConversation(cyc,cid,workspace,id(90),{scope:'observed_graph'}).coverage.graph,false);
 const future={id:'future-note',type:'example.annotation',version:3,ownership:'provider',requiredFor:[],data:{body:'Opaque note',arbitrary:{nested:[1,2,'x']}}};
-const extended=A.make({...g,providerUpdated:g.revision.providerUpdated,extensions:[future],relations:[...g.relations,{id:'future-link',type:'example.attached_note',version:2,requiredFor:[],from:g.elements[0].id,target:{kind:'local',elementId:future.id},data:{label:'Note'}}]});
+const extended=A.make({...g,providerUpdated:g.revision.providerUpdated,extensions:[future],relations:[...g.relations,{id:'future-link',type:'example.attached_note',version:2,requiredFor:[],ownership:'provider',from:g.elements[0].id,target:{kind:'local',elementId:future.id},data:{label:'Note'}}]});
 assert.notEqual(extended.revision.semanticSha256,g.revision.semanticSha256);assert.deepEqual(O.project(extended),O.project(g));
 const edited=A.editTitle(A.parse(A.serialize(extended)),'Renamed');assert.deepEqual(edited.extensions,extended.extensions);assert.deepEqual(edited.relations,extended.relations);assert.equal(A.parse(A.serialize(edited)).metadata.title,'Renamed');
 assert.throws(()=>A.make({...extended,extensions:[],providerUpdated:null}),/Dangling/);
 const required=A.make({...extended,providerUpdated:null,extensions:[{...future,requiredFor:['project_conversation']}]});assert.throws(()=>O.project(required),/Unsupported required/);
 const different=A.make({identity:{providerId:'fixture',workspaceId:workspace,kind:'cae.image',artifactId:'image-1',namespace:null},content:{type:'cae.image',version:1,data:{label:'Image'}},coverage:Object.fromEntries(A.dimensions.map(k=>[k,null]))});
 assert.equal(A.parse(A.serialize(different)).identity.kind,'cae.image');assert.throws(()=>O.project(different),/Unsupported conversation/);
+const local={...future,id:'local-note',ownership:'local'};
+const annotated=A.make({...g,providerUpdated:g.revision.providerUpdated,extensions:[local],relations:[...g.relations,{id:'local-link',type:'example.attached_note',version:2,ownership:'local',requiredFor:[],from:g.elements[0].id,target:{kind:'local',elementId:local.id},data:{label:'Local'}}]});
+assert.equal(annotated.revision.semanticSha256,g.revision.semanticSha256,'local annotations do not alter provider semantics');
+const lineage={id:'fork-link',type:'cae.branched_from',version:1,ownership:'provider',requiredFor:[],from:g.elements[0].id,target:{kind:'artifact',identity:{...g.identity,artifactId:id(100)},revisionId:null,elementId:'unresolved-source-node'},data:{evidence:'fixture',commonPrefix:'unknown'}};
+const linked=A.make({...g,providerUpdated:g.revision.providerUpdated,relations:[...g.relations,lineage]});assert.deepEqual(O.project(linked),O.project(g));
+assert.throws(()=>A.make({...g,relations:[{...lineage,target:{...lineage.target,identity:{...lineage.target.identity,workspaceId:'foreign'}}}]}),/Cross-scope/);
+const foreignMetadata=A.make({...g,metadata:{...g.metadata,otherPath:'PRIVATE_SIBLING',resources:[{name:'PRIVATE_SIBLING'}]}});assert(!JSON.stringify(O.project(foreignMetadata)).includes('PRIVATE_SIBLING'));
 const tamper=clone(extended);tamper.extensions[0].data.body='changed';assert.throws(()=>A.validate(tamper),/digest mismatch/);
 require('../lib/export-selection');require('../lib/csd-markup');require('../lib/structured-document');require('../lib/csd-core');require('../lib/markdown');const P=require('../lib/conversation-package');
 for(const doc of [g,l]){
