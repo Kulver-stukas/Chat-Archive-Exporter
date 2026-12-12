@@ -1,0 +1,43 @@
+{
+  "base": "dd29d22a7039cf01e169f7874b3e99567327e5a5",
+  "description": "Initial lexical inventory of selected shared modules; not an exhaustive dependency graph. Existing direct dependencies may decrease, not increase.",
+  "pattern": "(?:providers\\/(?:chatgpt|claude)\\/[a-z0-9_.-]+|ChatArchive(?:ChatGPT\\w*|Api|JobProfile|StorageProfile|Vault|Sync\\b)|CAEClaude\\w*|CAEProvider(?:JobProfiles|StorageProfiles|UIProfiles)|ChatArchiveProviders\\.legacy|providers\\.legacy|(?:providerId|provider|\\.id)\\s*(?:===|!==|==|!=)\\s*['\"](?:chatgpt|claude)['\"])",
+  "files": {
+    "lib/archive-jobs.js": {
+      "ChatArchiveStorageProfile": 1,
+      "CAEProviderStorageProfiles": 2,
+      "ChatArchiveVault": 2
+    },
+    "lib/manual-jobs.js": {
+      "ChatArchiveVault": 18,
+      "providers.legacy": 10,
+      "CAEProviderJobProfiles": 3,
+      "ChatArchiveJobProfile": 6,
+      "ChatArchiveSync": 3
+    },
+    "lib/current-conversation.js": {},
+    "lib/job-transport.js": {
+      "CAEProviderJobProfiles": 1,
+      "ChatArchiveProviders.legacy": 1
+    },
+    "lib/csd-core.js": {},
+    "lib/conversation-package.js": {},
+    "lib/sync.js": {
+      "ChatArchiveVault": 15,
+      "providers.legacy": 1,
+      "ChatArchiveSync": 1
+    },
+    "panel.js": {
+      "ChatArchiveVault": 68,
+      "CAEProviderUIProfiles": 4,
+      "providers.legacy": 9,
+      "ChatArchiveStorageProfile": 1
+    },
+    "ui/provider-shell.js": {
+      "CAEProviderUIProfiles": 1,
+      "CAEProviderStorageProfiles": 1
+    },
+    "contracts/artifact-observation.js": {},
+    "lib/conversation-observation.js": {}
+  }
+}
