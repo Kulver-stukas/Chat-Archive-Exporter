@@ -6,8 +6,8 @@
 
 | Gate | Objective | Public provider set |
 | --- | --- | --- |
-| Optional 12.12 developer release | After acceptance of the capture and jobs milestone, publish an exact, documented GitHub-only developer baseline if approved | No Store change |
-| 12.13–12.15 | Enforce both contracts, then implement canonical v3 records, verified originals and independent reading on isolated test roots | Unchanged |
+| Optional 12.12 developer release | After scoped acceptance of the [contract-first checkpoint](0.2.2-rev12.11-12.12-contract-first-plan.md), publish a documented GitHub-only developer baseline if approved; disclose incomplete legacy functionality | No Store change |
+| 12.13–12.15 | Complete the provider/storage boundaries started in 12.11–12.12, then implement canonical v3 records, verified originals and independent reading on isolated test roots | Unchanged |
 | 12.16 and 12.17 | Test Gemini first, then Grok on the same core through Provider Contract / Registry | Development only |
 | rev.13 | Common Monitoring & Lifecycle; preserve existing scheduling, scope/enrollment, retry, completion, resource/lifecycle evidence | Unchanged |
 | rev.14 | Common UI & Service Controllers, settings, Activity, Tools, integrity and removal of legacy controller dispatch | Unchanged |

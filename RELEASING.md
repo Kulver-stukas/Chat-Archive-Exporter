@@ -21,7 +21,7 @@ The Chrome Web Store and GitHub Releases serve distinct audiences. Store 0.2.1 r
 
 ### GitHub-only developer milestone
 
-After acceptance of the 12.12 Common Capture & Archive Jobs milestone, the maintainer may separately approve a GitHub-only 0.2.2 developer snapshot. Record immutable source and tag, reproducible artifact, scoped regression and authenticated test evidence, and known limitations. Claude remains development/QA scope. Do not advance the Store version. The 12.13–12.17 work, rev.13–15, v3 migration and full ChatGPT qualification still precede the intermediate Store release.
+After scoped acceptance of the [12.12 contract-first architecture checkpoint](docs/development/0.2.2-rev12.11-12.12-contract-first-plan.md), the maintainer may separately approve a GitHub-only 0.2.2 developer snapshot. Disclose any unavailable residual legacy capabilities; this is not a full capture/job parity or production upgrade qualification. Record immutable source and tag, reproducible artifact, scoped regression and authenticated test evidence, and known limitations. Claude remains development/QA scope. Do not advance the Store version. The 12.13–12.17 work, rev.13–15, v3 migration and full ChatGPT qualification still precede the intermediate Store release.
 
 ## Chrome Web Store and GitHub
 
