@@ -473,6 +473,7 @@
         ?'streaming':chat.messages.at(-1)?.role==='user'?'pending':'complete';
       chat.current={status:state,readOnly:true,branchSource:'provider'};chat.transient=state!=='complete';
     }
+    if(options.observationPurpose)return ChatArchiveChatGPTNormalize.observeSelected(raw,chat,item.id,expectedAccountId,options.observationPurpose);
     return chat;
   }
   async function readCurrent(item,expectedAccountId){
@@ -483,9 +484,10 @@
     check(await status(true));return chat;
   }
   async function observeConversation(item,expectedAccountId,options={}){
-    const scope=options.scope??'selected_path',check=s=>{if(!expectedAccountId||!ChatArchiveProviders.verified(s,expectedAccountId)||options.requireCurrent===true&&s.currentId!==item?.id)throw Object.assign(Error('Conversation or workspace changed.'),{code:'WORKSPACE_CHANGED'});};
-    if(!item?.id||!/^[a-zA-Z0-9-]{10,100}$/.test(item.id)||!['selected_path','observed_graph'].includes(scope))throw Object.assign(Error('Invalid observation request.'),{code:'OBSERVATION_SCOPE'});
+    const scope=options.scope??'selected_path',purpose=options.purpose??'graph',check=s=>{if(!expectedAccountId||!ChatArchiveProviders.verified(s,expectedAccountId)||(options.requireCurrent===true||purpose==='current')&&s.currentId!==item?.id)throw Object.assign(Error('Conversation or workspace changed.'),{code:'WORKSPACE_CHANGED'});};
+    if(!item?.id||!/^[a-zA-Z0-9-]{10,100}$/.test(item.id)||!['selected_path','observed_graph'].includes(scope)||!['graph','current','download'].includes(purpose)||purpose!=='graph'&&scope!=='selected_path')throw Object.assign(Error('Invalid observation request.'),{code:'OBSERVATION_SCOPE'});
     check(await status(true));
+    if(purpose!=='graph'){const result=await getChat(item,expectedAccountId,{currentView:purpose==='current',observationPurpose:purpose,verifyFreshScope:true});check(await status(true));return result;}
     const raw=await getJSON('/backend-api/conversation/'+encodeURIComponent(item.id),0,{expectedAccountId,verifyFreshScope:true});
     const result=ChatArchiveChatGPTNormalize.observeConversation(raw,item.id,expectedAccountId,{scope,hints:{id:item.id,origin:location.origin}});
     check(await status(true));return result;

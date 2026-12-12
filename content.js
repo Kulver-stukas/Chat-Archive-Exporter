@@ -84,11 +84,11 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
         } else if(msg.type==='CAE_CONVERSATION_LIFECYCLE') {
           send(msg.id,{result:await providerApi.conversationLifecycle(msg.chatId,msg.expectedAccountId)});
         } else if (msg.type === 'CAE_OBSERVE_CONVERSATION') {
-          send(msg.id,{result:await providerApi.observeConversation(msg.chat,msg.expectedAccountId,{scope:msg.scope,requireCurrent:msg.requireCurrent===true})});
+          send(msg.id,{result:await providerApi.observeConversation(msg.chat,msg.expectedAccountId,{scope:msg.scope,purpose:msg.purpose,requireCurrent:msg.requireCurrent===true})});
         } else if (msg.type === 'CAE_GET_CHAT' || msg.type === 'CAE_GET_CURRENT_CHAT') {
           if (!msg.chat?.id || !/^[a-zA-Z0-9-]{10,100}$/.test(msg.chat.id)) throw new Error('Invalid chat identifier.');
           send(msg.id, { result: msg.type === 'CAE_GET_CURRENT_CHAT'
-            ? await providerApi.readCurrent(msg.chat, msg.expectedAccountId)
+            ? (await globalThis.CAEConversationObservation.readProjection({providerId:provider.id,workspaceId:msg.expectedAccountId,conversationId:msg.chat.id,purpose:'current',read:()=>providerApi.observeConversation(msg.chat,msg.expectedAccountId,{scope:'selected_path',purpose:'current',requireCurrent:true})})).chat
             : await providerApi.getChat(msg.chat, msg.expectedAccountId, {background:Boolean(msg.background)}) });
         }
       } catch (error) { send(msg.id, { error: String(error?.message || error),

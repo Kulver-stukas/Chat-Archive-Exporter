@@ -25,18 +25,24 @@
   ...(a.kind==='Conversation file'&&a.components.length===1&&a.components[0].mime?{mime:a.components[0].mime}:{}),
   size:a.components.every(f=>f.size!==null)?a.components.reduce((n,f)=>n+f.size,0):null}));}
  async function digest(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');}
- async function getChat(item,expected){if(!uuid(item?.id))fail('Invalid conversation ID.');return checked(expected,async s=>{const base=pathFor(s.organizationId),raw=await get(detailPath(base,item.id));if(raw?.uuid!==item.id||raw.is_temporary!==false)fail('Conversation identity changed.','INVALID_RESPONSE');let row=null;try{row=await listEvidence(base,raw);}catch(e){if([401,429].includes(e.httpStatus))throw e;}const c=N.conversation(raw,item.id,s.organizationId,row);
+ async function getChat(item,expected,purpose=null){if(!uuid(item?.id))fail('Invalid conversation ID.');return checked(expected,async s=>{const base=pathFor(s.organizationId),raw=await get(detailPath(base,item.id));if(raw?.uuid!==item.id||raw.is_temporary!==false)fail('Conversation identity changed.','INVALID_RESPONSE');let row=null;try{row=await listEvidence(base,raw);}catch(e){if([401,429].includes(e.httpStatus))throw e;}const c=N.conversation(raw,item.id,s.organizationId,row);
   if(c.projectId){try{const p=await projectDetail(base,c.projectId);if(p?.uuid!==c.projectId)fail('Project identity changed.','INVALID_RESPONSE');c.projectName=N.label(p.name);}catch(e){if([401,429].includes(e.httpStatus))throw e;c.projectName='N/A';c.warnings.push('Project name unavailable; project ID retained.');c.completeness.metadata=false;c.complete=false;}}
-  try{const rows=await wiggle(base,item.id);N.correlateLocalResources(c,rows);c.resources.push(...rows);c.resourceInventoryComplete=true;}catch(e){if([401,429].includes(e.httpStatus))throw e;c.resourceInventoryComplete=false;c.resourceReferencesComplete=false;c.completeness.resources=false;c.warnings.push('Conversation file catalog unavailable.');}if(c.resources.length)c.completeness.resources=false;c.complete=Object.values(c.completeness).every(Boolean);return c;});}
+  try{const rows=await wiggle(base,item.id);N.correlateLocalResources(c,rows);c.resources.push(...rows);c.resourceInventoryComplete=true;}catch(e){if([401,429].includes(e.httpStatus))throw e;c.resourceInventoryComplete=false;c.resourceReferencesComplete=false;c.completeness.resources=false;c.warnings.push('Conversation file catalog unavailable.');}if(c.resources.length)c.completeness.resources=false;c.complete=Object.values(c.completeness).every(Boolean);return purpose==='download'?N.observeSelected(raw,c,item.id,expected,purpose):c;});}
  async function readCurrent(item,expected){
   if(!uuid(item?.id))fail('Invalid conversation ID.');
   return checked(expected,async s=>N.current(await get(detailPath(pathFor(s.organizationId),item.id)),item.id,s.organizationId),
    s=>{if(s.currentId!==item.id)fail('Current conversation changed.','WORKSPACE_CHANGED');});
  }
  async function observeConversation(item,expected,options={}){
-  const scope=options.scope??'selected_path';if(!uuid(item?.id)||!['selected_path','observed_graph'].includes(scope))fail('Invalid observation request.','OBSERVATION_SCOPE');
-  return checked(expected,async s=>N.observeConversation(await get(detailPath(pathFor(s.organizationId),item.id)),item.id,expected,s.organizationId,{scope}),
-   s=>{if(options.requireCurrent===true&&s.currentId!==item.id)fail('Current conversation changed.','WORKSPACE_CHANGED');});
+  const scope=options.scope??'selected_path',purpose=options.purpose??'graph';if(!uuid(item?.id)||!['selected_path','observed_graph'].includes(scope)||!['graph','current','download'].includes(purpose)||purpose!=='graph'&&scope!=='selected_path')fail('Invalid observation request.','OBSERVATION_SCOPE');
+  if(purpose==='download'){
+   if(options.requireCurrent===true&&((await status()).currentId!==item.id))fail('Current conversation changed.','WORKSPACE_CHANGED');
+   const result=await getChat(item,expected,'download');
+   if(options.requireCurrent===true){const s=await status();if(s.currentId!==item.id||s.accountId!==expected)fail('Current conversation changed.','WORKSPACE_CHANGED');}
+   return result;
+  }
+  return checked(expected,async s=>{const raw=await get(detailPath(pathFor(s.organizationId),item.id));return purpose==='current'?N.observeSelected(raw,N.current(raw,item.id,s.organizationId),item.id,expected,purpose):N.observeConversation(raw,item.id,expected,s.organizationId,{scope});},
+   s=>{if((options.requireCurrent===true||purpose==='current')&&s.currentId!==item.id)fail('Current conversation changed.','WORKSPACE_CHANGED');});
  }
  async function pages(path,kind){let offset=0;const rows=[],ids=new Set();for(let i=0;i<100;i++){const j=await get(path+(path.includes('?')?'&':'?')+'limit=30&offset='+offset),more=kind==='chat'?j?.has_more:j?.pagination?.has_more;if(!Array.isArray(j?.data)||typeof more!=='boolean')fail('Inventory pagination shape changed.','INCOMPLETE_INVENTORY');for(const row of j.data){if(!uuid(row.uuid)||ids.has(row.uuid))fail('Repeated or invalid inventory ID.','INCOMPLETE_INVENTORY');ids.add(row.uuid);rows.push(row);}if(!more)return rows;if(!j.data.length)fail('Pagination returned an empty nonterminal page.','INCOMPLETE_INVENTORY');offset+=j.data.length;}fail('Inventory page bound reached.','INCOMPLETE_INVENTORY');}
  const activeProjects=base=>pages(base+'/projects_v2?filter=is_creator&order_by=latest_activity&is_archived=false&include_has_archived=true','project');

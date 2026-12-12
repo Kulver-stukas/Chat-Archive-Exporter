@@ -18,6 +18,38 @@
     "lib/csd-artifact.js": {
       "rev1211": null,
       "candidate": "760940b4eed34cfaa919d540561fe746db74a03455db21d71db32dc28713a6ae"
+    },
+    "providers/chatgpt/api.js": {
+      "rev1211": "e7320bdf3c765e2a12ef032de5ef8639107f37ac4c55cf070680e1b610afaa10",
+      "candidate": "6a341f54772e0703ef84899dead72f4c90b68fc2b6ef8d8ae839836247c55f72"
+    },
+    "providers/claude/api.js": {
+      "rev1211": "e857c7dffcc17c1965b96bb75b900e3e02978fd6d6f441c6dd7a194c06b440d3",
+      "candidate": "9b920c1f868ef490158d33c18bd17a5552c68ef8f9b1257452dad582b2d21137"
+    },
+    "content.js": {
+      "rev1211": "c9b2c98a6bb5fcd8195b509544c4642d379c3af66577c1bcd1eb7d6d39bbc72c",
+      "candidate": "18fde3e8d9082244c841b5a879552767692898500e90d9495c2fbf162e213f04"
+    },
+    "lib/provider-read-bridge.js": {
+      "rev1211": "c200e409bf3d73a365ed55482cc74fb7ec3d29ae8a63cca6ce4d5c35a97d1e0b",
+      "candidate": "f697587c2ef3bc96eeec22780fbc351522386dd529627a6cbd78dd85b1148327"
+    },
+    "providers/claude/job-profile.js": {
+      "rev1211": "8f9aeefeea27b72adcdd883e7404f43617c0256653a881614e649acc7191688d",
+      "candidate": "89495376dfab8889c7b91ac685ceb6290bded37b4b02a18fc8b36914ee185b4f"
+    },
+    "lib/csd-core.js": {
+      "rev1211": "fa63c1782b2358315b175e2b64436e4247cb8a88f76ae101957650fb8555f56d",
+      "candidate": "aa0b2e92c40db6050212bbf09cefc3bcaded6975077ba60fcf77707e5e7af2da"
+    },
+    "worker.js": {
+      "rev1211": "75b93f4be69b9920c3fdc9b1e0ea0cd04993d0c43cc6e192c54f4e3fb473f79d",
+      "candidate": "9fc96910c746050b9532099581b405aaea07ec2094ec3003baf8ee51ed129478"
+    },
+    "manifest.json": {
+      "rev1211": "c633dc2d3fbcc349aecd4d2d7a4d46706f1345127db36016beefffadbec1e673",
+      "candidate": "2b880618bb4354dedac13cc629f246b896c4ca265c5f915c19aac08836ef3731"
     }
   }
 }
