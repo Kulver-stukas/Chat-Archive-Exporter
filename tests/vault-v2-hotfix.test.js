@@ -155,7 +155,13 @@ const run=async function runCommonWriterFixture(code){
   const sc={account_id:A,enabled:true,totals:{saved:2,failed:1},updated_at:'old'};
   ok(P.sameDiskConfig(sc,{...sc,totals:{failed:1,saved:2},updated_at:'new'}),'timestamp-only change does not require config write');
   ok(!P.sameDiskConfig(sc,{...sc,enabled:false,updated_at:'new'}),'settings change persisted');
-  ok(!P.sameDiskConfig(sc,{...sc,totals:{saved:3,failed:1}}),'counter change persisted');
+  // rev.12.10: operational observations are local runtime state, not portable intent.
+  ok(P.sameDiskConfig(sc,{...sc,totals:{saved:3,failed:1}}),'counter-only change does not require config write');
+  ok(P.sameDiskConfig({...sc,status:'idle',message:'old',tracked_chats:2,queued_jobs:8},{...sc,status:'running',message:'new',tracked_chats:3,queued_jobs:1,totals:{saved:3,failed:2},updated_at:'new'}),'volatile presentation and queue changes do not require config write');
+  const intent={...sc,sources:true,enrollment:'tracked',scope:'workspace',new_since:null};
+  ok(!P.sameDiskConfig(intent,{...intent,sources:false,totals:{saved:3,failed:1}}),'durable source setting persists despite runtime counter changes');
+  ok(!P.sameDiskConfig(intent,{...intent,new_since:'2026-12-12T00:00:00Z'}),'durable enrollment date change persists');
+  ok(!P.sameDiskConfig(intent,{...intent,enrollment:'tracked_and_new'}),'durable enrollment policy change persists');
   const sp={key:id+':file_source',fileId:'file_source',projectId:id,name:'source.docx',path:PA+'/'+dir+'/Sources/source.docx',expectedBytes:payload.length,attachedAt:'2020-01-01'};
   g=await guarded(V,A);d=await g.s.decideSource(sp,A);t=await g.s.beginSource(d,sp);await t.stream.write(payload);await g.s.stageSourceCommit(sp,d,sha,payload.length);await t.stream.close();await g.s.completeSource(sp,d,t,sha,payload.length);
   await g.release();loc=await V.lookupFile(root,sp.path);await loc.dir.removeEntry(loc.filename);
