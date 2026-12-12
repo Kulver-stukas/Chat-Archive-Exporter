@@ -23,17 +23,17 @@ class Dir{
  async queryPermission(){return this.granted?'granted':'prompt';}
  async isSameEntry(x){return x===this;}
 }
-function createEnvironment({sessionRecovery=false}={}){
- const fake=createFakeIndexedDB(),handles=new Map(),root=new Dir(),storage={},session={},calls=[],alarms=new Map(),downloads=[];
+function createEnvironment({sessionRecovery=false,synthetic=false}={}){
+ const fake=createFakeIndexedDB(),handles=new Map(),root=new Dir(),storage={},session={},calls=[],wireCalls=[],alarms=new Map(),downloads=[];
  let now=Date.parse('2026-11-12T02:00:00Z'),box,controller,err=null;
  const account='workspace-one',pid='g-p-11111111111111111111111111111111';
  const chat=(n,title='Chat '+n)=>({id:`aaaaaaaa-1111-2222-3333-${String(n).padStart(12,'0')}`,title,
    created:'2026-11-01T12:00:00Z',updated:'2026-11-02T12:00:00Z',projectId:pid,project:'Project test'});
- const env={root,handles,storage,session,calls,downloads,account,pid,chat,context:null,tabAvailable:true,scopeAccount:account,tabProvider:'chatgpt',scopeCurrentId:chat(1).id,resourcePayloads:new Map(),
+ const env={root,handles,storage,session,calls,wireCalls,downloads,account,pid,chat,context:null,tabAvailable:true,scopeAccount:account,tabProvider:synthetic?'fixture':'chatgpt',scopeCurrentId:chat(1).id,resourcePayloads:new Map(),
    blobs:new Map(),remote:new Map(),normalizedChats:new Map(),downloadState:'complete',prepareCalls:0,syncState:{workspaces:{},cooldown_until:0}};
  const chrome={storage:{local:{get:async k=>({[k]:structuredClone(storage[k])}),set:async x=>Object.assign(storage,structuredClone(x))},...(sessionRecovery?{session:{get:async k=>({[k]:env.sessionRead?env.sessionRead(structuredClone(session[k])):structuredClone(session[k])}),set:async x=>Object.assign(session,structuredClone(x)),remove:async k=>{delete session[k];}}}:{})},
   alarms:{get:async n=>alarms.get(n),create:async(n,x)=>alarms.set(n,x),clear:async n=>alarms.delete(n)},
-  tabs:{get:async id=>{if(!env.tabAvailable)throw Error('Missing');return {id,url:env.tabProvider==='claude'?'https://claude.ai/chat/'+env.scopeCurrentId:'https://chatgpt.com/c/'+env.scopeCurrentId,active:true,windowId:1};},query:async()=>[]},
+  tabs:{get:async id=>{if(!env.tabAvailable)throw Error('Missing');return {id,url:env.tabProvider==='fixture'?'https://fixture.example/chat/'+env.scopeCurrentId:env.tabProvider==='claude'?'https://claude.ai/chat/'+env.scopeCurrentId:'https://chatgpt.com/c/'+env.scopeCurrentId,active:true,windowId:1};},query:async()=>[]},
   runtime:{id:'test',getURL:p=>'chrome-extension://test/'+p,sendMessage:async m=>{
     if(m.type==='CAE_MANUAL_PREPARE'){env.prepareCalls++;const j=await box.ChatArchiveManualStore.get(m.jobId);
       return {ok:true,result:{url:'blob:chrome-extension://test/'+m.jobId+'-'+env.prepareCalls,filename:j.mode==='current'?'chat.md':'export.zip'}};
@@ -58,16 +58,27 @@ function createEnvironment({sessionRecovery=false}={}){
    box.ChatArchiveVaultContext={ensure:async()=>true,reconcile:async()=>true};
    box.ChatArchiveSync={isRunning:()=>false,_state:()=>env.syncState,wake(){},deferNetwork:async u=>{env.syncState.cooldown_until=u;}};
    box.ChatArchiveSyncRPC={connect:()=>{let source=null,done=false;return {close(){},async call(type,o={}){
-     calls.push({type,...structuredClone(o)});
+     wireCalls.push({type,...structuredClone(o)});
+     // Existing fault-injection tests use a logical body-read event. Retain it
+     // while recording exact transport operations separately for contract tests.
+     const logical=type==='CAE_OBSERVE_CONVERSATION'?'CAE_GET_CHAT':type;
+     calls.push({type:logical,...structuredClone(o)});
      if(type==='CAE_STATUS')return {accountId:env.scopeAccount,observed:true,providerId:env.tabProvider,currentId:env.scopeCurrentId};
      if(err){const e=err;err=null;throw e;}
-     if(env.onCall)await env.onCall(type,o);
-     if(type==='CAE_GET_CHAT'){
-       if(env.normalizedChats.has(o.chat.id))return structuredClone(env.normalizedChats.get(o.chat.id));
+     if(env.onCall)await env.onCall(logical,o);
+     if(type==='CAE_GET_CHAT'||type==='CAE_OBSERVE_CONVERSATION'){
+       const supplied=env.normalizedChats.get(o.chat.id);
        const x=env.remote.get(o.chat.id)||o.chat;
-       return {id:x.id,title:x.title,created:x.created,updated:x.updated,source:'https://chatgpt.com/c/'+x.id,projectId:x.projectId,projectName:x.project,
+       const value=supplied?structuredClone(supplied):{id:x.id,title:x.title,created:x.created,updated:x.updated,source:'https://chatgpt.com/c/'+x.id,projectId:x.projectId,projectName:x.project,
          messages:[{role:'user',content:'Prompt',time:x.created,text:'Prompt',blocks:[{type:'text',text:'Prompt'}],created:x.created},
                    {role:'assistant',content:x.body||'Response',time:x.updated,text:x.body||'Response',blocks:[{type:'text',text:x.body||'Response'}],created:x.updated}],warnings:[]};
+       if(type==='CAE_GET_CHAT')return value;
+       value.messages=value.messages.map((m,i)=>({...m,id:m.id||'fixture-message-'+i,content:typeof m.content==='string'?m.content:m.textContent||''}));
+       value.branchNode=value.branchNode||value.messages.at(-1)?.id;
+       const sourceIds=[...new Set([...value.messages.map(m=>m.sourceMessageId||m.id),value.branchNode])];
+       const O=box.CAEConversationObservation;
+       const observed=O.captureSelected({identity:{providerId:env.tabProvider,workspaceId:env.scopeAccount,kind:O.KIND,artifactId:value.id,namespace:null},chat:value,sourceIds,purpose:o.purpose});
+       return env.observationOverride?env.observationOverride(observed):observed;
      }
      if(type==='CAE_RESOURCE_READ'){const r=env.resourcePayloads.get(o.resource.id);if(!r)throw Object.assign(Error('Unavailable original'),{httpStatus:404});return structuredClone(r);}
      if(type==='CAE_CONTEXT')return structuredClone(env.context||{captured_at:'2026-11-12T02:00:00Z',projects:[],projects_complete:true,personalization:null,warnings:[]});
@@ -80,6 +91,14 @@ function createEnvironment({sessionRecovery=false}={}){
      if(type==='CAE_SOURCE_CLOSE')return {closed:true};
      throw Error('Unexpected RPC '+type);
    }}}};
+   if(synthetic){
+     const C=box.ChatArchiveProviderContracts,prior=box.ChatArchiveProviders;
+     const descriptor={id:'fixture',displayName:'Fixture',matchesUrl:url=>url?.startsWith('https://fixture.example/'),hostPatterns:['https://fixture.example/*'],bridgeFiles:[],operations:['status','observeConversation']};
+     box.ChatArchiveProviders=C.createRegistry([...prior.list(),descriptor],prior.legacy.id);
+     const d=box.ChatArchiveProviders.get('fixture');
+     box.CAEProviderJobProfiles={fixture:{descriptor:d,matches:d.matchesUrl,verified:(s,a)=>C.verifiedScope(s,'fixture',a),wire:{status:'CAE_STATUS',observation:'CAE_OBSERVE_CONVERSATION'},exportResources:'none'}};
+     box.ChatArchiveVault=undefined;box.ChatArchiveStorageProfile=undefined;box.CAEProviderStorageProfiles={};box.ChatArchiveJobProfile=undefined;
+   }
    vm.runInContext(fs.readFileSync(path.join(base,'lib/manual-jobs.js'),'utf8'),box);
    controller=box.ChatArchiveManualJobs;env.box=box;env.C=controller;env.S=box.ChatArchiveManualStore;
    return controller;
