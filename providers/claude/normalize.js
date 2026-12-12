@@ -133,6 +133,17 @@
     return c;
    }});
  }
- root.CAEClaudeNormalize={uuid,scope,conversation,current,observeConversation,label,membership,placement,fileResource,correlateLocalResources};
+ function observeSelected(raw,chat,expected,workspaceId,purpose){
+  const O=root.CAEConversationObservation||(typeof require==='function'?require('../../lib/conversation-observation.js'):null);
+  if(raw?.uuid!==expected||raw.is_temporary!==false||!Array.isArray(raw.chat_messages))fail('Conversation identity or eligibility unavailable.');
+  const activeEvidence=chat.branchNode===null?'empty_pending':chat.current?.branchSource==='pending_chain'?'pending_chain':'provider';
+  if(purpose==='download'&&chat.branchNode!==raw.current_leaf_message_uuid)fail('Active branch changed.');
+  const topology=raw.chat_messages.map(m=>({id:uuid(m?.uuid)&&m.uuid!==zero?m.uuid:null,parentId:m?.parent_message_uuid===zero?null:m?.parent_message_uuid}));
+  const ids=chat.branchNode===null?[]:O.selectPaths(topology,chat.branchNode,'selected_path').paths[0].nodes;
+  const map=new Map(raw.chat_messages.map(m=>[m.uuid,m])),known=new Set(['text','thinking','redacted_thinking','tool_use','tool_result']);
+  const leaf=map.get(chat.branchNode);if(ids.some(id=>(map.get(id)?.content||[]).some(b=>!known.has(b?.type)))||leaf?.sender!=='assistant'||leaf?.truncated||!['end_turn','stop_sequence'].includes(leaf?.stop_reason)){chat.completeness.conversation=false;chat.complete=false;}
+  return O.captureSelected({identity:{providerId:'claude',workspaceId,kind:O.KIND,artifactId:expected,namespace:null},chat,sourceIds:ids,purpose,activeEvidence});
+ }
+ root.CAEClaudeNormalize={uuid,scope,conversation,current,observeConversation,observeSelected,label,membership,placement,fileResource,correlateLocalResources};
  if(typeof module!=='undefined')module.exports=root.CAEClaudeNormalize;
 })(globalThis);

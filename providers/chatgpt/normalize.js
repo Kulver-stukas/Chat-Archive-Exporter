@@ -731,22 +731,31 @@
     const O=root.CAEConversationObservation||(typeof require==='function'?require('../../lib/conversation-observation.js'):null);
     const fail=m=>{throw Object.assign(Error(m),{code:'INCOMPLETE_CONTENT'});};
     if(!expected||(raw?.conversation_id||raw?.id)!==expected||raw.is_temporary===true||raw.is_temporary_chat===true||raw.temporary===true||raw.workspace_id&&raw.workspace_id!==workspaceId||raw.account_id&&raw.account_id!==workspaceId||!raw.mapping||!raw.current_node)fail('Conversation identity or active branch unavailable.');
-    const topology=Object.entries(raw.mapping).map(([id,n])=>({id:n?.id===id?id:null,parentId:n?.parent}));
+    const topology=observationTopology(raw);
     return O.capture({identity:{providerId:'chatgpt',workspaceId,kind:O.KIND,artifactId:expected,namespace:null},topology,active:raw.current_node,scope,
-      decode:(leaf,ids)=>{
-        const c=normalizeChat({...raw,current_node:leaf},hints),normalized=new Set(c.messages.map(m=>m.id));
-        let complete=true,visible=0,lastRole=null;
-        for(const id of ids){const m=raw.mapping[id]?.message;if(!m||m.metadata?.is_visually_hidden_from_conversation)continue;
-          const role=m.author?.role,channel=m.channel||m.author?.metadata?.channel||m.metadata?.channel||m.metadata?.message_type,recipient=m.recipient||m.metadata?.recipient||m.author?.recipient||'',type=m.content?.content_type||'';
-          if(!['user','assistant'].includes(role)||['analysis','justify','confidence','commentary'].includes(channel)||recipient&&recipient!=='all'||['thoughts','reasoning_recap','code','execution_output'].includes(type))continue;
-          visible++;lastRole=role;
-          if(!['text','multimodal_text'].includes(type)||!normalized.has(id)||m.status&&m.status!=='finished_successfully')complete=false;
-        }
-        if(!visible||lastRole!=='assistant'||raw.is_generating===true&&leaf===raw.current_node)complete=false;
-        c.completeness={conversation:complete,resources:null,metadata:null};c.resourceReferencesComplete=null;return c;
-      }});
+      decode:(leaf,ids)=>dialogueEvidence(raw,leaf,ids,normalizeChat({...raw,current_node:leaf},hints))});
   }
-  const api=Object.freeze({normalizeChat,observeConversation,iso,payloadText,normalizeMath,rewriteReferences,outsideCode,attachmentsMarkdown,
+  function observationTopology(raw){return Object.entries(raw.mapping).map(([id,n])=>({id:n?.id===id?id:null,parentId:n?.parent}));}
+  function dialogueEvidence(raw,leaf,ids,c){
+    const normalized=new Set(c.messages.map(m=>m.id));let complete=true,visible=0,lastRole=null;
+    for(const id of ids){const m=raw.mapping[id]?.message;if(!m||m.metadata?.is_visually_hidden_from_conversation)continue;
+      const role=m.author?.role,channel=m.channel||m.author?.metadata?.channel||m.metadata?.channel||m.metadata?.message_type,recipient=m.recipient||m.metadata?.recipient||m.author?.recipient||'',type=m.content?.content_type||'';
+      if(!['user','assistant'].includes(role)||['analysis','justify','confidence','commentary'].includes(channel)||recipient&&recipient!=='all'||['thoughts','reasoning_recap','code','execution_output'].includes(type))continue;
+      visible++;lastRole=role;
+      if(!['text','multimodal_text'].includes(type)||!normalized.has(id)||m.status&&m.status!=='finished_successfully')complete=false;
+    }
+    if(!visible||lastRole!=='assistant'||raw.is_generating===true&&leaf===raw.current_node||c.transient===true)complete=false;
+    const last=raw.mapping[leaf]?.message;
+    if(complete&&last?.status!=='finished_successfully'&&last?.end_turn!==true)complete=null;
+    c.completeness={...(c.completeness||{}),conversation:complete,resources:null,metadata:null};c.resourceReferencesComplete=null;return c;
+  }
+  function observeSelected(raw,chat,expected,workspaceId,purpose){
+    const O=root.CAEConversationObservation||(typeof require==='function'?require('../../lib/conversation-observation.js'):null);
+    if((raw?.conversation_id||raw?.id)!==expected||raw.is_temporary===true||raw.is_temporary_chat===true||raw.temporary===true||raw.workspace_id&&raw.workspace_id!==workspaceId||raw.account_id&&raw.account_id!==workspaceId||!raw.mapping||!raw.current_node||chat.branchNode!==raw.current_node)throw Object.assign(Error('Conversation identity or active branch unavailable.'),{code:'INCOMPLETE_CONTENT'});
+    const ids=O.selectPaths(observationTopology(raw),raw.current_node,'selected_path').paths[0].nodes;
+    return O.captureSelected({identity:{providerId:'chatgpt',workspaceId,kind:O.KIND,artifactId:expected,namespace:null},chat:dialogueEvidence(raw,raw.current_node,ids,chat),sourceIds:ids,purpose});
+  }
+  const api=Object.freeze({normalizeChat,observeConversation,observeSelected,iso,payloadText,normalizeMath,rewriteReferences,outsideCode,attachmentsMarkdown,
     attachmentReferences,safeSandboxPath,mapSandboxLinks,payloadTextWithoutFiles,writingDocuments,turnDocuments,nativeResearchMarkdown});
   root.ChatArchiveChatGPTNormalize=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

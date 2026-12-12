@@ -1,0 +1,23 @@
+{
+  "version": "0.2.2.49",
+  "versionName": "0.2.2 rev.12.11.1 — Contract Capture",
+  "runtimeCount": 170,
+  "changes": {
+    "lib/conversation-observation.js": {
+      "rev1211": "69b2c377579759b5a6bf39bef07b5811c4fb7be5fc61bcf4341741e03e665e7e",
+      "candidate": "9fe19576b70c9bf8bbd9c33ed3e504b89961a0350a58ca7ae9e20fe4b924675a"
+    },
+    "providers/chatgpt/normalize.js": {
+      "rev1211": "0a7f96201bb43b3b11d555136249d096ba87fc072293204b701a2780737bc21d",
+      "candidate": "9ba234684cd9f343b1601d577a2856843afede061a66a9e2ec9201c867189d2c"
+    },
+    "providers/claude/normalize.js": {
+      "rev1211": "9471c69c8567d78ee335f1ecad7c2800cae8b5498128705c8089f962fc43ff25",
+      "candidate": "81d4fa09501e7b78c55326b6d1dae07ff7d0e0d30ae1720d3e5c00025b77b6cc"
+    },
+    "lib/csd-artifact.js": {
+      "rev1211": null,
+      "candidate": "760940b4eed34cfaa919d540561fe746db74a03455db21d71db32dc28713a6ae"
+    }
+  }
+}
