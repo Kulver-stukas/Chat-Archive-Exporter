@@ -623,3 +623,7 @@ Future scope; delivery revision open. Add a format choice to manual download of 
 - [x] Bounded explicit reconciliation of verified completed/superseded receipts. Preserve ambiguous receipts and payloads; verify field recovery on a disposable copy of the affected Vault.
 - [x] #16: dedicated Schedules view, normalized read-only recurrence display, advanced saved task fields, exact instructions/rule, separate `_schedules.md` and configuration ZIP. Actual Next run availability and remaining Personalization audit are open. No provider task mutations.
 - [ ] Authenticated UAT on Free/Business, physical cross-profile writer interruptions, remaining ten historical regression failures, whole-Project lifecycle and reviewed v1 retirement. Keep #18 deferred.
+
+## Rev.12.9 — independent dialogue coverage (#43)
+
+Core dialogue vs optional coverage, status separation, semantic no-op and safe observed archive advancement. Keep authenticated QA-0024, QA-0023 real scale/interruptions, full ChatGPT observation-path convergence, independent resource retry, historical evidence retention and per-job report journal migration open. Native retrieval remains #40. No rev.12 gate closure by this checkpoint alone.

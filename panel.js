@@ -751,7 +751,7 @@ function startLegacyPanel() {
   }
   function providerState(c){return c.localOnly?(c.deleted?'deleted':'unavailable'):state.listSource!=='live_api'?'unknown':c.archived?'archived':'active';}
   function chatIntegrity(c){const e=state.chatVaultEvidence;return e&&e.dir===state.directory&&e.context===contextGeneration&&e.value?.account_id===state.scope?.accountId&&e.value.records?.[c.id]?(e.value.integrity?.[c.id]||'unverified'):null;}
-  function chatProjection(c){const p=CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)}),delivery=chatDelivery(c);return {...p,integrity:chatIntegrity(c),captureComplete:state.chatVaultEvidence?.value?.captureComplete?.[c.id]??null,selectable:!!delivery,note:p.note+(delivery==='local'?' · ZIP: saved Markdown only':'')};}
+  function chatProjection(c){const p=CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)}),delivery=chatDelivery(c);return {...p,integrity:chatIntegrity(c),captureComplete:state.chatVaultEvidence?.value?.captureComplete?.[c.id]??null,captureCoverage:state.chatVaultEvidence?.value?.captureCoverage?.[c.id]??null,selectable:!!delivery,note:p.note+(delivery==='local'?' · ZIP: saved Markdown only':'')};}
   function filteredChats(){return CAEArchiveViews.chatFilter(visibleWorkspaceChats(),chatProjection,CAEArchiveViews.chatFilters());}
   function refreshSelectionUi(){
     const ids=filteredChats().filter(c=>chatDelivery(c)).map(c=>c.id),v=U.selection(ids,state.selected);

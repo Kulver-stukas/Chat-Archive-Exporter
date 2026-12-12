@@ -90,3 +90,7 @@ A root `.obsidianignore` may be created once during authorized guarded workspace
 ### Hierarchical service journals (rev.12.8)
 
 [Vault service journals v1](docs/specifications/vault-service-journal-v1.md) extends the internal v2 service layer with versioned notebooks and immutable journal segments for Writer transactions. It preserves legacy packs and required loose evidence. This is a Vault v3 design component, not canonical v3 migration. Enable only after all participating writers/readers are compatible or stopped. Every future accumulating service stream requires an explicit compaction/retention policy.
+
+### Rev.12.9 dialogue preservation evidence
+
+The observed archive path can add a `capture_preservation_v1` frontmatter digest witness; older files remain readable and exact identical legacy captures need no rewrite. The guarded writer may retain an exact verified prior revision as indexed metadata in `_Snapshots/PreservedCoverage/<conversation-id-digest>/<sha256>.md` before advancing positively newer complete dialogue with optional evidence loss/uncertainty. These are historical evidence, not additional active conversations. See `docs/specifications/dialogue-coverage-v1.md`. No automatic deletion of unique evidence or Vault v3 activation.

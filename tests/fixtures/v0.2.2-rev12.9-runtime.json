@@ -1,0 +1,51 @@
+{
+  "version": "0.2.2.46",
+  "versionName": "0.2.2 rev.12.9 (Beta - Independent Dialogue and Resource Coverage)",
+  "runtimeCount": 167,
+  "changes": {
+    "contracts/status.js": {
+      "rev128": "ea64cd83ecce2a187380447d62d5405ca3ca57a3600d1fdba3cafd0ef8b56daf",
+      "candidate": "b4169e91e3f48531291971a32891f9b383c4ef59399f71baf8d96773b7c5ac8a"
+    },
+    "contracts/storage-status.js": {
+      "rev128": "2ea53fd8b2d7abee20048e848381cc0a7d1a4999eb7add23567b52110c577951",
+      "candidate": "fac685494c6def5e3841c68dc46e011eaa3e694a37ad3c887baf7be8d708cdb5"
+    },
+    "lib/archive-job-diagnostics.js": {
+      "rev128": "974ae1241a4d8c93fb2d9697a7d704a56f7ebe1677fe28fcea7520cb85dd6ee8",
+      "candidate": "f9806f5f464c5084bdf0d3c4a658497bff043880443ec5013e3bdabb9a51b2e1"
+    },
+    "lib/archive-storage-port.js": {
+      "rev128": "c4448494ea12748258aabbeea9ae79080d7e6ed5d0c5330297dfd496ab6dee95",
+      "candidate": "a03b5c3f70ee88ac4ea0e6caa5ddf2daa8a99f32eacdda2a4817e9f1402d124a"
+    },
+    "lib/vault.js": {
+      "rev128": "faab5b5dba086737a57643a64cb2015d0e42968eea5de7b43b43280650b98730",
+      "candidate": "4173de11b86c35ae12a4dd9fe64ed2de56043488f704108ab1a9a61e54e0531d"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev128": "cb4c469c1485be2dbc819a9bc41e4eb26bacb3a9a8ea9e8c8a280ff9d3fa1fe7",
+      "candidate": "f88ae3485638a3c282de1a4d5e6523ac927b7649cc9dfeb66f0b53d58e25fd32"
+    },
+    "manifest.json": {
+      "rev128": "e1d808c17cfbfcaf8d4f05b233a69696b663a584c48baf8219c6c1f5b50f5d2a",
+      "candidate": "1fe58e27512daa1abbff3d35c806d43a846962f94630b4e204da7cf6e118d1c7"
+    },
+    "panel.js": {
+      "rev128": "a43a4b7f8d848cb7ce38c9a68c42fd00d5d04033cbccd27602d22d13e02b872d",
+      "candidate": "7b9249f9d7ecbb924b42c85869b037d31c54c256665c606af765b64ad9aa2a69"
+    },
+    "ui/archive-views.js": {
+      "rev128": "0fa8558360e1cda68faeda1084e2db492cdfda442e54195832dd7ecf11c36513",
+      "candidate": "0858de51470ff08818264011f583d14d6a8a8acc590907e3d38215b5c4ba75ed"
+    },
+    "ui/provider-shell.js": {
+      "rev128": "5fa5169ca8183ce51f50f8c892dd631956994c456869aa7a954b10afa6046751",
+      "candidate": "30d3eb7aef8e906e4c6a2de03acf3c7d9577514f65e84c6ce1a96b94230ba537"
+    },
+    "ui/worker-ui.js": {
+      "rev128": "8aa3fc32adceff287891bfd4c486144ae015a9ea756f5e2e411120f83eb3b110",
+      "candidate": "dfae9388f411dd591a58c8f8fcdbd8df74b9244cc239a0471635630b86ee9931"
+    }
+  }
+}

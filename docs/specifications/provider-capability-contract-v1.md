@@ -261,3 +261,7 @@ The JSON Schema remains structural validation; passing it alone does not admit a
 Contributors may propose a new feature ID or report a gap with its semantics, evidence, common behavior, dependencies, safety implications and tests. Do not change the common engine merely to mirror a provider-specific UI or private API. Where a feature genuinely cannot be expressed, extend the public vocabulary through a reviewed compatible revision. Keep the specification, schema, feature catalog and tests in sync. Do not expand support claims without evidence.
 
 Acceptance of a real adapter remains subject to host/permission review, appropriate code licensing, scoped read/normalization evidence, common-runtime regression, authenticated UAT and Vault Integrity. Additional real-provider research is permitted independently of architecture completion. Shipping additional adapters remains gated on the completed common runtime, Vault v3, ChatGPT-only production qualification and the full mandatory release baseline for all three additional providers.
+
+## Dialogue coverage and revision policy (rev.12.9)
+
+[Dialogue coverage contract v1](dialogue-coverage-v1.md) defines the mandatory prompt/answer core, independent optional evidence, current/partial status semantics and preservation rules. No new capability IDs or permission grants.

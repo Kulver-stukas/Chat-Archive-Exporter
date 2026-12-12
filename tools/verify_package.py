@@ -1,6 +1,7 @@
 """Verify actual CI ZIPs; optionally start each as an unpacked MV3 extension."""
 import argparse
 import json
+import os
 import re
 import tempfile
 import zipfile
@@ -152,6 +153,7 @@ def smoke(archive, prefix, manifest):
         with sync_playwright() as p:
             context = p.chromium.launch_persistent_context(
                 str(Path(tmp) / 'profile'), channel='chromium', headless=True,
+                executable_path=os.environ.get('CAE_CHROMIUM_PATH') or None,
                 args=['--disable-extensions-except=' + str(extension), '--load-extension=' + str(extension)])
             try:
                 worker = next((w for w in context.service_workers if w.url.startswith('chrome-extension://')), None)
@@ -172,6 +174,20 @@ def smoke(archive, prefix, manifest):
                 page.wait_for_function('expected => document.querySelector(".version")?.textContent === expected', arg=expected, timeout=15000)
                 assert not errors, errors
                 print(f'PASS {archive.name}: actual MV3 service worker and panel version', flush=True)
+                coverage = page.evaluate("""() => {
+                    const S = globalThis.CAEStorageStatus, A = globalThis.CAEStatusContract;
+                    const chat = {currency:'current', integrity:'verified', captureComplete:false,
+                        captureCoverage:{conversation:true,resources:false}};
+                    const poll = {enabled:true,status:'idle',alarmArmed:true,activeCaptureConflicts:1,
+                        captureConflictDetails:[{id:'one',code:'LOCAL_EDIT'}],resourceActionRequired:0};
+                    return {current:S.chatKey(chat), note:S.coverageNote(chat),
+                        truncated:S.chatKey({...chat,captureCoverage:{conversation:false}}),
+                        idle:A.fromPolling(null,poll).activity.code,
+                        blocked:A.withVaultAccess(A.fromPolling(null,poll),'denied').activity.code};
+                }""")
+                assert coverage == {'current':'current','note':'Resources not fully archived',
+                                    'truncated':'partial_update','idle':'IDLE','blocked':'ATT'}, coverage
+                print('PASS independent dialogue and monitor status contracts in MV3 panel', flush=True)
                 writer_receipt_smoke(worker)
                 service_journal_smoke(worker)
             finally:

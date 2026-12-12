@@ -2,11 +2,11 @@
  * localized strings. Only this catalog owns list labels and explanations. */
 (function(root){'use strict';
  const entries={
-  current:['up to date','success','Current provider revision; local file verified in the last bounded sample. Not a full Vault audit.'],
+  current:['up to date','success','Current archived dialogue revision; local file verified in the last bounded sample. Resource coverage is separate. Not a full Vault audit.'],
   saved:['saved','success','Indexed local copy present. File inventory may have checked size only, not its checksum.'],
   local_edit:['local edit','warning','Local file differs from indexed bytes.'],
   file_missing:['file missing','danger','Indexed file is absent.'],
-  partial_update:['partial update','warning','Saved revision has incomplete capture coverage.'],
+  partial_update:['partial update','warning','Dialogue capture is incomplete or its completeness is not independently established.'],
   update_available:['update available','warning','Saved revision differs from the last conversation list.'],
   unchecked:['indexed · unchecked','neutral','Indexed file has not been verified in this bounded sample.'],
   checking:['checking…','neutral','Checking local file integrity.'],
@@ -30,8 +30,18 @@
   if(Object.hasOwn(integrity,p.integrity))return integrity[p.integrity];
   if(restored)return 'restored';
   if(p.currency==='current'&&p.integrity!=='verified')return 'unchecked';
-  if(p.integrity==='verified'&&p.captureComplete===false&&p.currency!=='outdated')return 'partial_update';
+  if(p.integrity==='verified'&&p.currency!=='outdated'&&(p.captureCoverage?.conversation===false||p.captureComplete===false&&p.captureCoverage?.conversation!==true))return 'partial_update';
   return ({current:'current',outdated:'update_available',saved:'saved',missing:'not_saved'})[p.currency]||(p.unavailable?'unavailable':null);
+ }
+ function coverageNote(p){
+  if(p.integrity!=='verified'||p.captureCoverage?.conversation!==true)return '';
+  const c=p.captureCoverage,notes=[];
+  if(c.references===false)notes.push('Resource references incomplete');
+  if(c.inventory===false)notes.push('Resource inventory incomplete');
+  if(c.resources===false||c.originals===false)notes.push('Resources not fully archived');
+  if(c.metadata===false)notes.push('Metadata incomplete');
+  if(!notes.length&&p.captureComplete===false)notes.push('Additional capture coverage incomplete');
+  return notes.join(' · ');
  }
  function fileKey({local,eligible,conflict=false,failed=false,sourceVerified=false,sourceUnverified=false,source=false,unavailable=false}={}){
   if(conflict)return 'conflict';
@@ -43,5 +53,5 @@
   if(eligible)return 'not_saved';
   return source?'source':unavailable?'unavailable':null;
  }
- const api=Object.freeze({catalog,get,chatKey,fileKey});root.CAEStorageStatus=api;if(typeof module!=='undefined')module.exports=api;
+ const api=Object.freeze({catalog,get,chatKey,coverageNote,fileKey});root.CAEStorageStatus=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
