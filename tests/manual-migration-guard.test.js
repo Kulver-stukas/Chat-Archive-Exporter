@@ -41,7 +41,7 @@ const run=async function runMigrationGuardRegression(source,baseline=null){
         if(state.failReport){state.failReport=false;throw error('VAULT_GUARD_UNAVAILABLE','Injected interrupted report write');}
         reports.push(JSON.parse(body));return {};
       }};
-    const root={ChatArchiveProviders:{legacy:{id:'chatgpt'},isLegacyUrl:()=>true},
+    const root={ChatArchiveManualStore:S,ChatArchiveVault:V,ChatArchivePaths:{createLayout:()=>({prefix:PREFIX})},ChatArchiveProviders:{legacy:{id:'chatgpt'},isLegacyUrl:()=>true},
       ChatArchiveJobProfile:{normalizedItem:x=>x,layout:()=>({}),addProject:()=>{}},
       ChatArchiveSync:{isRunning:()=>false,inspect:async()=>({enabled:false}),_state:()=>({workspaces:{}})},
       ChatArchiveLibraryJobs:{inspect:async()=>({enabled:false})},

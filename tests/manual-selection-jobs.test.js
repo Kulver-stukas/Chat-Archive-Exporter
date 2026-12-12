@@ -86,7 +86,8 @@ const mdEntry=async(e,id)=>(await e.S.entries(id)).find(r=>r.entryId.startsWith(
 
   // Stop before any snapshot must not start a provider call or create a download.
   e=createEnvironment();chat=snapshot(e);o=options(e,'job-selection-stop-before-12345',chat);await e.submit(o);
-  await e.C.cancel(o.requestId);e.reload();j=await e.drain();assert.equal(j.status,'cancelled');assert.equal(e.calls.length,0);assert.equal(e.downloads.length,0);
+  const acceptedCalls=e.wireCalls.length;assert(e.wireCalls.every(c=>c.type==='CAE_STATUS'),'acceptance performs only scope verification');
+   await e.C.cancel(o.requestId);e.reload();j=await e.drain();assert.equal(j.status,'cancelled');assert.equal(e.wireCalls.length,acceptedCalls,'stop before capture must not add provider requests');assert.equal(e.downloads.length,0);
 
   // Stop while GET_CHAT is in flight may retain that snapshot, but reads no originals.
   e=createEnvironment();e.downloadState='in_progress';chat=snapshot(e);o=options(e,'job-selection-stop-snapshot-12345',chat);await e.submit(o);

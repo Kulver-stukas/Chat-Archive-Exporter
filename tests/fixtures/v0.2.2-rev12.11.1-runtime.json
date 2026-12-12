@@ -5,7 +5,7 @@
   "changes": {
     "lib/conversation-observation.js": {
       "rev1211": "69b2c377579759b5a6bf39bef07b5811c4fb7be5fc61bcf4341741e03e665e7e",
-      "candidate": "b2025f1f04cb5788ce41e62ec8b0df7380cad9c611ebebbc94501ded15a75c26"
+      "candidate": "997585909060513022c428ac41a07ca5b1592896c21a8fd14cbad98623e2289a"
     },
     "providers/chatgpt/normalize.js": {
       "rev1211": "0a7f96201bb43b3b11d555136249d096ba87fc072293204b701a2780737bc21d",
@@ -69,7 +69,7 @@
     },
     "lib/paths.js": {
       "rev1211": "b6265a901ad9014efd5d255026f2d8875e6219cc3136fd4cd8772c6b5fa773b3",
-      "candidate": "3e0d1139e93c9fb67039f1d8f08cfb1fdc54ee887b45fe1a04ddeb010f647da9"
+      "candidate": "e86fdf4c1100724028a83edef467448111877460a76ceaf9f6033c756d99f40a"
     },
     "lib/archive-job-diagnostics.js": {
       "rev1211": "f9806f5f464c5084bdf0d3c4a658497bff043880443ec5013e3bdabb9a51b2e1",
@@ -78,6 +78,10 @@
     "lib/manual-attachments.js": {
       "rev1211": "e4dcc4fa10287c8eccf565c2d8fcb87ca28967eba3732b838566e317929c67e5",
       "candidate": "85a4000cb5b94b9e3ad1653e1313a2aaa77d7a2004145a296d306235623cd19e"
+    },
+    "lib/manual-store.js": {
+      "rev1211": "9f54ce37c6238375de4b254dc9ffc0f6d291507c3f30ee34dd2ac96a27440eaf",
+      "candidate": "a3245586fc22ec5da47c2f61da1e20c4c3536cac589c59a748da076f6631b7aa"
     }
   }
 }
