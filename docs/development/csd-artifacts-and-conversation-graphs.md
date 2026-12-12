@@ -14,6 +14,27 @@ On development commit `4eef2130` (0.2.2.47), the [ChatGPT normalizer](../../prov
 
 A local synthetic check passed each normalizer a question Q and two answers A and B. With A selected and timestamps held constant, changing only B left the serialized CSD, semantic hash and Markdown identical for both adapters. Selecting B changed the hash. This characterizes the current pipelines on controlled inputs. A provider response containing a mapping does not prove access to all branches, bodies or original files.
 
+## Incremental compatibility
+
+**CSD is CAE's internal JSON representation for arbitrary data connected by typed hyperlinks.** A conversation is one content type. A document, image or future type can use the same addressing and extension rules. Keep a portable, documented format so independent tools can read it offline. The format's expressiveness does not expand what CAE may collect.
+
+Keep a small stable core for format identification, scoped identity, typed elements, addresses and links. Links can target an element of this document or a qualified artifact, revision or element elsewhere. A module interprets the types it understands. A link never grants permission to fetch data or execute code. New optional types can be added independently without requiring every consumer to change. Use stable, collision-resistant type names and declare extension versions separately from core and Vault versions. Adding an optional relation must not require a new core version. An extension cannot redefine existing fields or change the meaning of their absence.
+
+For example, a future annotation module could link a note to a message. A transcript renderer can display the message without opening the note. After an older editor renames the document, the annotation module must still find the note attached to the same message.
+
+| Reader or operation | Expected behavior |
+| --- | --- |
+| New reader, old document (backward compatibility) | Keep the old interpretation and hash rules. Missing later data stays unobserved. Reading alone never upgrades an archive. |
+| Older compatible reader, newer optional extension (forward compatibility) | Skip the unknown meaning or traversal. Continue reading the known content and retain the original element, payload, address, order and links. A linear renderer may ignore a future layout hint without losing the conversation. |
+| Unknown requirement for this operation | Degrade only the affected operation. If the selected path depends on an unknown rule, do not invent a transcript or certify completeness. An unsupported core cannot be treated as a compatible extension. |
+| Recognized link with an unavailable target | Preserve the unresolved reference and its evidence. A broken required local address or a failed integrity check remains an error even when a consumer ignores a link's meaning. |
+
+**Preserve on write.** Ignoring an optional link is a rule for interpretation. A canonical read–modify–write, provider refresh, checkpoint replay or migration must retain opaque extensions and their targets. If an older writer cannot preserve them or verify the required integrity rules, leave the original intact and report the limitation. An unsupported link may still keep a resource in use. Do not infer that it is safe to purge. A deliberately selected export is a separate projection and may include only authorized, in-scope data.
+
+**Integrity.** Define how the common layer covers opaque data even when a renderer skips it. Keep committed byte integrity independent of semantic comparison. A content-bearing extension must affect the appropriate semantic revision. A presentation hint may leave provider semantics unchanged. If the comparison rules are unsupported, return unknown and preserve the prior revision.
+
+**Baseline and test.** In a synthetic check on `6dd43867`, semantic v2 retained an unfamiliar relation between valid addresses through parse and serialization. An unknown section or semantic version failed validation. An extra top-level field survived but did not affect the semantic hash. These results do not establish general compatibility. In 12.11 define the extension boundary and test both reader directions. In 12.12 and 12.14–12.15 run a new writer → older reader editing a known field → new reader test. Verify the unknown payload and links survive, or the unsafe write is rejected without altering the source. Repeat at rev.15, including an unsupported required rule, a broken link and a selection that excludes the linked content.
+
 ## One canonical document per independent provider artifact
 
 Plan one canonical `.csd.json` document per independent provider artifact in Vault v3. Use a common versioned envelope with typed content. The logical key includes provider, verified account/workspace, artifact kind and stable provider ID within its actual namespace. Keep revision, occurrence, branch selection and physical placement separate. A path, matching title, timestamp or byte hash cannot establish shared identity.
