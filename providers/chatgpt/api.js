@@ -482,6 +482,14 @@
     const chat=await getChat(item,expectedAccountId,{currentView:true});
     check(await status(true));return chat;
   }
+  async function observeConversation(item,expectedAccountId,options={}){
+    const scope=options.scope??'selected_path',check=s=>{if(!expectedAccountId||!ChatArchiveProviders.verified(s,expectedAccountId)||options.requireCurrent===true&&s.currentId!==item?.id)throw Object.assign(Error('Conversation or workspace changed.'),{code:'WORKSPACE_CHANGED'});};
+    if(!item?.id||!/^[a-zA-Z0-9-]{10,100}$/.test(item.id)||!['selected_path','observed_graph'].includes(scope))throw Object.assign(Error('Invalid observation request.'),{code:'OBSERVATION_SCOPE'});
+    check(await status(true));
+    const raw=await getJSON('/backend-api/conversation/'+encodeURIComponent(item.id),0,{expectedAccountId,verifyFreshScope:true});
+    const result=ChatArchiveChatGPTNormalize.observeConversation(raw,item.id,expectedAccountId,{scope,hints:{id:item.id,origin:location.origin}});
+    check(await status(true));return result;
+  }
   async function sourceLocation(fileId, projectId, expectedAccountId, signal, background = false) {
     if (!/^file[_-][a-zA-Z0-9_-]{1,120}$/.test(fileId || '') || !/^g-p-[a-zA-Z0-9-]{1,120}$/.test(projectId || ''))
       throw new Error('Invalid source/project identifier.');
@@ -1016,7 +1024,7 @@
     }
   }
 
-  const operations = { status, listAll, getChat, readCurrent, getWorkspaceSnapshot, sourceLocation, backgroundPage, libraryInventory, libraryPage, assetLocation, attachmentLocation, conversationLifecycle };
+  const operations = { status, listAll, getChat, readCurrent, observeConversation, getWorkspaceSnapshot, sourceLocation, backgroundPage, libraryInventory, libraryPage, assetLocation, attachmentLocation, conversationLifecycle };
   // Legacy wire facade; no HTTP client or credential is exposed by it.
   window.ChatArchiveApi = operations;
 })();

@@ -22,6 +22,46 @@
     "lib/conversation-package.js": {
       "rev1210": "fb9fb79aae0fe60c06794e87615f43c1cf58385b91394a9b7c92b52640e7fb3f",
       "candidate": "3aa81d9b3566a9869f54330268a41befe9115a896270e67ba45e8fd48aecb2c7"
+    },
+    "contracts/provider.js": {
+      "rev1210": "44fb6771c98d77a7489668c20c8bc4bb0189151178c1286aed2ab97876a5b330",
+      "candidate": "c11f6b07b9409fb85e8e6fe3e94eacfdd25b7d07057c0d7e577ef5e347b8a5d1"
+    },
+    "providers/chatgpt/descriptor.js": {
+      "rev1210": "21d99bc07257caa7e91443d58fb2930f393c664c27f1a92e076e3d902cb211a2",
+      "candidate": "3514fb79c1ad87db498d547628420f15f20f7136eb70dfa19b59bc19ac8c42af"
+    },
+    "providers/claude/descriptor.js": {
+      "rev1210": "61d10869efb2de4c1ccd92051859f6624c62c8c08783698155c03c29589cd514",
+      "candidate": "2f6506eff8825dadeb0dd43fc41ebce84ab1be3332a504131ee4c64033b6ad34"
+    },
+    "providers/chatgpt/api.js": {
+      "rev1210": "30a7df20e91cf535c42ae7ee6cd0db00eb6800c006d6153e2786a5eb786d60cf",
+      "candidate": "e7320bdf3c765e2a12ef032de5ef8639107f37ac4c55cf070680e1b610afaa10"
+    },
+    "providers/claude/api.js": {
+      "rev1210": "1b789a922246a7644c48166031f979f42add296eb3db4749177e7d98515a9d12",
+      "candidate": "e857c7dffcc17c1965b96bb75b900e3e02978fd6d6f441c6dd7a194c06b440d3"
+    },
+    "content.js": {
+      "rev1210": "489a21aa38a4f88783525d2ad6825afc0d6b676d7b6496412d890eafae1edff1",
+      "candidate": "c9b2c98a6bb5fcd8195b509544c4642d379c3af66577c1bcd1eb7d6d39bbc72c"
+    },
+    "lib/provider-read-bridge.js": {
+      "rev1210": "d5ca0cb22d3bf4bb05c11dc24b1693afc498f1799e1fcd62055be5cf7341b6ed",
+      "candidate": "c200e409bf3d73a365ed55482cc74fb7ec3d29ae8a63cca6ce4d5c35a97d1e0b"
+    },
+    "providers/chatgpt/job-profile.js": {
+      "rev1210": "b686b90859b53a7cab94abb4a0bdeb55e38e867b0556ab3fe0b80af1447f36da",
+      "candidate": "5991e316e87e4bdbee35c890013a1267ac856ef42fe1822e3b0ca2855344c88b"
+    },
+    "providers/claude/job-profile.js": {
+      "rev1210": "ca50bc3943a69bd9f4f6cd0f86232806243c34c390c0723e6056e605973b8564",
+      "candidate": "8f9aeefeea27b72adcdd883e7404f43617c0256653a881614e649acc7191688d"
+    },
+    "manifest.json": {
+      "rev1210": "93bb2ae27db259e3c6390398d6f891c94aec4e4ab4725dbc8fa2fbfd5965ef9e",
+      "candidate": "c633dc2d3fbcc349aecd4d2d7a4d46706f1345127db36016beefffadbec1e673"
     }
   }
 }
