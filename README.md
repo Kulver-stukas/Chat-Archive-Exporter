@@ -4,7 +4,7 @@
 
 CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep your archive in a folder you choose (including an Obsidian Vault), rather than in a developer-operated cloud library. The published extension supports ChatGPT. This development branch includes Claude for engineering and QA; Gemini and Grok research prototypes are not public support claims.
 
-> **Current engineering checkpoint: 0.2.2.44 / rev.12.7.1 — Writer Receipt Round-trip Fix (candidate).** The accepted 2026-12-11 sequence is rev.13 monitoring/lifecycle, rev.14 common UI, rev.15 architecture validation, then Vault v3 and a ChatGPT-only production release. The later four-provider release requires Claude, Gemini and Grok to pass the same mandatory minimum, including opt-in automatic background monitoring. See the [roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) and [release qualification](docs/development/multi-provider-release-qualification.md). Store 0.2.1.2 is the last legacy ChatGPT-only production build; GitHub v0.2.0.29 is the separate stable developer reference. After rev.12 acceptance a GitHub-only developer release may follow, without a Store submission.
+> **Development checkpoint 0.2.2.47 / rev.12.10, under review.** The [delivery plan](docs/development/vault-v3-and-multi-provider-plan.md) moves Vault v3 development ahead of common monitoring. Test archives and the Gemini and Grok adapter trials stay in development. Existing users retain Vault v2 until verified migration and explicit activation. The planned Store sequence is ChatGPT only, then all four providers after [joint qualification](docs/development/multi-provider-release-qualification.md). Store 0.2.1.2 and GitHub v0.2.0.29 remain separate release references.
 
 > Historical development checkpoint **0.2.3 rev.4 (0.2.2.12)**: a shared Current Conversation controller for ChatGPT and Claude, independent of archive monitoring; read-only in-progress Claude messages; separate Current and monitor activity subscriptions. Passive Claude completion-request events trigger fresh verification. Adds the `webRequest` permission without expanding hosts. Archive settlement/backoff protections remain; native Frame artifacts/canvas and automatic Claude deletion/restoration are deferred. See [candidate notes](release-notes/v0.2.2.12.md). The historical GitHub release reference is 0.2.0.29.
 
@@ -57,7 +57,7 @@ CAE is not affiliated with OpenAI. Use it only where you are authorized to archi
 
 ## Development and releases
 
-- [Current roadmap](docs/development/0.2.2-architecture-completion-roadmap.md), [mandatory provider qualification and release profiles](docs/development/multi-provider-release-qualification.md), and [engineering backlog](TODO_v0.2.md)
+- [Vault v3, migration and Chrome Web Store plan](docs/development/vault-v3-and-multi-provider-plan.md), [architecture roadmap](docs/development/0.2.2-architecture-completion-roadmap.md), [provider qualification](docs/development/multi-provider-release-qualification.md) and [engineering backlog](TODO_v0.2.md)
 - [Architecture](ARCHITECTURE_v0.2.0.md) and [Vault Schema v2](VAULT_SCHEMA_V2.md)
 - [RC4 notes](release-notes/v0.2.0.21.md), [Changelog](CHANGELOG.md) and [Release procedure](RELEASING.md)
 - [Historical README](README-history.md) (historical descriptions, not current feature claims)
