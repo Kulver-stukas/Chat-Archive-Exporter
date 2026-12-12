@@ -87,7 +87,9 @@ const run=async function runCommonWriterFixture(code){
   ok(canonicalFixtureConflict.status==='conflict'&&canonicalFixtureConflict.code==='LOCAL_EDIT','common writer protects locally edited chat');
   ok(await getText(cp)===editedCanonicalFixture,'local edit preserved');
   loc.handle.data[loc.handle.data.length-1]^=1; // restore exact indexed fixture bytes
-  ok((await chat('provider authoritative')).status==='saved','verified original permits normal provider refresh');
+  const unordered=await chat('provider authoritative');ok(unordered.code==='REVISION_ORDER_UNVERIFIED'&&(await getText(cp))===md(cid,'original'),'same-time changed body cannot replace a verified predecessor');
+  const newer='2026-11-21T01:02:03Z';ok((await chat('provider authoritative',newer)).status==='saved','positively newer provider revision may advance');
+  const predecessor=Object.values((await V.readIndex(root,PA,A)).metadata).find(x=>x.path.includes('/PreservedCoverage/'));ok(!!predecessor&&(await getText(predecessor.path))===md(cid,'original'),'exact predecessor bytes retained before refresh');
   ok((await getText(cp)).endsWith('provider authoritative'),'provider refresh updates intact tracked chat');
   await chat('old','2026-10-01T00:00:00Z');
   ok((await getText(cp)).endsWith('provider authoritative'),'older provider revision does not overwrite');

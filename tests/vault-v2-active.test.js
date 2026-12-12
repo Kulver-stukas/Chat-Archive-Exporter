@@ -90,7 +90,9 @@ const run=async function runCommonWriterFixture(code){
   ok(conflict.status==='conflict'&&conflict.code==='LOCAL_EDIT','common writer protects locally edited chat');
   ok(await getText(cp)===edited,'local edit preserved');
   loc.handle.data[loc.handle.data.length-1]^=1; // restore original fixture bytes
-  ok((await chat('provider authoritative')).status==='saved','verified original permits normal provider refresh');
+  const unordered=await chat('provider authoritative');ok(unordered.code==='REVISION_ORDER_UNVERIFIED'&&(await getText(cp))===md(cid,'original'),'same-time changed body cannot replace a verified predecessor');
+  const newer='2026-11-21T01:02:03Z';ok((await chat('provider authoritative',newer)).status==='saved','positively newer provider revision may advance');
+  const predecessor=Object.values((await V.readIndex(root,PA,A)).metadata).find(x=>x.path.includes('/PreservedCoverage/'));ok(!!predecessor&&(await getText(predecessor.path))===md(cid,'original'),'exact predecessor bytes retained before refresh');
   ok((await getText(cp)).endsWith('provider authoritative'),'provider refresh updates intact tracked chat');
   await chat('old','2026-10-01T00:00:00Z');
   ok((await getText(cp)).endsWith('provider authoritative'),'older provider revision does not overwrite');
@@ -106,7 +108,7 @@ const run=async function runCommonWriterFixture(code){
   ok(moved.original_path===cp&&moved.deletion_evidence==='user_confirmed'&&moved.deleted_observed_at===deletedAt,'trash evidence indexed');
   ok((await getText(trashPath)).endsWith('provider authoritative'),'body retained in Trash');
   ok(V.trashInfo(PA,trashPath,await V.readChatHeader(await (await V.lookupFile(root,trashPath)).handle.getFile()))?.original_path===cp,'trash reconstructable from header');
-  await chat('provider authoritative');
+  await chat('provider authoritative',newer);
   ok(!await V.lookupFile(root,trashPath)&&!!await V.lookupFile(root,cp),'reappearing provider chat reconciles same ID');
   ok(!(await g.s.useWorkspace(PA,A)).chats[cid].deletion_evidence,'live chat clears deletion status');
   loc=await V.lookupFile(root,PA+'/_project.md');loc.handle.data=encode('edited');
