@@ -15,7 +15,7 @@ The [mandatory QA handoff rules](QA-operator-and-destructive-scope.md) require a
 | QA-0024A | [QA-0024A-Dialogue-Coverage-and-Write-Economy](QA-0024A-Dialogue-Coverage-and-Write-Economy.md) | Issued 0.2.2.46 instruction recovered from conversation export; two private fixture IDs replaced with aliases. |
 | QA-0021 | [Unified Archive Execution](QA-0021-Unified-Archive-Execution.md) | Five original steps recovered from the rev.12.6 repository document. |
 | QA-0025 | [Transaction Lifecycle & Write Economy](QA-0025-Transaction-Lifecycle-and-Write-Economy.md) | Executed with runtime label 0.2.2.47; exact provenance unverified. [Sanitized review](QA-0025-Results-Review.md); partial, not acceptance. |
-| QA-0025A | [Targeted rev.12.10 acceptance](QA-0025A-Targeted-Rev1210-Acceptance.md) | Follow-up protocol; start after successful CI and exact package provenance. |
+| QA-0025A | [Targeted rev.12.10 acceptance](QA-0025A-Targeted-Rev1210-Acceptance.md) | Follow-up protocol revised after blocked starts: begin on the confirmed installed runtime; CI/provenance belongs to the developer, not the tester. |
 
 Existing QA-0004–QA-0020 and QA-0022–QA-0024 documents are retained without rewriting. See the directory for the original individually numbered files.
 
