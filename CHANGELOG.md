@@ -1,8 +1,14 @@
+## v0.2.2 rev.12.12.2 (0.2.2.54) - Storage Command Convergence
+
+- Run Current and selected Vault dialogue saves for ChatGPT and Claude through a common command. Verify the selected branch and retained capture before resuming an interrupted job.
+- Move manual Vault v2 projection and preflight behind the storage port. Verify a current-file skip and retain the checkpoint when progress acknowledgement fails. Recheck workspace and index evidence for Chats.
+- Preserve earlier accepted jobs and the .53 selection fix. Vault v2 remains the only enabled backend. The CSD substitute is test-only. See [implementation and limits](docs/development/0.2.2-rev12.12.2-storage-command.md) and [QA-0027](docs/development/QA-0027-Storage-Command.md).
+
 ## v0.2.2 rev.12.11.4 (0.2.2.53) - Current Selection Stability
 
 - Fix stale Claude Current checkbox and expansion handlers after unchanged read-only API snapshots; guard by actual rendered generation and conversation rather than API object identity.
 - Use a common eligible-row projection for displayed selection and submitted IDs. Preserve automatic read-only Current refresh and prior turn semantics.
-- Targeted synthetic regression reproduces .52 and passes the hotfix. QA-0026C and full native CI remain pending. No storage, monitoring, permissions or Store promotion changes.
+- Targeted synthetic regression reproduces .52 and passes the hotfix. QA-0026C passed C01–C04. CI passed on the corrected test reference at `d9c56a00`. No storage, monitoring, permissions or Store promotion changes.
 
 ## v0.2.2 rev.12.8 (0.2.2.45) - Hierarchical Service Journals Beta
 

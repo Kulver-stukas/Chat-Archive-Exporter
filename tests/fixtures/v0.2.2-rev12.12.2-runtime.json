@@ -1,0 +1,59 @@
+{
+  "version": "0.2.2.54",
+  "versionName": "0.2.2 rev.12.12.2 — Storage Command Convergence",
+  "runtimeCount": 171,
+  "changes": {
+    "lib/archive-storage-port.js": {
+      "rev12114": "20ba2e5a0b1f6852a3d81ae346f9b3be51593890701146f401c00a5bb8927d6f",
+      "candidate": "2da079af7333f62396a479395d1f77935fdb2dd7db52873eeec29f35c89b7eab"
+    },
+    "lib/conversation-observation.js": {
+      "rev12114": "f7963b7fc56cbf23ed9dcc9bebc0810b9d364e33e8d75e1b9bba8f0035bd0ea1",
+      "candidate": "78baabcfec404a02459359707496f24f6d3d0d2d66caf7123644a246c6e14518"
+    },
+    "lib/dialogue-storage.js": {
+      "rev12114": "8a8a6f01efcc08a4c61d033252f7952762d77f6723dac7f08520c830833e0005",
+      "candidate": "9f930ad682c08f5664ce432d9cbce4b7e7a618b1a5fb1bb5cdca3149546f67e9"
+    },
+    "lib/manual-jobs.js": {
+      "rev12114": "ecbf6917d6513beb0f850f57cc7c2e3dfdfa8ff32ac8ad8f2ec11f7336971869",
+      "candidate": "dc50d5f8cfd753cc066350c0c3df3699c215445467e9a22b593aa096ef7914c0"
+    },
+    "lib/manual-store.js": {
+      "rev12114": "a3245586fc22ec5da47c2f61da1e20c4c3536cac589c59a748da076f6631b7aa",
+      "candidate": "c034b489a06399e3ab74fdf64c3fd8064f07c406998ffd78d3a182b9cec4a207"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev12114": "b80d493130dcad6f39563dd315e6c31f7c272d7a3cce1e4e055b791f7c51863e",
+      "candidate": "24eddf1dc472200cf90d0268036a148dfe2d1ded8c28be5b6df40e74b110aba2"
+    },
+    "manifest.json": {
+      "rev12114": "b02f685b15b9be36937c258498fa7627f4cb11dd10ff106a867c059e2a21b846",
+      "candidate": "c714c8e478d8644f7e63a02f963be7648667419dd094f49f576bd5fbcde22c92"
+    },
+    "panel.js": {
+      "rev12114": "2c5c3e7a83827aadd2fa9191e40c86058f60bc51973caf51fcf9b96991abe198",
+      "candidate": "35a874c5b833c2b353299ed0059f8124daf3de50c3f96996f75ba20ac24269b7"
+    },
+    "providers/chatgpt/api.js": {
+      "rev12114": "6a341f54772e0703ef84899dead72f4c90b68fc2b6ef8d8ae839836247c55f72",
+      "candidate": "91bd35d7e83b6f4f3540e901f4ec3f7e39b3ec7bd7da1e752144df3122ece76d"
+    },
+    "providers/chatgpt/job-profile.js": {
+      "rev12114": "5991e316e87e4bdbee35c890013a1267ac856ef42fe1822e3b0ca2855344c88b",
+      "candidate": "c778440a932dca420e35a8490e6541ecdeabc094f5debda9dd12495c691143d4"
+    },
+    "ui/provider-shell.js": {
+      "rev12114": "50d8ad52b7851c8e2673fe189123d3a3673e4b35c23b2c63e92419b547b01d1f",
+      "candidate": "86428a28e2a29a8749e55c109781659f923a4893d33c38955c0583e2757d9a7b"
+    },
+    "ui/snapshot-vault.js": {
+      "rev12114": "7764270a53463de73a5699b8bbf893ddd8114843a4bf982ed8edbe00a5d1dfc5",
+      "candidate": "c2943f8b7651b864bb7853cf26d50da43ba9080475da86e3ee8f13b36b41c197"
+    },
+    "ui/worker-ui.js": {
+      "rev12114": "dfae9388f411dd591a58c8f8fcdbd8df74b9244cc239a0471635630b86ee9931",
+      "candidate": "a25da8a1184984c1d95d8b94d68fd8acda6ee847aa3a1fe8f528151e601a9f82"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Gemini and Grok · P0 evidence review · 13 December 2026
+
+This review updates [RES-0007](RES-0007-gemini.md) and [RES-0008](RES-0008-grok.md) with the two A supplements and corresponding research conversations. The supplements add UI observations and offline controls. Provider ownership, traversal and full capture remain open. No live provider operation was performed during this review.
+
+## Evidence and decisions
+
+| Case | Evidence admitted | Constraint on CAE |
+| --- | --- | --- |
+| Gemini · GEM-A1 | A → B → A worked in the same profile with two already authenticated sessions. Exact marker search returned the test conversation, no result, then the original conversation. | A negative search has limited scope. A route index, account label and title provide no stable owner binding. Require verified provider account, workspace where applicable and conversation before accepting a capture. |
+| Gemini · interrupted answer | After Stop and return to A, the prompt and six response parts persisted. The sixth part was truncated. | Preserve the prompt, ordered observed parts and explicit incompleteness. A successful reload provides no completion evidence. An incomplete capture cannot replace a stronger observation automatically. |
+| Gemini · resources | A test upload gives placement evidence. The researcher reports two equal 196,151-byte JPEG downloads of a generated 1024 × 1024 image. | Record which representation was downloaded. Neither a visible upload nor repeatable generation downloads prove the original upload bytes or best provider representation. |
+| Grok · after the interrupted run | The follow-up shows ten visible messages in pairs C, A, A, A, B. The operator reported the extra A pairs came from retries. The earlier visible A → B after reload is a separate observation. | Keep repeated occurrences. The displayed order and route `rid` alone establish neither chronology, selected node nor ancestry. Leave `selected_path = null` until structurally verified. Never substitute B when replaying accepted A. |
+| Grok · resources | The supplied image was independently checked as a 71,177-byte JPEG, 1024 × 1024. The follow-up did not perform the separate PNG upload. | The bytes prove a downloadable representation. Original status, ownership and linkage to a specific response require separate evidence. |
+
+Both ZIPs passed integrity checks. The Gemini package contained 30 parseable JSON files and 14 paired cases. Grok contained 20 parseable JSON files and eight paired cases. All 21 listed Grok artifacts matched the supplied lengths and SHA-256 digests. Synthetic controls for cursor repetition, missing ancestors, unsupported parts and omitted fields are test designs. They do not establish provider behavior. No account identifiers, raw conversations, session data, private URLs or downloaded images are copied into this repository.
+
+## Next research work
+
+1. Gemini needs the smallest permitted structural evidence for owner binding, ordered parts, stable conversation and message identity, and end-of-list semantics. Preserve separate results for an unanswered question, generation, a stopped answer and an unreadable page. Record the limits if the observation surface remains UI-only.
+2. Grok needs structural evidence for the selected node, ancestor links and correspondence of a node with a response body. Compare the same synthetic fixture before and after reload. Stop on missing or conflicting evidence. Avoid repeating edits or generations to resolve an ambiguous earlier action. Keep unknown, empty, missing and incomplete distinct. An inaccessible structural view is a valid blocked result.
+3. For both, confine evidence to approved synthetic data and sanitized field paths. Separate resource placement, metadata, downloaded representation and independently comparable original. Do not promote capability support or enable a runtime adapter from UI observations alone. A contract gap goes to the shared modules and existing adapters first.
+4. Account changes are a separate operator-assisted block per provider. Use one research conversation in separate replies. Record a minimal A baseline, then stop. The operator switches to B in the test browser or selects the approved isolated profile, refreshes MCP and returns control. Re-establish active context before the B observation. Repeat for the return to A. Use aliases only. If no second approved session is available, defer this block without blocking independent work. Do not ask the researcher to perform login or handle credentials. Gemini's observed pre-authenticated switch need not be repeated.
+
+The [Storage Command checkpoint](../development/0.2.2-rev12.12.2-storage-command.md) uses synthetic branch changes and partial observations on the existing adapters. It adds no Gemini or Grok code, P1 authorization or permissions.

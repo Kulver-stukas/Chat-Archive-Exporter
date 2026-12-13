@@ -456,7 +456,7 @@
       raw.is_temporary===true||raw.is_temporary_chat===true||raw.temporary===true||
       raw.workspace_id&&raw.workspace_id!==expectedAccountId||raw.account_id&&raw.account_id!==expectedAccountId))
       throw Object.assign(Error('Current conversation identity or active branch unavailable.'),{code:'INCOMPLETE_CONTENT'});
-    if (options.background && (raw.is_generating === true || raw.mapping?.[raw.current_node]?.message?.status === 'in_progress')) {
+    if ((options.background||options.observationPurpose==='archive') && (raw.is_generating === true || raw.mapping?.[raw.current_node]?.message?.status === 'in_progress')) {
       const e = new Error('Response is still being generated.'); e.code='STILL_STREAMING'; throw e;
     }
     const currentPathId = provider.conversationId(location.pathname);
@@ -485,7 +485,7 @@
   }
   async function observeConversation(item,expectedAccountId,options={}){
     const scope=options.scope??'selected_path',purpose=options.purpose??'graph',check=s=>{if(!expectedAccountId||!ChatArchiveProviders.verified(s,expectedAccountId)||(options.requireCurrent===true||purpose==='current')&&s.currentId!==item?.id)throw Object.assign(Error('Conversation or workspace changed.'),{code:'WORKSPACE_CHANGED'});};
-    if(!item?.id||!/^[a-zA-Z0-9-]{10,100}$/.test(item.id)||!['selected_path','observed_graph'].includes(scope)||!['graph','current','download'].includes(purpose)||purpose!=='graph'&&scope!=='selected_path')throw Object.assign(Error('Invalid observation request.'),{code:'OBSERVATION_SCOPE'});
+    if(!item?.id||!/^[a-zA-Z0-9-]{10,100}$/.test(item.id)||!['selected_path','observed_graph'].includes(scope)||!['graph','current','download','archive'].includes(purpose)||purpose!=='graph'&&scope!=='selected_path')throw Object.assign(Error('Invalid observation request.'),{code:'OBSERVATION_SCOPE'});
     check(await status(true));
     if(purpose!=='graph'){const result=await getChat(item,expectedAccountId,{currentView:purpose==='current',observationPurpose:purpose,verifyFreshScope:true});check(await status(true));return result;}
     const raw=await getJSON('/backend-api/conversation/'+encodeURIComponent(item.id),0,{expectedAccountId,verifyFreshScope:true});

@@ -20,4 +20,4 @@ Carried observations:
 
 CI for runtime commit `5993a1fc2a61508d0d12be9e6601801da4f7bbbd`: regression run 49122157514, artifact 16678838854, 195 passed / 1 failed / 0 timed out. Failure in architecture-parity.test.js was an outdated .52 version fixture reference, after runtime hash verification; target selection regression passed, packaging and MV3 startup passed. Common Trash browser run 49122157532 succeeded. This review commit updates the test fixture reference only, preserves the original runtime hashes and version, and does not claim a subsequent green CI run.
 
-Next: rev.12.12.2 / .54 Storage Command Convergence; carry ChatGPT A03, A06, verified write/recovery and remaining storage gates into QA-0027. No Store promotion.
+Follow-up on `d9c56a00` succeeded in regression run `49131723104` and Common Trash run `49131723077`. [Storage Command](0.2.2-rev12.12.2-storage-command.md) carries ChatGPT A03, A06, verified write and recovery into [QA-0027](QA-0027-Storage-Command.md). No Store promotion.

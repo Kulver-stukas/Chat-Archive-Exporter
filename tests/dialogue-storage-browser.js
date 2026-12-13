@@ -45,6 +45,43 @@
           receipt.identity.providerId!==providerId||receipt.coverage.dialogue!==true||
           receipt.coverage.graph!==null||first.dialogueReceipt?.sha256!==receipt.sha256||
           first.dialogueReceipt.revisionDigest!==receipt.revisionDigest)throw Error('Unverified replay for '+providerId);
+        // A second operation uses the full current command. Deliberately
+        // lose its progress acknowledgement, then reopen IndexedDB under
+        // a different guard without obtaining another capture.
+        await S.dropObservation(operationId,key);
+        const commandId=crypto.randomUUID();
+        let captures=0,interrupted=false;
+        async function execute(){
+          const item=D.item({...spec,operationId:commandId});
+          return item.execute({
+            selection:{mode:'current',index:0,version:1,entryId:key},
+            load:()=>S.entry(commandId,key),
+            prepare:async()=>{
+              if(++captures!==1)throw Error('Repeated capture');
+              const observation_sha256=ChatArchiveHash.hex(new TextEncoder().encode(JSON.stringify(observed)));
+              return {record,metadata:{observed,observation_sha256}};
+            },
+            stage:({blob,details})=>S.stageObservation(commandId,key,blob,details),
+            withBinding:async commit=>{
+              const lock=await writer.acquireLock(true,{rootHandle,workspaceId});
+              let unlock;
+              try{
+                unlock=await writer.acquireVaultGuard(rootHandle,lock,{workspaceId,jobId:commandId,operation:'manual_export'});
+                const prefix=await writer.resolveWorkspacePrefix(rootHandle,writer.storage.folderName+'/Workspace_Fixture',workspaceId);
+                const store=await writer.openStore(rootHandle,{requireGuard:true,guardToken:lock});
+                await store.useWorkspace(prefix,workspaceId);
+                return await commit({writer,store,prefix},{renderer:profile.renderer()});
+              }finally{try{await unlock?.();}finally{await lock();}}
+            },
+            acknowledge:async()=>{if(!interrupted)throw Error('simulated acknowledgement failure');},
+            release:()=>S.dropObservation(commandId,key)
+          });
+        }
+        try{await execute();}catch(e){if(e.code!=='DIALOGUE_ACK_FAILED')throw e;interrupted=true;}
+        if(!interrupted||!(await S.entry(commandId,key))?.command)throw Error('Missing pending command');
+        const recovered=await execute();
+        if(recovered.dialogueReceipt?.sha256!==receipt.sha256||captures!==1||await S.entry(commandId,key))
+          throw Error('Command replay did not preserve payload');
         completed.push(providerId);
       }finally{await S.dropObservation(operationId,key);}
     }

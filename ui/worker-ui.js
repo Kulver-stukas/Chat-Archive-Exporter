@@ -137,7 +137,11 @@
       if(dir&&(await root.ChatArchiveVault.permissionState(dir))?.state==='granted'){
         prefix=await root.ChatArchiveVault.resolveWorkspacePrefix(dir,prefix,accountId);
         ledger=await root.ChatArchiveVault.readJson(dir,root.ChatArchiveVault.workspaceIndexPath(prefix));
-        if(ledger?.account_id===accountId&&ledger.schema===root.ChatArchiveVault.WORKSPACE_SCHEMA&&root.ChatArchiveVault.sampleChatIntegrity)integrity=await root.ChatArchiveVault.sampleChatIntegrity(dir,prefix,ledger.chats,capture,coverage);
+        if(ledger?.account_id===accountId&&ledger.schema===root.ChatArchiveVault.WORKSPACE_SCHEMA){
+          ({integrity,capture,coverage}=await root.CAEDialogueStorage.enumerate({
+            providerId:providers.legacy.id,workspaceId:accountId,access:{writer:root.ChatArchiveVault,dir,prefix,records:ledger.chats}
+          }));
+        }
         const bound=await root.ChatArchiveVault.restoreWorkspaceDirectory(accountId);
         if(!bound||typeof dir.isSameEntry!=='function'||!await root.ChatArchiveVault.deadline(dir.isSameEntry(bound),3000,'Chat index binding verification'))ledger=null;
       }

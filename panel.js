@@ -1269,7 +1269,7 @@ function startLegacyPanel() {
         exportMode==='current'&&state.scope?.currentId!==items[0]?.id)throw Error('Workspace or conversation changed before acceptance. Start again in the intended workspace.');
       const j=await syncCommand('CAE_MANUAL_SUBMIT',{options:{requestId,
         accountId:boundScope.accountId,display:boundScope.display,identity:boundScope.archiveIdentity||null,tabId:boundTab,
-        destination,mode:exportMode,...(destination==='download'&&documentFormat!=='markdown'?{documentFormat}:{}),items:items.map(x=>({...x})),projects:projectSnapshot,
+        destination,mode:exportMode,...(options.branchNode?{branchNode:options.branchNode}:{}),...(destination==='download'&&documentFormat!=='markdown'?{documentFormat}:{}),items:items.map(x=>({...x})),projects:projectSnapshot,
         ...(options.exportSelection?{exportSelection:structuredClone(options.exportSelection)}:{}),
         ...(exportMode==='all'&&destination==='download'?{batchPreferences:{...exportPrefs,completeConversation:true}}:{}),
         selectedProjectIds:selectedProjects,forceRefresh:options.forceRefresh===true,
@@ -1519,7 +1519,8 @@ function startLegacyPanel() {
         fresh.accountId!==bound.accountId||fresh.currentId!==bound.conversationId)
         throw Error('Conversation changed before export. Click Download MD in the intended chat.');
     }
-    await exportChats([item],{mode:'current',destination,...(exportSelection?{exportSelection}:{})});
+    const branchNode=destination==='vault'&&sameSelectionBinding(messageSelection,selectionBinding())?messageSelection?.chat?.branchNode:null;
+    await exportChats([item],{mode:'current',destination,branchNode,...(exportSelection?{exportSelection}:{})});
   }
 
   function connectionCode(error){
