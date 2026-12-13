@@ -1,0 +1,63 @@
+{
+  "version": "0.2.2.51",
+  "versionName": "0.2.2 rev.12.11.2 — Capture Fidelity",
+  "runtimeCount": 171,
+  "changes": {
+    "contracts/artifact-observation.js": {
+      "rev12121": "d1f0c9c05da5f1d097276337a794acb67102be65f170f89028f1bf865af9ecaf",
+      "candidate": "b7e73da86b62c416268644e89638c4f1f8ab11658ac19aad93b57dc36eb78647"
+    },
+    "lib/conversation-observation.js": {
+      "rev12121": "997585909060513022c428ac41a07ca5b1592896c21a8fd14cbad98623e2289a",
+      "candidate": "f7963b7fc56cbf23ed9dcc9bebc0810b9d364e33e8d75e1b9bba8f0035bd0ea1"
+    },
+    "lib/conversation-package.js": {
+      "rev12121": "0a1649bda2ea7c5ff0d40c9e98aa8a8431da1e5fecebadd603331d46e5d77728",
+      "candidate": "07b9e3197cf5a1197cca06b12386cbb5a1c3622168c5df02eb1835bdd2d4b83b"
+    },
+    "lib/csd-artifact.js": {
+      "rev12121": "760940b4eed34cfaa919d540561fe746db74a03455db21d71db32dc28713a6ae",
+      "candidate": "a81de385d797f6d903221f10c33154fab1db43507645790d327b0faf297a1d85"
+    },
+    "lib/csd-preview.js": {
+      "rev12121": "9b385f0a80d88ecda10cda02e9a0eba481603a4469f4cc559e20062167f55deb",
+      "candidate": "b27130f1b73fa5197e5a2e8587e2fc1ea8181f12cb21e3517cab5300007e2d6f"
+    },
+    "lib/current-conversation.js": {
+      "rev12121": "5a18a6b59623ecbe756c9b869c042dc25ce5ec5dfece806133a0af75fde5ad17",
+      "candidate": "f4c4653f42278182d156e2f92da30a66894d0535d0e239e6a413f93c4f988b06"
+    },
+    "lib/export-selection.js": {
+      "rev12121": "550b37a414569b035e85dbd666900c301a84b9d1a268adaeac6e4bc157e6e453",
+      "candidate": "55cd889693cf7793d8d342a3015e52f75cff5db90a9e5feee67329feb1dd1a61"
+    },
+    "lib/structured-document.js": {
+      "rev12121": "d72c0f26a463793a9c4bd4a782adae0c33e1e963f495d048a0d8404365f4a9e3",
+      "candidate": "1949c966c624b2a9da6781e36d5784eb128f0954363af1508ebb3dddce115cff"
+    },
+    "manifest.json": {
+      "rev12121": "4344f6d921227bafd47b1e0ec319f25bd4792c89d47e5b1756845210ccd64223",
+      "candidate": "eedc0b49b78e4d7ef11d6e5d58545f874289741c9499432f081b94edb93c510c"
+    },
+    "options.html": {
+      "rev12121": "0ded81427bacf3ae91b506400e37148a7a1c610c2efcf63fa3d8016d72cc83e6",
+      "candidate": "ec12229e941f869fe7c58126ee72b0602750899f2442a1307a3ef314f80ebb02"
+    },
+    "panel.html": {
+      "rev12121": "4dd381f245ce02d942944597dda3e31b1ae5b69e4003c4905691ec62cfbf5f0a",
+      "candidate": "37d8cbe0b784b7fea361b2e4caf5164e086c8e28eb223f98959e5f31760a37a6"
+    },
+    "popup.html": {
+      "rev12121": "c6641805c0aadcd30f50b3f4b29d9d915e41ab475c8b3f44685d7c00b5cfe96c",
+      "candidate": "308cbb4ef225789d9e73e18eedb62c5d9c6dbdddebda662f43787d64e001fad7"
+    },
+    "providers/chatgpt/normalize.js": {
+      "rev12121": "9ba234684cd9f343b1601d577a2856843afede061a66a9e2ec9201c867189d2c",
+      "candidate": "eaa68ed119be0f74f64574558ca4b553a92a294b00a3e7585749291acdb4b9f8"
+    },
+    "providers/claude/normalize.js": {
+      "rev12121": "81d4fa09501e7b78c55326b6d1dae07ff7d0e0d30ae1720d3e5c00025b77b6cc",
+      "candidate": "2b9605d8b476cffac33c0347811d489ffd02098f89eab28731895adea9274e6d"
+    }
+  }
+}

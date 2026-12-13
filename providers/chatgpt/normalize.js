@@ -9,23 +9,42 @@
   const SEP = '\uE202';
   const CLOSE = '\uE201';
 
-  function partToMd(part) {
-    if (typeof part === 'string') return part;
-    if (!part || typeof part !== 'object') return '';
-    if (typeof part.text === 'string') return part.text;
-    if (typeof part.content === 'string') return part.content;
-    if (typeof part.transcription === 'string') return part.transcription;
-    if (typeof part.transcript === 'string') return part.transcript;
-    if (typeof part.input_text === 'string') return part.input_text;
-    if (Array.isArray(part.content)) return part.content.map(partToMd).filter(Boolean).join('\n');
-    if (Array.isArray(part.parts)) return part.parts.map(partToMd).filter(Boolean).join('\n');
-    if (part.content_type === 'image_asset_pointer' || part.asset_pointer || part.image_url)
-      return '[Image omitted: binary media is not included]';
-    if (part.content_type === 'audio_asset_pointer' || part.audio_asset_pointer)
-      return '[Audio omitted: binary media is not included]';
-    if (part.content_type === 'video_frame' || part.video_frame)
-      return '[Video frame omitted: binary media is not included]';
-    return '';
+  const F=()=>root.CAEArtifactObservation||(typeof require==='function'?require('../../contracts/artifact-observation.js'):null);
+  const textKinds=new Set(['text','multimodal_text','input_text','output_text','transcription','transcript','reasoning_recap','code','execution_output']);
+  const mediaKinds=new Set(['image_asset_pointer','audio_asset_pointer','file','file_asset_pointer','video_frame']);
+  const excludedKinds=new Set(['thinking','redacted_thinking','analysis','system','developer','memory','hidden','internal']);
+  const partKind=p=>p?.content_type!=null&&p?.type!=null&&p.content_type!==p.type?'ambiguous_part_type':p?.content_type??p?.type??null;
+  const excludedPart=p=>!!p&&typeof p==='object'&&(p.is_visually_hidden_from_conversation===true||p.metadata?.is_visually_hidden_from_conversation===true||p.visibility!=null&&p.visibility!=='user_visible'||(excludedKinds.has(p.content_type)||excludedKinds.has(p.type)));
+  const fixtureKind='cae_fixture_visible_label';
+  function fragmentFor(part,ordinal,fragments){
+    const f=F();let disposition='unresolved',reason='unsupported_part',label;
+    if(excludedPart(part)){disposition='excluded';reason='policy_excluded';}
+    else if(partKind(part)===fixtureKind){
+      reason=typeof part?.label==='string'&&part.label.length>76?'size_limit':'not_admitted';
+      // Deliberately synthetic allowlist, not a claim about a live provider shape.
+      if(part.visibility==='user_visible'&&Object.keys(part).every(k=>['content_type','type','visibility','label'].includes(k))&&f.fixtureLabel(part.label)){disposition='retained';reason='no_decoder';label=part.label;}
+    }else if(!part||typeof part!=='object')reason='invalid_part';
+    f.pushSourceFragment(fragments,ordinal,disposition,reason,label);
+    const text=disposition==='excluded'?'':f.FRAGMENT_NOTICE;return {body:text,text};
+  }
+  function partToMd(part,ordinal,fragments,budget,separator='\n') {
+    if(++budget.count>20000||ordinal.length>16)throw Object.assign(Error('Source part traversal limit.'),{code:'OBSERVATION_LIMIT'});
+    if(typeof part==='string')return {body:part,text:part};
+    if(!part||typeof part!=='object'||excludedPart(part))return fragmentFor(part,ordinal,fragments);
+    const kind=partKind(part);
+    if(kind!==null&&!textKinds.has(kind)&&!mediaKinds.has(kind))return fragmentFor(part,ordinal,fragments);
+    const media=kind==='audio_asset_pointer'||part.audio_asset_pointer?'Audio':kind==='video_frame'||part.video_frame?'Video frame':kind==='image_asset_pointer'||part.asset_pointer||part.image_url?'Image':null;
+    if(media)return {body:'['+media+' omitted: binary media is not included]',text:''};
+    if(mediaKinds.has(kind))return {body:'',text:''};
+    // Nested arrays are the ordered representation, even with an empty primary
+    // text field. Distinct alternate representations are not concatenated twice.
+    const nested=Array.isArray(part.parts)?part.parts:Array.isArray(part.content)?part.content:Array.isArray(part)?part:null;
+    if(nested){const rows=nested.map((v,i)=>partToMd(v,[...ordinal,i],fragments,budget));
+      const body=rows.map(x=>x.body).filter(Boolean).join(separator),text=rows.map(x=>x.text).filter(Boolean).join(separator);
+      if(body||text||nested.length)return {body,text};}
+    for(const key of ['text','content','transcription','transcript','input_text'])if(typeof part[key]==='string')return {body:part[key],text:part[key]};
+    if(nested)return {body:'',text:''};
+    return fragmentFor(part,ordinal,fragments);
   }
 
   function selectedDIL(message){
@@ -33,16 +52,18 @@
       .filter(x=>x.version&&typeof x.value?.fallbackMarkdown==='string'&&x.value.fallbackMarkdown.trim())
       .sort((a,b)=>Number(b.version)-Number(a.version))[0]?.value||null;
   }
-  function payloadText(message) {
-    const content = message.content || {};
-    const fallback = selectedDIL(message)?.fallbackMarkdown;
-    if (typeof fallback === 'string' && fallback.trim()) return fallback.trim();
-    if (typeof content.text === 'string') return content.text.trim();
-    if (Array.isArray(content.parts)) return content.parts.map(partToMd).filter(Boolean).join('\n\n').trim();
-    if (typeof content.content === 'string') return content.content.trim();
-    if (Array.isArray(content.content)) return content.content.map(partToMd).filter(Boolean).join('\n\n').trim();
-    return '';
+  function inspectPayload(message){
+    const content=message.content||{},fragments=[],budget={count:0};let rows;
+    if(excludedPart(content)||partKind(content)!==null&&!textKinds.has(partKind(content))&&!mediaKinds.has(partKind(content)))rows=[fragmentFor(content,[0],fragments)];
+    else {const nested=Array.isArray(content.parts)?content.parts:Array.isArray(content.content)?content.content:null;
+      rows=nested?.length?nested.map((p,i)=>partToMd(p,[i],fragments,budget)): [partToMd(content,[0],fragments,budget)];}
+    const fallback=selectedDIL(message)?.fallbackMarkdown;
+    // A known alternate Markdown projection may be used only when no nested
+    // ambiguity or policy exclusion was observed in the ordered source.
+    if(!fragments.length&&typeof fallback==='string'&&fallback.trim())return {body:fallback.trim(),text:fallback.trim(),fragments};
+    return {body:rows.map(x=>x.body).filter(Boolean).join('\n\n').trim(),text:rows.map(x=>x.text).filter(Boolean).join('\n\n').trim(),fragments};
   }
+  function payloadText(message){return inspectPayload(message).body;}
 
   function urlString(candidate) {
     if (typeof candidate === 'object' && candidate !== null) {
@@ -366,24 +387,7 @@
     return result.length ? [text, result.join('\n')].filter(Boolean).join('\n\n') : text;
   }
 
-  function payloadTextWithoutFiles(message) {
-    function textPart(part) {
-      if (typeof part === 'string') return part;
-      if (!part || typeof part !== 'object') return '';
-      for (const key of ['text','content','transcription','transcript','input_text'])
-        if (typeof part[key] === 'string') return part[key];
-      if (Array.isArray(part.content)) return part.content.map(textPart).filter(Boolean).join('\n');
-      if (Array.isArray(part.parts)) return part.parts.map(textPart).filter(Boolean).join('\n');
-      return '';
-    }
-    const c=message.content || {}, fallback=selectedDIL(message)?.fallbackMarkdown;
-    if (typeof fallback === 'string' && fallback.trim()) return fallback.trim();
-    if (typeof c.text === 'string') return c.text.trim();
-    if (Array.isArray(c.parts)) return c.parts.map(textPart).filter(Boolean).join('\n\n').trim();
-    if (typeof c.content === 'string') return c.content.trim();
-    if (Array.isArray(c.content)) return c.content.map(textPart).filter(Boolean).join('\n\n').trim();
-    return '';
-  }
+  function payloadTextWithoutFiles(message){return inspectPayload(message).text;}
 
   function attachmentReferences(message, messageId, conversationId='', knownOrigins=null) {
     const role=message.author?.role,origin=role==='user'?'uploaded':role==='assistant'?'generated':null;
@@ -435,7 +439,8 @@
     function walk(part,depth=0){
       if(!part||typeof part!=='object'||depth>12||++visited>20000)return;
       if(Array.isArray(part)){for(const p of part)walk(p,depth+1);return;}
-      const kind=asString(part.content_type||part.type);
+      const kind=partKind(part);
+      if(excludedPart(part)||kind&&!textKinds.has(kind)&&!mediaKinds.has(kind))return;
       if(part.asset_pointer||part.audio_asset_pointer||part.file_id||
          /^(image_asset_pointer|audio_asset_pointer|file|file_asset_pointer|video_frame)$/.test(kind)){
         add(part,/image/.test(kind)?asString(message.metadata?.image_gen_title)||'Image '+(fileFrom(part.asset_pointer)||fileFrom(part.file_id)||'').slice(-12):/audio/.test(kind)?'Audio':/video/.test(kind)?'Video frame':'Attachment');
@@ -479,6 +484,7 @@
     function visit(part,depth=0){
       if(!part||typeof part!=='object'||depth>12||++count>20000)return;
       if(Array.isArray(part)){for(const p of part)visit(p,depth+1);return;}
+      if(excludedPart(part)||partKind(part)!==null&&!textKinds.has(partKind(part))&&!mediaKinds.has(partKind(part)))return;
       if(part.content_type==='image_asset_pointer'&&(titled||part.metadata?.dalle)){
         images.push(part);return;
       }
@@ -685,19 +691,18 @@
       }
       // Visible thoughts and recap are handled above, even when they carry an analysis channel.
       if (channel === 'analysis' || channel === 'justify' || channel === 'confidence') continue;
-      let body = payloadText(msg);
-      if (!body && type && !['text', 'multimodal_text'].includes(type))
-        addWarning(`Unsupported ${role} content type: ${type} (${node.id}).`);
-      const externalMedia=[];
-      if (body) body = rewriteReferences(body, msg, warnings, externalMedia);
-      let textContent = rewriteReferences(payloadTextWithoutFiles(msg), msg, []);
+      const observed=inspectPayload(msg);let body=observed.body;
+      const externalMedia=[],contentWarnings=[];
+      if (body) body = rewriteReferences(body, msg, contentWarnings, externalMedia);
+      for(const warning of contentWarnings)addWarning(warning);
+      let textContent = rewriteReferences(observed.text, msg, []);
       const structuredBlocks=[];
       if(role==='assistant'){body=writingDocuments(body,msg);textContent=writingDocuments(textContent,msg,structuredBlocks);}
       const attachments = attachmentReferences(msg, node.id, asString(raw.conversation_id || raw.id || hints.id), knownFileOrigins);
       if (role === 'user') body = attachmentsMarkdown(msg, body);
       if (!body && !attachments.length) continue;
       messages.push({ role:role==='assistant'&&channel==='commentary'?'thinking':role,
-        blockType:role==='assistant'&&channel==='commentary'?'commentary':role==='assistant'?'answer':'prompt', content: body, textContent, attachments, ...(structuredBlocks.some(x=>x.type==='native_document')?{structuredBlocks}:{}), ...(externalMedia.length?{externalMedia}:{}), legacyOmitted: !body, time, id: node.id,
+        blockType:role==='assistant'&&channel==='commentary'?'commentary':role==='assistant'?'answer':'prompt', content: body, textContent, attachments, ...(contentWarnings.length?{contentWarnings:[...new Set(contentWarnings)]}:{}), ...(observed.fragments.length?{sourceFragments:observed.fragments}:{}), ...(structuredBlocks.some(x=>x.type==='native_document')?{structuredBlocks}:{}), ...(externalMedia.length?{externalMedia}:{}), legacyOmitted: !body, time, id: node.id,
         model: asString(msg.metadata?.model_slug || msg.metadata?.default_model_slug),
         duration: role === 'assistant' && msg.metadata?.finished_duration_sec != null
           && Number.isFinite(Number(msg.metadata.finished_duration_sec))
@@ -724,6 +729,7 @@
       created: iso(raw.create_time), updated: iso(raw.update_time),
       archived:typeof raw.is_archived==='boolean'?raw.is_archived:Boolean(hints.archived),archiveObserved:typeof raw.is_archived==='boolean',
       projectId, projectName, gptId, gptName, source, messages, warnings: [...new Set(warnings)], branchNode: leaf,
+      ...(messages.some(m=>['user','assistant'].includes(m.role)&&m.sourceFragments?.some(x=>x.disposition!=='excluded'))?{complete:false,completeness:{conversation:false,resources:null,metadata:null}}:{}),
       stats: { droppedToolMessages } };
   }
 
@@ -740,11 +746,12 @@
     const normalized=new Set(c.messages.map(m=>m.id));let complete=true,visible=0,lastRole=null;
     for(const id of ids){const m=raw.mapping[id]?.message;if(!m||m.metadata?.is_visually_hidden_from_conversation)continue;
       const role=m.author?.role,channel=m.channel||m.author?.metadata?.channel||m.metadata?.channel||m.metadata?.message_type,recipient=m.recipient||m.metadata?.recipient||m.author?.recipient||'',type=m.content?.content_type||'';
-      if(!['user','assistant'].includes(role)||['analysis','justify','confidence','commentary'].includes(channel)||recipient&&recipient!=='all'||['thoughts','reasoning_recap','code','execution_output'].includes(type))continue;
+      if(!['user','assistant'].includes(role)||excludedPart(m.content)||['analysis','justify','confidence','commentary'].includes(channel)||recipient&&recipient!=='all'||['thoughts','reasoning_recap','code','execution_output'].includes(type))continue;
+      if(!normalized.has(id)){const observed=inspectPayload(m);if(observed.fragments.length&&observed.fragments.every(f=>f.disposition==='excluded'))continue;}
       visible++;lastRole=role;
       if(!['text','multimodal_text'].includes(type)||!normalized.has(id)||m.status&&m.status!=='finished_successfully')complete=false;
     }
-    if(!visible||lastRole!=='assistant'||raw.is_generating===true&&leaf===raw.current_node||c.transient===true)complete=false;
+    if(c.messages.some(m=>['user','assistant'].includes(m.role)&&F().hasSourceGap(m.sourceFragments))||!visible||lastRole!=='assistant'||raw.is_generating===true&&leaf===raw.current_node||c.transient===true)complete=false;
     const last=raw.mapping[leaf]?.message;
     if(complete&&last?.status!=='finished_successfully'&&last?.end_turn!==true)complete=null;
     c.completeness={...(c.completeness||{}),conversation:complete,resources:null,metadata:null};c.resourceReferencesComplete=null;return c;

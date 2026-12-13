@@ -37,7 +37,7 @@
   for(const r of [d.elements,d.relations,d.extensions])if(!Array.isArray(r)||r.length>MAX_RECORDS)fail('Observation record limit.','OBSERVATION_LIMIT');
   const ids=new Set();function add(x){if(ids.has(x.id))fail('Duplicate address.');ids.add(x.id);}
   for(const e of d.elements){if(!typed(e))fail('Invalid typed element.');add(e);}
-  for(const e of d.extensions){if(!typed(e,['ownership'])||!['provider','local','presentation'].includes(e.ownership))fail('Invalid typed extension.');add(e);}
+  for(const e of d.extensions){if(!typed(e,['ownership'])||!['provider','local','presentation'].includes(e.ownership))fail('Invalid typed extension.');if(e.type===FRAGMENT&&e.version===1){if(!keys(e.data,['leaf','variantId','fragment'])||!opaque(e.data.leaf)||!opaque(e.data.variantId)||e.ownership!=='provider'||e.requiredFor.length)fail('Invalid source fragment extension.');validateSourceFragments([e.data.fragment]);}add(e);}
   const targets=new Set(ids);
   for(const r of d.relations){if(!typed(r,['from','target','ownership'])||!['provider','local','presentation'].includes(r.ownership))fail('Invalid typed relation.');add(r);if(r.from!==null&&!targets.has(r.from))fail('Dangling source address.');address(r.target,d,targets);}
   const r=d.revision;if(!keys(r,['providerUpdated','hashVersion','semanticSha256'])||r.providerUpdated!==null&&typeof r.providerUpdated!=='string'||r.hashVersion!==1||!/^[a-f0-9]{64}$/.test(r.semanticSha256||''))fail('Unsupported observation hash rules.','OBSERVATION_VERSION');
@@ -52,6 +52,29 @@
  const serialize=d=>JSON.stringify(validate(d))+'\n';
  // A restricted cross-version edit control; not general Vault write authority.
  function editTitle(d,title,supports=()=>false){requireKnown(d,'edit_metadata',supports);if(typeof title!=='string'||title.length>4096)fail('Invalid title.');const out=copy(d);out.metadata.title=title;out.revision.semanticSha256=semantic(out);return validate(out);}
- const api=Object.freeze({SCHEMA,MAX_JSON,dimensions,identity,sameIdentity,canonical,digest,make,validate,requireKnown,parse,serialize,editTitle});
+ // Only the adapters classify provider fields. This contract admits a bounded
+ // occurrence location and a closed disposition vocabulary, never raw input.
+ const FRAGMENT='cae.conversation.source_fragment',FRAGMENT_LINK='cae.conversation.has_source_fragment',FRAGMENT_NOTICE='[Content not interpreted]',MAX_FRAGMENTS=256;
+ const fragmentReasons={unresolved:['unsupported_part','invalid_part','size_limit','not_admitted'],retained:['no_decoder'],excluded:['policy_excluded']};
+ const fixtureLabel=x=>typeof x==='string'&&/^CAE_FIXTURE_[A-Z0-9_]{1,64}$/.test(x);
+ function sourceFragment(ordinal,disposition,reason,label){
+  const value={ordinal:[...ordinal],disposition,reason,provenance:'provider_part'};
+  if(disposition==='retained')value.representation={type:'cae.fixture.visible_label',version:1,label};
+  return validateSourceFragments([value])[0];
+ }
+ function validateSourceFragments(values){
+  if(!Array.isArray(values)||values.length>MAX_FRAGMENTS)fail('Source fragment record limit.','OBSERVATION_LIMIT');
+  const seen=new Set();let prior=null;
+  for(const v of values){
+   if(!keys(v,['ordinal','disposition','reason','provenance'],['representation'])||!Object.hasOwn(fragmentReasons,v.disposition)||!fragmentReasons[v.disposition].includes(v.reason)||v.provenance!=='provider_part'||!Array.isArray(v.ordinal)||!v.ordinal.length||v.ordinal.length>16||!v.ordinal.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=20000))fail('Invalid source fragment.');
+   const key=JSON.stringify(v.ordinal);if(seen.has(key))fail('Duplicate source fragment position.');seen.add(key);
+   if(prior){let i=0;while(i<prior.length&&i<v.ordinal.length&&prior[i]===v.ordinal[i])i++;if(i===v.ordinal.length||i<prior.length&&prior[i]>v.ordinal[i])fail('Source fragments out of order.');}prior=v.ordinal;
+   if(v.disposition==='retained'){const r=v.representation;if(!keys(r,['type','version','label'])||r.type!=='cae.fixture.visible_label'||r.version!==1||!fixtureLabel(r.label))fail('Unadmitted source representation.');}
+   else if(Object.hasOwn(v,'representation'))fail('Omitted source cannot retain a value.');
+  }return values;
+ }
+ function pushSourceFragment(values,ordinal,disposition,reason,label){if(values.length>=MAX_FRAGMENTS)fail('Source fragment record limit.','OBSERVATION_LIMIT');values.push(sourceFragment(ordinal,disposition,reason,label));}
+ const hasSourceGap=values=>Array.isArray(values)&&values.some(v=>v.disposition!=='excluded');
+ const api=Object.freeze({SCHEMA,MAX_JSON,dimensions,identity,sameIdentity,canonical,digest,make,validate,requireKnown,parse,serialize,editTitle,FRAGMENT,FRAGMENT_LINK,FRAGMENT_NOTICE,MAX_FRAGMENTS,fixtureLabel,sourceFragment,pushSourceFragment,validateSourceFragments,hasSourceGap});
  root.CAEArtifactObservation=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

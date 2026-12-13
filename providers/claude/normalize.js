@@ -2,6 +2,8 @@
 (function(root){'use strict';
  const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
  const zero='00000000-0000-4000-8000-000000000000',str=x=>typeof x==='string'?x:'',label=x=>str(x).replace(/[\r\n]+/g,' ').slice(0,300)||'N/A';
+ const F=()=>root.CAEArtifactObservation||(typeof require==='function'?require('../../contracts/artifact-observation.js'):null);
+ const excludedPart=b=>b&&typeof b==='object'&&(b.visibility!=null&&b.visibility!=='user_visible'||b.is_visually_hidden_from_conversation===true||['system','developer','memory','hidden','internal','analysis'].includes(b.type));
  const fail=msg=>{throw Object.assign(Error(msg),{code:'INCOMPLETE_CONTENT'});};
  function scope(account,org){
   if(!uuid(account?.uuid)||account.is_verified!==true||account.is_anonymous===true||!uuid(org))return null;
@@ -46,14 +48,27 @@
   const warn=(message,area='resources')=>{warnings.add(message);completeness[area]=false;};
   for(const m of raw.chat_messages){if(!uuid(m?.uuid)||map.has(m.uuid))fail('Invalid or duplicate message identity.');map.set(m.uuid,m);}
   let p=raw.current_leaf_message_uuid,seen=new Set();while(p&&p!==zero){if(seen.has(p)||!map.has(p))fail('Active branch has a cycle or missing ancestor.');seen.add(p);const m=map.get(p);branch.push(m);p=m.parent_message_uuid;if(p!==null&&p!==zero&&!uuid(p))fail('Invalid parent identity.');}
-  if(!branch.length)fail('No active messages.');branch.reverse();const messages=[],artifacts=new Map(),resources=[],refs=[];const successfulTools=new Set(branch.flatMap(m=>Array.isArray(m.content)?m.content:[]).filter(b=>b.type==='tool_result'&&b.is_error===false&&typeof b.tool_use_id==='string').map(b=>b.tool_use_id));
-  const memoryTools=new Set(branch.flatMap(m=>Array.isArray(m.content)?m.content:[]).filter(b=>b.type==='tool_use'&&['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)).map(b=>b.id));
+  if(!branch.length)fail('No active messages.');branch.reverse();const messages=[],artifacts=new Map(),resources=[],refs=[];const successfulTools=new Set(branch.flatMap(m=>Array.isArray(m.content)?m.content:[]).filter(b=>b?.type==='tool_result'&&b.is_error===false&&typeof b.tool_use_id==='string').map(b=>b.tool_use_id));
+  const memoryTools=new Set(branch.flatMap(m=>Array.isArray(m.content)?m.content:[]).filter(b=>b?.type==='tool_use'&&['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)).map(b=>b.id));
   const emit=(m,role,content,id,extra={})=>messages.push({id,sourceMessageId:m.uuid,parentId:m.parent_message_uuid,role,content,time:m.created_at,model:role==='user'?'':str(raw.model),...extra});
   for(const m of branch){if(!['human','assistant'].includes(m.sender)){warn('Unknown sender; message content unavailable.','conversation');continue;}const role=m.sender==='human'?'user':'assistant';if(m.truncated||m.sender==='assistant'&&!['end_turn','stop_sequence'].includes(m.stop_reason))warn('One or more responses ended before a complete answer was available.','conversation');
-   const parts=Array.isArray(m.content)?m.content:[];let n=0,body=[],structured=[],localAttachments=[];
+   const parts=Array.isArray(m.content)?m.content:[];let n=0,body=[],structured=[],localAttachments=[],sourceFragments=[];
+   if(parts.length>20000)throw Object.assign(Error('Source part traversal limit.'),{code:'OBSERVATION_LIMIT'});
+   const fragment=(b,i,reason='unsupported_part')=>{const f=F();let disposition='unresolved',value;
+    if(excludedPart(b)){disposition='excluded';reason='policy_excluded';}
+    else if(b?.type==='cae_fixture_visible_label'){reason=typeof b.label==='string'&&b.label.length>76?'size_limit':'not_admitted';if(b.visibility==='user_visible'&&Object.keys(b).every(k=>['type','visibility','label'].includes(k))&&f.fixtureLabel(b.label)){disposition='retained';reason='no_decoder';value=b.label;}}
+    f.pushSourceFragment(sourceFragments,Array.isArray(i)?i:[i],disposition,reason,value);if(disposition!=='excluded'){completeness.conversation=false;add(f.FRAGMENT_NOTICE);}
+   };
    const add=(text,part=null)=>{body.push(text);structured.push(part||{type:'markdown',text});};
-   const flush=()=>{if(body.length){emit(m,role,body.join('\n\n'),m.uuid+(n?'_'+n:''),structured.some(x=>x.type==='native_document')?{structuredBlocks:structured}:{});n++;body=[];structured=[];}};
-   for(const b of parts){if(b.type==='text'){if(typeof b.text!=='string')warn('Text block unavailable.','conversation');else add(b.text);if(Array.isArray(b.citations)&&b.citations.length){const refs=b.citations.map(c=>{const u=c?.url||c?.source?.url;return typeof u==='string'&&/^https?:\/\//i.test(u)&&!/[\s<>]/.test(u)&&!/[?&](?:token|sig|signature|access_token|x-amz-[^=]+|x-goog-[^=]+)=/i.test(u)?u:null;}).filter(Boolean);if(refs.length)add('Sources:\n'+[...new Set(refs)].map(u=>'- <'+u+'>').join('\n'));if(refs.length!==b.citations.length)warn('One or more citation targets unavailable.');}}
+   const flush=()=>{if(body.length){emit(m,role,body.join('\n\n'),m.uuid+(n?'_'+n:''),{...(structured.some(x=>x.type==='native_document')?{structuredBlocks:structured}:{}),...(sourceFragments.length?{sourceFragments}:{} )});n++;body=[];structured=[];sourceFragments=[];}};
+   let nestedCount=0;
+   function textPart(b,ordinal){if(++nestedCount>20000||ordinal.length>16)throw Object.assign(Error('Source part traversal limit.'),{code:'OBSERVATION_LIMIT'});
+    if(!b||typeof b!=='object'||excludedPart(b)||b.type!=='text'){fragment(b,ordinal);return;}
+    const children=Array.isArray(b.parts)?b.parts:Array.isArray(b.content)?b.content:null;
+    if(children?.length){for(const [j,x]of children.entries())textPart(x,[...ordinal,j]);}
+    else if(typeof b.text==='string')add(b.text);else fragment(b,ordinal,'invalid_part');
+   }
+   for(const [i,b] of parts.entries()){if(!b||typeof b!=='object'||excludedPart(b)){fragment(b,i,'invalid_part');continue;}if(b.type==='text'){textPart(b,[i]);if(Array.isArray(b.citations)&&b.citations.length){const refs=b.citations.map(c=>{const u=c?.url||c?.source?.url;return typeof u==='string'&&/^https?:\/\//i.test(u)&&!/[\s<>]/.test(u)&&!/[?&](?:token|sig|signature|access_token|x-amz-[^=]+|x-goog-[^=]+)=/i.test(u)?u:null;}).filter(Boolean);if(refs.length)add('Sources:\n'+[...new Set(refs)].map(u=>'- <'+u+'>').join('\n'));if(refs.length!==b.citations.length)warn('One or more citation targets unavailable.');}}
     else if(b.type==='thinking'||b.type==='redacted_thinking'){flush();const summaries=Array.isArray(b.summaries)?b.summaries.map(s=>str(s?.summary)).filter(Boolean):[];const t=summaries.length?'Provider-supplied thinking summary:\n'+summaries.join('\n\n'):'Thinking text unavailable / redacted.';emit(m,'thinking',t,m.uuid+'_thinking_'+n++);}
     else if(b.type==='tool_use'||b.type==='tool_result'){if(['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)||memoryTools.has(b.tool_use_id)){excluded.add('memory_tool_payloads');continue;}const input=b.input;const artifact=b.type==='tool_use'&&['artifacts','artifact','antArtifact'].includes(b.name)&&input&&typeof input==='object';if(artifact){if(!successfulTools.has(b.id)){warn('Artifact operation has no verified successful result.');continue;}const key=str(input.id),op=input.command||input.action,prior=artifacts.get(key);let value=null;if(key&&op==='create'&&!prior&&typeof input.content==='string')value=input.content;else if(key&&op==='rewrite'&&prior&&typeof input.content==='string')value=input.content;else if(key&&op==='update'&&prior&&typeof input.old_str==='string'&&input.old_str&&typeof input.new_str==='string'&&prior.content.split(input.old_str).length===2)value=prior.content.replace(input.old_str,()=>input.new_str);if(value!==null){const contentType=str(input.type)||prior?.contentType||null;artifacts.set(key,{content:value,contentType});const fence='`'.repeat(Math.max(3,1+(value.match(/`+/g)||[]).reduce((n,x)=>Math.max(n,x.length),0)));add('**Artifact: '+label(input.title||key)+' ('+op+')**\n\n'+fence+'\n'+value+'\n'+fence,{type:'native_document',kind:'artifact',providerDocumentId:key,title:label(input.title||key),format:['text/markdown','markdown'].includes(contentType)?'markdown':'source',contentType,text:value,observationId:b.id||m.uuid});}else warn('Artifact revision could not be reconstructed unambiguously; preceding revisions retained.');}
      else if(b.type==='tool_use'){const t=b.display_content?.type==='text'?str(b.display_content.text):'';if(t)add('Tool activity: '+t);else warn('Tool activity has no verified text representation.');}else{
@@ -62,13 +77,13 @@
        warnings.add('Local resource references observed; original bytes not verified.');if(items.some(x=>!['local_resource','text'].includes(x?.type)))warn('Unrecognized tool result content.');
       }else if(items.length&&items.every(x=>x?.type==='text'))warnings.add('Text-only tool result omitted; no resource reference observed in that result.');else warn('Tool result omitted: no verified user-visible textual representation.');
      }}
-    else warn('Unsupported content block.','resources');
+    else fragment(b,i);
    }
    if(!parts.length&&str(m.text))add(m.text);if(body.some(t=>/https:\/\/claude\.ai\/artifact\//.test(t)))warn('Native Claude document linked; original representation not yet resolved.');flush();
    const files=[...(Array.isArray(m.files)?m.files:[]).map(f=>[f,false]),...(Array.isArray(m.attachments)?m.attachments:[]).map(f=>[f,true])];if(files.length){const attachments=files.map(([f,extracted],i)=>{const r=fileResource(f,m,expected,org,extracted);if(r)resources.push(r);else warn('File reference identity unavailable.');return {key:m.uuid+'_file_'+i,messageId:m.uuid,origin:role==='user'?'uploaded':'generated',name:label(f?.file_name||f?.name),fileId:r?.fileId||null,sizeBytes:r?.size??null,mimeType:r?.mime||null,mediaClass:r?.mime?.startsWith('image/')?'image':'file',resourceId:r?.id||null};});emit(m,role,'',m.uuid+'_files',{attachments});warnings.add('File references; archived representations are tracked in the resource catalog.');}
    if(localAttachments.length)emit(m,role,'',m.uuid+'_local_resources',{attachments:localAttachments});
    if(m.sync_sources?.length)warn('Connected source references are not archived in this Beta.');
-   if(!messages.some(x=>x.sourceMessageId===m.uuid)&&!(parts.length&&parts.every(b=>['tool_use','tool_result'].includes(b.type)&&(['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)||memoryTools.has(b.tool_use_id))))){warn('A message has no verified content representation.','conversation');emit(m,role,'[Content unavailable]',m.uuid);}
+   if(!messages.some(x=>x.sourceMessageId===m.uuid)&&!(parts.length&&parts.every(b=>excludedPart(b)||['tool_use','tool_result'].includes(b?.type)&&(['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)||memoryTools.has(b.tool_use_id))))){warn('A message has no verified content representation.','conversation');emit(m,role,'[Content unavailable]',m.uuid);}
   }
   const place=placement(raw,row);if(!place.projectMembershipKnown||!place.archiveStateKnown)warn('Conversation placement metadata not verified.','metadata');const resourceReferencesComplete=completeness.resources;if(resources.length||refs.length)completeness.resources=false;const result={id:expected,title:label(raw.name),source:'https://claude.ai/chat/'+expected,created:raw.created_at,updated:raw.updated_at,...place,branchNode:raw.current_leaf_message_uuid,messages,resources,warnings:[...warnings],completeness,resourceReferencesComplete,excludedCategories:[...excluded],complete:Object.values(completeness).every(Boolean)};localRefs.set(result,refs);return result;
  }
@@ -128,8 +143,7 @@
   const map=new Map(raw.chat_messages.map(m=>[m.uuid,m]));
   return O.capture({identity:{providerId:'claude',workspaceId,kind:O.KIND,artifactId:expected,namespace:null},topology,active:raw.current_leaf_message_uuid,scope,decode:(leaf,ids)=>{
     const c=conversation({...raw,current_leaf_message_uuid:leaf},expected,org);
-    const known=new Set(['text','thinking','redacted_thinking','tool_use','tool_result']);
-    if(ids.some(id=>(map.get(id)?.content||[]).some(b=>!known.has(b?.type)))||map.get(leaf)?.sender!=='assistant')c.completeness.conversation=false;
+    if(map.get(leaf)?.sender!=='assistant'){c.completeness.conversation=false;c.complete=false;}
     return c;
    }});
  }
@@ -140,8 +154,8 @@
   if(purpose==='download'&&chat.branchNode!==raw.current_leaf_message_uuid)fail('Active branch changed.');
   const topology=raw.chat_messages.map(m=>({id:uuid(m?.uuid)&&m.uuid!==zero?m.uuid:null,parentId:m?.parent_message_uuid===zero?null:m?.parent_message_uuid}));
   const ids=chat.branchNode===null?[]:O.selectPaths(topology,chat.branchNode,'selected_path').paths[0].nodes;
-  const map=new Map(raw.chat_messages.map(m=>[m.uuid,m])),known=new Set(['text','thinking','redacted_thinking','tool_use','tool_result']);
-  const leaf=map.get(chat.branchNode);if(ids.some(id=>(map.get(id)?.content||[]).some(b=>!known.has(b?.type)))||leaf?.sender!=='assistant'||leaf?.truncated||!['end_turn','stop_sequence'].includes(leaf?.stop_reason)){chat.completeness.conversation=false;chat.complete=false;}
+  const map=new Map(raw.chat_messages.map(m=>[m.uuid,m]));
+  const leaf=map.get(chat.branchNode);if(leaf?.sender!=='assistant'||leaf?.truncated||!['end_turn','stop_sequence'].includes(leaf?.stop_reason)){chat.completeness.conversation=false;chat.complete=false;}
   return O.captureSelected({identity:{providerId:'claude',workspaceId,kind:O.KIND,artifactId:expected,namespace:null},chat,sourceIds:ids,purpose,activeEvidence});
  }
  root.CAEClaudeNormalize={uuid,scope,conversation,current,observeConversation,observeSelected,label,membership,placement,fileResource,correlateLocalResources};

@@ -13,4 +13,5 @@ function check(s,allowed){
 }
 for(const [file,allowed] of Object.entries(baseline.files))check(fs.readFileSync(path.resolve(__dirname,'..',file),'utf8'),allowed);
 for(const s of ["globalThis.ChatArchiveChatGPTNormalize(x)", "require('../providers/claude/api.js')", "if(providerId==='chatgpt'){}"])assert.throws(()=>check(s,{}),/Unexpected direct provider dependency/);
+for(const file of ['contracts/artifact-observation.js','lib/conversation-observation.js','lib/csd-artifact.js'])check(fs.readFileSync(path.resolve(__dirname,'..',file),'utf8'),baseline.files[file]||{});
 console.log('rev12.11 initial provider dependency fence: OK');
