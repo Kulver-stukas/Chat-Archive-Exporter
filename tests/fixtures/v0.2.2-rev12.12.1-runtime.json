@@ -1,0 +1,35 @@
+{
+  "version": "0.2.2.50",
+  "versionName": "0.2.2 rev.12.12.1 — Dialogue Storage Registry",
+  "runtimeCount": 171,
+  "changes": {
+    "lib/archive-storage-port.js": {
+      "rev12111": "217269b2511b16d24d44767e357485abaf9cd35cf057ae0f7380e35fc968327a",
+      "candidate": "8468456b098a9d84fb7da32e790d2e1788d503940bda7c9b564eb3aa448c9c73"
+    },
+    "lib/dialogue-storage.js": {
+      "rev12111": null,
+      "candidate": "8a8a6f01efcc08a4c61d033252f7952762d77f6723dac7f08520c830833e0005"
+    },
+    "lib/manual-jobs.js": {
+      "rev12111": "b2a9580cf9166a4b43fb073f0c54e61b972271145ee2c5221158bee28c5ddfa1",
+      "candidate": "ecbf6917d6513beb0f850f57cc7c2e3dfdfa8ff32ac8ad8f2ec11f7336971869"
+    },
+    "lib/vault.js": {
+      "rev12111": "1231d9ebd150a03f4085eb2d78a6cc43a6f5846a9622224e0a993b4aedde1550",
+      "candidate": "955676137855331f82180e6bb698469ff89234a9f187d5a80be910dcb4c66281"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev12111": "f88ae3485638a3c282de1a4d5e6523ac927b7649cc9dfeb66f0b53d58e25fd32",
+      "candidate": "b80d493130dcad6f39563dd315e6c31f7c272d7a3cce1e4e055b791f7c51863e"
+    },
+    "manifest.json": {
+      "rev12111": "2b880618bb4354dedac13cc629f246b896c4ca265c5f915c19aac08836ef3731",
+      "candidate": "4344f6d921227bafd47b1e0ec319f25bd4792c89d47e5b1756845210ccd64223"
+    },
+    "worker.js": {
+      "rev12111": "9fc96910c746050b9532099581b405aaea07ec2094ec3003baf8ee51ed129478",
+      "candidate": "b48f7fdf4414d38c041669a5124f0b9303d91ee24906818f239789b48846b8c5"
+    }
+  }
+}

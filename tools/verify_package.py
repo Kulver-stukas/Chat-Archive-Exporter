@@ -164,7 +164,7 @@ def smoke(archive, prefix, manifest):
                     name: chrome.runtime.getManifest().version_name,
                     ready: !!(globalThis.ChatArchiveProviders && globalThis.CAEBackgroundHost &&
                         globalThis.CAEArchiveJobHost && globalThis.CAEArchiveJobDiagnostics &&
-                        globalThis.CAEArchiveStoragePort && chrome.runtime.onMessage.hasListeners())})''')
+                        globalThis.CAEArchiveStoragePort && globalThis.CAEDialogueStorage && chrome.runtime.onMessage.hasListeners())})''')
                 assert result == {'version': manifest['version'], 'name': manifest['version_name'], 'ready': True}, result
                 page = context.new_page()
                 errors = []
@@ -190,6 +190,10 @@ def smoke(archive, prefix, manifest):
                 print('PASS independent dialogue and monitor status contracts in MV3 panel', flush=True)
                 writer_receipt_smoke(worker)
                 service_journal_smoke(worker)
+                scenario = (ROOT / 'tests/dialogue-storage-browser.js').read_text(encoding='utf-8')
+                providers = worker.evaluate(scenario + '()')
+                assert providers == ['chatgpt', 'claude'], providers
+                print('PASS guarded dialogue publication and replay in MV3 (IndexedDB and OPFS)', flush=True)
             finally:
                 context.close()
 
