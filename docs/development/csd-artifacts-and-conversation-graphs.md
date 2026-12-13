@@ -135,3 +135,7 @@ The researcher supplies sanitized paired observations and explicit availability 
 ## After the four-provider release
 
 Develop Tree View, Branch Comparison and prompt/answer diffs, Conversation Family, Obsidian Canvas and optional file-per-message export. Build search and RAG indexes from verified records and anchors. Use verified common history to avoid counting copied prefixes as independent evidence while retaining attribution to each source. All such views and indexes must be rebuildable without changing canonical documents or requiring a separate database to read the archive.
+
+## Authenticated field evidence · QA-0028 (.55)
+
+[Supplement review](QA-0028-Results-Review.md#v07--dialogue-graph-supplement) confirms previewable historical A/B variants coexist with a current linear continuation in a real ChatGPT fixture. Current Markdown (complete and selected) and Tools CSD/HTML contain only the active six-message chain; neither includes A/B. This does not test the existing internal observed_graph acquisition path against authenticated provider data. G01/G02 live acceptance remains open. Qualify the read-only observed graph separately from the current-path exporter; versioned topology persistence and explicit coverage remain required. Do not infer the absence of alternative branches from selected output or use preview navigation as active-leaf evidence.

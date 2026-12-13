@@ -21,7 +21,7 @@ The [mandatory QA handoff rules](QA-operator-and-destructive-scope.md) require a
 | QA-0026B | [Selection Semantics](QA-0026B-Selection-Semantics.md) | .52 executed; tested selection semantics passed, Claude B04 not tested due to UI divergence; operator confirmed. |
 | QA-0026C | [Current Selection Stability](QA-0026C-Current-Selection-Stability.md) | .53: C01–C04 PASS, Claude B04 accepted. [Sanitized evidence review](QA-0026C-Results-Review.md); full release acceptance remains open. |
 | QA-0027 | [Storage Command](QA-0027-Storage-Command.md) | .54 executed; MIXED, scoped functional acceptance. [Results review](QA-0027-Results-Review.md): both providers' Current/update and panel-close continuation, scoped Selected/Download evidence; pending-job restart, upgrade, historical A and clean no-Vault remain open. |
-| QA-0028 | [Vault v2 Compatibility](QA-0028-V2-Compatibility.md) | .55 assigned; results pending. |
+| QA-0028 | [Vault v2 Compatibility](QA-0028-V2-Compatibility.md) | .55 executed, MIXED. [Results review](QA-0028-Results-Review.md): verified old files, Claude PASS; ChatGPT Current witness-only rewrite FAIL (reproduced on .54/.55). Retest via 12.12.4; historical graph, local ZIP, upgrade and pending work remain open. |
 
 Existing QA-0004–QA-0020 and QA-0022–QA-0024 documents are retained without rewriting. See the directory for the original individually numbered files.
 
