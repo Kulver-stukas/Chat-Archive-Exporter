@@ -30,3 +30,7 @@
 - RES-0009-chatgpt-sanitized.json и RES-0009-claude-sanitized.json, если наблюдение доступно. Псевдонимы стабильны внутри пары наблюдений; допускаются только синтетические QA markers, роль, явно наблюдаемый parent, ordinal, leaf, scope, tri-state coverage, видимые разрешённые resource placement descriptors и безопасные reason codes. Никаких реальных идентификаторов, полных URL, токенов, сырого mapping, Memory или private tool data. Если данных нет, отчёт объясняет отсутствие JSON, не создаёт фиктивное дерево. Образец схемы: `{provider, fixture, observations:[{scope,activeNode,activeEvidence,coverage,nodes:[{id,role,parentId,marker,ordinal}],edges:[{from,to,kind,evidence}],paths:[{leaf,nodeIds}],limitations:[]}]}`.
 
 Результат используется для G01–G03 и G05, будущей canonical CSD/Storage Registry/Vault v3. Не принимать full-graph retention на основании наблюдения, не менять код в рамках исследования. Выводы разделить на фактически подтверждённое для каждого провайдера и предложения к контракту.
+
+## Evidence disposition
+
+[Maintainer review](RES-0009-Results-Review.md): provider UI/network evidence positive on both fixtures; adapter invocation and CAE projection remain unverified. Latest sanitized observations supersede earlier states; no raw data copied. Follow-up RES-0009A proposed to resolve same-revision endpoint comparison, root sentinel, actual adapter projection and stability.
