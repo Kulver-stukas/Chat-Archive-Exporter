@@ -1,3 +1,9 @@
+## v0.2.2 rev.12.12.3 (0.2.2.55) - Vault v2 Isolation
+
+- Separate v2 dialogue layout, Markdown witnesses, physical verification and legacy spool projection from the logical archive port. Route local archived downloads and snapshot dialogue reads through the registry.
+- Compare versioned selected-observation evidence conservatively, preserve exact legacy projections and keep graph coverage unknown. Add independent filesystem CSD retention and retry tests. No Vault v3 activation.
+- See [implementation](docs/development/0.2.2-rev12.12.3-v2-compatibility.md) and [QA-0028](docs/development/QA-0028-V2-Compatibility.md).
+
 ## v0.2.2 rev.12.12.2 (0.2.2.54) - Storage Command Convergence
 
 - Run Current and selected Vault dialogue saves for ChatGPT and Claude through a common command. Verify the selected branch and retained capture before resuming an interrupted job.

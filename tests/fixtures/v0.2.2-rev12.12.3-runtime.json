@@ -1,0 +1,39 @@
+{
+  "version": "0.2.2.55",
+  "versionName": "0.2.2 rev.12.12.3 — Vault v2 Isolation",
+  "runtimeCount": 172,
+  "changes": {
+    "lib/archive-storage-port.js": {
+      "rev12122": "2da079af7333f62396a479395d1f77935fdb2dd7db52873eeec29f35c89b7eab",
+      "candidate": "0faf13b4a69e974a92d7c7f037c95bd6cdf6ac0bd545073d19ccc00a66f4d7b0"
+    },
+    "lib/dialogue-storage.js": {
+      "rev12122": "9f930ad682c08f5664ce432d9cbce4b7e7a618b1a5fb1bb5cdca3149546f67e9",
+      "candidate": "f05d179e540eab855784a81f18eb6b45df9f0f35dfdd9fd17b43c83ce87b191c"
+    },
+    "lib/manual-jobs.js": {
+      "rev12122": "dc50d5f8cfd753cc066350c0c3df3699c215445467e9a22b593aa096ef7914c0",
+      "candidate": "d0d9babe5d364b86d161e564c81d2ae28e405a4ff1558ceffabd9e0354d1fc4e"
+    },
+    "lib/sync.js": {
+      "rev12122": "7a1a7d78ee148c6d6802d1827c51cd56dfdca4338e545b10e3821c5620d27972",
+      "candidate": "655c97e92856fc0c8a8be07b3012dd8f366aedad23a70c1d12e65efab946baf5"
+    },
+    "lib/vault-v2-dialogue.js": {
+      "rev12122": null,
+      "candidate": "9ea0419fb00f1afd0df78472c8b2fd46e6d66f96f4cef0ec128e1c8ece9c63dc"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev12122": "24eddf1dc472200cf90d0268036a148dfe2d1ded8c28be5b6df40e74b110aba2",
+      "candidate": "f792887c74e223cbac0c21d8b11c61bc022b8034e98889bce5910c8e77837d39"
+    },
+    "manifest.json": {
+      "rev12122": "c714c8e478d8644f7e63a02f963be7648667419dd094f49f576bd5fbcde22c92",
+      "candidate": "20f2c207d6052d7d34320ca39922245566de390289900e482d2222dd86932b98"
+    },
+    "worker.js": {
+      "rev12122": "b48f7fdf4414d38c041669a5124f0b9303d91ee24906818f239789b48846b8c5",
+      "candidate": "80af0ced7e7b98f8a38897e3065cab747553c5a7f70f4063de42c825fc01689c"
+    }
+  }
+}
