@@ -11,7 +11,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  const chrome={runtime:{getContexts:async()=>[]},storage:{local:{get:async k=>({[k]:structuredClone(store[k])}),set:async o=>Object.assign(store,structuredClone(o))}},
  alarms:{get:async()=>({}),create:async()=>{},clear:async()=>{}},tabs:{query:async()=>[],sendMessage:async()=>({})}};
  function instance(){
-  const w={chrome,console,ChatArchiveSyncPolicy:policy,
+  const w={chrome,console,crypto:require('node:crypto').webcrypto,ChatArchiveSyncPolicy:policy,
    ChatArchiveSyncSpool:{readMirror:async()=>null,stats:async()=>({pending:0,conflicts:0,bytes:0}),pending:async()=>[],seed:async()=>null},Date:class extends Date{static now(){return time;}},setTimeout:()=>1,clearTimeout(){},
    ChatArchiveVault:{permissionState:V.permissionState,restoreWorkspaceDirectory:async id=>{restores.push(id);return dirs.get(id)||null;},
      hasPermission:async dir=>(await V.permissionState(dir)).state==='granted',acquireLock:async()=>()=>{},acquireVaultGuard:async()=>async()=>{},writeFile:async()=>{diskWrites++;}},

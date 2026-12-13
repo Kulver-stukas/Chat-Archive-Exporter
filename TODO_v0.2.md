@@ -4,7 +4,7 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ## Current work through Vault v3 and the four-provider Store release · 2026-12-13
 
-**Integrated candidate · [0.2.2.55 / rev.12.12.3](docs/development/0.2.2-rev12.12.3-v2-compatibility.md)** · Vault v2 dialogue isolation and comparison on .54 (`f617ac23`), with prior registry and selection fixes retained. Use the current tip of `dev/v0.2.2-rev9-capability-contract` for implementation. Keep `dev/v0.2.2-rev12.12-storage-registry` at .50 as a reference. The [roadmap](docs/development/0.2.2-architecture-completion-roadmap.md#single-integration-line) sets build order. The [delivery plan](docs/development/vault-v3-and-multi-provider-plan.md), [audit actions](docs/development/0.2.2-audit-action-plan.md) and [evidence matrix](docs/development/0.2.2-audit-validation-matrix.md) retain the other gates.
+**Integrated candidate · [0.2.2.56 / rev.12.12.4](docs/development/0.2.2-rev12.12.4-writer-admission.md)** · Shared dialogue admission on .55 (QA review `1bab3dcf`); field acceptance pending. Use the current tip of `dev/v0.2.2-rev9-capability-contract` for implementation. Keep `dev/v0.2.2-rev12.12-storage-registry` at .50 as a reference. The [roadmap](docs/development/0.2.2-architecture-completion-roadmap.md#single-integration-line) sets build order. The [delivery plan](docs/development/vault-v3-and-multi-provider-plan.md), [audit actions](docs/development/0.2.2-audit-action-plan.md) and [evidence matrix](docs/development/0.2.2-audit-validation-matrix.md) retain the other gates.
 
 ### Immediate handoffs
 
@@ -21,7 +21,10 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 - [x] **rev.12.12.3 / .55** Separate v2 dialogue compatibility backend, scoped local read and comparison evidence. Retain v1 projections, historical jobs and unknown graph coverage. [Implementation](docs/development/0.2.2-rev12.12.3-v2-compatibility.md).
 - [x] **[Tester · QA-0028](docs/development/QA-0028-V2-Compatibility.md)** Executed .55; [results](docs/development/QA-0028-Results-Review.md) MIXED. ChatGPT witness-only rewrite confirmed (reproduced .54/.55); Claude unchanged and update cases passed. Both CI workflows passed. No milestone acceptance.
 - [ ] **12.12.4 acceptance** Pre-witness/v1/v2 exact-projection no-op with verified predecessor, common admission across Current/Selected/background, no header-only rewrite; targeted field retest. Carry V05 local-only eligibility, pending ChatGPT capture/Selected, and historical graph observation (read-only) separately.
-- [ ] **Work · rev.12.12.4–6** Unify outstanding acquisition and writer admission, qualify predecessor protection and user-visible status, remaining failure and upgrade cases. Keep graph coverage unknown in v2.
+- [x] **Work · rev.12.12.4 / .56** Common prepared/observed and online publication policy; exact pre-witness no-op, predecessor retention and legacy buffer fence.
+- [ ] **[Tester · QA-0029](docs/development/QA-0029-Writer-Admission.md)** Field retest QA28-OBS-01, writer admission and carried selected/background evidence.
+- [ ] **[Research · RES-0009](docs/research/RES-0009-conversation-branching.md)** Independent read-only historical graph investigation on both named fixtures.
+- [ ] **Work · rev.12.12.5–6** Verified status, recovery and same-profile upgrade qualification; remaining compatibility lifecycle. Keep graph coverage unknown in v2.
 
 **Research.** [Gemini and Grok P0 supplements](docs/research/RES-0007A-0008A-P0-review.md) reviewed. Keep operator-assisted account changes separate. Continue RES-0006A independently. Keep all runtime and build changes on the integration line.
 

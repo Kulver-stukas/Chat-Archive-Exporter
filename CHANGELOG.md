@@ -1,3 +1,9 @@
+## v0.2.2 rev.12.12.4 (0.2.2.56) - Writer Admission
+
+- Route prepared and online dialogue publication through shared observation admission. Preserve exact pre-witness projections on unchanged saves (QA28-OBS-01); protect predecessor, ordering, local edits and coverage.
+- Fence legacy offline Markdown spool from replacing verified stronger captures; retain historical checkpoint readers and guarded repair. No Vault migration or graph completeness claim.
+- See [implementation](docs/development/0.2.2-rev12.12.4-writer-admission.md), [QA-0029](docs/development/QA-0029-Writer-Admission.md) and independent [RES-0009](docs/research/RES-0009-conversation-branching.md).
+
 ## v0.2.2 rev.12.12.3 (0.2.2.55) - Vault v2 Isolation
 
 - Separate v2 dialogue layout, Markdown witnesses, physical verification and legacy spool projection from the logical archive port. Route local archived downloads and snapshot dialogue reads through the registry.

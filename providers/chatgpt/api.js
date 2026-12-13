@@ -468,12 +468,18 @@
     const gid=chosen;
     const chat=ChatArchiveChatGPTNormalize.normalizeChat(raw, { ...item, projectId:projectID(pid)?pid:'',
       gptId:gptID(gid)?gid:'', origin: location.origin, source });
+    // The list's explicit container observation or an explicit detail field
+    // can establish placement. A missing gizmo field is not an empty project.
+    const observedContainer=item.containerObserved===true||Object.hasOwn(raw,'gizmo_id')&&(raw.gizmo_id===null||typeof raw.gizmo_id==='string'&&(raw.gizmo_id===''||projectID(canonicalProjectId(raw.gizmo_id))||gptID(raw.gizmo_id)));
+    if(observedContainer)chat.projectMembershipKnown=true;
+    if(typeof raw.is_archived==='boolean')chat.archiveStateKnown=true;
     if(options.currentView){
       const state=raw.is_generating===true||raw.mapping?.[raw.current_node]?.message?.status==='in_progress'
         ?'streaming':chat.messages.at(-1)?.role==='user'?'pending':'complete';
       chat.current={status:state,readOnly:true,branchSource:'provider'};chat.transient=state!=='complete';
     }
     if(options.observationPurpose)return ChatArchiveChatGPTNormalize.observeSelected(raw,chat,item.id,expectedAccountId,options.observationPurpose);
+    if(options.background&&expectedAccountId)return root.CAEConversationObservation.project(ChatArchiveChatGPTNormalize.observeSelected(raw,chat,item.id,expectedAccountId,'archive'));
     return chat;
   }
   async function readCurrent(item,expectedAccountId){
