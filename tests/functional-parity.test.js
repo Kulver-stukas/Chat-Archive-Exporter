@@ -21,6 +21,12 @@ if(require.main===module){
  require('./runtime-release-baseline').verify();
  const actual=JSON.parse(cp.execFileSync(process.execPath,[path.join(__dirname,'parity-capture.js'),path.resolve(__dirname,'..')],{encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024}));
  const expected=require('./fixtures/v0.2.0.29-functional-digests.json');
+ // rev.12.11.3 deliberately enriches the normalized graph with observed
+ // direct parents. Verify precisely those additions, then run the immutable
+ // historical output comparison on the otherwise identical snapshot.
+ assert.deepEqual(actual.normalized.messages.map(m=>[m.id,m.parentId??null]),[['q1',null],['t1','q1'],['i1','t1'],['a1','i1']]);
+ assert.equal(digests(actual).normalized,'5fa94776de9e8ee8c1ce9bc3642bb90fb6c323f9502dd2cc3a0eb88eec510e24','Unexpected normalized graph delta');
+ for(const m of actual.normalized.messages)delete m.parentId;
  assert.deepEqual(digests(actual),expected.digests,'Functional output differs from accepted stable runtime');
  console.log('PASS: stable normalized chat, full/selected Markdown, ZIP contents, exact Vault paths/bytes/indexes, committed receipt evidence and Library catalog');
 }

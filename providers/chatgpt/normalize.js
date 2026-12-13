@@ -709,6 +709,11 @@
           ? Number(msg.metadata.finished_duration_sec) : undefined });
     }
     flushDocuments();
+    // Preserve only a positively observed direct parent among earlier admitted
+    // occurrences on this path. Never expose hidden node IDs or substitute a
+    // visible predecessor for a raw parent that was not admitted.
+    const admittedIds=new Set(),pathById=new Map(path.map(n=>[n.id,n]));
+    for(const m of messages){const parent=pathById.get(m.id)?.parent;if(typeof parent==='string'&&admittedIds.has(parent))m.parentId=parent;admittedIds.add(m.id);}
     // Dropped tool traffic is intentional and should not pollute the output document.
     if (!messages.some(message => message.role === 'user' || message.role === 'assistant' || message.blockType==='commentary'))
       throw new Error('No visible user/assistant text found in selected branch.');

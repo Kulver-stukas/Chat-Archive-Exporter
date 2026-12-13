@@ -1,0 +1,43 @@
+{
+  "version": "0.2.2.52",
+  "versionName": "0.2.2 rev.12.11.3 — Selection Semantics",
+  "runtimeCount": 171,
+  "changes": {
+    "lib/archive-storage-port.js": {
+      "rev12112": "8468456b098a9d84fb7da32e790d2e1788d503940bda7c9b564eb3aa448c9c73",
+      "candidate": "20ba2e5a0b1f6852a3d81ae346f9b3be51593890701146f401c00a5bb8927d6f"
+    },
+    "lib/conversation-package.js": {
+      "rev12112": "07b9e3197cf5a1197cca06b12386cbb5a1c3622168c5df02eb1835bdd2d4b83b",
+      "candidate": "53e3cce8e0701579845424fae407c8429cc4f51172384c12601c5ea11bd33f3a"
+    },
+    "lib/csd-core.js": {
+      "rev12112": "aa0b2e92c40db6050212bbf09cefc3bcaded6975077ba60fcf77707e5e7af2da",
+      "candidate": "cc9f5103f610992bed9d1bf43877aa0502fe13487164f37ab4f734e803f6452b"
+    },
+    "lib/csd-preview.js": {
+      "rev12112": "b27130f1b73fa5197e5a2e8587e2fc1ea8181f12cb21e3517cab5300007e2d6f",
+      "candidate": "9ccb8f391a3b5b781235c1aafc2002bb4ea44d80bebd5c8196cb760e76d84a86"
+    },
+    "lib/export-selection.js": {
+      "rev12112": "55cd889693cf7793d8d342a3015e52f75cff5db90a9e5feee67329feb1dd1a61",
+      "candidate": "b5528197f4dd62926b335e3ae7b55260347d732133e9eb23a5a3933a4239b61e"
+    },
+    "lib/markdown.js": {
+      "rev12112": "d84d5cced84a2af8e954180af28b5c8086d0a3c45a8c1b189ca1954d4595540f",
+      "candidate": "bc33c5a37ca6f7c6c679f74305ccfe53decd4b113f9d3f9fe28d76ab9e8babe1"
+    },
+    "lib/structured-document.js": {
+      "rev12112": "1949c966c624b2a9da6781e36d5784eb128f0954363af1508ebb3dddce115cff",
+      "candidate": "84c423ea606aae85879d0b9debd81751a1d2497edadbe1633ad6087ac5b9ff59"
+    },
+    "manifest.json": {
+      "rev12112": "eedc0b49b78e4d7ef11d6e5d58545f874289741c9499432f081b94edb93c510c",
+      "candidate": "8b05658e08e11d5a63e468d9631b2ae6d209e917978f16df7f5dcb7be803c0cc"
+    },
+    "providers/chatgpt/normalize.js": {
+      "rev12112": "eaa68ed119be0f74f64574558ca4b553a92a294b00a3e7585749291acdb4b9f8",
+      "candidate": "fc4a2df29bf5a16bed9c894ebe22ede0092f67b38b60d6be63ff1e4afadb9a27"
+    }
+  }
+}
