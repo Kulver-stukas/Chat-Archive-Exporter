@@ -4,7 +4,7 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ## Current work through Vault v3 and the four-provider Store release · 2026-12-13
 
-**Integrated candidate · [0.2.2.52 / rev.12.11.3](docs/development/0.2.2-rev12.11.3-selection-semantics.md)** · Selection Semantics on .51, with the retained .50 Storage Registry (`25c271ef`). Use the current tip of `dev/v0.2.2-rev9-capability-contract` for implementation. Keep `dev/v0.2.2-rev12.12-storage-registry` at .50 as a reference. The [roadmap](docs/development/0.2.2-architecture-completion-roadmap.md#single-integration-line) sets build order. The [delivery plan](docs/development/vault-v3-and-multi-provider-plan.md), [audit actions](docs/development/0.2.2-audit-action-plan.md) and [evidence matrix](docs/development/0.2.2-audit-validation-matrix.md) retain the other gates.
+**Integrated candidate · [0.2.2.53 / rev.12.11.4](docs/development/0.2.2-rev12.11.4-current-selection-stability.md)** · Current Selection Stability on .52, with the retained .50 Storage Registry (`25c271ef`). Use the current tip of `dev/v0.2.2-rev9-capability-contract` for implementation. Keep `dev/v0.2.2-rev12.12-storage-registry` at .50 as a reference. The [roadmap](docs/development/0.2.2-architecture-completion-roadmap.md#single-integration-line) sets build order. The [delivery plan](docs/development/vault-v3-and-multi-provider-plan.md), [audit actions](docs/development/0.2.2-audit-action-plan.md) and [evidence matrix](docs/development/0.2.2-audit-validation-matrix.md) retain the other gates.
 
 ### Immediate handoffs
 
@@ -13,8 +13,10 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 - [x] **.51 · HTML projection** Shared filtered sequence for totals, navigation and block numbers; legacy excluded-block fixtures pass. Stable anchors and scoped warnings retained. Prior runtime fixtures and Storage Registry recovery tests preserved.
 - [x] **[Tester · QA-0026A](docs/development/QA-0026A-Capture-and-Selection.md)** Executed on .51: 9 PASS (A01 installed-version smoke only), 2 FAIL (A04 both providers), 3 NOT TESTED. 17/17 recorded capture observations used the contract; original CSV and delivery/cancellation verified. A04 false turn grouping reproduced on .50 and .51. Overall acceptance remains open.
 - [x] **rev.12.11.3 / .52** Implement selected turn membership before filtering, retained parent evidence, common MD/HTML projection, conservative legacy replay and tri-state report metadata. [Implementation record](docs/development/0.2.2-rev12.11.3-selection-semantics.md).
-- [ ] **[Tester · QA-0026B](docs/development/QA-0026B-Selection-Semantics.md)** Continue A04 in the same QA chat/profile after .51→.52. No repeat of successful A05/A07. Carry untested A03 ChatGPT and A06 into QA-0027.
-- [ ] **Work · rev.12.12.2 / 0.2.2.53 target** Resume from the reviewed capture implementation. Converge current and selected archive commands. Isolate v2 preflight and Markdown projection, replay N02/N03 and feed verified evidence into Chats. Prepare QA-0027 for the integrated storage and restart scenarios.
+- [x] **[Tester · QA-0026B](docs/development/QA-0026B-Selection-Semantics.md)** Executed .52. Tested turn semantics passed; Claude B04 NOT TESTED due to checkbox/count divergence independently reproduced by the operator. B05 ChatGPT UI only, B06 ChatGPT N/A. A03 ChatGPT and A06 remain for QA-0027.
+- [x] **rev.12.11.4 / .53** Render-generation guard and shared eligible row projection. Targeted synthetic regression reproduced .52 and passed .53; full native CI and browser QA remain separate.
+- [ ] **[Tester · QA-0026C](docs/development/QA-0026C-Current-Selection-Stability.md)** Same profile/fixtures, read-only refresh and B04 retest, no Vault mutations.
+- [ ] **Work · rev.12.12.2 / 0.2.2.54 target** Resume from the reviewed capture implementation. Converge current and selected archive commands. Isolate v2 preflight and Markdown projection, replay N02/N03 and feed verified evidence into Chats. Prepare QA-0027 for the integrated storage and restart scenarios.
 
 **Parallel preparation.** Work may prepare interfaces and fixtures while Chat owns .52. Continue RES-0006A, RES-0007 and RES-0008 and QA preparation. Keep runtime, build numbering and fixture history on one line.
 

@@ -1,0 +1,15 @@
+{
+  "version": "0.2.2.53",
+  "versionName": "0.2.2 rev.12.11.4 — Current Selection Stability",
+  "runtimeCount": 171,
+  "changes": {
+    "manifest.json": {
+      "rev12113": "8b05658e08e11d5a63e468d9631b2ae6d209e917978f16df7f5dcb7be803c0cc",
+      "candidate": "b02f685b15b9be36937c258498fa7627f4cb11dd10ff106a867c059e2a21b846"
+    },
+    "ui/provider-shell.js": {
+      "rev12113": "4f59516ae9088673cefc469dd59208a255822cf3148c9e44cde34e2ff7f954bf",
+      "candidate": "50d8ad52b7851c8e2673fe189123d3a3673e4b35c23b2c63e92419b547b01d1f"
+    }
+  }
+}

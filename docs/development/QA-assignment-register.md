@@ -18,7 +18,8 @@ The [mandatory QA handoff rules](QA-operator-and-destructive-scope.md) require a
 | QA-0025A | [Targeted rev.12.10 acceptance](QA-0025A-Targeted-Rev1210-Acceptance.md) | Follow-up protocol revised after blocked starts: begin on the confirmed installed runtime; CI/provenance belongs to the developer, not the tester. |
 | QA-0026 | [Contract Capture & Download](QA-0026-Contract-Capture-and-Download.md) | .49 field evidence reviewed. Selected export and ZIP checks are positive within the tested scope. Remaining cases continue in QA-0026A. |
 | QA-0026A | [Capture, coverage and selection](QA-0026A-Capture-and-Selection.md) | Executed on .51; 9 PASS (A01 installed-version smoke only), 2 FAIL (A04), 3 NOT TESTED. Review recorded in rev.12.11.3. |
-| QA-0026B | [Selection Semantics](QA-0026B-Selection-Semantics.md) | .52, same tester chat/profile, focused follow-up to A04; pending field acceptance. |
+| QA-0026B | [Selection Semantics](QA-0026B-Selection-Semantics.md) | .52 executed; tested selection semantics passed, Claude B04 not tested due to UI divergence; operator confirmed. |
+| QA-0026C | [Current Selection Stability](QA-0026C-Current-Selection-Stability.md) | .53, same tester chat/profile, focused Current refresh and remaining B04 retest. Pending. |
 
 Existing QA-0004–QA-0020 and QA-0022–QA-0024 documents are retained without rewriting. See the directory for the original individually numbered files.
 

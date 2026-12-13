@@ -1,3 +1,9 @@
+## v0.2.2 rev.12.11.4 (0.2.2.53) - Current Selection Stability
+
+- Fix stale Claude Current checkbox and expansion handlers after unchanged read-only API snapshots; guard by actual rendered generation and conversation rather than API object identity.
+- Use a common eligible-row projection for displayed selection and submitted IDs. Preserve automatic read-only Current refresh and prior turn semantics.
+- Targeted synthetic regression reproduces .52 and passes the hotfix. QA-0026C and full native CI remain pending. No storage, monitoring, permissions or Store promotion changes.
+
 ## v0.2.2 rev.12.8 (0.2.2.45) - Hierarchical Service Journals Beta
 
 - Common scoped service-journal engine and recurring maintenance: target 1024 eligible receipts per immutable notebook, 256 older notebooks per logical journal group, bounded physical segments, exact evidence and catalog-before-retirement checkpoints. No historical expiry or payload deletion.
