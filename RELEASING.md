@@ -5,6 +5,7 @@
 - `v0.1`: maintenance baseline for the completed 0.1 feature line, including future necessary bug/security fixes.
 - `main`: current public source until a successor is explicitly promoted.
 - The v0.2.0 maintenance history remains available. `main` is the stable source line after maintainer acceptance; subsequent adapter work should use a separate development branch until accepted. Retain the v0.1 baseline and historical release assets.
+- `dev/v0.2.2-rev9-capability-contract` is the [single integration branch](docs/development/0.2.2-architecture-completion-roadmap.md#single-integration-line) for active 0.2.2 work. Keep the storage branch at `25c271ef` as the .50 reference. Version all new candidates in integration order.
 - `release/v<manifest-version>`: immutable publication branch for each intended store version. Keep historical beta tags and assets unchanged.
 
 ## Staged production profiles
