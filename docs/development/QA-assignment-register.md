@@ -20,7 +20,7 @@ The [mandatory QA handoff rules](QA-operator-and-destructive-scope.md) require a
 | QA-0026A | [Capture, coverage and selection](QA-0026A-Capture-and-Selection.md) | Executed on .51; 9 PASS (A01 installed-version smoke only), 2 FAIL (A04), 3 NOT TESTED. Review recorded in rev.12.11.3. |
 | QA-0026B | [Selection Semantics](QA-0026B-Selection-Semantics.md) | .52 executed; tested selection semantics passed, Claude B04 not tested due to UI divergence; operator confirmed. |
 | QA-0026C | [Current Selection Stability](QA-0026C-Current-Selection-Stability.md) | .53: C01–C04 PASS, Claude B04 accepted. [Sanitized evidence review](QA-0026C-Results-Review.md); full release acceptance remains open. |
-| QA-0027 | [Storage Command](QA-0027-Storage-Command.md) | .54 field assignment prepared. Upgrade, both providers, verified Current and selected saves, recovery, A03 and A06. Awaiting results. |
+| QA-0027 | [Storage Command](QA-0027-Storage-Command.md) | .54 executed; MIXED, scoped functional acceptance. [Results review](QA-0027-Results-Review.md): both providers' Current/update and panel-close continuation, scoped Selected/Download evidence; pending-job restart, upgrade, historical A and clean no-Vault remain open. |
 
 Existing QA-0004–QA-0020 and QA-0022–QA-0024 documents are retained without rewriting. See the directory for the original individually numbered files.
 
