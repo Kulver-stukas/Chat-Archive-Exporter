@@ -138,9 +138,12 @@
         prefix=await root.ChatArchiveVault.resolveWorkspacePrefix(dir,prefix,accountId);
         ledger=await root.ChatArchiveVault.readJson(dir,root.ChatArchiveVault.workspaceIndexPath(prefix));
         if(ledger?.account_id===accountId&&ledger.schema===root.ChatArchiveVault.WORKSPACE_SCHEMA){
-          ({integrity,capture,coverage}=await root.CAEDialogueStorage.enumerate({
+          const observed=await root.CAEDialogueStorage.enumerate({
             providerId:providers.legacy.id,workspaceId:accountId,access:{writer:root.ChatArchiveVault,dir,prefix,records:ledger.chats}
-          }));
+          });
+          ({integrity,capture,coverage}=observed);
+          // Use the same post-sample index generation as the verified rows.
+          ledger={...ledger,chats:observed.records};
         }
         const bound=await root.ChatArchiveVault.restoreWorkspaceDirectory(accountId);
         if(!bound||typeof dir.isSameEntry!=='function'||!await root.ChatArchiveVault.deadline(dir.isSameEntry(bound),3000,'Chat index binding verification'))ledger=null;

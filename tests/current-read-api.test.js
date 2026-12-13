@@ -25,6 +25,7 @@ function environment(){
  e.raw.mapping.answer.message.status='finished_successfully';e.raw.mapping.answer.message.content.parts=['Final'];
  view=await e.api.readCurrent({id:cid},account);assert.equal(view.current.status,'complete');assert.equal(view.transient,false);assert.equal(view.messages.at(-1).content,'Final');
  const full=await e.api.getChat({id:cid},account);assert.equal(full.current,undefined);assert.equal(full.messages.at(-1).content,'Final');
+ const background=await e.api.getChat({id:cid},account,{background:true});assert.equal(background.messages.at(-1).content,'Final');assert.equal(background.completeness.conversation,true);
  e.raw.mapping.other={id:'other',parent:'prompt',children:[],message:{author:{role:'assistant'},status:'finished_successfully',content:{content_type:'text',parts:['Other branch']}}};
  const client=e.box.ChatArchiveProviders.clientFor('chatgpt',()=>e.api);
  const path=await client.observeConversation({id:cid},account,{requireCurrent:true});assert.equal(path.content.data.paths.length,1);assert.equal(path.coverage.dialogue,true);assert(!JSON.stringify(path).includes('Other branch'));

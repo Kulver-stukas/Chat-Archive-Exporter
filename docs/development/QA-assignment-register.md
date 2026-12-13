@@ -23,6 +23,7 @@ The [mandatory QA handoff rules](QA-operator-and-destructive-scope.md) require a
 | QA-0027 | [Storage Command](QA-0027-Storage-Command.md) | .54 executed; MIXED, scoped functional acceptance. [Results review](QA-0027-Results-Review.md): both providers' Current/update and panel-close continuation, scoped Selected/Download evidence; pending-job restart, upgrade, historical A and clean no-Vault remain open. |
 | QA-0028 | [Vault v2 Compatibility](QA-0028-V2-Compatibility.md) | .55 executed, MIXED. [Results review](QA-0028-Results-Review.md): verified old files, Claude PASS; ChatGPT Current witness-only rewrite FAIL (reproduced on .54/.55). Retest via 12.12.4; historical graph, local ZIP, upgrade and pending work remain open. |
 | QA-0029 | [Writer Admission](QA-0029-Writer-Admission.md) | .56 executed, MIXED. [Results review](QA-0029-Results-Review.md): W02 and fresh Selected passed; W03 ChatGPT FAIL; predecessor/recovery/upgrade and local ZIP remain open. |
+| QA-0030 | [Verified Storage Status](QA-0030-Verified-Storage-Status.md) | Assigned on .57; field execution pending. |
 
 Existing QA-0004–QA-0020 and QA-0022–QA-0024 documents are retained without rewriting. See the directory for the original individually numbered files.
 

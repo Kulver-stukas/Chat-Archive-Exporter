@@ -1,0 +1,59 @@
+{
+  "version": "0.2.2.57",
+  "versionName": "0.2.2 rev.12.12.5 — Verified Storage Status",
+  "runtimeCount": 172,
+  "changes": {
+    "contracts/storage-status.js": {
+      "rev12124": "94b010c5a9d7be74593d0f908f95a91b33f8f202f41d9afb71b4ca31b08afe2c",
+      "candidate": "def3606c3943daf278686331c685e038292334a59fe054ce0d453ba197ba797d"
+    },
+    "lib/archive-storage-port.js": {
+      "rev12124": "b68ef43816ebcf4698ebd296728d0d3d75898d018e9bd95d2558f8a1c1ca33ad",
+      "candidate": "d2c19cceb7d81074b364e6da05f56c18420a19e1bf4eee7a9ed8d9081bc483db"
+    },
+    "lib/dialogue-storage.js": {
+      "rev12124": "6ecc37ee800ee9d5cfbf729f135b3b6530c7ffa72063ad0c87092e633d89c7ea",
+      "candidate": "7fca9d726d90a94fe7b4631943e64ca72b4bd69b52d8c15a86a09f29dba98ce3"
+    },
+    "lib/manual-jobs.js": {
+      "rev12124": "d0d9babe5d364b86d161e564c81d2ae28e405a4ff1558ceffabd9e0354d1fc4e",
+      "candidate": "25301efac67bd7df24263f52faf05f1e5cf93b59b28d444c792ca02f804a0a65"
+    },
+    "lib/vault-v2-dialogue.js": {
+      "rev12124": "186640fdb3d9fe75437086ef9337f241169eb585d4107478f0ab5633634bbee2",
+      "candidate": "89bafe2e279f5b1c98172ef4266df716d369091873f1124a30c4a57880c0dbc8"
+    },
+    "lib/vault.js": {
+      "rev12124": "955676137855331f82180e6bb698469ff89234a9f187d5a80be910dcb4c66281",
+      "candidate": "9546705f5e4b7e3f28863cff55c8f9ab3483c138f2ab8c500c99dbfa15d7693e"
+    },
+    "manifest.json": {
+      "rev12124": "68affde9b4a7d05b1004621b414cc3639137c61e25aa3ab2b515ac02416e98df",
+      "candidate": "57204f61eb0fe94a5115bea54b99aa58983e3e2bcd0d76552f65c3300c837632"
+    },
+    "panel.js": {
+      "rev12124": "35a874c5b833c2b353299ed0059f8124daf3de50c3f96996f75ba20ac24269b7",
+      "candidate": "280d0c1a2bb77f683bfc77fdacd195e13c8acd2c4b73f496972a6164e333a5e0"
+    },
+    "providers/chatgpt/api.js": {
+      "rev12124": "5d51b039d34a8ba51d96262eed8eda20dc6fe06a4d6a49a013298a4f880a38af",
+      "candidate": "4e51f689d9198e4c7a30c600357a6f1d7db5471a0e9bc8d6b4a3f47f5fa94eaf"
+    },
+    "ui/chat-list-cache.js": {
+      "rev12124": "2b770a3e91b2233b4a2f599a19abeb0bb82244d5196ffb6bfee5f61853ca475d",
+      "candidate": "bf4bd3c331912375096d0b76e76208e9fac526b356ddead92965f1f32737eedb"
+    },
+    "ui/provider-shell.js": {
+      "rev12124": "86428a28e2a29a8749e55c109781659f923a4893d33c38955c0583e2757d9a7b",
+      "candidate": "fc97524ac7420edf4219aca6fa6f0b90ff78cadfd239019d2f0b546d3a980eee"
+    },
+    "ui/state.js": {
+      "rev12124": "7b8cb5e306f7c85486ba214cf0d18677289378c617c0bf5a82bce2e1919f98b0",
+      "candidate": "9cd5cb756af970f5cc2b6a71d5b43cc96267ae1821cc896b2b88f4799ec95934"
+    },
+    "ui/worker-ui.js": {
+      "rev12124": "a25da8a1184984c1d95d8b94d68fd8acda6ee847aa3a1fe8f528151e601a9f82",
+      "candidate": "b3c9acd065611ef8ec6c3e8a2b90d6ee86236c1a483984654a7b56f5372be348"
+    }
+  }
+}

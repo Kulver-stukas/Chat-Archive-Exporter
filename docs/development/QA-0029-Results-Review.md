@@ -37,3 +37,7 @@ Required correction before accepting verified status:
 - Outstanding: actual same-profile upgrade, pending-job restart, live non-prefix retention and local ZIP; ChatGPT monitor conflict/backlog; Claude conflict and unexplained modified local file; no-prior-Vault download. No operator cleanup or destructive tests authorized by this review.
 - Both .56 GitHub workflows completed successfully (49166492220 regression, 49166492204 Common Trash browser). This does not override W03 FAIL.
 - Keep independent RES-0009 research separate. No runtime changes, no release promotion.
+
+
+## Continuation (2026-12-14)
+Repeated ChatGPT monitoring warning `Cannot read properties of undefined (reading 'project'); task chat deferred` after MCP restart, 41 queued, 1 buffer conflict. W06 pending. Claude bounded sample 32/36 verified, zero modified in latest sample, 38 indexed, 0 queued, 1 conflict; no full integrity claim. W07 not tested; W08 restored local 702-byte file not selectable. QA-0030 carries these cases. .57 repairs the background observation reference; live attribution and queue progress still require testing.

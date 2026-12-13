@@ -21,7 +21,7 @@ function startLegacyPanel() {
   const selectionReady=()=>!!state.port&&!state.currentContextPending&&selections.matches(selectionIdentity());
   function assignSelections(s){state.selected=s.chats;state.selectedProjects=s.projects;state.librarySelected=s.resources;}
   function saveSelection(kind){const set={chats:state.selected,projects:state.selectedProjects,resources:state.librarySelected}[kind];return selectionReady()&&selections.save(kind,set);}
-  const localArchiveAvailable=c=>!!state.directory&&state.vaultPermission==='granted'&&state.chatVaultEvidence?.dir===state.directory&&state.chatVaultEvidence?.context===contextGeneration&&state.chatVaultEvidence?.value?.account_id===state.scope?.accountId&&!!state.chatVaultEvidence?.value?.records?.[c.id]&&!state.chatVaultEvidence.value.records[c.id].deleted&&!['missing','modified'].includes(chatIntegrity(c));
+  const localArchiveAvailable=c=>!!state.directory&&state.vaultPermission==='granted'&&state.chatVaultEvidence?.dir===state.directory&&state.chatVaultEvidence?.context===contextGeneration&&state.chatVaultEvidence?.value?.account_id===state.scope?.accountId&&!!state.chatVaultEvidence?.value?.records?.[c.id]&&!state.chatVaultEvidence.value.records[c.id].deleted&&!state.chatVaultEvidence.value.records[c.id].purge_pending&&!['missing','modified'].includes(chatIntegrity(c));
   const chatDelivery=c=>U.chatDelivery(c,{vault:$('outputFolder').checked,format:CAEArchiveViews.documentFormat(),localAvailable:localArchiveAvailable(c)});
   const eligibleChatIds=()=>state.listAccountId===state.scope?.accountId?visibleWorkspaceChats().filter(c=>chatDelivery(c)).map(c=>c.id):[];
   const eligibleProjectIds=()=>$('outputFolder').checked&&state.listAccountId===state.scope?.accountId?state.projects.filter(p=>ChatArchivePaths.isProject(p.id)).map(p=>ChatArchivePaths.canonical(p.id)):[];
@@ -733,7 +733,7 @@ function startLegacyPanel() {
   function chatArchiveStatus(c){
     const e=state.chatVaultEvidence;
     if(!e||e.dir!==state.directory||state.currentContextPending||e.context!==contextGeneration)return 'unknown';
-    return CAEUIChatListCache.archiveStatus(c,e.value,state.scope?.accountId,!c.detailVerified&&!c.localOnly&&(state.listSource==='live_api'||state.listSource==='last ChatGPT list'));
+    return CAEUIChatListCache.archiveStatus(c,e.value,state.scope?.accountId,!c.detailVerified&&!c.localOnly&&state.listSource==='live_api');
   }
   function visibleWorkspaceChats(){
     const e=state.chatVaultEvidence;
@@ -751,7 +751,7 @@ function startLegacyPanel() {
   }
   function providerState(c){return c.localOnly?(c.deleted?'deleted':'unavailable'):state.listSource!=='live_api'?'unknown':c.archived?'archived':'active';}
   function chatIntegrity(c){const e=state.chatVaultEvidence;return e&&e.dir===state.directory&&e.context===contextGeneration&&e.value?.account_id===state.scope?.accountId&&e.value.records?.[c.id]?(e.value.integrity?.[c.id]||'unverified'):null;}
-  function chatProjection(c){const p=CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)}),delivery=chatDelivery(c);return {...p,integrity:chatIntegrity(c),captureComplete:state.chatVaultEvidence?.value?.captureComplete?.[c.id]??null,captureCoverage:state.chatVaultEvidence?.value?.captureCoverage?.[c.id]??null,selectable:!!delivery,note:p.note+(delivery==='local'?' · ZIP: saved Markdown only':'')};}
+  function chatProjection(c){const p=CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)}),delivery=chatDelivery(c);return {...p,integrity:chatIntegrity(c),captureComplete:chatIntegrity(c)==='verified'?state.chatVaultEvidence?.value?.captureComplete?.[c.id]??null:null,captureCoverage:chatIntegrity(c)==='verified'?state.chatVaultEvidence?.value?.captureCoverage?.[c.id]??null:null,selectable:!!delivery,note:[p.note,U.localArchiveNote(c,{vault:$('outputFolder').checked,format:CAEArchiveViews.documentFormat(),localAvailable:localArchiveAvailable(c)})].filter(Boolean).join(' · ')};}
   function filteredChats(){return CAEArchiveViews.chatFilter(visibleWorkspaceChats(),chatProjection,CAEArchiveViews.chatFilters());}
   function refreshSelectionUi(){
     const ids=filteredChats().filter(c=>chatDelivery(c)).map(c=>c.id),v=U.selection(ids,state.selected);

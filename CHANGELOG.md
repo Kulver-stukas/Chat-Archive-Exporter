@@ -1,3 +1,9 @@
+## v0.2.2 rev.12.12.5 (0.2.2.57) - Verified Storage Status
+
+- Separate admitted publication identity from observation/coverage evidence; preserve historical witness/checkpoint encodings. Protect witnessed prior from equal-time semantic drift without positive ordering or proven coverage enrichment.
+- Repair ChatGPT background selected-path projection through the actual shared observation boundary.
+- Verify scoped local header and bytes, pair bounded samples with the same index generation, distinguish cached provider lists and unknown graph/resource/metadata coverage. QA-0030 field qualification pending.
+
 ## v0.2.2 rev.12.12.4 (0.2.2.56) - Writer Admission
 
 - Route prepared and online dialogue publication through shared observation admission. Preserve exact pre-witness projections on unchanged saves (QA28-OBS-01); protect predecessor, ordering, local edits and coverage.

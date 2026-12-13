@@ -479,7 +479,11 @@
       chat.current={status:state,readOnly:true,branchSource:'provider'};chat.transient=state!=='complete';
     }
     if(options.observationPurpose)return ChatArchiveChatGPTNormalize.observeSelected(raw,chat,item.id,expectedAccountId,options.observationPurpose);
-    if(options.background&&expectedAccountId)return root.CAEConversationObservation.project(ChatArchiveChatGPTNormalize.observeSelected(raw,chat,item.id,expectedAccountId,'archive'));
+    if(options.background&&expectedAccountId){
+      const O=globalThis.CAEConversationObservation;
+      if(!O?.readProjection)throw Object.assign(Error('Conversation observation bridge unavailable.'),{code:'OBSERVATION_SCOPE'});
+      return (await O.readProjection({providerId:provider.id,workspaceId:expectedAccountId,conversationId:item.id,purpose:'archive',read:()=>ChatArchiveChatGPTNormalize.observeSelected(raw,chat,item.id,expectedAccountId,'archive')})).chat;
+    }
     return chat;
   }
   async function readCurrent(item,expectedAccountId){

@@ -48,7 +48,11 @@
     if(!compareLive)return 'saved';
     const p=profile();
     if(!p||p.chatTimestamp(item.updated)===null||record.updated_ms===null&&record.listed_updated_ms===null)return 'unknown';
-    return p.sameChatRevision(item,record)?'current':'outdated';
+    const listed=p.chatTimestamp(item.updated);
+    // A merely older provider list is not proof that it is the list revision
+    // paired with this stored detail. Only an exact recorded timestamp qualifies.
+    if(!p.sameChatRevision(item,record))return 'outdated';
+    return listed===record.updated_ms||listed===record.listed_updated_ms?'current':'unknown';
   }
   function fromIndex(ledger,mirror,account,prefix){
     if(!isAccount(account)||!profile()?.validPrefix(prefix))return null;

@@ -3,7 +3,7 @@
 (function(root){'use strict';
  const entries={
   current:['up to date','success','Current archived dialogue revision; local file verified in the last bounded sample. Resource coverage is separate. Not a full Vault audit.'],
-  saved:['saved','success','Indexed local copy present. File inventory may have checked size only, not its checksum.'],
+  saved:['saved','success','Indexed local copy. Provider currency is not established; check local integrity separately.'],
   local_edit:['local edit','warning','Local file differs from indexed bytes.'],
   file_missing:['file missing','danger','Indexed file is absent.'],
   partial_update:['partial update','warning','Dialogue capture is incomplete or its completeness is not independently established.'],
@@ -38,12 +38,12 @@
  function coverageNote(p){
   if(p.integrity!=='verified')return '';
   if(p.captureCoverage?.conversation!==true)return p.captureCoverage?.conversation===false?'Dialogue capture incomplete':'Dialogue completeness not established';
-  const c=p.captureCoverage,notes=[];
-  if(c.references===false)notes.push('Resource references incomplete');
-  if(c.inventory===false)notes.push('Resource inventory incomplete');
-  if(c.resources===false||c.originals===false)notes.push('Resources not fully archived');
-  if(c.metadata===false)notes.push('Metadata incomplete');
-  if(!notes.length&&p.captureComplete===false)notes.push('Additional capture coverage incomplete');
+  const c=p.captureCoverage,notes=[c.graph===false?'Graph incomplete':c.graph===true?'Graph coverage established':'Graph coverage unknown'];
+  if(c.references===false)notes.push('Resource references incomplete');else if(c.references!==true)notes.push('Resource references unknown');
+  if(c.inventory===false)notes.push('Resource inventory incomplete');else if(c.inventory!==true)notes.push('Resource inventory unknown');
+  if(c.resources===false||c.originals===false)notes.push('Resources not fully archived');else if(c.originals!==true)notes.push('Originals unverified');
+  if(c.metadata===false)notes.push('Metadata incomplete');else if(c.metadata!==true)notes.push('Metadata coverage unknown');
+  if(p.captureComplete===false&&![c.references,c.inventory,c.resources,c.originals,c.metadata].includes(false))notes.push('Additional capture coverage incomplete');
   return notes.join(' · ');
  }
  function fileKey({local,eligible,conflict=false,failed=false,sourceVerified=false,sourceUnverified=false,source=false,unavailable=false}={}){

@@ -48,6 +48,17 @@ function fragment(c,label){return {...c,complete:false,completeness:{...c.comple
    const replay=await plan(legacy);assert.equal(replay.staged.projection_witness,1);assert.equal(replay.staged.projection_sha256,lr.sha256);
    assert(['recovered','skipped'].includes((await port.commitPrepared(replay.record,replay.staged,{renderer})).status));assert.equal(await read(lr),old.text);
 
+   // Historical .56 witness (v2) and current .57 publication witness (v3).
+   const h=fixture(5),hp=await plan(h),hd=hp.record.core.document;
+   const historicalV2=port.project(hp.record,renderer,hp.staged.projection_info,md=>md.replace('\n---\n','\n'+['capture_complete: '+hd.capture.complete,...['conversation','resources','metadata'].map(k=>'capture_'+k+'_complete: '+hd.completeness[k]),'capture_resource_references_complete: '+hd.capture.resourceReferencesComplete,'capture_resource_inventory_complete: '+hd.capture.resourceInventoryComplete,'capture_resource_originals_verified: null','excluded_categories: '+JSON.stringify(hd.excludedCategories),'capture_preservation_v1: '+JSON.stringify({...witness,semantic:hd.revision.semanticSha256,comparison:A.semanticEvidence(hd,2)})].join('\n')+'\n---\n'));
+   assert.equal((await port.commitPrepared(hp.record,{...hp.staged,projection_witness:2,projection_sha256:historicalV2.sha256},{renderer})).status,'saved');
+   const hr=await row(h);assert.equal(await read(hr),historicalV2.text);assert.equal((await plan(h)).staged.projection_witness,2);
+   const observation={...h,toolActivityCoverage:'reported_complete'};
+   assert.notEqual(capture(h).revision.semanticSha256,capture(observation).revision.semanticSha256);
+   assert.equal((await commit(observation)).code,'PROJECTION_UNCHANGED');assert.equal(await read(hr),historicalV2.text);assert.equal((await row(h)).sha256,hr.sha256);
+   const n=fixture(6);assert.equal((await commit(n)).status,'saved');const nr=await row(n),nt=await read(nr);assert(nt.includes('"publication":'));
+   const obs=await commit({...n,toolActivityCoverage:'reported_complete'});assert.equal(obs.code,'VERIFIED_CURRENT');assert.equal(obs.observationOnly,true);
+   const rel=await commit({...n,branchNode:'other'});assert.equal(rel.code,'REVISION_COMPARISON_UNVERIFIED');assert.equal(await read(nr),nt);assert.equal((await row(n)).sha256,nr.sha256);
    }
    console.log('PASS revision comparison and v2 compatibility:',provider);
   }finally{await release?.();await lock();}
