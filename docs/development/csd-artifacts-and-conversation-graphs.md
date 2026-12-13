@@ -35,6 +35,31 @@ For example, a future annotation module could link a note to a message. A transc
 
 **Baseline and test.** In a synthetic check on `6dd43867`, semantic v2 retained an unfamiliar relation between valid addresses through parse and serialization. An unknown section or semantic version failed validation. An extra top-level field survived but did not affect the semantic hash. These results do not establish general compatibility. In 12.11 define the extension boundary and test both reader directions. In 12.12 and 12.14–12.15 run a new writer → older reader editing a known field → new reader test. Verify the unknown payload and links survive, or the unsafe write is rejected without altering the source. Repeat at rev.15, including an unsupported required rule, a broken link and a selection that excludes the linked content.
 
+## Source fragments and offline interpretation
+
+The [normalization tests](0.2.2-rev12.11-12.12-contract-first-plan.md#normalization-acceptance) for #49 extend preservation to the point where a provider response first enters CAE. The current artifact codec can preserve an optional extension. It cannot recover a fragment discarded before the observation was built.
+
+| Layer | What to retain | What can change independently |
+| --- | --- | --- |
+| Admitted source | Within the authorized scope, preserve the bounded, sanitized representation of a verified visible fragment, its source occurrence, ordinal, type if safe, provenance and integrity evidence. | A new provider observation can supply a new revision. An offline read leaves the captured evidence intact. |
+| Interpretation | Link typed elements to the fragment and record the decoder and rule versions. Keep safe, uninterpreted data addressable when no decoder is available. | A newer local decoder can produce a richer interpretation of the same evidence. Keep its provenance separate from provider history and user edits. |
+| Projection | Build Current, selected JSON, Markdown and HTML from the requested path, selection and categories. | A renderer may omit optional presentation hints. For material it cannot display, show a concise in-scope indication at the affected position. Keep technical reasons in diagnostics. |
+
+**Admission precedes interpretation.** Each adapter classifies parts before flattening, including repeated parts and messages with an empty primary text field. Use an allowlist of safe representations. An unknown container name or a text-like field alone cannot establish visibility. Never copy arbitrary JSON, hidden instructions or reasoning, account/project Memory, credentials or private transport URLs. An unsupported fragment grants no permission to follow links or execute its contents.
+
+For each in-scope occurrence distinguish interpreted, safely retained but uninterpreted, unavailable or unsafe to retain, and deliberately excluded. Record only permitted positions and reason codes for omissions. Do not fingerprint excluded payloads or expose other branches in output, counts or notices. A potentially visible loss prevents a positive dialogue claim. An intentional policy exclusion alone does not make eligible dialogue incomplete. Distinguish what was retained from what a particular view can render.
+
+**Offline recovery.** Read a verified copy without a provider, browser state or network. Decode the retained fragment in place in the derived view, preserving its original order, repetitions and links. An unsupported or failed decoder leaves the prior view and source usable. Reading never rewrites an archive, upgrades historical coverage or fabricates fragments missing from legacy Markdown.
+
+### Comparing revisions
+
+| Case | Required decision |
+| --- | --- |
+| Same admitted content under the same rules | Replay is idempotent. Keep the original integrity evidence. |
+| Same source, different normalizer, decoder or hash rules | Verify the original with its recorded rules. Compare under a common supported interpretation if possible. Otherwise report `unknown`. A changed version or digest alone cannot establish a provider edit, recency or authority to replace. |
+| Only an admitted, content-bearing fragment changes | Detect the change even when the selected rendering is identical. Preserve the predecessor and apply #43 and #44 before any replacement. |
+| Content was unavailable, excluded or previously lost | No equivalence claim about unseen bytes. Keep the limitation and protect any stronger prior observation. |
+
 ## One canonical document per independent provider artifact
 
 Plan one canonical `.csd.json` document per independent provider artifact in Vault v3. Use a common versioned envelope with typed content. The logical key includes provider, verified account/workspace, artifact kind and stable provider ID within its actual namespace. Keep revision, occurrence, branch selection and physical placement separate. A path, matching title, timestamp or byte hash cannot establish shared identity.
