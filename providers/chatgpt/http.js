@@ -77,7 +77,7 @@
     checkCaller(options.signal);
     lastBackendRequestAt = Date.now();
     const {r,body}=await bounded(options.signal,45000,'TIMEOUT',async signal=>{
-      let r;try { r = await traced(path, { credentials: 'include', headers, signal, redirect: 'error', ...(options.currentView?{cache:'no-store'}:{}) }); }
+      let r;try { r = await traced(path, { credentials: 'include', headers, signal, redirect: 'error', ...((options.currentView||options.verifyFreshScope||options.freshObservation)?{cache:'no-store'}:{}) }); }
       catch(e){if(['AbortError','TimeoutError'].includes(e?.name))throw e;throw fault('NETWORK_ERROR','Network error: ChatGPT request failed.');}
       if(!r.ok)return {r};
       const type=r.headers.get('content-type')||'';

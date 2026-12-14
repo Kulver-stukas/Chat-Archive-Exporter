@@ -13,6 +13,43 @@
   'use strict';
   const idPattern=/^[a-z][a-z0-9_-]{0,63}$/;
   const knownOperations=Object.freeze(['status','listAll','getChat','readCurrent','observeConversation','getWorkspaceSnapshot','sourceLocation','backgroundPage','libraryInventory','libraryPage','assetLocation','attachmentLocation','conversationLifecycle','resourceRead']);
+  // Wire admission is common and independent of adapter names. Continuation
+  // operations require a declared start operation; port state still owns leases.
+  const wireSpec=Object.freeze({
+    status:['CAE_STATUS','status'],list:['CAE_LIST','listAll'],chat:['CAE_GET_CHAT','getChat'],
+    current:['CAE_GET_CURRENT_CHAT','observeConversation'],observation:['CAE_OBSERVE_CONVERSATION','observeConversation'],
+    workspaceSnapshot:['CAE_CONTEXT','getWorkspaceSnapshot'],backgroundPage:['CAE_BG_PAGE','backgroundPage'],
+    conversationLifecycle:['CAE_CONVERSATION_LIFECYCLE','conversationLifecycle'],libraryInventory:['CAE_LIBRARY_INVENTORY','libraryInventory'],
+    libraryPage:['CAE_LIBRARY_PAGE','libraryPage'],libraryCancel:['CAE_LIBRARY_CANCEL','libraryPage','libraryInventory'],
+    sourceStart:['CAE_SOURCE_START','sourceLocation'],assetStart:['CAE_ASSET_START','assetLocation'],attachmentStart:['CAE_ATTACHMENT_START','attachmentLocation'],
+    sourceRead:['CAE_SOURCE_READ','sourceLocation','assetLocation','attachmentLocation'],sourceClose:['CAE_SOURCE_CLOSE','sourceLocation','assetLocation','attachmentLocation'],
+    resourceRead:['CAE_RESOURCE_READ','resourceRead'],diagnostics:['CAE_PROVIDER_DIAGNOSTICS','status']
+  });
+  function allowsWire(descriptor,type,operation=null){
+    const spec=operation===null?Object.values(wireSpec).find(x=>x[0]===type):Object.hasOwn(wireSpec,operation)?wireSpec[operation]:null;
+    return !!spec&&spec[0]===type&&Array.isArray(descriptor?.operations)&&spec.slice(1).some(x=>descriptor.operations.includes(x));
+  }
+  function assertFreshRevision(chat,minimum){
+    const expected=Date.parse(minimum),actual=Date.parse(chat?.updated);
+    if(Number.isFinite(expected)&&(!Number.isFinite(actual)||actual<expected))throw Object.assign(Error('Provider detail is older than the requested observed revision. Refresh and retry.'),{code:'OBSERVATION_STALE'});
+    return chat;
+  }
+  // Bind an admitted resource occurrence to its actual selected path and
+  // provider revision. Neither names nor a catalog ID alone authorize bytes.
+  const bounded=(x,n=512)=>typeof x==='string'&&x.length>0&&x.length<=n&&!/[\x00-\x1f\x7f]/.test(x);
+  function resourceOccurrence(chat,ref){
+    if(!bounded(chat?.id)||!bounded(chat?.branchNode)||!bounded(ref?.messageId)||!bounded(ref?.key,4096))return null;
+    const same=(a,b)=>['fileId','resourceId','sandboxPath'].every(k=>(a[k]||null)===(b[k]||null));
+    const message=(chat.messages||[]).find(m=>(m.attachments||[]).some(a=>(a.messageId||m.id)===ref.messageId&&a.key===ref.key&&same(a,ref)));
+    if(!message)return null;
+    const at=Date.parse(chat.updated);
+    return {version:1,conversationId:chat.id,branchNode:chat.branchNode,providerUpdated:Number.isFinite(at)?new Date(at).toISOString():null,messageId:ref.messageId,key:ref.key,fileId:ref.fileId||null,resourceId:ref.resourceId||null,sandboxPath:ref.sandboxPath||null};
+  }
+  function verifyResourceOccurrence(chat,ref,expected){
+    const actual=resourceOccurrence(chat,ref);
+    if(!actual||!expected||Object.keys(actual).length!==Object.keys(expected).length||Object.keys(actual).some(k=>!Object.hasOwn(expected,k)||actual[k]!==expected[k]))throw Object.assign(Error('Resource occurrence or selected revision changed. Export the newly observed branch again.'),{code:'ATTACHMENT_CHANGED'});
+    return actual;
+  }
   const validAccountKey=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{3,200}$/.test(x);
   function verifiedScope(scope, providerId, expectedAccountId, allowLegacy=false){
     return Boolean(scope?.observed === true && typeof scope.accountId==='string' && scope.accountId.trim() &&
@@ -76,7 +113,7 @@
       identity:scope=>workspaceIdentity(legacy.id,scope,true),
       legacyApi:getImplementation=>operationClient(legacy,getImplementation)});
   }
-  const api=Object.freeze({knownOperations,validAccountKey,verifiedScope,workspaceIdentity,identityKey,defineProvider,operationClient,createRegistry});
+  const api=Object.freeze({knownOperations,allowsWire,assertFreshRevision,resourceOccurrence,verifyResourceOccurrence,validAccountKey,verifiedScope,workspaceIdentity,identityKey,defineProvider,operationClient,createRegistry});
   root.ChatArchiveProviderContracts=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis==='object'?globalThis:this);

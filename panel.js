@@ -2635,7 +2635,7 @@ function startLegacyPanel() {
       if(contextGeneration!==generation||!sameSelectionBinding(bound)||state.currentContextPending||fresh.accountId!==bound.accountId||fresh.currentId!==bound.conversationId||!providers.verified(fresh,bound.accountId))throw Error('Current conversation or workspace changed.');
     };
     const item=state.chats.find(c=>c.id===bound.conversationId)||{id:bound.conversationId,title:state.tab?.title||'Current chat'};
-    const chat=await globalThis.CAEConversationPackage.readVerified({id:bound.conversationId,verify,read:()=>call('CAE_GET_CHAT',{chat:item,expectedAccountId:bound.accountId})});
+    const chat=await globalThis.CAEConversationPackage.readVerified({id:bound.conversationId,verify,read:async()=>(await globalThis.CAEConversationObservation.readProjection({providerId:providers.resolve(state.tab?.url)?.id,workspaceId:bound.accountId,conversationId:item.id,purpose:'download',read:()=>call('CAE_OBSERVE_CONVERSATION',{chat:item,expectedAccountId:bound.accountId,scope:'selected_path',purpose:'download',requireCurrent:true})})).chat});
     return {chat,workspace:state.scope.display,workspaceId:bound.accountId,verify};
   }
   historyUI=globalThis.CAEProviderTools?.attach({descriptor:providers.legacy,status,readCurrent:readCurrentCSD,

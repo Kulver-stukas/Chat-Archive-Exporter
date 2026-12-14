@@ -27,6 +27,7 @@ globalThis.ChatArchiveContentRuntime((runtime, runningVersion) => {
     const send = (id, payload) => { if(!payload.progress&&finishes.has(id)){const finish=finishes.get(id);finishes.delete(id);finish(payload.error?{code:payload.errorCode,httpStatus:payload.httpStatus}:null,payload.result);} if (!disconnected) try { port.postMessage({ id, ...payload }); } catch (_error) {} };
     port.onMessage.addListener(async msg => {
       if (!msg || !allowedTypes.has(msg.type) || !Number.isInteger(msg.id)) return;
+      if(!globalThis.ChatArchiveProviderContracts.allowsWire(provider,msg.type)){send(msg.id,{error:'Provider operation not declared.',errorCode:'PROVIDER_OPERATION_UNSUPPORTED'});return;}
       const finish=diagnostics?.operation(msg.type);if(finish)finishes.set(msg.id,finish);
       try {
         if(msg.type==='CAE_PROVIDER_DIAGNOSTICS'){const s=await providerApi.status(true);if(!msg.expectedAccountId||!ChatArchiveProviders.verified(s,msg.expectedAccountId))throw Object.assign(Error('Workspace changed.'),{code:'WORKSPACE_CHANGED'});send(msg.id,{result:diagnostics.snapshot(s.accountId)});}

@@ -174,7 +174,8 @@ function harness(id,settings={}){
    const options={registry:R,background:{port:id=>ports[id]}};
    const legacy=runtimeApi.servicesFor(R.get('chatgpt'),options),other=runtimeApi.servicesFor(R.get('claude'),options);
    for(const id of ['renderer','selection','workspace_export','writer','monitor','resource_monitor','chat_lifecycle','trash','integrity','diagnostics','navigation','activity'])assert.equal(legacy[id]&&other[id],true,id);
-   for(const id of ['preferences','legacy_import','maintenance','download','resource_lifecycle']){assert.equal(legacy[id],true,id);assert.equal(other[id],false,id+' falsely claimed Claude implementation');}
+   assert.equal(legacy.download,true);assert.equal(other.download,true);
+   for(const id of ['preferences','legacy_import','maintenance','resource_lifecycle']){assert.equal(legacy[id],true,id);assert.equal(other[id],false,id+' falsely claimed Claude implementation');}
    assert.equal(other.reconciliation,true);assert.equal(legacy.reconciliation,false);
    assert.equal(runtimeApi.servicesFor(R.get('claude'),{...options,ui:true}).download,true);
    assert.equal(runtimeApi.servicesFor(R.get('chatgpt'),{...options,ui:true}).reconciliation,false);

@@ -1,3 +1,9 @@
+## v0.2.2 rev.12.13 (0.2.2.59) - Provider Contract / Registry completion
+
+- Enforce declared provider operations in job transport and content bridges; use selected-path observation for diagnostic CSD and fresh detail reads with a known-revision lower bound.
+- Bind new typed manual original requests to conversation, selected leaf, observed revision and exact message occurrence; preserve distinct representations; expose unverified Claude files_v2 coverage and snapshot build/revision.
+- Decouple read-only capability inspection from storage profile and fix Download service readiness. Scoped candidate: remaining snapshot/catalog and full graph/provider qualification open.
+
 ## v0.2.2 rev.12.12.6 (0.2.2.58) - Recovery & Backend Qualification
 
 - Independent saved Markdown ZIP action for eligible local restored/unlisted conversations; scoped exact-byte validation. Keep fresh provider export distinct and preserve normal selection settings.

@@ -26,6 +26,7 @@ The [mandatory QA handoff rules](QA-operator-and-destructive-scope.md) require a
 | QA-0031 | [Recovery & Backend Qualification](QA-0031-Recovery-Backend-Qualification.md) | Executed, partial. [Review](QA-0031-Results-Review.md): valid Claude edit, ChatGPT append misclassified as edit, both Current no-op; remaining gates open. |
 | QA-0031A | [Targeted Recovery Retest](QA-0031A-Targeted-Recovery-Retest.md) | Executed, scoped functional pass with residual gates; [review](QA-0031A-Results-Review.md). A07a existing disconnected Vault and A07b clean profile separate; no rollback. |
 | QA-0030 | [Verified Storage Status](QA-0030-Verified-Storage-Status.md) | Executed .57; [QA-0030A review](QA-0030A-Results-Review.md), scoped pass with open cases. |
+| QA-0032 | [Provider Contract](QA-0032-Provider-Contract.md) | Assigned on .59 candidate; adaptive outcome-based execution and physical handoff. |
 
 Existing QA-0004–QA-0020 and QA-0022–QA-0024 documents are retained without rewriting. See the directory for the original individually numbered files.
 

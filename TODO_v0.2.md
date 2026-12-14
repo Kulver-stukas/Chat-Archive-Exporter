@@ -4,7 +4,7 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ## Current work through Vault v3 and the four-provider Store release · 2026-12-13
 
-**Integrated candidate · [0.2.2.58 / rev.12.12.6](docs/development/0.2.2-rev12.12.6-recovery-backend-qualification.md)** · Recovery matrix, scoped local ZIP action and same-profile upgrade tests. QA-0031/0031A executed; [consolidated review](docs/development/QA-0031A-Results-Review.md). Exact candidate CI passed; scoped field checkpoint sufficient for next architecture stage, residual field and release gates open. Continue on `dev/v0.2.2-rev9-capability-contract`; preserve .50 reference and remaining roadmap gates.
+**Integrated candidate · [0.2.2.59 / rev.12.13](docs/development/0.2.2-rev12.13-provider-registry.md)** · Provider operation admission, fresh selected CSD, scoped original requests and storage-independent readiness. Scoped candidate; QA-0032 and remaining provider exit gates open. Continue on `dev/v0.2.2-rev9-capability-contract`.
 
 ### Immediate handoffs
 
@@ -710,3 +710,9 @@ Future scope; delivery revision open. Add a format choice to manual download of 
 Historical implementation checkpoint. For subsequent QA-0024A disposition and open cases see the [current work plan](docs/development/0.2.2-audit-action-plan.md) and #42 / #43.
 
 Core dialogue vs optional coverage, status separation, semantic no-op and safe observed archive advancement. Keep authenticated QA-0024, QA-0023 real scale/interruptions, full ChatGPT observation-path convergence, independent resource retry, historical evidence retention and per-job report journal migration open. Native retrieval remains #40. No rev.12 gate closure by this checkpoint alone.
+
+### rev.12.13 checkpoint (.59)
+- [x] Registry wire admission, diagnostic CSD observation, known revision floor, scoped original requests and conservative coverage/reporting; [implementation](docs/development/0.2.2-rev12.13-provider-registry.md).
+- [ ] [QA-0032](docs/development/QA-0032-Provider-Contract.md): outcome-based QA, physical producer/consumer handoff.
+- [ ] [RES-0006A](docs/research/RES-0006A-claude-resource-publications.md) and [RES-0009A](docs/research/RES-0009A-branch-freshness.md) evidence before speculative decoder changes.
+- [ ] Finish typed Claude snapshot/monitor and catalog component/revision boundary; audit remaining legacy dispatch and lifecycle compatibility, complete G05 and substitution/field gates before claiming 12.13 closed. Carry remaining .58 evidence, no Store release.

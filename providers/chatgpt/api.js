@@ -451,7 +451,7 @@
   async function getChat(item, expectedAccountId = '', options = {}) {
     const s = await status();
     if (expectedAccountId && expectedAccountId !== s.accountId) throw new Error('Workspace changed; export stopped.');
-    const raw = await getJSON(`/backend-api/conversation/${encodeURIComponent(item.id)}`, 0, {...options, expectedAccountId});
+    const raw = await getJSON(`/backend-api/conversation/${encodeURIComponent(item.id)}`, 0, {...options, expectedAccountId,freshObservation:true});
     if(options.currentView&&((raw?.conversation_id||raw?.id)!==item.id||!raw.current_node||!raw.mapping?.[raw.current_node]||
       raw.is_temporary===true||raw.is_temporary_chat===true||raw.temporary===true||
       raw.workspace_id&&raw.workspace_id!==expectedAccountId||raw.account_id&&raw.account_id!==expectedAccountId))
@@ -478,6 +478,7 @@
         ?'streaming':chat.messages.at(-1)?.role==='user'?'pending':'complete';
       chat.current={status:state,readOnly:true,branchSource:'provider'};chat.transient=state!=='complete';
     }
+    if(options.observationPurpose)globalThis.ChatArchiveProviderContracts.assertFreshRevision(chat,item.updated);
     if(options.observationPurpose)return ChatArchiveChatGPTNormalize.observeSelected(raw,chat,item.id,expectedAccountId,options.observationPurpose);
     if(options.background&&expectedAccountId){
       const O=globalThis.CAEConversationObservation;
@@ -500,6 +501,7 @@
     if(purpose!=='graph'){const result=await getChat(item,expectedAccountId,{currentView:purpose==='current',observationPurpose:purpose,verifyFreshScope:true});check(await status(true));return result;}
     const raw=await getJSON('/backend-api/conversation/'+encodeURIComponent(item.id),0,{expectedAccountId,verifyFreshScope:true});
     const result=ChatArchiveChatGPTNormalize.observeConversation(raw,item.id,expectedAccountId,{scope,hints:{id:item.id,origin:location.origin}});
+    globalThis.ChatArchiveProviderContracts.assertFreshRevision(result.metadata,item.updated);
     check(await status(true));return result;
   }
   async function sourceLocation(fileId, projectId, expectedAccountId, signal, background = false) {
@@ -1001,6 +1003,7 @@
     if(raw.is_temporary===true||raw.is_temporary_chat===true||raw.temporary===true)
       fail('ATTACHMENT_UNAVAILABLE','Temporary conversations are excluded from export.');
     const chat=N.normalizeChat(raw,{id:cid,origin:location.origin});
+    if(attachment.occurrence)globalThis.ChatArchiveProviderContracts.verifyResourceOccurrence(chat,attachment,attachment.occurrence);
     const matches=a=>a.key===attachment.key&&(a.fileId||null)===(attachment.fileId||null)&&
       (a.sandboxPath||null)===(attachment.sandboxPath||null);
     const message=chat.messages.find(m=>m.id===attachment.messageId);

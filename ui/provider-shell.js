@@ -146,7 +146,7 @@
    if(!scope||!scope.currentId||working)throw Error('Open a verified current conversation first.');
    const e=epoch,a=scope.accountId,expected=scope.currentId,tabId=tab.id;
    const verify=async()=>{if(!valid(e,a)||tab?.id!==tabId)throw Error('Current conversation or workspace changed.');const fresh=await binding();if(!valid(e,a)||fresh.currentId!==expected||fresh.accountId!==a)throw Error('Current conversation or workspace changed.');};
-   const c=await root.CAEConversationPackage.readVerified({id:expected,verify,read:()=>request('CAE_GET_CHAT',{chat:{id:expected}})});return {chat:c,workspace:scope.display,workspaceId:a,verify};
+   const c=await root.CAEConversationPackage.readVerified({id:expected,verify,read:async()=>(await root.CAEConversationObservation.readProjection({providerId:d.id,workspaceId:a,conversationId:expected,purpose:'download',read:()=>request('CAE_OBSERVE_CONVERSATION',{chat:{id:expected},scope:'selected_path',purpose:'download',requireCurrent:true})})).chat});return {chat:c,workspace:scope.display,workspaceId:a,verify};
   }
   monitor=root.CAEUIPollingMonitor?.attach({descriptor:d,context:()=>({scope,tab,epoch,vault:vault?.snapshot(),mode}),status,verify:binding,onChange:()=>{vault?.controls();paintStatus();}})||null;
   catalogMonitor=root.CAEUICatalogMonitor?.attach({descriptor:d,context:()=>({scope,tab,epoch,vault:vault?.snapshot(),mode}),status,onChange:()=>{vault?.controls();paintStatus();},onComplete:()=>{if(mode==='library')loadFiles().catch(()=>{});}})||null;

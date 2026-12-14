@@ -80,6 +80,9 @@
     else fragment(b,i);
    }
    if(!parts.length&&str(m.text))add(m.text);if(body.some(t=>/https:\/\/claude\.ai\/artifact\//.test(t)))warn('Native Claude document linked; original representation not yet resolved.');flush();
+   // files_v2 is not a verified representation contract. Until its live
+   // identity/placement is established, do not assert reference completeness.
+   if(Object.hasOwn(m,'files_v2')&&(!Array.isArray(m.files_v2)||m.files_v2.length))warn('Unverified files_v2 references; resource coverage incomplete.');
    const files=[...(Array.isArray(m.files)?m.files:[]).map(f=>[f,false]),...(Array.isArray(m.attachments)?m.attachments:[]).map(f=>[f,true])];if(files.length){const attachments=files.map(([f,extracted],i)=>{const r=fileResource(f,m,expected,org,extracted);if(r)resources.push(r);else warn('File reference identity unavailable.');return {key:m.uuid+'_file_'+i,messageId:m.uuid,origin:role==='user'?'uploaded':'generated',name:label(f?.file_name||f?.name),fileId:r?.fileId||null,sizeBytes:r?.size??null,mimeType:r?.mime||null,mediaClass:r?.mime?.startsWith('image/')?'image':'file',resourceId:r?.id||null};});emit(m,role,'',m.uuid+'_files',{attachments});warnings.add('File references; archived representations are tracked in the resource catalog.');}
    if(localAttachments.length)emit(m,role,'',m.uuid+'_local_resources',{attachments:localAttachments});
    if(m.sync_sources?.length)warn('Connected source references are not archived in this Beta.');
@@ -151,7 +154,7 @@
   const O=root.CAEConversationObservation||(typeof require==='function'?require('../../lib/conversation-observation.js'):null);
   if(raw?.uuid!==expected||raw.is_temporary!==false||!Array.isArray(raw.chat_messages))fail('Conversation identity or eligibility unavailable.');
   const activeEvidence=chat.branchNode===null?'empty_pending':chat.current?.branchSource==='pending_chain'?'pending_chain':'provider';
-  if(purpose==='download'&&chat.branchNode!==raw.current_leaf_message_uuid)fail('Active branch changed.');
+  if(purpose!=='current'&&chat.branchNode!==raw.current_leaf_message_uuid)fail('Active branch changed.');
   const topology=raw.chat_messages.map(m=>({id:uuid(m?.uuid)&&m.uuid!==zero?m.uuid:null,parentId:m?.parent_message_uuid===zero?null:m?.parent_message_uuid}));
   const ids=chat.branchNode===null?[]:O.selectPaths(topology,chat.branchNode,'selected_path').paths[0].nodes;
   const map=new Map(raw.chat_messages.map(m=>[m.uuid,m]));
