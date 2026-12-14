@@ -716,3 +716,5 @@ Core dialogue vs optional coverage, status separation, semantic no-op and safe o
 - [ ] [QA-0032](docs/development/QA-0032-Provider-Contract.md): outcome-based QA, physical producer/consumer handoff.
 - [ ] [RES-0006A](docs/research/RES-0006A-claude-resource-publications.md) and [RES-0009A](docs/research/RES-0009A-branch-freshness.md) evidence before speculative decoder changes.
 - [ ] Finish typed Claude snapshot/monitor and catalog component/revision boundary; audit remaining legacy dispatch and lifecycle compatibility, complete G05 and substitution/field gates before claiming 12.13 closed. Carry remaining .58 evidence, no Store release.
+
+- [ ] **RES-0006A / RES-0009A residual (reviewed partial)** [evidence review](docs/research/RES-0006A-0009A-Results-Review.md): .59 native-document representation gap; version/occurrence binding, uploaded files_v2 and independent original acquisition; active-path vs graph diagnostics and actual post-edit freshness. Use QA-0032 for transition and original proof; no redundant research run, no release acceptance.
