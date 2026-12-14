@@ -17,3 +17,12 @@ For transient timeouts/stale controls/inventory refresh, inspect job acceptance 
 ## Physical handoff
 
 Produce `QA-0031A-handoff-.58.zip` with manifest, attempt log, updated results matrix, actual before/after Markdown/CSD/index/receipts, downloaded ZIPs and extracted member hashes, including A02 and A03 predecessor and new revision and A04 read-only evidence. Link source fixture IDs and original .57/.58 baseline hashes. Record absent artifacts in manifest; do not label incomplete evidence complete. Keep live unchanged, appended, edited and restored disposable fixtures for the next consumer. Declare which assertions are historical cross-version comparisons and which are same-build retests. No release authorization.
+
+## Continuation after QA-0031A (2026-12-14)
+
+See [developer results review](QA-0031A-Results-Review.md). Do not rerun passing cases. A07 is now split into two independently reported cases, preserving the original clean-profile requirement:
+
+- **A07a — existing QA profile without an active Vault.** The operator has disconnected the Vault in the existing QA profile. Verify current provider session and unavailable Save to Vault; use Download ZIP / Markdown for Current and Selected (two disposable chats if practicable). Do not reconnect/request Vault permissions. Record job acceptance, terminal outcome, Chrome download completion, actual ZIP CRC and correct dialogue member(s); verify no new Vault write and no Vault read requirement, and that local saved Markdown ZIP is unavailable without an eligible accessible local file. Do not claim a fresh-profile pass. If a Vault remains accessible/authorized, record actual observed readiness rather than simulating absence.
+- **A07b — separate clean profile.** Original A07 requirement remains NOT TESTED until a disposable authenticated clean QA profile is available. Perform the same Current/Selected proof with no prior Vault configuration. No need to block A07a or unrelated tasks on this prerequisite.
+
+Record any new evidence as a supplemental manifest/report, with actual source archive hashes. Restore only settings that the assignment changed; do not reconnect a Vault deliberately disconnected by the operator. Await natural waiting jobs only as incidental evidence in subsequent testing; no induced interruption in real Vault.

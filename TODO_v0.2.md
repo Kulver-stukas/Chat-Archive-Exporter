@@ -4,7 +4,7 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ## Current work through Vault v3 and the four-provider Store release · 2026-12-13
 
-**Integrated candidate · [0.2.2.58 / rev.12.12.6](docs/development/0.2.2-rev12.12.6-recovery-backend-qualification.md)** · Recovery matrix, scoped local ZIP action and same-profile upgrade tests. QA-0031 executed (partial); [review](docs/development/QA-0031-Results-Review.md) and [QA-0031A targeted retest](docs/development/QA-0031A-Targeted-Recovery-Retest.md). CI/field acceptance separate. Continue on `dev/v0.2.2-rev9-capability-contract`; preserve .50 reference and remaining roadmap gates.
+**Integrated candidate · [0.2.2.58 / rev.12.12.6](docs/development/0.2.2-rev12.12.6-recovery-backend-qualification.md)** · Recovery matrix, scoped local ZIP action and same-profile upgrade tests. QA-0031/0031A executed; [consolidated review](docs/development/QA-0031A-Results-Review.md). Exact candidate CI passed; scoped field checkpoint sufficient for next architecture stage, residual field and release gates open. Continue on `dev/v0.2.2-rev9-capability-contract`; preserve .50 reference and remaining roadmap gates.
 
 ### Immediate handoffs
 
@@ -27,9 +27,10 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 - [ ] **RES-0009A** Targeted same-revision adapter/endpoint comparison, root kind, snapshot membership and stability evidence; feed 12.13–15 graph contract. No raw data or fixture mutation.
 - [x] **Work · rev.12.12.5 / .57** [Verified Storage Status](docs/development/0.2.2-rev12.12.5-verified-storage-status.md); targeted regressions added. CI smoke corrected separately.
 - [x] **[Tester · QA-0030](docs/development/QA-0030-Verified-Storage-Status.md) / QA-0030A** [Scoped results](docs/development/QA-0030A-Results-Review.md); local restore ChatGPT and historical .56 evidence gaps carried.
-- [x] **Work · rev.12.12.6 / .58** [Recovery & Backend Qualification](docs/development/0.2.2-rev12.12.6-recovery-backend-qualification.md). Synthetic matrix and upgrade smoke implemented; CI/field gate pending. Graph coverage unknown in v2.
+- [x] **Work · rev.12.12.6 / .58** [Recovery & Backend Qualification](docs/development/0.2.2-rev12.12.6-recovery-backend-qualification.md). Synthetic matrix and same-profile upgrade smoke pass CI; scoped field pass, residual gates open. Graph coverage unknown in v2.
 - [x] **[Tester · QA-0031](docs/development/QA-0031-Recovery-Backend-Qualification.md)** Executed, partial qualification; [developer review](docs/development/QA-0031-Results-Review.md). Physical .57/.58 handoff verified; missing evidence remains open.
-- [ ] **[Tester · QA-0031A](docs/development/QA-0031A-Targeted-Recovery-Retest.md)** Targeted retest on existing .58; adaptive retries and [mandatory physical handoff](docs/development/QA-fixture-handoff.md).
+- [x] **[Tester · QA-0031A](docs/development/QA-0031A-Targeted-Recovery-Retest.md)** Executed, [consolidated review](docs/development/QA-0031A-Results-Review.md); both providers' Current append and edit preservation verified, local ZIP pass. Residual evidence tracked separately.
+- [ ] **QA-0031A residual** A07a disconnected existing QA profile / A07b clean profile, natural waiting live job, Selected changed-publication and remaining physical provenance, capture freshness and Claude report fields; carry into rev.12.13+ without repeating valid .58 cases.
 
 **Research.** [Gemini and Grok P0 supplements](docs/research/RES-0007A-0008A-P0-review.md) reviewed. Keep operator-assisted account changes separate. Continue RES-0006A independently. Keep all runtime and build changes on the integration line.
 
