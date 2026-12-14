@@ -5,6 +5,12 @@
   const key='cae.ci.upgrade.v1',opfs=await navigator.storage.getDirectory();
   const check=(v,m)=>{if(!v)throw Error(m);};
   const hash=s=>ChatArchiveHash.hex(new TextEncoder().encode(JSON.stringify(s)));
+  // chrome.storage may reorder object properties. Preferences are a flat
+  // typed map, not a byte-serialized document; compare every key and value.
+  const prefsEqual=(a,b)=>!!a&&!!b&&Object.keys(a).length===Object.keys(b).length&&
+    Object.keys(a).every(k=>Object.hasOwn(b,k)&&Object.is(a[k],b[k]));
+  const checkPrefs=(actual,expected,phase)=>check(prefsEqual(actual,expected),
+    'Preferences changed ('+phase+'): expected='+JSON.stringify(expected)+' actual='+JSON.stringify(actual));
   const version=chrome.runtime.getManifest().version;
   const workspaceId='11111111-1111-4111-8111-111111111111_22222222-2222-4222-8222-222222222222';
   const conversationId='aaaaaaaa-1111-4222-8333-000000000001';
@@ -40,6 +46,8 @@
     check(version==='0.2.2.57','Wrong producer version');
     const folder='cae-ci-upgrade-'+crypto.randomUUID(),dir=await opfs.getDirectoryHandle(folder,{create:true}),rows=[];
     const prefs=await ChatArchiveExportPreferences.patch({thinking:false,uploadedFiles:false});
+    check(prefs.thinking===false&&prefs.uploadedFiles===false&&Number.isSafeInteger(prefs._revision),'Producer preference patch not applied');
+    checkPrefs(await ChatArchiveExportPreferences.get(),prefs,'producer readback');
     for(const providerId of ['chatgpt','claude']){
       const spec={providerId,workspaceId,conversationId,backend:D.active,operationId:crypto.randomUUID()};
       const first=await execute(dir,spec,async()=>make(spec,false));
@@ -51,11 +59,12 @@
       rows.push({spec,prior:first.dialogueReceipt.sha256,stage:stage.sha256,command:stage.dialogue_intent.checksum});
     }
     await chrome.storage.local.set({[key]:{folder,rows,prefs,id:chrome.runtime.id}});
+    checkPrefs((await chrome.storage.local.get(key))[key]?.prefs,prefs,'producer fixture roundtrip');
     return {version,id:chrome.runtime.id,providers:rows.map(r=>r.spec.providerId)};
   }
   const saved=(await chrome.storage.local.get(key))[key];
   check(version==='0.2.2.58'&&saved?.id===chrome.runtime.id,'Profile/ID/version changed');
-  const prefs=await ChatArchiveExportPreferences.get();check(hash(prefs)===hash(saved.prefs),'Preferences changed');
+  const prefs=await ChatArchiveExportPreferences.get();checkPrefs(prefs,saved.prefs,'consumer after upgrade');
   const dir=await opfs.getDirectoryHandle(saved.folder),providers=[];
   for(const row of saved.rows){
     const {spec}=row,writer=CAEProviderJobProfiles[spec.providerId].writer();
