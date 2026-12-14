@@ -185,7 +185,7 @@ def smoke(archive, prefix, manifest):
                         idle:A.fromPolling(null,poll).activity.code,
                         blocked:A.withVaultAccess(A.fromPolling(null,poll),'denied').activity.code};
                 }""")
-                assert coverage == {'current':'current','note':'Resources not fully archived',
+                assert coverage == {'current':'current','note':'Graph coverage unknown · Resource references unknown · Resource inventory unknown · Resources not fully archived · Metadata coverage unknown',
                                     'truncated':'partial_update','idle':'IDLE','blocked':'ATT'}, coverage
                 print('PASS independent dialogue and monitor status contracts in MV3 panel', flush=True)
                 writer_receipt_smoke(worker)
