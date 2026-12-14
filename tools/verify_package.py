@@ -180,14 +180,28 @@ def smoke(archive, prefix, manifest):
                         captureCoverage:{conversation:true,resources:false}};
                     const poll = {enabled:true,status:'idle',alarmArmed:true,activeCaptureConflicts:1,
                         captureConflictDetails:[{id:'one',code:'LOCAL_EDIT'}],resourceActionRequired:0};
-                    return {current:S.chatKey(chat), note:S.coverageNote(chat),
+                    return {current:S.chatKey(chat), label:S.get('current').label, note:S.coverageNote(chat),
                         truncated:S.chatKey({...chat,captureCoverage:{conversation:false}}),
                         idle:A.fromPolling(null,poll).activity.code,
                         blocked:A.withVaultAccess(A.fromPolling(null,poll),'denied').activity.code};
                 }""")
-                assert coverage == {'current':'current','note':'Graph coverage unknown · Resource references unknown · Resource inventory unknown · Resources not fully archived · Metadata coverage unknown',
+                assert coverage == {'current':'current','label':'dialogue current','note':'Graph coverage unknown · Resource references unknown · Resource inventory unknown · Resources not fully archived · Metadata coverage unknown',
                                     'truncated':'partial_update','idle':'IDLE','blocked':'ATT'}, coverage
                 print('PASS independent dialogue and monitor status contracts in MV3 panel', flush=True)
+                local_action = page.evaluate("""() => {
+                    const host=document.createElement('div'), calls=[], selected=new Set(['other']);
+                    const groups=[{id:'local',name:'Local',selectableIds:[],items:[
+                      {id:'restore',title:'Protected copy',selectable:false,localExport:true},
+                      {id:'unavailable',title:'Unavailable',selectable:false,localExport:false}]}];
+                    const render=disabled=>CAEUITree.render(host,{groups,selected,collapsed:new Set(),disabled,
+                      onToggle:()=>{},onSelect:()=>calls.push('selection'),onLocalExport:id=>calls.push(id)});
+                    render(false);host.querySelector('.local-markdown-export').click();
+                    const count=host.querySelectorAll('.local-markdown-export').length;
+                    render(true);host.querySelector('.local-markdown-export').click();
+                    return {calls,count,selected:[...selected],rowCheckbox:!!host.querySelector('.chat-checkbox')};
+                }""")
+                assert local_action == {'calls':['restore'],'count':1,'selected':['other'],'rowCheckbox':False}, local_action
+                print('PASS independent local Markdown ZIP action in MV3 panel', flush=True)
                 writer_receipt_smoke(worker)
                 service_journal_smoke(worker)
                 scenario = (ROOT / 'tests/dialogue-storage-browser.js').read_text(encoding='utf-8')

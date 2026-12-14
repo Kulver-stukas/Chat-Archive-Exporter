@@ -2,7 +2,7 @@
  * localized strings. Only this catalog owns list labels and explanations. */
 (function(root){'use strict';
  const entries={
-  current:['up to date','success','Current archived dialogue revision; local file verified in the last bounded sample. Resource coverage is separate. Not a full Vault audit.'],
+  current:['dialogue current','success','Current archived dialogue revision; local file verified in the last bounded sample. Resource coverage is separate. Not a full Vault audit.'],
   saved:['saved','success','Indexed local copy. Provider currency is not established; check local integrity separately.'],
   local_edit:['local edit','warning','Local file differs from indexed bytes.'],
   file_missing:['file missing','danger','Indexed file is absent.'],
@@ -11,7 +11,7 @@
   update_available:['update available','warning','Saved revision differs from the last conversation list.'],
   unchecked:['indexed · unchecked','neutral','Indexed file has not been verified in this bounded sample.'],
   checking:['checking…','neutral','Checking local file integrity.'],
-  restored:['restored locally','success','Protected local restore. Move to Trash only by explicit confirmation.'],
+  restored:['restored locally','success','Protected local restore. Exact saved Markdown can be downloaded if local bytes verify. Move to Trash only by explicit confirmation.'],
   unavailable:['N/A','neutral','No verified archive evidence.'],
   not_saved:['not saved','neutral','No local archived copy.'],
   size_mismatch:['size mismatch','warning','Local size differs from index.'],

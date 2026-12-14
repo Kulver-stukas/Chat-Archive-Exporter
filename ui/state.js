@@ -63,10 +63,13 @@
     if(row.localOnly||row.locallyRestored&&!row.providerVerified)return !vault&&format==='markdown'&&localAvailable?'local':null;
     return 'provider';
   }
+  function canDownloadSavedMarkdown(row,localAvailable){
+    return !!(row&&(row.localOnly||row.locallyRestored)&&!row.deleted&&!row.purge_pending&&localAvailable);
+  }
   function localArchiveNote(row,{vault=false,format='markdown',localAvailable=false}={}){
-    if(!(row?.localOnly||row?.locallyRestored&&!row.providerVerified)||row.deleted||row.purge_pending)return '';
+    if(!(row?.localOnly||row?.locallyRestored)||row.deleted||row.purge_pending)return '';
     if(!localAvailable)return 'Local ZIP unavailable: reconnect or verify the saved Vault copy';
-    return vault||format!=='markdown'?'For local ZIP choose Download and Markdown':'ZIP: saved Markdown only';
+    return vault||format!=='markdown'?'Saved Markdown ZIP available separately':'ZIP: saved Markdown only';
   }
   function selection(ids,selected){const count=ids.filter(id=>selected.has(id)).length;return {count,checked:ids.length>0&&count===ids.length,mixed:count>0&&count<ids.length};}
 
@@ -137,6 +140,6 @@
    if(typeof close!=='function')return 'close_unavailable';
    try{await close({windowId});return 'closed';}catch{return 'close_failed';}
   }
-  const api={KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
+  const api={KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

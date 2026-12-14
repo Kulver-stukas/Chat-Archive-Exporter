@@ -42,6 +42,15 @@ jobs:
         run: |
           set -euo pipefail
           python tools/verify_package.py --smoke dist/chat-archive-exporter-${{ steps.build.outputs.version }}-source.zip dist/chat-archive-exporter-${{ steps.build.outputs.version }}-store.zip 2>&1 | tee dist/startup-smoke.log
+      - name: Same-profile .57 to .58 recovery qualification
+        if: always() && steps.package.outcome == 'success' && steps.build.outputs.version == 'v0.2.2.58'
+        run: |
+          set -euo pipefail
+          baseline=$(mktemp -d)
+          git fetch --no-tags --depth=1 origin 84c225db3247dbb733395d41b4073e7473913485
+          git archive FETCH_HEAD | tar -x -C "$baseline"
+          python "$baseline/tools/package_extension.py" "$RUNNER_TEMP/cae57-upgrade.zip"
+          python tools/verify_upgrade.py "$RUNNER_TEMP/cae57-upgrade.zip" dist/chat-archive-exporter-v0.2.2.58-source.zip 2>&1 | tee dist/upgrade-smoke.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

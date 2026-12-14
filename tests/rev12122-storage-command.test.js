@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
+const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),os=require('node:os'),path=require('node:path');
 const {createEnvironment}=require('./manual-fixtures');
 const F=require('../contracts/artifact-observation');
 const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -64,8 +64,19 @@ function alternate(b,rows){
     active:backend.id,legacy:A.dialogueBackend.id,backends:[backend,A.dialogueBackend]});
 }
 
+// Separate on-disk logical backend. Each reboot opens the same bytes from disk,
+// not an in-memory object retained by the scheduler.
+function diskRows(){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cae-csd-'));
+  const file=key=>path.join(dir,encodeURIComponent(key));
+  process.once('exit',()=>fs.rmSync(dir,{recursive:true,force:true}));
+  return {get(key){try{return fs.readFileSync(file(key),'utf8');}catch(e){if(e.code!=='ENOENT')throw e;}},
+    set(key,bytes){const target=file(key);fs.writeFileSync(target+'.tmp',bytes);fs.renameSync(target+'.tmp',target);},
+    get size(){return fs.readdirSync(dir).length;},
+    values(){return fs.readdirSync(dir).sort().map(f=>fs.readFileSync(path.join(dir,f),'utf8'));}};
+}
 function environment(provider,substitute){
-  const e=createEnvironment(),claude=provider==='claude',rows=new Map();
+  const e=createEnvironment(),claude=provider==='claude',rows=substitute?diskRows():null;
   if(claude){e.scopeAccount=account;e.tabProvider=provider;}
   e.normalizedChats.set(id(1),fixture(e,1));e.normalizedChats.set(id(2),fixture(e,2,null));
   function boot(){
@@ -83,7 +94,7 @@ function environment(provider,substitute){
   return {e,rows,boot};
 }
 
-async function exercise(provider,substitute,mode){
+async function exercise(provider,substitute,mode,fault){
   const {e,rows,boot}=environment(provider,substitute),claude=provider==='claude';
   const current=mode==='current',ids=current?[id(1)]:[id(1),id(2)];
   const o={provider,account,tabId:1,kind:mode,currentId:id(1),ids,...(current?{branchNode:branch}:{})};
@@ -103,13 +114,21 @@ async function exercise(provider,substitute,mode){
       return original(v);
     };
   };
-  if(claude)hook(e.box.chrome.storage.local,'set',v=>v[storageKey]);
+  if(fault==='stage'){
+    const method=claude?'stageObservation':'stage',original=e.S[method];
+    e.S[method]=async(...args)=>{
+      const saved=await original(...args);
+      if(!interrupted&&args[1]===key){interrupted=true;throw Object.assign(Error('simulated interruption after durable stage'),{code:'VAULT_JOURNAL'});}
+      return saved;
+    };
+  }else if(claude)hook(e.box.chrome.storage.local,'set',v=>v[storageKey]);
   else hook(e.S,'put',j=>j);
   await J.tick();
   const held=await readJob();assert(interrupted,JSON.stringify(held).slice(0,500));
   assert.equal(held.cursor??held.chat_index,0);assert.equal(held.last_dialogue_receipt,undefined);
   const cp=await e.S.entry(op,key);
-  assert.equal(held.pending_dialogue,cp.dialogue_intent.checksum);
+  assert(cp);
+  if(fault!=='stage'||held.pending_dialogue!==undefined)assert.equal(held.pending_dialogue,cp.dialogue_intent.checksum);
   assert.equal(cp.command.selection.mode,mode);assert.equal(cp.command.capturedBranch,branch);
   assert.equal(cp.command.selection.branchNode,current?branch:null);
   const bytes=await cp.blob.text(),doc=JSON.parse(bytes);
@@ -120,7 +139,12 @@ async function exercise(provider,substitute,mode){
   assert.equal(fragments[1].source.reason,'policy_excluded');
   assert(!('representation' in fragments[1].source));
   assert.equal(fragments[0].href,'#'+doc.messages.at(-1).id);
-  if(substitute)assert.equal(rows.size,1);
+  if(substitute)assert.equal(rows.size,fault==='stage'?0:1);
+  else if(fault==='stage'){
+    const V=e.box.CAEProviderJobProfiles[provider].writer(),ws=claude?account:e.account;
+    const reg=await V.registeredWorkspace(e.root,ws);
+    if(reg)assert.equal(Object.keys((await V.readWorkspaceIndex(e.root,reg.prefix,ws)).chats).length,0);
+  }
   // The live provider now offers B. Recovery must reuse sealed A.
   e.normalizedChats.get(id(1)).branchNode=other;
   J=boot();e.advance(600000);
@@ -161,7 +185,7 @@ async function exercise(provider,substitute,mode){
     V.readWorkspaceIndex=original;
     e.root.granted=false;await assert.rejects(enumerate,error('VAULT_PERMISSION_REQUIRED'));
   }
-  console.log('PASS',provider,mode,substitute?'independent CSD':'production v2','ack recovery and branch pin');
+  console.log('PASS',provider,mode,substitute?'independent CSD':'production v2',fault+' recovery and branch pin');
 }
 async function changedSelection(provider){
   const {e,boot}=environment(provider,false),J=boot(),claude=provider==='claude';
@@ -245,5 +269,5 @@ async function isolatedSource(){
   for(const provider of ['chatgpt','claude'])await changedSelection(provider);
   console.log('PASS scoped intent, changed branch, rejected stage loss and verified preflight');
   for(const provider of ['chatgpt','claude'])for(const store of [false,true])
-    for(const mode of ['current','selected'])await exercise(provider,store,mode);
+    for(const mode of ['current','selected'])for(const fault of ['stage','ack'])await exercise(provider,store,mode,fault);
 })().catch(e=>{console.error(e);process.exitCode=1;});

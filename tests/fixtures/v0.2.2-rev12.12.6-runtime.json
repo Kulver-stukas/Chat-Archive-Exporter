@@ -1,0 +1,47 @@
+{
+  "version": "0.2.2.58",
+  "versionName": "0.2.2 rev.12.12.6 — Recovery & Backend Qualification",
+  "runtimeCount": 172,
+  "changes": {
+    "manifest.json": {
+      "rev12125": "57204f61eb0fe94a5115bea54b99aa58983e3e2bcd0d76552f65c3300c837632",
+      "candidate": "ce3abcaf0e4abdef1e2d250bccf2b3355cad194b4a5d30131f6a9e4aa118295b"
+    },
+    "contracts/storage-status.js": {
+      "rev12125": "def3606c3943daf278686331c685e038292334a59fe054ce0d453ba197ba797d",
+      "candidate": "0308f9eff7e87569edbc469dc2be7801df1536bcdd370e0c15c1cd3d2e52137c"
+    },
+    "ui/state.js": {
+      "rev12125": "9cd5cb756af970f5cc2b6a71d5b43cc96267ae1821cc896b2b88f4799ec95934",
+      "candidate": "2fe3a5c276387342248111b854baccaaf95a886b965911661077a5b5fbd53398"
+    },
+    "ui/archive-views.js": {
+      "rev12125": "0858de51470ff08818264011f583d14d6a8a8acc590907e3d38215b5c4ba75ed",
+      "candidate": "53b915398524d1b4900fd32aa8141aa7708f4003959dcd403b4febdf1eac3e36"
+    },
+    "ui/tree.js": {
+      "rev12125": "7e6f6487198a57bdca0f15c7f4a9ab1237e68154acc9254e373f23cc7091ed36",
+      "candidate": "56a0866ef6f800b6fff8d274435837ac5848327aafe94318ce90ffc8b8917be5"
+    },
+    "panel.js": {
+      "rev12125": "280d0c1a2bb77f683bfc77fdacd195e13c8acd2c4b73f496972a6164e333a5e0",
+      "candidate": "5285cf8a139503c933e970ee766e82c955d3e60c85ed82218ebd9ece37ac803c"
+    },
+    "ui/provider-shell.js": {
+      "rev12125": "fc97524ac7420edf4219aca6fa6f0b90ff78cadfd239019d2f0b546d3a980eee",
+      "candidate": "f889a4a8f4b84ce7d54daf2d8680419c2344b62f8c42e675748dd0766195e93c"
+    },
+    "lib/manual-jobs.js": {
+      "rev12125": "25301efac67bd7df24263f52faf05f1e5cf93b59b28d444c792ca02f804a0a65",
+      "candidate": "2b08d4ddb3379b6819034f1ff531b6808144a35107275214ebc0ff9422023234"
+    },
+    "providers/chatgpt/project-metadata.js": {
+      "rev12125": "a67a0458ff6cdf36e99a9819775eaba07232566e5a57e6443e66b730fa133cc5",
+      "candidate": "fcc2f20dad916ae60981793124613d9da51abe8db29c97e06502e33e753289f1"
+    },
+    "lib/vault.js": {
+      "rev12125": "9546705f5e4b7e3f28863cff55c8f9ab3483c138f2ab8c500c99dbfa15d7693e",
+      "candidate": "13d40371560c5a5675f302be5414db77a7a76743f567a853cfead17f1d74dada"
+    }
+  }
+}

@@ -307,7 +307,8 @@
     const sources = context.source_downloads;
     const lines = [
       '# Archive report', '',
-      `Exporter version: ${context.exporter_version || '0.1.6.9'}`, '',
+      `Exporter version: ${context.exporter_version || '0.1.6.9'}`,
+      ...(context.exporter_revision ? [`Exporter revision: ${context.exporter_revision}`] : []), '',
       `Captured: ${context.captured_at || 'unknown'}`, '',
       `Selection: ${context.selection || 'all_projects'}`, '',
       `Projects included: ${(context.projects || []).length}`, '',

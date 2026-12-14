@@ -1,3 +1,9 @@
+## v0.2.2 rev.12.12.6 (0.2.2.58) - Recovery & Backend Qualification
+
+- Independent saved Markdown ZIP action for eligible local restored/unlisted conversations; scoped exact-byte validation. Keep fresh provider export distinct and preserve normal selection settings.
+- Qualify dialogue-current status, report numeric build and revision separately, check header/index revision and readback drift.
+- Expand restart/staging/acknowledgement matrix with independent on-disk CSD backend; add same-profile packaged .57 to .58 qualification. Mandatory QA physical producer and consumer handoffs. CI and field acceptance remain pending.
+
 ## v0.2.2 rev.12.12.5 (0.2.2.57) - Verified Storage Status
 
 - Separate admitted publication identity from observation/coverage evidence; preserve historical witness/checkpoint encodings. Protect witnessed prior from equal-time semantic drift without positive ordering or proven coverage enrichment.

@@ -20,3 +20,7 @@ Revised 2026-12-12 following the QA-0025A blocked starts. This rule supersedes c
 ## 3. Repository record and reporting
 
 Commit every full QA assignment, including intermediate and follow-up protocols, as a separate `docs/development/QA-NNNN-Topic.md` before handoff; link it from the revision plan/backlog/register. Corrections may revise the current assignment in place with Git history preserved; a new independent run gets a new ID. Keep the task self-contained. Record observed version, test ID, expected/actual, relevant evidence and PASS/FAIL/BLOCKED/NOT TESTED per case. Provide a report and relevant diagnostic files to the operator; if a download is unavailable, return the evidence in the conversation. Do not demand evidence unrelated to the case, fabricate missing evidence, publish raw private logs, or automatically close Issues. Developer owns final release qualification and acceptance.
+
+## 4. Cross-version evidence
+
+For any planned cross-version comparison, the producer assignment must require creation and delivery of the physical fixtures and manifest before upgrade, and the consumer must name those inputs. Apply [QA fixture handoff](QA-fixture-handoff.md). A report alone does not establish a retained baseline.

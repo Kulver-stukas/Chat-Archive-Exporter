@@ -4,7 +4,7 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ## Current work through Vault v3 and the four-provider Store release · 2026-12-13
 
-**Integrated candidate · [0.2.2.57 / rev.12.12.5](docs/development/0.2.2-rev12.12.5-verified-storage-status.md)** · Witnessed no-op, publication/observation separation, verified status and ChatGPT monitor repair. Field QA-0030 pending. Continue on `dev/v0.2.2-rev9-capability-contract`; preserve .50 reference and remaining roadmap gates.
+**Integrated candidate · [0.2.2.58 / rev.12.12.6](docs/development/0.2.2-rev12.12.6-recovery-backend-qualification.md)** · Recovery matrix, scoped local ZIP action and same-profile upgrade tests. QA-0031 starts with physical .57 baseline before upgrade; CI/field acceptance separate. Continue on `dev/v0.2.2-rev9-capability-contract`; preserve .50 reference and remaining roadmap gates.
 
 ### Immediate handoffs
 
@@ -25,9 +25,10 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 - [x] **[Tester · QA-0029](docs/development/QA-0029-Writer-Admission.md)** Executed .56; [MIXED](docs/development/QA-0029-Results-Review.md). W02 and fresh Selected passed; W03 FAIL, W06 pending ChatGPT, W07/W08 not tested. Both CI workflows passed. No full acceptance.
 - [x] **[Research · RES-0009](docs/research/RES-0009-conversation-branching.md)** [Provider evidence](docs/research/RES-0009-Results-Review.md): ChatGPT message-scoped version snapshots; Claude 15 nodes, 3 observed leaves, unresolved root kind. Actual adapter/projection and exhaustive coverage not qualified.
 - [ ] **RES-0009A** Targeted same-revision adapter/endpoint comparison, root kind, snapshot membership and stability evidence; feed 12.13–15 graph contract. No raw data or fixture mutation.
-- [x] **Work · rev.12.12.5 / .57** [Verified Storage Status](docs/development/0.2.2-rev12.12.5-verified-storage-status.md); targeted regressions added. CI and field acceptance pending.
-- [ ] **[Tester · QA-0030](docs/development/QA-0030-Verified-Storage-Status.md)** Witnessed no-op, exact predecessor, independent statuses, monitor progress, local ZIP.
-- [ ] **Work · rev.12.12.6** Recovery, backend substitution and same-profile upgrade qualification. Graph coverage unknown in v2.
+- [x] **Work · rev.12.12.5 / .57** [Verified Storage Status](docs/development/0.2.2-rev12.12.5-verified-storage-status.md); targeted regressions added. CI smoke corrected separately.
+- [x] **[Tester · QA-0030](docs/development/QA-0030-Verified-Storage-Status.md) / QA-0030A** [Scoped results](docs/development/QA-0030A-Results-Review.md); local restore ChatGPT and historical .56 evidence gaps carried.
+- [x] **Work · rev.12.12.6 / .58** [Recovery & Backend Qualification](docs/development/0.2.2-rev12.12.6-recovery-backend-qualification.md). Synthetic matrix and upgrade smoke implemented; CI/field gate pending. Graph coverage unknown in v2.
+- [ ] **[Tester · QA-0031](docs/development/QA-0031-Recovery-Backend-Qualification.md)** B00 on .57 before upgrade; retain physical baseline and outgoing .58 handoff. [Mandatory cross-version rule](docs/development/QA-fixture-handoff.md).
 
 **Research.** [Gemini and Grok P0 supplements](docs/research/RES-0007A-0008A-P0-review.md) reviewed. Keep operator-assisted account changes separate. Continue RES-0006A independently. Keep all runtime and build changes on the integration line.
 
