@@ -17,7 +17,7 @@ Provide a physical ZIP of that directory and `fixture-manifest.json` inside it. 
 }
 ```
 
-Paths must be relative, non-traversing and unique; hashes refer to actual files, not descriptions. Include provenance evidence and relevant sanitized records with their own artifact entries. Unknown provenance is null, not invented. If a required artifact cannot be created or downloaded, mark that particular gate BLOCKED or NOT TESTED and continue other cases. Do not mark the handoff complete until physical artifacts and manifest have been checked. Use existing tools to compute SHA-256 on original bytes, not a decoded/reformatted string.
+Paths must be relative, non-traversing and unique; hashes refer to actual files, not descriptions. Include provenance evidence and relevant sanitized records with their own artifact entries. Unknown provenance is null, not invented. If a required artifact cannot be created or downloaded after the adaptive retry policy, list it explicitly in the manifest (not only the results matrix), mark that particular gate BLOCKED or NOT TESTED and continue other cases. Hash validation and fixture completeness are independent. Before upgrade validate the actual fixture counts, identities and intended transition; an incidental count mismatch may be resolved by adapting the consumer invariant, without modifying original evidence. Do not mark the handoff complete until physical artifacts and manifest have been checked. Use existing tools to compute SHA-256 on original bytes, not a decoded/reformatted string.
 
 ## Consumer / after upgrade
 

@@ -4,7 +4,7 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ## Current work through Vault v3 and the four-provider Store release · 2026-12-13
 
-**Integrated candidate · [0.2.2.58 / rev.12.12.6](docs/development/0.2.2-rev12.12.6-recovery-backend-qualification.md)** · Recovery matrix, scoped local ZIP action and same-profile upgrade tests. QA-0031 starts with physical .57 baseline before upgrade; CI/field acceptance separate. Continue on `dev/v0.2.2-rev9-capability-contract`; preserve .50 reference and remaining roadmap gates.
+**Integrated candidate · [0.2.2.58 / rev.12.12.6](docs/development/0.2.2-rev12.12.6-recovery-backend-qualification.md)** · Recovery matrix, scoped local ZIP action and same-profile upgrade tests. QA-0031 executed (partial); [review](docs/development/QA-0031-Results-Review.md) and [QA-0031A targeted retest](docs/development/QA-0031A-Targeted-Recovery-Retest.md). CI/field acceptance separate. Continue on `dev/v0.2.2-rev9-capability-contract`; preserve .50 reference and remaining roadmap gates.
 
 ### Immediate handoffs
 
@@ -28,7 +28,8 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 - [x] **Work · rev.12.12.5 / .57** [Verified Storage Status](docs/development/0.2.2-rev12.12.5-verified-storage-status.md); targeted regressions added. CI smoke corrected separately.
 - [x] **[Tester · QA-0030](docs/development/QA-0030-Verified-Storage-Status.md) / QA-0030A** [Scoped results](docs/development/QA-0030A-Results-Review.md); local restore ChatGPT and historical .56 evidence gaps carried.
 - [x] **Work · rev.12.12.6 / .58** [Recovery & Backend Qualification](docs/development/0.2.2-rev12.12.6-recovery-backend-qualification.md). Synthetic matrix and upgrade smoke implemented; CI/field gate pending. Graph coverage unknown in v2.
-- [ ] **[Tester · QA-0031](docs/development/QA-0031-Recovery-Backend-Qualification.md)** B00 on .57 before upgrade; retain physical baseline and outgoing .58 handoff. [Mandatory cross-version rule](docs/development/QA-fixture-handoff.md).
+- [x] **[Tester · QA-0031](docs/development/QA-0031-Recovery-Backend-Qualification.md)** Executed, partial qualification; [developer review](docs/development/QA-0031-Results-Review.md). Physical .57/.58 handoff verified; missing evidence remains open.
+- [ ] **[Tester · QA-0031A](docs/development/QA-0031A-Targeted-Recovery-Retest.md)** Targeted retest on existing .58; adaptive retries and [mandatory physical handoff](docs/development/QA-fixture-handoff.md).
 
 **Research.** [Gemini and Grok P0 supplements](docs/research/RES-0007A-0008A-P0-review.md) reviewed. Keep operator-assisted account changes separate. Continue RES-0006A independently. Keep all runtime and build changes on the integration line.
 
