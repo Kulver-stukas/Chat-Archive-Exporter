@@ -4,9 +4,14 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ## Current work through Vault v3 and the four-provider Store release · 2026-12-15
 
-**Integrated candidate · [0.2.2.61 / rev.12.13.1.1](docs/development/0.2.2-rev12.13.1.1-integrity.md)** · Corrective integrity evidence, bounded monitor state and binding admission; .60 capture currency and typed Claude snapshot/monitor retained. Scoped candidate based on [0.2.2.59 / rev.12.13](docs/development/0.2.2-rev12.13-provider-registry.md); QA-0033, automatic original acquisition (#22), full convergence and remaining provider exit gates open. Continue on `dev/v0.2.2-rev9-capability-contract`.
+**Integrated candidate · [0.2.2.62 / rev.12.13.2](docs/development/0.2.2-rev12.13.2-scoped-selection.md)** · Scoped Current text/files selection and archive currency corrective work. [QA-0033A](docs/development/QA-0033A-Archive-Currency-Recovery.md) and [QA-0034](docs/development/QA-0034-Individual-File-Selection.md) pending field qualification. Native Documents follows at rev.12.13.3; Storage Contract 12.14 and later roadmap unchanged. Full convergence, automatic originals (#22), native publication (#40), remaining provider exit gates open. Continue on `dev/v0.2.2-rev9-capability-contract`.
 
 ### Immediate handoffs
+
+- [x] **rev.12.13.2 / .62** Scoped selection and corrective archive currency implementation; exact CI and live QA remain separate.
+- [ ] **[Tester · QA-0033A](docs/development/QA-0033A-Archive-Currency-Recovery.md)** Targeted remaining archive currency, media, monitoring, integrity and connection checks.
+- [ ] **[Tester · QA-0034](docs/development/QA-0034-Individual-File-Selection.md)** Independent text/file choices and scoped outputs for both providers; physical byte evidence separately from UI-only success.
+- [ ] **rev.12.13.3 — Native Documents** Follow RES-0006A, #40, G05, retaining provider exit gates.
 
 - [x] **rev.12.13.1.1 / .61** Corrective implementation and targeted regression; exact CI package and QA-0033 field qualification pending.
 - [x] **rev.12.13.1 / .60** Scoped runtime implementation and targeted capture-contract regression; [implementation and limits](docs/development/0.2.2-rev12.13.1-capture-currency.md). CI passed for .60; superseded for QA by .61. Keep all residual implementation/acceptance tasks open below.

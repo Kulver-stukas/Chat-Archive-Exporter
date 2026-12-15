@@ -22,7 +22,7 @@ const list=new Element('list'),nodes={messageRows:list},labels={},submissions=[]
 const document={createElement:tag=>new Element(tag),scrollingElement:null,activeElement:null};
 globalThis.document=document;require('../ui/message-list.js');
 const bind=new Function('root','A','E','nodes','labels','submissions',String.raw`
- let scope={currentId:'chat'},chat=null,selectedMessages=new Set(),expanded=new Set(),selectorOpen=true,selectionLoading=false,working=false,prefs={...E.DEFAULTS,completeConversation:false,thinking:false,uploadedFiles:false,generatedFiles:false};
+ let scope={currentId:'chat'},chat=null,selectedMessages=new Set(),selectedMessageFiles=new Set(),expanded=new Set(),selectorOpen=true,selectionLoading=false,working=false,prefs={...E.DEFAULTS,completeConversation:false,thinking:false,uploadedFiles:false,generatedFiles:false};
  const $=id=>nodes[id]||=( {textContent:''} ),txt=(id,t)=>{labels[id]=t;$(id).textContent=t;},enable=(id,on)=>{labels[id+'Enabled']=on;},show=()=>{};
  function currentControls(){if(chat)updateMessageCount();}
  function submitDownload(mode,items,intent){submissions.push({mode,items,intent});}
@@ -38,7 +38,7 @@ const fixture={id:'chat',title:'Fixture',branchNode:'a2',current:{status:'comple
  {id:'a2',role:'assistant',content:'A2'}]};
 const clone=x=>JSON.parse(JSON.stringify(x)),checkbox=i=>list.children[i].children[0],detail=i=>list.children[i].children[1];
 function change(box,checked){box.checked=checked;box.fire('change');}
-function count(n,total=4){assert.equal(labels.messageSelectedCount,n+' / '+total+' messages selected');assert.equal(labels.downloadMessagesEnabled,n>0);}
+function count(n,total=4){assert.equal(labels.messageSelectedCount,n+' text row(s) · 0 file reference(s) selected');assert.equal(labels.downloadMessagesEnabled,n>0);}
 (async()=>{
  ui.acceptMessages(clone(fixture),{initial:true});count(4);
  ui.selectMessages('none');count(0);
@@ -48,21 +48,21 @@ function count(n,total=4){assert.equal(labels.messageSelectedCount,n+' / '+total
  assert.notEqual(ui.get().chat,originalChat,'independent verified snapshot');
  assert.equal(checkbox(0),originalRow,'unchanged content does not replace visible rows');
  change(originalRow,false);count(2);
- assert.deepEqual([...ui.get().selectedMessages],['q2','t2','a2']);
+ assert.deepEqual([...ui.get().selectedMessages],['q2','t2']);
  await ui.downloadSelected();
- assert.deepEqual(submissions.at(-1).intent.messageIds,['q2','t2','a2'],'visible selection is the submitted logical row IDs');
+ assert.deepEqual(submissions.at(-1).intent.messageIds,['q2','a2'],'only requested text IDs are submitted; Thinking is disabled');
  detail(0).open=true;detail(0).fire('toggle');assert(ui.get().expanded.has('q1'),'expansion writes to the active set after equal refresh');
  // A later shortcut re-renders the rows. Detached handlers cannot mutate the
  // new generation even when the chat object has not been replaced.
  ui.selectMessages('answer');count(2);assert(detail(0).open,'expanded state survives re-render');
  change(originalRow,true);count(2);assert(!ui.get().selectedMessages.has('q1'));
  ui.acceptMessages(clone(fixture));change(checkbox(1),false);count(1);
- await ui.downloadSelected();assert.deepEqual(submissions.at(-1).intent.messageIds,['t2','a2']);
+ await ui.downloadSelected();assert.deepEqual(submissions.at(-1).intent.messageIds,['a2']);
  // Disabled rows may retain intent for later preference changes but must not
  // enter the submitted ID projection while visually excluded.
  ui.selectMessages('all');ui.setPrefs({questions:false});count(2,2);
  assert.equal(checkbox(0).checked,false);assert.equal(checkbox(0).disabled,true);
- await ui.downloadSelected();assert.deepEqual(submissions.at(-1).intent.messageIds,['a1','t2','a2']);
+ await ui.downloadSelected();assert.deepEqual(submissions.at(-1).intent.messageIds,['a1','a2']);
  ui.setPrefs({questions:true});
  const detached=checkbox(2),changed=clone(fixture);changed.messages[2].content='Edited Q2';
  ui.acceptMessages(changed);assert.notEqual(checkbox(2),detached);assert(!ui.get().selectedMessages.has('q2'));

@@ -751,10 +751,13 @@
     const normalized=new Set(c.messages.map(m=>m.id));let complete=true,visible=0,lastRole=null;
     for(const id of ids){const m=raw.mapping[id]?.message;if(!m||m.metadata?.is_visually_hidden_from_conversation)continue;
       const role=m.author?.role,channel=m.channel||m.author?.metadata?.channel||m.metadata?.channel||m.metadata?.message_type,recipient=m.recipient||m.metadata?.recipient||m.author?.recipient||'',type=m.content?.content_type||'';
+      if(role==='tool'&&normalized.has(id)&&generatedToolImageParts(m).length){
+        visible++;lastRole='assistant';if(m.status&&m.status!=='finished_successfully')complete=false;continue;
+      }
       if(!['user','assistant'].includes(role)||excludedPart(m.content)||['analysis','justify','confidence','commentary'].includes(channel)||recipient&&recipient!=='all'||['thoughts','reasoning_recap','code','execution_output'].includes(type))continue;
       if(!normalized.has(id)){const observed=inspectPayload(m);if(observed.fragments.length&&observed.fragments.every(f=>f.disposition==='excluded'))continue;}
       visible++;lastRole=role;
-      if(!['text','multimodal_text'].includes(type)||!normalized.has(id)||m.status&&m.status!=='finished_successfully')complete=false;
+      if(!['text','multimodal_text'].includes(type)&&!(mediaKinds.has(type)&&c.messages.some(x=>x.id===id&&x.attachments?.length))||!normalized.has(id)||m.status&&m.status!=='finished_successfully')complete=false;
     }
     if(c.messages.some(m=>['user','assistant'].includes(m.role)&&F().hasSourceGap(m.sourceFragments))||!visible||lastRole!=='assistant'||raw.is_generating===true&&leaf===raw.current_node||c.transient===true)complete=false;
     const last=raw.mapping[leaf]?.message;

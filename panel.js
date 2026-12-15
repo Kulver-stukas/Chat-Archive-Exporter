@@ -245,13 +245,13 @@ function startLegacyPanel() {
     context:()=>liveMessageEligible()?{...selectionBinding(),providerId:'chatgpt',epoch:contextGeneration}:null,
     read:b=>call('CAE_GET_CURRENT_CHAT',{chat:messageSelection?.item||{id:b.conversationId},expectedAccountId:b.accountId},null,45000),
     apply:(chat,b)=>{
-      const previous=messageSelection||{...b,item:{id:b.conversationId},chat:null,selected:new Set(),expanded:new Set()};
+      const previous=messageSelection||{...b,item:{id:b.conversationId},chat:null,selected:new Set(),selectedFiles:new Set(),expanded:new Set()};
       if(!sameSelectionBinding(b)||chat?.id!==b.conversationId)return;
       if(!Array.isArray(chat.messages)||!chat.messages.length&&chat.current?.status!=='pending')throw Error('No readable messages returned.');
       if(globalThis.CAECurrentConversation.regresses(previous.chat,chat))return;
       if(E.selectorSignature(previous.chat)!==E.selectorSignature(chat)||previous.chat?.current?.status!==chat.current?.status){
-        const kept=E.reconcileRows(previous.chat,chat,previous.selected,previous.expanded);
-        messageSelection={...previous,chat,selected:kept.selected,expanded:kept.expanded};
+        const kept=E.reconcileChoices(previous.chat,chat,previous.selected,previous.selectedFiles,previous.expanded);
+        messageSelection={...previous,chat,selected:kept.selected,selectedFiles:kept.files,expanded:kept.expanded};
         messageStatus(kept.lost?kept.lost+' selected row(s) changed or disappeared; review the selection.':chat.current?.status==='pending'?'Waiting for the response…':chat.current?.status==='streaming'?'Response in progress…':'');
         renderMessageSelection();
       }else{previous.chat=chat;if(previous.liveError){delete previous.liveError;messageStatus();}}
@@ -331,13 +331,13 @@ function startLegacyPanel() {
     messageStatus(!messageAutoPending&&message==='Checking active conversation…'?'Conversation changed. Click Refresh to load messages.':message,messageAutoPending&&selectorVisible());$('downloadMessages').disabled=true;setDownloadLabels(null);
     $('downloadMessages').textContent='Download selection';
   }
-  function selectionRows(){return messageSelection&&E?E.rows(messageSelection.chat,{...exportPrefs,completeConversation:true}):[];}
+  function selectionRows(){return messageSelection&&E?E.choices(messageSelection.chat,exportPrefs):[];}
   function chosenMessageIds(){
     if(!messageSelection)return [];
-    return [...new Set(selectionRows().filter(row=>row.eligible&&messageSelection.selected.has(row.id)).flatMap(row=>row.messageIds))];
+    return E.choiceProjection(messageSelection.chat,exportPrefs,messageSelection.selected,messageSelection.selectedFiles).ids;
   }
   function refreshMessageSelectionCount(){
-    const count=CAEArchiveViews.selectionCount(selectionRows(),row=>messageSelection.selected.has(row.id),messageSelection.chat,exportPrefs),selected={length:count.chosen};
+    const count=E.choiceProjection(messageSelection.chat,exportPrefs,messageSelection.selected,messageSelection.selectedFiles),selected={length:count.chosen};
     $('messageSelectedCount').textContent=count.label;setDownloadLabels(count.files);
     $('downloadMessages').disabled=messageExportFrozen||state.busy||state.currentContextPending||messageSelectionLoading||!exportPrefsReady||!!exportPrefsPending||!sameSelectionBinding(messageSelection)||!selected.length||['pending','streaming'].includes(messageSelection.chat.current?.status);
   }
@@ -346,7 +346,7 @@ function startLegacyPanel() {
     const rendered=messageSelection;
     globalThis.CAEUIMessageList.render({list:$('messageRows'),rows:selectionRows(),chat:rendered.chat,
       expanded:rendered.expanded,isSelected:row=>rendered.selected.has(row.id),isCurrent:()=>messageSelection===rendered,
-      onSelect:(row,checked)=>{checked?rendered.selected.add(row.id):rendered.selected.delete(row.id);refreshMessageSelectionCount();}});
+      onSelect:(row,checked)=>{checked?rendered.selected.add(row.id):rendered.selected.delete(row.id);refreshMessageSelectionCount();},isFileSelected:f=>rendered.selectedFiles.has(f.id),onFileSelect:(f,checked)=>{checked?rendered.selectedFiles.add(f.id):rendered.selectedFiles.delete(f.id);refreshMessageSelectionCount();}});
     refreshMessageSelectionCount();
   }
   async function loadMessageSelection(expected=null,{verified=false,autoFollow=false}={}){
@@ -379,9 +379,9 @@ function startLegacyPanel() {
       if(sameSelectionBinding(previous,binding)&&globalThis.CAECurrentConversation.regresses(previous.chat,chat))return;
       const rows=E.rows(chat,{...exportPrefs,completeConversation:true});
       const same=sameSelectionBinding(previous,binding);
-      const kept=same?E.reconcileRows(previous.chat,chat,previous.selected,previous.expanded):
-        {selected:new Set(autoFollow?[]:rows.map(r=>r.id)),expanded:new Set(),lost:0};
-      messageSelection={...binding,chat,item,selected:kept.selected,expanded:kept.expanded};
+      const kept=same?E.reconcileChoices(previous.chat,chat,previous.selected,previous.selectedFiles,previous.expanded):
+        (()=>{const v=E.initialChoices(chat,!autoFollow);return {selected:v.text,files:v.files,expanded:new Set(),lost:0};})();
+      messageSelection={...binding,chat,item,selected:kept.selected,selectedFiles:kept.files,expanded:kept.expanded};
       messageStatus(kept.lost?kept.lost+' selected row(s) changed or disappeared; review the selection.':'');
       renderMessageSelection();
     }catch(error){
@@ -392,13 +392,7 @@ function startLegacyPanel() {
   }
   function selectMessageRows(action){
     if(!messageSelection||messageSelectionLoading)return;
-    const rows=selectionRows().filter(r=>r.eligible);
-    if(action==='none')messageSelection.selected.clear();
-    else if(action==='invert')for(const row of rows)messageSelection.selected.has(row.id)?messageSelection.selected.delete(row.id):messageSelection.selected.add(row.id);
-    else{
-      messageSelection.selected.clear();
-      for(const row of rows)if(action==='all'||(action==='files'?row.attachmentCount>0:row.role===action))messageSelection.selected.add(row.id);
-    }
+    E.changeChoices(messageSelection.chat,exportPrefs,messageSelection.selected,messageSelection.selectedFiles,action);
     renderMessageSelection();
   }
   async function downloadMessageSelection(){
@@ -407,8 +401,7 @@ function startLegacyPanel() {
     // Freeze selected IDs, categories and branch synchronously before any RPC.
     messageExportFrozen=true;stopLiveMessages();clearMessageAutoTimer();refreshButtons();
     try{
-      const selection={...exportPrefs,completeConversation:false,conversationId:bound.conversationId,
-        branchNode:bound.chat.branchNode,messageIds:ids,snapshot_sha256:E.selectionFingerprint(bound.chat,ids)};
+      const selection=E.choiceProjection(bound.chat,exportPrefs,bound.selected,bound.selectedFiles).intent;if(!selection)throw Error('No verified content selected.');
       E.validate(bound.chat,selection);
       const fresh=await call('CAE_STATUS',{force:true},null,25000);
       const active=sourceTabId?await chrome.tabs.get(sourceTabId):(await chrome.tabs.query({active:true,currentWindow:true}))[0];
@@ -767,7 +760,7 @@ function startLegacyPanel() {
     const rows=visibleWorkspaceChats(),retained=rows.filter(c=>c.localOnly).length;
     const renderedContext=contextGeneration;
     $('chatProviderState').title='Vault currency and provider archive status are independent.';
-    $('chatArchiveHint').textContent=(retained?retained+' saved chat(s) awaiting provider verification. ':'')+(!state.listComplete&&state.listSource==='live_api'?'Provider inventory incomplete.':'');
+    $('chatArchiveHint').textContent=(retained?retained+' saved chat(s) awaiting provider verification. ':'')+(!state.listComplete&&state.listSource==='live_api'?'Provider inventory incomplete. ':'')+'Current dialogue contract; graph coverage and unverified originals are reported separately.';
     $('chatArchiveHint').classList.toggle('hidden',!rows.length||!$('chatArchiveHint').textContent.trim());
     const projects=state.projects.filter(p=>ChatArchivePaths.isProject(p.id)).map(p=>({...p,id:ChatArchivePaths.canonical(p.id)}));
     CAEArchiveViews.chatList({rows,projects,project:chatProjection,archiveLabel:'Archived (OpenAI)',emptyProjects:$('outputFolder').checked,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,disabled:!selectionReady()||state.busy,onProject:openConfigurationProject,onMoveRestored:(id,unlisted)=>trashController?.moveRestored(id,unlisted),onLocalExport:id=>{if(renderedContext!==contextGeneration||!selectionReady()||state.busy||manualSubmitting)return;const c=visibleWorkspaceChats().find(x=>x.id===id);if(!U.canDownloadSavedMarkdown(c,c&&localArchiveAvailable(c)))return;exportChats([{...c,localArchive:true}],{mode:'all',destination:'download',documentFormat:'markdown',selectionCount:1,selectedProjects:[],selectionOmitted:true}).catch(fail);},onToggle:id=>{state.collapsed.has(id)?state.collapsed.delete(id):state.collapsed.add(id);renderChats();},onSelect:(ids,on)=>{if(renderedContext!==contextGeneration||!selectionReady()||state.busy)return;let chats=false,projects=false;for(const id of ids){if(id.startsWith('project:')){on?state.selectedProjects.add(id.slice(8)):state.selectedProjects.delete(id.slice(8));projects=true;}else{on?state.selected.add(id):state.selected.delete(id);chats=true;}}if(chats)saveSelection('chats');if(projects)saveSelection('projects');renderChats();}});

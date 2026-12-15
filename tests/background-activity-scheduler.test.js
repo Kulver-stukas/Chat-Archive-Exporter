@@ -111,15 +111,11 @@ function fixture(){
  assert.equal(q.writes,1);const captureDue=s.lastCapture+60000;
  assert.equal(s.nextWorkAt,captureDue);
  await q.monitor.activity(q.options,q.event());await q.monitor.tick();assert.equal(q.writes,1);
- q.restart();await q.monitor.startup();q.now=captureDue-1;await q.monitor.tick();assert.equal(q.writes,1);
+ q.restart();await q.monitor.startup();const inventoryDue=(await q.state()).nextWorkAt;assert(inventoryDue<captureDue);
+ q.items=[...qRows,q.row('three',q.initial-90000)];q.now=inventoryDue;await q.monitor.tick();assert.equal(q.writes,1);assert.equal(q.reads,2,'activity inventory does not wait for queued captures');assert.equal((await q.state()).queue,2);
+ q.now=captureDue-1;await q.monitor.tick();assert.equal(q.writes,1);
  q.now=captureDue;await q.monitor.tick();assert.equal(q.writes,2);
- // Draining the final queued item may expose an overdue activity inventory.
- // That inventory can run now, but its newly discovered candidate must retain
- // the yield deadline from the previous capture rather than resetting it.
- const lastQueuedCapture=(await q.state()).lastCapture;
- q.items=[...qRows,q.row('three')];await q.monitor.tick();
- assert.equal(q.reads,2);assert.equal(q.writes,2);assert.equal((await q.state()).queue,1);
- assert.equal((await q.state()).nextWorkAt,lastQueuedCapture+60000);
+ const lastQueuedCapture=(await q.state()).lastCapture;assert.equal((await q.state()).queue,1);
  q.now=lastQueuedCapture+59999;await q.monitor.tick();assert.equal(q.writes,2);
  q.now=lastQueuedCapture+60000;await q.monitor.tick();assert.equal(q.writes,3);
 

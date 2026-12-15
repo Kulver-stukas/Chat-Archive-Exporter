@@ -1,18 +1,18 @@
 /* Common message selector view, extracted from the mature ChatGPT UI. */
 (function(root){'use strict';
-  function render({list,rows,chat,isSelected,expanded,isCurrent,onSelect}){
+  function render({list,rows,chat,isSelected,expanded,isCurrent,onSelect,isFileSelected,onFileSelect}){
     const E=root.ChatArchiveExportSelection;
     const scroll=list.scrollTop,pageScroll=document.scrollingElement?.scrollTop||0;
     const focused=document.activeElement,focusRow=focused?.closest?.('.message-row')?.dataset.rowId;
-    const focusKind=focused?.classList?.contains('message-checkbox')?'input':'summary';
+    const focusFile=focused?.dataset?.fileId,focusKind=focused?.classList?.contains('message-checkbox')?'input':'summary';
     list.replaceChildren();
     
     const messagesById=new Map(chat.messages.map(m=>[m.id,m]));
     for(const row of rows){
       const wrapper=document.createElement('div');wrapper.className='message-row';wrapper.dataset.eligible=String(row.eligible);wrapper.dataset.rowId=row.id;wrapper.dataset.role=row.role;
       const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.className='message-checkbox';
-      checkbox.checked=row.eligible&&isSelected(row);checkbox.disabled=!row.eligible;
-      checkbox.setAttribute('aria-label',`Select ${row.role==='question'?'question':'answer'}: ${String(row.preview||'Attachment').slice(0,160)}`);checkbox.title=row.eligible?'Include this message according to the export content settings.':'Excluded by content settings.';
+      const textEligible=row.textIds?row.textIds.length>0:row.eligible;checkbox.checked=textEligible&&isSelected(row);checkbox.disabled=!textEligible;
+      checkbox.setAttribute('aria-label',`Select ${row.role==='question'?'question':'answer'}: ${String(row.preview||'Attachment').slice(0,160)}`);checkbox.title=textEligible?'Include text and enabled Thinking; files are selected separately.':'Excluded by content settings.';
       checkbox.addEventListener('change',()=>{if(!isCurrent())return;onSelect(row,checkbox.checked);});
       const detail=document.createElement('details');detail.className='message-copy';detail.open=expanded.has(row.id);
       detail.addEventListener('toggle',()=>{if(!isCurrent())return;detail.open?expanded.add(row.id):expanded.delete(row.id);if(detail.open)fillPreview();});
@@ -35,11 +35,13 @@
       };
       summary.addEventListener('click',()=>{if(!detail.open)fillPreview();});
       if(detail.open)fillPreview();
-      detail.append(preview);if(meta.textContent)detail.append(meta);wrapper.append(checkbox,detail);list.append(wrapper);
+      detail.append(preview);if(meta.textContent)detail.append(meta);const content=document.createElement('div');content.className='message-choice-content';content.append(detail);
+      if(row.files?.length&&onFileSelect){const files=document.createElement('div');files.className='message-file-choices';for(const f of row.files){const label=document.createElement('label');label.className='message-file-choice';const input=document.createElement('input');input.type='checkbox';input.className='message-file-checkbox';input.dataset.fileId=f.id;input.checked=f.enabled&&isFileSelected(f);input.disabled=!f.enabled;input.setAttribute('aria-label','Include file: '+f.name);input.addEventListener('change',()=>{if(isCurrent())onFileSelect(f,input.checked);});const name=document.createElement('span');name.textContent=f.name;name.title=f.origin+(f.available?' · Original reference':' · Original locator unavailable');label.append(input,name);files.append(label);}content.append(files);}
+      wrapper.append(checkbox,row.files?.length?content:detail);list.append(wrapper);
     }
     if(!rows.length){const empty=document.createElement('p');empty.className='empty-state';empty.textContent='No selectable messages were returned.';list.append(empty);}
     list.scrollTop=scroll;if(document.scrollingElement)document.scrollingElement.scrollTop=pageScroll;
-    if(focusRow){const row=[...list.children].find(node=>node.dataset?.rowId===focusRow);row?.querySelector(focusKind)?.focus({preventScroll:true});}
+    if(focusRow){const row=[...list.children].find(node=>node.dataset?.rowId===focusRow);(focusFile?row?.querySelector('[data-file-id="'+focusFile+'"]'):row?.querySelector(focusKind))?.focus({preventScroll:true});}
   }
   root.CAEUIMessageList={render};
 })(globalThis);

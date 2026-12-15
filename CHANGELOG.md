@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.13.2 (0.2.2.62) - Scoped content selection / Archive currency
+
+- Independent text and per-occurrence file selection in Current for both providers; frozen scoped intent, file-only export and requested coverage distinct from source coverage (#4, #43). Preserve legacy intent and canonical Vault semantics.
+- Permit verified same-publication contract refresh across normalizer changes; recognize positively evidenced terminal generated image/media results without claiming original bytes. ChatGPT dialogue contract 2; Claude remains 1.
+- Schedule due inventories while captures remain queued, delay repeated unchanged comparison/order/incomplete-branch conflicts, update scoped local verification on readback and reduce repeated generic list warnings.
+- Targeted QA-0033A and separate QA-0034; Native Documents moves to 12.13.3. 12.14-12.17 unchanged. No full provider/automatic-original/Store qualification claim.
+
 ## v0.2.2 rev.12.13.1.1 (0.2.2.61) - Integrity / Vault connection hardening
 
 - Retain bounded local integrity and coverage observations by physical root, provider, workspace and exact index generation in shared IndexedDB shards; distinguish cached observations from live checks. Preserve verified records outside the active 32-row window.
