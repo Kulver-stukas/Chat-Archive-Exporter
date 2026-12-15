@@ -2,6 +2,8 @@
 
 **13 December 2026 · Design and acceptance plan** for the [architecture roadmap](0.2.2-architecture-completion-roadmap.md), [12.11–12.12 work](0.2.2-rev12.11-12.12-contract-first-plan.md) and [Vault v3 delivery plan](vault-v3-and-multi-provider-plan.md). The contracts below are implementation targets. Existing schema versions, archive contents, permissions and release criteria stay in force.
 
+**15 December 2026 · Required extension.** Apply the [composite artifact specification](../specifications/csd-composite-artifacts.md) to ordered documents, nested data, multiple representations and sharing boundaries. The [GEM-A4 fixture](../../tests/fixtures/gem-a4/README.md) is mandatory at both storage milestones.
+
 ## Two distinct deliverables
 
 **Conversation Graph Preservation** starts in 12.11. Capture the structure actually observed and authorized for the requested scope. A conversation can have several continuations. Each readable path has an ordered transcript. A normal Current download follows the verified selected path. A user selection narrows the output within that path. An archive that admits more branches must retain their structure and content, including resources, subject to the recorded capture policy.
@@ -77,6 +79,12 @@ Structured content belongs in JSON. Prefer **external** verified originals for V
 
 **Decisions to record before implementation.** In 12.11 settle identifier scope, relation addresses, coverage vocabulary and the mapping from raw observations to the versioned semantic contract. In 12.13 document provider evidence and which branches each capture policy may read. Before 12.15 freeze companion addressing, binary limits, old-reader behavior and the distinction between the public CSD and the editor-owned Vault envelope. Do not widen an existing user's capture scope implicitly.
 
+### Composite artifacts and publication views
+
+Keep the report body, each placement, embedded data, companion bytes and derived views independently addressable. A card, side pane and inline report can present related content. Retain all admitted nested states including inactive tabs and the target of each citation occurrence. Evaluate placement, data, dependencies and actual rendering capabilities separately. A changed inactive dataset affects the dependent comparison even when selected text remains identical.
+
+Keep owner and publication observations scoped to their own authority. An absent panel provides no evidence of an empty set. A link, equal body or matching local ID cannot transfer access or establish the same revision. Prevent cross-scope resolution, cache reuse, weakening and accidental disclosure through projections. Follow the [normative rules](../specifications/csd-composite-artifacts.md) for both provider and offline observations.
+
 ### Within a conversation
 
 - Preserve source node IDs separately from message and fragment IDs. Represent roots, observed parent/child edges, ordering where evidenced, accessible bodies, placements, the active node and the evidence selecting it. Retain edited prompts and regenerated answers as alternatives under their evidenced parents. Label Edit or Retry only when the operation is supported by evidence. Sibling position and time alone are insufficient.
@@ -127,6 +135,7 @@ For generation, distinguish the user's prompt, an explicitly accessible generati
 | G05 · Resources | 12.13 | One file placed on two paths, a different file on the inactive path, absent original, thumbnail and permitted generation metadata. Validate each placement and byte result. No transfer or disclosure outside scope. |
 | G06 · Two independent chats | 12.14–12.15 | Compare explicit fork, unknown fork, coincident IDs, later divergent prefix and missing source. Both files open alone. Rebuild links offline without rewriting either chat. No cascade. |
 | G07 · Artifact storage | 12.14–12.15 | Round-trip an independent native document and image plus an inline-only block. Test several placements, corrupt companion, cold reopen, reindex and an annotation. No duplicate logical artifact or changed provider identity from a local annotation. |
+| G07 · mandatory [GEM-A4](../../tests/fixtures/gem-a4/README.md) | 12.14 and 12.15 | Run GEM-A4.14 at the contract boundary and GEM-A4.15 on a copied v3 root. Verify the 47-block report, three embedded objects, citations, non-default data, degraded reads and owner/share isolation in both orders. Require separate results. |
 | G08 · Substitution | 12.16–12.17 | Record what Gemini and Grok expose. A path-only adapter works unchanged. Reject inferred active leaves, incomplete bodies and unsupported claims. No provider-specific code in common services. |
 | G09 · Migration and regression | rev.15 and M0–M5 | Exercise old CSD and Markdown, optional authorized enrichment, offline reopen, user edits and rollback. Verify no invented history. Repeat G01–G08 and compare selected Markdown, HTML and CSD with reviewed baselines. |
 

@@ -1,0 +1,63 @@
+{
+  "case": "GEM-A4",
+  "evidence": {
+    "kind": "screen-observations",
+    "date": "2026-12-15",
+    "owner": {
+      "route": "app",
+      "report": "document-card-and-separate-pane",
+      "citationControls": "domain-and-count",
+      "process": { "displayedSteps": 43, "stepBodies": "unchecked" },
+      "sources": { "displayedTotal": 150, "numberedCards": "visible" }
+    },
+    "share": {
+      "route": "share",
+      "viewerAuthentication": "unknown",
+      "createdAndPublishedLabels": true,
+      "report": "inline-after-plan-and-response",
+      "citationControls": "expanders-visible",
+      "process": "not-visible-at-captured-end",
+      "sources": "not-visible-at-captured-end",
+      "resolvedTargets": "unchecked",
+      "embeddedStates": "unchecked"
+    },
+    "sameProviderRevision": "unknown",
+    "sameProviderIdentity": "unknown"
+  },
+  "control": {
+    "kind": "synthetic",
+    "commonBody": "report.json",
+    "localReportId": "R",
+    "localChildId": "X",
+    "owner": {
+      "scope": "workspace-A",
+      "placement": "side-pane",
+      "child": { "id": "X", "marker": "PRIVATE-A4-X", "label": "PRIVATE-A4-LABEL" },
+      "companion": "PRIVATE-A4-FILE",
+      "revisionEvidence": "owner-r1"
+    },
+    "share": {
+      "scope": "publication-B",
+      "placement": "inline",
+      "child": { "id": "X", "marker": "SHARED-A4-X", "label": "SHARED-A4-LABEL" },
+      "companion": null,
+      "revisionEvidence": null
+    },
+    "runs": [
+      ["owner", "share", "owner"],
+      ["share", "owner", "share"]
+    ],
+    "variants": [
+      { "surface": "share", "change": "child-unavailable", "result": "unresolved-in-share" },
+      { "surface": "share", "change": "publication-inaccessible", "result": "lookup-blocked" },
+      { "surface": "share", "change": "newer-publication-clock", "result": "owner-unchanged" },
+      { "surface": "owner", "change": "child-updated", "result": "share-unchanged" }
+    ],
+    "expected": {
+      "ownerOnly": ["PRIVATE-A4-X", "PRIVATE-A4-LABEL", "PRIVATE-A4-FILE", "owner-r1"],
+      "shareOnly": ["SHARED-A4-X", "SHARED-A4-LABEL"],
+      "crossScopeEquivalence": "unknown",
+      "crossScopeResolution": false
+    }
+  }
+}

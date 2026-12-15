@@ -2,3 +2,4 @@
 *.log
 .DS_Store
 __pycache__/
+!/tests/fixtures/gem-a4/CAE-GEM-A4.zip
