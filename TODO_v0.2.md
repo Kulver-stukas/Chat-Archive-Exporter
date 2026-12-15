@@ -718,3 +718,9 @@ Core dialogue vs optional coverage, status separation, semantic no-op and safe o
 - [ ] Finish typed Claude snapshot/monitor and catalog component/revision boundary; audit remaining legacy dispatch and lifecycle compatibility, complete G05 and substitution/field gates before claiming 12.13 closed. Carry remaining .58 evidence, no Store release.
 
 - [ ] **RES-0006A / RES-0009A residual (reviewed partial)** [evidence review](docs/research/RES-0006A-0009A-Results-Review.md): .59 native-document representation gap; version/occurrence binding, uploaded files_v2 and independent original acquisition; active-path vs graph diagnostics and actual post-edit freshness. Use QA-0032 for transition and original proof; no redundant research run, no release acceptance.
+
+### rev.12.13.1 — archive convergence (maintainer clarification 2026-12-15)
+
+- [ ] [Implementation brief](docs/development/0.2.2-rev12.13.1-plan.md) and [QA-0033](docs/development/QA-0033-Provider-Residual-Vault-UX.md): restore progressive whole-enrolled-scope background archive convergence, not merely UI label changes (#5/#9/#43). Fair resumable discovery/checkpoint, hot/cold due policy, missing/changed acquisition, shared persisted status, no repeated unchanged download or permanent newest-first sample starvation. Scope/consent, Writer and lifecycle guards remain.
+- [ ] #22: supported originals in explicit automatic file archival mode converge independently of chat changes; retain metadata-only mode and mark actual unsupported/unavailable acquisition. No false file parity; open residual gates if .60 cannot safely implement/qualify all lanes. Rev.13 still owns full common scheduler consolidation.
+- [ ] #50: safe Vault connection controls, verified switch/disconnect, no-Vault export; keep existing accepted jobs pinned and old roots unchanged.
