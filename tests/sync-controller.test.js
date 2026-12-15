@@ -33,6 +33,8 @@ function instance(){
   indexedDB:fakeIDB.indexedDB,IDBKeyRange:fakeIDB.IDBKeyRange,navigator:{locks},crypto:require('node:crypto').webcrypto,
   setTimeout:(fn,ms)=>{if(ms===2000){now+=ms;queueMicrotask(fn);}return 1;},clearTimeout(){}};
  vm.createContext(sandbox);require('./provider-bootstrap').boot(sandbox);
+ // Exercise pre-contract fixture compatibility; the new contract-upgrade suite separately exercises the versioned path.
+ const registry=sandbox.ChatArchiveProviders;sandbox.ChatArchiveProviders=sandbox.ChatArchiveProviderContracts.createRegistry(registry.list().map(d=>({...d,dialogueCaptureRevision:null})),registry.legacy.id);
  for(const f of ['export-selection','export-preferences','normalize','../providers/chatgpt/config-inventory','hash','paths','meta','sources','vault','vault-transfer','sync-policy','sync-spool','workspace-activity'])vm.runInContext(fs.readFileSync(path.join(base,'lib/'+f+'.js'),'utf8'),sandbox);
  sandbox.ChatArchiveVault.rememberDirectory=async h=>db.set('selected',h);
  sandbox.ChatArchiveVault.restoreDirectory=async()=>db.get('selected')||null;

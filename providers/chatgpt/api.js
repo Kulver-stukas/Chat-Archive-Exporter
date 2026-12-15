@@ -478,7 +478,8 @@
         ?'streaming':chat.messages.at(-1)?.role==='user'?'pending':'complete';
       chat.current={status:state,readOnly:true,branchSource:'provider'};chat.transient=state!=='complete';
     }
-    if(options.observationPurpose)globalThis.ChatArchiveProviderContracts.assertFreshRevision(chat,item.updated);
+    if(options.observationPurpose==='archive'||options.background&&expectedAccountId)chat.normalizerVersion=provider.dialogueCaptureRevision;
+    if(options.observationPurpose||options.background)globalThis.ChatArchiveProviderContracts.assertFreshRevision(chat,item.updated);
     if(options.observationPurpose)return ChatArchiveChatGPTNormalize.observeSelected(raw,chat,item.id,expectedAccountId,options.observationPurpose);
     if(options.background&&expectedAccountId){
       const O=globalThis.CAEConversationObservation;

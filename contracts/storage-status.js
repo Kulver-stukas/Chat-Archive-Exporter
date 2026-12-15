@@ -3,6 +3,8 @@
 (function(root){'use strict';
  const entries={
   current:['dialogue current','success','Current archived dialogue revision; local file verified in the last bounded sample. Resource coverage is separate. Not a full Vault audit.'],
+  contract_pending:['Update pending','warning','Saved copy retained. Refresh required under the current provider capture contract.'],
+  contract_current:['Up to date','success','Current observed dialogue revision captured under the current provider contract. Local integrity is checked separately.'],
   saved:['saved','success','Indexed local copy. Provider currency is not established; check local integrity separately.'],
   local_edit:['local edit','warning','Local file differs from indexed bytes.'],
   file_missing:['file missing','danger','Indexed file is absent.'],
@@ -27,7 +29,15 @@
  const catalog=Object.freeze(Object.fromEntries(Object.entries(entries).map(([key,[label,tone,description]])=>[key,Object.freeze({key,label,tone,description})])));
  const get=key=>Object.hasOwn(catalog,key)?catalog[key]:null;
  function chatKey(p,restored=false){
-  const integrity={modified:'local_edit',missing:'file_missing',unverified:'unchecked',checking:'checking'};
+  if(p.requiredCaptureContract&&p.indexed){
+   if(p.integrity==='modified')return 'local_edit';if(p.integrity==='missing')return 'file_missing';if(p.integrity==='evidence_mismatch')return 'conflict';if(restored)return 'restored';
+   if(p.currency==='outdated')return 'update_available';
+   if(p.captureContractRevision!==p.requiredCaptureContract)return 'contract_pending';
+   if(p.captureCoverage?.conversation===false)return 'partial_update';
+   if(p.currency==='current')return 'contract_current';
+   return 'saved';
+  }
+  const integrity={modified:'local_edit',missing:'file_missing',evidence_mismatch:'conflict',unverified:'unchecked',checking:'checking'};
   if(Object.hasOwn(integrity,p.integrity))return integrity[p.integrity];
   if(restored)return 'restored';
   if(p.currency==='current'&&p.integrity!=='verified')return 'unchecked';
@@ -36,6 +46,7 @@
   return ({current:'current',outdated:'update_available',saved:'saved',missing:'not_saved'})[p.currency]||(p.unavailable?'unavailable':null);
  }
  function coverageNote(p){
+  if(p.requiredCaptureContract&&p.indexed&&p.integrity!=='verified')return 'Local integrity not verified in this check';
   if(p.integrity!=='verified')return '';
   if(p.captureCoverage?.conversation!==true)return p.captureCoverage?.conversation===false?'Dialogue capture incomplete':'Dialogue completeness not established';
   const c=p.captureCoverage,notes=[c.graph===false?'Graph incomplete':c.graph===true?'Graph coverage established':'Graph coverage unknown'];

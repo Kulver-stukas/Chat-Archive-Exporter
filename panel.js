@@ -15,6 +15,7 @@ function startLegacyPanel() {
 
   const SURFACE=document.body.dataset.surface||'panel';
   const U=globalThis.CAEUIState;
+  const legacyVault=ChatArchiveVault;
   const E=globalThis.ChatArchiveExportSelection;
   const selections=U.createSelectionController(chrome.storage.session,message=>log('WARNING: '+message));
   const selectionIdentity=()=>providers.identity(state.scope);
@@ -185,6 +186,10 @@ function startLegacyPanel() {
     $('showWidget').textContent='Show / hide widget on this tab';
     $('toolsReconnectVault').disabled=!selected||!verified;
     $('pickFolder').disabled=!canReselectVault();
+    if($('vaultChangeHint'))$('vaultChangeHint').textContent=vaultBindingActive()&&!vaultRepairNeeded()?'Pause monitoring and finish or stop pending jobs before changing Vault. Existing files remain in their original location.':'';
+    if($('vaultFolderInfo'))$('vaultFolderInfo').disabled=!state.directory;
+    if($('disconnectVault'))$('disconnectVault').disabled=!state.directory||!providers.verified(state.scope)||state.currentContextPending||vaultBindingActive()||state.busy;
+    const actions=$('vaultConnectionActions');if(actions&&actions.dataset.bound!==String(!!state.directory)){actions.dataset.bound=String(!!state.directory);actions.open=!state.directory;}
     $('pickFolder').textContent=state.directory&&vaultBindingActive()&&vaultRepairNeeded()?'Reselect original Vault…':state.directory?'Change Vault…':'Choose Vault…';
     const summary=state.library?.summary;
     $('inventoryBrief').textContent=state.libraryJob?.job?.active?U.humanStatus(state.libraryJob.job)+': '+(state.libraryJob.job.detail||''):
@@ -468,7 +473,7 @@ function startLegacyPanel() {
     state.lastVerifiedWorkspace={accountId:value.accountId,display:String(value.display||'ChatGPT workspace')};
     // Read-only restoration: no ChatGPT API request and no permission prompt.
     try {
-      const bound=await ChatArchiveVault.restoreWorkspaceDirectory(value.accountId);
+      const bound=await legacyVault.restoreWorkspaceDirectory(value.accountId);
       if(bound)state.directory=bound; // Workspace binding wins over global last-selected folder.
     }catch(_err){}
     if(!state.scope)await refreshSync().catch(error=>log('WARNING: Workspace status unavailable: '+error.message));
@@ -751,7 +756,7 @@ function startLegacyPanel() {
   }
   function providerState(c){return c.localOnly?(c.deleted?'deleted':'unavailable'):state.listSource!=='live_api'?'unknown':c.archived?'archived':'active';}
   function chatIntegrity(c){const e=state.chatVaultEvidence;return e&&e.dir===state.directory&&e.context===contextGeneration&&e.value?.account_id===state.scope?.accountId&&e.value.records?.[c.id]?(e.value.integrity?.[c.id]||'unverified'):null;}
-  function chatProjection(c){const p=CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)}),delivery=chatDelivery(c);return {...p,integrity:chatIntegrity(c),captureComplete:chatIntegrity(c)==='verified'?state.chatVaultEvidence?.value?.captureComplete?.[c.id]??null:null,captureCoverage:chatIntegrity(c)==='verified'?state.chatVaultEvidence?.value?.captureCoverage?.[c.id]??null:null,selectable:!!delivery,localExport:U.canDownloadSavedMarkdown(c,localArchiveAvailable(c)),note:[p.note,U.localArchiveNote(c,{vault:$('outputFolder').checked,format:CAEArchiveViews.documentFormat(),localAvailable:localArchiveAvailable(c)})].filter(Boolean).join(' · ')};}
+  function chatProjection(c){const p=CAEProviderUIProfiles.chatgpt.chatView(c,{currency:chatArchiveStatus(c),remote:providerState(c)}),delivery=chatDelivery(c);return {...p,requiredCaptureContract:providers.get(state.scope?.providerId||'chatgpt')?.dialogueCaptureRevision,captureContractRevision:state.chatVaultEvidence?.value?.records?.[c.id]?.captureContractRevision??null,indexed:!!chatIntegrity(c),integrity:chatIntegrity(c),captureComplete:chatIntegrity(c)==='verified'?state.chatVaultEvidence?.value?.captureComplete?.[c.id]??null:null,captureCoverage:chatIntegrity(c)==='verified'?state.chatVaultEvidence?.value?.captureCoverage?.[c.id]??null:null,selectable:!!delivery,localExport:U.canDownloadSavedMarkdown(c,localArchiveAvailable(c)),note:[p.note,U.localArchiveNote(c,{vault:$('outputFolder').checked,format:CAEArchiveViews.documentFormat(),localAvailable:localArchiveAvailable(c)})].filter(Boolean).join(' · ')};}
   function filteredChats(){return CAEArchiveViews.chatFilter(visibleWorkspaceChats(),chatProjection,CAEArchiveViews.chatFilters());}
   function refreshSelectionUi(){
     const ids=filteredChats().filter(c=>chatDelivery(c)).map(c=>c.id),v=U.selection(ids,state.selected);
@@ -1110,15 +1115,27 @@ function startLegacyPanel() {
     vaultStatusRun=operation;return operation;
   }
   async function restoreFolder() {
-    try { const restored=await deadline(ChatArchiveVault.restoreDirectory(),'Saved Vault lookup',8000);if(!state.vaultCandidate)state.vaultCandidate=restored; }
+    try { const restored=await deadline(legacyVault.restoreDirectory(),'Saved Vault lookup',8000);if(!state.vaultCandidate)state.vaultCandidate=restored; }
     catch (e) { log('Vault directory handle could not be restored: ' + (e.message || e)); }
     await refreshVaultStatus();
   }
+  $('disconnectVault')?.addEventListener('click',()=>disconnectVault().catch(fail));
+  async function disconnectVault(){
+    const dir=state.directory,account=state.scope?.accountId,context=contextGeneration;
+    const check=()=>{if(!dir||!account||state.directory!==dir||context!==contextGeneration||!providers.verified(state.scope,account)||state.currentContextPending||vaultBindingActive()||state.busy||manualSubmitting)throw Error('Pause monitoring and finish pending operations before disconnecting.');};
+    check();if(!window.confirm('Disconnect Vault for this workspace? Archive files will remain in the original folder.'))return;
+    await globalThis.CAEVaultAccess.disconnect(legacyVault,account,dir,{check,assertIdle:async()=>{await importIdle(account);const jobs=await syncCommand('CAE_ARCHIVE_JOB',{kind:'trash',action:'inspect',options:{provider:'chatgpt',account,tabId:state.tab?.id}});if(!Array.isArray(jobs)||jobs.some(j=>j.active))throw Error('Finish pending Trash operations first.');}});
+    if(context!==contextGeneration||state.scope?.accountId!==account)return;
+    state.directory=null;state.chatVaultEvidence=null;state.chatVaultAt=0;state.vaultPermission='no_handle';holderReadyKey='';holderReadyAt=0;restored=null;restoreChecked=null;
+    await refreshVaultStatus();await U.invalidateVault();status('Vault disconnected. Existing archive files retained.');
+  }
+  $('vaultFolderInfo')?.addEventListener('click',()=>{if(state.directory)status('Selected folder: '+state.directory.name+'. Open it in your file manager; Chromium does not expose its absolute path or a native Open Folder action.');});
   async function selectFolder() {
     const active=vaultBindingActive(),previous=state.directory,account=providers.verified(state.scope)&&!state.currentContextPending?state.scope.accountId:null,context=contextGeneration;
     if(active&&!canReselectVault())throw Error('Pause active jobs before changing the Vault. Reselection is available when access needs repair.');
     if(SURFACE==='popup'){openPanel('settings');return;}
     if(typeof window.showDirectoryPicker!=='function')throw Error('Directory picker unavailable. Open persistent Settings in a tab.');
+    if(previous&&!active&&!window.confirm('Change Vault for this workspace? Existing archive files stay in their original folder.'))return;
     const dir=await window.showDirectoryPicker({id:'chat-archive-exporter-vault',mode:'readwrite'});
     const stillHere=()=>context===contextGeneration&&(!account||providers.verified(state.scope,account)&&!state.currentContextPending);
     if(!stillHere())throw Error('Workspace changed during the folder picker. No binding was changed.');

@@ -4,6 +4,7 @@ const {createEnvironment}=require('./manual-fixtures');
 (async()=>{
  const e=createEnvironment();await e.C.startup();await e.C.tick();assert.equal(e.calls.length,0);
  const items=[e.chat(1),e.chat(2),e.chat(3),e.chat(4),e.chat(5)];
+ for(const item of items)e.normalizedChats.set(item.id,{...item,projectName:item.project,archived:false,archiveStateKnown:true,projectMembershipKnown:true,branchNode:'fixture-answer',messages:[{id:'fixture-question',role:'user',content:'Prompt'},{id:'fixture-answer',role:'assistant',content:'Response'}],complete:true,completeness:{conversation:true,resources:true,metadata:true},resourceReferencesComplete:true,resourceInventoryComplete:true,resources:[],warnings:[],normalizerVersion:e.box.ChatArchiveProviders.legacy.dialogueCaptureRevision});
  const bytes=Uint8Array.from([0,255,195,40,0,10,13,250]);e.blobs.set('file-binary',bytes);
  e.context={captured_at:'2026-11-12T02:00:00Z',projects_complete:true,personalization:null,warnings:[],projects:[{
    gizmo:{id:e.pid,display:{name:'Project test'},instructions:'Keep exact original bytes.'},

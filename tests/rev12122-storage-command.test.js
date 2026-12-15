@@ -217,7 +217,7 @@ async function missingStage(){
 }
 async function verifiedSkip(){
   const e=createEnvironment(),V=e.box.ChatArchiveVault;
-  e.normalizedChats.set(id(1),fixture(e,1,null));
+  e.normalizedChats.set(id(1),{...fixture(e,1,null),normalizerVersion:e.box.ChatArchiveProviders.legacy.dialogueCaptureRevision});
   const run=async n=>{
     const o=e.opts('command-skip-'+n);
     await e.submit(o);await e.drain();return e.S.get(o.requestId);

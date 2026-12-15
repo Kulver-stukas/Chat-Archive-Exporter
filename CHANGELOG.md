@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.13.1 (0.2.2.60) - Capture currency / Vault maintenance
+
+- Persist provider-specific dialogue capture-contract evidence independently of the extension version; allow guarded same-provider-revision refresh of stale captures, distinguish Update pending from local integrity and archive placement.
+- Rotate bounded chat integrity checks, reduce repeated background preflights and use typed Claude archive-purpose snapshot/monitor capture with resource component evidence.
+- Add explicit Vault connection disclosure, confirmed change and scoped disconnect; selected-folder information is not a native OS folder opener.
+- Scoped candidate; automatic original acquisition, full convergence and provider exit gates remain open. See [implementation](docs/development/0.2.2-rev12.13.1-capture-currency.md), [plan](docs/development/0.2.2-rev12.13.1-plan.md) and [QA-0033](docs/development/QA-0033-Provider-Residual-Vault-UX.md). CI and field acceptance remain separate.
+
 ## v0.2.2 rev.12.13 (0.2.2.59) - Provider Contract / Registry completion
 
 - Enforce declared provider operations in job transport and content bridges; use selected-path observation for diagnostic CSD and fresh detail reads with a known-revision lower bound.

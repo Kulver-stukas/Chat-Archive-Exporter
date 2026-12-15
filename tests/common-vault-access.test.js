@@ -8,5 +8,6 @@ const V={restoreWorkspaceDirectory:async()=>bound,restoreDirectory:async()=>cand
  await assert.rejects(A.persist(V,'account',other,{original:d,locked:true}),/different/);assert.equal(bound,d);assert.equal(writes,1);
  await assert.rejects(A.persist(V,'account',d,{check:()=>{throw Error('scope changed');}}),/scope changed/);assert.equal(writes,1);
  let pinned=d;const store={directory:async()=>pinned,bind:async(id,h)=>{pinned=h;}};const fresh={...d};await A.refreshPinned(V,store,'job',fresh);assert.equal(pinned,fresh);await assert.rejects(A.refreshPinned(V,store,'job',other),e=>e.code==='VAULT_STALE');assert.equal(pinned,fresh);pinned=null;await assert.rejects(A.refreshPinned(V,store,'job',d),e=>e.code==='VAULT_STALE');
+ await assert.rejects(A.disconnect(V,'account',d,{assertIdle:async()=>{throw Error('pending job');}}),/pending job/);assert.equal(bound,d);await assert.rejects(A.disconnect(V,'account',other,{assertIdle:async()=>{}}),/different/);assert.equal(bound,d);await A.disconnect(V,'account',d,{assertIdle:async()=>{}});assert.equal(bound,null);assert.equal(candidate,d);assert.equal(locks,0);
  console.log('PASS: passive candidates, explicit permission, scoped checked binding, same-directory recovery and job pin guards');
 })().catch(e=>{console.error(e);process.exitCode=1;});

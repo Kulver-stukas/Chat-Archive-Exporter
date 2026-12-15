@@ -1,0 +1,95 @@
+{
+  "version": "0.2.2.60",
+  "versionName": "0.2.2 rev.12.13.1 \u2014 Capture currency / Vault maintenance",
+  "runtimeCount": 172,
+  "changes": {
+    "contracts/storage-status.js": {
+      "rev1213": "0308f9eff7e87569edbc469dc2be7801df1536bcdd370e0c15c1cd3d2e52137c",
+      "candidate": "9a32409d3a717125d30389f00e5c528237fe60c5c9c6b377fadac69ba7368ad2"
+    },
+    "lib/archive-storage-port.js": {
+      "rev1213": "d2c19cceb7d81074b364e6da05f56c18420a19e1bf4eee7a9ed8d9081bc483db",
+      "candidate": "d882d732b301ecb289e0b45af4633b06c819a2045cb4cdf917c370585b906660"
+    },
+    "lib/background-monitor.js": {
+      "rev1213": "658d81662eb210e7eb54b4cee23fd566eb15f49acefc00057c214356717c2892",
+      "candidate": "5c66181c0c02918952a21de6296a847db51d81255085a4e99af0cf8883edbc46"
+    },
+    "lib/conversation-observation.js": {
+      "rev1213": "78baabcfec404a02459359707496f24f6d3d0d2d66caf7123644a246c6e14518",
+      "candidate": "8d2f02afb59b9e7da7712c9bd70ef0bd8c377aea8387bfefc66748838b89118d"
+    },
+    "lib/sync.js": {
+      "rev1213": "9048ba8e840f59a715d959d1453c7ef615cf5c003ad128df2bb50a30a03a1618",
+      "candidate": "d029647214684a7d7f84e7d20f508a0030661dfafbf6b318f99fa2c302599abf"
+    },
+    "lib/vault-access.js": {
+      "rev1213": "2b31cdf4c33510632ce61f3af4e3cff3e2f57d570f3b2961075fae0d11e9c07c",
+      "candidate": "b6b0fbe034067913808a6457e5a36fe2690cf8cd2004caaac3b9894c42090261"
+    },
+    "lib/vault-v2-dialogue.js": {
+      "rev1213": "89bafe2e279f5b1c98172ef4266df716d369091873f1124a30c4a57880c0dbc8",
+      "candidate": "8f09c734ebe7ae9279f2c2e61729245bc8f01beed9d845b701237ffe568a3db0"
+    },
+    "lib/vault.js": {
+      "rev1213": "13d40371560c5a5675f302be5414db77a7a76743f567a853cfead17f1d74dada",
+      "candidate": "9c743f30a0f98dab7e4f149ac21d87c7d36518ffd83c967ada0ff371f5425d71"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev1213": "052fcf3b350f38ff4ce2fcf204ab9bd5efb924544cf5874b1e7d79da8bf02274",
+      "candidate": "53b954150ea44a3cdae91bf7f47c59cb3db4a2784eab517cc6d8a6f16c05debc"
+    },
+    "manifest.json": {
+      "rev1213": "5bb65860fba4e492cfb8dbfd09f3ec7667794e9b9f99849e0bc24e5c70919758",
+      "candidate": "48d22650f20650593683e86fea62d36fd14e5c6fbad41a70c602bb174c3f2ade"
+    },
+    "options.html": {
+      "rev1213": "6b18a94c455d7ce532545f9c0a0444ea633aa4e3391a4302a4bcb81f98ffbd38",
+      "candidate": "467feac9bbd272341b9b554509630fc0d50696cfbb909730ca6768da15bb79dd"
+    },
+    "panel.html": {
+      "rev1213": "6a4ff0706f88662443d8a49109c5ccb355bf193bca66ffe3417a7ea7ffafe8e9",
+      "candidate": "d4336c43e06bd504234c916aa1ef4b44a797d8ea2374dc663ee6c92988082916"
+    },
+    "panel.js": {
+      "rev1213": "5a68e7b09fd1e7c3023f089469fb658ea67a9a0bd0e99b3822664ea1e04962d2",
+      "candidate": "6713dea942f73e795a79c5fc77ac3c94bf1f8876eb3a67189e3f9549e78e0eee"
+    },
+    "popup.html": {
+      "rev1213": "b3aa7cfcd145154b52c4cb506d707eab9e416cb811a6b617f0614858b9be073f",
+      "candidate": "21b1750246ab4c83a4e58465d16f7fd4c90fb1324a1b0c55bf3adc619684d706"
+    },
+    "providers/chatgpt/api.js": {
+      "rev1213": "a0ccad4932ae01cba69cf10985985b43749ef6f3c2da05389f1f8ae9cfb8786a",
+      "candidate": "2178faf0432397f82f5f15ca5038df247e7a81b62413b9dc831354fab78bf093"
+    },
+    "providers/chatgpt/descriptor.js": {
+      "rev1213": "3514fb79c1ad87db498d547628420f15f20f7136eb70dfa19b59bc19ac8c42af",
+      "candidate": "5fa132fa9d69ac03df254db2fa301aa4d17c5ae466a29dcedd2ca3a2ce676ea7"
+    },
+    "providers/claude/api.js": {
+      "rev1213": "cec26566f54c39876e0fd6d72abbe6b108bc356d412e5c164f1950d1f085ac7e",
+      "candidate": "d698753ee045228af94179909f332e854c3be137be448ea7f5a48ebce71debe7"
+    },
+    "providers/claude/descriptor.js": {
+      "rev1213": "2f6506eff8825dadeb0dd43fc41ebce84ab1be3332a504131ee4c64033b6ad34",
+      "candidate": "e21e8a62b29ca9f3fa0b8fd631cdd24757979f38bd97271cddf0557c45e819df"
+    },
+    "ui/archive-views.js": {
+      "rev1213": "53b915398524d1b4900fd32aa8141aa7708f4003959dcd403b4febdf1eac3e36",
+      "candidate": "f72dc12ce62aaf4cadd96fe6c6e3cfacd9758a17ea0f1ab557ccba871352a021"
+    },
+    "ui/chat-list-cache.js": {
+      "rev1213": "bf4bd3c331912375096d0b76e76208e9fac526b356ddead92965f1f32737eedb",
+      "candidate": "53ed7f6c7a50c5015b82bc48ab53c84b8929f697a7bfefa1bdb79bb19b16f1d4"
+    },
+    "ui/provider-shell.js": {
+      "rev1213": "05aca619cdad2432bc29687c6fc4bfd19124cd98beef6653aea8ef9d1ce30088",
+      "candidate": "f4d12bf61fc595c0f708cc12cefbf20760b108a2886021931184a33735ed7d11"
+    },
+    "ui/snapshot-vault.js": {
+      "rev1213": "c2943f8b7651b864bb7853cf26d50da43ba9080475da86e3ee8f13b36b41c197",
+      "candidate": "85a628ce05285e3b10c77a8e1874520cb0d93c77644174345df9157e7b01e426"
+    }
+  }
+}
