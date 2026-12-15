@@ -9,13 +9,13 @@ async function runUI(code){
   if(start<0||end<0)throw Error('Panel fixture anchors changed');
   // Bind the actual live selector implementation in an isolated UI closure.
   const bind=new Function('E','document','state','setTimeout','clearTimeout','globalThis','chrome','window',String.raw`let messageSelection=null,messageLiveRunning=false,messageExportFrozen=false,messageSelectionLoading=false,exportPrefsReady=true,exportPrefsPending=0,contextGeneration=0;
-    const MESSAGE_LIVE_MS=15000;let visible=true,renders=0,status='',request=null,calls=0;
+    const messageReview=E.createReviewGuard();const MESSAGE_LIVE_MS=15000;let visible=true,renders=0,status='',request=null,calls=0;
     const binding={accountId:'account',conversationId:'chat',tabId:1};
     const selectorVisible=()=>visible,selectionBinding=()=>binding,sameSelectionBinding=(a,b=binding)=>!!a&&a.accountId===b.accountId&&a.conversationId===b.conversationId&&a.tabId===b.tabId;
     const call=()=>{calls++;return new Promise((resolve,reject)=>{request={resolve,reject};});};
     const renderMessageSelection=()=>{renders++;};const messageStatus=x=>{status=x||'';};const refreshButtons=()=>scheduleLiveMessages();
     `+src.slice(start,end)+String.raw`
-    return {setChat:chat=>{messageSelection={...binding,item:{id:'chat'},chat,selected:new Set(['a1']),expanded:new Set(['a1'])};},
+    return {setChat:chat=>{messageSelection={...binding,item:{id:'chat'},chat,selected:new Set(['a1']),selectedFiles:new Set(),expanded:new Set(['a1'])};},
       refreshLiveMessages,stopLiveMessages,get:()=>({selection:messageSelection,renders,status,calls,request,running:messageLiveRunning}),
       freeze:()=>{messageExportFrozen=true;stopLiveMessages();},unfreeze:()=>{messageExportFrozen=false;},visible:v=>{visible=v;}};
     `);

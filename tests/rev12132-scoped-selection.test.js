@@ -42,6 +42,8 @@ const after=structuredClone(chat);after.messages.push({id:'q3',role:'user',conte
  e.tabProvider=provider;e.scopeAccount=account;e.scopeCurrentId=id;e.downloadState='in_progress';e.normalizedChats.set(id,v);e.observationOverride=()=>obs;e.blobs.set('file-two',Uint8Array.from([1,2,3]));
  const item={...e.chat(1),id},options={...e.opts('scope-'+provider+'-'+kind+'-001',[item],'download','current'),provider,accountId:account,documentFormat:'json',exportSelection:sel};
  const host=e.box.CAEArchiveJobs.create({registry:e.box.ChatArchiveProviders,manual:e.C,store:e.S});await host.command('export','submit',{...options,account});
+ // Changing caller-owned arrays after admission must not alter the accepted job.
+ sel.textMessageIds.splice(0);sel.attachmentIds.splice(0);sel.messageIds.splice(0);
  for(let i=0;i<24;i++){await e.C.tick();if((await e.C.inspect(account,provider)).status==='download_pending')break;e.advance(70000);}
  const st=await e.C.inspect(account,provider);assert.equal(st.status,'download_pending',JSON.stringify(st));const job=await e.S.get(options.requestId),entry=await e.S.entry(options.requestId,'chat:'+id);assert(entry);const out=D.parse(await entry.blob.text());assert.equal(e.root.children.size,0);
  if(kind==='text'){assert.equal(job.attachmentJobs.length,0);assert.equal(out.sections.filter(x=>x.type==='attachment').length,0);assert.equal(job.requested_selection_result.text,'complete');assert.equal(job.requested_selection_result.files,'not_requested');assert.equal(job.package_partial,false);}

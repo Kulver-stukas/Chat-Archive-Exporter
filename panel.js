@@ -227,6 +227,7 @@ function startLegacyPanel() {
     if(open&&focus)$('exportAll').focus();
   }
   function selectorActive(){return SURFACE==='panel'&&!exportPrefs.completeConversation&&messageSelectorOpen;}
+  const messageReview=E.createReviewGuard();
   function messageStatus(text='',loading=false){
     const node=$('messageSelectionStatus');node.textContent=text;node.classList.toggle('hidden',!text);
     $('messageLoadProgress').classList.toggle('hidden',!loading);
@@ -252,9 +253,9 @@ function startLegacyPanel() {
       if(E.selectorSignature(previous.chat)!==E.selectorSignature(chat)||previous.chat?.current?.status!==chat.current?.status){
         const kept=E.reconcileChoices(previous.chat,chat,previous.selected,previous.selectedFiles,previous.expanded);
         messageSelection={...previous,chat,selected:kept.selected,selectedFiles:kept.files,expanded:kept.expanded};
-        messageStatus(kept.lost?kept.lost+' selected row(s) changed or disappeared; review the selection.':chat.current?.status==='pending'?'Waiting for the response…':chat.current?.status==='streaming'?'Response in progress…':'');
+        messageReview.mark(b,kept.lost);messageStatus(messageReview.notice(b)||(chat.current?.status==='pending'?'Waiting for the response…':chat.current?.status==='streaming'?'Response in progress…':''));
         renderMessageSelection();
-      }else{previous.chat=chat;if(previous.liveError){delete previous.liveError;messageStatus();}}
+      }else{previous.chat=chat;if(previous.liveError){delete previous.liveError;messageStatus(messageReview.notice(b));}}
     },
     onError:()=>{if(messageSelection){messageSelection.liveError=true;messageStatus('Live refresh unavailable; existing selection retained. Use Refresh to retry.');}},
     onBusy:running=>{messageLiveRunning=running;refreshButtons();}
@@ -325,6 +326,7 @@ function startLegacyPanel() {
   }
   function invalidateMessageSelection(message='Conversation changed. Click Refresh to load messages.',follow=false){
     clearMessageAutoTimer();stopLiveMessages();
+    if(follow&&messageSelection)messageReview.mark(messageSelection,messageSelection.selected.size+messageSelection.selectedFiles.size);
     messageAutoPending=!!(follow&&messageAutoAccount&&selectorActive());
     messageLoadGeneration++;messageSelectionLoading=false;messageSelection=null;messageLoadBinding=null;
     $('messageRows').replaceChildren();$('messageSelectedCount').textContent='0 selected';
@@ -339,14 +341,14 @@ function startLegacyPanel() {
   function refreshMessageSelectionCount(){
     const count=E.choiceProjection(messageSelection.chat,exportPrefs,messageSelection.selected,messageSelection.selectedFiles),selected={length:count.chosen};
     $('messageSelectedCount').textContent=count.label;setDownloadLabels(count.files);
-    $('downloadMessages').disabled=messageExportFrozen||state.busy||state.currentContextPending||messageSelectionLoading||!exportPrefsReady||!!exportPrefsPending||!sameSelectionBinding(messageSelection)||!selected.length||['pending','streaming'].includes(messageSelection.chat.current?.status);
+    $('downloadMessages').disabled=messageExportFrozen||state.busy||state.currentContextPending||messageSelectionLoading||!exportPrefsReady||!!exportPrefsPending||!sameSelectionBinding(messageSelection)||!selected.length||messageReview.pending(messageSelection)||['pending','streaming'].includes(messageSelection.chat.current?.status);
   }
   function renderMessageSelection(){
     if(!messageSelection)return;
     const rendered=messageSelection;
     globalThis.CAEUIMessageList.render({list:$('messageRows'),rows:selectionRows(),chat:rendered.chat,
       expanded:rendered.expanded,isSelected:row=>rendered.selected.has(row.id),isCurrent:()=>messageSelection===rendered,
-      onSelect:(row,checked)=>{checked?rendered.selected.add(row.id):rendered.selected.delete(row.id);refreshMessageSelectionCount();},isFileSelected:f=>rendered.selectedFiles.has(f.id),onFileSelect:(f,checked)=>{checked?rendered.selectedFiles.add(f.id):rendered.selectedFiles.delete(f.id);refreshMessageSelectionCount();}});
+      onSelect:(row,checked)=>{checked?rendered.selected.add(row.id):rendered.selected.delete(row.id);if(messageReview.acknowledge(rendered))messageStatus();refreshMessageSelectionCount();},isFileSelected:f=>rendered.selectedFiles.has(f.id),onFileSelect:(f,checked)=>{checked?rendered.selectedFiles.add(f.id):rendered.selectedFiles.delete(f.id);if(messageReview.acknowledge(rendered))messageStatus();refreshMessageSelectionCount();}});
     refreshMessageSelectionCount();
   }
   async function loadMessageSelection(expected=null,{verified=false,autoFollow=false}={}){
@@ -380,9 +382,9 @@ function startLegacyPanel() {
       const rows=E.rows(chat,{...exportPrefs,completeConversation:true});
       const same=sameSelectionBinding(previous,binding);
       const kept=same?E.reconcileChoices(previous.chat,chat,previous.selected,previous.selectedFiles,previous.expanded):
-        (()=>{const v=E.initialChoices(chat,!autoFollow);return {selected:v.text,files:v.files,expanded:new Set(),lost:0};})();
+        (()=>{const v=E.initialChoices(chat,!autoFollow&&!messageReview.pending(binding));return {selected:v.text,files:v.files,expanded:new Set(),lost:0};})();
       messageSelection={...binding,chat,item,selected:kept.selected,selectedFiles:kept.files,expanded:kept.expanded};
-      messageStatus(kept.lost?kept.lost+' selected row(s) changed or disappeared; review the selection.':'');
+      messageReview.mark(binding,kept.lost);messageStatus(messageReview.notice(binding));
       renderMessageSelection();
     }catch(error){
       if(generation!==messageLoadGeneration)return;
@@ -392,11 +394,11 @@ function startLegacyPanel() {
   }
   function selectMessageRows(action){
     if(!messageSelection||messageSelectionLoading)return;
-    E.changeChoices(messageSelection.chat,exportPrefs,messageSelection.selected,messageSelection.selectedFiles,action);
+    E.changeChoices(messageSelection.chat,exportPrefs,messageSelection.selected,messageSelection.selectedFiles,action);if(messageReview.acknowledge(messageSelection))messageStatus();
     renderMessageSelection();
   }
   async function downloadMessageSelection(){
-    if($('downloadMessages').disabled||!messageSelection||messageExportFrozen)return;
+    if($('downloadMessages').disabled||!messageSelection||messageExportFrozen||messageReview.pending(messageSelection))return;
     const bound=messageSelection,ids=chosenMessageIds();
     // Freeze selected IDs, categories and branch synchronously before any RPC.
     messageExportFrozen=true;stopLiveMessages();clearMessageAutoTimer();refreshButtons();

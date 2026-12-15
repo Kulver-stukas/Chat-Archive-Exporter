@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.13.2.1 (0.2.2.63) - Archive currency / Selection hardening
+
+- Dialogue contract currency independent of resource inventory/reference coverage; preserve separate partial-original and source-coverage diagnostics. Distinguish preserved old copies from verified current captures. Guard historical witness upgrades and sealed projection compatibility.
+- Reconcile stale comparison/order conflicts after positively verified later commits, retain local-edit/resource protections, prioritize recent changes with maintenance fairness and bounded retries.
+- Make selection filter menus flow in layout, retain stale-selection review until explicit action, document component IDs in export reports.
+- QA-0033A/0034 targeted corrective follow-up QA-0035; live provider evidence and remaining original/native document/connection qualification stay open. No dialogue contract version bump or Store release.
+
 ## v0.2.2 rev.12.13.2 (0.2.2.62) - Scoped content selection / Archive currency
 
 - Independent text and per-occurrence file selection in Current for both providers; frozen scoped intent, file-only export and requested coverage distinct from source coverage (#4, #43). Preserve legacy intent and canonical Vault semantics.

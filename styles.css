@@ -142,3 +142,7 @@ body:not([data-developer-mode="on"]) [data-developer-only]{display:none!importan
 .panel #allSection .action-bar button.primary,.panel #librarySection .action-bar button.primary{margin-top:4px}
 
 .message-choice-content{flex:1;min-width:0}.message-file-choices{display:grid;gap:3px;margin:4px 0 4px 14px}.message-file-choice{display:flex;gap:6px;align-items:center;font-size:11px;min-width:0}.message-file-choice input{flex:0 0 14px;margin:0}.message-file-choice span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.message-file-choice:has(input:disabled){opacity:.55}
+
+/* In the Current selector, global masks occupy layout space instead of intercepting shortcuts. */
+.panel.message-selector-active .current-actions .export-split{flex-wrap:wrap;min-width:0}
+.panel.message-selector-active .export-content-menu{position:static;flex:0 0 100%;width:auto;max-width:none;box-sizing:border-box;margin-top:5px;box-shadow:none}

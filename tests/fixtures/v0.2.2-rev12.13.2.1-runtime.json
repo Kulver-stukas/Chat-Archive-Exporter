@@ -1,0 +1,43 @@
+{
+  "version": "0.2.2.63",
+  "versionName": "0.2.2 rev.12.13.2.1 \u2014 Archive currency / Selection hardening",
+  "runtimeCount": 172,
+  "changes": {
+    "lib/archive-storage-port.js": {
+      "rev12132": "aafbb705429b1a1697f06ed66d217d2b2f4f4eb84f50ea506ff4aedcf836f815",
+      "candidate": "eb8cc3392ddc4bc1dca508578ccafcbc6e4ae2095fed4f1a33507440aa76e69f"
+    },
+    "lib/background-monitor.js": {
+      "rev12132": "ef10d71e17906965fcab0021d3128b65989a3283c8fc8980e90cdb7fae750224",
+      "candidate": "4fd6b14560a2bd4d6fbfadb744ed359888561eafcbc03a1a75ffd6e06aad6b76"
+    },
+    "lib/conversation-package.js": {
+      "rev12132": "444b0984ed00ae63c5e8e86220244a94a86fd58040553f4e65aebc52cf7d9382",
+      "candidate": "7e309cb0683faacbb17f3dd2be2856f4e244f02c6a80dd91adc4342389ad0281"
+    },
+    "lib/export-selection.js": {
+      "rev12132": "73e62f2584fc470e96928cc0eb9fd53fc74f3387a98aae51999f1da8b38cc2df",
+      "candidate": "39d97073319c3618b937fec37b9ae1a2517b361e20c636a49be49ae1289f6019"
+    },
+    "lib/vault-v2-dialogue.js": {
+      "rev12132": "5136aed6ce02ca8fe0626b22cf308f098ca4c4e361bbe9442782d9d89a522c9e",
+      "candidate": "de44ca01026e173cf912854afbc79c3cf028b2b0f54be2f253318f34306b9aca"
+    },
+    "manifest.json": {
+      "rev12132": "60ab0f847a1e2e16f4688a876f52feca3c7c7c2c13ce361d04e5d468cacf8b5b",
+      "candidate": "242c4000515cd193575c9e57f24788e9ff2d8efa23b79b4bac3c406476d1dead"
+    },
+    "panel.js": {
+      "rev12132": "b62274d29524de74427c90d204b7a5050f0c06baee3b6ddcc149ef07bce1e6e6",
+      "candidate": "233f486beb3a51f9dee1847b448500de234398e349bb0e0b6422786b8719e6c7"
+    },
+    "styles.css": {
+      "rev12132": "c353910b8e496ee0919de0ecc53c43b9fc3fcf704ef9b60035be7e3cbf403048",
+      "candidate": "e4dc8aaeb1f29edd1f767776cde3739737f8d0c3033b1226f068a0aa061cd3db"
+    },
+    "ui/provider-shell.js": {
+      "rev12132": "679c20d41bd016d51936e37d78abe44fd22758c639f4f3d42a2122cac7339870",
+      "candidate": "2b28bfbd0f2c2c77f8f2ac3e6f68d3d06ee1b6db0206df9bf6d2af2b659903cf"
+    }
+  }
+}
