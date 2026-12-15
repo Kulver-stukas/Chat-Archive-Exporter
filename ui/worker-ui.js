@@ -129,7 +129,7 @@
     if(!C||!root.ChatArchiveLibraryStore.validId(accountId))throw Error('Invalid workspace.');
     const cfg=root.ChatArchiveSync._state?.()?.workspaces?.[accountId]||null;
     let prefix=cfg?.prefix||root.ChatArchivePaths.createLayout(display).prefix;
-    let ledger=null,mirror=null,integrity=null,capture=Object.create(null),coverage=Object.create(null);
+    let ledger=null,mirror=null,integrity=null,capture=Object.create(null),coverage=Object.create(null),checkedAt=Object.create(null),integritySource=Object.create(null);
     // No permission prompt, migration or write. If this UI context cannot read
     // the user's Vault, try the already verified background mirror instead.
     try{
@@ -141,7 +141,7 @@
           const observed=await root.CAEDialogueStorage.enumerate({
             providerId:providers.legacy.id,workspaceId:accountId,access:{writer:root.ChatArchiveVault,dir,prefix,records:ledger.chats}
           });
-          ({integrity,capture,coverage}=observed);
+          ({integrity,capture,coverage,checkedAt,integritySource}=observed);
           // Use the same post-sample index generation as the verified rows.
           ledger={...ledger,chats:observed.records};
         }
@@ -150,7 +150,7 @@
       }
     }catch(_e){ledger=null;}
     try{mirror=await root.ChatArchiveSyncSpool.readMirror(accountId,prefix);}catch(_e){}
-    const result=C.fromIndex(ledger,mirror,accountId,prefix);if(result?.vault){result.vault.integrity=ledger&&integrity||{};result.vault.captureComplete=ledger?capture:{};result.vault.captureCoverage=ledger?coverage:{};}return result;
+    const result=C.fromIndex(ledger,mirror,accountId,prefix);if(result?.vault){result.vault.integrity=ledger&&integrity||{};result.vault.captureComplete=ledger?capture:{};result.vault.captureCoverage=ledger?coverage:{};result.vault.checkedAt=ledger?checkedAt:{};result.vault.integritySource=ledger?integritySource:{};}return result;
   }
   async function ensureWidget(tabId){
     const t=await chrome.tabs.get(tabId);if(!(providers.isLegacyUrl(t?.url)||providers.resolve(t?.url)?.capabilities.pollingMonitoring)||t.discarded)throw Error('Activate a supported provider tab first.');

@@ -12,6 +12,8 @@
   dialogue_unverified:['dialogue unverified','neutral','Listed revision matches verified local bytes; dialogue completeness is not established.'],
   update_available:['update available','warning','Saved revision differs from the last conversation list.'],
   unchecked:['indexed · unchecked','neutral','Indexed file has not been verified in this bounded sample.'],
+  header_unreadable:['header unreadable','warning','Indexed bytes match, but the archive header cannot be parsed. Review the local archive.'],
+  check_failed:['integrity check failed','warning','A local integrity check failed; no positive verification is claimed.'],
   checking:['checking…','neutral','Checking local file integrity.'],
   restored:['restored locally','success','Protected local restore. Exact saved Markdown can be downloaded if local bytes verify. Move to Trash only by explicit confirmation.'],
   unavailable:['N/A','neutral','No verified archive evidence.'],
@@ -30,14 +32,14 @@
  const get=key=>Object.hasOwn(catalog,key)?catalog[key]:null;
  function chatKey(p,restored=false){
   if(p.requiredCaptureContract&&p.indexed){
-   if(p.integrity==='modified')return 'local_edit';if(p.integrity==='missing')return 'file_missing';if(p.integrity==='evidence_mismatch')return 'conflict';if(restored)return 'restored';
+   if(p.integrity==='modified')return 'local_edit';if(p.integrity==='missing')return 'file_missing';if(p.integrity==='evidence_mismatch')return 'conflict';if(['header_unreadable','check_failed'].includes(p.integrity))return p.integrity;if(restored)return 'restored';
    if(p.currency==='outdated')return 'update_available';
    if(p.captureContractRevision!==p.requiredCaptureContract)return 'contract_pending';
    if(p.captureCoverage?.conversation===false)return 'partial_update';
    if(p.currency==='current')return 'contract_current';
    return 'saved';
   }
-  const integrity={modified:'local_edit',missing:'file_missing',evidence_mismatch:'conflict',unverified:'unchecked',checking:'checking'};
+  const integrity={modified:'local_edit',missing:'file_missing',evidence_mismatch:'conflict',header_unreadable:'header_unreadable',check_failed:'check_failed',unverified:'unchecked',checking:'checking'};
   if(Object.hasOwn(integrity,p.integrity))return integrity[p.integrity];
   if(restored)return 'restored';
   if(p.currency==='current'&&p.integrity!=='verified')return 'unchecked';
@@ -46,15 +48,17 @@
   return ({current:'current',outdated:'update_available',saved:'saved',missing:'not_saved'})[p.currency]||(p.unavailable?'unavailable':null);
  }
  function coverageNote(p){
-  if(p.requiredCaptureContract&&p.indexed&&p.integrity!=='verified')return 'Local integrity not verified in this check';
+  if(['header_unreadable','check_failed','evidence_mismatch'].includes(p.integrity))return get(p.integrity==='evidence_mismatch'?'conflict':p.integrity).description;
+  if(p.requiredCaptureContract&&p.indexed&&p.integrity!=='verified')return 'Local integrity not yet verified';
   if(p.integrity!=='verified')return '';
-  if(p.captureCoverage?.conversation!==true)return p.captureCoverage?.conversation===false?'Dialogue capture incomplete':'Dialogue completeness not established';
+  if(p.captureCoverage?.conversation!==true)return [p.captureCoverage?.conversation===false?'Dialogue capture incomplete':'Dialogue completeness not established',p.integritySource==='cached'&&Number.isFinite(p.integrityCheckedAt)?'Last local verification: '+new Date(p.integrityCheckedAt).toLocaleString():null].filter(Boolean).join(' · ');
   const c=p.captureCoverage,notes=[c.graph===false?'Graph incomplete':c.graph===true?'Graph coverage established':'Graph coverage unknown'];
   if(c.references===false)notes.push('Resource references incomplete');else if(c.references!==true)notes.push('Resource references unknown');
   if(c.inventory===false)notes.push('Resource inventory incomplete');else if(c.inventory!==true)notes.push('Resource inventory unknown');
   if(c.resources===false||c.originals===false)notes.push('Resources not fully archived');else if(c.originals!==true)notes.push('Originals unverified');
   if(c.metadata===false)notes.push('Metadata incomplete');else if(c.metadata!==true)notes.push('Metadata coverage unknown');
   if(p.captureComplete===false&&![c.references,c.inventory,c.resources,c.originals,c.metadata].includes(false))notes.push('Additional capture coverage incomplete');
+  if(p.integritySource==='cached'&&Number.isFinite(p.integrityCheckedAt))notes.unshift('Last local verification: '+new Date(p.integrityCheckedAt).toLocaleString());
   return notes.join(' · ');
  }
  function fileKey({local,eligible,conflict=false,failed=false,sourceVerified=false,sourceUnverified=false,source=false,unavailable=false}={}){

@@ -35,21 +35,16 @@
    assert(c);if(g!==generation)return;job=next;jobKnown=known;downloadJob=nextDownload;downloadKnown=knownDownload;await trash.read();assert(c);if(g!==generation)return;controls();if(active.has(previous)&&known&&!active.has(job?.status))onCatalog?.().catch(()=>{});
    clearTimeout(poll);if(active.has(job?.status)||downloadJob?.active||trash.snapshot().jobs.some(j=>j.active)||!known||!knownDownload)poll=setTimeout(()=>refresh().catch(()=>{}),8000);
   }
-  async function completeBinding(c,h,original,reuse=false){
+  async function assertVaultIdle(c){
+   const [m,j,t]=await Promise.all([command('CAE_BACKGROUND_STATUS',c),command('CAE_SNAPSHOT_STATUS',c),trashCommand('inspect',c)]);assert(c);
+   let l=null;if(libraryState&&descriptor.capabilities.libraryInventory){const r=await chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'library',action:'inspect',options:options(c)});assert(c);if(!r?.ok||typeof r.result?.enabled!=='boolean')throw Error('Library job status unavailable.');l=r.result;}
+   if(m?.enabled!==false||active.has(j?.status)||l?.enabled||active.has(l?.job?.status)||!Array.isArray(t)||t.some(x=>x.active))throw Error('Pause monitoring and finish pending operations first.');
+  }
+  async function completeBinding(c,h,original,reuse=false,expected=null){
    await verify();assert(c);
-   // Recheck active pins immediately before changing an existing binding.
-   // Unknown controller state is conservative, never permission to switch roots.
-   const previous=await V.restoreWorkspaceDirectory(c.scope.accountId);assert(c);
-   if(!original){
-    const [m,j,t]=await Promise.all([command('CAE_BACKGROUND_STATUS',c),command('CAE_SNAPSHOT_STATUS',c),trashCommand('inspect',c)]);if(!Array.isArray(t))throw Error('Trash job status unavailable.');assert(c);
-    let l=null;if(libraryState&&descriptor.capabilities.libraryInventory){const r=await chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'library',action:'inspect',options:options(c)});assert(c);if(!r?.ok||typeof r.result?.enabled!=='boolean')throw Error('Library job status unavailable.');l=r.result;}
-    if(m?.enabled!==false||active.has(j?.status)||l?.enabled||active.has(l?.job?.status)||t.some(j=>j.active)){
-     if(!previous)throw Error('Original Vault binding unavailable. Pause monitoring or stop the active job before selecting a different root.');
-     original=previous;
-    }
-   }
    if(reuse)h=await root.CAEVaultAccess.boundGranted(V,c.scope.accountId,h);
-   else await root.CAEVaultAccess.persist(V,c.scope.accountId,h,{check:()=>assert(c),original,locked:true});
+   else if(original)await root.CAEVaultAccess.persist(V,c.scope.accountId,h,{check:()=>assert(c),original,locked:true});
+   else await root.CAEVaultAccess.changeBinding(V,c.scope.accountId,expected,h,{check:()=>assert(c),assertIdle:()=>assertVaultIdle(c)});
    assert(c);dir=candidate=h;permission='granted';accessError=null;
    // The worker independently verifies and repairs durable job bindings. A
    // grant in this UI is not proof that the worker can access the directory.
@@ -69,7 +64,7 @@
    try{
     if(pick){if(typeof showDirectoryPicker!=='function')throw Error('Folder picker unavailable. Open persistent Settings.');h=await showDirectoryPicker({mode:'readwrite',id:'chat-archive-exporter-vault'});}
     else if(action==='grant')await root.CAEVaultAccess.grant(V,h);
-    assert(c);const result=await completeBinding(c,h,pick?original:previous,action==='repair');
+    assert(c);const result=await completeBinding(c,h,pick?original:previous,action==='repair',previous);
     status(result?.failures?.length?'Vault permission granted; background recovery incomplete. See Access Diagnostics.':'Vault access verified; accepted jobs may resume.');
    }finally{repairing=false;await refresh().catch(()=>{});controls();}
    if(c.epoch===context().epoch&&!original&&h!==previous)onBindingChange?.();
@@ -84,11 +79,7 @@
    const c=context(),h=dir;assert(c);if(!h||pinned()||!jobKnown||repairing)throw Error('Pause monitoring and finish pending operations first.');
    if(!window.confirm('Disconnect Vault for this workspace? Archive files will remain in the original folder.'))return;
    repairing=true;generation++;controls();
-   try{await root.CAEVaultAccess.disconnect(V,c.scope.accountId,h,{check:()=>assert(c),assertIdle:async()=>{
-    const [m,j,t]=await Promise.all([command('CAE_BACKGROUND_STATUS',c),command('CAE_SNAPSHOT_STATUS',c),trashCommand('inspect',c)]);
-    let l=null;if(libraryState&&descriptor.capabilities.libraryInventory){const r=await chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'library',action:'inspect',options:options(c)});if(!r?.ok||typeof r.result?.enabled!=='boolean')throw Error('Library job status unavailable.');l=r.result;}
-    if(m?.enabled!==false||active.has(j?.status)||l?.enabled||active.has(l?.job?.status)||!Array.isArray(t)||t.some(x=>x.active))throw Error('Finish pending operations first.');assert(c);
-   }});assert(c);dir=null;permission='no_handle';await root.CAEUIState.invalidateVault();onBindingChange?.();status('Vault disconnected. Existing archive files retained.');}finally{repairing=false;await refresh().catch(()=>{});controls();}
+   try{await root.CAEVaultAccess.disconnect(V,c.scope.accountId,h,{check:()=>assert(c),assertIdle:()=>assertVaultIdle(c)});assert(c);dir=null;permission='no_handle';await root.CAEUIState.invalidateVault();onBindingChange?.();status('Vault disconnected. Existing archive files retained.');}finally{repairing=false;await refresh().catch(()=>{});controls();}
   });
   button('vaultFolderInfo',()=>{if(dir)status('Selected folder: '+dir.name+'. Open it in your file manager; Chromium does not expose its absolute path or a native Open Folder action.');});
   button('headerReconnect',reconnect);button('pickFolder',choose);button('toolsReconnectVault',reconnect);button('authorizeVault',reconnect);button('quickVault',()=>submit('current'));button('snapshotSettings',()=>submit('configuration'));button('snapshotFull',()=>{fullReview=context().epoch;show('snapshotFullReview',true);});button('snapshotFullConfirm',()=>submit('snapshot'));button('snapshotFullCancel',()=>{fullReview=null;show('snapshotFullReview',false);});button('cancel',async()=>{const shown=displayedJob();if(shown?.destination==='download')downloadJob=await exportCommand('cancel',context(),{jobId:shown.id});else job=await command('CAE_SNAPSHOT_CANCEL',context(),{jobId:job.id});controls();});button('retryManual',async()=>{const shown=displayedJob();if(shown?.destination==='download')downloadJob=await exportCommand('retry',context(),{jobId:shown.id});else job=await command('CAE_SNAPSHOT_RESUME',context(),{jobId:job.id});controls();await refresh();});

@@ -1,3 +1,11 @@
+## v0.2.2 rev.12.13.1.1 (0.2.2.61) - Integrity / Vault connection hardening
+
+- Retain bounded local integrity and coverage observations by physical root, provider, workspace and exact index generation in shared IndexedDB shards; distinguish cached observations from live checks. Preserve verified records outside the active 32-row window.
+- Separate unreadable headers, conflicting evidence and failed checks; fix CRLF contract-header removal. Validate component paths on observation creation and consumption.
+- Share Vault Change/Disconnect admission and writer guards with new job admission; recheck live lane status and physical binding before mutation, preserve same-root repair and remembered candidate semantics.
+- Replace serialized ChatGPT integrity history with bounded local evidence; cap and expire Claude contract retries, rotate queued candidates and expose deferred/indexed contract counts. No dialogue capture-contract revision change for this corrective release.
+- Candidate for QA-0033, not closure of full convergence or automatic originals (#22). See [implementation and limits](docs/development/0.2.2-rev12.13.1.1-integrity.md).
+
 ## v0.2.2 rev.12.13.1 (0.2.2.60) - Capture currency / Vault maintenance
 
 - Persist provider-specific dialogue capture-contract evidence independently of the extension version; allow guarded same-provider-revision refresh of stale captures, distinguish Update pending from local integrity and archive placement.

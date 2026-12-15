@@ -4,11 +4,12 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ## Current work through Vault v3 and the four-provider Store release · 2026-12-13
 
-**Integrated candidate · [0.2.2.60 / rev.12.13.1](docs/development/0.2.2-rev12.13.1-capture-currency.md)** · Capture currency, bounded verification, typed Claude snapshot/monitor and Vault connection controls. Scoped candidate based on [0.2.2.59 / rev.12.13](docs/development/0.2.2-rev12.13-provider-registry.md); QA-0033, automatic original acquisition (#22), full convergence and remaining provider exit gates open. Continue on `dev/v0.2.2-rev9-capability-contract`.
+**Integrated candidate · [0.2.2.61 / rev.12.13.1.1](docs/development/0.2.2-rev12.13.1.1-integrity.md)** · Corrective integrity evidence, bounded monitor state and binding admission; .60 capture currency and typed Claude snapshot/monitor retained. Scoped candidate based on [0.2.2.59 / rev.12.13](docs/development/0.2.2-rev12.13-provider-registry.md); QA-0033, automatic original acquisition (#22), full convergence and remaining provider exit gates open. Continue on `dev/v0.2.2-rev9-capability-contract`.
 
 ### Immediate handoffs
 
-- [x] **rev.12.13.1 / .60** Scoped runtime implementation and targeted capture-contract regression; [implementation and limits](docs/development/0.2.2-rev12.13.1-capture-currency.md). Exact CI package and QA-0033 qualification pending. Keep all residual implementation/acceptance tasks open below.
+- [x] **rev.12.13.1.1 / .61** Corrective implementation and targeted regression; exact CI package and QA-0033 field qualification pending.
+- [x] **rev.12.13.1 / .60** Scoped runtime implementation and targeted capture-contract regression; [implementation and limits](docs/development/0.2.2-rev12.13.1-capture-currency.md). CI passed for .60; superseded for QA by .61. Keep all residual implementation/acceptance tasks open below.
 
 - [x] **Work · .50** Integrated the registry, staged intent verification and readback in two existing commit routes. Run `49051626414` passed 193 suites and both packaged MV3 checks. Storage substitution used synthetic observations. Full command convergence, UI readback and upgrade qualification remain open.
 - [x] **[Chat 6.2 Extra · rev.12.11.2 / 0.2.2.51](docs/development/0.2.2-rev12.11.2-chat-6.2-extra.md)** Implemented both normalizer fixes for #49, bounded typed source fragments, independent coverage and offline compatibility. Local N01–N05 × 2 and 194/194 native suites passed; actual .50 reader/editor round-trip passed. See [build evidence](docs/development/0.2.2-rev12.11.2-capture-fidelity.md). GitHub CI and field acceptance are separate.

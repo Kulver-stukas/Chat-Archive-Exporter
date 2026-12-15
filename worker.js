@@ -30,6 +30,9 @@ function caeMessageContext(sender) {
   return '';
 }
 
+const admitVaultBinding=(fn)=>globalThis.CAEVaultAccess.bindingAdmission(fn);
+const bindingJobActions=new Set(['submit','enable','start','restore','hydrate','refreshOnce','submitArchive','monitor','resume','retry']);
+const bindingWires=new Set(['CAE_MANUAL_QUICK','CAE_MANUAL_SUBMIT','CAE_MANUAL_RETRY','CAE_MANUAL_WAKE','CAE_BACKGROUND_ENABLE','CAE_SNAPSHOT_SUBMIT','CAE_SNAPSHOT_RESUME','CAE_LIBRARY_JOB_START','CAE_LIBRARY_JOB_RESTORE','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_LIBRARY_JOB_REFRESH_ONCE','CAE_LIBRARY_JOB_MONITOR','CAE_LIBRARY_JOB_RESUME','CAE_LIBRARY_JOB_ARCHIVE']);
 const rootBridgeReason=e=>globalThis.ChatArchiveJobTransport?.bridgeReason?.(e?.bridgeReason)??null;
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const context=caeMessageContext(sender);
@@ -57,17 +60,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if(message?.type==='CAE_ARCHIVE_JOB'){
     if(context!=='ui')return false;
-    Promise.resolve().then(()=>archiveJobs.command(message.kind,message.action,message.options||{})).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code,bridgeReason:rootBridgeReason(e)}));return true;
+    Promise.resolve().then(()=>{const fn=()=>archiveJobs.command(message.kind,message.action,message.options||{});return bindingJobActions.has(message.action)&&message.kind!=='export'?admitVaultBinding(fn):fn();}).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code,bridgeReason:rootBridgeReason(e)}));return true;
   }
   if(context==='ui'||context==='chat'&&message.type==='CAE_MANUAL_QUICK'){
     const run=archiveJobs.compatibility(message,{context,sender,activeTab:async()=>(await chrome.tabs.query({active:true,lastFocusedWindow:true}))[0]?.id});
-    if(run){Promise.resolve().then(run).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code,bridgeReason:rootBridgeReason(e)}));return true;}
+    if(run){Promise.resolve().then(()=>bindingWires.has(message.type)?admitVaultBinding(run):run()).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code,bridgeReason:rootBridgeReason(e)}));return true;}
   }
   if(message?.type?.startsWith('CAE_ONBOARDING_')){
     if(context!=='ui')return false;
     const O=globalThis.ChatArchiveVaultOnboarding,action={CAE_ONBOARDING_BEGIN:O.begin,CAE_ONBOARDING_FRESH:O.fresh,CAE_ONBOARDING_CANCEL:O.cancel}[message.type];
     if(!action)return false;
-    Promise.resolve().then(()=>action(message.options||{})).then(result=>sendResponse({ok:true,result}),
+    Promise.resolve().then(()=>admitVaultBinding(()=>action(message.options||{}))).then(result=>sendResponse({ok:true,result}),
       e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code}));return true;
   }
   if(message?.type?.startsWith('CAE_EXPORT_PREFS_')){
@@ -84,7 +87,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const J=globalThis.ChatArchiveTrashJobs;
     const commands={CAE_TRASH_SUBMIT:()=>J.submit(message.options),CAE_TRASH_STATUS:()=>J.inspect(message.accountId),CAE_TRASH_CANCEL:()=>J.cancel(message.accountId,message.jobId),CAE_TRASH_WAKE:()=>J.startup()};
     const fn=commands[message.type];if(!fn)return false;
-    Promise.resolve().then(fn).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code}));return true;
+    Promise.resolve().then(()=>message.type==='CAE_TRASH_SUBMIT'?admitVaultBinding(fn):fn()).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code}));return true;
   }
   if (message?.type === 'CAE_OPEN_PANEL') {
     if(context!=='chat')return false;
@@ -131,7 +134,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if(message.type==='CAE_SYNC_HELLO')return await background.armTab(sender.tab.id);
     return await background.legacySignal(sender.tab.id,message);
   };
-  operation().then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code==='VAULT_BUSY'?'VAULT_BUSY':undefined}));return true;
+  (message.type==='CAE_SYNC_ENABLE'?admitVaultBinding(operation):operation()).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code==='VAULT_BUSY'?'VAULT_BUSY':undefined}));return true;
 });
 chrome.alarms.onAlarm.addListener(a=>archiveJobs.alarm(a.name).catch(console.warn));
 chrome.downloads.onChanged.addListener(d=>archiveJobs.downloadChanged(d).catch(console.warn));

@@ -1,0 +1,75 @@
+{
+  "version": "0.2.2.61",
+  "versionName": "0.2.2 rev.12.13.1.1 \u2014 Integrity / Vault connection hardening",
+  "runtimeCount": 172,
+  "changes": {
+    "contracts/status.js": {
+      "rev12131": "b4169e91e3f48531291971a32891f9b383c4ef59399f71baf8d96773b7c5ac8a",
+      "candidate": "78b08e656eebfeb1a1d010d477f22d4a2cdc309257267755bac8d7bcc40869b2"
+    },
+    "contracts/storage-status.js": {
+      "rev12131": "9a32409d3a717125d30389f00e5c528237fe60c5c9c6b377fadac69ba7368ad2",
+      "candidate": "b73524684a7a9b5c74ee32479b2ad55bbe4e5d2f77f24e598dc93aff5ad7fbb6"
+    },
+    "lib/background-monitor.js": {
+      "rev12131": "5c66181c0c02918952a21de6296a847db51d81255085a4e99af0cf8883edbc46",
+      "candidate": "49f4c23ad0081983a47683e374b04d72b135668dcf3dbcc08bda94f2f8ae3991"
+    },
+    "lib/conversation-observation.js": {
+      "rev12131": "8d2f02afb59b9e7da7712c9bd70ef0bd8c377aea8387bfefc66748838b89118d",
+      "candidate": "36ac343104435b861b640b7d769e08c046dcaa64b631b719c643727309acd311"
+    },
+    "lib/library-jobs.js": {
+      "rev12131": "cf74c20d5c4a5fc5b8fe2a32307f7287dd987260f52df310dcca57a6212ba9d7",
+      "candidate": "87df2ca97e8deb15f46bec85a4465988ad886fe71e94e50074865f952daf663a"
+    },
+    "lib/manual-jobs.js": {
+      "rev12131": "fbf20f20ec305d52bcf8b45bd37bfba0119cdc5a174db0fd867b82032b1f940e",
+      "candidate": "a1461172e6625a66f7a7dc5f1021c1a861f1138314139b94136210c21c5a8b86"
+    },
+    "lib/sync-policy.js": {
+      "rev12131": "d92baa52874b54bf598ca1f7a35fdb70a165c43005760f63713b5386accb1f3c",
+      "candidate": "14837f18462c1a70d813db26842d7da4bf3a13c6dafe048f22d3c11255ddd55a"
+    },
+    "lib/sync.js": {
+      "rev12131": "d029647214684a7d7f84e7d20f508a0030661dfafbf6b318f99fa2c302599abf",
+      "candidate": "35b0f6dc1f69e56e7aa0e309dc9870eacb962648b6bf2ce506ad0c16ab63153a"
+    },
+    "lib/vault-access.js": {
+      "rev12131": "b6b0fbe034067913808a6457e5a36fe2690cf8cd2004caaac3b9894c42090261",
+      "candidate": "edf8f0c8852b7611ceddee4097184981eb15faf5ca0f5ad11dc878b679933f4e"
+    },
+    "lib/vault-v2-dialogue.js": {
+      "rev12131": "8f09c734ebe7ae9279f2c2e61729245bc8f01beed9d845b701237ffe568a3db0",
+      "candidate": "5136aed6ce02ca8fe0626b22cf308f098ca4c4e361bbe9442782d9d89a522c9e"
+    },
+    "lib/vault.js": {
+      "rev12131": "9c743f30a0f98dab7e4f149ac21d87c7d36518ffd83c967ada0ff371f5425d71",
+      "candidate": "21893d76cc5b32870896a81974d507418d6f1e3390a946b2f1ae6c17e15088f9"
+    },
+    "manifest.json": {
+      "rev12131": "48d22650f20650593683e86fea62d36fd14e5c6fbad41a70c602bb174c3f2ade",
+      "candidate": "224fac5da19d25be740cdb93dd89947d6188389b00490f47a8c3b7dc2ca6b112"
+    },
+    "panel.js": {
+      "rev12131": "6713dea942f73e795a79c5fc77ac3c94bf1f8876eb3a67189e3f9549e78e0eee",
+      "candidate": "920f19747c61c081fa1c166a71934357012f0581f6dcf66e0dbe5782a3002dae"
+    },
+    "ui/provider-shell.js": {
+      "rev12131": "f4d12bf61fc595c0f708cc12cefbf20760b108a2886021931184a33735ed7d11",
+      "candidate": "b3cc9c25899263aeda17957f32033894a9c5d5ce2662985d49ebc32c44e4c3d0"
+    },
+    "ui/snapshot-vault.js": {
+      "rev12131": "85a628ce05285e3b10c77a8e1874520cb0d93c77644174345df9157e7b01e426",
+      "candidate": "3302454c5724fc889b12c535fc46e213ac94195e39b788045b91e3827efa1e0a"
+    },
+    "ui/worker-ui.js": {
+      "rev12131": "b3c9acd065611ef8ec6c3e8a2b90d6ee86236c1a483984654a7b56f5372be348",
+      "candidate": "b5aba76c0719422da8450774f9e20dc0b238780dc5d7b20a6da815e6604cf084"
+    },
+    "worker.js": {
+      "rev12131": "80af0ced7e7b98f8a38897e3065cab747553c5a7f70f4063de42c825fc01689c",
+      "candidate": "ec6e36135a96c655046a838a102e2a5049be3206ab4b7b421823bc0a89cc164d"
+    }
+  }
+}
