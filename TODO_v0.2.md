@@ -4,9 +4,13 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ## Current work through Vault v3 and the four-provider Store release · 2026-12-15
 
-**Integrated candidate · [0.2.2.63 / rev.12.13.2.1](docs/development/0.2.2-rev12.13.2.1-currency-selection-hardening.md)** · Corrective work after QA-0033A/0034 (MIXED). [QA-0035](docs/development/QA-0035-Currency-and-Selection-Retest.md) targeted qualification. Native Documents follows at rev.12.13.3; Storage Contract 12.14 and later roadmap unchanged. Full convergence, automatic originals (#22), native publication (#40), remaining provider exit gates open. Continue on `dev/v0.2.2-rev9-capability-contract`.
+**Integrated candidate · [0.2.2.64 / rev.12.13.2.2](docs/development/0.2.2-rev12.13.2.2-common-ui-vault-lifecycle.md)** · Common selection state, capability-derived Settings/Monitor, safe parked Vault work. [QA-0036](docs/development/QA-0036-Common-UI-and-Vault-Lifecycle.md) targeted qualification after QA-0035 MIXED. Native Documents 12.13.3; Storage Contract 12.14 and later roadmap unchanged. Full legacy engine convergence, automatic originals (#22), native publication (#40) and provider exit gates open. Continue on `dev/v0.2.2-rev9-capability-contract`.
 
 ### Immediate handoffs
+
+- [x] **rev.12.13.2.2 / .64** Common UI state and Vault lifecycle implementation; CI and live acceptance separate.
+- [ ] **[Tester · QA-0036](docs/development/QA-0036-Common-UI-and-Vault-Lifecycle.md)** Retest selector state, capability-driven Settings/Monitor, parked queue/receipt handling, safe disconnected exports and immutable accepted intent.
+- [x] **QA-0035 / .63** Executed MIXED; R01/R07 verified, currency largely recovered; R05/R06 and ChatGPT disconnect defects carried to .64; actual prepared receipt absent, historical audio/order and full restart still open.
 
 - [x] **rev.12.13.2.1 / .63** Corrective implementation; live QA-0035 and CI qualification separate.
 - [ ] **[Tester · QA-0035](docs/development/QA-0035-Currency-and-Selection-Retest.md)** Residual currency, scheduling, selector and connection checks; retain valid .62 evidence.

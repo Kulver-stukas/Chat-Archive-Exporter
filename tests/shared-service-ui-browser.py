@@ -8,7 +8,7 @@ root=Path(__file__).resolve().parents[1]
 claude=next(ast.literal_eval(n.value) for n in ast.parse((root/'tests/shared-archive-ui-browser.py').read_text()).body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='mock' for t in n.targets))
 manifest=json.loads((root/'manifest.json').read_text())
 version='v'+manifest['version_name']+' ('+manifest['version']+')'
-patch=r'''(()=>{let state={enabled:true,status:'idle',alarmArmed:true,enrollment:'tracked_and_new',queue:0,counts:{saved:4},events:[],scanIntervalMs:120000,settleMs:60000};const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async m=>{if(m.type==='CAE_BACKGROUND_STATUS')return {ok:true,result:state};return send(m);};})();'''
+patch=r'''(()=>{let state={enabled:true,status:'idle',alarmArmed:true,enrollment:'tracked_and_new',queue:0,counts:{saved:4},events:[],scanIntervalMs:120000,settleMs:60000};const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async m=>{if(m.type==='CAE_BACKGROUND_STATUS')return {ok:true,result:state};if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='library')return {ok:true,result:{enabled:false,baseline_at:null,job:null,events:[]}};return send(m);};})();'''
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CAE_CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  layouts={}
@@ -42,7 +42,7 @@ with sync_playwright() as p:
     assert page.locator('#fullSettings').is_visible()
     assert page.locator('#syncEnrollment').is_hidden()
     assert page.locator('#fullSettings').evaluate("e=>e.closest('section')===Array.from(document.querySelectorAll('main>[data-view=settings]')).at(-1)")
-    if provider=='claude':assert page.locator('#libraryMonitor').is_disabled()
+    page.wait_for_function("!document.querySelector('#libraryMonitor').disabled")
     layouts[provider]=page.evaluate("""()=>['syncSection','uiSettings','serviceFooter-settings'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.x,r.width,r.height]})""")
     assert page.evaluate("document.body.scrollHeight<=590")
    else:

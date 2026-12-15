@@ -9,6 +9,21 @@
   const {running,needsAttention,userCanceledDownload,humanStatus,indicator}=S;
   const activity=(m,l,s)=>S.fromLegacy(m,l,s).activity;
   const pollingActivity=(m,s)=>S.fromPolling(m,s).activity;
+  function monitorSettingsPolicy(descriptor){
+    const f=descriptor?.capabilityDeclaration?.features||{},supported=id=>f[id]?.support==='implemented';
+    const opts=f['monitor.chats']?.options||{};
+    return {chat:supported('monitor.chats'),scopes:opts.scope||[],enrollments:opts.enrollment||[],projectSources:supported('monitor.project_sources'),files:supported('monitor.resources.metadata'),originals:supported('resources.originals')};
+  }
+  function paintMonitorSettings(document,policy,{editable=false,busy=false}={}){
+    const get=id=>document.getElementById(id),set=(id,allowed,reason)=>{const e=get(id);if(!e)return;e.disabled=busy||!editable||!allowed;e.title=allowed?'':reason;};
+    const choices=(id,values)=>{const e=get(id);if(!e)return;for(const option of e.options||[]){option.disabled=!values.includes(option.value);option.title=option.disabled?'Not implemented for this provider.':'';}if(!values.includes(e.value)&&values.length)e.value=values[0];set(id,policy.chat&&values.length>1,values.length===1?'Only this option is implemented for the provider.':'No supported options.');};
+    set('syncEnabled',policy.chat,'Chat monitoring not implemented.');choices('syncScope',policy.scopes);choices('syncEnrollment',policy.enrollments);
+    const sources=get('syncSources');if(sources&&!policy.projectSources)sources.checked=false;set('syncSources',policy.projectSources&&!!get('syncEnabled')?.checked,policy.projectSources?'Enable chat monitoring first.':'Project Sources monitoring not implemented.');
+  }
+  function fileMonitorSettings(policy,{known=true,bound=false,busy=false,enabled=false,blocked=false}={}){
+    return {editable:policy.files&&known&&!busy&&!blocked&&(bound||enabled),onStartEditable:policy.files&&!busy&&!blocked,description:policy.files?'Monitor available file metadata. Missing or unsupported originals remain separate; automatic original downloads are off.':'File metadata monitoring not implemented.'};
+  }
+  function paintFileMonitorSettings(document,policy,options){const m=fileMonitorSettings(policy,options);for(const [id,enabled] of [['libraryMonitor',m.editable],['libraryMonitorOnStart',m.onStartEditable]]){const e=document.getElementById(id);if(e){e.disabled=!enabled;e.title=m.description;if(e.closest?.('label'))e.closest('label').title=m.description;}}return m;}
   function paintMonitor(document,m,notice=''){
     const put=(id,value)=>{const e=document.getElementById(id);if(e)e.textContent=value;return e;};
     put('syncStatus',S.monitorSummary(m)+(notice?'\n'+notice:''));
@@ -82,7 +97,7 @@
     ?'cae.ui.selection.v1:'+JSON.stringify([identity.providerId,identity.accountId]):null;
   const cleanIds=value=>Array.isArray(value)?[...new Set(value.filter(id=>typeof id==='string'&&id.trim()))]:[];
   const selectionWrites=new Set();
-  async function flushSelections(){while(selectionWrites.size)await Promise.allSettled([...selectionWrites]);}
+  async function flushSelections(){while(selectionWrites.size)await Promise.allSettled([...selectionWrites]);await root.ChatArchiveExportSelection?.flushCurrentSelections?.();}
   function createSelectionController(storage=globalThis.chrome?.storage?.session,onError=()=>{}){
     let key=null,generation=0,sets=emptySelection();
     const cache=new Map();
@@ -140,6 +155,6 @@
    if(typeof close!=='function')return 'close_unavailable';
    try{await close({windowId});return 'closed';}catch{return 'close_failed';}
   }
-  const api={KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,status:S};root.CAEUIState=api;
+  const api={KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,monitorSettingsPolicy,paintMonitorSettings,fileMonitorSettings,paintFileMonitorSettings,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

@@ -376,7 +376,7 @@ async function drain(C){for(let n=0;n<30;n++){await C.tick();const c=C._state()?
  const orphanItem={...fresh,updated:new Date(now+60000).toISOString()};
  const orphanText=markdown(orphanItem).replace('Body','BUFFERED BEFORE INTERRUPTED INDEX COMMIT');
  const stagedOrphan=await s.ChatArchiveSyncSpool.stage(account,layout.prefix,
-   {item:orphanItem,text:orphanText,path:freshPath,projectId:pid});
+   {item:orphanItem,text:orphanText,path:freshPath,projectId:pid,vaultId:(await s.ChatArchiveVault.readIndex(root,layout.prefix,account)).created_at});
  await s.ChatArchiveVault.writeFile(root,freshPath,new TextEncoder().encode(orphanText));
  now+=120000;cfg.blocked_until=0;await C.tick();
  dLedger=await s.ChatArchiveVault.readJson(root,s.ChatArchiveVault.workspaceIndexPath(layout.prefix));

@@ -1,0 +1,83 @@
+{
+  "version": "0.2.2.64",
+  "versionName": "0.2.2 rev.12.13.2.2 \u2014 Vault lifecycle / Common UI state",
+  "runtimeCount": 172,
+  "changes": {
+    "contracts/status.js": {
+      "rev121321": "78b08e656eebfeb1a1d010d477f22d4a2cdc309257267755bac8d7bcc40869b2",
+      "candidate": "7674dec8a0d13ac6606b53dd96bfdbbe4464b5a8c0d8ffeeede8f25c22d7e8a3"
+    },
+    "lib/archive-jobs.js": {
+      "rev121321": "d6ebdb29c8cd2019c3a589f62ea266e3a0c236f2c7ff93cc2b3df9ad97675498",
+      "candidate": "807fb6ebbdc3dae35003077fa6b42f31bab850cf6d5c5630721f343fc46eadd2"
+    },
+    "lib/background-services.js": {
+      "rev121321": "e971205d2814cd20c5cf70ff975afb1f737d862bac7add5a0e4886f5ca518d00",
+      "candidate": "acb66bf220086c90fef393bf0423de643f80ee75be7c28147b269ee984bef7eb"
+    },
+    "lib/catalog-jobs.js": {
+      "rev121321": "cc64dbf774548d37caabd06ce6f5903bed2ff790c94e6a11e02f9dca2c9b243e",
+      "candidate": "5d362d6a8e78b7c7c44ea4616ec59a09d867fe1514c85aff209c89129451e815"
+    },
+    "lib/export-selection.js": {
+      "rev121321": "39d97073319c3618b937fec37b9ae1a2517b361e20c636a49be49ae1289f6019",
+      "candidate": "78a7a9f5fb42663f3b852763a2d146c3a6767ea5eb15abe25bfa08c066202939"
+    },
+    "lib/library-jobs.js": {
+      "rev121321": "87df2ca97e8deb15f46bec85a4465988ad886fe71e94e50074865f952daf663a",
+      "candidate": "c31d493e3976be9d26ce363212789550b4f478f2315931d45ee4c9e835b73046"
+    },
+    "lib/sync.js": {
+      "rev121321": "35b0f6dc1f69e56e7aa0e309dc9870eacb962648b6bf2ce506ad0c16ab63153a",
+      "candidate": "f0b61685b100b8d08329d7d1e1dc6c665f412b832d92968ff762d5e399395968"
+    },
+    "lib/vault-access.js": {
+      "rev121321": "edf8f0c8852b7611ceddee4097184981eb15faf5ca0f5ad11dc878b679933f4e",
+      "candidate": "ead260d314cb8d3d1a638fa79d569083c558aab46bb7f6eb612d17781b0b7d86"
+    },
+    "lib/vault-v2-dialogue.js": {
+      "rev121321": "de44ca01026e173cf912854afbc79c3cf028b2b0f54be2f253318f34306b9aca",
+      "candidate": "cca9106a5576a83f9a6e3633de2e420d9583ec86ada9cb3cc716127a02cb53ec"
+    },
+    "lib/vault.js": {
+      "rev121321": "0073ce208fea490e6007587c25977843a7579b30364619e616d1c12e0ab9b789",
+      "candidate": "03d289b671fd85461a5a3a2c3ebe62b6008adcc07a4500d2d1c4c0302216275f"
+    },
+    "manifest.json": {
+      "rev121321": "242c4000515cd193575c9e57f24788e9ff2d8efa23b79b4bac3c406476d1dead",
+      "candidate": "35331ac4879899630031d86e74ad4503dc60835194621b1689ff891cda55d3d1"
+    },
+    "panel.html": {
+      "rev121321": "d4336c43e06bd504234c916aa1ef4b44a797d8ea2374dc663ee6c92988082916",
+      "candidate": "d236984d46c06422fd22c782a598ef2158bb7f0531c823b4be1d7eab0d9d44d3"
+    },
+    "panel.js": {
+      "rev121321": "233f486beb3a51f9dee1847b448500de234398e349bb0e0b6422786b8719e6c7",
+      "candidate": "3f7c8f3516463afd52b09a8833f0ff3d7b6d843998c34c7278907064b01853bf"
+    },
+    "popup.html": {
+      "rev121321": "21b1750246ab4c83a4e58465d16f7fd4c90fb1324a1b0c55bf3adc619684d706",
+      "candidate": "5311d15d5b2677e7845bc428842a1c98b85e8d99679ff4f078c0f2054e490a74"
+    },
+    "ui/catalog-monitor.js": {
+      "rev121321": "33e372c90f6a2fe95b9023f6d39713e0534aa2b9df3486b43afbc72f1d1d7a85",
+      "candidate": "5807857785d093245b91fba8689de257a3bc07113b3cfdaaf2df082f9cc48572"
+    },
+    "ui/polling-monitor.js": {
+      "rev121321": "18f69372b6d3b50282480ff8ffb1e47a4adbecb5825ac9bfc5023d31d75be7a8",
+      "candidate": "3267de7c709a1ee02a93741eeaeb27733cb570b4e010c803fcec48e279041d9c"
+    },
+    "ui/provider-shell.js": {
+      "rev121321": "2b28bfbd0f2c2c77f8f2ac3e6f68d3d06ee1b6db0206df9bf6d2af2b659903cf",
+      "candidate": "002294d609ee461a986ce832bc36185e9ccea9ab6281cd9342cdf3cd5f3e1c36"
+    },
+    "ui/snapshot-vault.js": {
+      "rev121321": "3302454c5724fc889b12c535fc46e213ac94195e39b788045b91e3827efa1e0a",
+      "candidate": "bd696e429dc2c6546aaaddbaf53ac10bb7fa23bcf8dbba4568ea57b09b06b5f5"
+    },
+    "ui/state.js": {
+      "rev121321": "2fe3a5c276387342248111b854baccaaf95a886b965911661077a5b5fbd53398",
+      "candidate": "469109ac9dd75dd3f4564f0e0ac47810d153d558493aa21f850d88bc4b5e13cb"
+    }
+  }
+}

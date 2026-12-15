@@ -8,11 +8,13 @@ const fakeController={...C,create:o=>C.create({...o,now:()=>now,schedule:(fn,ms)
 const runtime={id:'extension',sendMessage:async()=>({ok:true}),onMessage:{addListener(){},removeListener(){}}},document={visibilityState:'visible',addEventListener(){}};
 const bind=new Function('root','chrome','document','window','E','readCalls','uiText','controls',String.raw`
  const d={id:'claude'},surface='panel';let scope={currentId:'chat',accountId:'account'},tab={id:1},epoch=1,mode='current',selectorOpen=false,working=false,selectionLoading=false,liveReading=false,currentMessages=null;
- const messageReview=E.createReviewGuard(),reviewBinding=()=>({accountId:scope?.accountId,conversationId:scope?.currentId});
- let chat=null,selectedMessages=new Set(),selectedMessageFiles=new Set(),expanded=new Set(),prefs={...E.DEFAULTS,completeConversation:false},renders=0;
+ const session={},store={get:async k=>({[k]:structuredClone(session[k])}),set:async o=>Object.assign(session,structuredClone(o))};
+ const messageReview=E.createCurrentSelectionState(store,d.id),reviewBinding=()=>({accountId:scope?.accountId,conversationId:scope?.currentId});
+ let chat=null,selectedMessages=new Set(),selectedMessageFiles=new Set(),selectionExclusions=E.emptyOverrides(),expanded=new Set(),prefs={...E.DEFAULTS,completeConversation:false},renders=0;
  const $=id=>({textContent:uiText[id]||''}),txt=(id,t)=>{uiText[id]=t;},show=()=>{},status=t=>{uiText.status=t;};
  const valid=(e,a)=>epoch===e&&scope.accountId===a,R={resolve:()=>d},activeTab=async()=>({id:tab.id,url:'https://claude.ai/chat/chat'}),binding=async()=>({...scope});
  const rpc=(tabId,type,fields)=>new Promise((resolve,reject)=>readCalls.push({tabId,type,fields,resolve,reject}));
+ function persistCurrentSelection(){return messageReview.save(reviewBinding(),chat,selectedMessages,selectedMessageFiles,selectionExclusions);}
  function renderMessages(){renders++;currentControls();}
  function currentControls(){controls.push({liveReading,selectionLoading});currentMessages?.schedule();}
  `+source.slice(start,end)+String.raw`

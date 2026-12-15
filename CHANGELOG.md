@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.13.2.2 (0.2.2.64) - Vault lifecycle / Common UI state
+
+- Common Current session state with independent text/file exclusions, verified restore and persistent stale review; preserve immutable accepted intents.
+- Shared capability-derived Settings and Monitor status; initial Library metadata enrollment and partial inventories independent of original acquisition. No automatic original transfers.
+- Distinguish active and parked writes for scoped Vault lifecycle, retain old physical-root pins, exact control-receipt recovery only; prohibit cross-root replay.
+- QA-0036 targeted follow-up to mixed QA-0035. No capture contract bump. Remaining legacy service convergence and native document/automatic original gates stay open.
+
 ## v0.2.2 rev.12.13.2.1 (0.2.2.63) - Archive currency / Selection hardening
 
 - Dialogue contract currency independent of resource inventory/reference coverage; preserve separate partial-original and source-coverage diagnostics. Distinguish preserved old copies from verified current captures. Guard historical witness upgrades and sealed projection compatibility.

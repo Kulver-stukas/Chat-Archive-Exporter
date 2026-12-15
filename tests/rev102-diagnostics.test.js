@@ -21,10 +21,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),T=require('../l
  const document={body:{dataset:{surface:'panel'}},createElement:el,getElementById(id){if(!elements.has(id))elements.set(id,el());return elements.get(id);}};
  let response={ok:false,code:'BRIDGE_UNAVAILABLE',bridgeReason:'backoff',error:'Bridge unavailable'},report,verifyCalls=0;
  const chrome={runtime:{getManifest:()=>({version:'0.2.2.29'}),sendMessage:async()=>response},storage:{onChanged:{addListener(){}}}};
- const root={CAEUIState:{status:{monitor:x=>x,monitorSummary:x=>x?'Monitoring enabled':'Unavailable'},paintMonitor(){},monitorDiagnosticReport:x=>({...x,verified:!!x.raw})},CAEUIDiagnosticExport:{downloadJSON(_p,_k,x){report=x;}}};
+ const root={CAEUIState:{...require('../ui/state.js'),status:{monitor:x=>x,monitorSummary:x=>x?'Monitoring enabled':'Unavailable'},paintMonitor(){},monitorDiagnosticReport:x=>({...x,verified:!!x.raw})},CAEUIDiagnosticExport:{downloadJSON(_p,_k,x){report=x;}}};
  new Function('globalThis','document','chrome','setTimeout','clearTimeout',fs.readFileSync(__dirname+'/../ui/polling-monitor.js','utf8'))(root,document,chrome,()=>1,()=>{});
  const ctx={epoch:1,scope:{accountId:'a'},tab:{id:1},vault:{dir:{},permission:'granted'},mode:'monitor'};
- const m=root.CAEUIPollingMonitor.attach({descriptor:{id:'claude',capabilities:{pollingMonitoring:true}},context:()=>ctx,status(){},verify:async()=>{verifyCalls++;}});
+ const m=root.CAEUIPollingMonitor.attach({descriptor:{id:'claude',capabilityDeclaration:{features:{'monitor.chats':{support:'implemented',options:{scope:['workspace'],enrollment:['tracked_and_new','all']}}}}},context:()=>ctx,status(){},verify:async()=>{verifyCalls++;}});
  await m.refresh();
  assert.equal(m.state(),null);
  await document.getElementById('pollingDiagnostics').handlers.click();

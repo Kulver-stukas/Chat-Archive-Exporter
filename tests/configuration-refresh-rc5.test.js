@@ -19,7 +19,7 @@ assert(block.includes('requestConfigurationReload'));
   const viewContext=require('node:vm').createContext({document,Option,CAEConfigurationDocument:require('../lib/configuration-document.js')});
   require('node:vm').runInContext(fs.readFileSync(path.join(__dirname,'..','ui','archive-views.js'),'utf8'),viewContext);
   const init=new Function('$','state','providers','ChatArchiveVault','globalThis','document','Option','fail','CAEArchiveViews',
-    'let contextGeneration=1,uiView="configuration",manualSubmitting=false,SURFACE="panel";const onboardingBlocked=()=>false;const status=()=>{};'+block+
+    'let contextGeneration=1,uiView="configuration",manualSubmitting=false,SURFACE="panel";const legacyDescriptor=providers.legacy;const onboardingBlocked=()=>false;const status=()=>{};'+block+
     '\nreturn {reload:requestConfigurationReload,observe:configurationObserveJob,controls:configurationControls,scope:()=>configurationScope,snapshot:()=>configurationSnapshot,setContext:(n)=>contextGeneration=n};');
   const c=init($,state,{legacy:{id:'chatgpt'},verified:s=>!!s?.observed},
     {restoreWorkspaceDirectory:async()=>state.directory},root,document,Option,e=>failures.push(e.message),viewContext.CAEArchiveViews);

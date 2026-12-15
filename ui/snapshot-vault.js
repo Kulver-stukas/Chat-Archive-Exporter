@@ -36,9 +36,8 @@
    clearTimeout(poll);if(active.has(job?.status)||downloadJob?.active||trash.snapshot().jobs.some(j=>j.active)||!known||!knownDownload)poll=setTimeout(()=>refresh().catch(()=>{}),8000);
   }
   async function assertVaultIdle(c){
-   const [m,j,t]=await Promise.all([command('CAE_BACKGROUND_STATUS',c),command('CAE_SNAPSHOT_STATUS',c),trashCommand('inspect',c)]);assert(c);
-   let l=null;if(libraryState&&descriptor.capabilities.libraryInventory){const r=await chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'library',action:'inspect',options:options(c)});assert(c);if(!r?.ok||typeof r.result?.enabled!=='boolean')throw Error('Library job status unavailable.');l=r.result;}
-   if(m?.enabled!==false||active.has(j?.status)||l?.enabled||active.has(l?.job?.status)||!Array.isArray(t)||t.some(x=>x.active))throw Error('Pause monitoring and finish pending operations first.');
+   assert(c);const r=await chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'binding',action:'inspect',options:options(c)});assert(c);
+   if(!r?.ok)throw Error(r?.error||'Vault binding status unavailable.');return root.CAEVaultAccess.requireIdle(r.result);
   }
   async function completeBinding(c,h,original,reuse=false,expected=null){
    await verify();assert(c);
