@@ -207,12 +207,20 @@ async function drain(C){for(let n=0;n<30;n++){await C.tick();const c=C._state()?
  await C.tick();assert.equal(cfg.status,'cooldown');assert(cfg.queue.some(t=>t.id==='chat:'+archived.id),'cooldown retains the chat job');
  const count=calls.length;await C.tick();assert.equal(calls.length,count,'cooldown does not cascade through other jobs');
  now+=120000;cfg.blocked_until=0;C._state().cooldown_until=0;
- const lock=await s.ChatArchiveVault.acquireLock();const lockCalls=calls.length;await C.tick();assert.equal(calls.length,lockCalls);assert.equal(cfg.status,'manual_export');lock();
+ const lock=await s.ChatArchiveVault.acquireLock();const lockCalls=calls.length;await C.tick();assert.equal(calls.length,lockCalls);assert.equal(cfg.status,'manual_export');assert.equal(cfg.writerIssue,'busy');assert.equal(cfg.scheduler_history.at(-1).error_code,'VAULT_BUSY');assert(cfg.writer_retry_at>now);assert.equal(cfg.queue.length,1);lock();
+ // Once the original writer releases the guard, retry on the same root with
+ // unchanged intent. A real capture must complete, not merely clear WAIT.
+ const waitingTask=structuredClone(cfg.queue[0]);now+=60000;
+ const callsBeforeRecovery=calls.length;await C.tick();
+ assert.equal(cfg.writerIssue,null);assert.equal(cfg.writer_retry_at,null);
+ assert(calls.slice(callsBeforeRecovery).some(x=>x.type==='CAE_GET_CHAT'&&x.chat?.id===waitingTask.item.id),'retained chat attempted after release');
+ assert(!cfg.queue.some(x=>x.id===waitingTask.id),'retained chat processed');
+ assert.equal(cfg.scheduler_history.at(-1).error_code,null);
  // A suspended tab may time out even while the disk grant remains valid.
  // Preserve its remote job as a recoverable tab wait, not a red fatal error.
  cfg.queue=[{id:'chat:'+archived.id,kind:'chat',item:{...archived,updated:new Date(now+240000).toISOString()},notBefore:0,attempts:0}];
  cfg.blocked_until=0;errNext=Error('Background API request timed out.');
- await C.tick();assert.equal(cfg.status,'waiting_for_tab');
+ now+=60000;await C.tick();assert.equal(cfg.status,'waiting_for_tab');assert.equal(cfg.writerIssue,null);assert.equal(cfg.writer_retry_at,null);
  assert(cfg.queue.some(x=>x.kind==='chat'&&x.item?.id===archived.id),
    'suspended tab timeout keeps the pending remote job');
  assert(cfg.logs.at(-1).message.includes('task retained'), 'timeout is a retryable wait');

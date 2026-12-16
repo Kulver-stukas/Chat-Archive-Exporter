@@ -1132,11 +1132,11 @@ function startLegacyPanel() {
   async function disconnectVault(){
     const dir=state.directory,account=state.scope?.accountId,context=contextGeneration;
     const check=()=>{if(!dir||!account||state.directory!==dir||context!==contextGeneration||!providers.verified(state.scope,account)||state.currentContextPending||vaultBindingActive()||state.busy||manualSubmitting||state.librarySubmitting)throw Error('Pause monitoring and finish pending operations before disconnecting.');};
-    check();if(!await CAEUIVaultDialog.confirm({kind:'disconnect',folder:dir.name,workspace:'ChatGPT · '+(state.scope.display||account),perform:()=>{check();return true;}}))return;
+    check();const observe=CAEUIVaultDialog.diagnostics({provider:legacyDescriptor.id,account,surface:SURFACE});if(!await CAEUIVaultDialog.confirm({kind:'disconnect',folder:dir.name,workspace:legacyDescriptor.displayName+' · '+(state.scope.display||account),observe,perform:()=>{check();return true;}}))return;
     await globalThis.CAEVaultAccess.disconnect(legacyVault,account,dir,{check,assertIdle:()=>assertVaultIdle(account)});
     if(context!==contextGeneration||state.scope?.accountId!==account)return;
     state.directory=null;state.sharedActivity=null;state.library=null;state.libraryAccountId=null;state.libraryCatalogRevision=-1;state.chatVaultEvidence=null;state.chatVaultAt=0;state.vaultPermission='no_handle';holderReadyKey='';holderReadyAt=0;restored=null;restoreChecked=null;
-    await refreshVaultStatus();await Promise.allSettled([refreshSync(true),refreshLibraryState(true)]);await U.invalidateVault();status('Vault disconnected. Existing archive files retained.');
+    await refreshVaultStatus();await Promise.allSettled([refreshSync(true),refreshLibraryState(true)]);await U.invalidateVault();status(CAEUIStrings.t('vault_disconnected'));
   }
   $('vaultFolderInfo')?.addEventListener('click',()=>{if(state.directory)status('Selected folder: '+state.directory.name+'. Open it in your file manager; Chromium does not expose its absolute path or a native Open Folder action.');});
   async function selectFolder() {
@@ -1144,12 +1144,12 @@ function startLegacyPanel() {
     if(active&&!canReselectVault())throw Error('Pause active jobs before changing the Vault. Reselection is available when access needs repair.');
     if(SURFACE==='popup'){openPanel('settings');return;}
     const stillHere=()=>context===contextGeneration&&(!account||providers.verified(state.scope,account)&&!state.currentContextPending);
-    const pick=()=>{
+    const beforePick=()=>{
       if(!stillHere()||state.directory!==previous||vaultBindingActive()!==active||active&&!canReselectVault()||state.busy||manualSubmitting||state.librarySubmitting)throw Error('Workspace or active jobs changed. Review Vault settings again.');
-      return CAEUIVaultDialog.pickDirectory();
     };
-    const dir=previous&&!active?await CAEUIVaultDialog.confirm({kind:'change',folder:previous.name,workspace:'ChatGPT · '+(state.scope?.display||account||''),perform:pick}):await pick();
-    if(!dir){if(stillHere())status('Vault selection cancelled. Existing binding unchanged.');return;}
+    const observe=CAEUIVaultDialog.diagnostics({provider:legacyDescriptor.id,account,surface:SURFACE});
+    const dir=await CAEUIVaultDialog.chooseDirectory({confirmChange:!!previous&&!active,folder:previous?.name,workspace:legacyDescriptor.displayName+' · '+(state.scope?.display||account||''),beforePick,observe});
+    if(!dir){if(stillHere())status(CAEUIStrings.t('vault_selection_cancelled'));return;}
     if(!stillHere())throw Error('Workspace changed during the folder picker. No binding was changed.');
     if(active||vaultBindingActive()){
       if(!account||!previous)throw Error('Verify the original workspace before repairing an active Vault.');
@@ -1184,7 +1184,7 @@ function startLegacyPanel() {
     if(account){
       const check=()=>{if(!stillHere()||state.directory!==previous||vaultBindingActive()||state.busy||manualSubmitting||state.librarySubmitting)throw Error('Workspace or active jobs changed during selection.');};
       await globalThis.CAEVaultAccess.changeBinding(legacyVault,account,previous,dir,{check,assertIdle:()=>assertVaultIdle(account)});
-      if(!stillHere())return;state.directory=dir;state.sharedActivity=null;state.chatVaultEvidence=null;state.chatVaultAt=0;state.library=null;state.libraryAccountId=null;state.libraryCatalogRevision=-1;
+      if(!stillHere())return;state.directory=dir;state.syncLoaded=false;updateSyncApply();state.sharedActivity=null;state.chatVaultEvidence=null;state.chatVaultAt=0;state.library=null;state.libraryAccountId=null;state.libraryCatalogRevision=-1;
     }else{await ChatArchiveVault.rememberDirectory(dir);if(!providers.verified(state.scope))state.directory=null;}
     restored=null;restoreChecked=null;state.vaultCandidate=dir;
     await refreshVaultStatus();await refreshSync(true).catch(()=>{});refreshLibraryControls();await discoverPreferences();
@@ -1612,19 +1612,21 @@ function startLegacyPanel() {
     if(!desired.enabled)return false;
     return desired.scope!==saved.scope||desired.enrollment!==saved.enrollment||desired.sources!==saved.sources;
   }
+  function monitorPolicy(){return U.monitorSettingsPolicy(legacyDescriptor);}
+  function enrollmentView(c=state.sync){return U.monitorEnrollment(state.syncLoaded?c:null,monitorPolicy(),{bound:!!state.directory});}
   function updateSyncApply() {
     const enabled=!!state.sync?.enabled;
     const editable=state.syncLoaded&&canEditSync(state.syncAccountId)&&!onboardingBlocked();
-    const pending=pendingRestore();
+    const pending=pendingRestore(),enrollment=enrollmentView();
+    U.paintMonitorSettings(document,monitorPolicy(),{editable,busy:popupMonitoringApplying||state.busy,enrollmentView:enrollment});
     $('syncApply').textContent=pending?'Apply restored settings':SURFACE==='popup'?'Apply changes':enabled?'Apply changes':'Apply / enable';
     $('syncApply').classList.toggle('required-action',!!pending);
-    $('syncApply').disabled=popupMonitoringApplying||applyingRestored||state.busy||!editable||!(isSyncDirty()||quickLibraryDirty())||(quickLibraryDirty()&&$('libraryMonitor').disabled);
+    $('syncApply').disabled=popupMonitoringApplying||applyingRestored||state.busy||!editable||($('syncEnabled').checked&&!enrollment.configurable)||!(isSyncDirty()||quickLibraryDirty())||(quickLibraryDirty()&&$('libraryMonitor').disabled);
     if(!pending)$('restoreHint').classList.add('hidden');
-    $('syncPause').disabled=!editable||(!enabled&&(!state.directory||state.vaultPermission!=='granted'||!state.sync?.startedAt));$('syncPause').textContent=enabled?'Pause':'Resume';
+    $('syncPause').disabled=!editable||(!enabled&&(!state.directory||state.vaultPermission!=='granted'||!state.sync?.startedAt||!enrollment.configurable||enrollment.kind!=='current'));$('syncPause').textContent=enabled?'Pause':'Resume';
     if($('pollingCheckNow'))$('pollingCheckNow').disabled=!editable||!enabled||state.sync?.activeWriter===true||state.sync?.nextAttempt>Date.now()||(Date.now()-(Date.parse(state.sync?.monitoring?.last_complete_chat_scan||'')||0)<60000);
     if($('pollingDiagnostics'))$('pollingDiagnostics').disabled=!state.scope||!canEditSync(state.scope.accountId);
     if(!$('syncEnabled').checked)$('syncSources').checked=false;
-    U.paintMonitorSettings(document,U.monitorSettingsPolicy(legacyDescriptor),{editable,busy:popupMonitoringApplying||state.busy});
   }
   async function refreshSync(force=false) {
     const workspace=syncWorkspace();
@@ -1644,8 +1646,9 @@ function startLegacyPanel() {
     // Preserve unsaved changes even if focus moved off the select/checkbox.
     if(!preserveEdits&&!pendingRestore()){
       $('syncEnabled').checked=!!c.enabled;
-      $('syncScope').value=c.scope||'active';
-      $('syncEnrollment').value=c.enrollment||'tracked';
+      const enrollment=enrollmentView(c);
+      $('syncScope').value=enrollment.scope||'active';
+      U.paintMonitorEnrollment(document,enrollment,{reset:true});
       $('syncSources').checked=!!c.enabled&&!!c.sources;
     }
     U.paintMonitor(document,U.status.monitor(c),!canEditSync(accountId)?'Viewing '+workspace.display+' (status only). Activate its provider tab to change settings.':'');

@@ -6,6 +6,7 @@
   function preferences(raw){return {theme:['auto','light','dark'].includes(raw?.theme)?raw.theme:'auto',
     autoClosePanel:raw?.autoClosePanel!==false,widgetEnabled:raw?.widgetEnabled===true,monitorOnStart:raw?.monitorOnStart===true};}
   const S=root.CAEStatusContract||(typeof module!=='undefined'&&module.exports?require('../contracts/status.js'):null);
+  const T=root.CAEUIStrings||(typeof module!=='undefined'&&module.exports?require('../contracts/ui-strings.js'):null);
   const {running,needsAttention,userCanceledDownload,humanStatus,indicator}=S;
   const activity=(m,l,s)=>S.fromLegacy(m,l,s).activity;
   const pollingActivity=(m,s)=>S.fromPolling(m,s).activity;
@@ -14,11 +15,37 @@
     const opts=f['monitor.chats']?.options||{};
     return {chat:supported('monitor.chats'),scopes:opts.scope||[],enrollments:opts.enrollment||[],projectSources:supported('monitor.project_sources'),files:supported('monitor.resources.metadata'),originals:supported('resources.originals')};
   }
-  function paintMonitorSettings(document,policy,{editable=false,busy=false}={}){
-    const get=id=>document.getElementById(id),set=(id,allowed,reason)=>{const e=get(id);if(!e)return;e.disabled=busy||!editable||!allowed;e.title=allowed?'':reason;};
-    const choices=(id,values)=>{const e=get(id);if(!e)return;for(const option of e.options||[]){option.disabled=!values.includes(option.value);option.title=option.disabled?'Not implemented for this provider.':'';}if(!values.includes(e.value)&&values.length)e.value=values[0];set(id,policy.chat&&values.length>1,values.length===1?'Only this option is implemented for the provider.':'No supported options.');};
-    set('syncEnabled',policy.chat,'Chat monitoring not implemented.');choices('syncScope',policy.scopes);choices('syncEnrollment',policy.enrollments);
-    const sources=get('syncSources');if(sources&&!policy.projectSources)sources.checked=false;set('syncSources',policy.projectSources&&!!get('syncEnabled')?.checked,policy.projectSources?'Enable chat monitoring first.':'Project Sources monitoring not implemented.');
+  // The binding is authoritative, not the most recently observed checkpoint.
+  // Views are pure data; the UI alone paints the placeholder and draft controls.
+  function monitorEnrollment(raw,policy,{bound=false,defaultEnrollment='tracked'}={}){
+    const relation=raw?.vaultRelation?.state;
+    const unavailable=(kind,label,hint)=>({kind,value:'',label:T.t(label),hint:T.t(hint),configurable:false});
+    if(!bound||relation==='unbound')return unavailable('unbound','enrollment_unbound','enrollment_unbound_hint');
+    if(relation==='unknown')return unavailable('unknown','enrollment_unknown','enrollment_unknown_hint');
+    if(!raw)return unavailable('unknown','enrollment_unknown_status','enrollment_unknown_hint');
+    const fresh=relation==='parked'||relation==='none'||!policy.enrollments.includes(raw.enrollment);
+    const preferred=relation==='parked'?'tracked':defaultEnrollment;
+    return {kind:fresh?'new':'current',value:fresh?(policy.enrollments.includes(preferred)?preferred:policy.enrollments[0]||''):raw.enrollment,
+      scope:fresh?policy.scopes[0]:raw.scope||policy.scopes[0],label:null,hint:fresh?T.t(relation==='parked'?'enrollment_parked_hint':'enrollment_new_hint'):'',configurable:true};
+  }
+  function paintMonitorEnrollment(document,view,{reset=false}={}){
+    const e=document.getElementById('syncEnrollment');if(!e)return;
+    let placeholder=Array.from(e.options||[]).find(o=>o.dataset?.caeEnrollmentPlaceholder==='true');
+    if(!view.configurable){
+      if(!placeholder){placeholder=document.createElement('option');placeholder.dataset.caeEnrollmentPlaceholder='true';placeholder.value='';placeholder.disabled=true;e.prepend(placeholder);}
+      placeholder.textContent=view.label;e.value='';
+    }else{const changed=e.dataset.checkpointView!==view.kind;placeholder?.remove();if(reset||changed||!e.value)e.value=view.value;}
+    e.dataset.checkpointView=view.kind;
+    let hint=document.getElementById('monitorEnrollmentHint');
+    if(!hint&&view.hint){hint=document.createElement('p');hint.id='monitorEnrollmentHint';hint.className='hint';hint.setAttribute('role','status');e.closest('label')?.after(hint);}
+    if(hint){hint.textContent=view.hint;hint.classList.toggle('hidden',!view.hint);}
+  }
+  function paintMonitorSettings(document,policy,{editable=false,busy=false,enrollmentView=null}={}){
+    const get=id=>document.getElementById(id),configurable=enrollmentView?.configurable!==false,set=(id,allowed,reason)=>{const e=get(id);if(!e)return;e.disabled=busy||!editable||!allowed;e.title=allowed?'':reason;};
+    if(enrollmentView){const e=get('syncEnrollment'),changed=e?.dataset.checkpointView!==enrollmentView.kind;paintMonitorEnrollment(document,enrollmentView);if(changed&&enrollmentView.configurable&&get('syncScope'))get('syncScope').value=enrollmentView.scope;}
+    const choices=(id,values)=>{const e=get(id);if(!e)return;for(const option of e.options||[]){option.disabled=!values.includes(option.value);option.title=option.disabled&&!option.dataset?.caeEnrollmentPlaceholder?'Not implemented for this provider.':'';}if(configurable&&!values.includes(e.value)&&values.length)e.value=values[0];set(id,configurable&&policy.chat&&values.length>1,values.length===1?'Only this option is implemented for the provider.':'No supported options.');};
+    set('syncEnabled',policy.chat&&(configurable||!!get('syncEnabled')?.checked),configurable?'Chat monitoring not implemented.':enrollmentView.label);choices('syncScope',policy.scopes);choices('syncEnrollment',policy.enrollments);
+    const sources=get('syncSources');if(sources&&!policy.projectSources)sources.checked=false;set('syncSources',configurable&&policy.projectSources&&!!get('syncEnabled')?.checked,policy.projectSources?'Enable chat monitoring first.':'Project Sources monitoring not implemented.');
   }
   function fileMonitorSettings(policy,{known=true,bound=false,busy=false,enabled=false,blocked=false}={}){
     return {editable:policy.files&&known&&!busy&&!blocked&&(bound||enabled),onStartEditable:policy.files&&!busy&&!blocked,description:policy.files?'Monitor available file metadata. Missing or unsupported originals remain separate; automatic original downloads are off.':'File metadata monitoring not implemented.'};
@@ -155,6 +182,6 @@
    if(typeof close!=='function')return 'close_unavailable';
    try{await close({windowId});return 'closed';}catch{return 'close_failed';}
   }
-  const api={KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,monitorSettingsPolicy,paintMonitorSettings,fileMonitorSettings,paintFileMonitorSettings,status:S};root.CAEUIState=api;
+  const api={KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,monitorSettingsPolicy,monitorEnrollment,paintMonitorEnrollment,paintMonitorSettings,fileMonitorSettings,paintFileMonitorSettings,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

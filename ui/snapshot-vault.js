@@ -69,11 +69,11 @@
     repairing=true;started=true;generation++;controls();
     root.ChatArchiveVaultDiagnostics?.appendFor(descriptor.id,c.scope.accountId,'ui_vault_recovery',{panel:permission,stage:action}).catch(()=>{});
    };
-   const chooseFolder=()=>{begin();return root.CAEUIVaultDialog.pickDirectory();};
+   const observe=root.CAEUIVaultDialog.diagnostics({provider:descriptor.id,account:c.scope.accountId,surface});
    try{
     if(pick){
-     h=previous&&!original?await root.CAEUIVaultDialog.confirm({kind:'change',folder:previous.name,workspace:(descriptor.label||descriptor.id)+' · '+(c.scope.display||c.scope.accountId),perform:chooseFolder}):await chooseFolder();
-     if(!h){assert(c);status('Vault selection cancelled. Existing binding unchanged.');return;}
+     h=await root.CAEUIVaultDialog.chooseDirectory({confirmChange:!!previous&&!original,folder:previous?.name,workspace:(descriptor.label||descriptor.id)+' · '+(c.scope.display||c.scope.accountId),beforePick:begin,observe});
+     if(!h){assert(c);status(root.CAEUIStrings.t('vault_selection_cancelled'));return;}
     }else{begin();if(action==='grant')await root.CAEVaultAccess.grant(V,h);}
     assert(c);result=await completeBinding(c,h,pick?original:previous,action==='repair',previous);completed=true;
    }finally{if(started){repairing=false;readbackConfirmed=await refresh({reason:'grant_readback'}).catch(()=>null)==='granted';controls();}}
@@ -87,12 +87,12 @@
   const button=(id,fn)=>$(id)?.addEventListener('click',()=>Promise.resolve().then(fn).catch(e=>status(String(e.message||e))));
   async function bound(fn){const c=context(),h=dir;if(!h||permission!=='granted'||!c.scope||repairing)throw Error('Verified Vault access required.');await verify();assert(c);const result=await fn(h,c.scope.accountId,c);await verify();assert(c);if(dir!==h)throw Error('Vault changed.');return result;}
   button('disconnectVault',async()=>{
-   const c=context(),h=dir;
+   const c=context(),h=dir,observe=root.CAEUIVaultDialog.diagnostics({provider:descriptor.id,account:c.scope?.accountId,surface});
    const check=()=>{assert(c);if(!h||dir!==h||pinned()||!jobKnown)throw Error('Pause monitoring and finish pending operations first, or review the changed Vault.');};
    check();if(repairing)throw Error('Vault connection is in progress.');
-   if(!await root.CAEUIVaultDialog.confirm({kind:'disconnect',folder:h.name,workspace:(descriptor.label||descriptor.id)+' · '+(c.scope.display||c.scope.accountId),perform:()=>{check();if(repairing)throw Error('Vault connection is in progress.');return true;}}))return;
+   if(!await root.CAEUIVaultDialog.confirm({kind:'disconnect',folder:h.name,workspace:(descriptor.label||descriptor.id)+' · '+(c.scope.display||c.scope.accountId),observe,perform:()=>{check();if(repairing)throw Error('Vault connection is in progress.');return true;}}))return;
    check();repairing=true;generation++;controls();
-   try{await root.CAEVaultAccess.disconnect(V,c.scope.accountId,h,{check,assertIdle:()=>assertVaultIdle(c)});assert(c);dir=null;permission='no_handle';await root.CAEUIState.invalidateVault();onBindingChange?.();status('Vault disconnected. Existing archive files retained.');}finally{repairing=false;await refresh().catch(()=>{});controls();}
+   try{await root.CAEVaultAccess.disconnect(V,c.scope.accountId,h,{check,assertIdle:()=>assertVaultIdle(c)});assert(c);dir=null;permission='no_handle';await root.CAEUIState.invalidateVault();onBindingChange?.();status(root.CAEUIStrings.t('vault_disconnected'));}finally{repairing=false;await refresh().catch(()=>{});controls();}
   });
   button('vaultFolderInfo',()=>{if(dir)status('Selected folder: '+dir.name+'. Open it in your file manager; Chromium does not expose its absolute path or a native Open Folder action.');});
   button('headerReconnect',reconnect);button('pickFolder',choose);button('toolsReconnectVault',reconnect);button('authorizeVault',reconnect);button('quickVault',()=>submit('current'));button('snapshotSettings',()=>submit('configuration'));button('snapshotFull',()=>{fullReview=context().epoch;show('snapshotFullReview',true);});button('snapshotFullConfirm',()=>submit('snapshot'));button('snapshotFullCancel',()=>{fullReview=null;show('snapshotFullReview',false);});button('cancel',async()=>{const shown=displayedJob();if(shown?.destination==='download')downloadJob=await exportCommand('cancel',context(),{jobId:shown.id});else job=await command('CAE_SNAPSHOT_CANCEL',context(),{jobId:job.id});controls();});button('retryManual',async()=>{const shown=displayedJob();if(shown?.destination==='download')downloadJob=await exportCommand('retry',context(),{jobId:shown.id});else job=await command('CAE_SNAPSHOT_RESUME',context(),{jobId:job.id});controls();await refresh();});

@@ -111,6 +111,7 @@ with sync_playwright() as p:
         pa.locator('#open'+name).click();assert pa.locator('#'+section).is_visible();assert not pa.evaluate('__ui.opens.length')
         if name=='Settings':
             assert pa.locator('#syncScope option').all_text_contents()==['Active and finishing conversations','All workspace conversations']
+            pa.wait_for_function("['current','new'].includes(document.querySelector('#syncEnrollment').dataset.checkpointView)")
             assert pa.locator('#syncEnrollment option').all_text_contents()==['Already saved in Vault','Saved + newly created','All conversations']
 
     pa.wait_for_function("document.querySelectorAll('#trashList li').length===2 && !document.querySelector('#trashSelectAll').disabled")

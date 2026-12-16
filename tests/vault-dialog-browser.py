@@ -14,8 +14,8 @@ for name in ('panel.js', 'ui/snapshot-vault.js'):
     controller = (root / name).read_text()
     assert "window.confirm('Change Vault" not in controller
     assert "window.confirm('Disconnect Vault" not in controller
-    assert "kind:'change'" in controller and "kind:'disconnect'" in controller
-    assert 'CAEUIVaultDialog.pickDirectory()' in controller
+    assert "kind:'disconnect'" in controller
+    assert "CAEUIVaultDialog.chooseDirectory(" in controller
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('CAE_CHROMIUM_PATH', '/usr/bin/chromium'),
@@ -23,9 +23,10 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={'width': 320, 'height': 700})
     page.set_content('<button id="change">Change Vault</button><button id="disconnect">Disconnect Vault</button>')
     page.add_style_tag(content=(root / 'styles.css').read_text())
+    page.add_script_tag(content=(root/'contracts/ui-strings.js').read_text())
     page.add_script_tag(content=source)
     page.add_script_tag(content="""
-      let calls=0,disconnected=0,outcome=null,error=null,mode='success',stale=false,activeAtPick=null;
+      let calls=0,disconnected=0,outcome=null,error=null,mode='success',stale=false,activeAtPick=null,events=[];
       window.showDirectoryPicker=opts=>{
         calls++;activeAtPick=navigator.userActivation.isActive;
         if(!activeAtPick)throw new DOMException('Missing gesture','SecurityError');
@@ -36,10 +37,10 @@ with sync_playwright() as p:
       };
       function open(kind){
         outcome='pending';error=null;
-        return CAEUIVaultDialog.confirm({kind,folder:'A',workspace:'Test · Workspace',
+        return CAEUIVaultDialog.confirm({kind,folder:'A',workspace:'Test · Workspace',observe:v=>events.push(v),
           perform:()=>{
             if(stale)throw Error('Workspace changed');
-            if(kind==='change')return CAEUIVaultDialog.pickDirectory();
+            if(kind==='change')return CAEUIVaultDialog.pickDirectory(v=>events.push(v));
             disconnected++;return true;
           }
         }).then(v=>{outcome=v},e=>{error=e.name+': '+e.message;outcome='error'});
@@ -77,6 +78,8 @@ with sync_playwright() as p:
     show('change').locator('[value=confirm]').click()
     page.wait_for_function('outcome===null')
     assert page.evaluate('calls===2 && error===null')
+    assert page.evaluate("events.slice(-4).map(x=>x.stage).join(',')==='confirmation_shown,confirmation_approved,picker_open,picker_abort'")
+    assert page.evaluate("events.at(-1).errorName==='AbortError' && events.at(-2).userActivation===true")
 
     page.evaluate("mode='denied'")
     show('change').locator('[value=confirm]').click()
@@ -99,5 +102,31 @@ with sync_playwright() as p:
     page.wait_for_function('outcome===true')
     assert page.evaluate('disconnected===1 && calls===3')
     assert page.locator('#vaultActionConfirm').count() == 0
+    # Exercise the real common DOM projection; no controller-owned dropdown defaults.
+    page.set_content('<input id="syncEnabled" type="checkbox"><label>Scope<select id="syncScope"><option value="active">Active</option><option value="workspace">Workspace</option></select></label><label>Enrollment<select id="syncEnrollment"><option value="tracked">Already saved in Vault</option><option value="tracked_and_new">Saved + newly created</option><option value="all">All conversations</option></select></label><input id="syncSources" type="checkbox">')
+    page.add_style_tag(content=(root / 'styles.css').read_text())
+    for name in ['contracts/ui-strings.js','contracts/status.js','ui/state.js']:
+        page.add_script_tag(content=(root/name).read_text())
+    page.evaluate("""() => {
+      window.policy={chat:true,scopes:['active','workspace'],enrollments:['tracked','tracked_and_new','all'],projectSources:true};
+      window.draw=(state,bound)=>CAEUIState.paintMonitorSettings(document,policy,{editable:true,enrollmentView:CAEUIState.monitorEnrollment(state,policy,{bound})});
+      window.a={enrollment:'all',scope:'workspace',vaultRelation:{state:'current'}};
+      draw(a,true);
+    }""")
+    enrollment=page.locator('#syncEnrollment')
+    assert enrollment.input_value()=='all' and enrollment.is_enabled()
+    enrollment.select_option('tracked_and_new')
+    page.evaluate('draw(a,true)')
+    assert enrollment.input_value()=='tracked_and_new', 'same-checkpoint refresh preserves draft'
+    page.evaluate('draw(a,false)')
+    assert enrollment.input_value()=='' and enrollment.is_disabled()
+    assert page.locator('#monitorEnrollmentHint').is_visible()
+    page.evaluate("draw({...a,vaultRelation:{state:'parked'}},true)")
+    assert enrollment.input_value()=='tracked' and enrollment.is_enabled()
+    assert page.locator('#syncScope').input_value()=='active'
+    page.evaluate('draw(a,true)')
+    assert enrollment.input_value()=='all' and page.locator('#syncScope').input_value()=='workspace'
+    assert not page.locator('#monitorEnrollmentHint').is_visible()
+    assert enrollment.locator('option').count()==3
     browser.close()
-print('Vault dialog: PASS (cancel, Escape, delayed confirmation/activation, abort, denied, stale, duplicate, disconnect)')
+print('Vault dialog: PASS (cancel, Escape, delayed confirmation/activation, abort, denied, stale, duplicate, disconnect, Enrollment projection)')

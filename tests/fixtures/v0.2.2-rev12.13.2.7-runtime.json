@@ -1,0 +1,51 @@
+{
+  "version": "0.2.2.69",
+  "versionName": "0.2.2 rev.12.13.2.7 \u2014 Vault interaction / Writer recovery",
+  "runtimeCount": 174,
+  "changes": {
+    "contracts/status.js": {
+      "rev121326": "232133f0ab2066108fb6273d67e41134bd8967eb3febb906614f65aeb83e6d09",
+      "candidate": "afb85de94ca01cf15bc99fa5d18c24e8b58b9d5e02abdfaa7e38150f97cf787e"
+    },
+    "contracts/ui-strings.js": {
+      "rev121326": "55123954afd152f145fc7412b15a5219336a3d3dea443eb56cd6a0bcff3c12b7",
+      "candidate": "221e71eb96434bf678c80215e964156473a22830a7b53ae78696b00455449cba"
+    },
+    "lib/sync-policy.js": {
+      "rev121326": "14837f18462c1a70d813db26842d7da4bf3a13c6dafe048f22d3c11255ddd55a",
+      "candidate": "17f9809b45e4a9b17e4583a9ae5c852c8ba13b003b78a48e92d53aa64f41c615"
+    },
+    "lib/sync.js": {
+      "rev121326": "e1007d981156c88fc1e9ea8d8175900d017fad41649c3aabc78de77bf4d10372",
+      "candidate": "a1f57ec6759c358ac832f1a4ff21b5e5539ada056eb92b8478d5c4e7c885b716"
+    },
+    "manifest.json": {
+      "rev121326": "14ff6b73c0e05d8dae3ae7bcbd9352926e3764bff46ccb994ff8c2546b63d638",
+      "candidate": "34f47140c3dadc137487f8b14d3161903b2d9e6dca44ddbc02cb499ce2b486fa"
+    },
+    "panel.js": {
+      "rev121326": "717edbdf3e9fbf5d1be99b7f06b0e1a8c5804fc7b773d97c9d64f304753d75fa",
+      "candidate": "096dcf47e8939d9702bc836302638d0a4eaa0b4374e0ffbb6ce6d0ae83f0ac4a"
+    },
+    "styles.css": {
+      "rev121326": "fc3e9ae919a51b55bd0d7bc4bc09ef7ebe870b383d36a52c70972b08ebb1c99c",
+      "candidate": "9a01b0e39c2d8762520d1b481afad17bbd9f04f18b440d871b672ab650673a1a"
+    },
+    "ui/polling-monitor.js": {
+      "rev121326": "3c29b50abed79e5ffabe0a49386507e7e2c142d080de57a1e516bb10e281c8e3",
+      "candidate": "17dbcef7968d8943f0ea6987519ff13f012fa38be4d85db223fb14211b9172ce"
+    },
+    "ui/snapshot-vault.js": {
+      "rev121326": "8110f33cf40581f9ed9e60d3d651e3f3f9ebaa9dfc8cb9c55e3f5d154b23788b",
+      "candidate": "92083251f648598bd1ea364fe205e11b7fbf1ddecd191013ff8790c000701a10"
+    },
+    "ui/state.js": {
+      "rev121326": "0f04db1f313ed31fad5486eaf29aa3c60a460ee2d71ade6007efae40446ee6e7",
+      "candidate": "cc5d79991545d6da9374838dd610f9cd252371d6cc3cd1a129fcd23ee0dfa2cb"
+    },
+    "ui/vault-dialog.js": {
+      "rev121326": "fea71c5198ce1facc83435dc33f11f106421cec1f4d7c0a129f66db4b78cfb11",
+      "candidate": "eadcbb6146281639c9e22d35573063cb2746312bfc869b9f1610839449f72e09"
+    }
+  }
+}

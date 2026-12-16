@@ -9,10 +9,14 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const rev121326=require('./fixtures/v0.2.2-rev12.13.2.6-runtime.json'),rev121326Paths=scan().sort();
+ const rev121327=require('./fixtures/v0.2.2-rev12.13.2.7-runtime.json'),rev121327Paths=scan().sort();
+ assert.equal(rev121327Paths.length,rev121327.runtimeCount,'Unexpected rev.12.13.2.7 runtime count');
+ for(const [p,h] of Object.entries(rev121327.changes)){assert.notEqual(h.rev121326,h.candidate);assert(rev121327Paths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.12.13.2.7 delta: '+p);}
+ const rev121327Parent=p=>Object.hasOwn(rev121327.changes,p)?rev121327.changes[p].rev121326:sha(p);
+ const rev121326=require('./fixtures/v0.2.2-rev12.13.2.6-runtime.json'),rev121326Paths=rev121327Paths.filter(p=>rev121327.changes[p]?.rev121326!==null);
  assert.equal(rev121326Paths.length,rev121326.runtimeCount,'Unexpected rev.12.13.2.6 runtime count');
- for(const [p,h] of Object.entries(rev121326.changes)){assert.notEqual(h.rev121325,h.candidate);assert(rev121326Paths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.12.13.2.6 delta: '+p);}
- const rev121326Parent=p=>Object.hasOwn(rev121326.changes,p)?rev121326.changes[p].rev121325:sha(p);
+ for(const [p,h] of Object.entries(rev121326.changes)){assert.notEqual(h.rev121325,h.candidate);assert(rev121326Paths.includes(p));assert.equal(rev121327Parent(p),h.candidate,'Unreviewed rev.12.13.2.6 delta: '+p);}
+ const rev121326Parent=p=>Object.hasOwn(rev121326.changes,p)?rev121326.changes[p].rev121325:rev121327Parent(p);
  const rev121325=require('./fixtures/v0.2.2-rev12.13.2.5-runtime.json'),rev121325Paths=rev121326Paths.filter(p=>rev121326.changes[p]?.rev121325!==null);
  assert.equal(rev121325Paths.length,rev121325.runtimeCount,'Unexpected rev.12.13.2.5 runtime count');
  for(const [p,h] of Object.entries(rev121325.changes)){assert.notEqual(h.rev121324,h.candidate);assert(rev121325Paths.includes(p));assert.equal(rev121326Parent(p),h.candidate,'Unreviewed rev.12.13.2.5 delta: '+p);}

@@ -55,7 +55,10 @@
   const s=raw,poll=format==='polling',m=s.monitoring||{},enabled=s.enabled===true;
   if(historical(s)){const v=unavailable('monitor',CAP.AVAILABLE);return {...v,known:true,enabled,status:enabled||s.activeWriter?'waiting':'disabled',started:false,counts:{},details:{},access:null,vaultRelation:s.vaultRelation,parkedCheckpoints:s.parkedCheckpoints||0,flags:{...v.flags,monitoring:enabled,blocked:enabled||s.activeWriter===true}};}
   const pending=s.pendingWrites??(s.buffer?.pending>0||(Array.isArray(s.queue)&&s.queue.some(t=>['chat','source'].includes(t.kind))));
-  const waiting=enabled&&(poll?s.status==='waiting'&&automaticWait(s.lastCode):['cooldown','waiting_for_tab'].includes(s.status)||s.status==='manual_export'&&s.writerIssue==='busy'&&pending);
+  // Legacy hint-only status is not a pending write. A recorded writer retry
+  // is explicit scheduler contention, even before a capture enters the queue.
+  const writerRetry=s.writerRetryAt??s.writer_retry_at;
+  const waiting=enabled&&(poll?s.status==='waiting'&&automaticWait(s.lastCode):['cooldown','waiting_for_tab'].includes(s.status)||s.status==='manual_export'&&s.writerIssue==='busy'&&(pending||Number.isFinite(writerRetry)&&writerRetry>0));
   const captureConflicts=count(s.activeCaptureConflicts),details=Array.isArray(s.captureConflictDetails)?s.captureConflictDetails:[],onlyPreservedLocal=captureConflicts>0&&details.length===captureConflicts&&details.every(x=>x?.code==='LOCAL_EDIT');
   const stopped=enabled&&(poll?s.alarmArmed===false:s.status==='buffer_full');
   const blocked=enabled&&(poll?(s.access?.worker&&s.access.worker!=='granted'||s.status==='waiting'&&!automaticWait(s.lastCode)||captureConflicts>0&&!onlyPreservedLocal||count(s.resourceActionRequired??s.resourceConflicts)>0):((s.status!=='buffer_conflict'&&needsAttention(s))||s.writerIssue==='review'&&['manual_export','error','vault_error'].includes(s.status)||['buffered_waiting_for_vault','migration_required','workspace_changed'].includes(s.status)));

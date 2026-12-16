@@ -17,7 +17,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),T=require('../l
  assert.equal(event.code,'BRIDGE_UNAVAILABLE');assert.equal(event.requires_action,null);
  // Exercise the actual polling UI with a small synthetic DOM and scoped worker.
  const elements=new Map();
- const el=()=>({checked:false,disabled:false,value:'tracked_and_new',textContent:'',handlers:{},classList:{toggle(){}},querySelector:()=>null,closest:()=>({}),before(){},setAttribute(){},addEventListener(k,f){this.handlers[k]=f;}});
+ const el=()=>({checked:false,disabled:false,value:'tracked_and_new',textContent:'',dataset:{},options:[],handlers:{},classList:{toggle(){}},querySelector:()=>null,closest:()=>({after(){}}),prepend(e){this.options.unshift(e);e.remove=()=>{this.options=this.options.filter(o=>o!==e);};},before(){},setAttribute(){},addEventListener(k,f){this.handlers[k]=f;}});
  const document={body:{dataset:{surface:'panel'}},createElement:el,getElementById(id){if(!elements.has(id))elements.set(id,el());return elements.get(id);}};
  let response={ok:false,code:'BRIDGE_UNAVAILABLE',bridgeReason:'backoff',error:'Bridge unavailable'},report,verifyCalls=0;
  const chrome={runtime:{getManifest:()=>({version:'0.2.2.29'}),sendMessage:async()=>response},storage:{onChanged:{addListener(){}}}};

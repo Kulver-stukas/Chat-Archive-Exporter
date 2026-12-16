@@ -1,3 +1,11 @@
+## v0.2.2 rev.12.13.2.7 (0.2.2.69) - Vault interaction / Writer recovery
+
+- Use one root-qualified Enrollment presentation for both retained monitor controllers and all service surfaces. Detached/unverified settings show an explicit disabled placeholder; a different parked root receives a separate conservative draft without modifying the original checkpoint. Matching root restores its exact policy. Scope options remain provider capability-derived.
+- Route directory selection and in-extension confirmation through one UI helper; add bounded sanitized confirmation/picker stage diagnostics, including AbortError and activation observation. Native browser folder/permission choices remain manual. Do not reinterpret a transport-aborted picker as proof of operator rejection.
+- Record legacy ChatGPT writer contention as VAULT_BUSY with nominal next retry in scheduler history/status, keep WAIT visible even with an empty queue, clear retry on guard acquisition, retain durable intent and avoid rapid buffered retry while a writer is busy. No guard or seed admission change.
+- Centralize new dialog text and Enrollment explanations in the shared message catalog; no new engine-owned DOM actions. Remaining historical strings and retained legacy engines are not a complete localization or convergence.
+- QA-0036 Amendment 8 incorporates .68 field results; positive native interaction must be operator-owned from first click through final browser prompt. Persistent grant already observed; separate accepted Apply from completed natural Writer recovery. Targeted corrective candidate, no Store publication.
+
 ## v0.2.2 rev.12.13.2.6 (0.2.2.68) - Vault state isolation
 
 - Qualify monitor and Library checkpoints against the durable per-workspace directory using physical handle identity, not folder names or archive contents. Suppress unrelated current-state counters, log lines, integrity samples and permission evidence; keep the native records. No passive permission request.
