@@ -1,3 +1,9 @@
+## v0.2.2 rev.12.13.2.4 (0.2.2.66) - UI context isolation
+
+- Open Settings in a source-tab-pinned extension tab; reuse only Settings for the same source/window, then close Side Panel from the worker when Chromium supports it.
+- Popup and Side Panel require an active supported provider tab. Unsupported and extension pages enter a neutral UI, with no implicit ChatGPT, cached workspace or Vault/monitor actions; only explicitly browser-wide Interface settings remain editable. A standalone Settings page without a source is likewise neutral.
+- Recheck provider context on tab activation/navigation/removal/focus; a bound Settings tab stays pinned to its source rather than the currently active tab. Include exact .65 and .66 runtime hash deltas and targeted context regression tests. QA-0036 and the existing C03 Apply gate remain open; no Store release.
+
 ## v0.2.2 rev.12.13.2.3 (0.2.2.65) - Vault confirmation dialog
 
 - Replace browser JavaScript Change/Disconnect confirmation with a shared in-extension modal on ChatGPT and Claude. The confirm click invokes the actual directory picker directly; Cancel/Escape and picker AbortError keep the current binding. Preserve native folder/permission prompts and writer admission.

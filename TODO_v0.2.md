@@ -8,6 +8,8 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ### Immediate handoffs
 
+- [ ] **rev.12.13.2.4 / .66 — QA-0036 UI-context corrective increment** Source-tab-pinned Settings, close Side Panel after successful handoff, neutral Popup/Side Panel on unsupported tabs; browser-wide Interface only. No provider fallback; do not infer assignment from another tab. New C13 context-isolation retest in QA-0036. Exact .65/.66 reviewed runtime baseline layers included. .65 native CI failed 5 parity checks because the .65 baseline delta was omitted (203 passed); browser dialog qualification passed, existing C03 Apply still failed. Requalify .66 independently; no release.
+
 - [ ] **rev.12.13.2.3 / .65 — QA-0036 dialog corrective increment** Common in-extension Change/Disconnect confirmation for both controllers; invoke native picker directly from confirm gesture, treat AbortError as cancellation, recheck scope and guard. Focused synthetic and browser test; Windows native picker/permission acceptance still pending. [Field handoff](docs/development/QA-0036-handoff-.64.md): .64 PARTIAL/MIXED; retain valid C05 direct manual and ZIP CRC evidence. Remaining corrective work (not solved by dialog increment): C03 Apply CI, C08/C09 live no-/empty-Vault parity, C10 bound/candidate/parked-root state and C11a independent first activation, C11b/C12 isolation. No Store release.
 
 - [x] **rev.12.13.2.2 / .64** Common UI state and Vault lifecycle implementation; CI and live acceptance separate.

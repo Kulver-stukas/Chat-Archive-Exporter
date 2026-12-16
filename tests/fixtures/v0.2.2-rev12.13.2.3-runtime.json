@@ -1,0 +1,39 @@
+{
+  "version": "0.2.2.65",
+  "versionName": "0.2.2 rev.12.13.2.3 — Vault confirmation dialog",
+  "runtimeCount": 173,
+  "changes": {
+    "manifest.json": {
+      "rev121322": "35331ac4879899630031d86e74ad4503dc60835194621b1689ff891cda55d3d1",
+      "candidate": "4ea77a811b95b34126fee10a688273c186cfae637bc31dc38fd4d286625369f5"
+    },
+    "options.html": {
+      "rev121322": "467feac9bbd272341b9b554509630fc0d50696cfbb909730ca6768da15bb79dd",
+      "candidate": "94bc5445ed9c224755dd9598e075fec214d7ca6fa5ca7df2ef784fb26a4fdad9"
+    },
+    "panel.html": {
+      "rev121322": "d236984d46c06422fd22c782a598ef2158bb7f0531c823b4be1d7eab0d9d44d3",
+      "candidate": "3245f735856a6ffea52a0a9a75b23f00ae65c61b4125b0890d9e7bfeefc9efdf"
+    },
+    "panel.js": {
+      "rev121322": "3f7c8f3516463afd52b09a8833f0ff3d7b6d843998c34c7278907064b01853bf",
+      "candidate": "075f2834adb56db0279ef0d676358eca729646c8e24cd770385b496b9fbe6dd0"
+    },
+    "popup.html": {
+      "rev121322": "5311d15d5b2677e7845bc428842a1c98b85e8d99679ff4f078c0f2054e490a74",
+      "candidate": "12221aa4ad796318b3df108814862f4a2802d0278a74c0e2cdbe175302c91896"
+    },
+    "styles.css": {
+      "rev121322": "e4dc8aaeb1f29edd1f767776cde3739737f8d0c3033b1226f068a0aa061cd3db",
+      "candidate": "fc3e9ae919a51b55bd0d7bc4bc09ef7ebe870b383d36a52c70972b08ebb1c99c"
+    },
+    "ui/snapshot-vault.js": {
+      "rev121322": "bd696e429dc2c6546aaaddbaf53ac10bb7fa23bcf8dbba4568ea57b09b06b5f5",
+      "candidate": "06417c23f1486123065239e826c7ce8c73abcb78da4633a791ace6eeff33930d"
+    },
+    "ui/vault-dialog.js": {
+      "rev121322": null,
+      "candidate": "fea71c5198ce1facc83435dc33f11f106421cec1f4d7c0a129f66db4b78cfb11"
+    }
+  }
+}

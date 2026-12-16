@@ -2,14 +2,87 @@
  * Do not enter legacy ChatGPT jobs, preferences or Vault code for another provider. */
 (function(root){'use strict';
  const $=id=>document.getElementById(id),R=root.ChatArchiveProviders;
- function activeTab(){const id=Number(new URLSearchParams(location.search).get('tab'));return id>0?chrome.tabs.get(id):chrome.tabs.query({active:true,currentWindow:true}).then(t=>t[0]);}
+ const surfaceType=document.body?.dataset?.surface;
+ const pinnedTab=surfaceType==='options'?Number(new URLSearchParams(location.search).get('tab')):0;
+ function activeTab(){if(surfaceType==='options')return pinnedTab>0?chrome.tabs.get(pinnedTab):Promise.resolve(null);return chrome.tabs.query({active:true,currentWindow:true}).then(t=>t[0]);}
  function logo(d){const n=$('providerLogo');if(!n)return;n.hidden=!d;if(d){n.src=d.logo||'icons/provider-chatgpt.svg';n.alt=d.displayName;n.title=d.displayName;}}
  function profile(id){return root.CAEProviderUIProfiles?.[id]||null;}
- async function start(legacy){const tab=await activeTab().catch(()=>null),d=R.resolve(tab?.url);logo(d);
-  if(!d||d.id===R.legacy.id){legacy();watchBoundary(d?.id||R.legacy.id);return;}
-  const p=profile(d.id);if(!p){$('scope').textContent='N/A';$('status').textContent='Provider UI unavailable.';return;}await startProviderPanel(tab,d,p);
+ async function start(legacy){
+  const tab=await activeTab().catch(()=>null),d=R.resolve(tab?.url);logo(d);
+  watchBoundary(d?.id||null,tab?.windowId);
+  if(!d){await startNeutral();return;}
+  if(d.id===R.legacy.id){legacy();return;}
+  const p=profile(d.id);if(!p){$('scope').textContent='N/A';$('status').textContent='Provider UI unavailable.';document.querySelector('main').inert=true;return;}await startProviderPanel(tab,d,p);
  }
- function watchBoundary(id){const check=async()=>{const tab=await activeTab().catch(()=>null),d=R.resolve(tab?.url);if(d&&d.id!==id){await root.CAEUIState.flushSelections();const fresh=R.resolve((await activeTab().catch(()=>null))?.url);if(fresh&&fresh.id!==id)location.reload();}else logo(d);};chrome.tabs.onActivated?.addListener(check);chrome.tabs.onUpdated?.addListener((_id,ch,t)=>{if(t?.active&&(ch.url||ch.status==='complete'))check();});}
+ function watchBoundary(id,windowId){
+  let sequence=0;
+  const check=async()=>{
+   const seq=++sequence,tab=await activeTab().catch(()=>null),d=R.resolve(tab?.url);
+   if(seq!==sequence)return;
+   if((d?.id||null)!==id){
+    document.body.inert=true;
+    await root.CAEUIState.flushSelections();
+    const fresh=R.resolve((await activeTab().catch(()=>null))?.url);
+    if(seq!==sequence)return;
+    if((fresh?.id||null)!==id){location.reload();return;}
+   }
+   document.body.inert=false;logo(d);
+  };
+  const own=w=>!Number.isInteger(windowId)||windowId===w;
+  chrome.tabs.onActivated?.addListener(info=>{if(surfaceType!=='options'&&own(info.windowId))check();});
+  chrome.tabs.onUpdated?.addListener((tabId,ch,t)=>{if((surfaceType==='options'?tabId===pinnedTab:t?.active&&own(t.windowId))&&(ch.url||ch.status==='complete'))check();});
+  chrome.tabs.onRemoved?.addListener((tabId,info)=>{if(surfaceType==='options'?tabId===pinnedTab:own(info?.windowId))check();});
+  window.addEventListener('focus',check);
+ }
+ async function startNeutral(){
+  // No provider is implicitly selected. No provider controller, cached
+  // workspace restoration, Vault lookup, RPC, or monitoring job is started.
+  const U=root.CAEUIState,A=root.CAEArchiveViews;
+  document.body.dataset.providerContext='none';
+  $('scope').textContent='No supported provider workspace';
+  $('vaultBadge').textContent='Vault: no workspace selected';
+  $('status').textContent=surfaceType==='options'&&pinnedTab>0?'The source provider tab is unavailable. Open Settings again from a supported provider tab.':'Activate a supported provider tab to use workspace actions.';
+  $('currentTitle').textContent='No active conversation';
+  $('overallStatus').textContent='Workspace actions unavailable';
+  $('activityBadge').hidden=true;
+  $('openSettings').title='Browser-wide interface settings';$('openSettings').setAttribute('aria-label','Browser-wide interface settings');
+  A.prepareServiceUI(surfaceType);
+  const globalFields={themeSelect:'theme',autoClosePanel:'autoClosePanel',widgetEnabled:'widgetEnabled'};
+  const allowed=new Set(['openSettings','serviceBack',...Object.keys(globalFields)]);
+  for(const n of document.querySelectorAll('button,input,select,textarea')){
+   n.disabled=!allowed.has(n.id);if(n.disabled)n.title='Activate a supported provider tab first.';
+  }
+  for(const n of document.querySelectorAll('a[href],summary')){n.inert=true;n.setAttribute('aria-disabled','true');}
+  function view(settings){
+   document.body.dataset.uiView=settings?'settings':'export';document.body.dataset.mode='current';
+   for(const n of document.querySelectorAll('[data-view]'))n.classList.add('hidden');
+   for(const id of settings?['uiSettings']:['currentSection',...(surfaceType==='popup'?['browseSection']:[])])$(id)?.classList.remove('hidden');
+   $('openSettings').classList.toggle('selected',settings);$('openSettings').setAttribute('aria-pressed',String(settings));
+   $('serviceBack').classList.toggle('hidden',!settings);
+   $('uiSettings').querySelector('h2').textContent='Interface · all providers';
+  }
+  function paint(raw){
+   const prefs=U.preferences(raw);document.documentElement.dataset.theme=prefs.theme;
+   $('themeSelect').value=prefs.theme;$('autoClosePanel').checked=prefs.autoClosePanel;$('widgetEnabled').checked=prefs.widgetEnabled;
+  }
+  let writes=Promise.resolve();
+  for(const [id,key] of Object.entries(globalFields))$(id).addEventListener('change',()=>{
+   const value=id==='themeSelect'?$(id).value:$(id).checked;
+   // Merge only the explicit browser-wide field; never overwrite an
+   // unrelated workspace/monitoring preference from an inactive tab.
+   writes=writes.catch(()=>{}).then(async()=>{
+    const raw=(await chrome.storage.local.get(U.KEY))[U.KEY]||{};
+    const candidate=U.preferences({...raw,[key]:value});
+    await chrome.storage.local.set({[U.KEY]:{...raw,[key]:candidate[key]}});
+    paint({...raw,[key]:candidate[key]});
+   }).catch(()=>{$('status').textContent='Interface setting could not be saved.';});
+  });
+  chrome.storage.onChanged?.addListener((changes,area)=>{if(area==='local'&&changes[U.KEY])paint(changes[U.KEY].newValue);});
+  $('openSettings').addEventListener('click',()=>view(document.body.dataset.uiView!=='settings'));
+  $('serviceBack').addEventListener('click',()=>view(false));
+  view(surfaceType==='options');
+  paint((await chrome.storage.local.get(U.KEY).catch(()=>({})))[U.KEY]);
+ }
  function rpc(tabId,type,fields={}){return new Promise((resolve,reject)=>{let port,timer,done=false;const finish=(e,v)=>{if(done)return;done=true;clearTimeout(timer);try{port?.disconnect();}catch{}e?reject(e):resolve(v);};try{port=chrome.tabs.connect(tabId,{name:'CAE_API'});timer=setTimeout(()=>finish(Error('Provider request timed out.')),120000);port.onDisconnect.addListener(()=>finish(Error(chrome.runtime.lastError?.message||'Provider disconnected.')));port.onMessage.addListener(m=>{if(m.id!==1)return;finish(m.error?Object.assign(Error(m.error),{code:m.errorCode,httpStatus:m.httpStatus,retryAfterMs:m.retryAfterMs}):null,m.result);});port.postMessage({id:1,type,...fields});}catch(e){finish(e);}});}
  async function startProviderPanel(initial,d,p){
   const A=root.CAEArchiveViews,V=root.CAEProviderView,E=root.ChatArchiveExportSelection,M=root.ChatArchiveMarkdown.createRenderer(p.markdownProfile),surface=document.body.dataset.surface;
@@ -139,7 +212,7 @@
   button('exportCurrent',downloadCurrent);button('downloadMessages',downloadSelected);button('reloadMessages',loadMessages);button('exportSelected',()=>$('outputFolder').checked&&vault?vault.submit('selected',selectedChats()):bulk());button('reconnect',connect);button('refreshStatus',connect);button('loadAll',()=>{const had=!!inventory;route('all');if(had)return loadInventory();});button('openConfiguration',()=>route('configuration'));button('refreshLibrary',()=>catalogMonitor&&vault?.snapshot().permission==='granted'?catalogMonitor.start().then(()=>route('monitor')):loadFiles());button('configurationRefresh',refreshConfig);button('configurationReload',()=>loadConfig(true));button('configurationDownload',()=>exportConfig(false));button('configurationDownloadAll',()=>exportConfig(true));for(const n of document.querySelectorAll('[data-message-selection]'))n.addEventListener('click',()=>selectMessages(n.dataset.messageSelection));
   button('exportMenuToggle',()=>{const open=$('exportContentMenu').classList.contains('hidden');show('exportContentMenu',open);$('exportMenuToggle').setAttribute('aria-expanded',String(open));});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('exportContentMenu').classList.contains('hidden')){show('exportContentMenu',false);$('exportMenuToggle').setAttribute('aria-expanded','false');$('exportMenuToggle').focus();}});$('currentSelect').addEventListener('change',()=>patchPrefs({completeConversation:$('currentSelect').checked}).catch(e=>status(e.message)));for(const n of document.querySelectorAll('[data-export-field]'))n.addEventListener('change',()=>patchPrefs({[n.dataset.exportField]:n.checked}).catch(e=>status(e.message)));$('exportAll').addEventListener('change',()=>patchPrefs(Object.fromEntries(Object.keys(E.DEFAULTS).filter(k=>k!=='completeConversation').map(k=>[k,$('exportAll').checked]))).catch(e=>status(e.message)));
   A.bindDestination?.(()=>{if(mode==='all')renderChats();else count();});$('search').addEventListener('input',renderChats);$('chatContainer').addEventListener('change',renderChats);$('chatArchived').addEventListener('change',renderChats);$('chatProviderState').addEventListener('change',renderChats);$('librarySearch').addEventListener('input',renderFiles);for(const id of ['libraryOrigin','libraryMedia','libraryContextFilter','libraryArchiveFilter']){$(id).disabled=false;$(id).addEventListener('change',renderFiles);}$('librarySelectAll').addEventListener('change',()=>{if(!selectionReady()||working)return;for(const r of visibleFiles().filter(f=>p.fileView(f).eligible))$('librarySelectAll').checked?selectedResources.add(r.id):selectedResources.delete(r.id);saveSelection('resources');renderFiles();});button('libraryClear',()=>{if(!selectionReady()||working)return;selectedResources.clear();saveSelection('resources');renderFiles();});button('libraryArchive',()=>vault.submit('resources'));$('selectAll').addEventListener('change',()=>{if(!selectionReady()||working)return;for(const x of visible().filter(x=>chatDelivery(x)))$('selectAll').checked?selected.add(x.id):selected.delete(x.id);saveSelection('chats');renderChats();});button('clearSelection',()=>{if(!selectionReady()||working)return;selected.clear();saveSelection('chats');renderChats();});for(const [k,l]of Object.entries(p.configSections))button('configuration'+l,()=>{configMode=k;if(config)renderConfig();});$('configurationSearch').addEventListener('input',()=>{if(config)renderConfig();});$('configurationProject').addEventListener('change',()=>{configProjectId=$('configurationProject').value||null;if(config)renderConfig();});
-  const refresh=async()=>{const t=await activeTab().catch(()=>null),next=R.resolve(t?.url);if(next&&next.id!==d.id){epoch++;resetData();await root.CAEUIState.flushSelections();const fresh=R.resolve((await activeTab().catch(()=>null))?.url);if(fresh&&fresh.id!==d.id)location.reload();else connect().catch(()=>{});return;}if(!scope||!next||t?.id!==tab?.id||t?.url!==tab?.url)connect();};chrome.tabs.onActivated?.addListener(refresh);chrome.tabs.onUpdated?.addListener((_id,ch,t)=>{if(t?.active&&(ch.url||ch.status==='complete'))refresh();});window.addEventListener('focus',()=>refresh());
+  const refresh=async()=>{const t=await activeTab().catch(()=>null),next=R.resolve(t?.url);if(next?.id!==d.id){epoch++;resetData();return;}if(!scope||t?.id!==tab?.id||t?.url!==tab?.url)connect();};chrome.tabs.onActivated?.addListener(info=>{if(surface!=='options'&&info.windowId===tab?.windowId)refresh();});chrome.tabs.onUpdated?.addListener((id,ch,t)=>{if((surface==='options'?id===pinnedTab:t?.active&&t.windowId===tab?.windowId)&&(ch.url||ch.status==='complete'))refresh();});window.addEventListener('focus',()=>refresh());
   const key='cae.ui.intent.'+tab?.windowId;if(surface==='panel'){mainMode=mode=nav?await nav.restore(d.id):'current';const accept=async i=>{if(nav?await nav.consume(i,d.id,tab?.windowId):i&&Date.now()-i.at<10000){route(i.mode);}};const i=(await chrome.storage.session.get(key).catch(()=>({})))[key];if(i)await accept(i);chrome.storage.onChanged.addListener((changes,area)=>{if(area==='session'&&changes[key]?.newValue)accept(changes[key].newValue).catch(()=>{});});}
   function resetArchiveViews(){epoch++;monitor?.reset();catalogMonitor?.reset();inventory=files=config=configModel=null;inventorySource=filesSource=configSource=null;catalogAvailable=false;archivedChats={};inventoryLoading=filesLoading=configLoading=savedRead=null;/* Selection is provider-owned; the new Vault binding is independently verified at submission. */configProjectId=null;for(const id of ['groupList','libraryGroups','configurationContent'])$(id)?.replaceChildren();route(mode,false);monitor?.refresh().catch(()=>{});vault?.refresh().catch(()=>{});}
   async function accepted(){const result=await root.CAEUIState.acceptedExport({surface,keepOpen:$('keepPanelOpen').checked,autoClose:uiPrefs.autoClosePanel,close:typeof chrome.sidePanel?.close==='function'?o=>chrome.sidePanel.close(o):null,windowId:tab.windowId});if(result==='retained')status('Export accepted. Open Monitor for progress.');else if(result==='close_unavailable'||result==='close_failed')status('Export accepted. The job continues; close the panel manually if desired.');}
@@ -154,7 +227,7 @@
   monitor=root.CAEUIPollingMonitor?.attach({descriptor:d,context:()=>({scope,tab,epoch,vault:vault?.snapshot(),mode}),status,verify:binding,fileDirty:()=>catalogMonitor?.dirty(),applyFiles:()=>catalogMonitor?.apply(),onChange:()=>{vault?.controls();paintStatus();}})||null;
   catalogMonitor=root.CAEUICatalogMonitor?.attach({descriptor:d,context:()=>({scope,tab,epoch,vault:vault?.snapshot(),mode}),status,onChange:()=>{vault?.controls();monitor?.controls();paintStatus();},onComplete:()=>{if(mode==='library')loadFiles().catch(()=>{});}})||null;
   historyUI=root.CAEProviderTools?.attach({descriptor:d,status,readCurrent:readCurrentCSD,context:()=>({verified:!!scope,connected:!!scope,vaultBound:!!vault?.snapshot().dir,permission:vault?.snapshot().permission||'N/A',connectionCode,monitoring:monitor?.enabled()??null,accountId:scope?.accountId,tabId:tab?.id,epoch}),read:async b=>{if(b.epoch!==epoch||b.accountId!==scope?.accountId)throw Error('Workspace changed.');return request('CAE_PROVIDER_DIAGNOSTICS');}});
-  uiPrefs=root.CAEUIState.preferences((await chrome.storage.local.get(root.CAEUIState.KEY).catch(()=>({})))[root.CAEUIState.KEY]);document.documentElement.dataset.theme=uiPrefs.theme;enable('keepPanelOpen',true);txt('panelCloseHint',uiPrefs.autoClosePanel?'Closes after the job is accepted.':'Panel stays open for monitoring.');$('keepPanelOpen')?.addEventListener('change',()=>txt('panelCloseHint',$('keepPanelOpen').checked||!uiPrefs.autoClosePanel?'Panel stays open for monitoring.':'Closes after the job is accepted.'));if($('themeSelect'))$('themeSelect').value=uiPrefs.theme;if($('autoClosePanel'))$('autoClosePanel').checked=uiPrefs.autoClosePanel;enable('widgetEnabled',!!d.capabilities.pollingMonitoring);$('widgetEnabled').checked=uiPrefs.widgetEnabled;const widgetLabel=$('widgetEnabled').closest('label');for(const n of widgetLabel.childNodes)if(n.nodeType===3&&n.textContent.includes('Show monitoring widget'))n.textContent='Show monitoring widget on supported provider pages';button('showWidget',async()=>{const r=await chrome.runtime.sendMessage({type:'CAE_UI_TOGGLE_WIDGET',tabId:tab.id});if(!r?.ok)throw Error(r?.error||'Widget unavailable.');});$('widgetEnabled').addEventListener('change',()=>Promise.resolve().then(async()=>{const latest=root.CAEUIState.preferences((await chrome.storage.local.get(root.CAEUIState.KEY))[root.CAEUIState.KEY]);uiPrefs={...latest,widgetEnabled:$('widgetEnabled').checked};await chrome.storage.local.set({[root.CAEUIState.KEY]:uiPrefs});if(uiPrefs.widgetEnabled&&scope){const r=await chrome.runtime.sendMessage({type:'CAE_UI_SHOW_WIDGET',tabId:tab.id});if(!r?.ok)throw Error(r?.error||'Widget unavailable.');}}).catch(e=>status(e.message)));for(const id of ['themeSelect','autoClosePanel'])$(id)?.addEventListener('change',async()=>{uiPrefs=root.CAEUIState.preferences({...uiPrefs,theme:$('themeSelect').value,autoClosePanel:$('autoClosePanel').checked});document.documentElement.dataset.theme=uiPrefs.theme;await chrome.storage.local.set({[root.CAEUIState.KEY]:uiPrefs});});button('openStableSettings',()=>chrome.tabs.create({url:chrome.runtime.getURL('options.html')+'?tab='+tab.id+'#settings'}));
+  uiPrefs=root.CAEUIState.preferences((await chrome.storage.local.get(root.CAEUIState.KEY).catch(()=>({})))[root.CAEUIState.KEY]);document.documentElement.dataset.theme=uiPrefs.theme;enable('keepPanelOpen',true);txt('panelCloseHint',uiPrefs.autoClosePanel?'Closes after the job is accepted.':'Panel stays open for monitoring.');$('keepPanelOpen')?.addEventListener('change',()=>txt('panelCloseHint',$('keepPanelOpen').checked||!uiPrefs.autoClosePanel?'Panel stays open for monitoring.':'Closes after the job is accepted.'));if($('themeSelect'))$('themeSelect').value=uiPrefs.theme;if($('autoClosePanel'))$('autoClosePanel').checked=uiPrefs.autoClosePanel;enable('widgetEnabled',!!d.capabilities.pollingMonitoring);$('widgetEnabled').checked=uiPrefs.widgetEnabled;const widgetLabel=$('widgetEnabled').closest('label');for(const n of widgetLabel.childNodes)if(n.nodeType===3&&n.textContent.includes('Show monitoring widget'))n.textContent='Show monitoring widget on supported provider pages';button('showWidget',async()=>{const r=await chrome.runtime.sendMessage({type:'CAE_UI_TOGGLE_WIDGET',tabId:tab.id});if(!r?.ok)throw Error(r?.error||'Widget unavailable.');});$('widgetEnabled').addEventListener('change',()=>Promise.resolve().then(async()=>{const latest=root.CAEUIState.preferences((await chrome.storage.local.get(root.CAEUIState.KEY))[root.CAEUIState.KEY]);uiPrefs={...latest,widgetEnabled:$('widgetEnabled').checked};await chrome.storage.local.set({[root.CAEUIState.KEY]:uiPrefs});if(uiPrefs.widgetEnabled&&scope){const r=await chrome.runtime.sendMessage({type:'CAE_UI_SHOW_WIDGET',tabId:tab.id});if(!r?.ok)throw Error(r?.error||'Widget unavailable.');}}).catch(e=>status(e.message)));for(const id of ['themeSelect','autoClosePanel'])$(id)?.addEventListener('change',async()=>{uiPrefs=root.CAEUIState.preferences({...uiPrefs,theme:$('themeSelect').value,autoClosePanel:$('autoClosePanel').checked});document.documentElement.dataset.theme=uiPrefs.theme;await chrome.storage.local.set({[root.CAEUIState.KEY]:uiPrefs});});button('openStableSettings',async()=>{if(surface==='options'||!scope||!tab?.id)throw Error('Verify the active workspace first.');const r=await chrome.runtime.sendMessage({type:'CAE_UI_OPEN_SETTINGS_TAB',tabId:tab.id,providerId:d.id});if(!r?.ok)throw Error(r?.error||'Settings could not be opened.');});
   if(surface==='options'&&['settings','tools','activity'].includes(location.hash.slice(1)))mode=location.hash==='#activity'?'monitor':location.hash.slice(1);
   if(typeof MutationObserver==='function'){const observer=new MutationObserver(renderStatusNotice);for(const id of root.CAEUIState.noticeIds){const n=$(id);if(n)observer.observe(n,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']});}}
   if(surface!=='popup'&&typeof setInterval==='function')setInterval(()=>{if(mode==='all'&&document.visibilityState==='visible'&&scope&&!working&&!inventoryLoading&&vault?.snapshot().permission==='granted')refreshSavedAfterCommit().catch(()=>{});},30000);

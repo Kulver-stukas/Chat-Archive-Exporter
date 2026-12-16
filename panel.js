@@ -40,7 +40,7 @@ function startLegacyPanel() {
   let messageAutoAccount=null,messageAutoPending=false,messageAutoTimer=null,contextGeneration=0;
   let uiView=SURFACE==='options'?'settings':'export',prefs=U.preferences(),previousView='export';
   let uiWindowId=null,libraryCollapsed=new Set(),libraryVisible=[],uiIntent=null;
-  const sourceTabId=Number(new URLSearchParams(location.search).get('tab'))||null;
+  const sourceTabId=SURFACE==='options'?Number(new URLSearchParams(location.search).get('tab'))||null:null;
   function route(view,remember=true){
     if(!['export','activity','settings','tools','trash','migration','configuration'].includes(view))return;
     if(SURFACE==='popup'&&view==='activity'){openPanel('monitor');return;}
@@ -57,18 +57,11 @@ function startLegacyPanel() {
       refreshManual().catch(fail);refreshSync().catch(fail);refreshLibraryState(true).catch(fail);refreshSharedActivity(true).catch(()=>{});
     }
   }
-  async function openOptions(view='settings'){
-    // Only explicit "open in tab" and directory-picker actions use this page.
-    // Reuse the existing settings tab instead of creating one for every click.
-    const tab=state.tab?.id||sourceTabId;
-    const base=chrome.runtime.getURL('options.html');
-    const url=base+(tab?'?tab='+tab:'')+'#'+view;
+  async function openOptions(){
     try{
-      const existing=(await chrome.tabs.query({})).find(t=>(t.url||'').startsWith(base));
-      if(existing?.id&&typeof chrome.tabs.update==='function'){
-        await chrome.tabs.update(existing.id,{url,active:true});
-        if(existing.windowId&&chrome.windows?.update)await chrome.windows.update(existing.windowId,{focused:true});
-      }else await chrome.tabs.create({url});
+      if(SURFACE==='options'||!providers.verified(state.scope)||state.currentContextPending||!state.tab?.id)throw Error('Verify the active workspace first.');
+      const r=await chrome.runtime.sendMessage({type:'CAE_UI_OPEN_SETTINGS_TAB',tabId:state.tab.id,providerId:legacyDescriptor.id});
+      if(!r?.ok)throw Error(r?.error||'Settings could not be opened.');
     }catch(error){fail(error);}
   }
   function openPanel(name,refresh=false,extra={}){
@@ -186,6 +179,7 @@ function startLegacyPanel() {
     $('showWidget').disabled=!state.scope?.observed||!state.tab;
     $('showWidget').textContent='Show / hide widget on this tab';
     $('toolsReconnectVault').disabled=!selected||!verified;
+    $('openStableSettings').disabled=!verified||SURFACE==='options';
     $('pickFolder').disabled=!canReselectVault();
     if($('vaultChangeHint'))$('vaultChangeHint').textContent=vaultBindingActive()&&!vaultRepairNeeded()?'Pause monitoring and finish or stop pending jobs before changing Vault. Existing files remain in their original location.':'';
     if($('vaultFolderInfo'))$('vaultFolderInfo').disabled=!state.directory;
@@ -431,9 +425,9 @@ function startLegacyPanel() {
     },delay);
   }
 
-  // A verified workspace is the identity of a background job, not the currently
-  // focused browser tab. Session storage is scoped to this browser window so
-  // a newly created side-panel can display background status on non-ChatGPT tabs.
+  // A verified workspace is the identity of a background job. Session state
+  // is scoped to this browser window; unsupported tabs never start this
+  // controller (provider-shell owns neutral mode).
   const workspaceSessionKey = windowId => `cae.panel.lastWorkspace.${windowId}`;
   function syncWorkspace() {
     if (state.scope) return state.scope.observed && state.scope.accountId
@@ -2443,7 +2437,7 @@ function startLegacyPanel() {
     const ownWindow=state.tab?.windowId??uiWindowId;
     if(sourceTabId&&tabId!==sourceTabId||Number.isInteger(tab?.windowId)&&Number.isInteger(ownWindow)&&tab.windowId!==ownWindow)return;
     const bound=messageSelection||messageLoadBinding;
-    if (tab?.active&&(change.url||change.status==='complete')) {
+    if ((sourceTabId?tabId===sourceTabId:tab?.active)&&(change.url||change.status==='complete')) {
       // The URL change already caused a recheck. Do not interrupt a verified
       // selector read on a redundant document-load completion event.
       if(!change.url&&bound&&tabId===state.tab?.id&&state.port&&!state.currentContextPending)return;
@@ -2568,7 +2562,7 @@ function startLegacyPanel() {
   setPanelModeFromSession().catch(()=>{});
   restoreFolder().catch(fail);
   updateSyncApply();
-  restoreVerifiedWorkspace().catch(error=>log('WARNING: Workspace view was not restored: '+error.message))
+  (SURFACE==='options'?Promise.resolve():restoreVerifiedWorkspace()).catch(error=>log('WARNING: Workspace view was not restored: '+error.message))
     .finally(()=>reconnect({auto:true}).catch(fail));
 
   for(const [id,view] of [['navExport','export'],['navActivity','activity'],['navSettings','settings'],['openTools','tools'],['openSettings','settings'],['openTrash','trash']])$(id).addEventListener('click',()=>route(uiView===view&&['tools','settings','trash'].includes(view)?'export':view));
@@ -2600,7 +2594,7 @@ function startLegacyPanel() {
   $('downloadMessages').addEventListener('click',()=>downloadMessageSelection().catch(fail));
   $('openChats').addEventListener('click',()=>openPanel('all'));$('openFiles').addEventListener('click',()=>openPanel('library'));
   $('openMonitor').addEventListener('click',()=>openPanel('monitor'));$('modeMonitor').addEventListener('click',()=>route('activity'));
-  $('openStableSettings').addEventListener('click',()=>openOptions('settings'));
+  $('openStableSettings').addEventListener('click',()=>openOptions());
   for(const id of ['headerReconnect','toolsReconnectVault'])$(id).addEventListener('click',()=>{
     if(id==='headerReconnect'&&!state.directory){if(SURFACE==='popup'){openPanel('settings');return;}if(!state.vaultCandidate){route('settings');return;}}
     grantVaultAccess().catch(fail);

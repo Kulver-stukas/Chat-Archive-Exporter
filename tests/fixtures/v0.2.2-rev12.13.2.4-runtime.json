@@ -1,0 +1,31 @@
+{
+  "version": "0.2.2.66",
+  "versionName": "0.2.2 rev.12.13.2.4 — UI context isolation",
+  "runtimeCount": 173,
+  "changes": {
+    "manifest.json": {
+      "rev121323": "4ea77a811b95b34126fee10a688273c186cfae637bc31dc38fd4d286625369f5",
+      "candidate": "0ad0b623829b3aa11aa088da06c1f6d270e5a2150cc74db7c097b001d61ed4b3"
+    },
+    "panel.js": {
+      "rev121323": "075f2834adb56db0279ef0d676358eca729646c8e24cd770385b496b9fbe6dd0",
+      "candidate": "81a7e1cf381e0752f2ff99c486a255b665322a9a01c3548a2f21359d14c321d4"
+    },
+    "ui/navigation.js": {
+      "rev121323": "73b16563f86b2168462242919f50cd6e2ee61c3aefbc0a1e056d38c14eed8504",
+      "candidate": "c9fa40d3d50bb20bc18f6e900617e94f98fcac2b35280ade60860cb4a27b53cb"
+    },
+    "ui/provider-shell.js": {
+      "rev121323": "002294d609ee461a986ce832bc36185e9ccea9ab6281cd9342cdf3cd5f3e1c36",
+      "candidate": "b240c64ac73c179e66bc8c7139dfe8f98ba11ad484338e9eb51d03344844e5b6"
+    },
+    "ui/snapshot-vault.js": {
+      "rev121323": "06417c23f1486123065239e826c7ce8c73abcb78da4633a791ace6eeff33930d",
+      "candidate": "c7d1f273b72128300b13698b8c45a45eb8e883c7c3e58e5b57a49be8b1223e15"
+    },
+    "worker.js": {
+      "rev121323": "ec6e36135a96c655046a838a102e2a5049be3206ab4b7b421823bc0a89cc164d",
+      "candidate": "6691438fd5b8b1c988e7f43d04e6c09a3e27bef833969fe757f2a7417c660384"
+    }
+  }
+}

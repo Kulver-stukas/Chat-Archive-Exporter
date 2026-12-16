@@ -5,6 +5,7 @@ importScripts('lib/export-selection.js','lib/export-preferences.js','lib/csd-mar
   'providers/chatgpt/library-inventory.js','lib/library-policy.js','lib/library-store.js','lib/library-vault.js','lib/library-jobs.js','lib/resource-catalog.js','lib/workspace-snapshot.js');
 importScripts('contracts/background.js','lib/background-host.js','lib/background-monitor.js','lib/background-activity.js','providers/chatgpt/background-profile.js','providers/claude/background-profile.js','lib/background-services.js');
 importScripts('providers/chatgpt/activity-profile.js','providers/claude/activity-profile.js','lib/activity-hub.js','lib/network-activity.js','lib/catalog-jobs.js','lib/archive-jobs.js','lib/journal-maintenance.js','lib/capability-runtime.js','contracts/status.js','lib/common-activity.js');
+importScripts('ui/navigation.js');
 const background=globalThis.CAEBackgroundHostFactory.create({registry:globalThis.ChatArchiveProviders,ports:globalThis.CAEBackgroundServices.createPorts(),getTab:id=>chrome.tabs.get(id)});
 globalThis.CAEBackgroundHost=background;
 const journalMaintenance=globalThis.CAEJournalMaintenance.create({writers:()=>globalThis.ChatArchiveProviders.list().flatMap(d=>{const profile=globalThis.CAEProviderJobProfiles?.[d.id];if(typeof profile?.writer!=='function')return [];const writer=profile.writer();return writer&&typeof writer.journalAccounts==='function'&&typeof writer.compactJournal==='function'?[{provider:d.id,writer}]:[];}),storage:chrome.storage.local,alarms:chrome.alarms});
@@ -37,6 +38,13 @@ const rootBridgeReason=e=>globalThis.ChatArchiveJobTransport?.bridgeReason?.(e?.
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const context=caeMessageContext(sender);
   if(!context||message?.target)return false;
+  if(message?.type==='CAE_UI_OPEN_SETTINGS_TAB'){
+    if(context!=='ui')return false;
+    // The source tab must still be active in its own window. No Vault or
+    // job authority is granted by this navigation-only message.
+    globalThis.CAEUINavigation.openSettingsTab({tabs:chrome.tabs,sidePanel:chrome.sidePanel,runtime:chrome.runtime,registry:globalThis.ChatArchiveProviders,tabId:message.tabId,providerId:message.providerId})
+      .then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e)}));return true;
+  }
   if(message?.type==='CAE_ACTIVITY_HISTORY'){
     if(context!=='ui')return false;
     Promise.resolve().then(()=>globalThis.CAECommonActivity.inspect(message.options||{})).then(result=>sendResponse({ok:true,result}),()=>sendResponse({ok:false,error:'Activity history unavailable. Verify the workspace and retry.'}));return true;
