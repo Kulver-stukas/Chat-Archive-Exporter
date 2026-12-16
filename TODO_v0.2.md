@@ -9,7 +9,7 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 ### Immediate handoffs
 
 - [x] **rev.12.13.2.2 / .64** Common UI state and Vault lifecycle implementation; CI and live acceptance separate.
-- [ ] **[Tester · QA-0036](docs/development/QA-0036-Common-UI-and-Vault-Lifecycle.md)** Retest selector state, capability-driven Settings/Monitor, parked queue/receipt handling, safe disconnected exports and immutable accepted intent.
+- [ ] **[Tester · QA-0036](docs/development/QA-0036-Common-UI-and-Vault-Lifecycle.md)** Amendment 2: C01–C12; selector state, capability-driven Settings/Monitor and popup Apply CI failure, empty/no-Vault live Files/Configuration parity, current vs parked root attribution, independent fresh-root activation and retained-work protection, operator-assisted native confirmation/picker/permission checkpoints, receipt evidence, disconnected export and immutable accepted intent. Diagnostic QA on .64 (native regression PASS; navigation browser workflow FAIL); no full currency sweep. Known live-read and root attribution asymmetries remain open for the next candidate.
 - [x] **QA-0035 / .63** Executed MIXED; R01/R07 verified, currency largely recovered; R05/R06 and ChatGPT disconnect defects carried to .64; actual prepared receipt absent, historical audio/order and full restart still open.
 
 - [x] **rev.12.13.2.1 / .63** Corrective implementation; live QA-0035 and CI qualification separate.
