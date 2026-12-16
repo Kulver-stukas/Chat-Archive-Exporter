@@ -1,0 +1,63 @@
+{
+  "version": "0.2.2.70",
+  "versionName": "0.2.2 rev.12.13.3 \u2014 Native Documents",
+  "runtimeCount": 174,
+  "changes": {
+    "contracts/artifact-observation.js": {
+      "rev121327": "b7e73da86b62c416268644e89638c4f1f8ab11658ac19aad93b57dc36eb78647",
+      "candidate": "dd533615754e4046b74b0521c1a481f90750146d8fa9e0a082926b090e3d15b6"
+    },
+    "contracts/capabilities.js": {
+      "rev121327": "51d1f6fbe161e6ec6bb9bf18ce9c882b5705f6fa91278560e749a1f98a948d30",
+      "candidate": "fe3187ca71cfd30186fbd23d0753b238d2dd38aacb830b6462ff27c606699a88"
+    },
+    "lib/conversation-observation.js": {
+      "rev121327": "36ac343104435b861b640b7d769e08c046dcaa64b631b719c643727309acd311",
+      "candidate": "866aa3d35587726eed2b4641901e08407b3a0fc9e75a10fb52b17e513c26ce36"
+    },
+    "lib/csd-core.js": {
+      "rev121327": "54934e4a0a77f43b6e3bbcb63446ae06e3007c77b1565d0bbe0c3437a28d6b05",
+      "candidate": "2efd201de7dae61069959962ce2d345548b50734bbace740b8361dd33b4af1f8"
+    },
+    "lib/csd-preview.js": {
+      "rev121327": "9ccb8f391a3b5b781235c1aafc2002bb4ea44d80bebd5c8196cb760e76d84a86",
+      "candidate": "5b9c57a9665b3f4d15bb6ddefcfa8b2bad8d904208760a9265ccd2bb899ca620"
+    },
+    "lib/export-selection.js": {
+      "rev121327": "78a7a9f5fb42663f3b852763a2d146c3a6767ea5eb15abe25bfa08c066202939",
+      "candidate": "9f0e722e836c235fcfe9def45c89aba15afae0a0116700011bd4cfb413c9a88f"
+    },
+    "lib/structured-document.js": {
+      "rev121327": "002efddf8174bcd778d966f3735de3326fa1ddc93dd39d989f3c152ae7d9cde6",
+      "candidate": "a7b1f7643b28ffe28d849bfbf926e9f5bad7f0efe6a8ad5409ef95df5a0046d2"
+    },
+    "manifest.json": {
+      "rev121327": "34f47140c3dadc137487f8b14d3161903b2d9e6dca44ddbc02cb499ce2b486fa",
+      "candidate": "a27add8f9cbc9f0d561a252a5a3a773e9cf64c399c8821e27883ac5a101ab8cc"
+    },
+    "providers/chatgpt/capabilities.js": {
+      "rev121327": "40b0b89660e407ce06fc2e3006c4eae502a4a0ca340d84298d93493e469cd059",
+      "candidate": "0812d42c1120eb4d4b795176455975f6e038400e7d9ee45b5c9ba1c212ba338d"
+    },
+    "providers/chatgpt/descriptor.js": {
+      "rev121327": "ea506d5c2743afd3420890cc5dd8670a854abd674b41863eeee0d8d583cf50b1",
+      "candidate": "762bb06908ecd20d8393eeab92d1d6a1b74942bc5c1aab049719576ead106ca4"
+    },
+    "providers/chatgpt/normalize.js": {
+      "rev121327": "3abccceb1d38b8b931485cdef7c107bdcf1f78309d193780671f9eaf80525dd5",
+      "candidate": "40f31ce6e96406c0e8b1bdb408701cbba02f61929030474796af45e9876f40ef"
+    },
+    "providers/claude/capabilities.js": {
+      "rev121327": "5738672201f4c1e895f5e72e14ecccacb5d73decf3d08d8e22041bc14192776b",
+      "candidate": "0b720a7630108e4deaba2c53670abe694b448be6d925774d3aa0ec5db92bb916"
+    },
+    "providers/claude/descriptor.js": {
+      "rev121327": "e21e8a62b29ca9f3fa0b8fd631cdd24757979f38bd97271cddf0557c45e819df",
+      "candidate": "c77e1720e6097e882dbac343e3bcfc21d9804bac6223bcbbb1ff5a284b25aebd"
+    },
+    "providers/claude/normalize.js": {
+      "rev121327": "d8b7c1a2e78f98aa560c7caf8612385ed12769ae0488ef996eb1b32cc7197ab6",
+      "candidate": "1fcfcf079084b98ce1cfd82521e45d5ac346a5f336a459f5dfc5d701185c8ed8"
+    }
+  }
+}

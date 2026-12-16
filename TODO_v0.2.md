@@ -2,9 +2,9 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
-## Current work through Vault v3 and the four-provider Store release · 2026-12-16
+## Current work through Vault v3 and the four-provider Store release · 2026-12-17
 
-**Integration baseline · 0.2.2.69 / rev.12.13.2.7** · [QA-0036 Amendment 9](docs/development/QA-0036-Common-UI-and-Vault-Lifecycle.md) records scoped field results (PARTIAL) and green exact-runtime CI. Proceed with **Native Documents rev.12.13.3** next; no standalone corrective-only Vault build. Storage Contract 12.14, Vault v3 12.15 and later roadmap unchanged; residual Writer/monitoring, enrollment and UI/lifecycle tests are assigned below and remain release obligations. Full legacy engine convergence, automatic originals (#22), native publication (#40) and provider exit gates open. Continue on `dev/v0.2.2-rev9-capability-contract`.
+**Integration baseline · 0.2.2.69 / rev.12.13.2.7** · [QA-0036 Amendment 9](docs/development/QA-0036-Common-UI-and-Vault-Lifecycle.md) records scoped field results (PARTIAL) and green exact-runtime CI. **Native Documents rev.12.13.3 / .70** is the next implementation candidate; no standalone corrective-only Vault build. Storage Contract 12.14, Vault v3 12.15 and later roadmap unchanged; residual Writer/monitoring, enrollment and UI/lifecycle tests are assigned below and remain release obligations. Full legacy engine convergence, automatic originals (#22), native publication (#40) and provider exit gates open. Continue on `dev/v0.2.2-rev9-capability-contract`.
 
 ### Immediate handoffs
 
@@ -27,7 +27,7 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 - [x] **rev.12.13.2 / .62** Scoped selection and corrective archive currency implementation; exact CI and live QA remain separate.
 - [ ] **[Tester · QA-0033A](docs/development/QA-0033A-Archive-Currency-Recovery.md)** Targeted remaining archive currency, media, monitoring, integrity and connection checks.
 - [x] **[Tester · QA-0034](docs/development/QA-0034-Individual-File-Selection.md)** Executed MIXED: independent selection and ChatGPT original bytes verified; pointer overlap and stale review follow-up; shared-original, frozen-intent, and full non-regression not qualified.
-- [ ] **NEXT · rev.12.13.3 — Native Documents** Follow RES-0006A, #40, G05: typed publication identity, observed revisions, placements, selected scope, original/alternate representation and explicit coverage; portable CSD/MD/HTML and existing regression. Reuse common UI/actions/message catalog, no additional legacy paths or engine DOM control. Preserve provider exit gates; do not require remaining unrelated QA-0036 native dialog cases first.
+- [x] **rev.12.13.3 / .70 — Native Documents implementation**: independent known-type/acquisition contract, observed versioned Claude publications with metadata-only body stub, existing inline decoders, scoped portable CSD/MD/HTML. [QA-0037](docs/development/QA-0037-Native-Documents.md) field qualification pending; exact-original acquisition and inventory/history remain #40/G05 obligations, not inferred from known type. No extra legacy paths or provider UI control. Next major development milestone rev.12.14 — Storage Contract.
 
 - [x] **rev.12.13.1.1 / .61** Corrective implementation and targeted regression; exact CI package and QA-0033 field qualification pending.
 - [x] **rev.12.13.1 / .60** Scoped runtime implementation and targeted capture-contract regression; [implementation and limits](docs/development/0.2.2-rev12.13.1-capture-currency.md). CI passed for .60; superseded for QA by .61. Keep all residual implementation/acceptance tasks open below.

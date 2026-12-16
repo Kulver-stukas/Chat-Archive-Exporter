@@ -528,7 +528,7 @@
       const draft=lines.slice(i+1,close).join('\n');
       const content=typeof edited==='string'?normalizeMath(edited):draft,title=attr('subject')||attr('title');
       out.push(documentBlock('Writing block',content,title));
-      if(structured){flush();structured.push({type:'native_document',kind:'writing_block',providerDocumentId:id||null,title,format:'markdown',text:content,observationId:message.id||null});}
+      if(structured){flush();structured.push({type:'native_document',kind:'writing_block',providerDocumentId:id||null,title,format:'markdown',text:content,observationId:message.id||null,nativeEvidence:{providerRevision:null,representation:'observed_text',original:'not_implemented',reason:null}});}
       i=close;
     }
     flush();
@@ -561,7 +561,7 @@
     return update.multiple===true?body.split(p).join(r):body.slice(0,at)+r+body.slice(at+p.length);
   }
   function turnDocuments(nodes,canvas,addWarning){
-    const docs=[],research=new Map(),canvasInTurn=new Map();
+    const docs=[],research=new Map(),canvasInTurn=[];
     const sdk=nodes.map(n=>n?.message?.metadata?.chatgpt_sdk);
     if(sdk.some(x=>x?.attribution_id==='connector_openai_deep_research')){
       for(const [i,n] of nodes.entries()){
@@ -570,12 +570,12 @@
         const report=state.report_message;
         if(report.author?.role&&report.author.role!=='assistant')continue;
         const body=payloadText(report);
-        if(!body)continue;
+        if(!body&&!report.id&&!state.task_id)continue;
         const key=String(report.id||state.task_id||'research-report');
         const warnings=[];
-        const content=rewriteReferences(body,report,warnings);
+        const content=body?rewriteReferences(body,report,warnings):null;
         for(const warning of warnings)addWarning(warning);
-        research.set(key,{kind:'Research report',content,node:n,providerDocumentId:report.id||state.task_id||null,documentKind:'research_report',format:'markdown'});
+        research.set(key,{kind:'Research report',content,node:n,providerDocumentId:report.id||state.task_id||null,documentKind:'research_report',format:'markdown',nativeEvidence:{providerRevision:null,representation:content===null?'metadata_only':'observed_text',original:'not_implemented',reason:content===null?'CONTENT_UNAVAILABLE':null}});if(content===null)addWarning('Deep Research publication observed; report body unavailable.');
       }
       if(!research.size)addWarning('Deep Research report body unavailable in the selected branch; incomplete report not fabricated.');
       docs.push(...research.values());
@@ -586,23 +586,22 @@
       const ack=next.metadata?.canvas;
       if(!ack||ack.is_failure===true||typeof ack.textdoc_id!=='string'||!ack.textdoc_id||ack.textdoc_id.length>240)continue;
       const data=parseDocumentJSON(msg.content?.text??(msg.content?.parts?.length===1?msg.content.parts[0]:null));
-      if(!data)continue;
       const id=ack.textdoc_id,old=canvas.get(id);
-      let body=null,title=String(data.name||ack.title||old?.title||'Canvas document');
-      if(msg.recipient==='canmore.create_textdoc'&&typeof data.content==='string')body=data.content;
-      else if(old&&Array.isArray(data.updates)&&data.updates.length<=100){
+      let body=null,title=String(data?.name||ack.title||old?.title||'Canvas document');
+      if(msg.recipient==='canmore.create_textdoc'&&typeof data?.content==='string')body=data.content;
+      else if(old&&Array.isArray(data?.updates)&&data.updates.length<=100){
         body=old.content;
         for(const u of data.updates){body=canvasReplacement(body,u);if(body===null||body.length>8*1024*1024){body=null;break;}}
       }
       if(body===null||body.length>8*1024*1024){
         addWarning('Canvas revision unavailable or uses an unsupported edit pattern; prior document versions retained.');
-        canvas.delete(id);canvasInTurn.delete(id);continue;
+        body=null;canvas.delete(id);
       }
-      const contentType=typeof data.type==='string'?data.type:old?.contentType||null;
-      const doc={kind:'Canvas document',title,content:body,node:n,providerDocumentId:id,documentKind:'canvas',format:contentType==='document'?'markdown':'source',contentType};
-      canvas.set(id,doc);canvasInTurn.set(id,doc);
+      const contentType=typeof data?.type==='string'?data.type:old?.contentType||null;
+      const doc={kind:'Canvas document',title,content:body,node:n,providerDocumentId:id,documentKind:'canvas',format:contentType==='document'?'markdown':'source',contentType,nativeEvidence:{providerRevision:null,representation:body===null?'metadata_only':msg.recipient==='canmore.create_textdoc'?'observed_text':'reconstructed_text',original:'not_implemented',reason:body===null?'UNSUPPORTED_REVISION':null}};
+      if(body!==null)canvas.set(id,doc);canvasInTurn.push(doc);
     }
-    docs.push(...canvasInTurn.values());
+    docs.push(...canvasInTurn);
     return docs;
   }
 
@@ -632,9 +631,9 @@
     const canvas=new Map();let turn=[],turnStart=0;
     const flushDocuments=()=>{
       for(const doc of turnDocuments(turn,canvas,addWarning)){
-        const block=documentBlock(doc.kind,doc.content,doc.title);
+        const block=documentBlock(doc.kind,doc.content===null?F().NATIVE_DOCUMENT_NOTICE:doc.content,doc.title);
         const prior=messages.slice(turnStart).reverse().find(x=>x.role==='assistant'&&!x.selectionOnly);
-        const part={type:'native_document',kind:doc.documentKind,providerDocumentId:doc.providerDocumentId,title:doc.title||doc.kind,format:doc.format,text:doc.content,contentType:doc.contentType||null,observationId:doc.node?.id||null};
+        const part={type:'native_document',kind:doc.documentKind,providerDocumentId:doc.providerDocumentId,title:doc.title||doc.kind,format:doc.format,text:doc.content,contentType:doc.contentType||null,observationId:doc.node?.id||null,nativeEvidence:doc.nativeEvidence};
         if(prior){
           if(!prior.structuredBlocks)prior.structuredBlocks=[{type:'markdown',text:prior.textContent??prior.content}];
           prior.structuredBlocks.push(part);

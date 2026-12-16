@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.13.3 (0.2.2.70) - Native Documents
+
+- Separate evidence-backed native document type declarations from per-type adapter identity, representation and original-acquisition implementation. Known type can have no acquisition implementation; unresearched type remains unknown.
+- Recognize uniquely paired successful Claude Artifact publish/edit observations on the selected path with exact opaque version and independent placement. Preserve metadata-only sections when a verified body cannot be acquired; no guessed endpoints, raw tool-path retrieval or original claims.
+- Preserve existing inline Artifact, ChatGPT Writing/Canvas/Research representations with explicit observed/reconstructed evidence; acknowledged missing or ambiguous body represented separately. Keep selection identity sensitive to native revisions, ordinary file scope independent, and portable CSD/MD/HTML truthful. No new UI/legacy engine or storage path.
+- Record scoped independent native capture coverage, retain earlier CSD compatibility, advance normalizer stamps. QA-0037 targets type knowledge, observation, portable rendering and selected scope; exact native original retrieval and full history remain open. No Store release.
+
 ## v0.2.2 rev.12.13.2.7 (0.2.2.69) - Vault interaction / Writer recovery
 
 - Use one root-qualified Enrollment presentation for both retained monitor controllers and all service surfaces. Detached/unverified settings show an explicit disabled placeholder; a different parked root receives a separate conservative draft without modifying the original checkpoint. Matching root restores its exact policy. Scope options remain provider capability-derived.

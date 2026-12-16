@@ -48,7 +48,7 @@
   };
   root.CAEProviderCapabilityDeclarations ||= Object.create(null);
   root.CAEProviderCapabilityEvidence ||= Object.create(null);
-  root.CAEProviderCapabilityDeclarations.chatgpt=freeze({schema:'cae.provider-capabilities.v1',provider:'chatgpt',features});
+  root.CAEProviderCapabilityDeclarations.chatgpt=freeze({schema:'cae.provider-capabilities.v1',provider:'chatgpt',features,native_document_types:{canvas:{presence:'observed',evidence:['CG-NATIVE-DOCUMENTS']}, writing_block:{presence:'observed',evidence:['CG-NATIVE-DOCUMENTS']}, research_report:{presence:'observed',evidence:['CG-NATIVE-DOCUMENTS']}},native_document_acquisition:{canvas:{identify:'implemented',representation:'implemented',original:'not_implemented'}, writing_block:{identify:'implemented',representation:'implemented',original:'not_implemented'}, research_report:{identify:'implemented',representation:'implemented',original:'not_implemented'}}});
   root.CAEProviderCapabilityEvidence.chatgpt=freeze(evidence);
   if(typeof module!=='undefined'&&module.exports)module.exports={declaration:root.CAEProviderCapabilityDeclarations.chatgpt,evidence:root.CAEProviderCapabilityEvidence.chatgpt};
 })(typeof globalThis==='object'?globalThis:this);

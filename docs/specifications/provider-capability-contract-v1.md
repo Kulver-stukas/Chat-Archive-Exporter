@@ -265,3 +265,12 @@ Acceptance of a real adapter remains subject to host/permission review, appropri
 ## Dialogue coverage and revision policy (rev.12.9)
 
 [Dialogue coverage contract v1](dialogue-coverage-v1.md) defines the mandatory prompt/answer core, independent optional evidence, current/partial status semantics and preservation rules. No new capability IDs or permission grants.
+
+### Native document type knowledge and acquisition (rev.12.13.3)
+
+The provider declaration optionally carries two independent maps. These are additive v1 fields, neither a new provider operation nor authorization to request an original:
+
+- `native_document_types[kind] = {presence: "observed", evidence: [...]}`: evidence-backed knowledge that a native type exists. Evidence is registered with the declaration; absence means unknown, never unsupported. A research declaration may name a type without a runtime adapter, or without any acquisition entry.
+- `native_document_acquisition[kind] = {identify, representation, original}`: current adapter implementation status, not per-instance coverage or permission. `identify` and `representation` can be implemented, not_implemented or unknown. Identity implementation requires a registered actual `observeConversation` hook; representation requires identity and existing `resources.native_documents` implementation. In this revision original is only not_implemented/unknown; a future scoped retrieval contract must admit it separately. A known type with no acquisition row defaults to not_implemented; an unknown type defaults to unknown.
+
+An implemented representation may cover only known source shapes. It does not assert complete document inventory, history, exact bytes, or readiness for a given instance. Existing capability feature, context checks, resource authorization and scope remain authoritative. No generic provider/type switch and no inference of executable capabilities from research alone. Installed ChatGPT: canvas, writing_block, research_report; Claude: artifact. Other providers follow the same approach on their research/adapter admission schedule.

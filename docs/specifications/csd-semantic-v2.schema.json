@@ -139,6 +139,37 @@
             "reported_complete",
             "excluded"
           ]
+        },
+        "nativeDocuments": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observedPlacements",
+            "metadataOnly",
+            "represented",
+            "inventoryComplete",
+            "originalsVerified"
+          ],
+          "properties": {
+            "observedPlacements": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "metadataOnly": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "represented": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inventoryComplete": {
+              "type": "null"
+            },
+            "originalsVerified": {
+              "type": "null"
+            }
+          }
         }
       }
     },
@@ -268,6 +299,48 @@
           },
           "revisionId": {
             "$ref": "#/$defs/address"
+          },
+          "nativeEvidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "providerRevision",
+              "representation",
+              "original",
+              "reason"
+            ],
+            "properties": {
+              "providerRevision": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "representation": {
+                "enum": [
+                  "observed_text",
+                  "reconstructed_text",
+                  "metadata_only"
+                ]
+              },
+              "original": {
+                "enum": [
+                  "not_implemented",
+                  "not_requested",
+                  "unknown"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  null,
+                  "RETRIEVAL_NOT_IMPLEMENTED",
+                  "CONTENT_UNAVAILABLE",
+                  "UNSUPPORTED_REVISION"
+                ]
+              }
+            }
           }
         }
       }

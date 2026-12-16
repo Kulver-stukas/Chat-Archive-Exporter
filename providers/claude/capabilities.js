@@ -47,7 +47,7 @@
   };
   root.CAEProviderCapabilityDeclarations ||= Object.create(null);
   root.CAEProviderCapabilityEvidence ||= Object.create(null);
-  root.CAEProviderCapabilityDeclarations.claude=freeze({schema:'cae.provider-capabilities.v1',provider:'claude',features});
+  root.CAEProviderCapabilityDeclarations.claude=freeze({schema:'cae.provider-capabilities.v1',provider:'claude',features,native_document_types:{artifact:{presence:'observed',evidence:['CL-CONVERSATION-DOCUMENTS']}},native_document_acquisition:{artifact:{identify:'implemented',representation:'implemented',original:'not_implemented'}}});
   root.CAEProviderCapabilityEvidence.claude=freeze(evidence);
   if(typeof module!=='undefined'&&module.exports)module.exports={declaration:root.CAEProviderCapabilityDeclarations.claude,evidence:root.CAEProviderCapabilityEvidence.claude};
 })(typeof globalThis==='object'?globalThis:this);

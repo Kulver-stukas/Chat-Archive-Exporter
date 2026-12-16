@@ -60,3 +60,11 @@ Use inert fallbacks at the original occurrence. Local readers may reconstruct co
 ## Required evidence
 
 The [GEM-A4 acceptance matrix](../../tests/fixtures/gem-a4/README.md) extends G07. Run **GEM-A4.14** through the common registered storage boundary and **GEM-A4.15** on an independently reopened v3 test root. Both include owner/share isolation in both orders. Record source fixture checks, product results and [RES-0007B field evidence](../research/RES-0007B-gem-a4-owner-share.md) separately. No live provider is needed for deterministic tests. A dataset check alone cannot close either milestone.
+
+### rev.12.13.3: observed publication without acquired body
+
+An admitted `native_document` section may carry `nativeEvidence` with `providerRevision` (opaque exact source token or null), `representation` (observed_text, reconstructed_text, metadata_only), `original` (not_implemented, not_requested, unknown) and `reason` (null for text; RETRIEVAL_NOT_IMPLEMENTED, CONTENT_UNAVAILABLE or UNSUPPORTED_REVISION for a metadata-only section). No body/children is permitted for metadata_only, and this section is not an attachment/companion transfer. Missing body is never replaced with fabricated document text. Portable Markdown explicitly marks the missing body; HTML displays the evidence and JSON retains the typed section. The notice belongs to the export representation, not the source document.
+
+Known provider ID, type and workspace establish logical identity; an exact observed revision token establishes revision identity independently of placement. Distinct observed placements of the same token retain distinct occurrence addresses. If no token is exposed, retain occurrence-derived revision evidence; do not infer equality, completeness, sequence by lexicographic order, or current viewer equivalence. Selected projection admits only selected text owners; file-only selections do not include these sections. Independent file references remain independent.
+
+Optional `capture.nativeDocuments` records observedPlacements, represented, metadataOnly, inventoryComplete=null, originalsVerified=null. It is validated against the projected section set. Counts are placements, not unique documents or versions. Older semantic-v2 documents lacking the field remain readable. Native publication presence never proves successful exact-version original acquisition.

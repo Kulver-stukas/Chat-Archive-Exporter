@@ -30,11 +30,30 @@
  function validateDeclaration(input,registration={}){
   const errors=[],unknownFeatures=[],error=(code,path)=>errors.push({code,path});let d;
   try{d=json(input);}catch{error('INVALID_JSON','');return {ok:false,errors,unknownFeatures,declaration:null};}
-  if(!record(d)||!keys(d,['schema','provider','features','extensions']))error('INVALID_ENVELOPE','');
+  if(!record(d)||!keys(d,['schema','provider','features','extensions','native_document_types','native_document_acquisition']))error('INVALID_ENVELOPE','');
   if(d?.schema!==SCHEMA)error('UNKNOWN_SCHEMA','schema');
   if(typeof d?.provider!=='string'||!providerPattern.test(d.provider)||registration.provider!==undefined&&registration.provider!==d.provider)error('PROVIDER_MISMATCH','provider');
   if(!names(d?.features,512,featurePattern))error('INVALID_FEATURES','features');
   if(own(d,'extensions')&&!names(d.extensions,64,/^x\.[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/))error('INVALID_EXTENSIONS','extensions');
+  // Type knowledge is non-executable provider evidence. An acquisition row
+  // is an independent adapter implementation fact, never a grant or proof of bytes.
+  if(errors.length)return {ok:false,errors,unknownFeatures,declaration:null};
+  const types=d.native_document_types,acquisition=d.native_document_acquisition;
+  if(own(d,'native_document_types')){
+   if(!names(types,128,namePattern))error('INVALID_DOCUMENT_TYPES','native_document_types');
+   else for(const [kind,t] of Object.entries(types)){
+    const p='native_document_types.'+kind;
+    if(!record(t)||!keys(t,['presence','evidence'])||t.presence!=='observed'||!Array.isArray(t.evidence)||!t.evidence.length||t.evidence.length>32||new Set(t.evidence).size!==t.evidence.length||t.evidence.some(e=>typeof e!=='string'||!evidencePattern.test(e)||!own(registration.evidence,e)))error('INVALID_DOCUMENT_TYPE_EVIDENCE',p);
+   }
+  }
+  if(own(d,'native_document_acquisition')){
+   if(!names(acquisition,128,namePattern))error('INVALID_DOCUMENT_ACQUISITION','native_document_acquisition');
+   else for(const [kind,a] of Object.entries(acquisition)){
+    const p='native_document_acquisition.'+kind,states=['implemented','not_implemented','unknown'];
+    if(!own(types,kind)||!record(a)||!keys(a,['identify','representation','original'])||!states.includes(a.identify)||!states.includes(a.representation)||!['not_implemented','unknown'].includes(a.original))error('INVALID_DOCUMENT_ACQUISITION',p);
+    else if(a.identify==='implemented'&&!registration.operations?.includes('observeConversation')||a.representation==='implemented'&&(a.identify!=='implemented'||d.features?.['resources.native_documents']?.support!=='implemented'))error('DOCUMENT_ACQUISITION_HOOK_UNREGISTERED',p);
+   }
+  }
   if(errors.length)return {ok:false,errors,unknownFeatures,declaration:null};
   const features=catalog();
   for(const [id,f]of Object.entries(d.features)){
@@ -76,8 +95,9 @@
   return {ok:true,errors,unknownFeatures:freeze(unknownFeatures),declaration:d};
  }
  function normalize(d,registration){const r=validateDeclaration(d,registration);if(!r.ok)throw Object.assign(fail('CAPABILITY_DECLARATION_INVALID','Invalid capability declaration: '+r.errors.map(e=>e.code+' ('+e.path+')').join(', ')),{errors:r.errors});return r.declaration;}
+ function nativeDocumentType(d,kind){requireAdmitted(d);const t=own(d.native_document_types,kind)?d.native_document_types[kind]:null;return freeze({presence:t?'observed':'unknown',evidence:t?[...t.evidence]:[],acquisition:own(d.native_document_acquisition,kind)?{...d.native_document_acquisition[kind]}:{identify:t?'not_implemented':'unknown',representation:t?'not_implemented':'unknown',original:t?'not_implemented':'unknown'}});}
  function requireAdmitted(d){if(!admitted.has(d))throw fail('CAPABILITY_DECLARATION_INVALID','An admitted capability declaration is required.');}
- function validateHooks(d,implementation){requireAdmitted(d);for(const [id,f]of Object.entries(d.features)){const def=catalog()[id];if(f.support!=='implemented'||!def||(def.hooks||[]).length===0)continue;if(!def.hooks.some(group=>group.every(op=>admitted.get(d).operations.includes(op)&&typeof implementation?.[op]==='function')))throw fail('CAPABILITY_HOOK_UNAVAILABLE','Capability implementation hook unavailable: '+id);}return true;}
+ function validateHooks(d,implementation){requireAdmitted(d);for(const [id,f]of Object.entries(d.features)){const def=catalog()[id];if(f.support!=='implemented'||!def||(def.hooks||[]).length===0)continue;if(!def.hooks.some(group=>group.every(op=>admitted.get(d).operations.includes(op)&&typeof implementation?.[op]==='function')))throw fail('CAPABILITY_HOOK_UNAVAILABLE','Capability implementation hook unavailable: '+id);}for(const [kind,a] of Object.entries(d.native_document_acquisition||{}))if(a.identify==='implemented'&&typeof implementation?.observeConversation!=='function')throw fail('CAPABILITY_HOOK_UNAVAILABLE','Native document identity hook unavailable: '+kind);return true;}
  function sameContext(a,b){return !!a&&!!b&&a.provider===b.provider&&a.account_id===b.account_id&&a.context_epoch===b.context_epoch;}
  function observationError(error){
   const c=error?.code,s=error?.httpStatus;
@@ -179,6 +199,6 @@
  function compatibilityFlags(d,flags={}){requireAdmitted(d);const out={};for(const [name,value]of Object.entries(flags)){if(!own(legacyMap,name)||typeof value!=='boolean')throw fail('CAPABILITY_COMPATIBILITY_INVALID','Unknown compatibility flag.');out[name]=value&&legacyMap[name].every(id=>d.features[id]?.support==='implemented');}return freeze(out);}
  // Availability is a compatibility projection, not support or authorization.
  function compatibilityAvailability(f){return f?.support==='unsupported'?'unsupported':f?.support==='not_implemented'?'not_implemented':f?.support!=='implemented'?'unknown':f.readiness==='restricted'?'plan_restricted':f.readiness==='ready'?'available':'unknown';}
- const api=Object.freeze({SCHEMA,EFFECTIVE_SCHEMA,POLICY_SCHEMA,support,coverage,readiness,normalize,validateDeclaration,validateHooks,resolve,sameContext,observationError,assertOptions,normalizePolicy,evaluatePolicy,compatibilityFlags,compatibilityAvailability});
+ const api=Object.freeze({SCHEMA,EFFECTIVE_SCHEMA,POLICY_SCHEMA,support,coverage,readiness,normalize,validateDeclaration,validateHooks,nativeDocumentType,resolve,sameContext,observationError,assertOptions,normalizePolicy,evaluatePolicy,compatibilityFlags,compatibilityAvailability});
  root.CAECapabilities=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

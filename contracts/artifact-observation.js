@@ -75,6 +75,14 @@
  }
  function pushSourceFragment(values,ordinal,disposition,reason,label){if(values.length>=MAX_FRAGMENTS)fail('Source fragment record limit.','OBSERVATION_LIMIT');values.push(sourceFragment(ordinal,disposition,reason,label));}
  const hasSourceGap=values=>Array.isArray(values)&&values.some(v=>v.disposition!=='excluded');
- const api=Object.freeze({SCHEMA,MAX_JSON,dimensions,identity,sameIdentity,canonical,digest,make,validate,requireKnown,parse,serialize,editTitle,FRAGMENT,FRAGMENT_LINK,FRAGMENT_NOTICE,MAX_FRAGMENTS,fixtureLabel,sourceFragment,pushSourceFragment,validateSourceFragments,hasSourceGap});
+ // An observed placement may have no acquired body. Provider revision tokens
+ // are opaque and never compared/sorted; a representation is not an original.
+ const NATIVE_DOCUMENT_NOTICE='[Native document content unavailable; metadata only.]';
+ function nativeDocumentEvidence(v){
+  if(!keys(v,['providerRevision','representation','original','reason'])||v.providerRevision!==null&&!opaque(v.providerRevision)||!['observed_text','reconstructed_text','metadata_only'].includes(v.representation)||!['not_implemented','not_requested','unknown'].includes(v.original))fail('Invalid native document evidence.');
+  if(v.representation==='metadata_only'?!['RETRIEVAL_NOT_IMPLEMENTED','CONTENT_UNAVAILABLE','UNSUPPORTED_REVISION'].includes(v.reason):v.reason!==null)fail('Invalid native document representation reason.');
+  return {providerRevision:v.providerRevision,representation:v.representation,original:v.original,reason:v.reason};
+ }
+ const api=Object.freeze({nativeDocumentEvidence,NATIVE_DOCUMENT_NOTICE,SCHEMA,MAX_JSON,dimensions,identity,sameIdentity,canonical,digest,make,validate,requireKnown,parse,serialize,editTitle,FRAGMENT,FRAGMENT_LINK,FRAGMENT_NOTICE,MAX_FRAGMENTS,fixtureLabel,sourceFragment,pushSourceFragment,validateSourceFragments,hasSourceGap});
  root.CAEArtifactObservation=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
