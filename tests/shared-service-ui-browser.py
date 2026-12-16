@@ -17,7 +17,14 @@ with sync_playwright() as p:
    width=370 if surface=='popup' else 320 if surface=='panel' else 620
    page=b.new_page(viewport={'width':width,'height':900},color_scheme='dark');page.set_default_timeout(8000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    raw=(root/(surface+'.html')).read_text();scripts=re.findall(r'<script\s+src="([^"]+)"',raw)
-   page.set_content(re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>','',raw,flags=re.S));page.add_style_tag(content=(root/'styles.css').read_text())
+   html=re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>','',raw,flags=re.S)
+   if surface=="options":
+    # Standalone Settings intentionally has no workspace; use the verified source tab.
+    tab_id=11 if provider=="chatgpt" else 1
+    page.route("https://cae.test/**",lambda route:route.fulfill(body=html,content_type="text/html") if route.request.is_navigation_request() else route.fulfill(status=404,body=""))
+    page.goto(f"https://cae.test/options.html?tab={tab_id}#settings")
+   else:page.set_content(html)
+   page.add_style_tag(content=(root/"styles.css").read_text())
    page.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text() if provider=='chatgpt' else claude)
    if provider=='claude':page.add_script_tag(content=patch)
    page.evaluate('(m)=>{chrome.runtime.getManifest=()=>m;if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-4ccc-8ddd-"+String(Math.random()).slice(2,14);}',manifest)
@@ -28,7 +35,8 @@ with sync_playwright() as p:
    if provider=='claude':page.evaluate("""()=>{const original=CAEProviderStorageProfiles.claude,h={name:'Fixture Vault'};CAEProviderStorageProfiles.claude={...original,writer:()=>({restoreWorkspaceDirectory:async()=>h,restoreDirectory:async()=>h,permissionState:async()=>({state:'granted'})})};ChatArchiveVaultDiagnostics.appendFor=async()=>{};}""")
    else:page.evaluate("""()=>{ChatArchiveVaultDiagnostics.appendFor=async()=>{};__ui.sync={enabled:true,status:'idle',scope:'active',enrollment:'tracked_and_new',sources:false};CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};ChatArchiveVaultOnboarding={...ChatArchiveVaultOnboarding,inspect:async()=>({state:'v2',legacy_state:'absent'})};}""")
    page.add_script_tag(content=(root/'panel.js').read_text())
-   page.wait_for_function("document.querySelector('#scope').textContent.includes('"+('Test workspace' if provider=='chatgpt' else 'Fixture User')+"')")
+   try:page.wait_for_function("document.querySelector('#scope').textContent.includes('"+('Test workspace' if provider=='chatgpt' else 'Fixture User')+"')")
+   except Exception as exc:raise AssertionError((provider,surface,page.locator('#scope').inner_text(),errors)) from exc
    if page.evaluate("document.body.dataset.uiView")!='settings':page.locator('#openSettings').click()
    page.wait_for_function("document.body.dataset.uiView==='settings' && document.querySelector('.version').textContent.length>0")
    page.wait_for_function("!document.querySelector('#syncEnabled').disabled")
