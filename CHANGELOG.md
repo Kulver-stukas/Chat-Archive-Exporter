@@ -1,3 +1,8 @@
+## v0.2.2 rev.12.13.2.3 (0.2.2.65) - Vault confirmation dialog
+
+- Replace browser JavaScript Change/Disconnect confirmation with a shared in-extension modal on ChatGPT and Claude. The confirm click invokes the actual directory picker directly; Cancel/Escape and picker AbortError keep the current binding. Preserve native folder/permission prompts and writer admission.
+- QA-0036 .64 field handoff PARTIAL/MIXED. ZIP CRC verified; Claude catalog-only original unavailable is reported honestly. The remaining root attribution, live inventory/configuration, first activation and Settings Apply CI issues are separate open gates. Targeted dialog increment only; no Store release.
+
 ## v0.2.2 rev.12.13.2.2 (0.2.2.64) - Vault lifecycle / Common UI state
 
 - Common Current session state with independent text/file exclusions, verified restore and persistent stale review; preserve immutable accepted intents.

@@ -1125,7 +1125,7 @@ function startLegacyPanel() {
   async function disconnectVault(){
     const dir=state.directory,account=state.scope?.accountId,context=contextGeneration;
     const check=()=>{if(!dir||!account||state.directory!==dir||context!==contextGeneration||!providers.verified(state.scope,account)||state.currentContextPending||vaultBindingActive()||state.busy||manualSubmitting||state.librarySubmitting)throw Error('Pause monitoring and finish pending operations before disconnecting.');};
-    check();if(!window.confirm('Disconnect Vault for this workspace? Archive files and any retained captures will stay with the original folder. Unresolved receipts are not deleted.'))return;
+    check();if(!await CAEUIVaultDialog.confirm({kind:'disconnect',folder:dir.name,workspace:'ChatGPT · '+(state.scope.display||account),perform:()=>{check();return true;}}))return;
     await globalThis.CAEVaultAccess.disconnect(legacyVault,account,dir,{check,assertIdle:()=>assertVaultIdle(account)});
     if(context!==contextGeneration||state.scope?.accountId!==account)return;
     state.directory=null;state.chatVaultEvidence=null;state.chatVaultAt=0;state.vaultPermission='no_handle';holderReadyKey='';holderReadyAt=0;restored=null;restoreChecked=null;
@@ -1136,10 +1136,13 @@ function startLegacyPanel() {
     const active=vaultBindingActive(),previous=state.directory,account=providers.verified(state.scope)&&!state.currentContextPending?state.scope.accountId:null,context=contextGeneration;
     if(active&&!canReselectVault())throw Error('Pause active jobs before changing the Vault. Reselection is available when access needs repair.');
     if(SURFACE==='popup'){openPanel('settings');return;}
-    if(typeof window.showDirectoryPicker!=='function')throw Error('Directory picker unavailable. Open persistent Settings in a tab.');
-    if(previous&&!active&&!window.confirm('Change Vault for this workspace? Existing archive files stay in their original folder.'))return;
-    const dir=await window.showDirectoryPicker({id:'chat-archive-exporter-vault',mode:'readwrite'});
     const stillHere=()=>context===contextGeneration&&(!account||providers.verified(state.scope,account)&&!state.currentContextPending);
+    const pick=()=>{
+      if(!stillHere()||state.directory!==previous||vaultBindingActive()!==active||active&&!canReselectVault()||state.busy||manualSubmitting||state.librarySubmitting)throw Error('Workspace or active jobs changed. Review Vault settings again.');
+      return CAEUIVaultDialog.pickDirectory();
+    };
+    const dir=previous&&!active?await CAEUIVaultDialog.confirm({kind:'change',folder:previous.name,workspace:'ChatGPT · '+(state.scope?.display||account||''),perform:pick}):await pick();
+    if(!dir){if(stillHere())status('Vault selection cancelled. Existing binding unchanged.');return;}
     if(!stillHere())throw Error('Workspace changed during the folder picker. No binding was changed.');
     if(active||vaultBindingActive()){
       if(!account||!previous)throw Error('Verify the original workspace before repairing an active Vault.');

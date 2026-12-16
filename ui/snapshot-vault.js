@@ -56,16 +56,22 @@
    // directory can be repaired. A remembered candidate has no write authority.
    const previous=dir,original=previous&&(pinned()||!jobKnown||monitorActive()==null||repairNeeded())?previous:null;
    if(pick&&pinned()&&!repairNeeded())throw Error('Pause monitoring and stop active jobs before changing the Vault.');
-   if(pick&&previous&&!original&&!window.confirm('Change Vault for this workspace? Existing archive files stay in their original folder.'))return;
    let h=dir||candidate;const action=pick?'pick':root.CAEVaultAccess.reconnectAction({dir,candidate,permission});
-   root.ChatArchiveVaultDiagnostics?.appendFor(descriptor.id,c.scope.accountId,'ui_vault_recovery',{panel:permission,stage:action}).catch(()=>{});
-   repairing=true;generation++;controls();
+   let started=false;
+   const begin=()=>{
+    assert(c);if(repairing||dir!==previous||pick&&(pinned()&&!repairNeeded()||!!original!==!!(previous&&(pinned()||!jobKnown||monitorActive()==null||repairNeeded()))))throw Error('Workspace or active jobs changed. Review Vault settings again.');
+    repairing=true;started=true;generation++;controls();
+    root.ChatArchiveVaultDiagnostics?.appendFor(descriptor.id,c.scope.accountId,'ui_vault_recovery',{panel:permission,stage:action}).catch(()=>{});
+   };
+   const chooseFolder=()=>{begin();return root.CAEUIVaultDialog.pickDirectory();};
    try{
-    if(pick){if(typeof showDirectoryPicker!=='function')throw Error('Folder picker unavailable. Open persistent Settings.');h=await showDirectoryPicker({mode:'readwrite',id:'chat-archive-exporter-vault'});}
-    else if(action==='grant')await root.CAEVaultAccess.grant(V,h);
+    if(pick){
+     h=previous&&!original?await root.CAEUIVaultDialog.confirm({kind:'change',folder:previous.name,workspace:(descriptor.label||descriptor.id)+' · '+(c.scope.display||c.scope.accountId),perform:chooseFolder}):await chooseFolder();
+     if(!h){assert(c);status('Vault selection cancelled. Existing binding unchanged.');return;}
+    }else{begin();if(action==='grant')await root.CAEVaultAccess.grant(V,h);}
     assert(c);const result=await completeBinding(c,h,pick?original:previous,action==='repair',previous);
     status(result?.failures?.length?'Vault permission granted; background recovery incomplete. See Access Diagnostics.':'Vault access verified; accepted jobs may resume.');
-   }finally{repairing=false;await refresh().catch(()=>{});controls();}
+   }finally{if(started){repairing=false;await refresh().catch(()=>{});controls();}}
    if(c.epoch===context().epoch&&!original&&h!==previous)onBindingChange?.();
   }
   async function choose(){return change(true);}
@@ -75,10 +81,12 @@
   const button=(id,fn)=>$(id)?.addEventListener('click',()=>Promise.resolve().then(fn).catch(e=>status(String(e.message||e))));
   async function bound(fn){const c=context(),h=dir;if(!h||permission!=='granted'||!c.scope||repairing)throw Error('Verified Vault access required.');await verify();assert(c);const result=await fn(h,c.scope.accountId,c);await verify();assert(c);if(dir!==h)throw Error('Vault changed.');return result;}
   button('disconnectVault',async()=>{
-   const c=context(),h=dir;assert(c);if(!h||pinned()||!jobKnown||repairing)throw Error('Pause monitoring and finish pending operations first.');
-   if(!window.confirm('Disconnect Vault for this workspace? Archive files will remain in the original folder.'))return;
-   repairing=true;generation++;controls();
-   try{await root.CAEVaultAccess.disconnect(V,c.scope.accountId,h,{check:()=>assert(c),assertIdle:()=>assertVaultIdle(c)});assert(c);dir=null;permission='no_handle';await root.CAEUIState.invalidateVault();onBindingChange?.();status('Vault disconnected. Existing archive files retained.');}finally{repairing=false;await refresh().catch(()=>{});controls();}
+   const c=context(),h=dir;
+   const check=()=>{assert(c);if(!h||dir!==h||pinned()||!jobKnown)throw Error('Pause monitoring and finish pending operations first, or review the changed Vault.');};
+   check();if(repairing)throw Error('Vault connection is in progress.');
+   if(!await root.CAEUIVaultDialog.confirm({kind:'disconnect',folder:h.name,workspace:(descriptor.label||descriptor.id)+' · '+(c.scope.display||c.scope.accountId),perform:()=>{check();if(repairing)throw Error('Vault connection is in progress.');return true;}}))return;
+   check();repairing=true;generation++;controls();
+   try{await root.CAEVaultAccess.disconnect(V,c.scope.accountId,h,{check,assertIdle:()=>assertVaultIdle(c)});assert(c);dir=null;permission='no_handle';await root.CAEUIState.invalidateVault();onBindingChange?.();status('Vault disconnected. Existing archive files retained.');}finally{repairing=false;await refresh().catch(()=>{});controls();}
   });
   button('vaultFolderInfo',()=>{if(dir)status('Selected folder: '+dir.name+'. Open it in your file manager; Chromium does not expose its absolute path or a native Open Folder action.');});
   button('headerReconnect',reconnect);button('pickFolder',choose);button('toolsReconnectVault',reconnect);button('authorizeVault',reconnect);button('quickVault',()=>submit('current'));button('snapshotSettings',()=>submit('configuration'));button('snapshotFull',()=>{fullReview=context().epoch;show('snapshotFullReview',true);});button('snapshotFullConfirm',()=>submit('snapshot'));button('snapshotFullCancel',()=>{fullReview=null;show('snapshotFullReview',false);});button('cancel',async()=>{const shown=displayedJob();if(shown?.destination==='download')downloadJob=await exportCommand('cancel',context(),{jobId:shown.id});else job=await command('CAE_SNAPSHOT_CANCEL',context(),{jobId:job.id});controls();});button('retryManual',async()=>{const shown=displayedJob();if(shown?.destination==='download')downloadJob=await exportCommand('retry',context(),{jobId:shown.id});else job=await command('CAE_SNAPSHOT_RESUME',context(),{jobId:job.id});controls();await refresh();});

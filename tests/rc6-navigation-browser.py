@@ -3,6 +3,9 @@ from pathlib import Path
 import os,re,json
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
+# Keep Vault dialog qualification independent of subsequent navigation assertions.
+import runpy
+runpy.run_path(str(root/'tests/vault-dialog-browser.py'),run_name='__main__')
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CAE_CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
     context=browser.new_context(viewport={'width':420,'height':840})

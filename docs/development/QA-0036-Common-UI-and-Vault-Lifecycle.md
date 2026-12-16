@@ -47,3 +47,8 @@ User's pre-QA observation (runtime .64, 2026-12-15 23:53 UTC): both panels displ
 
 
 Handoff: report per scenario/provider; manifest + SHA256SUMS, original CI identity, read-only transaction and monitor diagnostics before/after, selection counts and sanitized report, screenshots of equivalent states. Distinguish actual provider limitations from UI regression and unknown/unobserved cases. No repeated full currency sweep required. Include UTC chronology and operator-confirmation log (action, provider, old/new root label, intended and actual choice, reverified state); before/after recursive root manifests or sanitized file/hash summaries, current vs parked monitor diagnostics, live/saved configuration provenance, Apply readback, and exact error codes. Redact sensitive content, secrets and private project instructions. Provide one manifest with stable fixture identities, SHA256SUMS and results for C01–C12/subcases; preserve prior handoffs.
+
+
+## Field handoff — 2026-12-16
+
+See [QA-0036 .64 field handoff](QA-0036-handoff-.64.md). PARTIAL / MIXED; direct manual menu operations verified by the maintainer, picker-handoff error distinct from ordinary picker cancellation. On the next dialog implementation, use the in-extension confirmation controls (visible to the tester; operator confirmation when required); keep the native folder/permission protocol above for actual browser/OS dialogs. The tester must not treat a callback/popup timeout alone as a failed Vault mutation. Confirm again only after checking the actual current binding and operator choice. Do not mark C05/C08/C10/C11/C12 globally passed from the manual observation.
