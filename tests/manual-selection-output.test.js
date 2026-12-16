@@ -50,6 +50,35 @@ function unpack(bytes,crc){
   assert.equal(e.calls.filter(c=>c.type==='CAE_ATTACHMENT_START').length,0);
   await runtime.command('CAE_MANUAL_RELEASE',o.requestId);
 
+
+  // QA-0036 C18: explicit per-occurrence exclusion is frozen even across a
+  // pre-capture API cooldown and an actual controller reload; file categories
+  // remain globally enabled. Check delivery, not just the selection summary.
+  e=createEnvironment();o=fixture(e,'job-selected-csd-cooldown-12345');o.documentFormat='json';
+  const delayedChat=e.normalizedChats.get(o.items[0].id);
+  const chosenRows=E.choices(delayedChat,E.DEFAULTS).filter(row=>row.textIds.some(id=>id==='q1'||id==='a1'));
+  o.exportSelection=E.choiceProjection(delayedChat,E.DEFAULTS,new Set(chosenRows.map(row=>row.id)),new Set()).intent;
+  assert.equal(o.exportSelection.uploadedFiles,true);assert.equal(o.exportSelection.generatedFiles,true);
+  assert.deepEqual(o.exportSelection.attachmentIds,[]);assert.deepEqual(o.exportSelection.textMessageIds,['q1','a1']);
+  await e.submit(o);
+  e.failNext(Object.assign(Error('Rate limit'),{code:'API_COOLDOWN',httpStatus:429,retryAfterMs:44000}));
+  j=await e.drain();assert.equal(j.status,'cooldown');
+  const pending=await e.S.get(o.requestId);assert.deepEqual(Array.from(pending.exportSelection.attachmentIds),[]);
+  e.reload();e.advance(80000);j=await e.drain(40);assert.equal(j.status,'download_pending',JSON.stringify(j));
+  const resumed=await e.S.get(o.requestId);
+  assert.deepEqual(Array.from(resumed.exportSelection.attachmentIds),[]);
+  assert.equal(resumed.requested_selection_result.files,'not_requested');assert.equal(resumed.requested_selection_result.text,'complete');
+  assert.equal(resumed.package_partial,false);assert.equal(e.root.children.size,0);
+  assert.equal(e.calls.filter(c=>['CAE_ATTACHMENT_START','CAE_SOURCE_START','CAE_RESOURCE_READ'].includes(c.type)).length,0);
+  runtime=offscreen(e);reply=await runtime.command('CAE_MANUAL_PREPARE',o.requestId);
+  assert(reply.ok,JSON.stringify(reply));assert(reply.result.filename.endsWith('.csd.json'));
+  content=await(await fetch(reply.result.url)).text();
+  const delayedDoc=require('../lib/structured-document').parse(content);
+  assert.deepEqual(delayedDoc.selection.requested.attachmentIds,[]);
+  assert.equal(delayedDoc.sections.filter(s=>s.type==='attachment').length,0);
+  assert(content.includes('CHOSEN QUESTION')&&content.includes('CHOSEN ANSWER')&&!content.includes('PRIVATE UNSELECTED')&&!content.includes('upload.bin')&&!content.includes('generated.txt'));
+  await runtime.command('CAE_MANUAL_RELEASE',o.requestId);
+
   // Real ZIP preserves binary bytes; its only members are selected MD, originals and report.
   e=createEnvironment();o=fixture(e,'job-selected-output-zip-12345');await e.submit(o);j=await e.drain();assert.equal(j.status,'download_pending');
   runtime=offscreen(e);reply=await runtime.command('CAE_MANUAL_PREPARE',o.requestId);
