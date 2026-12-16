@@ -1,0 +1,27 @@
+{
+  "version": "0.2.2.67",
+  "versionName": "0.2.2 rev.12.13.2.5 — Vault access readback",
+  "runtimeCount": 173,
+  "changes": {
+    "lib/vault-access.js": {
+      "rev121324": "ead260d314cb8d3d1a638fa79d569083c558aab46bb7f6eb612d17781b0b7d86",
+      "candidate": "09df641bf71646b95a4b1c6122bff0b9eef04f26bfa641852e8edb4799b31276"
+    },
+    "manifest.json": {
+      "rev121324": "0ad0b623829b3aa11aa088da06c1f6d270e5a2150cc74db7c097b001d61ed4b3",
+      "candidate": "d7ee9c2bf4a11624db0a5ceae2b1b5687e6eb08b680df795c8aa3a399e261915"
+    },
+    "panel.js": {
+      "rev121324": "81a7e1cf381e0752f2ff99c486a255b665322a9a01c3548a2f21359d14c321d4",
+      "candidate": "a5ba282c19ca1d20f08891c6352b64066e8b7ab7ec37c52adb964566219e858e"
+    },
+    "ui/snapshot-vault.js": {
+      "rev121324": "c7d1f273b72128300b13698b8c45a45eb8e883c7c3e58e5b57a49be8b1223e15",
+      "candidate": "276dc631040294d45ae53d2b2d39a6a54e2c1d9b72adaa03ec1a4aaa9ea5f144"
+    },
+    "ui/state.js": {
+      "rev121324": "469109ac9dd75dd3f4564f0e0ac47810d153d558493aa21f850d88bc4b5e13cb",
+      "candidate": "0f04db1f313ed31fad5486eaf29aa3c60a460ee2d71ade6007efae40446ee6e7"
+    }
+  }
+}

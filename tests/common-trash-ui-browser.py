@@ -17,7 +17,7 @@ fixture=r'''provider=>{
  if(old){V=ChatArchiveVault;Object.assign(V,methods);ChatArchiveVaultOnboarding={...ChatArchiveVaultOnboarding,inspect:async()=>({state:'v2',legacy_state:'absent'})};CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};}
  else{V=methods;CAEProviderStorageProfiles.claude={...CAEProviderStorageProfiles.claude,writer:()=>V};}
  ChatArchiveVaultDiagnostics.appendFor=async()=>{};
- const calls=[],jobs=[];window.trashFixture={calls,jobs,ledger,index,account,prefix,epoch,chatId,fileId};
+ const calls=[],jobs=[];window.trashFixture={calls,jobs,ledger,index,account,prefix,epoch,chatId,fileId,writer:V,dir};
  const send=chrome.runtime.sendMessage;
  chrome.runtime.sendMessage=async m=>{
   if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='trash'){
@@ -133,6 +133,22 @@ with sync_playwright() as p:
      page.locator('#moveRestoredConfirm [value=move]').click()
      page.wait_for_function("trashFixture.calls.some(m=>m.action==='submit'&&m.options.action==='move_local')")
      page.wait_for_function("trashFixture.ledger.chats['dddddddd-1111-4222-8333-000000000009'].deletion_evidence==='user_confirmed'")
+   # Permission readback in both real controllers: the persisted directory
+   # can return a fresh handle with a different actual permission state.
+   page.evaluate("""()=>{const f=trashFixture,V=f.writer,old=f.dir;let granted=false;
+     const fresh={name:old.name,isSameEntry:async h=>h===old||h===fresh,requestPermission:async()=>{throw Error('Passive readback requested permission');}};
+     V.permissionState=async h=>({state:h===fresh&&granted?'granted':'prompt'});
+     old.requestPermission=async()=>{throw Error('Passive readback requested permission');};
+     window.readbackReady=()=>{granted=true;V.restoreWorkspaceDirectory=async()=>fresh;chrome.storage.onChanged.fire({[CAEUIState.VAULT_CHANGED]:{newValue:{at:Date.now()}}},'local');};
+     window.readbackLost=()=>{granted=false;window.dispatchEvent(new Event('focus'));};
+     window.dispatchEvent(new Event('focus'));
+   }""")
+   page.wait_for_function("document.querySelector('#vaultBadge').textContent.includes('confirmation required here')")
+   page.evaluate("readbackReady()")
+   page.wait_for_function("document.querySelector('#vaultBadge').textContent.endsWith(' - connected') && document.querySelector('#headerReconnect').classList.contains('hidden')")
+   page.evaluate("readbackLost()")
+   page.wait_for_function("document.querySelector('#vaultBadge').textContent.includes('confirmation required here') && document.querySelector('#headerReconnect').textContent==='Reconnect Vault'")
+   print('PASS:',provider,surface,'passive stored-handle permission readback, grant and revocation',flush=True)
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
    assert not errors,errors
    print('PASS:',provider,surface,'shared scoped Trash, unread behavior, details, selection and worker jobs',flush=True)

@@ -25,15 +25,16 @@
    status,fail:e=>status(e.message),onChange:()=>onChange?.(),onJobsChanged:()=>onCatalog?.()});
   function controls(){const c=context(),bound=!!c.scope&&!!dir&&permission==='granted'&&!repairing,busy=active.has(job?.status);const repair=repairNeeded(),verified=!!c.scope,access=root.CAEUIState.paintVault(document,{dir,candidate,permission,verified,repair,backgroundGranted:monitorState?.()?.enabled===true&&monitorState()?.access?.worker==='granted'&&monitorState()?.access?.offscreen==='granted',surface});txt('folderStatus',access.folderLabel);txt('authorizeVault',access.authorizeLabel);txt('pickFolder',dir&&pinned()&&repair?'Reselect original Vault…':dir?'Change Vault…':'Choose Vault…');$('reconnect')?.classList.toggle('required-action',!verified);$('pickFolder')?.classList.toggle('required-action',!dir||repair);$('toolsReconnectVault')?.classList.toggle('required-action',!bound||repair);for(const id of ['quickVault'])enable(id,!!c.scope&&!!c.scope.currentId&&!busy&&!!dir&&!repairing);for(const id of ['outputFolder','snapshotSettings','snapshotFull','scanVaultIntegrity','reviewWriterClaims','exportWriterClaimsDiagnostics','exportWriterTransactions','downloadManualAudit','exportAccessDiagnostics','copyAccessDiagnostics','downloadLibraryDiagnostics','downloadLibraryCatalog'])enable(id,bound);enable('snapshotSettings',bound&&!busy);enable('snapshotFull',bound&&!busy);enable('reviewReconciliation',bound&&!busy);enable('reloadTrash',bound&&!busy);enable('reconcileWriterReceipts',bound&&!busy);enable('pickFolder',verified&&!repairing&&(!pinned()||repair));txt('vaultChangeHint',pinned()&&!repair?'Pause monitoring and finish or stop pending jobs before changing Vault. Existing files stay in their original location.':'');enable('vaultFolderInfo',!!dir);enable('disconnectVault',verified&&!!dir&&!repairing&&!pinned()&&jobKnown);const actions=$('vaultConnectionActions');if(actions&&actions.dataset.bound!==String(!!dir)){actions.dataset.bound=String(!!dir);actions.open=!dir;}enable('toolsReconnectVault',verified&&!repairing&&!!(dir||candidate));enable('authorizeVault',verified&&!repairing&&!!(dir||candidate));show('authorizeVault',!!candidate&&(!bound||repair));enable('openStableSettings',verified&&surface!=='options');if($('headerReconnect')&&repairing)$('headerReconnect').disabled=true;enable('downloadVaultIntegrity',!!integrity);enable('exportAccessDiagnostics',verified);enable('copyAccessDiagnostics',verified);enable('downloadManualAudit',verified);const shown=displayedJob(),isDownload=shown?.destination==='download',stop=isDownload?shown.active:busy,retry=isDownload?['waiting_for_tab','permission_required','authorization_required','storage_error','error','delivery_uncertain','download_failed','retry_wait'].includes(shown.status):['paused','waiting'].includes(job?.status);root.CAEUIState.paintManual(document,root.CAEUIState.status.manual(shown,{known:isDownload?downloadKnown:jobKnown,format:isDownload?'legacy':'snapshot'}));txt('manualHint',shown?.lastCode||'Accepted jobs continue after the interface closes.');show('cancel',stop);enable('cancel',stop);show('retryManual',retry);enable('retryManual',retry);trash.controls();onChange?.();}
   function reset(){generation++;lifecycleReview=fullReview=null;trash.reset();show('snapshotFullReview',false);$('trashCandidates')?.replaceChildren();enable('moveConfirmedChats',false);scopeKey=null;dir=candidate=null;permission='unknown';accessError=null;jobKnown=false;job=downloadJob=null;downloadKnown=false;integrity=null;reviewed=null;show('writerClaimsConfirm',false);controls();clearTimeout(poll);}
-  async function refresh({readJob=true}={}){
+  async function refresh({readJob=true,reason='refresh'}={}){
    if(repairing)return;const c=context(),g=++generation;if(!c.scope){reset();return;}const a=c.scope.accountId,k=descriptor.id+'|'+a;
    if(scopeKey!==k){job=downloadJob=integrity=reviewed=null;jobKnown=downloadKnown=false;trash.reset();scopeKey=k;}
    let v;try{v=await root.CAEVaultAccess.lookup(V,a);}catch(e){v={dir:null,candidate:null,permission:{state:'error',errorName:e?.name||'Error'}};}
    assert(c);if(g!==generation)return;dir=v.dir;candidate=v.candidate;permission=v.permission.state||'unknown';accessError=v.permission.errorName||null;
-   root.ChatArchiveVaultDiagnostics?.appendFor(descriptor.id,a,'panel_snapshot_access',{panel:permission,panelErrorName:accessError}).catch(()=>{});
+   root.ChatArchiveVaultDiagnostics?.appendFor(descriptor.id,a,'ui_vault_readback_'+surface,{panel:permission,panelErrorName:accessError,stage:reason}).catch(()=>{});
    const previous=job?.status;let next=job,known=jobKnown;let nextDownload=downloadJob,knownDownload=downloadKnown;if(readJob){const results=await Promise.allSettled([command('CAE_SNAPSHOT_STATUS',c),exportCommand('inspect',c)]);known=results[0].status==='fulfilled';if(known)next=results[0].value;knownDownload=results[1].status==='fulfilled';if(knownDownload)nextDownload=results[1].value;}
    assert(c);if(g!==generation)return;job=next;jobKnown=known;downloadJob=nextDownload;downloadKnown=knownDownload;await trash.read();assert(c);if(g!==generation)return;controls();if(active.has(previous)&&known&&!active.has(job?.status))onCatalog?.().catch(()=>{});
    clearTimeout(poll);if(active.has(job?.status)||downloadJob?.active||trash.snapshot().jobs.some(j=>j.active)||!known||!knownDownload)poll=setTimeout(()=>refresh().catch(()=>{}),8000);
+   return permission;
   }
   async function assertVaultIdle(c){
    assert(c);const r=await chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'binding',action:'inspect',options:options(c)});assert(c);
@@ -57,7 +58,7 @@
    const previous=dir,original=previous&&(pinned()||!jobKnown||monitorActive()==null||repairNeeded())?previous:null;
    if(pick&&pinned()&&!repairNeeded())throw Error('Pause monitoring and stop active jobs before changing the Vault.');
    let h=dir||candidate;const action=pick?'pick':root.CAEVaultAccess.reconnectAction({dir,candidate,permission});
-   let started=false;
+   let started=false,completed=false,readbackConfirmed=false,result=null;
    const begin=()=>{
     assert(c);if(repairing||dir!==previous||pick&&(pinned()&&!repairNeeded()||!!original!==!!(previous&&(pinned()||!jobKnown||monitorActive()==null||repairNeeded()))))throw Error('Workspace or active jobs changed. Review Vault settings again.');
     repairing=true;started=true;generation++;controls();
@@ -69,9 +70,9 @@
      h=previous&&!original?await root.CAEUIVaultDialog.confirm({kind:'change',folder:previous.name,workspace:(descriptor.label||descriptor.id)+' · '+(c.scope.display||c.scope.accountId),perform:chooseFolder}):await chooseFolder();
      if(!h){assert(c);status('Vault selection cancelled. Existing binding unchanged.');return;}
     }else{begin();if(action==='grant')await root.CAEVaultAccess.grant(V,h);}
-    assert(c);const result=await completeBinding(c,h,pick?original:previous,action==='repair',previous);
-    status(result?.failures?.length?'Vault permission granted; background recovery incomplete. See Access Diagnostics.':'Vault access verified; accepted jobs may resume.');
-   }finally{if(started){repairing=false;await refresh().catch(()=>{});controls();}}
+    assert(c);result=await completeBinding(c,h,pick?original:previous,action==='repair',previous);completed=true;
+   }finally{if(started){repairing=false;readbackConfirmed=await refresh({reason:'grant_readback'}).catch(()=>null)==='granted';controls();}}
+   if(completed){assert(c);status(!readbackConfirmed||permission!=='granted'?'Vault write access could not be verified here after reconnection. See Access Diagnostics.':result?.failures?.length||repairNeeded()?'Vault permission granted; background recovery incomplete. See Access Diagnostics.':'Vault access verified; accepted jobs may resume.');}
    if(c.epoch===context().epoch&&!original&&h!==previous)onBindingChange?.();
   }
   async function choose(){return change(true);}
@@ -118,8 +119,9 @@
   if($('downloadLibraryDiagnostics'))$('downloadLibraryDiagnostics').title='Latest snapshot resource outcomes and metadata monitor; not a full original-file audit.';
   if($('quickVault'))$('quickVault').title='Save the complete conversation and supported discovered resources to Vault; download filters do not apply.';
   if($('snapshotSettings'))$('snapshotSettings').title='Save configuration and available source metadata without downloading chat bodies.';
-  window.addEventListener('focus',()=>refresh().catch(()=>{}));
-  chrome.storage.onChanged?.addListener((changes,area)=>{const c=context();if(area==='local'&&c.scope&&(Object.hasOwn(changes,'cae.manual-status.v2.'+descriptor.id+'.'+c.scope.accountId)||Object.hasOwn(changes,'cae.workspace-snapshot.v1.'+descriptor.id+'.'+c.scope.accountId)||Object.hasOwn(changes,'cae.trash-jobs.v1')||Object.hasOwn(changes,root.CAEUIState.VAULT_CHANGED))&&!repairing){clearTimeout(poll);poll=setTimeout(()=>refresh().catch(()=>{}),500);}});
+  window.addEventListener('focus',()=>refresh({reason:'focus'}).catch(()=>{}));
+  document.addEventListener?.('visibilitychange',()=>{if(document.visibilityState==='visible')refresh({reason:'visible'}).catch(()=>{});});
+  chrome.storage.onChanged?.addListener((changes,area)=>{const c=context();if(area==='local'&&c.scope&&(Object.hasOwn(changes,'cae.manual-status.v2.'+descriptor.id+'.'+c.scope.accountId)||Object.hasOwn(changes,'cae.workspace-snapshot.v1.'+descriptor.id+'.'+c.scope.accountId)||Object.hasOwn(changes,'cae.trash-jobs.v1')||Object.hasOwn(changes,root.CAEUIState.VAULT_CHANGED))&&!repairing){clearTimeout(poll);poll=setTimeout(()=>refresh({reason:'storage'}).catch(()=>{}),500);}});
   return {refresh,reset,submit,snapshot,controls,readCatalog,readLocalTrash,moveRestored:trash.moveRestored};
  }
  root.CAEUISnapshotVault={attach};

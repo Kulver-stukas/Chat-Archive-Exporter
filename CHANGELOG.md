@@ -1,3 +1,9 @@
+## v0.2.2 rev.12.13.2.5 (0.2.2.67) - Vault access readback
+
+- Re-read the verified durable workspace binding and actual permission on UI focus/visibility and Vault invalidation; keep identical current handle only if the permission agrees. Preserve workspace/root identity and never request browser permission passively.
+- Distinguish local Reconnect Vault from Repair background access when the UI has a grant but retained background work needs recovery. Re-read after explicit confirmation before reporting success; log sanitized per-surface permission readback for field diagnosis.
+- QA-0036 C14: operator-confirmed persistent/temporary browser grants, Settings-to-provider handoff, independent background access. .66 field discrepancy after Allow on every visit remains to be verified on Windows. Targeted increment, no Store release.
+
 ## v0.2.2 rev.12.13.2.4 (0.2.2.66) - UI context isolation
 
 - Open Settings in a source-tab-pinned extension tab; reuse only Settings for the same source/window, then close Side Panel from the worker when Chromium supports it.

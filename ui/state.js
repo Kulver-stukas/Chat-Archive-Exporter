@@ -43,8 +43,8 @@
     const labels={granted:'connected',prompt:backgroundGranted?'background connected; confirm here':'confirmation required here',denied:'access denied',no_handle:'not connected',unsupported:'permission check unavailable',error:'permission check unavailable',unknown:'checking access'};
     return {label:selected?'Vault: '+selected.name+' - '+(!verified?'verify workspace first':dir?permission==='granted'&&repair?'background access needs repair':labels[permission]||'checking access':'connect to this workspace'):'Vault not selected',
       reconnectHidden:!setup&&(!verified&&!selected||verified&&!!dir&&permission==='granted'&&!repair),
-      reconnectLabel:setup?'Set up Vault':dir?'Reconnect Vault':'Connect Vault',reconnectDisabled:!setup&&!verified,
-      reconnectTitle:setup?'Open Vault setup in Settings.':verified?'Connect or restore this selected Vault.':'Verify the provider workspace first.',
+      reconnectLabel:setup?'Set up Vault':dir?permission==='granted'&&repair?'Repair background access':'Reconnect Vault':'Connect Vault',reconnectDisabled:!setup&&!verified,
+      reconnectTitle:setup?'Open Vault setup in Settings.':verified?permission==='granted'&&repair?'The interface has write access; verify and repair background access for this workspace.':'Connect or restore this selected Vault.':'Verify the provider workspace first.',
       folderLabel:dir?'Vault: '+dir.name+' · '+({granted:'write access available',prompt:'browser confirmation required to write; queued work is retained',denied:'write access denied by the browser',error:'permission check failed',unsupported:'File System Access permission API unavailable'}[permission]||'checking access'):candidate?'A saved Vault is available. Connect it to the verified workspace.':'No directory handle selected. Choose the existing Vault to reconnect it.',
       authorizeLabel:!dir?'Connect Vault':permission==='unsupported'?'Reselect original Vault…':permission==='granted'&&repair?'Repair background access…':permission==='error'?'Retry Vault access…':permission==='denied'?'Review Vault access…':'Restore Vault access…'};
   }
