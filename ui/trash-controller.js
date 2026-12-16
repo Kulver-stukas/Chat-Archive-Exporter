@@ -63,7 +63,7 @@
    controls();
   }
   async function read(force=false){
-   const b=scope();if(!b?.dir||b.permission!=='granted'){if(review||seenKey||force)clearList();await refreshJobs();return;}
+   const b=scope();if(!b?.dir||b.permission!=='granted'){generation++;queued=false;clearList(root.CAEUIStrings.t(b?.dir?'trash_permission':'trash_unbound'));await refreshJobs();return;}
    if(busy||reading){queued=queued||force||!scopeSame(b,review?.binding)||b.dir!==review?.binding?.dir;return reading||undefined;}
    if(!force&&review&&current(review.binding)&&Date.now()-lastAt<8000){await refreshJobs();return;}
    const g=generation,previous=review;let readTask;readTask=(async()=>{

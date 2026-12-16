@@ -148,6 +148,15 @@ with sync_playwright() as p:
    page.wait_for_function("document.querySelector('#vaultBadge').textContent.endsWith(' - connected') && document.querySelector('#headerReconnect').classList.contains('hidden')")
    page.evaluate("readbackLost()")
    page.wait_for_function("document.querySelector('#vaultBadge').textContent.includes('confirmation required here') && document.querySelector('#headerReconnect').textContent==='Reconnect Vault'")
+   # A disconnected workspace reaches a terminal no-Vault state. Old lists,
+   # pending selections and destructive controls must not survive the detach.
+   page.evaluate("""()=>{trashFixture.writer.restoreWorkspaceDirectory=async()=>null;chrome.storage.onChanged.fire({[CAEUIState.VAULT_CHANGED]:{newValue:{at:Date.now()}}},'local');}""")
+   page.wait_for_function("document.querySelector('#vaultBadge').textContent.includes('connect to this workspace') || document.querySelector('#vaultBadge').textContent.includes('not selected')")
+   if surface!='popup':
+    page.locator('#openTrash').click()
+    page.wait_for_function("document.querySelector('#trashListStatus').textContent.includes('Connect a Vault to review its local Trash.')")
+    assert page.locator('#trashList li').count()==0
+    assert page.locator('#deleteTrashSelected').is_disabled()
    print('PASS:',provider,surface,'passive stored-handle permission readback, grant and revocation',flush=True)
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
    assert not errors,errors

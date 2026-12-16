@@ -46,7 +46,13 @@
    if(m.type==='CAE_LIBRARY_JOB_START'){t.starts++;t.lib.job={id:'scan',status:'running',active:true,detail:'Scanning files'};return {ok:true,result:structuredClone(t.lib)};}
    if(m.type==='CAE_LIBRARY_JOB_ARCHIVE'){if(t.reject)return {ok:false,error:'Fixture: archive rejected'};t.archives.push(m.options);t.lib.job={id:'archive',status:'running',active:true,detail:'Archiving originals'};return {ok:true,result:structuredClone(t.lib)};}
    if(m.type==='CAE_LIBRARY_JOB_STOP'){t.lib.job={status:'cancelled',active:false,detail:'Stopped'};t.lib.enabled=false;return {ok:true,result:structuredClone(t.lib)};}
-   if(m.type==='CAE_LIBRARY_JOB_MONITOR'){t.lib.enabled=m.enabled;return {ok:true,result:structuredClone(t.lib)};}
+   if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='library'&&m.action==='monitor'){
+    const o=m.options;if(o?.provider!=='chatgpt'||o.account!==t.scope.accountId||o.tabId!==11||typeof o.enabled!=='boolean')return {ok:false,error:'Invalid fixture scope'};
+    if(t.rejectLibraryMonitor)return {ok:false,error:'Fixture: Library monitoring rejected'};
+    t.lib.enabled=o.enabled;return {ok:true,result:structuredClone(t.lib)};
+   }
+   if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='trash'&&m.action==='inspect')return {ok:true,result:[]};
+   if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='binding'&&m.action==='inspect')return {ok:true,result:{schema:'cae.vault-binding-status.v1',allowed:!t.sync.enabled&&!t.lib.enabled,blockers:[]}};
    if(m.type==='CAE_UI_WORKSPACE_HISTORY')return {ok:true,result:t.sharedActivity||null};
    if(m.type==='CAE_VAULT_DIAGNOSTICS')return {ok:true,result:{schema:'fixture',events:[]}};
    if(m.type==='CAE_UI_WIDGET_BIND')t.binds++;
@@ -71,7 +77,7 @@
   }},
   windows:{getCurrent:async()=>({id:1}),onFocusChanged:event(),WINDOW_ID_NONE:-1},
   sidePanel:{open:async x=>t.opens.push(x),close:async x=>t.closes.push(x)}};
- window.ChatArchiveVault={restoreDirectory:async()=>dir,restoreWorkspaceDirectory:async()=>dir,rememberWorkspaceDirectory:async()=>{},rememberDirectory:async()=>{},permissionState:async()=>({state:t.permission}),hasPermission:async(d,ask)=>{if(ask){t.grants++;t.permission='granted';}return t.permission==='granted';}};
+ window.ChatArchiveVault={restoreDirectory:async()=>dir,restoreWorkspaceDirectory:async()=>dir,rememberWorkspaceDirectory:async()=>{},rememberDirectory:async()=>{},verifySameDirectory:async(a,b)=>{if(a!==b)throw Error('Different Vault');return true;},permissionState:async()=>({state:t.permission}),hasPermission:async(d,ask)=>{if(ask){t.grants++;t.permission='granted';}return t.permission==='granted';}};
  window.ChatArchiveManualStore={bind:async()=>{},directory:async()=>dir};window.ChatArchiveLibraryStore={bind:async()=>{},directory:async()=>dir};
  window.close=()=>t.closes.push({popup:true});
 })();

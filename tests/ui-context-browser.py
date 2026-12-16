@@ -31,7 +31,7 @@ with sync_playwright() as p:
                 storage:{local:{get:async k=>({[k]:pref[k]}),set:async x=>Object.assign(pref,x)},onChanged:event()}};
             window.ChatArchiveProviders={legacy:{id:'chatgpt'},resolve:u=>u?.startsWith('https://chatgpt.com/')?{id:'chatgpt',displayName:'ChatGPT'}:u?.startsWith('https://claude.ai/')?{id:'claude',displayName:'Claude'}:null};
         }""",active)
-        for f in ['contracts/status.js','ui/state.js','ui/archive-views.js','ui/provider-shell.js']:
+        for f in ['contracts/ui-strings.js','contracts/status.js','ui/state.js','ui/archive-views.js','ui/provider-shell.js']:
             pg.add_script_tag(path=str(root/f))
         pg.evaluate('CAEProviderShell.start(()=>calls.legacy++)')
         return pg,errors

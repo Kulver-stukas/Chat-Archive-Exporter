@@ -8,7 +8,7 @@ with sync_playwright() as p:
         page=browser.new_page(viewport={'width':390,'height':1000},color_scheme=theme)
         page.set_content('<div id="chats"></div><div id="files"></div>')
         page.add_style_tag(content=(root/'styles.css').read_text())
-        for f in ['contracts/storage-status.js','contracts/status.js','ui/state.js','ui/tree.js']:
+        for f in ['contracts/storage-status.js','contracts/ui-strings.js','contracts/status.js','ui/state.js','ui/tree.js']:
             page.add_script_tag(content=(root/f).read_text())
         page.evaluate('''()=>{const S=CAEStorageStatus, keys=['current','local_edit','file_missing','partial_update','checking','unchecked','saved','size_mismatch','failed']; for(const kind of ['chat','library']){const items=keys.map(key=>({id:key,title:key,statusKey:key}));CAEUITree.render(document.getElementById(kind==='chat'?'chats':'files'),{groups:[{id:'g',name:kind,items,selectableIds:keys}],selected:new Set(),collapsed:new Set(),onSelect:()=>{},onToggle:()=>{},kind});}}''')
         expected={'current':'success','local_edit':'warning','file_missing':'danger','partial_update':'warning','checking':'neutral','unchecked':'neutral','saved':'success','size_mismatch':'warning','failed':'danger'}

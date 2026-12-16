@@ -82,7 +82,7 @@ function startLegacyPanel() {
     const bad=['error','unsupported','denied','no_handle','prompt'];
     const a=state.scope?.accountId;
     return bad.includes(state.vaultPermission)||!!state.sync?.enabled&&(bad.includes(state.sync?.access?.worker)||['permission_required','permission_denied','vault_missing','vault_error','vault_unsupported'].includes(state.sync?.status))||
-      manualJob?.active&&manualJob.accountId===a&&manualJob.destination==='vault'&&manualJob.status==='permission_required'||state.libraryJob?.account_id===a&&state.libraryJob?.job?.status==='permission_required';
+      manualJob?.active&&manualJob.accountId===a&&manualJob.destination==='vault'&&manualJob.status==='permission_required'||state.libraryJob?.account_id===a&&!U.status.historical(state.libraryJob)&&state.libraryJob?.job?.status==='permission_required';
   }
   let onboarding=null, onboardingDir=null, onboardingAccount=null, onboardingAt=0;
   const offeredVaults=new Map();
@@ -894,7 +894,7 @@ function startLegacyPanel() {
   let popupLibraryDraft=null,popupMonitoringApplying=false;
   function quickLibraryDirty(){return SURFACE==='popup'&&!!popupLibraryDraft&&popupLibraryDraft.account===state.scope?.accountId&&popupLibraryDraft?.dir===state.directory&&popupLibraryDraft?.enabled!==!!state.libraryJob?.enabled;}
   function refreshLibraryControls(){
-    const j=state.libraryJob,active=!!j?.job?.active,verified=state.scope?.observed&&state.scope?.accountId===libraryAccount();
+    const raw=state.libraryJob,j=U.status.historical(raw)&&!raw?.enabled&&!raw?.job?.active?null:raw,active=!!j?.job?.active,verified=state.scope?.observed&&state.scope?.accountId===libraryAccount();
     $('libraryStop').disabled=!(active||j?.enabled);
     $('libraryResume').classList.toggle('hidden',!j?.job||!['waiting_for_tab','permission_required','error','retry_wait','cooldown'].includes(j.job.status));
     const pending=pendingRestore();
@@ -918,11 +918,12 @@ function startLegacyPanel() {
     const job=j?.job,saved=state.sharedActivity?.account_id===libraryAccount()?state.sharedActivity.library:null;
     $('refreshLibrary').textContent=state.libraryAccountId===libraryAccount()&&state.library?'Refresh inventory':'Start inventory';
     const useSaved=saved&&!job?.active&&(!job||!job.finished_at||Date.parse(saved.finished_at)>Date.parse(job.finished_at));
-    $('libraryJobStatus').textContent=useSaved?saved.summary:job?U.status.librarySummary(U.status.library(j)):state.library?'Saved inventory loaded.':'No inventory yet. Enable file monitoring or start an inventory.';
+    $('libraryJobStatus').textContent=U.status.historical(raw)&&!j?U.status.librarySummary(U.status.library(raw)):useSaved?saved.summary:job?U.status.librarySummary(U.status.library(j)):state.library?'Saved inventory loaded.':'No inventory yet. Enable file monitoring or start an inventory.';
   }
   function applyLibraryState(j,account){
     if(libraryAccount()!==account)return;
     state.libraryStatusAccount=account;state.libraryJob=j;
+    if(U.status.historical(j))j=null;
     if(!j||j.catalog===null){state.library=null;state.libraryAccountId=null;state.libraryCatalogRevision=-1;renderLibrary();}
     if(j?.catalog){
       state.library=j.catalog;state.libraryAccountId=account;state.libraryCatalogRevision=j.catalog_revision;
@@ -937,7 +938,7 @@ function startLegacyPanel() {
   async function refreshLibraryState(includeCatalog=false,updateAPI=false){
     const account=libraryAccount();if(!account)return;
     if(state.libraryRefresh){await state.libraryRefresh;if(includeCatalog)return refreshLibraryState(true,updateAPI);return;}
-    const context=contextGeneration,dir=state.directory,valid=()=>libraryAccount()===account&&contextGeneration===context;
+    const context=contextGeneration,dir=state.directory,valid=()=>libraryAccount()===account&&contextGeneration===context&&state.directory===dir;
     const operation=(async()=>{
       let j=await syncCommand('CAE_LIBRARY_JOB_STATUS',{accountId:account,withCatalog:includeCatalog});
       if(!valid())return;
@@ -961,12 +962,6 @@ function startLegacyPanel() {
             status(j?.job?.active?'Saved inventory displayed; checking API for updates.':'Saved inventory loaded from Vault.','export/library');
           }else if(updateAPI&&!j?.catalog)status('No saved inventory. Use Start inventory.','export/library');
         }catch(e){if(valid()&&dir===state.directory){state.libraryLoadError=e.message;renderLibrary();if(updateAPI)status(state.library?'Showing saved inventory; update unavailable.':'Could not read the saved inventory: '+e.message,'export/library');}}
-      }
-      if(j?.job?.active||j?.enabled){
-        const bound=await ChatArchiveLibraryStore.directory(account);
-        if(bound&&valid()&&(!state.directory||!await ChatArchiveVault.deadline(bound.isSameEntry(state.directory),5000,'Library Vault identity').catch(()=>false))){
-          state.directory=bound;await refreshVaultStatus();
-        }
       }
       if(valid()){refreshButtons();refreshLibraryControls();}
     })().finally(()=>{if(state.libraryRefresh===operation){state.libraryRefresh=null;if(valid()&&!state.library)renderLibrary();}});
@@ -1062,14 +1057,19 @@ function startLegacyPanel() {
     // A handoff/focus event arriving during a probe must not be swallowed by
     // that older probe. Re-read the verified workspace binding afterwards.
     if(vaultStatusRun){if(!readback)return vaultStatusRun;await vaultStatusRun.catch(()=>{});return refreshVaultStatus(readback);}
-    let dir=state.directory,observed=null;const account=state.scope?.accountId,context=contextGeneration;
+    let dir=state.directory,observed=null,bindingChanged=false;const account=state.scope?.accountId,context=contextGeneration;
     const current=()=>dir===state.directory&&account===state.scope?.accountId&&context===contextGeneration;
     const operation=(async()=>{
       if(readback&&providers.verified(state.scope,account)&&!state.currentContextPending&&!state.busy&&!manualSubmitting&&!state.librarySubmitting&&(!vaultRecoveryRunning||readback==='grant_readback')){
         try{
           const v=await globalThis.CAEVaultAccess.refreshLookup(legacyVault,account,dir);
           if(!current()||state.currentContextPending||state.busy||manualSubmitting||state.librarySubmitting||vaultRecoveryRunning&&readback!=='grant_readback')return;
-          if(v.dir!==dir){state.chatVaultEvidence=null;state.chatVaultAt=0;restored=null;restoreChecked=null;holderReadyKey='';holderReadyAt=0;}
+          bindingChanged=v.dir!==dir&&(!!v.dir!==!!dir||v.dir&&dir&&await globalThis.CAEVaultAccess.compareRoot(legacyVault,dir,v.dir)!=='same');
+          if(!current())return;
+          if(bindingChanged){state.chatVaultEvidence=null;state.chatVaultAt=0;restored=null;restoreChecked=null;holderReadyKey='';holderReadyAt=0;state.sharedActivity=null;
+            state.sync=null;state.syncLoaded=false;state.libraryJob=null;state.library=null;state.libraryAccountId=null;state.libraryCatalogRevision=-1;
+            renderLibrary();U.paintMonitor(document,U.status.monitor(null));}
+
           dir=state.directory=v.dir;state.vaultCandidate=v.candidate;observed=v.permission;
         }catch(e){if(!current())return;observed={state:'error',errorName:connectionCode(e)};log('WARNING: Vault binding readback: '+e.message);}
       }
@@ -1115,7 +1115,7 @@ function startLegacyPanel() {
       if(vaultStatusRun===operation)vaultStatusRun=null;
       uiRefresh();renderOnboarding();if(uiView==='settings')refreshLocalEditPolicy();readTrash().catch(()=>{});
       if(state.mode==='all'&&uiView==='export'&&state.chats.length){renderChats();if(!state.currentContextPending)refreshChatVault().catch(()=>{});}
-      if(!current())refreshVaultStatus().catch(()=>{});
+      if(!current())refreshVaultStatus().catch(()=>{});else if(bindingChanged)Promise.allSettled([refreshSync(true),refreshLibraryState(true),refreshSharedActivity(true)]);
     });
     vaultStatusRun=operation;return operation;
   }
@@ -1135,8 +1135,8 @@ function startLegacyPanel() {
     check();if(!await CAEUIVaultDialog.confirm({kind:'disconnect',folder:dir.name,workspace:'ChatGPT · '+(state.scope.display||account),perform:()=>{check();return true;}}))return;
     await globalThis.CAEVaultAccess.disconnect(legacyVault,account,dir,{check,assertIdle:()=>assertVaultIdle(account)});
     if(context!==contextGeneration||state.scope?.accountId!==account)return;
-    state.directory=null;state.chatVaultEvidence=null;state.chatVaultAt=0;state.vaultPermission='no_handle';holderReadyKey='';holderReadyAt=0;restored=null;restoreChecked=null;
-    await refreshVaultStatus();await U.invalidateVault();status('Vault disconnected. Existing archive files retained.');
+    state.directory=null;state.sharedActivity=null;state.library=null;state.libraryAccountId=null;state.libraryCatalogRevision=-1;state.chatVaultEvidence=null;state.chatVaultAt=0;state.vaultPermission='no_handle';holderReadyKey='';holderReadyAt=0;restored=null;restoreChecked=null;
+    await refreshVaultStatus();await Promise.allSettled([refreshSync(true),refreshLibraryState(true)]);await U.invalidateVault();status('Vault disconnected. Existing archive files retained.');
   }
   $('vaultFolderInfo')?.addEventListener('click',()=>{if(state.directory)status('Selected folder: '+state.directory.name+'. Open it in your file manager; Chromium does not expose its absolute path or a native Open Folder action.');});
   async function selectFolder() {
@@ -1172,7 +1172,7 @@ function startLegacyPanel() {
         await ChatArchiveVault.rememberWorkspaceDirectory(account,dir);
         await ChatArchiveVault.rememberDirectory(dir);
         if(library)await ChatArchiveLibraryStore.bind(account,dir);
-        if(m){await ChatArchiveManualStore.bind(m.id,dir);manualDirectory=dir;manualBindingId=m.id;}
+        if(m)await ChatArchiveManualStore.bind(m.id,dir);
         if(!stillHere())throw Error('Workspace changed after recovery. Activate the original workspace.');
         state.directory=dir;state.vaultCandidate=dir;state.vaultPermission='granted';state.vaultErrorName=null;holderReadyKey='';holderReadyAt=0;
       }finally{release();}
@@ -1184,10 +1184,10 @@ function startLegacyPanel() {
     if(account){
       const check=()=>{if(!stillHere()||state.directory!==previous||vaultBindingActive()||state.busy||manualSubmitting||state.librarySubmitting)throw Error('Workspace or active jobs changed during selection.');};
       await globalThis.CAEVaultAccess.changeBinding(legacyVault,account,previous,dir,{check,assertIdle:()=>assertVaultIdle(account)});
-      if(!stillHere())return;state.directory=dir;
+      if(!stillHere())return;state.directory=dir;state.sharedActivity=null;state.chatVaultEvidence=null;state.chatVaultAt=0;state.library=null;state.libraryAccountId=null;state.libraryCatalogRevision=-1;
     }else{await ChatArchiveVault.rememberDirectory(dir);if(!providers.verified(state.scope))state.directory=null;}
     restored=null;restoreChecked=null;state.vaultCandidate=dir;
-    await refreshVaultStatus();refreshLibraryControls();await discoverPreferences();
+    await refreshVaultStatus();await refreshSync(true).catch(()=>{});refreshLibraryControls();await discoverPreferences();
     await refreshLibraryState(true,state.mode==='library'&&uiView==='export').catch(()=>{});refreshSharedActivity(true).catch(()=>{});
     let recovery=null;if(account&&stillHere()&&state.directory===dir)recovery=await recoverLinkedAccess(account,context);
     await U.invalidateVault();status(recovery?.failures?.length?'Vault selected; background recovery incomplete. See Access Diagnostics.':state.directory===dir?'Vault selected. Existing files and indexes will be reused.':'Vault selected. Verify ChatGPT and connect it to this workspace.');
@@ -1230,17 +1230,11 @@ function startLegacyPanel() {
   }
   // Manual tasks are accepted by the worker after their selection and folder
   // binding have been persisted. No chat/source execution remains in this UI.
-  let manualJob = null, manualSubmitting = false, manualRefresh = null, manualBindingId = null, manualDirectory = null;
-  async function restoreManualBinding(j) {
-    if(!j?.active||j.destination!=='vault'||j.accountId!==state.scope?.accountId)return;
-    const dir=manualBindingId===j.id&&manualDirectory?manualDirectory:await ChatArchiveManualStore.directory(j.id);
-    if(!dir||manualJob?.id!==j.id||state.scope?.accountId!==j.accountId)return;
-    manualBindingId=j.id;manualDirectory=dir;state.directory=dir;await refreshVaultStatus();
-  }
+  let manualJob = null, manualSubmitting = false, manualRefresh = null;
   function showManual(j) {
     manualJob = j;configurationObserveJob(j);
     if (!j||j.accountId!==libraryAccount()) {if(!state.listLoading)markBusy(!!j?.active);uiRefresh();return;}
-    if(j.active&&j.destination==='vault'&&j.accountId===state.scope?.accountId)restoreManualBinding(j).then(()=>refreshVaultStatus()).catch(e=>log('Could not restore manual Vault binding: '+e.message));
+    if(j.active&&j.destination==='vault'&&j.accountId===state.scope?.accountId)refreshVaultStatus('manual_binding_readback').catch(e=>log('Could not read current Vault binding: '+e.message));
     const busy = !!j.active;
     if (state.busy !== busy && !state.listLoading) markBusy(busy);
     $('progress').classList.remove('hidden');
@@ -1639,10 +1633,10 @@ function startLegacyPanel() {
       $('syncStatus').textContent='Connect to a verified ChatGPT workspace first.';
       updateSyncApply();return;
     }
-    const accountId=workspace.accountId;
+    const accountId=workspace.accountId,dir=state.directory,context=contextGeneration;
     let c;try{c=await syncCommand('CAE_SYNC_STATUS',{accountId});}
     catch(e){if(syncWorkspace()?.accountId===accountId){state.syncLoaded=false;$('syncStatus').textContent='Monitoring status unavailable in this browser. Refresh connection status.';updateSyncApply();uiRefresh();}throw e;}
-    if(syncWorkspace()?.accountId!==accountId)return; // Ignore replies from previous tabs/workspaces.
+    if(syncWorkspace()?.accountId!==accountId||state.directory!==dir||contextGeneration!==context)return; // Ignore replies from previous tabs/workspaces or roots.
     const preserveEdits=!force&&!migrationHeld()&&state.syncAccountId===accountId&&isSyncDirty();
     state.sync=c;
     state.syncAccountId=accountId;
@@ -2412,7 +2406,7 @@ function startLegacyPanel() {
   let vaultInvalidationTimer=null;
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area==='local'&&changes[U.VAULT_CHANGED]&&providers.verified(state.scope)&&!state.currentContextPending){
-      clearTimeout(vaultInvalidationTimer);vaultInvalidationTimer=setTimeout(()=>{refreshVaultStatus('storage').catch(()=>{});refreshSync().catch(()=>{});refreshLibraryState().catch(()=>{});},500);
+      clearTimeout(vaultInvalidationTimer);vaultInvalidationTimer=setTimeout(()=>{refreshVaultStatus('storage').then(()=>Promise.allSettled([refreshSync(),refreshLibraryState(true),refreshSharedActivity(true)])).catch(()=>{});},500);
     }
   });
   // Permission revalidation is passive and never opens a dialog on tab focus.

@@ -1,0 +1,83 @@
+{
+  "version": "0.2.2.68",
+  "versionName": "0.2.2 rev.12.13.2.6 — Vault state isolation",
+  "runtimeCount": 174,
+  "changes": {
+    "contracts/status.js": {
+      "rev121325": "7674dec8a0d13ac6606b53dd96bfdbbe4464b5a8c0d8ffeeede8f25c22d7e8a3",
+      "candidate": "232133f0ab2066108fb6273d67e41134bd8967eb3febb906614f65aeb83e6d09"
+    },
+    "contracts/ui-strings.js": {
+      "rev121325": null,
+      "candidate": "55123954afd152f145fc7412b15a5219336a3d3dea443eb56cd6a0bcff3c12b7"
+    },
+    "lib/background-monitor.js": {
+      "rev121325": "4fd6b14560a2bd4d6fbfadb744ed359888561eafcbc03a1a75ffd6e06aad6b76",
+      "candidate": "2ebbf7847304a982f7d6629c95a73694c0d69f6c57de87738c3f81b752bbbd93"
+    },
+    "lib/background-services.js": {
+      "rev121325": "acb66bf220086c90fef393bf0423de643f80ee75be7c28147b269ee984bef7eb",
+      "candidate": "df736838c45afbb6183eee3b56adb64caeeff84326ba6897e3e7f107006a540a"
+    },
+    "lib/catalog-jobs.js": {
+      "rev121325": "5d362d6a8e78b7c7c44ea4616ec59a09d867fe1514c85aff209c89129451e815",
+      "candidate": "975e1faca2bc44637f6b2861387c9fb279ac75417cf1a3e8b72f6e3e8e1a18ce"
+    },
+    "lib/common-activity.js": {
+      "rev121325": "8be198ea624b6c6f5ab13a6a9ec222e3f64f1c63fd2874494f54582cda1c6583",
+      "candidate": "bb80caf978affac4acb0cdd2b88481b6a5fa333a3fb5bda6d0b78e695c2a0951"
+    },
+    "lib/library-jobs.js": {
+      "rev121325": "c31d493e3976be9d26ce363212789550b4f478f2315931d45ee4c9e835b73046",
+      "candidate": "e5c40ed24bf16d7d7953407e50561180d0a3f12b710de024545defac03c2503f"
+    },
+    "lib/sync.js": {
+      "rev121325": "f0b61685b100b8d08329d7d1e1dc6c665f412b832d92968ff762d5e399395968",
+      "candidate": "e1007d981156c88fc1e9ea8d8175900d017fad41649c3aabc78de77bf4d10372"
+    },
+    "lib/vault-access.js": {
+      "rev121325": "09df641bf71646b95a4b1c6122bff0b9eef04f26bfa641852e8edb4799b31276",
+      "candidate": "8375df82719f346b8d11794b4e463d813215e457c1cf160ebb82dfa46e6916f4"
+    },
+    "manifest.json": {
+      "rev121325": "d7ee9c2bf4a11624db0a5ceae2b1b5687e6eb08b680df795c8aa3a399e261915",
+      "candidate": "14ff6b73c0e05d8dae3ae7bcbd9352926e3764bff46ccb994ff8c2546b63d638"
+    },
+    "options.html": {
+      "rev121325": "94bc5445ed9c224755dd9598e075fec214d7ca6fa5ca7df2ef784fb26a4fdad9",
+      "candidate": "d21186a5e8551dc8459d49f3f7826da9f670612d37a75ac5aa9f0f29e61772df"
+    },
+    "panel.html": {
+      "rev121325": "3245f735856a6ffea52a0a9a75b23f00ae65c61b4125b0890d9e7bfeefc9efdf",
+      "candidate": "c2ac83c78be56ce5deb4f2d6d316c0e9aa762d0d2be11d650ab8790ad62dcb51"
+    },
+    "panel.js": {
+      "rev121325": "a5ba282c19ca1d20f08891c6352b64066e8b7ab7ec37c52adb964566219e858e",
+      "candidate": "717edbdf3e9fbf5d1be99b7f06b0e1a8c5804fc7b773d97c9d64f304753d75fa"
+    },
+    "popup.html": {
+      "rev121325": "12221aa4ad796318b3df108814862f4a2802d0278a74c0e2cdbe175302c91896",
+      "candidate": "8c765234aedb5517538fbfd815ae76ab7d4898d348d500caa483492ebf327f15"
+    },
+    "ui/polling-monitor.js": {
+      "rev121325": "3267de7c709a1ee02a93741eeaeb27733cb570b4e010c803fcec48e279041d9c",
+      "candidate": "3c29b50abed79e5ffabe0a49386507e7e2c142d080de57a1e516bb10e281c8e3"
+    },
+    "ui/provider-shell.js": {
+      "rev121325": "b240c64ac73c179e66bc8c7139dfe8f98ba11ad484338e9eb51d03344844e5b6",
+      "candidate": "b655084f361eddc24398163696e9bff1356b37db75e4fac7ce830673479e4ecb"
+    },
+    "ui/snapshot-vault.js": {
+      "rev121325": "276dc631040294d45ae53d2b2d39a6a54e2c1d9b72adaa03ec1a4aaa9ea5f144",
+      "candidate": "8110f33cf40581f9ed9e60d3d651e3f3f9ebaa9dfc8cb9c55e3f5d154b23788b"
+    },
+    "ui/trash-controller.js": {
+      "rev121325": "808675547808dc8d22a86192df2234204b4a3520db3547c2b68f4eeb542de94b",
+      "candidate": "19bb327dd163bca0908f33f735901371f18428ca7198a97300d475ccfb50aef2"
+    },
+    "worker.js": {
+      "rev121325": "6691438fd5b8b1c988e7f43d04e6c09a3e27bef833969fe757f2a7417c660384",
+      "candidate": "277b81ee03cfd5afef4be4ec6dcb7b17427c3852b53ac6a8008c3002d50c1770"
+    }
+  }
+}

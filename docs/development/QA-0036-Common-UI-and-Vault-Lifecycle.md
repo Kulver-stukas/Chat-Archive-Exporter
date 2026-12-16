@@ -101,3 +101,20 @@ C14a remains the priority quick manual retest: select Allow on every visit on an
 ## Amendment 6 — .67 field results (2026-12-16)
 
 See [QA-0036 .67 field handoff](QA-0036-handoff-.67.md) for the reconciled case matrix, independent ZIP/receipt checks and corrective scope. Overall PARTIAL / MIXED. C10 repeatedly FAIL; C05 tested idle transitions PASS; C03 tracked-only Claude cycle PASS but combined Apply CI still FAIL (stale synthetic RPC identified); C11a first manual B commit and tracked-only cycle PASS, unseeded activation not run. C12 B fixture and terminal index chain independently verified; old A loose receipts only. C14a not run; C15 core semantics supported by maintainer and access log stages, full matrix incomplete. Preserve all valid evidence; prioritize root-qualified status and retained state, no-Vault Trash, combined Apply fixture/real worker behavior and unavailable resource reporting. No full repeat before corrective increment. No release acceptance.
+
+
+## Amendment 7 — 0.2.2.68 / rev.12.13.2.6 candidate
+
+Use the exact .68 runtime and keep .67 evidence as a separate historical result. Run the following targeted regression before the complete remaining lifecycle matrix. Do not infer PASS from a green fixture alone.
+
+| Case | Steps and expected evidence |
+|---|---|
+| C10a | Claude: pause A (capture prior queue/conflicts/index and permission samples), Change Vault to empty B, detach, reconnect A. No A metrics, logs or access sample in B/no-root. Read-only prior checkpoint identified as historical. Repeat ChatGPT and Library. |
+| C11b | A→B→A with distinct root handles, same-name directories in different parents, and a Worker restart. Polling B activation must start independently and preserve A pin/history; reconnect A restores its original queue and enrollment without copying files. Legacy must refuse replacing retained queued work; use original A to reconcile. Identity failure blocks replacement. Check both roots and writer receipts. |
+| C08 | Open Trash on initially disconnected context; detach during a stale read, reconnect empty root. Explicit terminal connection state, no stale markers/list, disabled destructive controls; no actual mutations. |
+| C03 | On verified seeded ChatGPT apply Chat OFF + Library ON, then reverse; test individual toggle and rejected Library request after successful Chat change. Before Apply neither RPC is issued; actual acknowledged flags and safe retry are checked. A partially successful Apply is not an atomic transaction. |
+| C04/C06 | Export the same partial resource fixture. Separately record requestable transfer progress, unavailable originals, observed catalog/coverage and dialogue coverage. No synthetic originals. |
+| C11a | Independent clean root activation remains open, notably legacy ChatGPT verified-seed guard. Do not weaken it to satisfy the test. |
+| C13–C15 | Native browser permissions and Windows operator handoff: distinguish Allow this time vs Allow on every visit, verify after Settings close. Browser-controlled prompts are manual; use in-extension dialogs for Change/Disconnect. Same-root shared grants are not implicit workspace binding. |
+
+The new read-only relationship is current / parked / unbound / unknown / none. The folder name is display metadata, never identity. Active writer/job constraints remain authoritative even when a presentation is historical. New UI strings live in the shared pure message catalog. Other legacy translations and root-aware historical export attribution remain follow-up work.

@@ -1,3 +1,11 @@
+## v0.2.2 rev.12.13.2.6 (0.2.2.68) - Vault state isolation
+
+- Qualify monitor and Library checkpoints against the durable per-workspace directory using physical handle identity, not folder names or archive contents. Suppress unrelated current-state counters, log lines, integrity samples and permission evidence; keep the native records. No passive permission request.
+- Retain up to eight additional independent polling checkpoints with their exact durable pins. Resume a matching checkpoint, including enrollment date, pending candidates and conflict evidence; a different root starts independently. Refuse ambiguous or unverified identity and refuse replacing an enabled pin. Legacy monitoring conservatively blocks a different-root activation while retained work remains; its verified-seed admission is unchanged.
+- Clear stale local Trash/Library views on detach and avoid using job-owned pins to replace the verified current workspace directory. Common activity reports the relationship explicitly. Keep Connect/Reconnect behavior and native Chromium permission choices unchanged.
+- Correct combined Chat/Library Apply browser fixture to exercise the actual shared Library command, reverse direction, partial failure and retry. Separate resource coverage and unavailable originals from requestable transfer progress. New projection messages are centralized in the pure `contracts/ui-strings.js` catalog; this is not yet a complete localization of the existing interface.
+- Corrective QA-0036 candidate only; native and Chromium qualification and targeted live retest required before release.
+
 ## v0.2.2 rev.12.13.2.5 (0.2.2.67) - Vault access readback
 
 - Re-read the verified durable workspace binding and actual permission on UI focus/visibility and Vault invalidation; keep identical current handle only if the permission agrees. Preserve workspace/root identity and never request browser permission passively.
