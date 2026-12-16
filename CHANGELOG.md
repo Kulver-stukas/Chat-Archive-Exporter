@@ -4,6 +4,7 @@
 - Recognize uniquely paired successful Claude Artifact publish/edit observations on the selected path with exact opaque version and independent placement. Preserve metadata-only sections when a verified body cannot be acquired; no guessed endpoints, raw tool-path retrieval or original claims.
 - Preserve existing inline Artifact, ChatGPT Writing/Canvas/Research representations with explicit observed/reconstructed evidence; acknowledged missing or ambiguous body represented separately. Keep selection identity sensitive to native revisions, ordinary file scope independent, and portable CSD/MD/HTML truthful. No new UI/legacy engine or storage path.
 - Record scoped independent native capture coverage, retain earlier CSD compatibility, advance normalizer stamps. QA-0037 targets type knowledge, observation, portable rendering and selected scope; exact native original retrieval and full history remain open. No Store release.
+- QA-0037 Amendment 1: exact .70 CI PASS, field PARTIAL; adjudicated catalog-only ZIP and unchanged selected revision after append against existing contracts. Added regression for append vs selected revision mutation; ChatGPT native live qualification and #40/G05 remain open. Development baseline for rev.12.14, no runtime/version increment.
 
 ## v0.2.2 rev.12.13.2.7 (0.2.2.69) - Vault interaction / Writer recovery
 

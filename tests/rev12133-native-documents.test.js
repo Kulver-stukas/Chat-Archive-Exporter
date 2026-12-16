@@ -24,6 +24,21 @@ D.validate(doc);assert(C.markdownView(core).chat.messages.some(x=>x.content.incl
 const choose=id=>({completeConversation:false,questions:true,answers:true,thinking:true,uploadedFiles:true,generatedFiles:true,conversationId:cid,branchNode:b,messageIds:[id],textMessageIds:[id],attachmentIds:[],snapshot_sha256:E.selectionFingerprint(chat,[id])}),selected=C.publicDocument(C.compile(chat,{...ctx,selection:choose(b)}));assert(!selected.sections.some(x=>x.type==='native_document'));assert(!selected.capture.nativeDocuments);
 const selectedPub=C.publicDocument(C.compile(chat,{...ctx,selection:choose(a)}));assert.equal(selectedPub.sections.filter(x=>x.type==='native_document').length,3);assert.deepEqual(selectedPub.selection.requested.attachmentIds,[]);
 const mutated=structuredClone(chat);mutated.messages.find(m=>m.id===a).structuredBlocks.find(x=>x.nativeEvidence).nativeEvidence.providerRevision='changed';assert.notEqual(E.selectionFingerprint(chat,[a]),E.selectionFingerprint(mutated,[a]));
+// An appended publication is a new occurrence, not a mutation of an old selection.
+const newPrompt=id(6),newReply=id(7);
+const appended=A.conversation({...raw,current_leaf_message_uuid:newReply,chat_messages:[...raw.chat_messages,msg(newPrompt,b,'human',[{type:'text',text:'Revise the document'}]),msg(newReply,newPrompt,'assistant',publication('new-revision','new-opaque'))]},cid);
+assert.equal(E.selectionFingerprint(chat,[a]),E.selectionFingerprint(appended,[a]));
+assert.equal(E.validate(appended,choose(a)).branchNode,newReply);
+const frozen=C.publicDocument(C.compile(appended,{...ctx,selection:choose(a)}));
+assert.deepEqual(frozen.sections.filter(x=>x.type==='native_document').map(x=>x.nativeEvidence.providerRevision),['opaque-B','opaque-A','opaque-B']);
+assert(frozen.sections.filter(x=>x.type==='native_document').every(x=>x.ownerMessageId===a));
+assert(!frozen.messages.some(m=>m.id===newReply));D.validate(frozen);
+const oldRow=E.rows(chat,E.DEFAULTS).find(r=>r.messageIds.includes(a));
+assert.deepEqual([...E.reconcileRows(chat,appended,new Set([oldRow.id]),new Set()).selected],[oldRow.id]);
+assert.throws(()=>E.validate(mutated,choose(a)),e=>e.code==='SELECTION_CHANGED');
+const changedRows=E.reconcileRows(chat,mutated,new Set([oldRow.id]),new Set());
+assert.equal(changedRows.selected.size,0);assert.equal(changedRows.lost,1);
+
 for(const mutate of [d=>d.sections.find(x=>x.nativeEvidence).nativeEvidence.original='saved',d=>d.sections.find(x=>x.nativeEvidence).children=[{type:'text',text:'pretend'}],d=>d.capture.nativeDocuments.metadataOnly=0,d=>d.sections.find(x=>x.nativeEvidence).nativeEvidence.providerRevision='forged']){const copy=structuredClone(doc);mutate(copy);assert.throws(()=>D.validate(copy,{verifyHash:false}));}
 const stub={id:'synthetic',providerId:'fixture',title:'Stub',branchNode:'response',messages:[{id:'response',role:'assistant',content:'',structuredBlocks:[{type:'native_document',kind:'whiteboard',providerDocumentId:'board',title:'Board',format:'text',text:null,nativeEvidence:{providerRevision:'R',representation:'metadata_only',original:'not_implemented',reason:'RETRIEVAL_NOT_IMPLEMENTED'}}]}]};assert.equal(E.rows(stub,{}).length,1);const stubDoc=D.build(stub,{providerId:'fixture'});assert.equal(stubDoc.messages[0].contentState,'observed');assert(JSON.stringify(C.renderPortable(stubDoc,'markdown')).includes(F.NATIVE_DOCUMENT_NOTICE));
 const p=publication('with-local','another-version');p[1].content=[{type:'local_resource',file_path:'/mnt/user-data/outputs/example.txt',name:'example.txt',mime_type:'text/plain'}];const combined=A.conversation({...raw,current_leaf_message_uuid:a,chat_messages:[msg(u,null,'human',[]),msg(a,u,'assistant',p)]},cid);assert(combined.messages.some(m=>m.attachments?.some(x=>x.name==='example.txt')));
