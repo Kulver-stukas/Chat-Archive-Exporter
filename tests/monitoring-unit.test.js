@@ -27,6 +27,6 @@ const assert=require('node:assert/strict'),{monitoringApply}=require('../lib/arc
  r=await unit.apply({...a,desired:policy(false,false)});assert.equal(r.status,'complete');assert.equal(calls.filter(c=>c[0]==='pin').length,n);assert.equal(r.effective.chat.enabled,false);assert.equal(r.effective.library.enabled,false);
  // Stop pending baseline without fetching or contacting the provider.
  state(b).library={enabled:false,enableAfter:true,vaultRelation:current};
- r=await unit.apply({...b,desired:policy(false,false)});assert.equal(r.status,'complete');assert.equal(calls.filter(c=>c[0]==='pin').length,n);assert.equal(state(b).library.enableAfter,false);
+ r=await unit.apply({...b,desired:{chat:{enabled:false,scope:'',enrollment:'',sources:false},library:{enabled:false}}});assert.equal(r.status,'complete');assert.equal(calls.filter(c=>c[0]==='pin').length,n);assert.equal(state(b).library.enableAfter,false);
  console.log('PASS monitoring unit: validation, scope isolation, partial Apply, root pin, pending baseline, restart, offline disable');
 })().catch(e=>{console.error(e);process.exitCode=1;});

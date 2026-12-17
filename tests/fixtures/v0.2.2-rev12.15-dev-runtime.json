@@ -94,7 +94,7 @@
     },
     "lib/archive-job-runtime.js": {
       "rev1214": "54e566570d0eea19c127a5a32df6147830e05b558695ae369354b749c4ca2b51",
-      "candidate": "4cabd25f573f103e160522db02aac1be23adb42140cc954f90da312b7925d809"
+      "candidate": "07c7fd581b0a92dff45669b397ecf805055008de932d2cfee9d7f87a8f278126"
     },
     "lib/background-services.js": {
       "rev1214": "84c69cb16e4adc0a78fd515b3c8de9ffa33307dbaa77b3254770d7097170acb1",
@@ -102,19 +102,19 @@
     },
     "panel.js": {
       "rev1214": "c4e91b76425d150d09a0d4d67d5fbe2ac2f1ffb460de0c9baa7b62e7b761e7b5",
-      "candidate": "7bb026a71272481b8517c5f7304cf65b897e4071fdeb41de9adde14ff5657571"
+      "candidate": "1ab2e9554fb64ff851e623a8a2d9da6331e64890b8fcedfd72144b7b8bcd1067"
     },
     "ui/catalog-monitor.js": {
       "rev1214": "5807857785d093245b91fba8689de257a3bc07113b3cfdaaf2df082f9cc48572",
-      "candidate": "80396473434167ac85d4fb5de6eddc53adce7a3dc376fedfa3a1522e181ba4fb"
+      "candidate": "518e2c0541e2f14f6eba99bc4d94ffeab38bd75ae91bcb73cc4276e30c143959"
     },
     "ui/polling-monitor.js": {
       "rev1214": "17dbcef7968d8943f0ea6987519ff13f012fa38be4d85db223fb14211b9172ce",
-      "candidate": "a34b2835bc222276bcc1b426262eb16f055adb5c1796c069f5d94d1c62769b7a"
+      "candidate": "e697e629d76eb782acdcc35dfbef57cc44051d334ffd4c7aaf7e8bd8dd3cda0d"
     },
     "ui/provider-shell.js": {
       "rev1214": "b655084f361eddc24398163696e9bff1356b37db75e4fac7ce830673479e4ecb",
-      "candidate": "5531a66b9d108b0c0e3a58e213bf83cd09d6a1c85e0dff4ba307d13e73d42c26"
+      "candidate": "83bffe9f72b4caa9d40b9c7af0cb1f27bfba24999dbdbcc3931024e889f72aa9"
     }
   }
 }
