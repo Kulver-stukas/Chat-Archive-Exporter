@@ -131,8 +131,9 @@ deleted or moved by this index.
   unverified rows. It compares the physically read revision/digest to the
   planner's selected record, even after a concurrent index change.
 - The experimental typed monitor now waits for complete index
-  reconstruction without provider inventory/acquisition, exposes progress,
-  uses only a selected canonical record for capture wakes between inventory
+  reconstruction without provider inventory/acquisition, exposes progress in the shared status contract (rebuild is an automatic wait,
+  not a blocked monitor; indexed matches and locally verified observations
+  are displayed separately), uses only a selected canonical record for capture wakes between inventory
   scans, and defers a matching cached revision as `verificationPending`
   unless physically verified in the scan. Contract progress separates
   materialized indexed contract metadata from positively checked current

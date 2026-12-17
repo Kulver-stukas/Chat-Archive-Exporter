@@ -16,6 +16,12 @@ const missing=S.fromPolling(null,{enabled:true,status:'idle',counts:{saved:22},a
 assert.equal(S.fromLegacy(null,null,null).activity.code,'MAN');assert.equal(S.fromPolling(null,null).activity.code,'?');assert.equal(S.fromLegacy(null,null,null,{libraryKnown:false}).activity.monitoring,null);
 assert.equal(S.fromLegacy(null,null,null,{libraryKnown:false}).activity.code,'?');
 assert.equal(S.fromPolling(null,{enabled:true,status:'waiting',lastCode:'VAULT_BUSY',alarmArmed:true}).activity.code,'WAIT');
+const rebuilding=S.fromPolling(null,{enabled:true,status:'waiting',lastCode:'V3_INDEX_BUILDING',alarmArmed:true,headIndexProgress:{state:'building',processed:128,total:300,indexed:90,evidence:'derived_only'}});
+assert.equal(rebuilding.activity.code,'WAIT');assert.equal(rebuilding.monitor.flags.blocked,false);assert.match(S.monitorSummary(rebuilding.monitor),/rebuilding local index/);assert.match(S.monitorDetails(rebuilding.monitor),/128 \/ 300 record directories/);
+const derived=S.fromPolling(null,{enabled:true,status:'idle',alarmArmed:true,trackedChats:300,queue:0,headIndexProgress:{state:'ready',indexed:300,evidence:'derived_only'},scanStats:{verificationPending:280},captureProgress:{indexed:300,indexedContractCurrent:300,contractCurrent:20,contractPending:280,evidence:'derived_only'}});
+assert.match(S.monitorSummary(derived.monitor),/280 awaiting local verification/);
+assert.match(S.monitorDetails(derived.monitor),/Derived local index: 300 heads/);assert.match(S.monitorDetails(derived.monitor),/20 positively checked in the scan/);assert.match(S.monitorDetails(derived.monitor),/local verification pending 280/);assert.doesNotMatch(S.monitorDetails(derived.monitor),/300 current/);
+
 assert.equal(S.fromPolling(null,{enabled:true,status:'waiting',lastCode:'WAIT_TAB',alarmArmed:true}).activity.code,'WAIT');
 assert.equal(S.fromPolling(null,{enabled:false,status:'paused',alarmArmed:false,counts:{conflict:2}}).activity.code,'MAN');
 const oldConflict={enabled:true,status:'idle',alarmArmed:true,counts:{saved:20,conflict:28},resourceConflicts:0,activeCaptureConflicts:0};
