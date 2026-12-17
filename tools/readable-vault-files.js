@@ -36,7 +36,8 @@ function bind(canonical,folder,identity,format,{title,projectName,projectId}={})
    return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(b);
   }finally{fs.closeSync(fd);}
  }
- async function replace(expected,text){
+ async function replace(expected,text,check=()=>{}){
+  await check();
   if(digest(await read())!==expected)return false;
   parents(true);
   const stage=path.join(c,'.cae','readable-stage');
@@ -45,6 +46,7 @@ function bind(canonical,folder,identity,format,{title,projectName,projectId}={})
   const fd=fs.openSync(temp,'wx',0o600);
   try{fs.writeFileSync(fd,text,'utf8');fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
   try{
+   await check();
    if(digest(await read())!==expected)return false;
    // Absent target: exclusive creation. Existing target: checked replacement
    // with a narrow unavoidable external-process race (reference only).

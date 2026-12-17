@@ -2,21 +2,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 require('../lib/hash');require('../lib/markdown-primitives');require('../providers/chatgpt/markdown-profile');
 const A=require('../contracts/artifact-observation'),C=require('../lib/csd-artifact'),S=require('../lib/archive-storage-port'),V=require('../tools/vault-v3-file-backend'),R=require('../lib/readable-vault'),F=require('../tools/readable-vault-files'),O=require('../lib/conversation-observation');
-const G=require('../providers/chatgpt/normalize'),L=require('../providers/claude/normalize');
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'cae-readable-'));
 const root=n=>{const p=path.join(tmp,n);fs.mkdirSync(p);return p;};
 const supports=(t,v)=>v===1&&[O.KIND,'cae.conversation.message','cae.conversation.visible_predecessor','cae.conversation.path_context',R.TYPE].includes(t);
 const service=folder=>S.createArtifactStorage({backends:[V.backend(folder,{supports})],active:'vault-v3-files'});
-const gid=n=>'aaaaaaaa-1111-4222-8333-'+String(n).padStart(12,'0'),cid=gid(1),q=gid(2),a=gid(3),b=gid(4),c=gid(5),e=gid(6),workspace='fixture-workspace',time='2026-12-12T12:00:00Z';
-const node=(id,parent,role,text)=>({id,parent,children:[],message:{author:{role},status:'finished_successfully',content:{content_type:'text',parts:[text]}}});
-function rawGraph(text='Answer A',append=false){const mapping={[q]:node(q,null,'user','Question'),[a]:node(a,q,'assistant',text),[b]:node(b,q,'assistant','PRIVATE SIBLING')};
- if(append){mapping[c]=node(c,a,'user','Follow-up');mapping[e]=node(e,c,'assistant','New answer');}
- return {conversation_id:cid,title:'Fixture',current_node:append?e:a,create_time:1797076800,update_time:append?1797076801:1797076800,mapping};
-}
-function capture(provider,text,append){const g=rawGraph(text,append);if(provider==='chatgpt')return C.encode(G.observeConversation(g,cid,workspace,{scope:'observed_graph'}));
- const l={uuid:cid,is_temporary:false,is_archived:false,project_uuid:null,name:'Fixture',created_at:time,updated_at:time,current_leaf_message_uuid:g.current_node,chat_messages:Object.values(g.mapping).map(n=>({uuid:n.id,parent_message_uuid:n.parent,sender:n.message.author.role==='user'?'human':'assistant',content:[{type:'text',text:n.message.content.parts[0]}],stop_reason:n.message.author.role==='assistant'?'end_turn':null,created_at:time}))};
- return C.encode(L.observeConversation(l,cid,workspace,gid(90),{scope:'observed_graph'}));
-}
+const {capture,time}=require('./readable-vault-fixtures');
 const list=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?list(path.join(p,e.name)):[path.join(p,e.name)]);
 (async()=>{
  const canonical=root('canonical'),readable=root('readable'),html=root('html');V.initialize(canonical);

@@ -31,3 +31,4 @@ jobs:
           python tests/capability-report-browser.py
           python tests/rev103-scoped-writer-browser.py
           python tests/vault-dialog-browser.py
+          python tests/rev1215-v3-fsa-browser.py

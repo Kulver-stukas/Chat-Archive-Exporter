@@ -1,0 +1,124 @@
+"""Native OPFS handles / common writer / typed V3 port in Chromium.
+No provider sessions, native picker, user Vault, or production enablement.
+Cold copy is verified separately with the independent Node filesystem reader.
+"""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import base64, json, os, subprocess, tempfile, threading
+
+root=Path(__file__).resolve().parents[1]
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+
+# Feed actual normalized provider observations, not illustrative CSD.
+generator="""
+const {capture}=require('./tests/readable-vault-fixtures');
+const result={};
+for(const provider of ['chatgpt','claude'])result[provider]=capture(provider,undefined,false,{browserScope:true});
+console.log(JSON.stringify(result));
+"""
+fixtures=json.loads(subprocess.check_output(['node','-e',generator],cwd=root,text=True))
+modules=[
+ 'contracts/resources.js','contracts/vault-layout.js','providers/chatgpt/storage-profile.js',
+ 'providers/claude/storage-profile.js','lib/hash.js','lib/paths.js','lib/writer-coordinator.js','lib/vault.js',
+ 'lib/export-selection.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js',
+ 'contracts/artifact-observation.js','lib/conversation-observation.js','lib/csd-artifact.js',
+ 'lib/archive-storage-port.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js',
+ 'lib/readable-vault.js','lib/vault-v3-fsa.js','lib/readable-vault-fsa.js','lib/vault-v3-runtime.js'
+]
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(root)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+try:
+ with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.environ.get('CAE_CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+    ctx=browser.new_context()
+    def page():
+      pg=ctx.new_page()
+      pg.route('**/cae-v3-fsa-fixture',lambda r:r.fulfill(status=200,content_type='text/html',body='<!doctype html><title>V3 fixture</title>'))
+      pg.goto(f'http://127.0.0.1:{server.server_port}/cae-v3-fsa-fixture')
+      pg.evaluate("""()=>{window.chrome={storage:{local:{get:async k=>({[k]:JSON.parse(localStorage.getItem(k)||'null')}),set:async o=>{for(const[k,v] of Object.entries(o))localStorage.setItem(k,JSON.stringify(v));}}},runtime:{getManifest:()=>({version:'0.2.2.71'})}};}""")
+      for m in modules: pg.add_script_tag(content=(root/m).read_text())
+      pg.evaluate("""async fixtures=>{
+        window.fixtures=fixtures;window.topDir=await navigator.storage.getDirectory();
+        window.canonical=await topDir.getDirectoryHandle('canonical',{create:true});window.readable=await topDir.getDirectoryHandle('readable',{create:true});
+        window.html=await topDir.getDirectoryHandle('html',{create:true});window.runtime=CAEVaultV3Runtime.create();
+        window.access=(provider,dir=canonical)=>({development:true,dir,writer:provider==='chatgpt'?ChatArchiveVault:CAEProviderStorageProfiles.claude.writer(),check:async()=>{}});
+        window.target=dir=>({dir,check:async()=>{}});window.assert=(p,m)=>{if(!p)throw Error(m||'Assertion failed');};
+        window.overwrite=async(h,parts,text)=>{for(const n of parts.slice(0,-1))h=await h.getDirectoryHandle(n);const f=await h.getFileHandle(parts.at(-1)),w=await f.createWritable({mode:'exclusive'});await w.write(text);await w.close();};
+        window.list=async(h,prefix='')=>{const result=[];for await(const [n,e] of h.entries()){const path=prefix+n;if(e.kind==='directory')result.push(...await list(e,path+'/'));else result.push(path);}return result;};
+      }""",fixtures)
+      return pg
+    a=page()
+    print('Chromium OPFS permissions:',a.evaluate("""async()=>[typeof canonical.queryPermission,await canonical.queryPermission({mode:'readwrite'})]"""))
+    a.evaluate("""async()=>{
+      const g=fixtures.chatgpt.artifact.identity,old=await topDir.getDirectoryHandle('legacy',{create:true});await old.getDirectoryHandle('.cae',{create:true});
+      let rejected=false;try{await CAEVaultV3FSA.initialize(access('chatgpt',old),g);}catch(e){rejected=true;}
+      assert(rejected,'nonempty init refused');assert((await list(old)).length===0);
+      rejected=false;try{await runtime.bind(g,access('chatgpt',old));}catch(e){rejected=true;}assert(rejected,'unknown root refused');
+      await CAEVaultV3FSA.initialize(access('chatgpt'),g);
+      for(const [provider,record] of Object.entries(fixtures)){
+        const id=record.artifact.identity,ac=access(provider),port=await runtime.bind(id,ac);
+        const first=await port.publish(record);assert(first.status==='saved','first publish');assert((await port.publish(record)).status==='skipped');
+        assert((await port.read(id)).revision===first.revision);
+        let foreign=false;try{await port.read({...id,namespace:'share'});}catch(e){foreign=true;}assert(foreign);
+        const result=await runtime.reconcileReadable(id,ac,target(readable),'md',{title:'Fixture'});assert(result.state==='verified',JSON.stringify(result));
+        const md=await CAEReadableVaultFSA.bind(port,id,ac,target(readable),'md',{title:'Changed title'});
+        assert(md.parts.at(-1).startsWith('Fixture'),'placement must not change');
+        const before=await md.read();assert(before.includes('Answer A')&&!before.includes('PRIVATE SIBLING'));
+        await overwrite(readable,md.parts,before.replace('Answer A','Local browser edit'));
+        let forbidden=false;try{await CAEReadableVaultFSA.bind(port,id,ac,target(canonical),'md',{});}catch(e){forbidden=true;}assert(forbidden);
+        const edit=await runtime.reconcileReadable(id,ac,target(readable),'md',{title:'Different'});assert(edit.state==='verified'&&edit.imported===1,JSON.stringify(edit));
+        const after=await port.read(id);assert(after.record.artifact.revision.semanticSha256===record.artifact.revision.semanticSha256);
+        assert((await port.read(id,first.revision)).record.integrity.recordSha256===record.integrity.recordSha256);
+        const ht=await runtime.reconcileReadable(id,ac,target(html),'html',{title:'Fixture'});assert(ht.state==='verified');
+        const out=await CAEReadableVaultFSA.bind(port,id,ac,target(html),'html',{});assert((await out.read()).includes('Local browser edit'));
+        await overwrite(html,out.parts,'bad HTML');assert((await runtime.reconcileReadable(id,ac,target(html),'html',{})).state==='verified');
+        assert((await out.read()).includes('Local browser edit'));assert((await port.read(id)).revision===after.revision);
+      }
+      assert((await list(readable)).length===2&&(await list(readable)).every(p=>p.endsWith('.md')));
+      assert((await list(html)).length===2&&(await list(html)).every(p=>p.endsWith('.html')));
+    }""")
+    # Fresh context and independently restored handles. The actual common
+    # maintenance barrier must prevent competing V2/typed writer admissions.
+    b=page()
+    a.evaluate("""async()=>{window.unlock=await ChatArchiveVault.acquireLock(true,{rootHandle:canonical,maintenance:true});assert(unlock);window.release=await ChatArchiveVault.acquireMaintenanceGuard(canonical,unlock,{workspaceId:fixtures.chatgpt.artifact.identity.workspaceId});}""")
+    try:
+      b.evaluate("""async()=>{const id=fixtures.chatgpt.artifact.identity,port=await runtime.bind(id,access('chatgpt'));const before=await port.read(id),candidate=CAECSDArtifact.editTitle(before.record,'Competing write',()=>true);assert((await port.publish(candidate,{expectedRevision:before.revision})).code==='VAULT_BUSY');}""")
+    finally: a.evaluate("""async()=>{await release();await unlock();}""")
+    a.close()
+    b.evaluate("""async()=>{
+      const id=fixtures.chatgpt.artifact.identity,ac=access('chatgpt'),port=await runtime.bind(id,ac);
+      const before=await port.read(id),candidate=CAECSDArtifact.editTitle(before.record,'After staged interruption',()=>true);
+      const failing=await CAEVaultV3Runtime.create({fault:stage=>{if(stage==='after_payload')throw Error('fixture interrupt');}}).bind(id,ac);
+      let interrupted=false;try{await failing.publish(candidate,{expectedRevision:before.revision});}catch(e){interrupted=e.message==='fixture interrupt';}assert(interrupted);
+      assert((await port.read(id)).revision===before.revision,'staged not committed');
+      const different=CAECSDArtifact.editTitle(before.record,'Competing candidate',()=>true);
+      assert((await port.publish(different,{expectedRevision:before.revision})).code==='UNRESOLVED_GENERATION');
+      assert((await port.publish(candidate,{expectedRevision:before.revision})).status==='saved');
+      const head=await port.read(id),next=CAECSDArtifact.editTitle(head.record,'After receipt interruption',()=>true);
+      const fail2=await CAEVaultV3Runtime.create({fault:stage=>{if(stage==='after_receipt')throw Error('receipt interrupt');}}).bind(id,ac);
+      interrupted=false;try{await fail2.publish(next,{expectedRevision:head.revision});}catch(e){interrupted=e.message==='receipt interrupt';}assert(interrupted);
+      assert((await port.publish(next)).status==='skipped','exact retry must see committed receipt');
+      const latest=await port.read(id),parts=['.cae','records',CAEArtifactObservation.digest(id),'payloads',latest.revision+'.csd.json'];
+      let d=canonical;for(const n of parts.slice(0,-1))d=await d.getDirectoryHandle(n);
+      const f=await d.getFileHandle(parts.at(-1)),exact=new Uint8Array(await (await f.getFile()).arrayBuffer());
+      await overwrite(canonical,parts,new TextDecoder().decode(exact)+String.fromCharCode(10));assert((await port.read(id)).state==='corrupt');
+      assert((await port.recoverExact(id,latest.revision,new TextEncoder().encode('bad copy'))).code==='RECOVERY_COPY_UNVERIFIED');
+      assert((await port.recoverExact(id,latest.revision,exact)).status==='recovered');
+      assert((await port.read(id)).revision===latest.revision);
+      assert((await runtime.reconcileReadable(id,ac,target(readable),'md',{})).state==='verified');
+    }""")
+    # Quiescent byte copy, same independent cold reader as Node FSA reference.
+    rows=b.evaluate("""async()=>{const result=[];for(const path of await list(canonical)){let d=canonical;const parts=path.split('/');for(const n of parts.slice(0,-1))d=await d.getDirectoryHandle(n);const f=await (await d.getFileHandle(parts.at(-1))).getFile(),bytes=new Uint8Array(await f.arrayBuffer());let binary='';for(const v of bytes)binary+=String.fromCharCode(v);result.push([path,btoa(binary)]);}return result;}""")
+    with tempfile.TemporaryDirectory() as tmp:
+      for name,body in rows:
+        dest=Path(tmp)/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(base64.b64decode(body))
+      for record in fixtures.values():
+        ident=record['artifact']['identity']
+        rendered=subprocess.check_output(['node',str(root/'tools/vault-v3-reader.js'),'readable-md',tmp,json.dumps(ident)],text=True)
+        assert 'Local browser edit' in rendered and 'PRIVATE SIBLING' not in rendered
+    ctx.close();browser.close()
+    print('PASS native Chromium OPFS: two-provider typed Storage Port, immutable generation, verified local CSD/MD/HTML, pinned placement, owner/share fence, common writer contention, staged/receipt retry, quiescent cold Node readback.')
+finally: server.shutdown()

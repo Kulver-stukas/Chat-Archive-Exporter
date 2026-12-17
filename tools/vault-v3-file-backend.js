@@ -245,7 +245,7 @@ function backend(folder,{supports=()=>false,fault=()=>{}}={}){
  return {id:'vault-v3-files',artifacts:{lossless:true,retainPredecessor:true,supports},async open(scope){
   const bound=id=>{if(!sameScope(scope,A.identity(id)))fail('Artifact outside bound observation namespace.','OBSERVATION_SCOPE');};
   return {assertBound:io.assertBound,async read(id,revision){bound(id);return io.read(id,revision);},
-   async commit(o){bound(o.identity);return io.commit(o,fault);}};
+   async commit(o){bound(o.identity);return io.commit(o,fault);},async repairExact(id,revision,backup,options){bound(id);return io.repairExact(id,revision,Buffer.from(backup),options);}};
  }};
 }
 module.exports=Object.freeze({ROOT_SCHEMA,RECEIPT_SCHEMA,initialize,opened,backend});

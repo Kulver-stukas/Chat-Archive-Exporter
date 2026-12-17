@@ -1,0 +1,108 @@
+'use strict';
+// Deterministic async FSA-shaped fixture, actual common writer and typed
+// storage registry. Native Chromium/OPFS qualification is a separate test.
+const assert=require('node:assert/strict');
+require('../contracts/resources');require('../contracts/vault-layout');require('../providers/chatgpt/storage-profile');require('../providers/claude/storage-profile');require('../lib/hash');require('../lib/paths');require('../lib/writer-coordinator');
+const V=require('../lib/vault'),A=require('../contracts/artifact-observation'),C=require('../lib/csd-artifact');
+require('../lib/archive-storage-port');require('../lib/markdown-primitives');require('../providers/chatgpt/markdown-profile');
+const R=require('../lib/readable-vault'),F=require('../lib/vault-v3-fsa'),RF=require('../lib/readable-vault-fsa');require('../lib/vault-v3-runtime');
+const fixtures=require('./readable-vault-fixtures'),capture=p=>fixtures.capture(p,undefined,false,{browserScope:true});
+const settings={},lockNames=new Set(),pins=new WeakMap();
+Object.defineProperty(globalThis,'navigator',{configurable:true,value:{locks:{async request(name,options,fn){if(typeof options==='function'){fn=options;options={};}if(lockNames.has(name))return fn(null);lockNames.add(name);try{return await fn({name});}finally{lockNames.delete(name);}}}}});
+globalThis.chrome={storage:{local:{async get(key){return {[key]:settings[key]};},async set(o){Object.assign(settings,o);}}},runtime:{getManifest:()=>({version:'0.2.2.71'})}};
+let seq=0,hook=null;
+const missing=()=>Object.assign(Error('missing'),{name:'NotFoundError'}),wrong=()=>Object.assign(Error('wrong type'),{name:'TypeMismatchError'});
+class File{
+ constructor(){this.kind='file';this.data=new Uint8Array();this.modified=++seq;this.writing=false;}
+ async getFile(){return Object.assign(new Blob([this.data]),{lastModified:this.modified});}
+ async isSameEntry(x){return this===x;}
+ async createWritable(o){assert.equal(o.mode,'exclusive');if(this.writing)throw Error('busy stream');this.writing=true;let pending=null;
+  return {write:async body=>{pending=typeof body==='string'?new TextEncoder().encode(body):new Uint8Array(body);await hook?.(this,'write');},
+   close:async()=>{this.data=pending;this.modified=++seq;this.writing=false;},abort:async()=>{this.writing=false;}};
+ }
+}
+class Dir{
+ constructor(){this.kind='directory';this.children=new Map();this.permission='granted';}
+ async queryPermission(){return this.permission;}
+ async isSameEntry(x){return this===x;}
+ async resolve(x){if(x===this)return [];for(const [name,e] of this.children){if(e===x)return [name];if(e.kind==='directory'){const sub=await e.resolve(x);if(sub)return [name,...sub];}}return null;}
+ async *entries(){yield* this.children.entries();}
+ async getDirectoryHandle(n,{create=false}={}){if(!this.children.has(n)){if(!create)throw missing();this.children.set(n,new Dir());}const h=this.children.get(n);if(h.kind!=='directory')throw wrong();return h;}
+ async getFileHandle(n,{create=false}={}){if(!this.children.has(n)){if(!create)throw missing();this.children.set(n,new File());}const h=this.children.get(n);if(h.kind!=='file')throw wrong();return h;}
+ async removeEntry(n){if(!this.children.delete(n))throw missing();}
+}
+const writer=provider=>{
+ const base=provider==='chatgpt'?V:globalThis.CAEProviderStorageProfiles.claude.writer();
+ // Only IndexedDB native physical handle identity is simulated. Common
+ // writer uses its conservative global lock fallback without IndexedDB.
+ return {...base,physicalRootIdentity:async h=>{if(!pins.has(h))pins.set(h,crypto.randomUUID());return pins.get(h);}};
+};
+const access=(provider,dir,check=async()=>{})=>({development:true,dir,writer:writer(provider),check});
+const target=(dir,check=async()=>{})=>({dir,check});
+const runtime=()=>globalThis.CAEVaultV3Runtime.create(),newDir=()=>new Dir();
+const list=async(d,prefix='')=>{const rows=[];for await(const [name,e] of d.entries())if(e.kind==='directory')rows.push(...await list(e,prefix+name+'/'));else rows.push(prefix+name);return rows;};
+async function entry(d,parts){for(const n of parts.slice(0,-1))d=await d.getDirectoryHandle(n);return d.getFileHandle(parts.at(-1));}
+const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'});await w.write(text);await w.close();};
+(async()=>{
+ const canonical=newDir(),readable=newDir(),html=newDir(),old=newDir();await old.getDirectoryHandle('.cae',{create:true});
+ const scope=capture('chatgpt').artifact.identity;
+ await assert.rejects(F.initialize(access('chatgpt',old),scope),/empty/);
+ assert.equal((await list(old)).length,0);
+ await assert.rejects(runtime().bind(scope,access('chatgpt',old)),/marker/);
+ const oldMarker=await (await old.getDirectoryHandle('.cae')).getFileHandle('vault.json',{create:true});
+ await overwrite(oldMarker,'{"schema":"cae.vault.v2","schema_version":2}');
+ await assert.rejects(runtime().bind(scope,access('chatgpt',old)),/Unsupported root/);
+ assert.equal(await (await oldMarker.getFile()).text(),'{"schema":"cae.vault.v2","schema_version":2}');
+ await F.initialize(access('chatgpt',canonical),scope);
+ for(const provider of ['chatgpt','claude']){
+  const record=capture(provider),id=record.artifact.identity,ac=access(provider,canonical),rt=runtime(),port=await rt.bind(id,ac);
+  const first=await port.publish(record);assert.equal(first.status,'saved');assert.equal((await port.publish(record)).status,'skipped');
+  await assert.rejects(port.read({...id,namespace:'share'}),/outside bound/);
+  const result=await rt.reconcileReadable(id,ac,target(readable),'md',{title:'Fixture'});assert.equal(result.state,'verified');
+  const md=await RF.bind(port,id,ac,target(readable),'md',{title:'Changed title'}),before=await md.read();
+  assert(md.parts.at(-1).startsWith('Fixture'));assert(before.includes('Answer A')&&!before.includes('PRIVATE SIBLING'));
+  await assert.rejects(RF.bind(port,id,ac,target(canonical),'md'),/disjoint/);
+  const nested=await canonical.getDirectoryHandle('nested',{create:true});await assert.rejects(RF.bind(port,id,ac,target(nested),'md'),/Mixed|disjoint/);await canonical.removeEntry('nested');
+  await overwrite(await entry(readable,md.parts),before.replace('Answer A','Local FSA edit'));
+  const edit=await runtime().reconcileReadable(id,ac,target(readable),'md',{title:'Different'});assert.equal(edit.imported,1);
+  const after=await port.read(id);assert.equal(after.record.artifact.revision.semanticSha256,record.artifact.revision.semanticSha256);
+  assert.deepEqual((await port.read(id,first.revision)).record,record);
+  const ht=await rt.reconcileReadable(id,ac,target(html),'html',{title:'Fixture'});assert.equal(ht.state,'verified');
+  const output=await RF.bind(port,id,ac,target(html),'html');assert((await output.read()).includes('Local FSA edit'));
+  await overwrite(await entry(html,output.parts),'bad HTML');assert.equal((await rt.reconcileReadable(id,ac,target(html),'html')).state,'verified');
+  assert((await output.read()).includes('Local FSA edit'));assert.equal((await port.read(id)).revision,after.revision);
+  // Permission loss and unmanaged output never trigger provider access.
+  readable.permission='denied';await assert.rejects(rt.reconcileReadable(id,ac,target(readable),'md'),/permission/);readable.permission='granted';
+  const altered=(await md.read()).replace('# Fixture','# Local structural edit');await overwrite(await entry(readable,md.parts),altered);
+  assert.equal((await rt.reconcileReadable(id,ac,target(readable),'md')).state,'local_review');
+  assert.equal(await md.read(),altered);assert.equal((await rt.reconcileReadable(id,ac,target(readable),'md')).imported,0);
+ }
+ assert.equal((await list(readable)).length,2);assert((await list(readable)).every(p=>p.endsWith('.md')));
+ assert.equal((await list(html)).length,2);assert((await list(html)).every(p=>p.endsWith('.html')));
+ const id=scope,ac=access('chatgpt',canonical),port=await runtime().bind(id,ac),before=await port.read(id);
+ const candidate=C.editTitle(before.record,'Next',()=>true),other=C.editTitle(before.record,'Other',()=>true);
+ const unlock=await V.acquireLock(true);
+ try{assert.equal((await port.publish(candidate,{expectedRevision:before.revision})).code,'VAULT_BUSY');}finally{await unlock();}
+ const failing=await globalThis.CAEVaultV3Runtime.create({fault:stage=>{if(stage==='after_payload')throw Error('before receipt');}}).bind(id,ac);
+ await assert.rejects(failing.publish(candidate,{expectedRevision:before.revision}),/before receipt/);
+ assert.equal((await port.read(id)).revision,before.revision);
+ assert.equal((await port.publish(other,{expectedRevision:before.revision})).code,'UNRESOLVED_GENERATION');
+ assert.equal((await port.publish(candidate,{expectedRevision:before.revision})).status,'saved');
+ const head=await port.read(id),next=C.editTitle(head.record,'After receipt',()=>true);
+ const fail2=await globalThis.CAEVaultV3Runtime.create({fault:stage=>{if(stage==='after_receipt')throw Error('after receipt');}}).bind(id,ac);
+ await assert.rejects(fail2.publish(next,{expectedRevision:head.revision}),/after receipt/);assert.equal((await port.publish(next)).status,'skipped');
+ const latest=await port.read(id),body=await entry(canonical,['.cae','records',A.digest(id),'payloads',latest.revision+'.csd.json']);
+ const exact=new Uint8Array(await (await body.getFile()).arrayBuffer());await overwrite(body,(await (await body.getFile()).text())+'\n');assert.equal((await port.read(id)).state,'corrupt');
+ assert.equal((await port.publish(next)).code,'ARCHIVE_EVIDENCE_MISMATCH');
+ assert.equal((await port.recoverExact(id,latest.revision,new TextEncoder().encode('invalid'))).code,'RECOVERY_COPY_UNVERIFIED');
+ assert.equal((await port.recoverExact(id,latest.revision,exact)).status,'recovered');
+ assert.equal((await port.read(id)).revision,latest.revision);
+ assert((await list(canonical)).some(n=>n.startsWith('.cae/integrity-recovery/')&&n.endsWith('.suspect')));
+ assert.equal((await port.recoverExact(id,latest.revision,exact)).status,'skipped');
+ // A physical target changing during an open stream must not be overwritten.
+ const out=await RF.bind(await runtime().bind(capture('claude').artifact.identity,access('claude',canonical)),capture('claude').artifact.identity,access('claude',canonical),target(html),'html');
+ const oldText=await out.read(),outFile=await entry(html,out.parts);
+ hook=async h=>{if(h===outFile){h.data=new TextEncoder().encode('external change');h.modified=++seq;}};
+ assert.equal(await out.replace(A.textDigest(oldText),'replacement'),false);hook=null;assert.equal(await out.read(),'external change');
+ console.log('PASS async FSA-shaped fixture: common guard, V3 typed scope, generation recovery, local edit/import, pinned placement, corrupt canonical bytes, HTML repair, permission loss and conditional output.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

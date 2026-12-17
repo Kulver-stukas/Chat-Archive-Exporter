@@ -1,0 +1,44 @@
+{
+  "version": "0.2.2.71",
+  "purpose": "rev.12.15 development checkpoint; not release or external QA candidate",
+  "baseline": "f5d60b63b03d15edc0506e2425cfe35f9cc3ba21",
+  "runtimeCount": 177,
+  "changes": {
+    "contracts/artifact-observation.js": {
+      "rev1214": "dd533615754e4046b74b0521c1a481f90750146d8fa9e0a082926b090e3d15b6",
+      "candidate": "076710caf295bb180d572707be7653486cd53def74b738c448510f7824086289"
+    },
+    "lib/archive-storage-port.js": {
+      "rev1214": "c6e3831de5a66307275de6a145ef871c13f2899a9caeb181faa01955333aa31a",
+      "candidate": "2b6d311c76eb0901e83454ef179daf76ea717f41dfe492466674f17237d0166d"
+    },
+    "lib/readable-vault.js": {
+      "rev1214": null,
+      "candidate": "ddc5641e3acbe274af2291df098110ade80fab74a14b1992fb5e9af633b84cc2"
+    },
+    "lib/readable-vault-fsa.js": {
+      "rev1214": null,
+      "candidate": "6a05b0711a4c2ad31f20726e7317b982ed7a4c0beb6eb00825df912112053ec2"
+    },
+    "lib/vault.js": {
+      "rev1214": "cc613322ec1cbc171fdc9989ab8a7e22c9c5286a1e951fbcc6f92e8a4551c85f",
+      "candidate": "a53952491e4e7b041078d1383665765aba968b5a801225933e9410d4d57a6cf7"
+    },
+    "lib/vault-migration-v2.js": {
+      "rev1214": "0bf798b5bd669ff958c410277852efe500e363826de717eb957c65e9be51e1c3",
+      "candidate": null
+    },
+    "lib/vault-v3-fsa.js": {
+      "rev1214": null,
+      "candidate": "f2eb80bf4720c7247ee43687005101bbc77c7f74c15e2b2e08b701936823c5d5"
+    },
+    "lib/vault-v3-runtime.js": {
+      "rev1214": null,
+      "candidate": "90ff515eb7a8b27620fd26b82a95f98a82e71a8b3b92654f29d15179f93a0b07"
+    },
+    "worker.js": {
+      "rev1214": "21dbbeb0fb5dc56c55082831345cb8049945bfb7f802b96af9b181f6047bf531",
+      "candidate": "ffbe0d3110b3edd326b717e042b452cc61425f4353f1ecfd538b4c659877ddc8"
+    }
+  }
+}
