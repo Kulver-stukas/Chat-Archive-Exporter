@@ -77,6 +77,12 @@ try:
         const out=await CAEReadableVaultFSA.bind(port,id,ac,target(html),'html',{});assert((await out.read()).includes('Local browser edit'));
         await overwrite(html,out.parts,'bad HTML');assert((await runtime.reconcileReadable(id,ac,target(html),'html',{})).state==='verified');
         assert((await out.read()).includes('Local browser edit'));assert((await port.read(id)).revision===after.revision);
+        const files=JSON.stringify((await list(canonical)).sort()),review=await runtime.reviewRetention(id,ac,'mirror');
+        assert(review.state==='review_only'&&review.jobPinEvidence==='local_checkpoint_readback',JSON.stringify(review.gaps));
+        assert(review.entries.some(x=>x.revision===first.revision&&x.reasons.includes('local_exact_base')));
+        assert(review.entries.some(x=>x.identity.kind===CAEReadableVault.SNAPSHOT&&x.reasons.includes('active_projection_base')));
+        assert(review.counts.candidates===0&&review.deletionAuthorized===false);
+        assert(JSON.stringify((await list(canonical)).sort())===files);
       }
       assert((await list(readable)).length===2&&(await list(readable)).every(p=>p.endsWith('.md')));
       assert((await list(html)).length===2&&(await list(html)).every(p=>p.endsWith('.html')));
@@ -98,10 +104,16 @@ try:
         const job={schema:'cae.manual-job.v1',id:jobId,provider,account:id.workspaceId,destination:'vault',dialogue_backend:'vault-v3-fsa',
           typed_intent:intent,typed_pending:null,status:'queued',counts:{saved:0,skipped:0},chat_index:0,staged_bytes:0};
         await ChatArchiveManualStore.acceptTyped(job,dir);
+        const acceptedReview=await runtime.reviewRetention(id,ac,'mirror');
+        assert(acceptedReview.state==='review_only'&&acceptedReview.counts.generations===0&&acceptedReview.jobPinEvidence==='local_checkpoint_readback');
+
         const failing=CAEVaultV3Runtime.create({fault:stage=>{if(stage==='after_receipt')throw Error('durable receipt interruption');}});
         let stopped=false;try{await failing.executeStoredDialogue(jobId,ac.writer,async()=>record.artifact);}catch(e){stopped=e.message==='durable receipt interruption';}
         assert(stopped);const pending=await ChatArchiveManualStore.get(jobId);assert(pending.typed_pending);
         assert((await ChatArchiveManualStore.loadTyped(jobId)).checksum===pending.typed_pending);
+        const review=await runtime.reviewRetention(id,ac,'mirror');
+        assert(review.state==='review_only'&&review.entries.some(x=>x.reasons.includes('accepted_job')),JSON.stringify(review.gaps));
+
       }
     }""")
     # Each monitor uses its own native IDB slot and physical OPFS handle.
@@ -119,6 +131,9 @@ try:
         const rt=CAEVaultV3Runtime.create({fault:where=>{if(where==='after_receipt')throw Error('monitor receipt interruption');}});
         let failed=false;try{await rt.executeMonitorCapture(o,dir,ac.writer,item,async()=>record.artifact,{accepted});}catch(e){failed=e.message==='monitor receipt interruption';}
         assert(failed,'native monitor receipt interruption');assert((await ChatArchiveManualStore.loadMonitorTyped(handle)).stage);
+        const review=await runtime.reviewRetention(id,ac,'mirror');
+        assert(review.state==='review_only'&&review.entries.some(x=>x.reasons.includes('accepted_job')),JSON.stringify(review.gaps));
+
       }
     }""",archive_fixtures)
     a.close()

@@ -10,6 +10,8 @@ The [architecture roadmap](0.2.2-architecture-completion-roadmap.md) defines the
 
 **17 December · [Background Storage Contract and monitoring unit](rev12.15-monitoring-storage-checkpoint.md).** Common polling typed test-root capture, durable monitor checkpoint and one normal settings Apply are implemented in development. Storage profiles are capability declarations; none is production qualified. Actual provider/scheduler parity, profile retention/head index, safe drain and migration remain gates. No .72 promoted.
 
+**18 December · Retention review checkpoint.** The development Storage Port can review all scoped generations, exact reference evidence and accepted typed-job pins for each profile, without changing the archive. Candidate nomination is conservative and non-atomic; scalable review, peer pins, explicit downgrade and crash-safe retirement remain gates. No profile qualifies from this checkpoint.
+
 ## Decision and sequence
 
 | Order | Work and exit decision | Where it runs |

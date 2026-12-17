@@ -46,6 +46,51 @@ const list=async(d,prefix='')=>{const rows=[];for await(const [name,e] of d.entr
 async function entry(d,parts){for(const n of parts.slice(0,-1))d=await d.getDirectoryHandle(n);return d.getFileHandle(parts.at(-1));}
 const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'});await w.write(text);await w.close();};
 (async()=>{
+ // Review is a bounded, whole-scope, read-only policy evaluation, not
+ // compaction. An observation timestamp alone is not unique material.
+ {
+  const d=newDir(),record=capture('chatgpt'),id=record.artifact.identity,ac=access('chatgpt',d),rt=runtime();
+  await F.initialize(ac,id);const p=await rt.bind(id,ac),first=await p.publish(record);
+  const next=C.encode(A.make({...record.artifact,providerUpdated:'2030-01-01T00:00:00Z'}));
+  const second=await p.publish(next,{expectedRevision:first.revision});assert.equal(second.status,'saved');
+  const inventory=await list(d),state=await p.reviewRetention('mirror');
+  assert.equal(state.state,'review_only',JSON.stringify(state.gaps));assert.equal(state.deletionAuthorized,false);assert.equal(state.complete,true);assert.equal(state.counts.generations,2);assert.equal(state.counts.candidates,1);
+  assert.equal(state.entries.find(x=>x.revision===first.revision).disposition,'review_candidate');
+  assert.equal((await p.reviewRetention('readable_ro')).counts.candidates,1);
+  assert.equal((await p.reviewRetention('full_editable')).counts.candidates,0);
+  assert.equal((await p.reviewRetention('mirror',{pins:[{identity:id,revision:first.revision}]})).counts.candidates,0);
+  const pin={identity:id,revision:null};assert.equal((await p.reviewRetention('mirror',{pins:[pin]})).counts.candidates,0);
+  assert.equal((await p.reviewRetention('mirror',{maxRecords:1})).state,'blocked');
+  assert.equal((await p.reviewRetention('mirror',{maxBytes:1})).counts.candidates,0);
+  assert.deepEqual(await list(d),inventory);assert.deepEqual((await p.read(id,first.revision)).record,record);
+  const share={...id,namespace:'share'},sp=await rt.bind(share,ac);
+  assert.equal((await sp.publish(C.encode(A.make({...record.artifact,identity:share,providerUpdated:record.artifact.revision.providerUpdated})))).status,'saved');
+  assert((await p.reviewRetention('mirror')).entries.every(r=>r.identity.namespace===null));
+  assert.equal((await sp.reviewRetention('mirror')).counts.generations,1);
+  const intent=await rt.pinDialogue('retention-review',id,{scope:record.artifact.content.data.scope,leaf:record.artifact.content.data.active},ac),accepted={intent,stage:null,blob:null,ack:null};
+  let rounds=0;
+  globalThis.ChatArchiveManualStore={retentionCheckpoints:async()=>[accepted]};
+  try{
+   const local=await rt.reviewRetention(id,ac,'mirror');assert.equal(local.jobPinEvidence,'local_checkpoint_readback');assert.equal(local.counts.candidates,0);assert(local.entries.every(r=>r.reasons.includes('accepted_job')));
+   globalThis.ChatArchiveManualStore.retentionCheckpoints=async()=>++rounds===1?[]:[accepted];
+   const changed=await rt.reviewRetention(id,ac,'mirror');assert.equal(changed.state,'blocked');assert.equal(changed.jobPinEvidence,'changed');assert.equal(changed.counts.candidates,0);
+  }finally{delete globalThis.ChatArchiveManualStore;}
+  const body=await entry(d,['.cae','records',A.digest(id),'payloads',first.revision+'.csd.json']),read=body.getFile.bind(body);let reads=0;
+  body.getFile=async()=>{const f=await read();if(++reads===2){body.data=new TextEncoder().encode('changed');body.modified=++seq;}return f;};
+  const raced=await p.reviewRetention('mirror');assert.equal(raced.state,'blocked');assert.equal(raced.counts.candidates,0);assert(raced.gaps.some(g=>g.code==='V3_INDEX_CHANGED'));
+  body.getFile=read;await overwrite(body,C.serialize(record));
+
+  const extra={...record.artifact,extensions:[...record.artifact.extensions,{id:'opaque-review',type:'cae.future.extra',version:1,ownership:'provider',requiredFor:[],data:{x:1}}],providerUpdated:'2031-01-01T00:00:00Z'};
+  assert.equal((await p.publish(C.encode(A.make(extra)),{expectedRevision:second.revision})).status,'saved');
+  const opaque=await p.reviewRetention('mirror');assert.equal(opaque.state,'blocked');assert(opaque.gaps.some(g=>g.code==='OPAQUE_SEMANTICS'));assert.equal(opaque.counts.candidates,0);
+  // Unresolved orphan or corrupt predecessor blocks even a valid head.
+  const loc=await (await (await d.getDirectoryHandle('.cae')).getDirectoryHandle('records')).getDirectoryHandle(A.digest(id)),payloads=await loc.getDirectoryHandle('payloads');
+  const old=await payloads.getFileHandle(first.revision+'.csd.json');await overwrite(old,'corrupt');
+  const corrupt=await p.reviewRetention('mirror');assert.equal(corrupt.state,'blocked');assert.equal(corrupt.complete,false);assert.equal(corrupt.counts.candidates,0);
+  await overwrite(old,C.serialize(record));
+  const orphan=await payloads.getFileHandle('orphan.csd.json',{create:true});await overwrite(orphan,'orphan');
+  assert((await p.reviewRetention('full_editable')).gaps.some(g=>g.code==='V3_UNRESOLVED'));
+ }
  const canonical=newDir(),readable=newDir(),html=newDir(),old=newDir();await old.getDirectoryHandle('.cae',{create:true});
  const scope=capture('chatgpt').artifact.identity;
  await assert.rejects(F.initialize(access('chatgpt',old),scope),/empty/);
@@ -73,6 +118,11 @@ const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'
   const output=await RF.bind(port,id,ac,target(html),'html');assert((await output.read()).includes('Local FSA edit'));
   await overwrite(await entry(html,output.parts),'bad HTML');assert.equal((await rt.reconcileReadable(id,ac,target(html),'html')).state,'verified');
   assert((await output.read()).includes('Local FSA edit'));assert.equal((await port.read(id)).revision,after.revision);
+  const inventory=await list(canonical),review=await port.reviewRetention('mirror');
+  assert.equal(review.state,'review_only',JSON.stringify(review.gaps));assert.equal(review.counts.candidates,0);
+  assert(review.entries.some(x=>x.revision===first.revision&&x.reasons.includes('local_exact_base')));
+  assert(review.entries.some(x=>x.identity.kind===R.SNAPSHOT&&x.reasons.includes('active_projection_base')));
+  assert(review.entries.every(x=>x.identity.providerId===provider));assert.deepEqual(await list(canonical),inventory);
   // Permission loss and unmanaged output never trigger provider access.
   readable.permission='denied';await assert.rejects(rt.reconcileReadable(id,ac,target(readable),'md'),/permission/);readable.permission='granted';
   const altered=(await md.read()).replace('# Fixture','# Local structural edit');await overwrite(await entry(readable,md.parts),altered);

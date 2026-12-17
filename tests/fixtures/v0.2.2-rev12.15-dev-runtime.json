@@ -10,7 +10,7 @@
     },
     "lib/archive-storage-port.js": {
       "rev1214": "c6e3831de5a66307275de6a145ef871c13f2899a9caeb181faa01955333aa31a",
-      "candidate": "9f5d66520b2eb345ff0eb666585a8bbe886c61dcba27d98beef320fff7f4df3a"
+      "candidate": "0b93f447bde36ed432946270c8c8cfa8d23313ca302e29cc5a927c5210d5a0ef"
     },
     "lib/readable-vault.js": {
       "rev1214": null,
@@ -30,11 +30,11 @@
     },
     "lib/vault-v3-fsa.js": {
       "rev1214": null,
-      "candidate": "6806e96cf19df004cbba56a5152f96deadebfc7cc58085c4aae8d486282604f9"
+      "candidate": "76883ecdb9df8db012c6dcd8b680fc6df12e0f2f98a86cf72d4eeb474183af5c"
     },
     "lib/vault-v3-runtime.js": {
       "rev1214": null,
-      "candidate": "a74f75796de9b79ededac3ebd29cf7caf61e086b0767688d9ed43434577bc160"
+      "candidate": "166e90c1630b52da348153e872d32cba5801beb506b9858a62b2c84810807f07"
     },
     "worker.js": {
       "rev1214": "21dbbeb0fb5dc56c55082831345cb8049945bfb7f802b96af9b181f6047bf531",
@@ -50,7 +50,7 @@
     },
     "lib/manual-store.js": {
       "rev1214": "c034b489a06399e3ab74fdf64c3fd8064f07c406998ffd78d3a182b9cec4a207",
-      "candidate": "a4652734f14845bf6817aca6e552a4cfe06148ba952ff686c260c50e23ea021e"
+      "candidate": "086e127f5bf37590e75593725cd846396d0e046691f55f96601701baac74d8b0"
     },
     "lib/workspace-snapshot.js": {
       "rev1214": "53b954150ea44a3cdae91bf7f47c59cb3db4a2784eab517cc6d8a6f16c05debc",

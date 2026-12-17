@@ -173,3 +173,49 @@ deleted or moved by this index.
   profile retention/compaction, safe output relocation, read-only offline
   viewer, exact base + pending revision retention, V2 migration and
   GEM-A4.15 matrix. Do not promote a package before these relevant gates.
+
+## Profile retention review checkpoint (18 December)
+
+The bound typed Storage Port now exposes `reviewRetention(profile)` for
+development V3 only. This is a read-only review, not a compaction executor,
+profile activation, or eviction authorization. It checks every scoped kind
+(including canonical service artifacts), initial receipt identity, complete
+ordered chains, matching payload inventory and CSD bytes/hash/identity.
+It rechecks chains, payload hashes and root record membership at completion.
+A scan is non-atomic; bounded to 1,000 generations / 32 MiB of canonical
+payloads (read twice), plus root enumeration and receipt limits. No head
+index cache, provider reads, or archive modifications. An unknown directory,
+orphan payload, corrupt predecessor, changed inventory or budget overrun
+blocks nomination of every generation; there is no usable partial plan.
+
+- `full_editable`: retain every generation.
+- `mirror` and `readable_ro`: retain heads, every materially distinct
+  generation, all non-dialogue and local/presentation-bearing generations.
+  Only a historically verified conversation with identical admitted material
+  except provider observation time can be a **review candidate**. This is
+  intentionally stricter than eventual current-head retention; not a claim
+  that provider history or coverage may be dropped. All receipts retained.
+- Verify exact local base addresses (path, variant and parent), typed
+  artifact links, projection base/pending and snapshot-source references.
+  Historical projection receipts and their exact snapshots also remain
+  protected. An opaque semantic type, missing reference or unsealed legacy
+  projection snapshot blocks candidate nomination rather than guessing.
+- The trusted runtime review reads the existing manual-job and polling
+  checkpoint inventory in one readonly IDB transaction, validates intent
+  and staged bytes, checks matching marker/physical root and scope, and
+  conservatively pins the whole accepted artifact lineage plus exact
+  predecessor/ack addresses and typed staged references. Recheck the local inventory after the scan.
+  An unreadable/changed checkpoint is not proof that nothing is pending.
+  The direct Storage Port accepts supplemental pins only as evidence, not
+  proof of a complete job inventory. Neither route observes peer browser
+  installations' private IDB or qualifies external/cloud-writer exclusion.
+
+Tests cover timestamp-only generations, different material/local edits,
+scope separation, exact base/snapshot pins, active checkpoint and changed
+checkpoint state, orphan/corrupt historical data, budget and concurrent
+payload change; native OPFS/IDB exercises the same production modules.
+No physical deletion, receipt tombstone, downgrade reconciliation or
+production profile capability is enabled. Next: scalable resumable
+generation/reference inventory, cross-installation pin protocol, durable
+retirement proof and crash-safe compaction on copied development roots,
+then copy-only V2 → V3 migration and mandatory GEM-A4.15.
