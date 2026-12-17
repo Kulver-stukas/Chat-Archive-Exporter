@@ -296,9 +296,75 @@ const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'
   const empty={...config,account:id.workspaceId,dialogue_backend:'vault-v3-fsa',handle,typed_binding:pin,captureCheckpoint:{operationId:crypto.randomUUID(),item,accepted:false}};
   const noStage=await runtime().drainMonitorCapture(empty,dir,ac.writer,item,()=>{});assert.equal(noStage.status,'retained');assert.equal(await store.loadMonitorTyped(handle),null,'stop cannot admit new capture');
   const port=await runtime().bind(id,ac),rows=await port.enumerate('cae.conversation');assert.equal(rows.length,1);assert.equal(rows[0].record.integrity.recordSha256,record.integrity.recordSha256);
+  const boundMonitor={...config,account:id.workspaceId,dialogue_backend:'vault-v3-fsa',handle,typed_binding:pin};
+  const cached=await runtime().monitorIndex(boundMonitor,dir,ac.writer);assert.equal(cached[id.artifactId].index_evidence,'derived');
+  const direct=await runtime().monitorRecord(boundMonitor,dir,ac.writer,id.artifactId);assert.equal(direct[id.artifactId].typed_revision,cached[id.artifactId].typed_revision);
+  assert.equal((await runtime().monitorLocal(boundMonitor,dir,ac.writer,cached,[id.artifactId])).get(id.artifactId),'verified');
+
   assert.equal(runtime().storage.profileStatus('vault-v3-fsa','mirror').ready,false);assert.equal(runtime().storage.profileStatus('vault-v3-fsa','readable_ro').ready,false);assert.equal(runtime().storage.profileStatus('vault-v3-fsa','full_editable').ready,false);
   await assert.rejects(runtime().storage.bind({...id,backend:'vault-v3-fsa',profile:'mirror',access:ac}),e=>e.code==='STORAGE_UNSUPPORTED');
   await monitor.pause(config);
+ }
+ // Actual common polling planner: two captured rows, one inventory,
+ // then a selected-record-only wake between inventory scans.
+ {const provider='chatgpt',one=fixtures.captureArchive(provider,{browserScope:true}),id=one.artifact.identity,id2={...id,artifactId:'aaaaaaaa-1111-4222-8333-000000000078'};
+  const two=C.encode(A.make({...one.artifact,identity:id2,providerUpdated:one.artifact.revision.providerUpdated})),dir=newDir(),ac=access(provider,dir),handle='index-pending-monitor',db={},alarms=new Map();
+  await F.initialize(ac,id);const pin=await runtime().pinMonitorBinding(id,ac);await store.bind(handle,dir);
+  const items=[one,two].map(r=>({id:r.artifact.identity.artifactId,title:r.artifact.metadata.title,updated:r.artifact.revision.providerUpdated,created:r.artifact.metadata.created,projectId:'',archived:false,projectMembershipKnown:true}));
+  let t=Date.parse(items[0].updated)+120000,inventory=0,indexes=0,selected=0,reads=0;
+  const io={validAccount:a=>a===id.workspaceId,get:async k=>structuredClone(k===null?db:{[k]:db[k]}),set:async v=>Object.assign(db,structuredClone(v)),verify:async()=>{},bindTyped:async()=>({handle,pin}),rootRelation:async()=>({state:'current'}),getAlarm:async n=>alarms.get(n),createAlarm:async(n,when)=>alarms.set(n,{scheduledTime:when}),clearAlarm:async n=>alarms.delete(n),directory:s=>store.directory(s.handle),
+   index:async(s,d,c,o)=>{indexes++;return runtime().monitorIndex(s,d,ac.writer,c,o);},indexRecord:async(s,d,i,c)=>{selected++;return runtime().monitorRecord(s,d,ac.writer,i,c);},
+   checkLocal:(s,d,r,ids,c)=>runtime().monitorLocal(s,d,ac.writer,r,ids,c),
+   inventory:async()=>{inventory++;return {items,tabId:1,coverage:{complete:true}};},releaseCapture:(s,ack)=>store.releaseMonitorTyped(s.handle,ack.operationId,ack.checksum),
+   capture:(s,d,i,check,accepted)=>runtime().executeMonitorCapture(s,d,ac.writer,i,async()=>{reads++;return (i.id===id.artifactId?one:two).artifact;},{check,accepted})};
+  const monitor=M.create({id:provider,io,capabilities:{monitoring:'polling_beta'},now:()=>t}),config={provider,account:id.workspaceId,tabId:1,enrollment:'all',development:true};
+  await monitor.enableTyped(config,dir);await monitor.tick();let s=await monitor.inspectCached(id.workspaceId);assert.equal(s.queue,1);assert.equal(inventory,1);assert.equal(indexes,1);assert.equal(reads,1);
+  t+=60001;await monitor.tick();s=await monitor.inspectCached(id.workspaceId);assert.equal(s.queue,0);assert.equal(indexes,1);assert.equal(inventory,1);assert.equal(selected,1);assert.equal(reads,2);
+  await monitor.pause(config);
+ }
+ // Durable head index: scoped snapshots, crash after shard publication,
+ // canonical publication fence, stale/corrupt payload, exact repair.
+ {const dir=newDir(),record=fixtures.captureArchive('chatgpt',{browserScope:true}),id=record.artifact.identity,ac=access('chatgpt',dir),rt=runtime();
+  await F.initialize(ac,id);let port=await rt.bind(id,ac),first=await port.publish(record);
+  const other=fixtures.captureArchive('claude',{browserScope:true}),otherPort=await rt.bind(other.artifact.identity,access('claude',dir));await otherPort.publish(other);
+  let index=await port.headIndex('cae.conversation',{maxEntries:1});
+  assert.equal(index.state,'building');assert.equal(index.rows.length,0);assert.equal(index.progress.processed,1);assert.equal(index.progress.total,2);
+  // New composition and binding resume the durable cursor, not a full scan.
+  port=await runtime().bind(id,ac);index=await port.headIndex('cae.conversation',{maxEntries:1});assert.equal(index.state,'ready');
+  assert.equal(index.rows.length,1);assert.equal(index.rows[0].state,'materialized');assert.equal(index.rows[0].revision,first.revision);assert.equal(index.rows[0].summary.title,record.artifact.metadata.title);
+  const body=await entry(dir,['.cae','records',A.digest(id),'payloads',first.revision+'.csd.json']),getBody=body.getFile;
+  body.getFile=async()=>{throw Error('warm index must not read canonical payload');};
+  assert.equal((await port.headIndex('cae.conversation')).rows[0].revision,first.revision);body.getFile=getBody;
+  const next=C.editTitle(record,'Indexed title 2',()=>true);
+  const failReceipt=await realRuntime.create({fault:where=>{if(where==='after_receipt')throw Error('index dirty receipt');}}).bind(id,ac);
+  await assert.rejects(failReceipt.publish(next,{expectedRevision:first.revision}),/index dirty receipt/);
+  const actual=await port.read(id);assert.equal(actual.record.artifact.metadata.title,'Indexed title 2');
+  port=await runtime().bind(id,ac);index=await port.headIndex('cae.conversation');assert.equal(index.state,'ready');assert.equal(index.rows[0].revision,actual.revision);assert.equal(index.rows[0].summary.title,'Indexed title 2');
+  const last=C.editTitle(next,'Indexed title 3',()=>true),failShard=await realRuntime.create({fault:where=>{if(where==='after_index_shard')throw Error('index shard interruption');}}).bind(id,ac);
+  await assert.rejects(failShard.publish(last,{expectedRevision:actual.revision}),/index shard interruption/);
+  const latest=await port.read(id);assert.equal(latest.record.artifact.metadata.title,'Indexed title 3');
+  const clean=await (await runtime().bind(id,ac)).headIndex('cae.conversation');assert.equal(clean.rows[0].revision,latest.revision);assert.equal(clean.rows[0].summary.title,'Indexed title 3');
+  // A cached materialized row cannot certify later corruption.
+  const currentBody=await entry(dir,['.cae','records',A.digest(id),'payloads',latest.revision+'.csd.json']),backup=new Uint8Array(await (await currentBody.getFile()).arrayBuffer());await overwrite(currentBody,'damaged');
+  assert.equal((await port.headIndex('cae.conversation')).rows[0].state,'materialized');
+  assert.equal((await port.reconcileHeads('cae.conversation',[id]))[0].state,'unverified');index=await port.headIndex('cae.conversation');assert.equal(index.rows[0].state,'unverified');assert.equal(index.rows[0].summary,null);
+  assert.equal((await port.recoverExact(id,latest.revision,backup)).status,'recovered');
+  assert.equal((await port.reconcileHeads('cae.conversation',[id]))[0].state,'changed');assert.equal((await port.reconcileHeads('cae.conversation',[id]))[0].state,'verified');
+  // A corrupt derived shard cannot become an empty ready catalog; rebuild
+  // with bounded slices. Failure after writing inactive shard is restartable.
+  const indexKey=A.digest({...id,artifactId:'head-index'}),base=await (await (await dir.getDirectoryHandle('.cae')).getDirectoryHandle('head-index')).getDirectoryHandle(indexKey);
+  const manifest=JSON.parse(await (await (await base.getFileHandle('manifest.json')).getFile()).text()),bucket=A.digest(id).slice(0,2),slot=manifest.shards[bucket].slot;
+  await overwrite(await base.getFileHandle(bucket+'-'+slot+'.json'),'corrupted derived shard');
+  const interrupted=await realRuntime.create({fault:where=>{if(where==='after_index_shard')throw Error('rebuild interruption');}}).bind(id,ac);
+  await assert.rejects(interrupted.headIndex('cae.conversation'),/rebuild interruption/);
+  port=await runtime().bind(id,ac);index=await port.headIndex('cae.conversation',{maxEntries:1});assert.equal(index.state,'building');assert.equal(index.rows.length,0);
+  index=await port.headIndex('cae.conversation',{maxEntries:1});assert.equal(index.state,'ready');assert.equal(index.rows[0].revision,latest.revision);
+  assert.equal((await port.read(id,first.revision)).state,'verified');
+  const newId={...id,artifactId:'aaaaaaaa-1111-4222-8333-000000000077'},artifact=A.make({...record.artifact,identity:newId,providerUpdated:record.artifact.revision.providerUpdated}),added=C.encode(artifact);
+  assert.equal((await port.publish(added)).status,'saved');
+  index=await port.headIndex('cae.conversation');assert.equal(index.state,'ready');assert.equal(index.rows.length,2);assert.equal(index.progress.total,3);assert(index.rows.some(x=>x.identity.artifactId===newId.artifactId));
+  await assert.rejects(port.reconcileHeads('cae.conversation',[other.artifact.identity]),e=>e.code==='OBSERVATION_SCOPE');
+  console.log('PASS persistent derived index: bounded resume, scoped cache, dirty receipt/shard recovery, targeted physical reconciliation, incremental insertion.');
  }
  // Synthetic root-scale receipt inventory; no CSD bodies at all.
  // Proves batching/scope/terminal semantics in memory, NOT native-FSA throughput.
@@ -315,6 +381,13 @@ const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'
   assert(terminal);assert.equal(received,count);assert.equal(pages,Math.ceil(count/256));
   assert.equal((await port.read({...id,artifactId:'scale-000000'})).state,'corrupt','receipt stream never certifies missing payloads');
   console.log('PASS receipt scan: 38000 scoped synthetic heads, 17 excluded share heads, 149 bounded pages, no CSD payload reads.');
+  // Full persistent scale case uses synthetic missing payloads, not real CSD.
+  // Must retain unverified evidence, never report empty or current.
+  let derived,iterations=0;
+  do{derived=await (await runtime().bind(id,ac)).headIndex('cae.conversation',{maxEntries:512,maxMs:8000});assert(++iterations<=500);if(derived.state==='building')assert.equal(derived.rows.length,0);}while(derived.state!=='ready');
+  assert.equal(derived.rows.length,count);assert.equal(derived.progress.total,count+17);assert(derived.rows.every(x=>x.state==='unverified'&&x.summary===null&&x.identity.namespace===null));
+  const warm=await port.headIndex('cae.conversation');assert.equal(warm.rows.length,count);assert.equal(warm.state,'ready');
+  console.log('PASS persistent head index: 38000 derived heads, 17 excluded share heads, '+iterations+' durable slices, missing payloads never certified.');
  }
  console.log('PASS async FSA-shaped fixture: common guard, V3 typed scope, generation recovery, local edit/import, pinned placement, corrupt canonical bytes, HTML repair, permission loss and conditional output.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

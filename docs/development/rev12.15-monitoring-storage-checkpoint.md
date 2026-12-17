@@ -80,14 +80,77 @@ No background auto-replay of an incomplete Apply across roots.
   Existing generations can change during traversal; a corrupt/missing
   payload is not certified by its receipt. A consumer must read the
   selected canonical payload before treating it as current or complete.
-  There is no persisted head cache, no automatic lifecycle inference and
-  no replacement of the production monitor's bounded full-payload index yet.
+  At that checkpoint there was no persisted head cache. The subsequent
+  checkpoint below adds a derived index but still no production V2 change
+  or automatic lifecycle inference.
 - Scale fixture: 38,000 synthetic scoped heads and 17 excluded share heads
   without CSD payloads, 149 bounded frames; separate fault scenarios check
   wrong handle, access denial, unknown directory, missing/corrupt bytes,
   interruption and replay without reacquisition. Native test exercises
   receipt scan and local-only replay on actual OPFS/IDB handles; mock-scale
   results do not prove real disk/cloud sync performance.
+
+## Persistent derived head index (18 December, second checkpoint)
+
+The V3 backend now owns a recoverable conversation index in
+`.cae/head-index/<scope-digest>/`, isolated by provider, workspace,
+namespace, kind and marker root ID. It consists of a checksummed manifest,
+an inventory-name snapshot for rebuild, and at most 256 shards with two
+alternating slots per shard (up to 512 shard files). No CSD payload,
+provider observation, revision receipt, local edit, or lifecycle data is
+deleted or moved by this index.
+
+- `headIndex` returns either `building` (durable cursor; no partial
+  collection exposed) or `ready` with **derived_only** evidence. A slice
+  admits up to 256 record directories by default (512 optional), checks an
+  8-second cooperative time budget and 32 MiB of admitted body bytes (one
+  first record up to the 48 MiB CSD limit). It saves the inventory snapshot
+  once; it checks actual directory-name membership at completion, not
+  once per continuation. A changed inventory restarts reconstruction.
+  Receipt and root limits remain 50,000 directories / 200,000 receipts per
+  rebuild. A missing/corrupt payload retains its receipt but no materialized
+  summary. An unknown or invalid receipt is not an empty archive.
+- A canonical conversation commit first persists a dirty manifest with the
+  exact affected identity after staging the bytes but **before** publishing
+  its generation receipt. It then publishes and verifies the receipt,
+  writes the alternate shard and switches the manifest pointer. Interruption
+  before/after the receipt or after the shard leaves the older pointer or
+  dirty intent; reconciliation uses current verified physical evidence,
+  not a new provider capture. An interrupted rebuild retains its last
+  committed cursor; invalid/missing derived shards require reconstruction.
+  A different compliant write invalidates partial reconstruction before
+  receipt admission. The index changes only under the existing Writer guard.
+- Provider-neutral cached summaries are projected from validated dialogue
+  CSD and never constitute fresh readback. Ready reads validate manifests
+  and shards without reading all CSD bodies; check root directory membership
+  at provider inventory boundaries. Membership uses count plus XOR of the
+  record-directory digests as a change detector, not as a cryptographic
+  proof of CSD or inventory authenticity. Existing same-name generations
+  can change outside CAE; bounded rotating physical `reconcileHeads`
+  verifies selected actual heads, updates changed summaries and flags
+  unverified rows. It compares the physically read revision/digest to the
+  planner's selected record, even after a concurrent index change.
+- The experimental typed monitor now waits for complete index
+  reconstruction without provider inventory/acquisition, exposes progress,
+  uses only a selected canonical record for capture wakes between inventory
+  scans, and defers a matching cached revision as `verificationPending`
+  unless physically verified in the scan. Contract progress separates
+  materialized indexed contract metadata from positively checked current
+  observations. No change to production V2 monitoring, no automatic Trash
+  inference, no backend activation or profile qualification.
+- Tests: bounded rebuild and restart; alternate-shard interruption; dirty
+  receipt recovery; damaged derived shard and canonical payload; exact
+  recovery; incremental insertion; provider/namespace isolation; warm index
+  read refusing any payload access; selected record-only capture wakes.
+  A synthetic 38,000-head corpus (17 additional share heads) is built in
+  75 durable slices and reopened; all absent bodies remain unverified.
+  Native OPFS/IDB fixture additionally recovers a dirty index across pages
+  and reconciles selected CSD. Real filesystem/cloud-sync scale,
+  performance under very large materialized CSDs, cross-writer changes
+  without directory-name changes and automatic reconciliation of the entire
+  archive (including absent provider inventory) remain qualification work.
+  The provider inventory planner retains its separate 10,000-item limit;
+  the 38k index fixture does not qualify whole-account inventory pagination.
 
 ## Qualification / remaining gates
 
@@ -103,8 +166,9 @@ No background auto-replay of an incomplete Apply across roots.
   parity and typed admission for all supported artifact kinds; extend local
   drain to the remaining V2 provider/Library lanes where staging exists,
   qualify in-flight fence and residual UI; unified effective-state
-  presentation and portable restoration route; persistent derived head index,
-  native scale and incremental invalidation/reconciliation,
+  presentation and portable restoration route; qualify the new persistent
+  index on real filesystem/cloud sync and external writers, full-scope
+  resumable local reconciliation and provider inventory pagination,
   profile retention/compaction, safe output relocation, read-only offline
   viewer, exact base + pending revision retention, V2 migration and
   GEM-A4.15 matrix. Do not promote a package before these relevant gates.

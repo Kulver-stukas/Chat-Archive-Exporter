@@ -777,5 +777,6 @@ Core dialogue vs optional coverage, status separation, semantic no-op and safe o
 
 - [x] Shared cooperative local drain: ChatGPT V2 spool and experimental V3 polling; pinned original root, staged-only settlement, durable acknowledgement; preserve unresolved captures and conflicts.
 - [x] Receipt-only scoped head stream and synthetic 38k fixture; a receipt is not payload verification.
-- [ ] Persist/rebuild derived head index, incremental invalidation, native filesystem/cloud sync scale, integrate into monitor without treating receipt-only evidence as currency.
+- [x] Persistent scoped head index, restartable bounded reconstruction, alternating shard slots, dirty receipt/recovery, incremental canonical commits, experimental typed monitor integration and selected physical reconciliation. Synthetic 38k index qualification.
+- [ ] Qualify native filesystem/cloud sync scale, external-writer changes, whole-scope local reconciliation and provider inventory pagination (separate 10k item limit).
 - [ ] Complete common production monitoring parity, remaining staging lanes and effective-state UI; qualify typed artifact admission, profile retention/pruning, V2 copy migration and GEM-A4.15 before .72 external QA.

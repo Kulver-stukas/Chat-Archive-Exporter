@@ -10,7 +10,7 @@
     },
     "lib/archive-storage-port.js": {
       "rev1214": "c6e3831de5a66307275de6a145ef871c13f2899a9caeb181faa01955333aa31a",
-      "candidate": "ce8e2c02e8c58de2111612f0126bd5706cd62e05a9f68d77893cd4ca296c555d"
+      "candidate": "9f5d66520b2eb345ff0eb666585a8bbe886c61dcba27d98beef320fff7f4df3a"
     },
     "lib/readable-vault.js": {
       "rev1214": null,
@@ -30,11 +30,11 @@
     },
     "lib/vault-v3-fsa.js": {
       "rev1214": null,
-      "candidate": "b86e4c0bae76410475814a1df06bb9c388cccbf7cd034dfe164f3331feba3c45"
+      "candidate": "6806e96cf19df004cbba56a5152f96deadebfc7cc58085c4aae8d486282604f9"
     },
     "lib/vault-v3-runtime.js": {
       "rev1214": null,
-      "candidate": "38286df3c7a6b234dcbf47a2319d675168e27e1dcfbdaf50bf79419dd28dfdd5"
+      "candidate": "a74f75796de9b79ededac3ebd29cf7caf61e086b0767688d9ed43434577bc160"
     },
     "worker.js": {
       "rev1214": "21dbbeb0fb5dc56c55082831345cb8049945bfb7f802b96af9b181f6047bf531",
@@ -54,7 +54,7 @@
     },
     "lib/workspace-snapshot.js": {
       "rev1214": "53b954150ea44a3cdae91bf7f47c59cb3db4a2784eab517cc6d8a6f16c05debc",
-      "candidate": "33a915d104c53da9c73864870e1fb719aebe2847a39554cec64a21abf4c276dd"
+      "candidate": "4048e60b3407b746bfcc0f7e1534c64b7666078d50e5effa49fa0770786ec39b"
     },
     "contracts/status.js": {
       "rev1214": "afb85de94ca01cf15bc99fa5d18c24e8b58b9d5e02abdfaa7e38150f97cf787e",
@@ -82,7 +82,7 @@
     },
     "lib/background-monitor.js": {
       "rev1214": "2ebbf7847304a982f7d6629c95a73694c0d69f6c57de87738c3f81b752bbbd93",
-      "candidate": "889fa1add48eee291a775c9eb0deaa5b7816712615123b1ca70eea3948667eb4"
+      "candidate": "485594ba410198f17139df10af45a087497ff42d259b229e981ae91ca0c50942"
     },
     "lib/job-transport.js": {
       "rev1214": "4014134d1a0db6ac47e772db7610496c7f11904ed909b948d117948002b1e8a6",
@@ -98,7 +98,7 @@
     },
     "lib/background-services.js": {
       "rev1214": "84c69cb16e4adc0a78fd515b3c8de9ffa33307dbaa77b3254770d7097170acb1",
-      "candidate": "665d2e0c8d0b01be457ff868c1fc0e3cdd9b531d3c28f18f5a5e56d5fcf3838f"
+      "candidate": "af7b76315e8900a6f50e75fe5a360e9c1d28cd6d03a068318e8847496862aa56"
     },
     "panel.js": {
       "rev1214": "c4e91b76425d150d09a0d4d67d5fbe2ac2f1ffb460de0c9baa7b62e7b761e7b5",

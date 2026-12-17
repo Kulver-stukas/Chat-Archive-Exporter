@@ -109,6 +109,7 @@ try:
       for(const [provider,record] of Object.entries(fixtures)){
         const id=record.artifact.identity,handle='poll-browser-'+provider,dir=await topDir.getDirectoryHandle(handle,{create:true}),ac=access(provider,dir);
         await CAEVaultV3FSA.initialize(ac,id);await ChatArchiveManualStore.bind(handle,dir);
+        const empty=await (await runtime.bind(id,ac)).headIndex('cae.conversation');assert(empty.state==='ready'&&empty.rows.length===0);
         const item={id:id.artifactId,title:record.artifact.metadata.title,updated:record.artifact.revision.providerUpdated,created:record.artifact.metadata.created,projectId:'',archived:false,projectMembershipKnown:true};
         const o={provider,account:id.workspaceId,handle,dialogue_backend:'vault-v3-fsa',typed_binding:await runtime.pinMonitorBinding(id,ac),
           captureCheckpoint:{item,operationId:crypto.randomUUID(),accepted:false}};
@@ -141,6 +142,10 @@ try:
         const result=await replay();assert(result.status==='recovered');
         assert((await replay()).monitorAck.checksum===result.monitorAck.checksum);
         assert((await runtime.monitorIndex(o,dir,ac.writer))[id.artifactId].typed_revision===result.revision);
+        const recoveredIndex=await (await runtime.bind(id,ac)).headIndex('cae.conversation');
+        assert(recoveredIndex.state==='ready'&&recoveredIndex.rows.length===1&&recoveredIndex.rows[0].revision===result.revision,'native index dirty receipt recovery');
+        const direct=await (await runtime.bind(id,ac)).reconcileHeads('cae.conversation',[id]);
+        assert(direct[0].state==='verified'&&direct[0].revision===result.revision,'native selected payload verification');
         const port=await runtime.bind(id,ac),frames=[];for await(const batch of port.scanHeads('cae.conversation',{batchSize:1}))frames.push(batch);
         assert(frames.length===2&&frames[0].evidence==='receipts_only'&&frames[0].rows[0].revision===result.revision&&frames[1].complete===true,'native scoped receipt stream');
         await ChatArchiveManualStore.releaseMonitorTyped(o.handle,result.monitorAck.operationId,result.monitorAck.checksum);
