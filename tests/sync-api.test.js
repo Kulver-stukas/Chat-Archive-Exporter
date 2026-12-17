@@ -40,6 +40,11 @@ function make(responder){
  const before=env.calls.length;
  await assert.rejects(env.api.backgroundPage({kind:'chats'},account),e=>e.code==='API_COOLDOWN');
  assert.equal(env.calls.length,before,'cooldown must prevent both session and backend retries');
+ env=make(()=>new Response('',{status:503,headers:{'retry-after':'Mon, 09 Nov 2026 20:03:00 GMT'}}));
+ await assert.rejects(env.api.backgroundPage({kind:'chats'},account),e=>e.code==='API_COOLDOWN'&&e.httpStatus===503&&e.retryAfterMs>=178000);
+ const unavailable=env.calls.length;
+ await assert.rejects(env.api.backgroundPage({kind:'chats'},account),e=>e.code==='API_COOLDOWN'&&e.httpStatus===503);
+ assert.equal(env.calls.length,unavailable);
  env=make(()=>Response.json({gizmo:{id:pid}}));
  await assert.rejects(env.api.backgroundPage({kind:'project',projectId:pid},account),/Incomplete/);
  console.log('PASS: background API allowlist, workspace gate, one-page inventories, explicit created dates, auth isolation, no Memory, cooldown without retries, partial-schema refusal');

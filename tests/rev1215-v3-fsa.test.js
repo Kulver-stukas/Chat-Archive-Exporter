@@ -215,6 +215,7 @@ const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'
  const fake=require('./fake-idb').createFakeIndexedDB();globalThis.indexedDB=fake.indexedDB;globalThis.IDBKeyRange=fake.IDBKeyRange;
  require('../lib/manual-store');require('../lib/archive-job-diagnostics');
  const store=globalThis.ChatArchiveManualStore,realRuntime=globalThis.CAEVaultV3Runtime,alarms=new Map();
+ const clear=store.clearPayload;store.clearPayload=async id=>{if((await store.get(id))?.typed_ack)assert.equal(await store.loadTyped(id),null,'typed release must occur before generic cleanup');return clear(id);};
  chrome.alarms={get:async n=>alarms.get(n),create:async(n,v)=>alarms.set(n,v),clear:async n=>alarms.delete(n)};
  chrome.runtime.sendMessage=async()=>({ok:true});
  const descriptors=['chatgpt','claude'].map(id=>({id,displayName:id}));

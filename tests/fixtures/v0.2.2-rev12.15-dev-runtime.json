@@ -34,7 +34,7 @@
     },
     "lib/vault-v3-runtime.js": {
       "rev1214": null,
-      "candidate": "b2908ef00a988880df4590a8a1e320c0d1211fc5fb285bde82342caf92d03fd9"
+      "candidate": "90b4a255d543e328c5ed421ab9dce9dfd6c948e5ac6454eab0d1f6ffd8af69f0"
     },
     "worker.js": {
       "rev1214": "21dbbeb0fb5dc56c55082831345cb8049945bfb7f802b96af9b181f6047bf531",
@@ -55,6 +55,26 @@
     "lib/workspace-snapshot.js": {
       "rev1214": "53b954150ea44a3cdae91bf7f47c59cb3db4a2784eab517cc6d8a6f16c05debc",
       "candidate": "0324c15c53ed50e59b2d625d46e5f6045c053c3021924fa0e8cd3c0b7a8b6fee"
+    },
+    "contracts/status.js": {
+      "rev1214": "afb85de94ca01cf15bc99fa5d18c24e8b58b9d5e02abdfaa7e38150f97cf787e",
+      "candidate": "0ec57a7b385e776dbdec2bb57a8a0777ca27fb83fc6f80d7c9849616922e341f"
+    },
+    "contracts/ui-strings.js": {
+      "rev1214": "93c2b8dfc1c178817010673c19d15581612c656d22dfe7e4d82a0e60153d1e53",
+      "candidate": "6adf2e238aa15a01a6e021ec1ef583dfa64ce30a63c897deb43329d94f6e591e"
+    },
+    "providers/chatgpt/http.js": {
+      "rev1214": "100867f054fe9141650cc0416a52bc5b293b5a647e66e35fee406a3f8901b472",
+      "candidate": "232ce3141292d715733cdbadd09f04a709a4d2d4a2fbc115c9272c9b061c83e5"
+    },
+    "providers/claude/api.js": {
+      "rev1214": "d698753ee045228af94179909f332e854c3be137be448ea7f5a48ebce71debe7",
+      "candidate": "7603193199d8bfd433c10296c401f63f62183c6f03827443ef05b33a2465f395"
+    },
+    "ui/worker-ui.js": {
+      "rev1214": "b5aba76c0719422da8450774f9e20dc0b238780dc5d7b20a6da815e6604cf084",
+      "candidate": "ab7c037768ee762c961c2609a50905230994f93c9f5a26d338951f325bdc7ccf"
     }
   }
 }

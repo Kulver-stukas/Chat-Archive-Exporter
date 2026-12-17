@@ -109,9 +109,9 @@ try:
         const id=record.artifact.identity,jobId='typed-browser-'+provider,dir=await ChatArchiveManualStore.directory(jobId),ac=access(provider,dir);
         assert(dir&&await dir.isSameEntry(await topDir.getDirectoryHandle(jobId)),'persisted physical handle');
         const receipt=await runtime.executeStoredDialogue(jobId,ac.writer,async()=>{throw Error('unexpected provider reacquisition');});
-        assert(receipt.status==='recovered');
+        assert(receipt.status==='recovered','durable receipt replay');
         const completed=await ChatArchiveManualStore.get(jobId);assert(completed.status==='completed'&&completed.chat_index===1&&completed.typed_ack.receipt.revision===receipt.revision);
-        assert(await ChatArchiveManualStore.loadTyped(jobId)===null);
+        assert(await ChatArchiveManualStore.loadTyped(jobId)===null,'stage released after durable acknowledgement');
         assert((await (await runtime.bind(id,ac)).read(id)).revision===receipt.revision);
       }
     }""")

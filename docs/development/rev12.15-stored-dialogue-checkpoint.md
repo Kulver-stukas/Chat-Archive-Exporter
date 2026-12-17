@@ -23,3 +23,8 @@ provider account tested. The typed job is dialogue-only; complete
 workspace metadata/originals, explicit production admission/scope binding,
 automatic background controller, common monitoring Apply and cooldown,
 safe output relocation and scale/terminal-proof qualification remain open.
+
+Native CI follow-up: an acknowledgement succeeded, but the staged entry
+remained. The stored bridge incorrectly treated the release callback's
+checksum string as an object. Corrected the callback and require stage
+release before generic controller cleanup in the mock and native gates.

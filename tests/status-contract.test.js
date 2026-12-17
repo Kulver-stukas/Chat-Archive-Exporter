@@ -42,3 +42,12 @@ console.log('PASS: pure versioned status contract, index vs capture semantics, h
 
 assert.notEqual(S.fromLegacy({status:'failed',active:false},null,null).activity.code,'ATT');
 assert.equal(S.fromLegacy({status:'review_required',active:false},null,null).activity.code,'ATT');
+
+// Library-only is valid; do not label it as Chat monitoring.
+{const S=require('../contracts/status');
+for(const [chat,library,expected] of [
+ [false,false,'Monitoring disabled'],[true,false,'Chat monitoring enabled; Library off'],
+ [false,true,'Library monitoring enabled; Chat off or paused'],[true,true,'Chat and Library monitoring enabled']]){
+ assert.equal(S.monitoringSummary(S.fromLegacy(null,{enabled:library},{enabled:chat,status:'idle'})),expected);
+}
+assert.equal(S.monitoringSummary(S.fromLegacy(null,null,{enabled:true},{libraryKnown:false})),'Monitoring status partially unavailable');}

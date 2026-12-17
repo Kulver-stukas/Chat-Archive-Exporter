@@ -1,6 +1,11 @@
 /* UI message catalog: stable keys, pure formatter, no browser or DOM. */
 (function(root){'use strict';
  const en=Object.freeze({
+  monitoring_unknown:'Monitoring status partially unavailable',
+  monitoring_off:'Monitoring disabled',
+  monitoring_chat:'Chat monitoring enabled; Library off',
+  monitoring_library:'Library monitoring enabled; Chat off or paused',
+  monitoring_both:'Chat and Library monitoring enabled',
   monitor_parked:'Monitoring checkpoint belongs to another Vault. It is retained separately; no current Vault statistics are available.',
   monitor_unbound:'No Vault connected. Monitoring checkpoint retained separately.',
   monitor_unknown:'Monitoring checkpoint Vault identity is unverified. Current statistics unavailable.',
