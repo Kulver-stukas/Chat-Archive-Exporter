@@ -34,7 +34,7 @@
     },
     "lib/vault-v3-runtime.js": {
       "rev1214": null,
-      "candidate": "be76f2531c76fc98bc479bc742faf7b2b2491f061bd2f28d02186dcaaa3b196e"
+      "candidate": "b2908ef00a988880df4590a8a1e320c0d1211fc5fb285bde82342caf92d03fd9"
     },
     "worker.js": {
       "rev1214": "21dbbeb0fb5dc56c55082831345cb8049945bfb7f802b96af9b181f6047bf531",
@@ -43,6 +43,18 @@
     "lib/sync.js": {
       "rev1214": "e1b7cc7d8175badc36fea8a62532fb1928745f48f4d4eb6dcecf201b28a3690a",
       "candidate": "de463454bd0db51c9f34df3485e9a2d525bed1b03f144f7ba627b6e88c205a39"
+    },
+    "lib/manual-jobs.js": {
+      "rev1214": "63d7122751aec63edc5760103da091b4a404730bb6b9d7c8aeea1f8d17666976",
+      "candidate": "6374c8472840096e25269b68e7a7e531067b2405203c7585b19695e7ab4dac6c"
+    },
+    "lib/manual-store.js": {
+      "rev1214": "c034b489a06399e3ab74fdf64c3fd8064f07c406998ffd78d3a182b9cec4a207",
+      "candidate": "5e9d0a3499ea97c29cf32861de88038746b61a4b06a00fc138460c497da34230"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev1214": "53b954150ea44a3cdae91bf7f47c59cb3db4a2784eab517cc6d8a6f16c05debc",
+      "candidate": "0324c15c53ed50e59b2d625d46e5f6045c053c3021924fa0e8cd3c0b7a8b6fee"
     }
   }
 }

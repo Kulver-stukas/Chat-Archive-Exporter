@@ -21,5 +21,10 @@ const assert=require('node:assert/strict');const {createEnvironment}=require('./
  const replacement=new Dir('Other Vault');e.box.ChatArchiveVault.restoreDirectory=async()=>replacement;
  j=await e.drain();assert.equal(j.status,'completed');assert.equal(replacement.children.size,0);assert(e.root.children.size>0);
  raw=await e.S.get(o.requestId);assert(!raw.context&&!raw.sourceJobs,'completed history excludes project content');assert.equal(raw.items.length,0);assert.equal(j.totalChats,1);
+ // An unregistered backend must not get a V2 writer or provider request.
+ e=createEnvironment();o=e.opts('job-unknown-backend-12345');await e.submit(o);
+ raw=await e.S.get(o.requestId);raw.dialogue_backend='future.unregistered';await e.S.put(raw);
+ const untouched=e.root.children.size,callCount=e.calls.length;await e.C.tick();
+ assert.equal((await e.S.get(o.requestId)).status,'backend_review');assert.equal(e.root.children.size,untouched);assert.equal(e.calls.length,callCount);
  console.log('PASS: in-flight Stop, durable cancellation, no download on ambiguous Stop, passive backoff preservation, frozen Vault binding, bounded history');
 })().catch(e=>{console.error(e);process.exitCode=1;});

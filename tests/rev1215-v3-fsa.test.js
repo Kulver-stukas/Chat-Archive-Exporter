@@ -210,5 +210,54 @@ const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'
   assert.equal(retained.artifact.revision.semanticSha256,changed.artifact.revision.semanticSha256);
 
  }
+ // The existing manual controller + real manual-store implementation
+ // accepts and resumes the typed job without a V2 writer or new scheduler.
+ const fake=require('./fake-idb').createFakeIndexedDB();globalThis.indexedDB=fake.indexedDB;globalThis.IDBKeyRange=fake.IDBKeyRange;
+ require('../lib/manual-store');require('../lib/archive-job-diagnostics');
+ const store=globalThis.ChatArchiveManualStore,realRuntime=globalThis.CAEVaultV3Runtime,alarms=new Map();
+ chrome.alarms={get:async n=>alarms.get(n),create:async(n,v)=>alarms.set(n,v),clear:async n=>alarms.delete(n)};
+ chrome.runtime.sendMessage=async()=>({ok:true});
+ const descriptors=['chatgpt','claude'].map(id=>({id,displayName:id}));
+ globalThis.ChatArchiveProviders={legacy:descriptors[0],get:id=>descriptors.find(d=>d.id===id),isLegacyUrl:()=>false};
+ globalThis.CAEDialogueStorage={active:'vault.v2'};
+ globalThis.CAEProviderJobProfiles=Object.fromEntries(descriptors.map(d=>[d.id,{descriptor:d,wire:{observation:'CAE_OBSERVE_CONVERSATION'},storage:()=>writer(d.id).storage,writer:()=>writer(d.id),matches:()=>true,verified:(s,a)=>s.accountId===a}]));
+ let reads=0,chosen=null,activeProvider=null;
+ chrome.tabs={get:async()=>({id:1,url:'https://fixture.invalid/chat',windowId:1})};
+ globalThis.ChatArchiveJobTransport={forProvider:provider=>{
+  const scope=()=>({accountId:chosen.artifact.identity.workspaceId,currentId:chosen.artifact.identity.artifactId});
+  const rpc=()=>({close(){},async call(op,opts){assert.equal(provider,activeProvider);if(op==='status')return scope();assert.equal(op,'observation');assert.equal(opts.scope,'observed_graph');assert.equal(opts.purpose,'graph');reads++;return chosen.artifact;}});
+  return {verifyTab:async()=>({rpc:rpc(),tabId:1,scope:scope()}),findVerified:async()=>({rpc:rpc(),tabId:1,scope:scope()})};
+ }};
+ const reloadController=()=>{delete require.cache[require.resolve('../lib/manual-jobs')];require('../lib/manual-jobs');return globalThis.ChatArchiveManualJobs;};
+ // The controller's wake timer is not the test's clock; drive ticks explicitly.
+ const origSet=globalThis.setTimeout,origClear=globalThis.clearTimeout;
+ globalThis.setTimeout=(fn,ms)=>{if(ms>900&&ms<=1400)queueMicrotask(fn);return 1;};globalThis.clearTimeout=()=>{};
+ try{
+  for(const provider of ['chatgpt','claude']){
+   activeProvider=provider;chosen=capture(provider);const id=chosen.artifact.identity,dir=newDir(),ac=access(provider,dir),selection={scope:'observed_graph',leaf:chosen.artifact.content.data.active};
+   await F.initialize(ac,id);let controller=reloadController(),jobId='typed-controller-'+provider;
+   const beforeReads=reads;
+   await controller.submitTyped({development:true,requestId:jobId,provider,identity:id,selection,tabId:1},dir);
+   const accepted=await store.get(jobId);assert.equal(accepted.typed_pending,null);assert.equal(await store.directory(jobId),dir);
+   // Fault after receipt; both the exact staged bytes and root pin persist.
+   globalThis.CAEVaultV3Runtime={create:()=>realRuntime.create({fault:stage=>{if(stage==='after_receipt')throw Error('durable controller interruption');}})};
+   await controller.tick();const pending=await store.get(jobId);assert.equal(pending.status,'storage_error');assert(pending.typed_pending);assert.equal(reads,beforeReads+1);
+   assert.equal((await store.loadTyped(jobId)).checksum,pending.typed_pending);
+   // An attempted replacement handle cannot drive a provider read or mutate
+   // the other directory; restore the original, then retry locally.
+   globalThis.CAEVaultV3Runtime=realRuntime;controller=reloadController();
+   const wrong=newDir();await F.initialize(access(provider,wrong),id);await store.bind(jobId,wrong);
+   await controller.retry(jobId,provider,id.workspaceId);await controller.tick();
+   assert.equal((await store.get(jobId)).status,'storage_error');assert.equal(reads,beforeReads+1);
+   assert.equal((await (await runtime().bind(id,access(provider,wrong))).read(id)).state,'missing');
+   await store.bind(jobId,dir);await controller.retry(jobId,provider,id.workspaceId);
+   await controller.cancel(jobId,provider,id.workspaceId);await controller.tick();
+   const paused=await store.get(jobId);assert.equal(paused.status,'typed_paused');assert.equal(paused.typed_pending,pending.typed_pending);
+   await controller.retry(jobId,provider,id.workspaceId);await controller.tick();
+   const completed=await store.get(jobId);assert.equal(completed.status,'completed');assert.equal(completed.typed_ack.status,'recovered');
+   assert.equal(completed.chat_index,1);assert.equal(completed.typed_pending,null);assert.equal(reads,beforeReads+1);assert.equal(await store.loadTyped(jobId),null);
+   assert.equal((await (await runtime().bind(id,ac)).read(id)).revision,completed.typed_ack.receipt.revision);
+  }
+ }finally{globalThis.setTimeout=origSet;globalThis.clearTimeout=origClear;globalThis.CAEVaultV3Runtime=realRuntime;}
  console.log('PASS async FSA-shaped fixture: common guard, V3 typed scope, generation recovery, local edit/import, pinned placement, corrupt canonical bytes, HTML repair, permission loss and conditional output.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

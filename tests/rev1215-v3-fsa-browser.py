@@ -26,7 +26,7 @@ modules=[
  'lib/export-selection.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js',
  'contracts/artifact-observation.js','lib/conversation-observation.js','lib/csd-artifact.js',
  'lib/archive-job-runtime.js','lib/archive-storage-port.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js',
- 'lib/readable-vault.js','lib/vault-v3-fsa.js','lib/readable-vault-fsa.js','lib/vault-v3-runtime.js'
+ 'lib/manual-store.js','lib/readable-vault.js','lib/vault-v3-fsa.js','lib/readable-vault-fsa.js','lib/vault-v3-runtime.js'
 ]
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -87,7 +87,34 @@ try:
     try:
       b.evaluate("""async()=>{const id=fixtures.chatgpt.artifact.identity,port=await runtime.bind(id,access('chatgpt'));const before=await port.read(id),candidate=CAECSDArtifact.editTitle(before.record,'Competing write',()=>true);assert((await port.publish(candidate,{expectedRevision:before.revision})).code==='VAULT_BUSY');}""")
     finally: a.evaluate("""async()=>{await release();await unlock();}""")
+    # Native IndexedDB structured-clones real directory handles. Stage and
+    # receipt survive a fresh page; no provider read is permitted on replay.
+    a.evaluate("""async()=>{
+      for(const [provider,record] of Object.entries(fixtures)){
+        const id=record.artifact.identity,jobId='typed-browser-'+provider,dir=await topDir.getDirectoryHandle(jobId,{create:true}),ac=access(provider,dir);
+        await CAEVaultV3FSA.initialize(ac,id);
+        const intent=await runtime.pinDialogue(jobId,id,{scope:'observed_graph',leaf:record.artifact.content.data.active},ac);
+        const job={schema:'cae.manual-job.v1',id:jobId,provider,account:id.workspaceId,destination:'vault',dialogue_backend:'vault-v3-fsa',
+          typed_intent:intent,typed_pending:null,status:'queued',counts:{saved:0,skipped:0},chat_index:0,staged_bytes:0};
+        await ChatArchiveManualStore.acceptTyped(job,dir);
+        const failing=CAEVaultV3Runtime.create({fault:stage=>{if(stage==='after_receipt')throw Error('durable receipt interruption');}});
+        let stopped=false;try{await failing.executeStoredDialogue(jobId,ac.writer,async()=>record.artifact);}catch(e){stopped=e.message==='durable receipt interruption';}
+        assert(stopped);const pending=await ChatArchiveManualStore.get(jobId);assert(pending.typed_pending);
+        assert((await ChatArchiveManualStore.loadTyped(jobId)).checksum===pending.typed_pending);
+      }
+    }""")
     a.close()
+    b.evaluate("""async()=>{
+      for(const [provider,record] of Object.entries(fixtures)){
+        const id=record.artifact.identity,jobId='typed-browser-'+provider,dir=await ChatArchiveManualStore.directory(jobId),ac=access(provider,dir);
+        assert(dir&&await dir.isSameEntry(await topDir.getDirectoryHandle(jobId)),'persisted physical handle');
+        const receipt=await runtime.executeStoredDialogue(jobId,ac.writer,async()=>{throw Error('unexpected provider reacquisition');});
+        assert(receipt.status==='recovered');
+        const completed=await ChatArchiveManualStore.get(jobId);assert(completed.status==='completed'&&completed.chat_index===1&&completed.typed_ack.receipt.revision===receipt.revision);
+        assert(await ChatArchiveManualStore.loadTyped(jobId)===null);
+        assert((await (await runtime.bind(id,ac)).read(id)).revision===receipt.revision);
+      }
+    }""")
     b.evaluate("""async()=>{
       const id=fixtures.chatgpt.artifact.identity,ac=access('chatgpt'),port=await runtime.bind(id,ac);
       const before=await port.read(id),candidate=CAECSDArtifact.editTitle(before.record,'After staged interruption',()=>true);
