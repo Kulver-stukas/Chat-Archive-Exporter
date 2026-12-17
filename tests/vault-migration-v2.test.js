@@ -1,5 +1,5 @@
 'use strict';
-const S=require('../contracts/vault-schema-v2'),I=require('../lib/vault-integrity'),M=require('../lib/vault-migration-v2'),P=require('../providers/chatgpt/storage-profile'),SP=require('../lib/sync-policy');
+const S=require('../contracts/vault-schema-v2'),I=require('../lib/vault-integrity'),M=require('../tools/legacy/vault-migration-v2'),P=require('../providers/chatgpt/storage-profile'),SP=require('../lib/sync-policy');
 const run=async function fixture(S,I,M,P,SP){
  let n=0;function ok(v,m){if(!v)throw Error('FAIL: '+m);n++;}
  const A='12345678-2222-3333-4444-555555555555',B='12345678-aaaa-bbbb-cccc-dddddddddddd',P1='g-p-'+'a'.repeat(24)+'12345678',P2='g-p-'+'b'.repeat(24)+'12345678',G='g-'+'c'.repeat(24)+'87654321';

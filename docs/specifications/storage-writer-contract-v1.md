@@ -26,6 +26,10 @@ The adapter supplies verified scope and normalized observations. Controllers own
 
 No unsupported atomic multi-file/distributed guarantees. Storage implementations are injected; physical v2 layout must not leak into generic controllers after migration. Existing concrete functions remain until parity tests pass. Provider/Storage Substitution is a later release gate.
 
+## rev.12.15 extension — canonical integrity vs local revision import
+[Readable Vault / local revisions](readable-vault-v1.md) extends the artifact port. One canonical authority; optional conversation-only MD/HTML derived folder without service files. Keep output root pin, exact committed projection baseline, anchors, receipts and deferred work in canonical V3. No direct provider/renderer writes. Compare MD before any rewrite: verify managed identity, exact historical base, import through conditional commit and readback; preserve ambiguous edit and block destructive replacement. HTML and CSD mismatches are not edits; check canonical evidence before HTML regeneration, repair canonical only using verified same-generation bytes. Do not reset pending edits, local variants or integrity evidence on refresh, pause, permission change or reconnect. No automatic dual-authority migration.
+
+
 ## v2 Library preflight (#33)
 
 Shared existing envelope check (schema, scoped account, item array/count, baseline timestamp, optional active account) and 15,000-item limit. Reader checks raw control-file bytes, 16 MiB; publisher checks exact UTF-8 including formatting/newline. Compact historical JSON can remain readable even when pretty serialization would exceed the cap. No truncation or implicit migration. New invalid/oversized packet rejected with VAULT_SCHEMA/LIMIT; typed resource_limit observation for the latter. Already unreadable snapshot is preserved, requires review.

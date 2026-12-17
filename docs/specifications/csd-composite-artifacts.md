@@ -2,6 +2,9 @@
 
 **15 December 2026 · Required design for rev.12.14 and rev.12.15 · #31, #26, #43, #44, #49.** This extends the [CSD artifact contract](../development/csd-artifacts-and-conversation-graphs.md) and its incremental compatibility rules. It defines observable behavior for the next encoding. The [semantic v2 schema](csd-semantic-v2.schema.json), its hashes, accepted checkpoints, current permissions and Vault v2 authority remain unchanged. Freeze the versioned encoding, limits and compatibility fixtures at 12.15.1. Field names in examples below are illustrative.
 
+
+**17 December extension:** [Readable Vault / local revisions](readable-vault-v1.md) defines local-owned version and unresolved-document types, historical base qualification, independent provider and whole-record hashes. A managed MD edit is not a provider revision; CSD and HTML mismatches are integrity errors. Preserve optional local data during provider recapture; default portable export stays provider-only.
+
 ## Content, placement and representation
 
 A report, notebook or other composite artifact is an ordered set of addressable elements with typed links. Any element can itself refer to structured data. Apply the following distinctions recursively.

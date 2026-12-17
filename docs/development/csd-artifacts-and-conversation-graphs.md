@@ -4,6 +4,8 @@
 
 **15 December 2026 · Required extension.** Apply the [composite artifact specification](../specifications/csd-composite-artifacts.md) to ordered documents, nested data, multiple representations and sharing boundaries. The [GEM-A4 fixture](../../tests/fixtures/gem-a4/README.md) is mandatory at both storage milestones.
 
+**17 December — local revision and readable projection extension.** Follow [Readable Vault / local revisions](../specifications/readable-vault-v1.md): V3 canonical CSD accepts only coordinated writes; optional MD projection accepts mapped edits and imports typed local alternatives with exact base references, not provider changes. HTML is read-only. Integrity recovery is distinct and cannot silently replace a missing historic generation with current content. Default portable projections remain provider-only.
+
 ## Two distinct deliverables
 
 **Conversation Graph Preservation** starts in 12.11. Capture the structure actually observed and authorized for the requested scope. A conversation can have several continuations. Each readable path has an ordered transcript. A normal Current download follows the verified selected path. A user selection narrows the output within that path. An archive that admits more branches must retain their structure and content, including resources, subject to the recorded capture policy.

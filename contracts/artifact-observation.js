@@ -28,6 +28,32 @@
   if(sameIdentity(t,doc.identity)&&x.elementId!==null&&x.revisionId===null&&!ids.has(x.elementId))fail('Dangling local artifact address.');
  }
  function semantic(d){const sort=x=>[...x].sort((a,b)=>cmp(a.id,b.id));return digest({schema:d.schema,identity:d.identity,content:d.content,metadata:d.metadata,coverage:d.coverage,elements:sort(d.elements),relations:sort(d.relations.filter(x=>x.ownership==='provider')),extensions:sort(d.extensions.filter(x=>x.ownership==='provider'))});}
+ // Local revisions deliberately use the existing local-owned extension
+ // lane: no provider variant, path or semantic-hash change.
+ const LOCAL_REVISION='cae.conversation.local_revision',LOCAL_DOCUMENT='cae.conversation.local_document_revision',MAX_LOCAL_TEXT=8*1024*1024;
+ const hex=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+ const textDigest=s=>(root.ChatArchiveHash||(typeof require==='function'?require('../lib/hash.js'):null)).hex(new TextEncoder().encode(s));
+ const localType=t=>t===LOCAL_REVISION||t===LOCAL_DOCUMENT;
+ const localId=(i,t,d)=>'local-'+digest([i,t,Object.fromEntries(Object.entries(d).filter(([k])=>k!=='observedAt'))]);
+ function localRevision(i,t,data){
+  if(!localType(t))fail('Unknown local revision type.');
+  return {id:localId(i,t,data),type:t,version:1,ownership:'local',requiredFor:[],data};
+ }
+ function validateLocalRevisions(doc){
+  const rows=doc.extensions.filter(x=>localType(x.type)&&x.version===1),byId=new Map(rows.map(x=>[x.id,x]));
+  for(const x of rows){
+   const d=x.data,b=d?.base;
+   if(doc.identity.kind!=='cae.conversation'||x.ownership!=='local'||x.requiredFor.length||!keys(d,['base','fileSha256','observedAt','markdown',...(x.type===LOCAL_REVISION?['parent','priorTextSha256']:['reason'])])||
+      !hex(d.fileSha256)||typeof d.observedAt!=='string'||!Number.isFinite(Date.parse(d.observedAt))||typeof d.markdown!=='string'||new TextEncoder().encode(d.markdown).length>MAX_LOCAL_TEXT||x.id!==localId(doc.identity,x.type,d))fail('Invalid local revision.');
+   if(x.type===LOCAL_REVISION){
+    if(!keys(b,['revision','leaf','elementId','variantId'])||!opaque(b.revision)||!opaque(b.leaf)||!opaque(b.elementId)||!hex(b.variantId)||!hex(d.priorTextSha256)||d.parent!==null&&!opaque(d.parent))fail('Invalid local revision base.');
+    if(d.parent!==null){const p=byId.get(d.parent);if(!p||p.type!==LOCAL_REVISION||p.data.base.elementId!==b.elementId||p.data.base.variantId!==b.variantId)fail('Invalid local revision parent.');}
+   }else if(!keys(b,['revision','leaf'])||!opaque(b.revision)||!opaque(b.leaf)||!['ambiguous_structure','ambiguous_target'].includes(d.reason)||d.fileSha256!==textDigest(d.markdown))fail('Invalid local document revision.');
+  }
+  // Bound traversal and reject a cycle without trusting timestamps.
+  const done=new Set();
+  for(const r of rows){let x=r;const active=new Set();while(x&&x.type===LOCAL_REVISION&&!done.has(x.id)){if(active.has(x.id))fail('Cyclic local revisions.');active.add(x.id);x=byId.get(x.data.parent);}for(const k of active)done.add(k);}
+ }
  function validate(d,{expectedIdentity=null,verifyHash=true}={}){
   jsonValue(d);
   if(!keys(d,['schema','identity','content','metadata','coverage','elements','relations','extensions','revision'])||d.schema!==SCHEMA)fail('Unsupported observation core.','OBSERVATION_VERSION');
@@ -38,6 +64,7 @@
   const ids=new Set();function add(x){if(ids.has(x.id))fail('Duplicate address.');ids.add(x.id);}
   for(const e of d.elements){if(!typed(e))fail('Invalid typed element.');add(e);}
   for(const e of d.extensions){if(!typed(e,['ownership'])||!['provider','local','presentation'].includes(e.ownership))fail('Invalid typed extension.');if(e.type===FRAGMENT&&e.version===1){if(!keys(e.data,['leaf','variantId','fragment'])||!opaque(e.data.leaf)||!opaque(e.data.variantId)||e.ownership!=='provider'||e.requiredFor.length)fail('Invalid source fragment extension.');validateSourceFragments([e.data.fragment]);}add(e);}
+  validateLocalRevisions(d);
   const targets=new Set(ids);
   for(const r of d.relations){if(!typed(r,['from','target','ownership'])||!['provider','local','presentation'].includes(r.ownership))fail('Invalid typed relation.');add(r);if(r.from!==null&&!targets.has(r.from))fail('Dangling source address.');address(r.target,d,targets);}
   const r=d.revision;if(!keys(r,['providerUpdated','hashVersion','semanticSha256'])||r.providerUpdated!==null&&typeof r.providerUpdated!=='string'||r.hashVersion!==1||!/^[a-f0-9]{64}$/.test(r.semanticSha256||''))fail('Unsupported observation hash rules.','OBSERVATION_VERSION');
@@ -83,6 +110,6 @@
   if(v.representation==='metadata_only'?!['RETRIEVAL_NOT_IMPLEMENTED','CONTENT_UNAVAILABLE','UNSUPPORTED_REVISION'].includes(v.reason):v.reason!==null)fail('Invalid native document representation reason.');
   return {providerRevision:v.providerRevision,representation:v.representation,original:v.original,reason:v.reason};
  }
- const api=Object.freeze({nativeDocumentEvidence,NATIVE_DOCUMENT_NOTICE,SCHEMA,MAX_JSON,dimensions,identity,sameIdentity,canonical,digest,make,validate,requireKnown,parse,serialize,editTitle,FRAGMENT,FRAGMENT_LINK,FRAGMENT_NOTICE,MAX_FRAGMENTS,fixtureLabel,sourceFragment,pushSourceFragment,validateSourceFragments,hasSourceGap});
+ const api=Object.freeze({nativeDocumentEvidence,NATIVE_DOCUMENT_NOTICE,LOCAL_REVISION,LOCAL_DOCUMENT,MAX_LOCAL_TEXT,localType,localRevision,textDigest,SCHEMA,MAX_JSON,dimensions,identity,sameIdentity,canonical,digest,make,validate,requireKnown,parse,serialize,editTitle,FRAGMENT,FRAGMENT_LINK,FRAGMENT_NOTICE,MAX_FRAGMENTS,fixtureLabel,sourceFragment,pushSourceFragment,validateSourceFragments,hasSourceGap});
  root.CAEArtifactObservation=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

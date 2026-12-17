@@ -184,6 +184,38 @@ function opened(folder){
    return {status:'saved',revision:row.revision};
   });
  }
+ // Explicit integrity recovery, not observation import. Exact committed
+ // receipt is authority; backup bytes must reproduce it, including whitespace.
+ async function repairExact(id,revision,backup,{check=()=>{}}={}){
+  A.identity(id);if(!hex(revision)||!Buffer.isBuffer(backup)||backup.length>BYTE_LIMIT)fail('Exact revision backup required.');
+  return guarded(async()=>{
+   await check();assertBound();
+   const loc=location(id),row=chain(loc,id).find(r=>r.revision===revision);
+   if(!row||backup.length!==row.bytes||sha(backup)!==row.sha256)return {status:'conflict',code:'RECOVERY_COPY_UNVERIFIED'};
+   let record;try{record=C.parse(text(backup));}catch{return {status:'conflict',code:'RECOVERY_COPY_UNVERIFIED'};}
+   if(record.schema!==C.SCHEMA||!A.sameIdentity(record.artifact.identity,id)||record.artifact.revision.semanticSha256!==row.semantic_sha256)return {status:'conflict',code:'RECOVERY_COPY_UNVERIFIED'};
+   const dest=path.join(loc.payloads,revision+'.csd.json'),before=readBytes(dest,BYTE_LIMIT);
+   if(before?.equals(backup))return {status:'skipped',revision};
+   // Preserve suspect bytes inside the canonical root before replacement.
+   if(before){const quarantine=path.join(meta,'integrity-recovery');directory(quarantine,{create:true});
+    const witness=path.join(quarantine,revision+'-'+sha(before)+'.suspect');
+    const old=readBytes(witness,BYTE_LIMIT);if(old&&!old.equals(before))fail('Quarantine evidence mismatch.');if(!old)immutable(witness,before);
+   }
+   const stage=path.join(meta,'repair-stage');directory(stage,{create:true});
+   const tmp=path.join(stage,'repair-'+crypto.randomUUID());immutable(tmp,backup);
+   try{
+    await check();assertBound();
+    const current=readBytes(dest,BYTE_LIMIT);
+    if((current===null)!==(before===null)||current&&!current.equals(before))return {status:'conflict',code:'RECOVERY_TARGET_CHANGED'};
+    const latest=chain(loc,id).find(r=>r.revision===revision);
+    if(!latest||A.canonical(latest)!==A.canonical(row))return {status:'conflict',code:'RECOVERY_RECEIPT_CHANGED'};
+    if(before===null)fs.linkSync(tmp,dest);else fs.renameSync(tmp,dest);
+    flushDir(loc.payloads);
+    const final=payload(loc,row);if(final.revision!==revision)fail('Exact recovery readback failed.');
+    return {status:'recovered',revision};
+   }finally{if(stat(tmp))fs.unlinkSync(tmp);}
+  });
+ }
  function enumerate({scope=null}={}){
   assertBound();const keys=fs.readdirSync(records).sort();if(keys.length>ARTIFACT_LIMIT)fail('Artifact review budget exceeded.','V3_LIMIT');
   const result=[];let unknownScope=false;
@@ -206,7 +238,7 @@ function opened(folder){
   if(unknownScope)result.push({state:'unresolved_scope'});
   return result;
  }
- return Object.freeze({assertBound,read,commit,enumerate});
+ return Object.freeze({assertBound,read,commit,enumerate,repairExact});
 }
 function backend(folder,{supports=()=>false,fault=()=>{}}={}){
  const io=opened(folder);

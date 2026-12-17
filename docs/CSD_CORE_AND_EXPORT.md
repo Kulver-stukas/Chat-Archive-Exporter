@@ -4,6 +4,8 @@
 
 > **15 December 2026 · Composite artifacts.** For the current design see the [CSD artifact contract](development/csd-artifacts-and-conversation-graphs.md), [scoped observations and dependencies](specifications/csd-composite-artifacts.md) and [mandatory GEM-A4 checks](../tests/fixtures/gem-a4/README.md). These extend the target for 12.14–12.15. The historical implementation below and released wire formats remain unchanged.
 
+**17 December 2026 — V3 extension.** [Readable Vault and local revision contract](specifications/readable-vault-v1.md) is normative for rev.12.15: only managed Markdown is editable, local versions are typed and exact-base-qualified, provider variants stay immutable, HTML/CSD mismatches are integrity failures. This does not change the existing V2/public CSD hash rules or runtime.
+
 ## Boundary and compatibility
 
 `lib/csd-core.js` is the shared document boundary between the verified normalized provider snapshot and the export renderers. It compiles a `cae.csd-core.v1` internal document containing the existing public `cae.structured-document.v1` plus a private compatibility projection. Providers remain responsible for retrieval, stable identifiers, provenance and normalization. The compiler does not access provider APIs, the filesystem, browser tabs or Memory.

@@ -1,0 +1,2 @@
+# Historical migration tools
+The dormant read-only V1→V2 planning module is retained here; no runtime loader or extension package includes it. The historical test suite remains valid. Existing active V1 onboarding/import/checkpoint recovery is distinct: do not remove it until RV05 proves safe retirement or isolated recovery of any previously accepted work. This folder does not implement V2→V3 migration.
