@@ -46,6 +46,13 @@
    if(m.type==='CAE_LIBRARY_JOB_START'){t.starts++;t.lib.job={id:'scan',status:'running',active:true,detail:'Scanning files'};return {ok:true,result:structuredClone(t.lib)};}
    if(m.type==='CAE_LIBRARY_JOB_ARCHIVE'){if(t.reject)return {ok:false,error:'Fixture: archive rejected'};t.archives.push(m.options);t.lib.job={id:'archive',status:'running',active:true,detail:'Archiving originals'};return {ok:true,result:structuredClone(t.lib)};}
    if(m.type==='CAE_LIBRARY_JOB_STOP'){t.lib.job={status:'cancelled',active:false,detail:'Stopped'};t.lib.enabled=false;return {ok:true,result:structuredClone(t.lib)};}
+   if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitoring'&&m.action==='apply'){
+    const o=m.options,d=o.desired;if(o.provider!=='chatgpt'||o.account!==t.scope.accountId||o.tabId!==11||typeof d?.chat?.enabled!=='boolean'||typeof d?.library?.enabled!=='boolean')return {ok:false,error:'Invalid fixture scope'};
+    t.sync={...t.sync,...d.chat,status:d.chat.enabled?'idle':'paused',startedAt:'2026-11-17T10:00:00Z'};
+    if(!t.rejectLibraryMonitor)t.lib.enabled=d.library.enabled;
+    const library=t.lib.enabled===d.library.enabled;
+    return {ok:true,result:{schema:'cae.monitoring-unit.v1',status:library?'complete':'incomplete',effective:{chat:t.sync,library:t.lib},lanes:{chat:{state:'effective'},library:{state:library?'effective':'blocked',code:library?null:'FIXTURE_LIBRARY_REJECTED'}}}};
+   }
    if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='library'&&m.action==='monitor'){
     const o=m.options;if(o?.provider!=='chatgpt'||o.account!==t.scope.accountId||o.tabId!==11||typeof o.enabled!=='boolean')return {ok:false,error:'Invalid fixture scope'};
     if(t.rejectLibraryMonitor)return {ok:false,error:'Fixture: Library monitoring rejected'};

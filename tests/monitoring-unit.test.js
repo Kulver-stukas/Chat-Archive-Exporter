@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('node:assert/strict'),{monitoringApply}=require('../lib/archive-job-runtime');
+(async()=>{
+ const rows=new Map(),actual=new Map(),calls=[],key=o=>JSON.stringify([o.provider,o.account]);
+ const a={provider:'chatgpt',account:'fixture-A'},b={provider:'claude',account:'fixture-B'};
+ const current={state:'current'},initial=()=>({chat:{enabled:false},library:{enabled:false}});
+ const state=o=>{const k=key(o);if(!actual.has(k))actual.set(k,initial());return actual.get(k);};
+ let pin='root-A',offline=false,rejectLibrary=true;
+ const io={read:async o=>structuredClone(rows.get(key(o))),write:async(o,r)=>rows.set(key(o),structuredClone(r)),inspect:async o=>structuredClone(state(o)),
+  validate:async(o,d)=>{if(o.provider==='claude'&&d.chat.sources)throw Object.assign(Error('Unsupported'),{code:'CAPABILITY_MODE_UNAVAILABLE'});},
+  pin:async o=>{calls.push(['pin',key(o)]);if(offline)throw Object.assign(Error('Offline'),{code:'AUTH_REQUIRED'});return pin;},
+  change:async(o,l,d)=>{calls.push([l,key(o),d.enabled]);if(l==='library'&&d.enabled&&rejectLibrary)throw Object.assign(Error('Interrupted'),{code:'VAULT_BUSY'});state(o)[l]=l==='chat'?{...d,vaultRelation:current}:d.enabled?{enabled:false,enableAfter:true,vaultRelation:current}:{enabled:false,enableAfter:false};}};
+ const policy=(chat,library,sources=false)=>({chat:{enabled:chat,scope:'workspace',enrollment:'all',sources},library:{enabled:library}});
+ let unit=monitoringApply(io);
+ await assert.rejects(unit.apply({...b,desired:policy(true,true,true)}),e=>e.code==='CAPABILITY_MODE_UNAVAILABLE');assert.equal(rows.size,0);
+ await assert.rejects(unit.apply({...a,desired:policy(false,true,true)}),e=>e.code==='INVALID_MONITORING_POLICY');
+ let r=await unit.apply({...a,desired:policy(true,true,true)});assert.equal(r.status,'incomplete');assert.equal(r.lanes.library.code,'VAULT_BUSY');assert.equal(r.effective.chat.sources,true);assert.equal(r.effective.library.enabled,false);
+ assert.equal(rows.get(key(a)).rootId,'root-A');
+ // Restart and an identically named replacement root cannot activate the
+ // failed sibling. Already accepted chat settings remain untouched.
+ unit=monitoringApply(io);pin='root-B';rejectLibrary=false;
+ r=await unit.apply({...a,desired:policy(true,true,true)});assert.equal(r.lanes.library.code,'VAULT_STALE');assert.equal(calls.filter(c=>c[0]==='chat').length,1);
+ pin='root-A';r=await unit.apply({...a,desired:policy(true,true,true)});assert.equal(r.status,'pending');assert.equal(r.effective.library.enabled,false);assert.equal(r.effective.library.enableAfter,true);
+ assert.equal((await unit.inspect(b)).status,'unconfigured');assert.equal((await unit.inspect(a)).status,'pending');
+ state(a).library={enabled:true,enableAfter:false,vaultRelation:current};assert.equal((await unit.inspect(a)).status,'complete');
+ const n=calls.filter(c=>c[0]==='pin').length;offline=true;
+ r=await unit.apply({...a,desired:policy(false,false)});assert.equal(r.status,'complete');assert.equal(calls.filter(c=>c[0]==='pin').length,n);assert.equal(r.effective.chat.enabled,false);assert.equal(r.effective.library.enabled,false);
+ // Stop pending baseline without fetching or contacting the provider.
+ state(b).library={enabled:false,enableAfter:true,vaultRelation:current};
+ r=await unit.apply({...b,desired:policy(false,false)});assert.equal(r.status,'complete');assert.equal(calls.filter(c=>c[0]==='pin').length,n);assert.equal(state(b).library.enableAfter,false);
+ console.log('PASS monitoring unit: validation, scope isolation, partial Apply, root pin, pending baseline, restart, offline disable');
+})().catch(e=>{console.error(e);process.exitCode=1;});

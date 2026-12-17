@@ -8,6 +8,8 @@ The [architecture roadmap](0.2.2-architecture-completion-roadmap.md) defines the
 
 **13 December · Integration order.** Follow the [single development line](0.2.2-architecture-completion-roadmap.md#single-integration-line). [Storage Command .54](0.2.2-rev12.12.2-storage-command.md) preserves the .50 registry and .51–.53 capture and selection fixes. Continue 12.12.3–6 and [QA-0027](QA-0027-Storage-Command.md). The [P0 review](../research/RES-0007A-0008A-P0-review.md) records what remains unverified on Gemini and Grok. Vault v3 development, migration and Store qualification retain their order.
 
+**17 December · [Background Storage Contract and monitoring unit](rev12.15-monitoring-storage-checkpoint.md).** Common polling typed test-root capture, durable monitor checkpoint and one normal settings Apply are implemented in development. Storage profiles are capability declarations; none is production qualified. Actual provider/scheduler parity, profile retention/head index, safe drain and migration remain gates. No .72 promoted.
+
 ## Decision and sequence
 
 | Order | Work and exit decision | Where it runs |

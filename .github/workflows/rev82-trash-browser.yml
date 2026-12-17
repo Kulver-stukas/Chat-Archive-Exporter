@@ -28,6 +28,8 @@ jobs:
           python tests/common-trash-ui-browser.py
           python tests/rc6-navigation-browser.py
           python tests/shared-service-ui-browser.py
+          python tests/polling-monitor-browser.py
+          python tests/catalog-ui-browser.py
           python tests/capability-report-browser.py
           python tests/rev103-scoped-writer-browser.py
           python tests/vault-dialog-browser.py

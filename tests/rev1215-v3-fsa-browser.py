@@ -20,6 +20,7 @@ for(const provider of ['chatgpt','claude'])result[provider]=capture(provider,und
 console.log(JSON.stringify(result));
 """
 fixtures=json.loads(subprocess.check_output(['node','-e',generator],cwd=root,text=True))
+archive_fixtures=json.loads(subprocess.check_output(['node','-e',"const {captureArchive}=require('./tests/readable-vault-fixtures');console.log(JSON.stringify(Object.fromEntries(['chatgpt','claude'].map(p=>[p,captureArchive(p,{browserScope:true})]))));"],cwd=root,text=True))
 modules=[
  'contracts/resources.js','contracts/vault-layout.js','providers/chatgpt/storage-profile.js',
  'providers/claude/storage-profile.js','lib/hash.js','lib/paths.js','lib/writer-coordinator.js','lib/vault.js',
@@ -103,6 +104,22 @@ try:
         assert((await ChatArchiveManualStore.loadTyped(jobId)).checksum===pending.typed_pending);
       }
     }""")
+    # Each monitor uses its own native IDB slot and physical OPFS handle.
+    a.evaluate("""async fixtures=>{
+      for(const [provider,record] of Object.entries(fixtures)){
+        const id=record.artifact.identity,handle='poll-browser-'+provider,dir=await topDir.getDirectoryHandle(handle,{create:true}),ac=access(provider,dir);
+        await CAEVaultV3FSA.initialize(ac,id);await ChatArchiveManualStore.bind(handle,dir);
+        const item={id:id.artifactId,title:record.artifact.metadata.title,updated:record.artifact.revision.providerUpdated,created:record.artifact.metadata.created,projectId:'',archived:false,projectMembershipKnown:true};
+        const o={provider,account:id.workspaceId,handle,dialogue_backend:'vault-v3-fsa',typed_binding:await runtime.pinMonitorBinding(id,ac),
+          captureCheckpoint:{item,operationId:crypto.randomUUID(),accepted:false}};
+        const key='monitor-browser-'+provider;
+        localStorage.setItem(key,JSON.stringify(o));
+        const accepted=async op=>{assert(op===o.captureCheckpoint.operationId);o.captureCheckpoint.accepted=true;localStorage.setItem(key,JSON.stringify(o));};
+        const rt=CAEVaultV3Runtime.create({fault:where=>{if(where==='after_receipt')throw Error('monitor receipt interruption');}});
+        let failed=false;try{await rt.executeMonitorCapture(o,dir,ac.writer,item,async()=>record.artifact,{accepted});}catch(e){failed=e.message==='monitor receipt interruption';}
+        assert(failed,'native monitor receipt interruption');assert((await ChatArchiveManualStore.loadMonitorTyped(handle)).stage);
+      }
+    }""",archive_fixtures)
     a.close()
     b.evaluate("""async()=>{
       for(const [provider,record] of Object.entries(fixtures)){
@@ -115,6 +132,20 @@ try:
         assert((await (await runtime.bind(id,ac)).read(id)).revision===receipt.revision);
       }
     }""")
+    b.evaluate("""async fixtures=>{
+      for(const [provider,record] of Object.entries(fixtures)){
+        const key='monitor-browser-'+provider,o=JSON.parse(localStorage.getItem(key)),id=record.artifact.identity;
+        const dir=await ChatArchiveManualStore.directory(o.handle),ac=access(provider,dir);
+        assert(await dir.isSameEntry(await topDir.getDirectoryHandle(o.handle)));
+        const replay=()=>runtime.executeMonitorCapture(o,dir,ac.writer,o.captureCheckpoint.item,async()=>{throw Error('unexpected provider read');},{accepted:async()=>{throw Error('unexpected admission');}});
+        const result=await replay();assert(result.status==='recovered');
+        assert((await replay()).monitorAck.checksum===result.monitorAck.checksum);
+        assert((await runtime.monitorIndex(o,dir,ac.writer))[id.artifactId].typed_revision===result.revision);
+        await ChatArchiveManualStore.releaseMonitorTyped(o.handle,result.monitorAck.operationId,result.monitorAck.checksum);
+        assert(await ChatArchiveManualStore.loadMonitorTyped(o.handle)===null);
+        let rejected=false;try{await replay();}catch(e){rejected=e.code==='STAGED_CHECKSUM';}assert(rejected,'missing stage must not refetch');
+      }
+    }""",archive_fixtures)
     b.evaluate("""async()=>{
       const id=fixtures.chatgpt.artifact.identity,ac=access('chatgpt'),port=await runtime.bind(id,ac);
       const before=await port.read(id),candidate=CAECSDArtifact.editTitle(before.record,'After staged interruption',()=>true);

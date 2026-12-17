@@ -10,7 +10,7 @@
     },
     "lib/archive-storage-port.js": {
       "rev1214": "c6e3831de5a66307275de6a145ef871c13f2899a9caeb181faa01955333aa31a",
-      "candidate": "e96b83192dabce42d602654e730744a174989f698812af16419eefe24cedb737"
+      "candidate": "7995e9cc3359722f2d3e132c73129ffef471278ac84efc4de3169230adf41ec8"
     },
     "lib/readable-vault.js": {
       "rev1214": null,
@@ -30,15 +30,15 @@
     },
     "lib/vault-v3-fsa.js": {
       "rev1214": null,
-      "candidate": "896bdb060f10d1a1e9311e1f2080277674b04cb1f9fef8769407810042b947d0"
+      "candidate": "986b3e2619cfe9c7ba727010f991703439aab31f996fa199cb357344dc2dbc9b"
     },
     "lib/vault-v3-runtime.js": {
       "rev1214": null,
-      "candidate": "90b4a255d543e328c5ed421ab9dce9dfd6c948e5ac6454eab0d1f6ffd8af69f0"
+      "candidate": "9e9ec63d3d2797c35ce5cc36659b6012e4b5bff1231cb686b38a17bb7d6c9c14"
     },
     "worker.js": {
       "rev1214": "21dbbeb0fb5dc56c55082831345cb8049945bfb7f802b96af9b181f6047bf531",
-      "candidate": "ffbe0d3110b3edd326b717e042b452cc61425f4353f1ecfd538b4c659877ddc8"
+      "candidate": "bc41a0ba127111977d7db57aaa88b766cf0bd8c6e594cd3f591c9808acaf1a23"
     },
     "lib/sync.js": {
       "rev1214": "e1b7cc7d8175badc36fea8a62532fb1928745f48f4d4eb6dcecf201b28a3690a",
@@ -50,11 +50,11 @@
     },
     "lib/manual-store.js": {
       "rev1214": "c034b489a06399e3ab74fdf64c3fd8064f07c406998ffd78d3a182b9cec4a207",
-      "candidate": "5e9d0a3499ea97c29cf32861de88038746b61a4b06a00fc138460c497da34230"
+      "candidate": "a4652734f14845bf6817aca6e552a4cfe06148ba952ff686c260c50e23ea021e"
     },
     "lib/workspace-snapshot.js": {
       "rev1214": "53b954150ea44a3cdae91bf7f47c59cb3db4a2784eab517cc6d8a6f16c05debc",
-      "candidate": "0324c15c53ed50e59b2d625d46e5f6045c053c3021924fa0e8cd3c0b7a8b6fee"
+      "candidate": "9720636b71f4a48150ad65216af383f996a09159f8f7d4563e325c9f4820ce41"
     },
     "contracts/status.js": {
       "rev1214": "afb85de94ca01cf15bc99fa5d18c24e8b58b9d5e02abdfaa7e38150f97cf787e",
@@ -78,11 +78,11 @@
     },
     "lib/archive-jobs.js": {
       "rev1214": "807fb6ebbdc3dae35003077fa6b42f31bab850cf6d5c5630721f343fc46eadd2",
-      "candidate": "d591826b23cb3a6ab63f69c512038817c092395d2b1b8d944db753e5ace63541"
+      "candidate": "4b1233b0877c4fa7fa62bc52d8fc13526604f5822fdf1c7ddaf735670c0a4657"
     },
     "lib/background-monitor.js": {
       "rev1214": "2ebbf7847304a982f7d6629c95a73694c0d69f6c57de87738c3f81b752bbbd93",
-      "candidate": "267b825958ffa42e9a46000e3ca0c9fcdf421d053da69a63903bee40034e4971"
+      "candidate": "5371ac88c922dea6f2dbd0a69750bb9cb3fe7f2297b3282941f4ba5709301456"
     },
     "lib/job-transport.js": {
       "rev1214": "4014134d1a0db6ac47e772db7610496c7f11904ed909b948d117948002b1e8a6",
@@ -91,6 +91,30 @@
     "lib/provider-read-bridge.js": {
       "rev1214": "1512afb523014c196afb6545759bc5f8290572be410aa7e3300f35537d5b2e47",
       "candidate": "12a9e005859860bf2e14a4a7153f33662597ffc7f403517575b5fdf5124a90ea"
+    },
+    "lib/archive-job-runtime.js": {
+      "rev1214": "54e566570d0eea19c127a5a32df6147830e05b558695ae369354b749c4ca2b51",
+      "candidate": "4cabd25f573f103e160522db02aac1be23adb42140cc954f90da312b7925d809"
+    },
+    "lib/background-services.js": {
+      "rev1214": "84c69cb16e4adc0a78fd515b3c8de9ffa33307dbaa77b3254770d7097170acb1",
+      "candidate": "a48c291ea69e6b70605de31d495daf645fc7ad2e76eb0b4bab4f3583a800434e"
+    },
+    "panel.js": {
+      "rev1214": "c4e91b76425d150d09a0d4d67d5fbe2ac2f1ffb460de0c9baa7b62e7b761e7b5",
+      "candidate": "7bb026a71272481b8517c5f7304cf65b897e4071fdeb41de9adde14ff5657571"
+    },
+    "ui/catalog-monitor.js": {
+      "rev1214": "5807857785d093245b91fba8689de257a3bc07113b3cfdaaf2df082f9cc48572",
+      "candidate": "80396473434167ac85d4fb5de6eddc53adce7a3dc376fedfa3a1522e181ba4fb"
+    },
+    "ui/polling-monitor.js": {
+      "rev1214": "17dbcef7968d8943f0ea6987519ff13f012fa38be4d85db223fb14211b9172ce",
+      "candidate": "a34b2835bc222276bcc1b426262eb16f055adb5c1796c069f5d94d1c62769b7a"
+    },
+    "ui/provider-shell.js": {
+      "rev1214": "b655084f361eddc24398163696e9bff1356b37db75e4fac7ce830673479e4ecb",
+      "candidate": "5531a66b9d108b0c0e3a58e213bf83cd09d6a1c85e0dff4ba307d13e73d42c26"
     }
   }
 }

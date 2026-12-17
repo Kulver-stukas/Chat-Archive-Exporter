@@ -40,7 +40,7 @@ async function exercise(A,makeHost,assert){
  const chrome={tabs:{get:async id=>tabs.find(t=>t.id===id),query:async()=>tabs}};
  const root={CAEVaultAccess:A,ChatArchiveVault:writerFor('chatgpt'),ChatArchiveStorageProfile:{validAccount:()=>true},
   CAEProviderStorageProfiles:{claude:{profile:{validAccount:()=>true},writer:()=>writerFor('claude')}},
-  CAEArchiveJobRuntime:{serial,host:()=>({})},ChatArchiveVaultDiagnostics:{appendFor:async(p,a,e,v)=>records.push(v.stage)},CAEUIState:{invalidateVault:async()=>{}},
+  CAEArchiveJobRuntime:{...require('../lib/archive-job-runtime'),serial,host:()=>({})},ChatArchiveVaultDiagnostics:{appendFor:async(p,a,e,v)=>records.push(v.stage)},CAEUIState:{invalidateVault:async()=>{}},
   ChatArchiveJobTransport:{forProvider:p=>({verifyTab:async o=>{const t=tabs.find(t=>t.id===o.tabId),a=t?.url.split('/').at(-1);assert(o.ensure===false&&o.forceStatus===true);if(!t||resolve(t.url)?.id!==p||o.accountId!==undefined&&o.accountId!==a)throw Error('wrong account');return {scope:{providerId:p,accountId:a,observed:true},rpc:{close(){}}};}})}};
  const host=makeHost(root,chrome)({registry,background:{port},manual:{inspect:async()=>null},library:{accessReady:async()=>null},snapshot:{cachedInspect:async()=>null},catalog:{supports:()=>false},store:{}});
  const invoke=o=>host.compatibility({type:'CAE_VAULT_ACCESS_READY',options:{...o,recoverLinked:true}},{context:'ui'});
