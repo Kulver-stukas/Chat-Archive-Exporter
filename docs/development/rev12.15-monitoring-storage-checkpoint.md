@@ -219,3 +219,70 @@ production profile capability is enabled. Next: scalable resumable
 generation/reference inventory, cross-installation pin protocol, durable
 retirement proof and crash-safe compaction on copied development roots,
 then copy-only V2 → V3 migration and mandatory GEM-A4.15.
+
+## Resumable generation/reference inventory checkpoint (18 December)
+
+The development Storage Port adds `generationInventory`,
+`generationInventoryPage(run,page)` and `verifyGenerationReference`.
+This is a separate, profile-independent derived inventory; it does not
+replace the qualified small-scope policy review or the conversation head
+index. No scheduler, provider calls, UI, production activation, deletion,
+or profile readiness is changed.
+
+- Each scope gets a checksummed manifest, sorted root record-directory
+  membership and paginated generation summaries under
+  `.cae/generation-index/<scope-digest>/`. Page addresses and hashes are in
+  the manifest; pages have fixed, reused names in groups of 128. No transcript,
+  Markdown, binary contents or rendered text are duplicated in the index.
+  Counts and cursors survive interruption, including inside a long receipt
+  chain. Page bytes publish before the manifest pointer; an uncommitted page
+  is overwritten on retry. Explicit restart replaces evidence for that
+  scope; old unreferenced page tails remain derived, never canonical data.
+- Build verifies every scoped generation's identity, chain, exact CSD and
+  payload inventory; each row includes full material digest with only
+  provider observation time excluded, local/presentation flags, gaps and
+  exact typed reference selectors. The same source projection and target
+  selector predicate are used in the small retention review. Source
+  evidence is then re-read in a separate bounded pass, using the same
+  sorted inventory and comparing the original page rows. Only a completed
+  run admits paged reads, each page checked against its manifest hash.
+- Addresses include local exact base (leaf, element, variant, parent),
+  typed artifact link (including unsealed/foreign addresses), snapshot
+  source, and active/historical projection base/pending with exact
+  snapshot selector. A verified source address is **not** a verified
+  target or proof of closure. The explicit reference check reopens the
+  exact source and target with scope and selector validation; a missing,
+  corrupt, foreign, unsealed or mismatched target remains explicit. It
+  never substitutes the current head for an unsealed target. No persistent
+  whole-scope reverse-reference or peer-checkpoint join yet.
+- A canonical write/repair marks its scope's active/complete manifest
+  stale **before** creating a new payload or modifying an existing one.
+  A no-op need not invalidate. A changed membership or chain, missing
+  payload, corrupt page, or budget overflow fails closed. External writers
+  are not serialized by this local guard; second-pass evidence is
+  non-atomic, and a complete cached run is historical, not proof of
+  current state. Page use still requires exact readback for any target.
+- Bounded sizes: 50,000 root record directories, 4,096 receipts per
+  artifact, 200,000 scoped generations, one million typed addresses,
+  1,024 addresses / 512 KiB summary per generation, 8,192 pages with at
+  most 256 rows / 4 MiB each, 256 MiB active derived page budget. One slice
+  has configurable caps (up to 512 directories, 256 generations, 48 MiB
+  canonical payloads; cooperative time limit up to 8 seconds). Inventory
+  and manifest reads are bounded separately. Enumerating one chain, hash,
+  and filesystem I/O are not hard-wall-clock cancellation; the record
+  directory membership is read at start and phase boundaries. Reused page
+  slots have a bounded high-water footprint, not an automatic cleanup
+  protocol.
+- Synthetic actual CSD fixture: 5,000 canonical generations, 46,575,000
+  payload bytes, 13 excluded share records, 20 pages at a 256-row slice.
+  This crosses both limits of the small review. Tests include interruption
+  before page/verification manifest commit, partial-chain resume, scope,
+  missing/opaque/unsealed reference, damaged page/old CSD, exact repair
+  and staged orphan fence. Native Chromium OPFS tests resume in a fresh
+  page and check exact local/projection references. Actual 38k native
+  filesystem/cloud sync, cross-installation pins and automated whole-scope
+  reference resolution/retirement remain gates.
+
+Next checkpoint: cross-installation accepted-work pin protocol with
+positive scope/ownership evidence; then scalable reverse dependency
+reconciliation and crash-safe retirement proof on a disposable copy.

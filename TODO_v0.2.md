@@ -779,6 +779,7 @@ Core dialogue vs optional coverage, status separation, semantic no-op and safe o
 - [x] Receipt-only scoped head stream and synthetic 38k fixture; a receipt is not payload verification.
 - [x] Persistent scoped head index, restartable bounded reconstruction, alternating shard slots, dirty receipt/recovery, incremental canonical commits, experimental typed monitor integration and selected physical reconciliation. Synthetic 38k index qualification.
 - [x] Read-only scoped profile retention review: verified generation/payload inventory, conservative material equivalence, local/projection lineage and accepted-job pins; fail closed, no deletion.
-- [ ] Qualify restartable large generation/reference review, peer checkpoint coverage, downgrade reconciliation and receipt-preserving crash-safe retirement.
+- [x] Restartable paginated generation/address inventory, independent source readback phase and exact reference probe. Synthetic actual CSD scale (5,000 generations / >32 MiB).
+- [ ] Qualify whole-scope reverse reference reconciliation, large native filesystem/cloud inventory, peer checkpoint coverage, downgrade reconciliation and receipt-preserving crash-safe retirement.
 - [ ] Qualify native filesystem/cloud sync scale, external-writer changes, whole-scope local reconciliation and provider inventory pagination (separate 10k item limit).
 - [ ] Complete common production monitoring parity, remaining staging lanes and effective-state UI; qualify typed artifact admission, profile retention/pruning, V2 copy migration and GEM-A4.15 before .72 external QA.

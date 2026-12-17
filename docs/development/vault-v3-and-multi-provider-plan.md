@@ -12,6 +12,8 @@ The [architecture roadmap](0.2.2-architecture-completion-roadmap.md) defines the
 
 **18 December · Retention review checkpoint.** The development Storage Port can review all scoped generations, exact reference evidence and accepted typed-job pins for each profile, without changing the archive. Candidate nomination is conservative and non-atomic; scalable review, peer pins, explicit downgrade and crash-safe retirement remain gates. No profile qualifies from this checkpoint.
 
+**18 December · Resumable generation inventory.** Scope-bound paginated CSD generation and typed-address evidence, resumable source verification and exact reference probes are implemented on the development FSA backend. Derived pages cannot authorize deletion; whole-scope target/peer pin reconciliation and native/cloud scale remain gates.
+
 ## Decision and sequence
 
 | Order | Work and exit decision | Where it runs |

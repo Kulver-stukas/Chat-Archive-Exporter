@@ -83,6 +83,11 @@ try:
         assert(review.entries.some(x=>x.identity.kind===CAEReadableVault.SNAPSHOT&&x.reasons.includes('active_projection_base')));
         assert(review.counts.candidates===0&&review.deletionAuthorized===false);
         assert(JSON.stringify((await list(canonical)).sort())===files);
+        const generation=await port.generationInventory({maxGenerations:1});
+        assert(generation.state==='building'&&generation.progress.generations===1&&generation.deletionAuthorized===false);
+        let denied=false;try{await port.generationInventoryPage(generation.run,0);}catch(e){denied=e.code==='V3_INDEX_CHANGED';}assert(denied);
+        localStorage.setItem('generation-run-'+provider,generation.run);
+
       }
       assert((await list(readable)).length===2&&(await list(readable)).every(p=>p.endsWith('.md')));
       assert((await list(html)).length===2&&(await list(html)).every(p=>p.endsWith('.html')));
@@ -94,6 +99,32 @@ try:
     try:
       b.evaluate("""async()=>{const id=fixtures.chatgpt.artifact.identity,port=await runtime.bind(id,access('chatgpt'));const before=await port.read(id),candidate=CAECSDArtifact.editTitle(before.record,'Competing write',()=>true);assert((await port.publish(candidate,{expectedRevision:before.revision})).code==='VAULT_BUSY');}""")
     finally: a.evaluate("""async()=>{await release();await unlock();}""")
+    # Resume generation evidence in a fresh page. Re-read the exact
+    # local base and projection snapshot, not just the derived page.
+    b.evaluate("""async()=>{
+      for(const [provider,record] of Object.entries(fixtures)){
+        const id=record.artifact.identity,p=await runtime.bind(id,access(provider));
+        let state,steps=0;do{state=await p.generationInventory({maxGenerations:2});assert(++steps<100);}while(['building','verifying'].includes(state.state));
+        // A different provider's insertion can change the physical root
+        // inventory during the first run. It must be detected on completion.
+        if(state.state==='stale'){
+          state=await p.generationInventory({restart:true,maxGenerations:2});
+          while(['building','verifying'].includes(state.state)){state=await p.generationInventory({maxGenerations:2});assert(++steps<100);}
+        }else assert(state.run===localStorage.getItem('generation-run-'+provider));
+        assert(state.state==='complete'&&state.progress.verified===state.progress.generations,JSON.stringify(state));
+        let local=false,snapshot=false;
+        for(let i=0;i<state.progress.pages;i++){
+          const page=await p.generationInventoryPage(state.run,i);
+          for(const [j,row] of page.rows.entries())for(const [k,ref] of row.summary.references.entries()){
+            if(ref.reason==='local_exact_base'||ref.identity.kind===CAEReadableVault.SNAPSHOT){
+              const verified=await p.verifyGenerationReference(state.run,i,j,k);assert(verified.state==='verified',JSON.stringify(verified));
+              if(ref.reason==='local_exact_base')local=true;if(ref.identity.kind===CAEReadableVault.SNAPSHOT)snapshot=true;
+            }
+          }
+        }
+        assert(local&&snapshot);
+      }
+    }""")
     # Native IndexedDB structured-clones real directory handles. Stage and
     # receipt survive a fresh page; no provider read is permitted on replay.
     a.evaluate("""async()=>{
