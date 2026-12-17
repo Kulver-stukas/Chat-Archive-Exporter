@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict');
 require('../contracts/resources');require('../contracts/vault-layout');require('../providers/chatgpt/storage-profile');require('../providers/claude/storage-profile');require('../lib/hash');require('../lib/paths');require('../lib/writer-coordinator');
 const V=require('../lib/vault'),A=require('../contracts/artifact-observation'),C=require('../lib/csd-artifact');
-require('../lib/archive-storage-port');require('../lib/markdown-primitives');require('../providers/chatgpt/markdown-profile');
+require('../lib/archive-job-runtime');require('../lib/archive-storage-port');require('../lib/markdown-primitives');require('../providers/chatgpt/markdown-profile');
 const R=require('../lib/readable-vault'),F=require('../lib/vault-v3-fsa'),RF=require('../lib/readable-vault-fsa');require('../lib/vault-v3-runtime');
 const fixtures=require('./readable-vault-fixtures'),capture=p=>fixtures.capture(p,undefined,false,{browserScope:true});
 const settings={},lockNames=new Set(),pins=new WeakMap();
@@ -104,5 +104,85 @@ const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'
  const oldText=await out.read(),outFile=await entry(html,out.parts);
  hook=async h=>{if(h===outFile){h.data=new TextEncoder().encode('external change');h.modified=++seq;}};
  assert.equal(await out.replace(A.textDigest(oldText),'replacement'),false);hook=null;assert.equal(await out.read(),'external change');
+ // Durable typed dialogue command, through the common archiveItem runner.
+ for(const provider of ['chatgpt','claude']){
+  const rootDir=newDir(),ac=access(provider,rootDir),base=capture(provider),id=base.artifact.identity,
+   sel={scope:'observed_graph',leaf:base.artifact.content.data.active},rt=runtime();
+  await F.initialize(ac,id);
+  const makeJob=async (operation,record=base,selection=sel)=>{
+   const intent=await rt.pinDialogue(operation,id,selection,ac);let saved=null,pending=null,reads=0,acks=0,failAck=false;
+   const hooks=()=>({pending,load:async()=>saved,stage:async row=>{saved=structuredClone(row);pending=row.checksum;},
+    capture:async selection=>{assert.deepEqual(selection,intent.selection);reads++;return record.artifact;},
+    acknowledge:async(result,checksum)=>{assert.equal(checksum,pending);assert.equal(result.dialogueReceipt.intent,intent.checksum);if(failAck)throw Error('ack interruption');acks++;},
+    release:async checksum=>{assert.equal(checksum,pending);saved=null;pending=null;}});
+   return {intent,hooks,counts:()=>[reads,acks],snapshot:()=>saved,mutate:fn=>{saved=fn(saved);},interruptAck:v=>{failAck=v;}};
+  };
+  const one=await makeJob('typed-first');
+  const afterPayload=globalThis.CAEVaultV3Runtime.create({fault:stage=>{if(stage==='after_payload')throw Error('typed payload fault');}});
+  await assert.rejects(afterPayload.executeDialogue(one.intent,ac,one.hooks()),/typed payload fault/);
+  assert.deepEqual(one.counts(),[1,0]);assert(one.snapshot());
+  // A copied marker does not confer authority over another directory.
+  const copy=newDir(),copyAccess=access(provider,copy),meta=await copy.getDirectoryHandle('.cae',{create:true});
+  await meta.getDirectoryHandle('records',{create:true});
+  await overwrite(await meta.getFileHandle('vault.json',{create:true}),await (await (await (await rootDir.getDirectoryHandle('.cae')).getFileHandle('vault.json')).getFile()).text());
+  await assert.rejects(runtime().executeDialogue(one.intent,copyAccess,one.hooks()),e=>e.code==='V3_ROOT_CHANGED');
+  assert.deepEqual(one.counts(),[1,0]);
+  const sealed=structuredClone(one.snapshot());
+  one.mutate(x=>({...x,text:x.text+' '}));await assert.rejects(rt.executeDialogue(one.intent,ac,one.hooks()),e=>e.code==='STAGED_CHECKSUM');
+  one.mutate(()=>null);await assert.rejects(rt.executeDialogue(one.intent,ac,one.hooks()),e=>e.code==='STAGED_CHECKSUM');
+  one.mutate(()=>sealed);
+  const afterReceipt=globalThis.CAEVaultV3Runtime.create({fault:stage=>{if(stage==='after_receipt')throw Error('typed receipt fault');}});
+  await assert.rejects(afterReceipt.executeDialogue(one.intent,ac,one.hooks()),/typed receipt fault/);
+  assert.deepEqual(one.counts(),[1,0]);
+  one.interruptAck(true);await assert.rejects(runtime().executeDialogue(one.intent,ac,one.hooks()),/ack interruption/);
+  assert(one.snapshot());one.interruptAck(false);
+  const receipt=await runtime().executeDialogue(one.intent,ac,one.hooks());assert.equal(receipt.status,'recovered');assert.deepEqual(one.counts(),[1,1]);assert.equal(one.snapshot(),null);
+  const p=await rt.bind(id,ac),head=await p.read(id);assert.equal(head.revision,receipt.revision);assert.deepEqual(head.record,base);
+  const noop=await makeJob('typed-noop');assert.equal((await rt.executeDialogue(noop.intent,ac,noop.hooks())).status,'skipped');
+  const badSelection=await makeJob('typed-wrong-branch',base,{...sel,leaf:'different'});
+  await assert.rejects(rt.executeDialogue(badSelection.intent,ac,badSelection.hooks()),e=>e.code==='SELECTION_CHANGED');
+  assert.deepEqual(badSelection.counts(),[1,0]);assert.equal(badSelection.snapshot(),null);
+  const wrongScope=await makeJob('typed-wrong-scope',base,{...sel,scope:'selected_path'});
+  await assert.rejects(rt.executeDialogue(wrongScope.intent,ac,wrongScope.hooks()),e=>e.code==='SELECTION_CHANGED');
+  // Concurrent later commit cannot be overwritten by a staged command.
+  const stale=await makeJob('typed-stale',C.editTitle(base,'Staged title',()=>true)),hooks=stale.hooks();
+  const stopAfterStage={...hooks,stage:async row=>{await hooks.stage(row);throw Error('stage interrupted');}};
+  await assert.rejects(rt.executeDialogue(stale.intent,ac,stopAfterStage),/stage interrupted/);
+  assert.equal((await p.publish(C.editTitle(base,'Concurrent title',()=>true),{expectedRevision:head.revision})).status,'saved');
+  await assert.rejects(rt.executeDialogue(stale.intent,ac,stale.hooks()),e=>e.code==='REVISION_CHANGED');
+  assert.deepEqual(stale.counts(),[1,0]);assert(stale.snapshot());
+  // Later generation after durable publication still allows verified
+  // historical acknowledgement of the exact staged predecessor receipt.
+  const historical=await makeJob('typed-historical',C.editTitle(base,'Historical title',()=>true));
+  await assert.rejects(afterReceipt.executeDialogue(historical.intent,ac,historical.hooks()),/typed receipt fault/);
+  const hist=await p.read(id);assert.equal(hist.record.artifact.metadata.title,'Historical title');
+  assert.equal((await p.publish(C.editTitle(base,'Newest title',()=>true),{expectedRevision:hist.revision})).status,'saved');
+  assert.equal((await rt.executeDialogue(historical.intent,ac,historical.hooks())).revision,hist.revision);
+  assert.equal((await p.read(id)).record.artifact.metadata.title,'Newest title');
+  const denied=await makeJob('typed-permission');rootDir.permission='denied';
+  await assert.rejects(rt.executeDialogue(denied.intent,ac,denied.hooks()),/permission/);assert.deepEqual(denied.counts(),[0,0]);rootDir.permission='granted';
+  const incomplete=structuredClone(base.artifact);
+  incomplete.content.data.admittedGraphComplete=false;incomplete.coverage.graph=false;
+  const downgraded=await makeJob('typed-coverage-downgrade',C.encode(A.make({...incomplete,providerUpdated:incomplete.revision.providerUpdated})));
+  await assert.rejects(rt.executeDialogue(downgraded.intent,ac,downgraded.hooks()),e=>e.code==='COVERAGE_DOWNGRADE');
+  assert.equal(downgraded.snapshot(),null);
+  // A provider recapture stages the merged canonical bytes, not merely its
+  // provider projection: exact receipt replay preserves prior local edits.
+  const outputDir=newDir();
+  assert.equal((await rt.reconcileReadable(id,ac,target(outputDir),'md',{title:'Typed edits'})).state,'verified');
+  const md=await RF.bind(p,id,ac,target(outputDir),'md');
+  await overwrite(await entry(outputDir,md.parts),(await md.read()).replace('Answer A','Typed local edit'));
+  assert.equal((await rt.reconcileReadable(id,ac,target(outputDir),'md',{})).imported,1);
+  const local=(await p.read(id)).record.artifact.extensions.find(x=>x.ownership==='local');
+  assert(local);
+  const changed=capture(provider,'Updated provider answer'),merged=await makeJob('typed-local-retained',changed);
+  await assert.rejects(afterReceipt.executeDialogue(merged.intent,ac,merged.hooks()),/typed receipt fault/);
+  assert(C.parse(merged.snapshot().text).artifact.extensions.some(x=>A.canonical(x)===A.canonical(local)));
+  assert.equal((await runtime().executeDialogue(merged.intent,ac,merged.hooks())).status,'recovered');
+  const retained=(await p.read(id)).record;
+  assert(retained.artifact.extensions.some(x=>A.canonical(x)===A.canonical(local)));
+  assert.equal(retained.artifact.revision.semanticSha256,changed.artifact.revision.semanticSha256);
+
+ }
  console.log('PASS async FSA-shaped fixture: common guard, V3 typed scope, generation recovery, local edit/import, pinned placement, corrupt canonical bytes, HTML repair, permission loss and conditional output.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

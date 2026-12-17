@@ -10,7 +10,7 @@
     },
     "lib/archive-storage-port.js": {
       "rev1214": "c6e3831de5a66307275de6a145ef871c13f2899a9caeb181faa01955333aa31a",
-      "candidate": "2b6d311c76eb0901e83454ef179daf76ea717f41dfe492466674f17237d0166d"
+      "candidate": "e96b83192dabce42d602654e730744a174989f698812af16419eefe24cedb737"
     },
     "lib/readable-vault.js": {
       "rev1214": null,
@@ -30,11 +30,11 @@
     },
     "lib/vault-v3-fsa.js": {
       "rev1214": null,
-      "candidate": "f2eb80bf4720c7247ee43687005101bbc77c7f74c15e2b2e08b701936823c5d5"
+      "candidate": "896bdb060f10d1a1e9311e1f2080277674b04cb1f9fef8769407810042b947d0"
     },
     "lib/vault-v3-runtime.js": {
       "rev1214": null,
-      "candidate": "90ff515eb7a8b27620fd26b82a95f98a82e71a8b3b92654f29d15179f93a0b07"
+      "candidate": "5b5d0ca86e7930844e4cacf7355a69d4c23593f686c9d5f2b177d0a31797be74"
     },
     "worker.js": {
       "rev1214": "21dbbeb0fb5dc56c55082831345cb8049945bfb7f802b96af9b181f6047bf531",

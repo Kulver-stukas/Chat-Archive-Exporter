@@ -25,7 +25,7 @@ modules=[
  'providers/claude/storage-profile.js','lib/hash.js','lib/paths.js','lib/writer-coordinator.js','lib/vault.js',
  'lib/export-selection.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js',
  'contracts/artifact-observation.js','lib/conversation-observation.js','lib/csd-artifact.js',
- 'lib/archive-storage-port.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js',
+ 'lib/archive-job-runtime.js','lib/archive-storage-port.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js',
  'lib/readable-vault.js','lib/vault-v3-fsa.js','lib/readable-vault-fsa.js','lib/vault-v3-runtime.js'
 ]
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(root)))
@@ -110,6 +110,39 @@ try:
       assert((await port.read(id)).revision===latest.revision);
       assert((await runtime.reconcileReadable(id,ac,target(readable),'md',{})).state==='verified');
     }""")
+    # Separate development root for the typed dialogue job. Test durable
+    # intent/stage persistence across pages using a fixture-only job store.
+    b.evaluate("""async()=>{
+      const dir=await topDir.getDirectoryHandle('typed-jobs',{create:true});
+      await CAEVaultV3FSA.initialize(access('chatgpt',dir),fixtures.chatgpt.artifact.identity);
+      for(const [provider,record] of Object.entries(fixtures)){
+        const ac=access(provider,dir),id=record.artifact.identity,selection={scope:'observed_graph',leaf:record.artifact.content.data.active};
+        const intent=await runtime.pinDialogue('typed-'+provider,id,selection,ac),key='typed-job-'+provider;
+        localStorage.setItem(key,JSON.stringify({intent,pending:null,stage:null,reads:0}));
+        const io={pending:null,load:async()=>JSON.parse(localStorage.getItem(key)).stage,
+          capture:async()=>{const row=JSON.parse(localStorage.getItem(key));row.reads++;localStorage.setItem(key,JSON.stringify(row));return record.artifact;},
+          stage:async stage=>{const row=JSON.parse(localStorage.getItem(key));row.stage=stage;row.pending=stage.checksum;localStorage.setItem(key,JSON.stringify(row));},
+          acknowledge:async()=>{throw Error('unexpected acknowledgement');},release:async()=>{throw Error('unexpected release');}};
+        const faulty=CAEVaultV3Runtime.create({fault:where=>{if(where==='after_receipt')throw Error('typed receipt fault');}});
+        let interrupted=false;try{await faulty.executeDialogue(intent,ac,io);}catch(e){interrupted=e.message==='typed receipt fault';}
+        assert(interrupted,'typed durable receipt interruption');
+        assert(JSON.parse(localStorage.getItem(key)).reads===1);
+      }
+    }""")
+    c=page()
+    c.evaluate("""async()=>{
+      const dir=await topDir.getDirectoryHandle('typed-jobs');
+      for(const provider of Object.keys(fixtures)){
+        const key='typed-job-'+provider,read=()=>JSON.parse(localStorage.getItem(key)),row=read(),ac=access(provider,dir);
+        const result=await runtime.executeDialogue(row.intent,ac,{pending:row.pending,load:async()=>read().stage,
+          capture:async()=>{throw Error('unexpected provider read');},stage:async()=>{throw Error('unexpected restage');},
+          acknowledge:async(result,hash)=>{assert(result.status==='recovered'&&hash===read().pending);const now=read();now.receipt=result.dialogueReceipt;localStorage.setItem(key,JSON.stringify(now));},
+          release:async hash=>{const now=read();assert(now.receipt&&hash===now.pending);now.pending=null;now.stage=null;localStorage.setItem(key,JSON.stringify(now));}});
+        assert(result.status==='recovered'&&read().reads===1&&read().pending===null);
+        const p=await runtime.bind(row.intent.identity,ac);assert((await p.read(row.intent.identity)).revision===result.revision);
+      }
+    }""")
+    c.close()
     # Quiescent byte copy, same independent cold reader as Node FSA reference.
     rows=b.evaluate("""async()=>{const result=[];for(const path of await list(canonical)){let d=canonical;const parts=path.split('/');for(const n of parts.slice(0,-1))d=await d.getDirectoryHandle(n);const f=await (await d.getFileHandle(parts.at(-1))).getFile(),bytes=new Uint8Array(await f.arrayBuffer());let binary='';for(const v of bytes)binary+=String.fromCharCode(v);result.push([path,btoa(binary)]);}return result;}""")
     with tempfile.TemporaryDirectory() as tmp:
