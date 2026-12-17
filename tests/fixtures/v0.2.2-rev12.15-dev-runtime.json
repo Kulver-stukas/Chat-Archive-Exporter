@@ -10,7 +10,7 @@
     },
     "lib/archive-storage-port.js": {
       "rev1214": "c6e3831de5a66307275de6a145ef871c13f2899a9caeb181faa01955333aa31a",
-      "candidate": "7995e9cc3359722f2d3e132c73129ffef471278ac84efc4de3169230adf41ec8"
+      "candidate": "ce8e2c02e8c58de2111612f0126bd5706cd62e05a9f68d77893cd4ca296c555d"
     },
     "lib/readable-vault.js": {
       "rev1214": null,
@@ -30,11 +30,11 @@
     },
     "lib/vault-v3-fsa.js": {
       "rev1214": null,
-      "candidate": "986b3e2619cfe9c7ba727010f991703439aab31f996fa199cb357344dc2dbc9b"
+      "candidate": "b86e4c0bae76410475814a1df06bb9c388cccbf7cd034dfe164f3331feba3c45"
     },
     "lib/vault-v3-runtime.js": {
       "rev1214": null,
-      "candidate": "9e9ec63d3d2797c35ce5cc36659b6012e4b5bff1231cb686b38a17bb7d6c9c14"
+      "candidate": "38286df3c7a6b234dcbf47a2319d675168e27e1dcfbdaf50bf79419dd28dfdd5"
     },
     "worker.js": {
       "rev1214": "21dbbeb0fb5dc56c55082831345cb8049945bfb7f802b96af9b181f6047bf531",
@@ -42,7 +42,7 @@
     },
     "lib/sync.js": {
       "rev1214": "e1b7cc7d8175badc36fea8a62532fb1928745f48f4d4eb6dcecf201b28a3690a",
-      "candidate": "de463454bd0db51c9f34df3485e9a2d525bed1b03f144f7ba627b6e88c205a39"
+      "candidate": "cc0271f1c281e9abd589095ee2a7231d3e5ec1a6282acf5ef1fd24b2e9989f9f"
     },
     "lib/manual-jobs.js": {
       "rev1214": "63d7122751aec63edc5760103da091b4a404730bb6b9d7c8aeea1f8d17666976",
@@ -54,7 +54,7 @@
     },
     "lib/workspace-snapshot.js": {
       "rev1214": "53b954150ea44a3cdae91bf7f47c59cb3db4a2784eab517cc6d8a6f16c05debc",
-      "candidate": "9720636b71f4a48150ad65216af383f996a09159f8f7d4563e325c9f4820ce41"
+      "candidate": "33a915d104c53da9c73864870e1fb719aebe2847a39554cec64a21abf4c276dd"
     },
     "contracts/status.js": {
       "rev1214": "afb85de94ca01cf15bc99fa5d18c24e8b58b9d5e02abdfaa7e38150f97cf787e",
@@ -82,7 +82,7 @@
     },
     "lib/background-monitor.js": {
       "rev1214": "2ebbf7847304a982f7d6629c95a73694c0d69f6c57de87738c3f81b752bbbd93",
-      "candidate": "5371ac88c922dea6f2dbd0a69750bb9cb3fe7f2297b3282941f4ba5709301456"
+      "candidate": "889fa1add48eee291a775c9eb0deaa5b7816712615123b1ca70eea3948667eb4"
     },
     "lib/job-transport.js": {
       "rev1214": "4014134d1a0db6ac47e772db7610496c7f11904ed909b948d117948002b1e8a6",
@@ -94,11 +94,11 @@
     },
     "lib/archive-job-runtime.js": {
       "rev1214": "54e566570d0eea19c127a5a32df6147830e05b558695ae369354b749c4ca2b51",
-      "candidate": "07c7fd581b0a92dff45669b397ecf805055008de932d2cfee9d7f87a8f278126"
+      "candidate": "bde92f6ea7c662da5753bee175a786e7fa1b7dc51a2d2a49deef3ff3a117700c"
     },
     "lib/background-services.js": {
       "rev1214": "84c69cb16e4adc0a78fd515b3c8de9ffa33307dbaa77b3254770d7097170acb1",
-      "candidate": "a48c291ea69e6b70605de31d495daf645fc7ad2e76eb0b4bab4f3583a800434e"
+      "candidate": "665d2e0c8d0b01be457ff868c1fc0e3cdd9b531d3c28f18f5a5e56d5fcf3838f"
     },
     "panel.js": {
       "rev1214": "c4e91b76425d150d09a0d4d67d5fbe2ac2f1ffb460de0c9baa7b62e7b761e7b5",
@@ -115,6 +115,10 @@
     "ui/provider-shell.js": {
       "rev1214": "b655084f361eddc24398163696e9bff1356b37db75e4fac7ce830673479e4ecb",
       "candidate": "83bffe9f72b4caa9d40b9c7af0cb1f27bfba24999dbdbcc3931024e889f72aa9"
+    },
+    "lib/sync-policy.js": {
+      "rev1214": "17f9809b45e4a9b17e4583a9ae5c852c8ba13b003b78a48e92d53aa64f41c615",
+      "candidate": "1c5c1ddf9c5080ae66ab9b05c053b0b0809147a8d5e3af98c58b132d3852806c"
     }
   }
 }

@@ -434,5 +434,19 @@ async function drain(C){for(let n=0;n<30;n++){await C.tick();const c=C._state()?
  assert.equal(C._state().workspaces[account].queue.length,1);
  await C.pause(account);
  console.log('PASS C19: explicit legacy checkpoint verification, reject same-name unrelated root, preserve queue, conflict buffer and original enrollment');}
+ // Stop drains admitted local bytes only, including after a restart.
+ {const V=s.ChatArchiveVault,ledger=await V.readWorkspaceIndex(root,layout.prefix,account),path=ledger.chats[fresh.id].path;
+ const item={...fresh,updated:new Date(now+600000).toISOString()};
+ const staged=await s.ChatArchiveSyncSpool.stage(account,layout.prefix,{item,text:markdown(item).replace('Body','STOP DRAIN'),path,projectId:pid,vaultId:(await V.readIndex(root,layout.prefix,account)).created_at});
+ const prior=await s.ChatArchiveSyncSpool.stats(account);assert.equal(prior.pending,1);
+ root.granted=false;calls.length=0;let paused=await C.pause(account);assert(!paused.enabled);assert.equal(paused.localDrain.state,'blocked');assert.equal(paused.localDrain.code,'VAULT_PERMISSION_REQUIRED');assert.equal((await s.ChatArchiveSyncSpool.stats(account)).pending,1);assert(!calls.some(x=>x.type==='CAE_GET_CHAT'));
+ C=instance();await C.startup();root.granted=true;const wrong=new Dir(root.name);await V.rememberWorkspaceDirectory(account,wrong);
+ paused=await C.pause(account);assert.equal(paused.localDrain.state,'blocked');assert.equal((await s.ChatArchiveSyncSpool.stats(account)).pending,1);assert.equal(wrong.children.size,0);
+ await V.rememberWorkspaceDirectory(account,root);
+ activeTab.url='https://example.invalid/';calls.length=0;paused=await C.pause(account);
+ assert(!paused.enabled);assert.equal(paused.localDrain.state,'retained','existing conflict still requires review');assert.equal(paused.localDrain.handled,1);assert.equal((await s.ChatArchiveSyncSpool.stats(account)).pending,0);assert.equal((await s.ChatArchiveSyncSpool.stats(account)).conflicts,prior.conflicts);
+ assert.equal((await V.readWorkspaceIndex(root,layout.prefix,account)).chats[fresh.id].sha256,staged.record.sha256);
+ assert(!calls.some(x=>x.type==='CAE_GET_CHAT'||x.type==='CAE_LIST_CHATS'));assert.equal(C._state().workspaces[account].status,'disabled');
+ }
  console.log('PASS: real controller with filesystem mocks - default off, seeded workspace gate, stable cutoff, no old backfill, no-detail skip, metadata reuse, worker restart, denied permission, shared lock, durable cooldown queue, pending stream completion, source admission, original bytes, project-only absence retention, local-edit protection, index recovery, partial-inventory safety');
 })().catch(e=>{console.error(e);process.exitCode=1;});

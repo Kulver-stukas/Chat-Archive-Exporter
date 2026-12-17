@@ -137,10 +137,12 @@ try:
         const key='monitor-browser-'+provider,o=JSON.parse(localStorage.getItem(key)),id=record.artifact.identity;
         const dir=await ChatArchiveManualStore.directory(o.handle),ac=access(provider,dir);
         assert(await dir.isSameEntry(await topDir.getDirectoryHandle(o.handle)));
-        const replay=()=>runtime.executeMonitorCapture(o,dir,ac.writer,o.captureCheckpoint.item,async()=>{throw Error('unexpected provider read');},{accepted:async()=>{throw Error('unexpected admission');}});
+        const replay=()=>runtime.drainMonitorCapture(o,dir,ac.writer,o.captureCheckpoint.item,()=>{});
         const result=await replay();assert(result.status==='recovered');
         assert((await replay()).monitorAck.checksum===result.monitorAck.checksum);
         assert((await runtime.monitorIndex(o,dir,ac.writer))[id.artifactId].typed_revision===result.revision);
+        const port=await runtime.bind(id,ac),frames=[];for await(const batch of port.scanHeads('cae.conversation',{batchSize:1}))frames.push(batch);
+        assert(frames.length===2&&frames[0].evidence==='receipts_only'&&frames[0].rows[0].revision===result.revision&&frames[1].complete===true,'native scoped receipt stream');
         await ChatArchiveManualStore.releaseMonitorTyped(o.handle,result.monitorAck.operationId,result.monitorAck.checksum);
         assert(await ChatArchiveManualStore.loadMonitorTyped(o.handle)===null);
         let rejected=false;try{await replay();}catch(e){rejected=e.code==='STAGED_CHECKSUM';}assert(rejected,'missing stage must not refetch');

@@ -95,6 +95,17 @@ const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'
  await assert.rejects(fail2.publish(next,{expectedRevision:head.revision}),/after receipt/);assert.equal((await port.publish(next)).status,'skipped');
  const latest=await port.read(id),body=await entry(canonical,['.cae','records',A.digest(id),'payloads',latest.revision+'.csd.json']);
  const exact=new Uint8Array(await (await body.getFile()).arrayBuffer());await overwrite(body,(await (await body.getFile()).text())+'\n');assert.equal((await port.read(id)).state,'corrupt');
+ // A receipt-only scan is scoped and must never certify a corrupt payload.
+ const getBody=body.getFile;body.getFile=async()=>{throw Error('head scan read the payload');};
+ const frames=[];for await(const page of port.scanHeads('cae.conversation',{batchSize:1}))frames.push(page);
+ body.getFile=getBody;
+ assert.equal(frames.length,2);assert.equal(frames[0].evidence,'receipts_only');assert.equal(frames[0].consistency,'non_atomic');assert.equal(frames[0].rows.length,1);assert.deepEqual(frames[0].rows[0].identity,id);assert.equal(frames[0].rows[0].revision,latest.revision);assert.equal(frames[1].complete,true);assert.equal((await port.read(id)).state,'corrupt');
+ const badBatch=port.scanHeads('cae.conversation',{batchSize:257});await assert.rejects(badBatch.next(),e=>e.code==='STORAGE_UNSUPPORTED');
+ const interrupted=port.scanHeads('cae.conversation',{batchSize:1});assert.equal((await interrupted.next()).value.complete,false);
+ const recordDirs=await (await canonical.getDirectoryHandle('.cae')).getDirectoryHandle('records');await recordDirs.getDirectoryHandle('f'.repeat(64),{create:true});
+ await assert.rejects(interrupted.next(),e=>e.code==='V3_INDEX_CHANGED');
+ await assert.rejects(async()=>{for await(const page of port.scanHeads('cae.conversation'))void page;},e=>e.code==='V3_UNRESOLVED');
+ await recordDirs.removeEntry('f'.repeat(64));
  assert.equal((await port.publish(next)).code,'ARCHIVE_EVIDENCE_MISMATCH');
  assert.equal((await port.recoverExact(id,latest.revision,new TextEncoder().encode('invalid'))).code,'RECOVERY_COPY_UNVERIFIED');
  assert.equal((await port.recoverExact(id,latest.revision,exact)).status,'recovered');
@@ -272,17 +283,38 @@ const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'
   let t=Date.parse(item.updated)+120000,fetches=0,scans=0,failReceipt=true,failQueueAck=true;const db={},alarm=new Map();
   const config={provider,account:id.workspaceId,tabId:1,enrollment:'all',development:true};
   const io={validAccount:a=>a===id.workspaceId,get:async k=>structuredClone(k===null?db:{[k]:db[k]}),set:async v=>Object.assign(db,structuredClone(v)),verify:async()=>{},bind:async()=>{throw Error('V2 route forbidden');},bindTyped:async(o,h,old)=>{assert.equal(h,dir);if(old)assert.equal(old.handle,handle);return {handle,pin};},rootRelation:async()=>({state:'current'}),getAlarm:async n=>alarm.get(n),createAlarm:async(n,when)=>alarm.set(n,{scheduledTime:when}),clearAlarm:async n=>alarm.delete(n),directory:s=>store.directory(s.handle),index:(s,d)=>runtime().monitorIndex(s,d,ac.writer),inventory:async()=>{scans++;return {items:[item],tabId:1,coverage:{complete:true}};},releaseCapture:(s,ack)=>store.releaseMonitorTyped(s.handle,ack.operationId,ack.checksum),
-   capture:async(s,d,i,check,accepted)=>{const rt=failReceipt?realRuntime.create({fault:stage=>{if(stage==='after_receipt'){failReceipt=false;throw Error('polling receipt interruption');}}}):runtime();const r=await rt.executeMonitorCapture(s,d,ac.writer,i,async()=>{fetches++;return record.artifact;},{check,accepted});if(failQueueAck){failQueueAck=false;throw Error('interrupted queue acknowledgement');}return r;}};
+   capture:async(s,d,i,check,accepted)=>{const rt=failReceipt?realRuntime.create({fault:stage=>{if(stage==='after_receipt'){failReceipt=false;throw Error('polling receipt interruption');}}}):runtime();const r=await rt.executeMonitorCapture(s,d,ac.writer,i,async()=>{fetches++;return record.artifact;},{check,accepted});if(failQueueAck){failQueueAck=false;throw Error('interrupted queue acknowledgement');}return r;},
+   drainCapture:async(s,d,i,check)=>{const r=await runtime().drainMonitorCapture(s,d,ac.writer,i,check);if(failQueueAck){failQueueAck=false;throw Error('interrupted queue acknowledgement');}return r;}};
   const boot=()=>M.create({id:provider,io,capabilities:{monitoring:'polling_beta'},now:()=>t});let monitor=boot();
   await monitor.enableTyped(config,dir);await monitor.tick();let s=await monitor.inspectCached(id.workspaceId);assert.equal(s.status,'waiting');assert.equal(fetches,1);assert.equal(scans,1);const staged=await store.loadMonitorTyped(handle);assert(staged.stage);assert.equal(staged.ack,null);
   const other=newDir();await F.initialize(access(provider,other),id);await store.bind(handle,other);t=s.retryAt+1;monitor=boot();await monitor.startup();await monitor.tick();s=await monitor.inspectCached(id.workspaceId);assert.equal(s.lastCode,'V3_ROOT_CHANGED');assert.equal(fetches,1);assert.equal(scans,1);assert.equal((await (await runtime().bind(id,access(provider,other))).read(id)).state,'missing');
-  await store.bind(handle,dir);await monitor.pause(config);t=s.retryAt+1;monitor=boot();await monitor.startup();await monitor.tick();assert.equal(fetches,1);
-  await assert.rejects(monitor.enable(config),e=>e.code==='INVALID_STORAGE_CONTRACT');await monitor.enableTyped(config,dir);await monitor.tick();s=await monitor.inspectCached(id.workspaceId);assert.equal(s.status,'waiting');assert((await store.loadMonitorTyped(handle)).ack);assert.equal(fetches,1);assert.equal(scans,1);
-  t=s.retryAt+1;monitor=boot();await monitor.startup();await monitor.tick();s=await monitor.inspectCached(id.workspaceId);assert.equal(s.queue,0);assert.equal(s.counts.recovered,1);assert.equal(fetches,1);assert.equal(scans,1);assert.equal(await store.loadMonitorTyped(handle),null);
+  s=await monitor.pause(config);assert(!s.enabled);assert.equal(s.localDrain.state,'blocked');assert.equal(s.localDrain.code,'V3_ROOT_CHANGED');assert.equal(s.queue,1);assert.equal(fetches,1);assert.equal(scans,1);assert((await store.loadMonitorTyped(handle)).stage);
+  await store.bind(handle,dir);s=await monitor.pause(config);assert(!s.enabled);assert.equal(s.localDrain.state,'blocked');assert((await store.loadMonitorTyped(handle)).ack);assert.equal(s.queue,1);
+  t+=120000;monitor=boot();await monitor.startup();await monitor.tick();s=await monitor.inspectCached(id.workspaceId);assert(!s.enabled);assert.equal(s.queue,1);assert.equal(fetches,1);assert.equal(scans,1);
+  s=provider==='claude'?await monitor.enableTyped({...config,enrollment:'tracked'},dir):await monitor.pause(config);assert.equal(s.enabled,provider==='claude');assert.equal(s.localDrain.state,'complete');assert.equal(s.localDrain.handled,1);assert.equal(s.queue,0);assert.equal(s.counts.recovered,1);assert.equal(fetches,1);assert.equal(scans,1);assert.equal(await store.loadMonitorTyped(handle),null);
+  await assert.rejects(monitor.enable(config),e=>e.code==='INVALID_STORAGE_CONTRACT');
+  const empty={...config,account:id.workspaceId,dialogue_backend:'vault-v3-fsa',handle,typed_binding:pin,captureCheckpoint:{operationId:crypto.randomUUID(),item,accepted:false}};
+  const noStage=await runtime().drainMonitorCapture(empty,dir,ac.writer,item,()=>{});assert.equal(noStage.status,'retained');assert.equal(await store.loadMonitorTyped(handle),null,'stop cannot admit new capture');
   const port=await runtime().bind(id,ac),rows=await port.enumerate('cae.conversation');assert.equal(rows.length,1);assert.equal(rows[0].record.integrity.recordSha256,record.integrity.recordSha256);
   assert.equal(runtime().storage.profileStatus('vault-v3-fsa','mirror').ready,false);assert.equal(runtime().storage.profileStatus('vault-v3-fsa','readable_ro').ready,false);assert.equal(runtime().storage.profileStatus('vault-v3-fsa','full_editable').ready,false);
   await assert.rejects(runtime().storage.bind({...id,backend:'vault-v3-fsa',profile:'mirror',access:ac}),e=>e.code==='STORAGE_UNSUPPORTED');
   await monitor.pause(config);
+ }
+ // Synthetic root-scale receipt inventory; no CSD bodies at all.
+ // Proves batching/scope/terminal semantics in memory, NOT native-FSA throughput.
+ {const scaleRoot=newDir(),id=scope,ac=access('chatgpt',scaleRoot),marker=await F.initialize(ac,id),dirs=await (await scaleRoot.getDirectoryHandle('.cae')).getDirectoryHandle('records');
+  const count=38000,encoder=new TextEncoder(),sha='a'.repeat(64);
+  for(let i=0;i<count+17;i++){
+   const identity={...id,artifactId:'scale-'+String(i).padStart(6,'0'),namespace:i<count?null:'share'};
+   const base=await dirs.getDirectoryHandle(A.digest(identity),{create:true}),receipts=await base.getDirectoryHandle('receipts',{create:true});await base.getDirectoryHandle('payloads',{create:true});
+   const fields={schema:'cae.vault.v3.generation.v1',root_id:marker.root_id,generation:1,previous:null,identity,bytes:1024,sha256:sha,semantic_sha256:sha};
+   const f=await receipts.getFileHandle('00000001.json',{create:true});f.data=encoder.encode(JSON.stringify({...fields,revision:A.digest(fields)}));
+  }
+  const port=await runtime().bind(id,ac);let received=0,terminal=false,pages=0;
+  for await(const page of port.scanHeads('cae.conversation',{batchSize:256})){assert(!terminal);assert.equal(page.evidence,'receipts_only');assert(page.rows.length<=256);for(const row of page.rows)assert.equal(row.identity.namespace,null);received+=page.rows.length;if(page.complete)terminal=true;else pages++;}
+  assert(terminal);assert.equal(received,count);assert.equal(pages,Math.ceil(count/256));
+  assert.equal((await port.read({...id,artifactId:'scale-000000'})).state,'corrupt','receipt stream never certifies missing payloads');
+  console.log('PASS receipt scan: 38000 scoped synthetic heads, 17 excluded share heads, 149 bounded pages, no CSD payload reads.');
  }
  console.log('PASS async FSA-shaped fixture: common guard, V3 typed scope, generation recovery, local edit/import, pinned placement, corrupt canonical bytes, HTML repair, permission loss and conditional output.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

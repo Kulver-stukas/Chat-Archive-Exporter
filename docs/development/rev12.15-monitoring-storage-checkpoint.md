@@ -1,6 +1,6 @@
 # rev.12.15 — background Storage Contract and monitoring unit checkpoint
 
-17 December 2026. Development only; not a .72 release or external QA handoff.
+18 December 2026. Development only; not a .72 release or external QA handoff.
 
 ## Decisions from the conceptual proposal
 
@@ -52,6 +52,43 @@ quick Pause/Resume retain their existing specialized controls; actual capture
 schedulers and their existing status/diagnostic paths remain authoritative.
 No background auto-replay of an incomplete Apply across roots.
 
+## Stop / reconfigure and head scan checkpoint (18 December)
+
+- A shared cooperative local-drain primitive is used by the production
+  ChatGPT V2 spool and development V3 polling. Disable is persisted before
+  the drain. Only already staged bytes can be published; an accepted intent
+  without bytes is retained. No provider authentication, inventory or body
+  acquisition is entered by the drain. Repeated Pause can reconcile after
+  access returns; changed enrollment attempts the same settlement before
+  its new admission. An unavailable/busy original Vault leaves buffered
+  data and conflicts intact. An unrelated root cannot be substituted.
+- A local drain starts with an 8-second cooperative budget, checks before
+  starting further work, and never aborts a physical publication or throws
+  away a verified receipt because the deadline elapsed during I/O. V2
+  admits at most two staged items per pass; V3 admits only the accepted slot.
+  A busy manual snapshot queue is refused without waiting. This is **not**
+  a hard wall-clock cancellation of in-flight browser I/O or the serialized
+  controller's existing provider operation. A failed drain is diagnostic
+  state, not an activation or a reason to rollback already committed writes.
+- The typed Storage Port now offers a scoped `scanHeads(kind,{batchSize})`
+  stream for offline derived indexing. It reads generation receipts, not
+  CSD bodies; validates the chain, identity, root and receipt digests;
+  yields at most 256 heads per frame; and emits a terminal completion frame
+  only after checking the root and directory-name inventory. Limits: 50,000
+  root record directories, 200,000 scoped generation receipts.
+  Frames explicitly report `receipts_only` and `non_atomic` evidence.
+  Existing generations can change during traversal; a corrupt/missing
+  payload is not certified by its receipt. A consumer must read the
+  selected canonical payload before treating it as current or complete.
+  There is no persisted head cache, no automatic lifecycle inference and
+  no replacement of the production monitor's bounded full-payload index yet.
+- Scale fixture: 38,000 synthetic scoped heads and 17 excluded share heads
+  without CSD payloads, 149 bounded frames; separate fault scenarios check
+  wrong handle, access denial, unknown directory, missing/corrupt bytes,
+  interruption and replay without reacquisition. Native test exercises
+  receipt scan and local-only replay on actual OPFS/IDB handles; mock-scale
+  results do not prove real disk/cloud sync performance.
+
 ## Qualification / remaining gates
 
 - Node checks: common controller + both provider fixtures, receipt fault,
@@ -63,9 +100,11 @@ No background auto-replay of an incomplete Apply across roots.
   state. The CI browser gate includes popup/panel Apply and Library baseline
   fixtures. Local Chromium binary is unavailable in this environment.
 - Remaining: native CI confirmation; common production ChatGPT scheduling
-  parity and typed admission for all supported artifact kinds; shared bounded
-  local-only drain on stop/reconfiguration; unified effective-state
-  presentation and portable restoration route; root-scale head index,
+  parity and typed admission for all supported artifact kinds; extend local
+  drain to the remaining V2 provider/Library lanes where staging exists,
+  qualify in-flight fence and residual UI; unified effective-state
+  presentation and portable restoration route; persistent derived head index,
+  native scale and incremental invalidation/reconciliation,
   profile retention/compaction, safe output relocation, read-only offline
   viewer, exact base + pending revision retention, V2 migration and
   GEM-A4.15 matrix. Do not promote a package before these relevant gates.

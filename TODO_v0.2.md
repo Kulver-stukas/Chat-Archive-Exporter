@@ -772,3 +772,10 @@ Core dialogue vs optional coverage, status separation, semantic no-op and safe o
 - [ ] #50: safe Vault connection controls, verified switch/disconnect, no-Vault export; keep existing accepted jobs pinned and old roots unchanged.
 
 - [ ] Capture-contract currency: persist applied semantic capture-contract identity per scoped record; invalidate Up to date across affected Vault records on capture capability expansion independently of provider revision; fair recapture/enrichment restores current after successful commit. Preserve prior bytes, consent and scope; do not recapture for UI-only version change. QA-0033 S03.
+
+### rev.12.15 / .72 development (18 December 2026)
+
+- [x] Shared cooperative local drain: ChatGPT V2 spool and experimental V3 polling; pinned original root, staged-only settlement, durable acknowledgement; preserve unresolved captures and conflicts.
+- [x] Receipt-only scoped head stream and synthetic 38k fixture; a receipt is not payload verification.
+- [ ] Persist/rebuild derived head index, incremental invalidation, native filesystem/cloud sync scale, integrate into monitor without treating receipt-only evidence as currency.
+- [ ] Complete common production monitoring parity, remaining staging lanes and effective-state UI; qualify typed artifact admission, profile retention/pruning, V2 copy migration and GEM-A4.15 before .72 external QA.
