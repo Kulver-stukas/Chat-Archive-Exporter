@@ -4,7 +4,7 @@ require('../lib/hash');require('../lib/markdown-primitives');require('../provide
 const A=require('../contracts/artifact-observation'),C=require('../lib/csd-artifact'),S=require('../lib/archive-storage-port'),V=require('../tools/vault-v3-file-backend'),R=require('../lib/readable-vault'),F=require('../tools/readable-vault-files'),O=require('../lib/conversation-observation');
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'cae-readable-'));
 const root=n=>{const p=path.join(tmp,n);fs.mkdirSync(p);return p;};
-const supports=(t,v)=>v===1&&[O.KIND,'cae.conversation.message','cae.conversation.visible_predecessor','cae.conversation.path_context',R.TYPE].includes(t);
+const supports=(t,v)=>v===1&&[O.KIND,'cae.conversation.message','cae.conversation.visible_predecessor','cae.conversation.path_context',R.TYPE,R.SNAPSHOT].includes(t);
 const service=folder=>S.createArtifactStorage({backends:[V.backend(folder,{supports})],active:'vault-v3-files'});
 const {capture,time}=require('./readable-vault-fixtures');
 const list=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?list(path.join(p,e.name)):[path.join(p,e.name)]);
@@ -82,9 +82,38 @@ const list=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?
  let killed=false;const failing={...md,replace:async(...arg)=>{const ok=await md.replace(...arg);if(ok&&!killed){killed=true;throw Error('injected after output');}return ok;}};
  await assert.rejects(R.reconcile(p,id,failing,'md'),/injected/);
  assert.equal((await R.reconcile(await service(isolated).bind(id),id,md,'md')).state,'verified');
+ // A CRLF-only edit is retained exactly; subsequent canonical update must
+ // preserve the physically observed base in the canonical snapshot store.
+ const crlf=(await md.read()).replace(/\n/g,'\r\n');fs.writeFileSync(md.path,crlf);
+ let writes=0;const counted={...md,replace:async(...args)=>{writes++;return md.replace(...args);}};
+ const eol=await R.reconcile(p,id,counted,'md');assert.equal(eol.imported,0);assert.equal(writes,0);assert.equal(await md.read(),crlf);
+ const rid=R.metadataIdentity(id,md.key,'md'),baseReceipt=(await p.read(rid)).record.artifact.content.data.base;
+ assert.equal(baseReceipt.sha256,A.textDigest(crlf));assert.notEqual(baseReceipt.sha256,baseReceipt.normalizedSha256);
+ const sid={...id,kind:R.SNAPSHOT,artifactId:baseReceipt.snapshot.id};
+ const snap=await p.read(sid,baseReceipt.snapshot.revision);assert.equal(snap.record.artifact.content.data.text,crlf);
+ // Simulate an exact durable legacy receipt: verify old renderer hash,
+ // upgrade to a snapshot, then refuse a missing/corrupt snapshot.
+ const legacy={...id,kind:R.TYPE,artifactId:rid.artifactId};
+ const existing=await p.read(legacy),oldView=R.build(r,'md');
+ const legacyData={...existing.record.artifact.content.data,base:{revision:baseReceipt.revision,sha256:oldView.sha256}};
+ const oldReceipt=C.encode(A.make({identity:legacy,content:{type:R.TYPE,version:1,data:legacyData},coverage:Object.fromEntries(A.dimensions.map(k=>[k,null]))}));
+ assert.equal((await p.publish(oldReceipt,{expectedRevision:existing.revision})).status,'saved');
+ assert.equal((await R.reconcile(p,id,md,'md')).state,'verified');
+ assert.equal(await md.read(),crlf);
+ const loc=path.join(isolated,'.cae','records',A.digest(sid),'payloads',baseReceipt.snapshot.revision+'.csd.json'),raw=fs.readFileSync(loc);
+ fs.appendFileSync(loc,'\n');await assert.rejects(R.reconcile(p,id,md,'md'),/snapshot unavailable/);assert.equal(await md.read(),crlf);
+ fs.writeFileSync(loc,raw);
  const other=F.bind(isolated,output,id,'html',{title:'Unowned'});await other.replace(null,'UNMANAGED');
  assert.equal((await R.reconcile(p,id,other,'html')).state,'unmanaged_output');assert.equal(await other.read(),'UNMANAGED');
  const updated=await p.read(id);await p.publish(capture('chatgpt','Answer A',true),{expectedRevision:updated.revision});
+ const busy={...md,replace:async()=>{throw Object.assign(Error('fixture contention'),{code:'VAULT_BUSY'});}};
+ assert.deepEqual(await R.reconcile(p,id,busy,'md'),{state:'busy',code:'VAULT_BUSY',imported:0});
+ const pending=(await p.read(rid)).record.artifact.content.data.pending;
+ assert(pending.snapshot);assert.equal(await md.read(),crlf);
+ assert.equal((await R.reconcile(p,id,busy,'md')).state,'busy');
+ assert.equal((await R.reconcile(p,id,md,'md')).state,'verified');
+ assert.equal((await p.read(sid,baseReceipt.snapshot.revision)).record.artifact.content.data.text,crlf);
+ const newHead=await p.read(id);await p.publish(capture('chatgpt','Another answer',true),{expectedRevision:newHead.revision});
  const racer={...md,replace:async()=>{fs.appendFileSync(md.path,'EXTERNAL CHANGE');return false;}};
  assert.equal((await R.reconcile(p,id,racer,'md')).state,'output_changed');
  assert.equal((await R.reconcile(p,id,md,'md')).state,'output_changed_during_pending');assert((await md.read()).includes('EXTERNAL CHANGE'));

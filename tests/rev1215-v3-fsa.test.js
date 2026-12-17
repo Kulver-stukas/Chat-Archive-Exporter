@@ -1,4 +1,6 @@
 'use strict';
+// Node 18 has WebCrypto but may not expose it globally. Runtime stays browser-only.
+if(!globalThis.crypto)globalThis.crypto=require('node:crypto').webcrypto;
 // Deterministic async FSA-shaped fixture, actual common writer and typed
 // storage registry. Native Chromium/OPFS qualification is a separate test.
 const assert=require('node:assert/strict');
@@ -104,6 +106,11 @@ const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'
  const oldText=await out.read(),outFile=await entry(html,out.parts);
  hook=async h=>{if(h===outFile){h.data=new TextEncoder().encode('external change');h.modified=++seq;}};
  assert.equal(await out.replace(A.textDigest(oldText),'replacement'),false);hook=null;assert.equal(await out.read(),'external change');
+ // The real FSA output adapter must expose contention, not a hash change.
+ const held=await V.acquireLock(true);
+ try{await assert.rejects(out.replace(A.textDigest('external change'),'next'),e=>e.code==='VAULT_BUSY');}
+ finally{await held();}
+ assert.equal(await out.read(),'external change');
  // Durable typed dialogue command, through the common archiveItem runner.
  for(const provider of ['chatgpt','claude']){
   const rootDir=newDir(),ac=access(provider,rootDir),base=capture(provider),id=base.artifact.identity,
@@ -166,6 +173,25 @@ const overwrite=async(h,text)=>{const w=await h.createWritable({mode:'exclusive'
   const downgraded=await makeJob('typed-coverage-downgrade',C.encode(A.make({...incomplete,providerUpdated:incomplete.revision.providerUpdated})));
   await assert.rejects(rt.executeDialogue(downgraded.intent,ac,downgraded.hooks()),e=>e.code==='COVERAGE_DOWNGRADE');
   assert.equal(downgraded.snapshot(),null);
+  if(provider==='claude'){
+   const previous=await p.read(id);
+   const unknownSame=fixtures.capture(provider,'Answer A',false,{browserScope:true,unknownRefs:true});
+   assert.equal(unknownSame.artifact.coverage.references,false);
+   assert.equal(unknownSame.artifact.coverage.dialogue,true);
+   const noOrder=await makeJob('typed-incomplete-same-time',unknownSame);
+   await assert.rejects(rt.executeDialogue(noOrder.intent,ac,noOrder.hooks()),e=>e.code==='COVERAGE_DOWNGRADE');
+   // Advance in a separate disposable root, without changing following fixtures.
+   const d=newDir(),ca=access(provider,d);await F.initialize(ca,id);
+   const pp=await rt.bind(id,ca),first=await pp.publish(base);
+   const newer=fixtures.capture(provider,'Later dialogue',false,{browserScope:true,unknownRefs:true,updatedAt:'2026-12-13T12:00:00Z'});
+   const intent=await rt.pinDialogue('typed-incomplete-newer',id,sel,ca);
+   let stage=null;
+   const saved=await rt.executeDialogue(intent,ca,{pending:null,load:async()=>stage,capture:async()=>newer.artifact,
+    stage:async row=>{stage=row;},acknowledge:async()=>{},release:async()=>{stage=null;}});
+   assert.equal(saved.status,'saved');assert.equal((await pp.read(id)).record.artifact.coverage.references,false);
+   assert.deepEqual((await pp.read(id,first.revision)).record,base);
+   assert.equal((await p.read(id)).revision,previous.revision);
+  }
   // A provider recapture stages the merged canonical bytes, not merely its
   // provider projection: exact receipt replay preserves prior local edits.
   const outputDir=newDir();

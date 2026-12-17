@@ -14,11 +14,11 @@
     },
     "lib/readable-vault.js": {
       "rev1214": null,
-      "candidate": "ddc5641e3acbe274af2291df098110ade80fab74a14b1992fb5e9af633b84cc2"
+      "candidate": "3c88d5acd683a07b2526b3c4596834a1904a5a5ea2220307121ff88ac0301083"
     },
     "lib/readable-vault-fsa.js": {
       "rev1214": null,
-      "candidate": "6a05b0711a4c2ad31f20726e7317b982ed7a4c0beb6eb00825df912112053ec2"
+      "candidate": "31ea80e6c53d5f3e82fa052b92b4f82aa3eed3e18286097b1ac51a26b4263f1e"
     },
     "lib/vault.js": {
       "rev1214": "cc613322ec1cbc171fdc9989ab8a7e22c9c5286a1e951fbcc6f92e8a4551c85f",
@@ -34,11 +34,15 @@
     },
     "lib/vault-v3-runtime.js": {
       "rev1214": null,
-      "candidate": "5b5d0ca86e7930844e4cacf7355a69d4c23593f686c9d5f2b177d0a31797be74"
+      "candidate": "be76f2531c76fc98bc479bc742faf7b2b2491f061bd2f28d02186dcaaa3b196e"
     },
     "worker.js": {
       "rev1214": "21dbbeb0fb5dc56c55082831345cb8049945bfb7f802b96af9b181f6047bf531",
       "candidate": "ffbe0d3110b3edd326b717e042b452cc61425f4353f1ecfd538b4c659877ddc8"
+    },
+    "lib/sync.js": {
+      "rev1214": "e1b7cc7d8175badc36fea8a62532fb1928745f48f4d4eb6dcecf201b28a3690a",
+      "candidate": "de463454bd0db51c9f34df3485e9a2d525bed1b03f144f7ba627b6e88c205a39"
     }
   }
 }

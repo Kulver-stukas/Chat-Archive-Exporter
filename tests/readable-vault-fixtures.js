@@ -8,8 +8,9 @@ function rawGraph(text='Answer A',append=false){const mapping={[q]:node(q,null,'
  if(append){mapping[c]=node(c,a,'user','Follow-up');mapping[e]=node(e,c,'assistant','New answer');}
  return {conversation_id:cid,title:'Fixture',current_node:append?e:a,create_time:1797076800,update_time:append?1797076801:1797076800,mapping};
 }
-function capture(provider,text,append,{browserScope=false}={}){const g=rawGraph(text,append);if(provider==='chatgpt')return C.encode(G.observeConversation(g,cid,workspace,{scope:'observed_graph'}));
- const l={uuid:cid,is_temporary:false,is_archived:false,project_uuid:null,name:'Fixture',created_at:time,updated_at:time,current_leaf_message_uuid:g.current_node,chat_messages:Object.values(g.mapping).map(n=>({uuid:n.id,parent_message_uuid:n.parent,sender:n.message.author.role==='user'?'human':'assistant',content:[{type:'text',text:n.message.content.parts[0]}],stop_reason:n.message.author.role==='assistant'?'end_turn':null,created_at:time}))};
+function capture(provider,text,append,{browserScope=false,updatedAt=time,unknownRefs=false}={}){const g=rawGraph(text,append);if(provider==='chatgpt')return C.encode(G.observeConversation(g,cid,workspace,{scope:'observed_graph'}));
+ const l={uuid:cid,is_temporary:false,is_archived:false,project_uuid:null,name:'Fixture',created_at:time,updated_at:updatedAt,current_leaf_message_uuid:g.current_node,chat_messages:Object.values(g.mapping).map(n=>({uuid:n.id,parent_message_uuid:n.parent,sender:n.message.author.role==='user'?'human':'assistant',content:[{type:'text',text:n.message.content.parts[0]}],stop_reason:n.message.author.role==='assistant'?'end_turn':null,created_at:time}))};
+ if(unknownRefs)l.chat_messages.find(m=>m.uuid===g.current_node).files_v2=[{name:'Unverified fixture attachment'}];
  return C.encode(L.observeConversation(l,cid,browserScope?gid(80)+'_'+gid(90):workspace,gid(90),{scope:'observed_graph'}));
 }
 module.exports=Object.freeze({capture,time});

@@ -421,6 +421,7 @@ async function drain(C){for(let n=0;n<30;n++){await C.tick();const c=C._state()?
  await assert.rejects(C.recoverCheckpoint({accountId:account,tabId:1,confirmed:false}),/confirm the original/);
  const wrong=new Dir(root.name);await V.rememberWorkspaceDirectory(account,wrong);
  await assert.rejects(C.recoverCheckpoint({accountId:account,tabId:1,confirmed:true}),/registration not verified/);
+ assert.equal(wrong.children.size,0,'read-only preflight must not create guard directories in an unrelated root');
  assert.equal(await V.restorePausedDirectory(account),null);
  await V.rememberWorkspaceDirectory(account,root);
  const repaired=await C.recoverCheckpoint({accountId:account,tabId:1,confirmed:true});
