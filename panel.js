@@ -181,7 +181,7 @@ function startLegacyPanel() {
     $('toolsReconnectVault').disabled=!selected||!verified;
     $('openStableSettings').disabled=!verified||SURFACE==='options';
     $('pickFolder').disabled=!canReselectVault();
-    if($('vaultChangeHint'))$('vaultChangeHint').textContent=vaultBindingActive()&&!vaultRepairNeeded()?'Pause monitoring and finish or stop pending jobs before changing Vault. Existing files remain in their original location.':'';
+    if($('vaultChangeHint'))$('vaultChangeHint').textContent=U.vaultBindingHint({active:vaultBindingActive(),repair:vaultRepairNeeded(),chatEnabled:state.sync?.enabled,fileEnabled:state.libraryJob?.enabled});
     if($('vaultFolderInfo'))$('vaultFolderInfo').disabled=!state.directory;
     if($('disconnectVault'))$('disconnectVault').disabled=!state.directory||!providers.verified(state.scope)||state.currentContextPending||vaultBindingActive()||state.busy;
     const actions=$('vaultConnectionActions');if(actions&&actions.dataset.bound!==String(!!state.directory)){actions.dataset.bound=String(!!state.directory);actions.open=!state.directory;}
@@ -2080,8 +2080,8 @@ function startLegacyPanel() {
       release=await ChatArchiveVault.acquireVaultGuard(dir,unlock,{workspaceId:account,operation:'manual_export',trigger:'recovery'});maintenanceCheck(b);
       const reg=await ChatArchiveVault.registeredWorkspace(dir,account);if(!reg)throw Error('Registered Workspace required.');
       const v=await ChatArchiveVault.openStore(dir,{requireGuard:true,guardToken:unlock});await v.useWorkspace(reg.prefix,account);maintenanceCheck(b);
-      const result=await v.reconcileVerifiedReceipts();maintenanceCheck(b);
-      status('Reconciled '+result.reconciled.length+' of '+result.unresolved_before+' unresolved receipts; uncertain records retained. No payload removed.');
+      const result=await U.reviewReceiptBatches(()=>v.reconcileVerifiedReceipts(),{check:()=>maintenanceCheck(b),notify:r=>status(U.receiptReviewStatus(r))});maintenanceCheck(b);
+      status(U.receiptReviewStatus(result));
     }catch(e){fail(e);}finally{try{await release?.();}catch(e){fail(e);}finally{await unlock?.();button.disabled=false;}}
   });
   $('exportWriterTransactions')?.addEventListener('click',async()=>{
@@ -2097,7 +2097,7 @@ function startLegacyPanel() {
       const c=sync.status==='fulfilled'?sync.value:null,l=library.status==='fulfilled'?library.value:null;
       report.monitoring={chat:c?{enabled:c.enabled,scope:c.scope||null,status:c.status,queue:c.queue||0,tracked:c.trackedChats||0,last_run:c.lastRun||null,next_attempt:c.nextAttempt||null,...c.monitoring}:{status:'unavailable'},
         library:l?{enabled:l.enabled,last_poll_at:l.last_poll_at,next_poll_at:l.next_poll_at,job_status:l.job?.status||null,job_phase:l.job?.phase||null,job_started_at:l.job?.started_at||null,job_finished_at:l.job?.finished_at||null,nodes:l.job?.nodes||0,images:l.job?.images||0,checked:l.job?.checked||0,total_details:l.job?.total_details||0,lifecycle_events:(l.events||[]).filter(x=>/^Resource lifecycle |^Recovered interrupted resource move:/.test(x.text||'')).slice(-40)}:{status:library.status==='fulfilled'?'not_configured':'unavailable'}};
-      line.textContent=(report.complete?'Read complete':'Incomplete report')+': '+report.counts.committed+' committed, '+report.counts.aborted+' aborted, '+report.counts.unresolved+' unresolved, '+report.counts.invalid+' invalid. '+(rows.length?'Writer active or claim remains; pause and rescan.':'No writer claims observed.');
+      line.textContent=(U.receiptDiagnosticStatus(report)|| (report.complete?'Read complete':'Incomplete report'))+': '+report.counts.committed+' committed, '+report.counts.aborted+' aborted, '+report.counts.unresolved+' unresolved, '+report.counts.invalid+' invalid. '+(rows.length?'Writer active or claim remains; pause and rescan.':'No writer claims observed.');
       exportDiagnosticJson(report,'CAE-writer-transactions');
     }catch(e){line.textContent=e.message||String(e);fail(e);}finally{button.disabled=false;}
   });
@@ -2387,6 +2387,17 @@ function startLegacyPanel() {
       if(g!==contextGeneration||!canEditSync(a))throw Error('Workspace changed; export diagnostics again.');
       exportDiagnosticJson(U.monitorDiagnosticReport({provider:legacyDescriptor.id,version:chrome.runtime.getManifest().version,format:'legacy',raw,vaultPermission:state.vaultPermission,commandError:code}),'CAE-background-monitor-'+legacyDescriptor.id);
     }catch(e){fail(e);}
+  });
+  document.addEventListener('click',async e=>{
+    if(e.target?.id!=='recoverCheckpoint'||e.target.disabled)return;
+    const accountId=state.scope?.accountId,tabId=state.tab?.id,dir=state.directory,generation=contextGeneration;
+    try{
+      const result=await CAEUIVaultDialog.confirm({kind:'recover_checkpoint',folder:dir?.name,workspace:state.scope?.display,perform:async()=>{
+        if(generation!==contextGeneration||state.directory!==dir||state.scope?.accountId!==accountId||state.currentContextPending)throw Error('Workspace changed.');
+        return syncCommand('CAE_SYNC_RECOVER_CHECKPOINT',{options:{accountId,tabId,confirmed:true}});
+      }});
+      if(result){await refreshSync(true);await refreshVaultStatus();}
+    }catch(err){fail(err);}
   });
   $('syncPause').addEventListener('click',async()=>{
     if(!canEditSync(state.syncAccountId))return;

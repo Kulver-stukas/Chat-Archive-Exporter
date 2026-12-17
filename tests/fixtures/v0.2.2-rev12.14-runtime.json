@@ -1,0 +1,67 @@
+{
+  "version": "0.2.2.71",
+  "versionName": "0.2.2 rev.12.14 \u2014 Storage Contract",
+  "runtimeCount": 174,
+  "changes": {
+    "contracts/ui-strings.js": {
+      "rev12133": "221e71eb96434bf678c80215e964156473a22830a7b53ae78696b00455449cba",
+      "candidate": "93c2b8dfc1c178817010673c19d15581612c656d22dfe7e4d82a0e60153d1e53"
+    },
+    "lib/archive-storage-port.js": {
+      "rev12133": "eb8cc3392ddc4bc1dca508578ccafcbc6e4ae2095fed4f1a33507440aa76e69f",
+      "candidate": "c6e3831de5a66307275de6a145ef871c13f2899a9caeb181faa01955333aa31a"
+    },
+    "lib/background-host.js": {
+      "rev12133": "b9e6f1e95cd9c69fc476f59d970d99fdd995166dface48f4d729d04ffaf3875b",
+      "candidate": "d50496b65eb7bdd4dd96da5dc544a50a1586bf028072f0101ffd69facbf0b714"
+    },
+    "lib/background-services.js": {
+      "rev12133": "df736838c45afbb6183eee3b56adb64caeeff84326ba6897e3e7f107006a540a",
+      "candidate": "84c69cb16e4adc0a78fd515b3c8de9ffa33307dbaa77b3254770d7097170acb1"
+    },
+    "lib/dialogue-storage.js": {
+      "rev12133": "7fca9d726d90a94fe7b4631943e64ca72b4bd69b52d8c15a86a09f29dba98ce3",
+      "candidate": "f061a705003b434f858b9f3cf197377f805dc290e312ba79c8f1ebeba985e783"
+    },
+    "lib/sync.js": {
+      "rev12133": "a1f57ec6759c358ac832f1a4ff21b5e5539ada056eb92b8478d5c4e7c885b716",
+      "candidate": "e1b7cc7d8175badc36fea8a62532fb1928745f48f4d4eb6dcecf201b28a3690a"
+    },
+    "lib/vault-access.js": {
+      "rev12133": "8375df82719f346b8d11794b4e463d813215e457c1cf160ebb82dfa46e6916f4",
+      "candidate": "5abe0e20ba57ecd899fa15ec83a8eb7df17969ca7a662361404261b6689afe4d"
+    },
+    "lib/vault.js": {
+      "rev12133": "03d289b671fd85461a5a3a2c3ebe62b6008adcc07a4500d2d1c4c0302216275f",
+      "candidate": "cc613322ec1cbc171fdc9989ab8a7e22c9c5286a1e951fbcc6f92e8a4551c85f"
+    },
+    "manifest.json": {
+      "rev12133": "a27add8f9cbc9f0d561a252a5a3a773e9cf64c399c8821e27883ac5a101ab8cc",
+      "candidate": "2829ad553b27a0d48995cd1556a8552e8a3ed9acccbb4bc4d1f11b699b55c767"
+    },
+    "panel.js": {
+      "rev12133": "096dcf47e8939d9702bc836302638d0a4eaa0b4374e0ffbb6ce6d0ae83f0ac4a",
+      "candidate": "c4e91b76425d150d09a0d4d67d5fbe2ac2f1ffb460de0c9baa7b62e7b761e7b5"
+    },
+    "ui/snapshot-vault.js": {
+      "rev12133": "92083251f648598bd1ea364fe205e11b7fbf1ddecd191013ff8790c000701a10",
+      "candidate": "d9d20cf8cd6b42d6651544d7555e3a12f0486b10e1471ba9186937181c164567"
+    },
+    "ui/state.js": {
+      "rev12133": "cc5d79991545d6da9374838dd610f9cd252371d6cc3cd1a129fcd23ee0dfa2cb",
+      "candidate": "23f15e4f70ecd0f7f91e58fb99909ab06c952e5dce7805e83a48dba9ea11d3bf"
+    },
+    "ui/tools-service.js": {
+      "rev12133": "eea60cce219c3fe3121f90fee8355d756cac3e96a89848e49ac0049c45c039ef",
+      "candidate": "0961e1fd69c3401a4f18cddd9bf0a318c7185d4d3360b628ce5a9988f70e8850"
+    },
+    "ui/vault-dialog.js": {
+      "rev12133": "eadcbb6146281639c9e22d35573063cb2746312bfc869b9f1610839449f72e09",
+      "candidate": "c11167a73f26db82c426877a2a11abba97894f7b52b881b5c4a9b6fa8cbad316"
+    },
+    "worker.js": {
+      "rev12133": "277b81ee03cfd5afef4be4ec6dcb7b17427c3852b53ac6a8008c3002d50c1770",
+      "candidate": "21dbbeb0fb5dc56c55082831345cb8049945bfb7f802b96af9b181f6047bf531"
+    }
+  }
+}

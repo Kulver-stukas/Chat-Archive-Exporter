@@ -213,3 +213,16 @@ Acceptance for rev.12.14:
 The read-only .70 transaction report is incomplete: 39,499 physical loose journal files, no notebooks or segments, compaction disabled. The 20,000-entry diagnostic limit scanned 19,870 committed, 1 aborted, 128 unresolved and 1 invalid. Unresolved rows in this bounded sample: 118 prepared, 10 data_verified; 105 control, 16 metadata, 6 chat, one chat_index_record. Of control receipts, 98 are sync configuration and seven activity receipts. Latest unresolved receipt in the sample predates the pause (16 December 21:43 UTC); there is no evidence that these caused C19. Counts are lower-bound observations, not the full journal. No proof of data loss or of terminality of unseen entries. The explicit receipt reconciler requires a full report with limit 3,000, so it cannot complete on this journal. The two foreign legacy writer claims are both classified other-workspace/non-blocking; age does not establish abandoned ownership. Do not clear them or enable compaction without verifying all affected writer versions/ownership.
 
 Acceptance: the common Storage Contract must support bounded, resumable discovery/readback and verified repair without treating a truncated sample as complete or endlessly restarting from the first entries; preserve exact previous/intended/current bytes, current index/receipt references, independent history/coverage and invalid-record evidence. Missing and ambiguous evidence remain unresolved; no global deletion or assumed success. Existing opt-in compacted journal storage remains compatible and its verified readers, old-writer gating, references, interruption/resume and independent cold validation must pass. Add a realistic greater-than-40k-entry synthetic scale fixture; test progress across bounded batches, invalid/corrupt records, terminal/recovery records beyond initial limit, concurrent change/restart, root pin and guard verification, and no unverified payload/receipt removal. This test is a requirement, not an existing PASS.
+
+
+### Amendment 11 — .71 Storage Contract candidate
+
+C19 is addressed by missing-pin diagnosis, independent pause, explicit original
+checkpoint verification under writer/admission guards and same-policy retained
+resume. A disconnected unknown checkpoint remains quarantined; no implicit pin
+creation. C20 adds root-scoped resumable loose receipt diagnostic and exact
+repair pages; ambiguous/corrupt evidence is untouched and a roster is not a
+consistent live snapshot. Full-scan unique proof consumers remain fail closed.
+QA-0038 S01–S08 replace redundant live reruns; local synthetic results and
+operator field evidence remain distinct. Do not use the working AI_Vault for
+fault-injection or destructive tests.

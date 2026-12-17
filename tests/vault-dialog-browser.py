@@ -103,7 +103,7 @@ with sync_playwright() as p:
     assert page.evaluate('disconnected===1 && calls===3')
     assert page.locator('#vaultActionConfirm').count() == 0
     # Exercise the real common DOM projection; no controller-owned dropdown defaults.
-    page.set_content('<input id="syncEnabled" type="checkbox"><label>Scope<select id="syncScope"><option value="active">Active</option><option value="workspace">Workspace</option></select></label><label>Enrollment<select id="syncEnrollment"><option value="tracked">Already saved in Vault</option><option value="tracked_and_new">Saved + newly created</option><option value="all">All conversations</option></select></label><input id="syncSources" type="checkbox">')
+    page.set_content('<input id="syncEnabled" type="checkbox"><label>Scope<select id="syncScope"><option value="active">Active</option><option value="workspace">Workspace</option></select></label><label>Enrollment<select id="syncEnrollment"><option value="tracked">Already saved in Vault</option><option value="tracked_and_new">Saved + newly created</option><option value="all">All conversations</option></select></label><input id="syncSources" type="checkbox"><button id="syncApply">Apply</button>')
     page.add_style_tag(content=(root / 'styles.css').read_text())
     for name in ['contracts/ui-strings.js','contracts/status.js','ui/state.js']:
         page.add_script_tag(content=(root/name).read_text())
@@ -128,5 +128,17 @@ with sync_playwright() as p:
     assert enrollment.input_value()=='all' and page.locator('#syncScope').input_value()=='workspace'
     assert not page.locator('#monitorEnrollmentHint').is_visible()
     assert enrollment.locator('option').count()==3
+    page.evaluate("draw({...a,enabled:true,vaultRelation:{state:'unknown',reason:'checkpoint_pin_missing'}},true)")
+    assert page.locator('#syncEnabled').is_enabled()
+    page.locator('#syncEnabled').check()
+    page.locator('#syncEnabled').uncheck()
+    page.evaluate("draw({...a,enabled:true,vaultRelation:{state:'unknown',reason:'checkpoint_pin_missing'}},true)")
+    assert page.locator('#syncEnabled').is_enabled(), 'saved active policy can still be paused even if draft is off'
+    page.evaluate("draw({...a,enabled:false,vaultRelation:{state:'unknown',reason:'checkpoint_pin_missing'}},true)")
+    assert page.locator('#recoverCheckpoint').is_visible() and page.locator('#recoverCheckpoint').is_enabled()
+    assert page.locator('#syncEnabled').is_disabled() and enrollment.is_disabled()
+    page.evaluate("draw({...a,enabled:false,vaultRelation:{state:'unknown',reason:'pin_read_failed'}},true)")
+    assert page.locator('#recoverCheckpoint').is_hidden(), 'unknown read failure is not missing pin'
+
     browser.close()
 print('Vault dialog: PASS (cancel, Escape, delayed confirmation/activation, abort, denied, stale, duplicate, disconnect, Enrollment projection)')

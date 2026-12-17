@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{createEnvironment}=require('./manual-fixtures');
 (async()=>{
  const e=createEnvironment();await e.submit(e.opts('inventory-lock-seed'));assert.equal((await e.drain()).status,'completed');
- const V=e.box.ChatArchiveVault,prefix=await e.workspacePrefix();V.restoreWorkspaceDirectory=async a=>a===e.account?e.root:null;
+ const V=e.box.ChatArchiveVault,prefix=await e.workspacePrefix();V.restoreWorkspaceDirectory=async a=>a===e.account?e.root:null;await V.rememberPausedDirectory(e.account,e.root);
  const b=e.box,load=n=>vm.runInContext(fs.readFileSync(__dirname+'/../lib/'+n+'.js','utf8'),b);
  load('sync-policy');load('sync-spool');const timer=b.setTimeout;b.setTimeout=(fn,ms)=>ms===2000?(e.advance(ms),queueMicrotask(fn),1):timer(fn,ms);
  const now=b.Date.now(),state={account_id:e.account,enabled:true,scope:'workspace',enrollment:'tracked',sources:false,prefix,display:'Test',tab_id:1,status:'idle',queue:[{id:'config:identity',kind:'config_identity',notBefore:0}],catalog:[],catalog_gpts:[],pending:{},hint_checked:{},totals:{},life_scheduler_revision:1,_last_vault_permission:'granted',next_chat_scan:now+1e9,next_project_scan:now+1e9,next_config_scan:now+1e9,blocked_until:0};

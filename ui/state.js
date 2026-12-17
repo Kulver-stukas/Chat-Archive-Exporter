@@ -19,14 +19,14 @@
   // Views are pure data; the UI alone paints the placeholder and draft controls.
   function monitorEnrollment(raw,policy,{bound=false,defaultEnrollment='tracked'}={}){
     const relation=raw?.vaultRelation?.state;
-    const unavailable=(kind,label,hint)=>({kind,value:'',label:T.t(label),hint:T.t(hint),configurable:false});
+    const unavailable=(kind,label,hint)=>({kind,value:'',label:T.t(label),hint:T.t(hint),configurable:false,savedEnabled:raw?.enabled===true,recoverable:kind==='unknown'&&raw?.vaultRelation?.reason==='checkpoint_pin_missing'&&raw?.enabled===false&&bound});
     if(!bound||relation==='unbound')return unavailable('unbound','enrollment_unbound','enrollment_unbound_hint');
     if(relation==='unknown')return unavailable('unknown','enrollment_unknown','enrollment_unknown_hint');
     if(!raw)return unavailable('unknown','enrollment_unknown_status','enrollment_unknown_hint');
     const fresh=relation==='parked'||relation==='none'||!policy.enrollments.includes(raw.enrollment);
     const preferred=relation==='parked'?'tracked':defaultEnrollment;
     return {kind:fresh?'new':'current',value:fresh?(policy.enrollments.includes(preferred)?preferred:policy.enrollments[0]||''):raw.enrollment,
-      scope:fresh?policy.scopes[0]:raw.scope||policy.scopes[0],label:null,hint:fresh?T.t(relation==='parked'?'enrollment_parked_hint':'enrollment_new_hint'):'',configurable:true};
+      scope:fresh?policy.scopes[0]:raw.scope||policy.scopes[0],label:null,hint:fresh?T.t(relation==='parked'?'enrollment_parked_hint':'enrollment_new_hint'):'',configurable:true,savedEnabled:raw.enabled===true};
   }
   function paintMonitorEnrollment(document,view,{reset=false}={}){
     const e=document.getElementById('syncEnrollment');if(!e)return;
@@ -44,7 +44,10 @@
     const get=id=>document.getElementById(id),configurable=enrollmentView?.configurable!==false,set=(id,allowed,reason)=>{const e=get(id);if(!e)return;e.disabled=busy||!editable||!allowed;e.title=allowed?'':reason;};
     if(enrollmentView){const e=get('syncEnrollment'),changed=e?.dataset.checkpointView!==enrollmentView.kind;paintMonitorEnrollment(document,enrollmentView);if(changed&&enrollmentView.configurable&&get('syncScope'))get('syncScope').value=enrollmentView.scope;}
     const choices=(id,values)=>{const e=get(id);if(!e)return;for(const option of e.options||[]){option.disabled=!values.includes(option.value);option.title=option.disabled&&!option.dataset?.caeEnrollmentPlaceholder?'Not implemented for this provider.':'';}if(configurable&&!values.includes(e.value)&&values.length)e.value=values[0];set(id,configurable&&policy.chat&&values.length>1,values.length===1?'Only this option is implemented for the provider.':'No supported options.');};
-    set('syncEnabled',policy.chat&&(configurable||!!get('syncEnabled')?.checked),configurable?'Chat monitoring not implemented.':enrollmentView.label);choices('syncScope',policy.scopes);choices('syncEnrollment',policy.enrollments);
+    set('syncEnabled',policy.chat&&(configurable||enrollmentView?.savedEnabled===true),configurable?'Chat monitoring not implemented.':enrollmentView.label);choices('syncScope',policy.scopes);choices('syncEnrollment',policy.enrollments);
+    let recovery=get('recoverCheckpoint');
+    if(enrollmentView?.recoverable&&!recovery&&get('syncApply')){recovery=document.createElement('button');recovery.type='button';recovery.id='recoverCheckpoint';recovery.textContent=T.t('checkpoint_recover');get('syncApply').before(recovery);}
+    if(recovery){recovery.hidden=!enrollmentView?.recoverable;recovery.disabled=busy||!editable||!enrollmentView?.recoverable;}
     const sources=get('syncSources');if(sources&&!policy.projectSources)sources.checked=false;set('syncSources',configurable&&policy.projectSources&&!!get('syncEnabled')?.checked,policy.projectSources?'Enable chat monitoring first.':'Project Sources monitoring not implemented.');
   }
   function fileMonitorSettings(policy,{known=true,bound=false,busy=false,enabled=false,blocked=false}={}){
@@ -182,6 +185,23 @@
    if(typeof close!=='function')return 'close_unavailable';
    try{await close({windowId});return 'closed';}catch{return 'close_failed';}
   }
-  const api={KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,monitorSettingsPolicy,monitorEnrollment,paintMonitorEnrollment,paintMonitorSettings,fileMonitorSettings,paintFileMonitorSettings,status:S};root.CAEUIState=api;
+  function vaultBindingHint({active,repair,chatEnabled,fileEnabled}={}){return active&&!repair?T.t(!chatEnabled&&fileEnabled?'vault_pause_file_monitor':'vault_pause_jobs'):'';}
+  // UI orchestration only. The storage port owns the durable cursor and
+  // exact receipt decisions. Limit each user-initiated review to a time/page
+  // budget; closure or cancellation retains progress.
+  async function reviewReceiptBatches(step,{check=()=>{},notify=()=>{},maxPages=24,budgetMs=20000}={}){
+    const start=Date.now(),reconciled=[];let r;
+    for(let n=0;n<maxPages;n++){
+      await check();r=await step();await check();reconciled.push(...r.reconciled);
+      notify({...r,reconciled:[...reconciled]});
+      if(!r.progress?.more||r.progress.rosterChanged||Date.now()-start>=budgetMs)break;
+    }
+    return {...r,reconciled};
+  }
+  function receiptDiagnosticStatus(r){const p=r.progress;return p?T.t('receipt_diagnostic_progress',{scanned:p.scanned,total:p.total,next:T.t(p.more?'receipt_diagnostic_more':'receipt_diagnostic_done')}):'';}
+  function receiptReviewStatus(r){
+    const p=r.progress||{};return T.t('receipt_review_progress',{repaired:r.reconciled.length,scanned:p.scanned??0,total:p.total??0,next:T.t(p.more?'receipt_review_more':'receipt_review_done')});
+  }
+  const api={vaultBindingHint,reviewReceiptBatches,receiptDiagnosticStatus,receiptReviewStatus,KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,monitorSettingsPolicy,monitorEnrollment,paintMonitorEnrollment,paintMonitorSettings,fileMonitorSettings,paintFileMonitorSettings,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

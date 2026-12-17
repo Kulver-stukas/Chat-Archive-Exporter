@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.14 (0.2.2.71) - Storage Contract candidate
+
+- Extend the existing storage registry to scoped typed CSD artifacts, explicit dependency readback, independent byte integrity, predecessor CAS, retention and bounded resolution. Type knowledge is independent of acquisition. Existing V2 dialogue backend uses the shared registry and does not declare composite fidelity.
+- C19: differentiate missing physical checkpoint pin and read/comparison failure. Pause independently of identity; explicit guarded verification of original legacy Vault with portable checkpoint and verified seed; same-policy resume preserves retained queue, cutoff and conflicts. No silent root adoption on disconnect/change.
+- C20: resumable scoped loose-receipt roster for diagnostic and explicit recovery, separate cursors and bounded page/repair budgets. Exact verified evidence only; invalid/ambiguous receipts retained. No automatic compaction, schema migration or payload deletion.
+- Central UI projection and message catalog for checkpoint confirmation, recovery and progress. QA-0038 covers C19/C20 and the registered GEM-A4 subset. Remaining GEM-A4.14 and full Storage Contract qualification stay open. No release.
+
 ## v0.2.2 rev.12.13.3 (0.2.2.70) - Native Documents
 
 - Separate evidence-backed native document type declarations from per-type adapter identity, representation and original-acquisition implementation. Known type can have no acquisition implementation; unresearched type remains unknown.

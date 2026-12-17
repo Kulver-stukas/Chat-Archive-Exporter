@@ -105,7 +105,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     chrome.storage.session.set({['cae.ui.intent.'+sender.tab.windowId]:{providerId:'chatgpt',windowId:sender.tab.windowId,mode:message.mode==='all'?'all':'current',at:Date.now(),nonce:crypto.randomUUID()}}).catch(()=>{});
     opened.then(()=>sendResponse({ok:true}),e=>sendResponse({ok:false,error:e.message}));return true;
   }
-  const commands=new Set(['CAE_SYNC_ENABLE','CAE_SYNC_PAUSE','CAE_SYNC_STATUS','CAE_SYNC_WAKE','CAE_SYNC_HELLO','CAE_SYNC_SIGNAL','CAE_VAULT_READY','CAE_VAULT_DIAGNOSTICS','CAE_ENSURE_TAB']);
+  const commands=new Set(['CAE_SYNC_ENABLE','CAE_SYNC_RECOVER_CHECKPOINT','CAE_SYNC_PAUSE','CAE_SYNC_STATUS','CAE_SYNC_WAKE','CAE_SYNC_HELLO','CAE_SYNC_SIGNAL','CAE_VAULT_READY','CAE_VAULT_DIAGNOSTICS','CAE_ENSURE_TAB']);
   if(!commands.has(message?.type))return false;
   // A content script can report activity, never enable sync or change its Vault.
   const signal=['CAE_SYNC_HELLO','CAE_SYNC_SIGNAL'].includes(message.type);
@@ -115,6 +115,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const result=await background.command(legacyBackground,'enable',message.options||{});
       return result;
     }
+    if(message.type==='CAE_SYNC_RECOVER_CHECKPOINT')return background.command(legacyBackground,'recoverCheckpoint',message.options||{});
     if(message.type==='CAE_SYNC_PAUSE'){
       const result=await background.command(legacyBackground,'pause',message.accountId);
       return result;
@@ -142,7 +143,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if(message.type==='CAE_SYNC_HELLO')return await background.armTab(sender.tab.id);
     return await background.legacySignal(sender.tab.id,message);
   };
-  (message.type==='CAE_SYNC_ENABLE'?admitVaultBinding(operation):operation()).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code==='VAULT_BUSY'?'VAULT_BUSY':undefined}));return true;
+  (['CAE_SYNC_ENABLE','CAE_SYNC_RECOVER_CHECKPOINT'].includes(message.type)?admitVaultBinding(operation):operation()).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code==='VAULT_BUSY'?'VAULT_BUSY':undefined}));return true;
 });
 chrome.alarms.onAlarm.addListener(a=>archiveJobs.alarm(a.name).catch(console.warn));
 chrome.downloads.onChanged.addListener(d=>archiveJobs.downloadChanged(d).catch(console.warn));

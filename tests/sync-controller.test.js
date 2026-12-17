@@ -411,5 +411,27 @@ async function drain(C){for(let n=0;n<30;n++){await C.tick();const c=C._state()?
  assert.equal(scheduleConfig.schedules.complete,true,'partial failure cannot erase prior complete inventory');
  assert.equal(scheduleConfig.schedules.items.length,0);
  await C.pause(account);await new Promise(r=>setImmediate(r));
+ // C19: migration from a checkpoint saved before physical pins existed.
+ {const V=s.ChatArchiveVault,savedCfg=C._state().workspaces[account],date=savedCfg.started_at,cutoff=savedCfg.new_since;
+ const retained=[{id:'chat:'+archived.id,kind:'chat',item:archived,attempts:0,notBefore:0}];
+ savedCfg.queue=retained;const priorBuffer=await s.ChatArchiveSyncSpool.stats(account);
+ await V.rememberPausedDirectory(account,null);
+ assert.equal((await C.inspect(account)).vaultRelation.reason,'checkpoint_pin_missing');
+ await assert.rejects(C.enable({...opts,scope:savedCfg.scope,enrollment:savedCfg.enrollment}),/original checkpoint/);
+ await assert.rejects(C.recoverCheckpoint({accountId:account,tabId:1,confirmed:false}),/confirm the original/);
+ const wrong=new Dir(root.name);await V.rememberWorkspaceDirectory(account,wrong);
+ await assert.rejects(C.recoverCheckpoint({accountId:account,tabId:1,confirmed:true}),/registration not verified/);
+ assert.equal(await V.restorePausedDirectory(account),null);
+ await V.rememberWorkspaceDirectory(account,root);
+ const repaired=await C.recoverCheckpoint({accountId:account,tabId:1,confirmed:true});
+ assert.equal(repaired.vaultRelation.state,'current');assert.equal(repaired.enabled,false);
+ assert.equal(repaired.startedAt,date);assert.equal(repaired.queue,1);
+ assert.equal((await s.ChatArchiveSyncSpool.stats(account)).conflicts,priorBuffer.conflicts);
+ await C.enable({...opts,scope:savedCfg.scope,enrollment:savedCfg.enrollment,sources:false});
+ assert.equal(C._state().workspaces[account].started_at,date);
+ assert.equal(C._state().workspaces[account].new_since,cutoff);
+ assert.equal(C._state().workspaces[account].queue.length,1);
+ await C.pause(account);
+ console.log('PASS C19: explicit legacy checkpoint verification, reject same-name unrelated root, preserve queue, conflict buffer and original enrollment');}
  console.log('PASS: real controller with filesystem mocks - default off, seeded workspace gate, stable cutoff, no old backfill, no-detail skip, metadata reuse, worker restart, denied permission, shared lock, durable cooldown queue, pending stream completion, source admission, original bytes, project-only absence retention, local-edit protection, index recovery, partial-inventory safety');
 })().catch(e=>{console.error(e);process.exitCode=1;});

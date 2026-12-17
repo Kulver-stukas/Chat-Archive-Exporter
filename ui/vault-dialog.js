@@ -11,16 +11,16 @@
  }
  function confirm({kind,folder,workspace,perform,observe}){
   if(pending){emit(observe,'confirmation_busy');return Promise.resolve(null);}
-  if(!['change','disconnect'].includes(kind)||typeof perform!=='function')return Promise.reject(Error('Invalid Vault action.'));
+  if(!['change','disconnect','recover_checkpoint'].includes(kind)||typeof perform!=='function')return Promise.reject(Error('Invalid Vault action.'));
   pending=true;
   const d=document.createElement('dialog');d.id='vaultActionConfirm';
   d.setAttribute('aria-labelledby','vaultActionTitle');d.setAttribute('aria-describedby','vaultActionContext vaultActionDescription');
   d.innerHTML='<h2 id="vaultActionTitle"></h2><p id="vaultActionContext"></p><p id="vaultActionDescription"></p><div class="actions"><button type="button" value="cancel" autofocus></button><button type="button" value="confirm" class="primary"></button></div>';
-  const change=kind==='change',cancel=d.querySelector('[value=cancel]'),ok=d.querySelector('[value=confirm]');
-  d.querySelector('#vaultActionTitle').textContent=t(change?'vault_change_title':'vault_disconnect_title');
+  const change=kind==='change',recover=kind==='recover_checkpoint',cancel=d.querySelector('[value=cancel]'),ok=d.querySelector('[value=confirm]');
+  d.querySelector('#vaultActionTitle').textContent=t(recover?'checkpoint_recover_title':change?'vault_change_title':'vault_disconnect_title');
   d.querySelector('#vaultActionContext').textContent=[workspace,folder?t('vault_folder_context',{name:folder}):''].filter(Boolean).join(' · ');
-  d.querySelector('#vaultActionDescription').textContent=t(change?'vault_change_description':'vault_disconnect_description');
-  cancel.textContent=t('vault_cancel');ok.textContent=t(change?'vault_choose_folder':'vault_disconnect');
+  d.querySelector('#vaultActionDescription').textContent=t(recover?'checkpoint_recover_description':change?'vault_change_description':'vault_disconnect_description');
+  cancel.textContent=t('vault_cancel');ok.textContent=t(recover?'checkpoint_recover_confirm':change?'vault_choose_folder':'vault_disconnect');
   return new Promise((resolve,reject)=>{
    let settled=false;
    const finish=(approved,stage)=>{
