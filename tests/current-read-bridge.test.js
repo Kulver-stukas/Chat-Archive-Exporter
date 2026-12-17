@@ -29,5 +29,8 @@ async function exercise(provider){
  await port.onMessage.callbacks[0]({id:4,type:'CAE_GET_CURRENT_CHAT',chat:{id},expectedAccountId:'scoped-account'});
  assert.match(replies[3].error,/operation unavailable/);assert.equal(calls.length,3,'missing observation never falls back to legacy Current or archive');
  await port.onMessage.callbacks[0]({id:5,type:'CAE_OBSERVE_CONVERSATION',chat:{id},expectedAccountId:'scoped-account'});assert.match(replies[4].error,/operation unavailable/);assert.equal(calls.length,3);
+ implementation.getChat=async()=>{throw Object.assign(Error('retry later'),{code:'API_COOLDOWN',httpStatus:503,retryAfterMs:600000});};
+ await port.onMessage.callbacks[0]({id:6,type:'CAE_GET_CHAT',chat:{id},expectedAccountId:'scoped-account'});
+ assert.equal(replies[5].errorCode,'API_COOLDOWN');assert.equal(replies[5].httpStatus,503);assert.equal(replies[5].retryAfterMs,600000);
 }
 (async()=>{await exercise('claude');await exercise('chatgpt');console.log('PASS: separate scoped Current/archive RPCs for both providers, foreign-port rejection and no archive fallback');})().catch(e=>{console.error(e);process.exitCode=1;});

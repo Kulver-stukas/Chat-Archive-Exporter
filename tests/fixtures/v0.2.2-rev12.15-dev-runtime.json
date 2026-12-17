@@ -75,6 +75,22 @@
     "ui/worker-ui.js": {
       "rev1214": "b5aba76c0719422da8450774f9e20dc0b238780dc5d7b20a6da815e6604cf084",
       "candidate": "ab7c037768ee762c961c2609a50905230994f93c9f5a26d338951f325bdc7ccf"
+    },
+    "lib/archive-jobs.js": {
+      "rev1214": "807fb6ebbdc3dae35003077fa6b42f31bab850cf6d5c5630721f343fc46eadd2",
+      "candidate": "d591826b23cb3a6ab63f69c512038817c092395d2b1b8d944db753e5ace63541"
+    },
+    "lib/background-monitor.js": {
+      "rev1214": "2ebbf7847304a982f7d6629c95a73694c0d69f6c57de87738c3f81b752bbbd93",
+      "candidate": "267b825958ffa42e9a46000e3ca0c9fcdf421d053da69a63903bee40034e4971"
+    },
+    "lib/job-transport.js": {
+      "rev1214": "4014134d1a0db6ac47e772db7610496c7f11904ed909b948d117948002b1e8a6",
+      "candidate": "a012f7fe9c8f5c98a8d2b353ff160a673f958eb7f267aa9a0e47661b41d4f866"
+    },
+    "lib/provider-read-bridge.js": {
+      "rev1214": "1512afb523014c196afb6545759bc5f8290572be410aa7e3300f35537d5b2e47",
+      "candidate": "12a9e005859860bf2e14a4a7153f33662597ffc7f403517575b5fdf5124a90ea"
     }
   }
 }
