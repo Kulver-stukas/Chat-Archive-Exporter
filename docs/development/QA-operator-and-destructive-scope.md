@@ -40,3 +40,36 @@ For any planned cross-version comparison, the producer assignment must require c
 ## 5. Outcome-based assignments (rev.12.13 onward)
 
 QA is not scripted UI automation. Choose case order, fixtures and equivalent safe routes; combine cases where evidence remains independent, use natural opportunities for recovery, and adapt incidental counts or formats. Record the invariant, actual transition and evidence, not every click. Ask the operator only for indispensable actions outside current tool access or authorization. An unavailable provider does not block unrelated work. Safety boundaries, exact physical handoffs for cross-version claims and reconciliation of accepted writes are unchanged.
+
+
+## 6. Capability-aware native interaction and test setup (2026-12-17)
+
+QA-0038 demonstrated end-to-end native folder selection and Chromium permission
+interaction by an explicitly authorized tester using Desktop Commander Remote
+MCP on the designated Windows QA host. Do not impose an operator handoff merely
+because an earlier tester lacked that tool. Where a tester has demonstrated
+access and the maintainer delegates the specific native-dialog operation in
+the named disposable/test environment, the tester may own the complete gesture
+sequence from the in-extension action to the actual OS/browser response. Verify
+the physical target before confirmation, record the actual choice and outcome;
+use least-privilege permission consistent with the assigned case. A retained
+grant is not new grant evidence. No fabricated grants, bypassing browser
+controls, manipulating production permissions or confirming an unproven root.
+
+If a tester cannot see or interact with an OS/browser window, the operator
+instead owns the entire sequence, starting with the extension button (do not
+hand off an already-open native dialog). Reconcile the actual outcome before
+resuming; mark BLOCKED if indeterminate. No repeating a successful grant just
+to manufacture another prompt.
+
+Explicit fault-injection assignments may specify a minimal local test checkpoint
+key or synthetic journal mutation on a dedicated disposable fixture/profile,
+with before/after trace, exact scope and preservation/restoration of unrelated
+state. This is a narrow exception to ordinary UI-only operation, not permission
+to bypass admission, edit live archive state, clear arbitrary browser storage,
+or manipulate actual permission state. Exercise the product recovery path
+after setup and distinguish synthetic from natural upgrade evidence. Run
+independent repository suites if the test host can do so; otherwise record
+NOT RUN, and keep functional field evidence separate. Supply a small sanitized
+evidence bundle (raw before/after bytes where relevant, receipts, logs, CRC and
+hash manifest) rather than an unqualified PASS matrix.
