@@ -6,6 +6,8 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 Integration baseline **0.2.2.72 / rev.12.15** at `35588ca`, [QA-0039](docs/development/QA-0039-Vault-V3.md). Keep V2 authoritative for existing users. The [delivery plan](docs/development/vault-v3-and-multi-provider-plan.md) supersedes earlier sequencing. Build numbers below are provisional.
 
+- [ ] **[RES-0014](docs/research/RES-0014/README.md)** Start with Claude A-P0 and D1–D8. Review uploads, generated artifacts, personal and project instructions, schedules, skills and agent definitions separately for each provider. Record recovery limits, source evidence, late retrieval and contract gaps. Keep existing release criteria.
+
 - [ ] **.73 · Working Vault v3** Complete remaining storage and recovery checks, peer pins and safe retention. Resolve Claude D1–D8. Implement [incremental artifact acquisition](docs/specifications/csd-composite-artifacts.md#incremental-artifact-acquisition) with verified historical placements, variant checks and a rebuildable reverse index (#26, #31, #40, #49, #51).
 - [ ] **.74 · Readable Vault v1** Integrate separate plain Markdown or offline HTML output through common settings. Protect external changes. Defer imports to 0.3.2.
 - [ ] **.75 · acceptance** Chrome, Edge, Drive and separate installations on copies, scale, offline reconstruction, late links and full GEM-A4. Then Gemini, Grok and rev.13–15 below.
