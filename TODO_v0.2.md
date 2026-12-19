@@ -783,3 +783,11 @@ Core dialogue vs optional coverage, status separation, semantic no-op and safe o
 - [ ] Qualify whole-scope reverse reference reconciliation, large native filesystem/cloud inventory, peer checkpoint coverage, downgrade reconciliation and receipt-preserving crash-safe retirement.
 - [ ] Qualify native filesystem/cloud sync scale, external-writer changes, whole-scope local reconciliation and provider inventory pagination (separate 10k item limit).
 - [ ] Complete common production monitoring parity, remaining staging lanes and effective-state UI; qualify typed artifact admission, profile retention/pruning, V2 copy migration and GEM-A4.15 before .72 external QA.
+
+### rev.12.15 / .72 · 20 December 2026
+
+- [x] Shared scheduling controller for ChatGPT and polling, bounded queue on 38k observed rows, typed local scan including absent inventory IDs, verified-only Library stop settlement.
+- [x] Reverse join of exact scoped references, declared peer snapshots and blocked incomplete roster. Offline filesystem scale, verified indexed V2 copy, interrupted compact-copy restore and cold projection checks in [QA-0039](docs/development/QA-0039-Vault-V3.md).
+- [x] Review RES-0010 v2 through RES-0013 including the Qwen addendum and Claude remediation evidence. Record [decisions and regression expectations](docs/research/RES-0010-0013-review.md) in specifications and #31, #40, #51.
+- [ ] #26 · qualify physical peers, synchronization delays, retained work across installations, safe profile changes and recovery after new writes. Verify relocation, unsupported and unindexed V2 content, provider inventory continuation and reactivation on isolated test profiles. Keep activation and destructive pruning disabled.
+- [ ] #40 / #29 · implement and qualify D1–D8 with seven sanitized Claude cases. Preserve alias provenance and exact historical versions. #49 / #51 · implement typed grounding, activity, publication and partial-graph fixtures before enabling further adapters.

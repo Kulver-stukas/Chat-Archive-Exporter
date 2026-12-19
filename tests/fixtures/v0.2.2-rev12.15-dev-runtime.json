@@ -1,6 +1,6 @@
 {
-  "version": "0.2.2.71",
-  "purpose": "rev.12.15 development checkpoint; not release or external QA candidate",
+  "version": "0.2.2.72",
+  "purpose": "rev.12.15 development test build, isolated qualification only",
   "baseline": "f5d60b63b03d15edc0506e2425cfe35f9cc3ba21",
   "runtimeCount": 177,
   "changes": {
@@ -10,7 +10,7 @@
     },
     "lib/archive-storage-port.js": {
       "rev1214": "c6e3831de5a66307275de6a145ef871c13f2899a9caeb181faa01955333aa31a",
-      "candidate": "73177167c896f0cb71e39faff16fbfcf33ab65a6c7a0c7fac1e3d580cd6df7ac"
+      "candidate": "69b4a4476789812437f041087eb91919377b98383b33dbb064896f78b6e19ae9"
     },
     "lib/readable-vault.js": {
       "rev1214": null,
@@ -30,11 +30,11 @@
     },
     "lib/vault-v3-fsa.js": {
       "rev1214": null,
-      "candidate": "15906e0616152d03dfa0dd4f99ee4c32d570c9a5db50cd593fa6020fd7902cc4"
+      "candidate": "c05fcc92666b54a4a9e585ab44f189c5a3b5792ffc3cbe3c132180abc21544a3"
     },
     "lib/vault-v3-runtime.js": {
       "rev1214": null,
-      "candidate": "a75709eee4ec2accdf1ad772fdef3e1d4e0d19004fe0a359d937f322051f10fa"
+      "candidate": "2e995eb2cf256f5961a02d325196115ca96b92d800229f14842f7e301eb33e54"
     },
     "worker.js": {
       "rev1214": "21dbbeb0fb5dc56c55082831345cb8049945bfb7f802b96af9b181f6047bf531",
@@ -42,7 +42,7 @@
     },
     "lib/sync.js": {
       "rev1214": "e1b7cc7d8175badc36fea8a62532fb1928745f48f4d4eb6dcecf201b28a3690a",
-      "candidate": "cc0271f1c281e9abd589095ee2a7231d3e5ec1a6282acf5ef1fd24b2e9989f9f"
+      "candidate": "b91c45f2adc53303c0e510521c82ef45341dd2f702f3c67a099017ba629c5b7e"
     },
     "lib/manual-jobs.js": {
       "rev1214": "63d7122751aec63edc5760103da091b4a404730bb6b9d7c8aeea1f8d17666976",
@@ -82,7 +82,7 @@
     },
     "lib/background-monitor.js": {
       "rev1214": "2ebbf7847304a982f7d6629c95a73694c0d69f6c57de87738c3f81b752bbbd93",
-      "candidate": "485594ba410198f17139df10af45a087497ff42d259b229e981ae91ca0c50942"
+      "candidate": "18686ce15531bacc6a4c77d596b56b4b1d79a06159de096bf9d24b40d1a15a9a"
     },
     "lib/job-transport.js": {
       "rev1214": "4014134d1a0db6ac47e772db7610496c7f11904ed909b948d117948002b1e8a6",
@@ -94,7 +94,7 @@
     },
     "lib/archive-job-runtime.js": {
       "rev1214": "54e566570d0eea19c127a5a32df6147830e05b558695ae369354b749c4ca2b51",
-      "candidate": "bde92f6ea7c662da5753bee175a786e7fa1b7dc51a2d2a49deef3ff3a117700c"
+      "candidate": "3c293c3ff87caaf3d8bfe3be31cdce8c6c16d6b64e7607c0986cb5e741a463a2"
     },
     "lib/background-services.js": {
       "rev1214": "84c69cb16e4adc0a78fd515b3c8de9ffa33307dbaa77b3254770d7097170acb1",
@@ -119,6 +119,15 @@
     "lib/sync-policy.js": {
       "rev1214": "17f9809b45e4a9b17e4583a9ae5c852c8ba13b003b78a48e92d53aa64f41c615",
       "candidate": "1c5c1ddf9c5080ae66ab9b05c053b0b0809147a8d5e3af98c58b132d3852806c"
+    },
+    "lib/library-jobs.js": {
+      "rev1214": "e5c40ed24bf16d7d7953407e50561180d0a3f12b710de024545defac03c2503f",
+      "candidate": "d5fb3431afd4e8a20bd0722d1c476c1d50b97b042feb46cc2f14d311db407047"
+    },
+    "manifest.json": {
+      "rev1214": "2829ad553b27a0d48995cd1556a8552e8a3ed9acccbb4bc4d1f11b699b55c767",
+      "candidate": "8b7fddf3051792b60696be78e71ed0a5f57f6de3bdaf1eecf9e000e25da2c68d"
     }
-  }
+  },
+  "versionName": "0.2.2 rev.12.15 \u2014 Vault V3 development"
 }

@@ -253,3 +253,7 @@ A provider lacking a mandatory feature stays out of production pending evidence 
 | Maintainer | Decide disputed product policies and optional release scope when evidence is ready. | Separate acceptance records for the developer snapshot if wanted, architecture, migration, ChatGPT-only publication and four-provider publication. |
 
 **Open decisions with deadlines.** Resolve journal retention and automatic packing before any policy change (12.14–12.15); keep current readers and policy until then. Set the default for derived Markdown, storage overhead targets and exception presentation before freezing the migration assistant. Confirm the widget close behavior, one-off selection lifetime and Vault success navigation before 14.3. Resolve any mandatory provider gap before 0.3.0. Until a decision changes them, retain existing settings, user files, release requirements and conservative conflict behavior.
+
+### 20 December · scoped .72 copy tests
+
+See [QA-0039](QA-0039-Vault-V3.md) for the exact copy-only migration boundary, lossless compression and replay, scope checks, native scale and remaining physical handoff gates. See [RES-0010–0013](../research/RES-0010-0013-review.md) for proposed adapter extensions. An indexed legacy file is not evidence of a complete canonical dialogue. No automatic switch or second live archive.

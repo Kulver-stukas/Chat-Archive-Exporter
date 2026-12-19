@@ -11,7 +11,7 @@ const R=require('../lib/readable-vault'),F=require('../lib/vault-v3-fsa'),RF=req
 const fixtures=require('./readable-vault-fixtures'),capture=p=>fixtures.capture(p,undefined,false,{browserScope:true});
 const settings={},lockNames=new Set(),pins=new WeakMap();
 Object.defineProperty(globalThis,'navigator',{configurable:true,value:{locks:{async request(name,options,fn){if(typeof options==='function'){fn=options;options={};}if(lockNames.has(name))return fn(null);lockNames.add(name);try{return await fn({name});}finally{lockNames.delete(name);}}}}});
-globalThis.chrome={storage:{local:{async get(key){return {[key]:settings[key]};},async set(o){Object.assign(settings,o);}}},runtime:{getManifest:()=>({version:'0.2.2.71'})}};
+globalThis.chrome={storage:{local:{async get(key){return {[key]:settings[key]};},async set(o){Object.assign(settings,o);}}},runtime:{getManifest:()=>({version:'0.2.2.72'})}};
 let seq=0,hook=null;
 const missing=()=>Object.assign(Error('missing'),{name:'NotFoundError'}),wrong=()=>Object.assign(Error('wrong type'),{name:'TypeMismatchError'});
 class File{

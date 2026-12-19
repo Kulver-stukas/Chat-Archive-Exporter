@@ -23,8 +23,13 @@ function fixtureBackend(durable){
 }
 (async()=>{
  execFileSync(process.env.PYTHON||'python3',['-I','-m','zipfile','-e',zip,tmp]);
- const base=json('report.json'),sources=json('sources.json'),projects=json('objects/02-projects.json'),methods=json('objects/03-methods.json'),bytes=fs.readFileSync(path.join(tmp,'objects/01-illustration.jpg'));
+ const base=json('report.json'),sources=json('sources.json'),projects=json('objects/02-projects.json'),rawMethods=json('objects/03-methods.json'),methods=require('./gem-a4-adapter').methods([rawMethods,structuredClone(rawMethods)]),bytes=fs.readFileSync(path.join(tmp,'objects/01-illustration.jpg'));
  const binary={base64:bytes.toString('base64'),bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+ const responsive=require('./gem-a4-adapter'),alternate=structuredClone(rawMethods);
+ assert.deepEqual(responsive.methods([alternate,rawMethods]),methods);
+ alternate.matrix[2].rows[3][0].note+=' changed';
+ assert.throws(()=>responsive.methods([alternate,rawMethods]),/Conflicting/);
+ assert.throws(()=>responsive.methods([rawMethods,alternate]),/Conflicting/);
  const control=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/gem-a4/surfaces.json'),'utf8')).control;
  for(const order of control.runs){
   const durable=new Map(),create=()=>S.createArtifactStorage({backends:[fixtureBackend(durable)],active:'fixture-artifacts'});

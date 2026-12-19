@@ -39,7 +39,7 @@ try:
       pg=ctx.new_page()
       pg.route('**/cae-v3-fsa-fixture',lambda r:r.fulfill(status=200,content_type='text/html',body='<!doctype html><title>V3 fixture</title>'))
       pg.goto(f'http://127.0.0.1:{server.server_port}/cae-v3-fsa-fixture')
-      pg.evaluate("""()=>{window.chrome={storage:{local:{get:async k=>({[k]:JSON.parse(localStorage.getItem(k)||'null')}),set:async o=>{for(const[k,v] of Object.entries(o))localStorage.setItem(k,JSON.stringify(v));}}},runtime:{getManifest:()=>({version:'0.2.2.71'})}};}""")
+      pg.evaluate("""()=>{window.chrome={storage:{local:{get:async k=>({[k]:JSON.parse(localStorage.getItem(k)||'null')}),set:async o=>{for(const[k,v] of Object.entries(o))localStorage.setItem(k,JSON.stringify(v));}}},runtime:{getManifest:()=>({version:'0.2.2.72'})}};}""")
       for m in modules: pg.add_script_tag(content=(root/m).read_text())
       pg.evaluate("""async fixtures=>{
         window.fixtures=fixtures;window.topDir=await navigator.storage.getDirectory();
@@ -123,6 +123,10 @@ try:
           }
         }
         assert(local&&snapshot);
+        const roster=[crypto.randomUUID(),crypto.randomUUID()],offers=[];
+        for(const owner of roster)offers.push(await runtime.offerPins(id,access(provider),state.run,roster,owner));
+        const review=await runtime.reviewPeers(id,access(provider),state.run,'readable_ro',roster,offers);
+        assert(review.references===state.progress.references&&review.targets>0&&!review.deletionAuthorized);
       }
     }""")
     # Native IndexedDB structured-clones real directory handles. Stage and
@@ -266,3 +270,22 @@ try:
     ctx.close();browser.close()
     print('PASS native Chromium OPFS: two-provider typed Storage Port, immutable generation, verified local CSD/MD/HTML, pinned placement, owner/share fence, common writer contention, staged/receipt retry, quiescent cold Node readback.')
 finally: server.shutdown()
+
+# Generate from the independent cold reader. No fixture HTML or remote URLs.
+with tempfile.TemporaryDirectory() as tmp:
+    html=Path(tmp)/'offline.html'
+    subprocess.run(['node','tests/rev1215-vault-v3-files.test.js'],cwd=root,env={**os.environ,'CAE_A4_HTML':str(html)},check=True)
+    with sync_playwright() as p:
+        browser=p.chromium.launch(executable_path=os.environ.get('CAE_CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
+        for width in (390,1240):
+            page=browser.new_page(viewport={'width':width,'height':820},java_script_enabled=False,offline=True)
+            requests=[]
+            page.on('request',lambda req: requests.append(req.url))
+            page.set_content(html.read_text(encoding='utf8'))
+            assert not requests and page.locator('script,iframe,object,img,link').count()==0
+            assert page.locator('main').is_visible()
+            assert page.evaluate('document.documentElement.scrollWidth')<=width
+            assert '157455 bytes' in page.locator('main').inner_text()
+            page.close()
+        browser.close()
+    print('PASS cold composite report, 390 and 1240 px, scripts off, no requests')

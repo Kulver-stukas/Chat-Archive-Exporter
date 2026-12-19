@@ -55,3 +55,7 @@ Run at **both** milestones through normal interfaces. Use a test-only registered
 | 15.4 | Produce selected CSD, Markdown and inert HTML from reopened records. Compare content, ordering, scope and explicit limitations per format. Check all 129 explanations, three specifications and 16 filter results from archived data. At 1240 and 390 px check readable fallback without scripts or automatic requests. For any claimed interactive reader additionally exercise all filters, tabs, explanations and keyboard operation offline. A static export may link or label a retained object. It cannot count as verified interaction. |
 
 Record per row the exact commit, fixture hash, backend, schema and capture versions, scope, mutation, expected and observed result, first mismatch and evidence. Report placement, content, dependency integrity, readability and interaction independently. A failed, blocked or untested mandatory check leaves that gate open. Fixture validation, authenticated provider research and product acceptance have separate results. No live Gemini adapter, Store upload, user Vault migration or real share is required for this matrix.
+
+### 20 December development evidence
+
+[QA-0039](../../../docs/development/QA-0039-Vault-V3.md) maps the expanded automated rows. Run rev1214-artifact-storage.test.js and rev1215-vault-v3-files.test.js as well as the original input verifier. The native V3 browser suite also tests the independent static HTML projection at both viewport widths. Keep fixture success separate from provider and production readiness.

@@ -109,8 +109,13 @@ const clone=x=>JSON.parse(JSON.stringify(x));
  const input=root('input'),zip=path.join(__dirname,'fixtures/gem-a4/CAE-GEM-A4.zip');
  assert.equal(createHash('sha256').update(fs.readFileSync(zip)).digest('hex'),'f7c6483ab8e0c7bdb90213ef5fabfd09262fbbddd0354c88812591ef29e22f9a');
  execFileSync(process.env.PYTHON||'python3',['-I','-m','zipfile','-e',zip,input]);
- const json=f=>JSON.parse(fs.readFileSync(path.join(input,f),'utf8')),report=json('report.json'),sources=json('sources.json'),projects=json('objects/02-projects.json'),methods=json('objects/03-methods.json'),evidence=json('evidence.json');
+ const json=f=>JSON.parse(fs.readFileSync(path.join(input,f),'utf8')),report=json('report.json'),sources=json('sources.json'),projects=json('objects/02-projects.json'),rawMethods=json('objects/03-methods.json'),methods=require('./gem-a4-adapter').methods([rawMethods,structuredClone(rawMethods)]),evidence=json('evidence.json');
  const bytes=fs.readFileSync(path.join(input,'objects/01-illustration.jpg')),binary={base64:bytes.toString('base64'),bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+ const responsive=require('./gem-a4-adapter'),alternate=structuredClone(rawMethods);
+ assert.deepEqual(responsive.methods([alternate,rawMethods]),methods);
+ alternate.matrix[2].rows[3][0].note+=' changed';
+ assert.throws(()=>responsive.methods([alternate,rawMethods]),/Conflicting/);
+ assert.throws(()=>responsive.methods([rawMethods,alternate]),/Conflicting/);
  const control=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/gem-a4/surfaces.json'))).control;
  const readFolders=[];
  for(const [ix,order] of control.runs.entries()){
@@ -130,6 +135,38 @@ const clone=x=>JSON.parse(JSON.stringify(x));
  // Reader has only copied committed root; input/references are not passed to it.
  fs.rmSync(input,{recursive:true,force:true});
  for(const {cold,expected} of readFolders){
+  // Apply each change to a fresh namespace-local copy. Never infer
+  // publication access or currency from archived sibling data.
+  for(const variant of control.variants)for(const reverse of [false,true]){
+   const ns=reverse?(variant.surface==='owner'?'share':'owner'):variant.surface,other=ns==='owner'?'share':'owner';
+   const scratch=fs.mkdtempSync(path.join(tmp,'variant-'));fs.cpSync(cold,scratch,{recursive:true});
+   const own=expected.get(ns),peer=expected.get(other),rid=own.doc.artifact.identity,otherId=peer.doc.artifact.identity;
+   const ownPort=await service(scratch).bind(rid),peerPort=await service(scratch).bind(otherId);
+   const cid=id(ns,'cae.test.child','X'),child=await ownPort.read(cid);
+   const peerBefore=await peerPort.read(otherId);
+   if(variant.change==='child-unavailable'){
+    fs.unlinkSync(bodyFile(scratch,cid,child.revision));
+    const evidence=await ownPort.resolve(own.doc);
+    assert(!evidence.complete&&evidence.gaps.some(x=>x.occurrence==='link-X'));
+    assert((await peerPort.resolve(peerBefore.record)).complete);
+   }else if(variant.change==='publication-inaccessible'){
+    const closed=V.backend(scratch,{supports}),open=closed.open;
+    closed.open=async(scope,...args)=>{if(scope.namespace===ns)throw Error('Publication unavailable');return open(scope,...args);};
+    const restricted=S.createArtifactStorage({backends:[closed],active:closed.id});
+    await assert.rejects(restricted.bind(rid),/Publication unavailable/);
+    await assert.rejects(peerPort.read(rid),/outside bound/);
+    assert.equal((await ownPort.read(rid)).revision,own.revision);
+   }else if(variant.change==='newer-publication-clock'){
+    const newer=make(rid,report,{relations:own.doc.artifact.relations,providerUpdated:'2031-01-01T00:00:00Z'});
+    assert.equal((await ownPort.publish(newer,{expectedRevision:own.revision})).status,'saved');
+   }else if(variant.change==='child-updated'){
+    const changed=make(cid,{...control[ns].child,marker:'changed'});
+    assert.equal((await ownPort.publish(changed,{expectedRevision:child.revision})).status,'saved');
+    assert.deepEqual((await ownPort.read(cid,child.revision)).record,child.record);
+   }else assert.fail('Unknown control change');
+   assert.deepEqual(await peerPort.read(otherId),peerBefore);
+   assert.deepEqual((await peerPort.read(id(other,'cae.test.child','X'))).record.artifact.content.data,control[other].child);
+  }
   for(const [ns,values] of expected){
    const rid=values.doc.artifact.identity,read=C.parse(reader('read',cold,rid));
    assert.deepEqual(read,values.doc);
@@ -137,10 +174,51 @@ const clone=x=>JSON.parse(JSON.stringify(x));
    const byKind=new Map();
    for(const child of values.childRecords){const id=child.artifact.identity,found=C.parse(reader('read',cold,id));assert.deepEqual(found,child);byKind.set(id.artifactId,found.artifact.content.data);}
    const r=read.artifact.content.data,pr=byKind.get('projects'),me=byKind.get('methods'),img=byKind.get('illustration');
+   assert.deepEqual(r.blocks.filter(x=>x.type==='embed').map(x=>x.position),[5,8,39]);
+   assert.deepEqual(r.blocks.filter(x=>x.type==='table').map(x=>x.markdown.trim().split('\n').length-2),[10,8,8,12]);
    assert.equal(r.blocks.length,47);assert.equal(r.citationGroups.length,175);assert.equal(r.citationGroups.reduce((n,x)=>n+x.targets.length,0),338);assert.equal(new Set(r.citationGroups.flatMap(x=>x.targets)).size,150);
    assert.equal(byKind.get('sources').length,150);assert.equal(createHash('sha256').update(Buffer.from(img.base64,'base64')).digest('hex'),binary.sha256);
    assert.equal(pr.tools.length*pr.dimensions.length,84);assert.equal(me.matrix.reduce((n,x)=>n+x.rows.flat().length,0),45);assert.equal(Object.keys(me.specifications).length,3);
    for(const f of evidence.projects.filters){const v=pr.tools.filter(x=>(f.platform==='all'||x.platforms.includes(f.platform))&&(f.format==='all'||x.formFactorGroups.includes(f.format)));assert.deepEqual(v.map(x=>x.name),f.visible);assert.equal(v.reduce((n,x)=>n+Object.values(x.caps).filter(y=>y.level==='full').length,0),f.full);}
+   const selected=JSON.parse(reader('json',cold,rid)),md=reader('markdown',cold,rid),html=reader('html',cold,rid);
+   assert.deepEqual(C.validate(selected.csd).artifact.content,read.artifact.content);assert.equal(selected.csd.artifact.relations.length,4);assert.deepEqual(selected.gaps,[]);
+   assert.deepEqual(Object.keys(selected.objects).sort(),['illustration','methods','projects','sources']);
+   for(const f of evidence.projects.filters){
+    const row=selected.filters.find(x=>x.platform===f.platform&&x.format===f.format);
+    assert.deepEqual(row.visible,f.visible);assert.equal(row.full,f.full);
+   }
+   const notes=[...pr.tools.flatMap(t=>Object.values(t.caps).map(x=>x.note)),...me.matrix.flatMap(t=>t.rows.flat().map(x=>x.note))];
+   assert.equal(notes.length,129);
+   for(const text of [...notes,...Object.values(me.specifications).map(s=>s.transport),...byKind.get('sources').map(x=>x.url)]){
+    assert(md.includes(text.replaceAll('&','&amp;').replaceAll('<','&lt;')),text);
+    assert(html.includes(text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')),text);
+   }
+   for(const marker of [...control.expected.ownerOnly,...control.expected.shareOnly])for(const view of [md,html,JSON.stringify(selected)])assert(!view.includes(marker));
+   assert(!/<(script|img|iframe|link|object)\b/i.test(html));assert(html.includes(binary.sha256));
+   if(process.env.CAE_A4_HTML&&ns==='owner'&&cold.endsWith('-0'))fs.writeFileSync(process.env.CAE_A4_HTML,html,{flag:'wx'});
+   const methodsId=id(ns,'cae.test.dataset','methods'),methodPath=bodyFile(cold,methodsId,selected.objects.methods.revision);
+   const saved=fs.readFileSync(methodPath);fs.unlinkSync(methodPath);
+   const fallback=reader('html',cold,rid);assert(fallback.includes('b39 · methods · corrupt'));assert(fallback.includes(binary.sha256));
+   const current=await service(cold).bind(rid);
+   assert.equal((await current.recoverExact(methodsId,selected.objects.methods.revision,saved)).status,'recovered');
+   assert.equal(reader('html',cold,rid),html);
+   // Mutate the full report with a pinned unknown optional edge and a
+   // local annotation. Preserve both through pre-receipt and lost-ack retries.
+   const optional={...values.doc.artifact.relations[0],id:'optional-edge',type:'future.optional',requiredFor:[]};
+   const annotation={id:'local-note',type:'fixture.local',version:1,ownership:'local',requiredFor:[],data:{note:'local annotation'}};
+   const edit=make(rid,report,{relations:[...values.doc.artifact.relations,optional],extensions:[annotation]});
+   for(const stage of ['after_payload','after_receipt']){
+    const interrupted=await service(cold,s=>{if(s===stage)throw Error('report interrupted');}).bind(rid);
+    await assert.rejects(interrupted.publish(edit,{expectedRevision:values.revision}),/report interrupted/);
+    assert.deepEqual(C.parse(reader('read',cold,rid)),stage==='after_payload'?values.doc:edit);
+   }
+   assert.equal((await current.publish(edit)).status,'skipped');
+   const edited=await current.read(rid);
+   assert.deepEqual(edited.record.artifact.extensions,[annotation]);assert.deepEqual(edited.record.artifact.relations.at(-1),optional);
+   assert.deepEqual((await current.read(rid,values.revision)).record,values.doc);
+   assert.equal((await current.publish(values.doc,{expectedRevision:edited.revision})).code,'OPAQUE_EVIDENCE_UNPRESERVED');
+   values.updated=edited.record;
+   values.current=edited.revision;
    assert(!JSON.stringify(JSON.parse(reader('inventory',cold,{providerId:rid.providerId,workspaceId:rid.workspaceId,namespace:ns}))).includes(ns==='owner'?'"namespace":"share"':'"namespace":"owner"'));
   }
   // Missing exact target is a localized gap. Damage a committed image on a
@@ -150,16 +228,26 @@ const clone=x=>JSON.parse(JSON.stringify(x));
   const change=structuredClone(oldM.record.artifact.content.data);change.matrix.find(x=>x.id==='grok').rows[0][0].note='Inactive explanation edit';
   const newM=await p.publish(make(mid,change),{expectedRevision:oldM.revision});assert.equal(newM.status,'saved');assert.deepEqual((await p.read(mid,oldM.revision)).record,oldM.record);
   const oldReport=await p.resolve(share.doc);
-  const next=make(share.doc.artifact.identity,report,{relations:share.doc.artifact.relations.map(x=>x.target.identity.artifactId==='methods'?link(x.id,mid,newM.revision):x)});
-  const nextR=await p.publish(next,{expectedRevision:share.revision,requireComplete:true});assert.equal(nextR.status,'saved');assert.equal(service(cold).compare(oldReport,nextR.dependencies).relation,'different');
+  const next=make(share.doc.artifact.identity,report,{relations:share.updated.artifact.relations.map(x=>x.target.identity.artifactId==='methods'?link(x.id,mid,newM.revision):x)});
+  const nextR=await p.publish(next,{expectedRevision:share.current,requireComplete:true});assert.equal(nextR.status,'saved');assert.equal(service(cold).compare(oldReport,nextR.dependencies).relation,'different');
   // Multiple placements to the exact same target remain distinct occurrences.
-  const repeated=make(next.artifact.identity,report,{relations:[...next.artifact.relations,link('repeat-methods',mid,newM.revision)]});
+  const duplicate=structuredClone(report);
+  duplicate.citationGroups.push({...duplicate.citationGroups[0],id:'repeat-cite',ordinal:176});
+  duplicate.blocks.find(x=>x.id===duplicate.citationGroups[0].block).citation_groups.push('repeat-cite');
+  const repeated=make(next.artifact.identity,duplicate,{relations:[...next.artifact.relations,link('repeat-methods',mid,newM.revision)]});
   const rep=await p.publish(repeated,{expectedRevision:nextR.revision,requireComplete:true});assert.equal(rep.status,'saved');
+  const cited=(await p.read(next.artifact.identity)).record.artifact.content.data.citationGroups;
+  assert.equal(cited.length,176);assert.equal(new Set(cited.flatMap(x=>x.targets)).size,150);
   assert.equal(rep.dependencies.manifest.filter(x=>x.target.artifactId==='methods').length,2);
   assert.equal(new Set(rep.dependencies.manifest.filter(x=>x.target.artifactId==='methods').map(x=>x.revision)).size,1);
-  const image=await p.read(imgid);fs.appendFileSync(bodyFile(cold,imgid,image.revision),'\n');
+  const image=await p.read(imgid),imagePath=bodyFile(cold,imgid,image.revision),imageBytes=fs.readFileSync(imagePath);
+  fs.appendFileSync(imagePath,'\n');
+  const broken=reader('html',cold,share.doc.artifact.identity);
+  assert(broken.includes('b05 · illustration · corrupt'));assert(broken.includes('Inactive explanation edit'));
   const d=await p.resolve(repeated);assert(!d.complete);assert(d.gaps.some(x=>x.occurrence==='link-illustration'&&x.state==='corrupt'));assert.equal((await p.read(mid)).state,'verified');
-  const owner=await service(cold).bind(expected.get('owner').doc.artifact.identity);assert.deepEqual((await owner.read(expected.get('owner').doc.artifact.identity)).record,expected.get('owner').doc);
+  assert.equal((await p.recoverExact(imgid,image.revision,imageBytes)).status,'recovered');
+  assert((await p.resolve(repeated)).complete);
+  const owner=await service(cold).bind(expected.get('owner').doc.artifact.identity);assert.deepEqual((await owner.read(expected.get('owner').doc.artifact.identity,expected.get('owner').revision)).record,expected.get('owner').doc);
  }
  console.log('PASS GEM-A4 subset on actual disk, both isolation orders, copied-root reader, exact baseline and 16 filter results, repeated dependency occurrence, inactive edit, localized corruption.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>fs.rmSync(tmp,{recursive:true,force:true}));

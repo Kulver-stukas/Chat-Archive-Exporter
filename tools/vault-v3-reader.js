@@ -24,6 +24,7 @@ const supported=(type,v)=>v===1&&['cae.conversation','cae.conversation.message',
  if(command==='verify'){
   const evidence=await port.resolve(r.record);console.log(JSON.stringify({revision:r.revision,identity,...evidence},null,2));if(!evidence.complete)process.exitCode=2;return;
  }
+ if(r.record.artifact.identity.kind==='cae.test.report'){process.stdout.write(await require('./composite-report').project(port,r,command));return;}
  if(r.record.artifact.identity.kind!=='cae.conversation')throw Error('This reader does not implement the requested composite projection.');
  if(command==='readable-md'||command==='readable-html'){
   if((await port.resolve(r.record)).gaps.some(x=>x.localIntegrity===true))throw Error('Local historical base is unverified; recover exact generation first.');

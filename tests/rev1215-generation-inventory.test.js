@@ -42,6 +42,8 @@ async function pages(port,r){
   assert.equal((await runtime().reconcileReadable(id,ac,target(readable),'md',{title:'Fixture'})).imported,1);
   state=await port.generationInventory({restart:true,maxGenerations:1});assert.notEqual(state.run,run);
   state=await finish(id,ac,{maxGenerations:2});indexed=await pages(port,state);
+  const reviewed=await port.reviewInventory(state.run,'readable_ro');
+  assert.equal(reviewed.references,state.progress.references);assert(reviewed.targets>0);
   const references=indexed.flatMap(x=>x.x.summary.references.map((ref,reference)=>({...x,ref,reference})));
   assert(references.some(x=>x.ref.reason==='local_exact_base'));assert(references.some(x=>x.ref.reason==='active_projection_base'&&x.ref.identity.kind===R.SNAPSHOT));
   for(const x of references){const result=await port.verifyGenerationReference(state.run,x.page,x.row,x.reference);assert.equal(result.state,'verified',JSON.stringify(result));assert.equal(result.deletionAuthorized,false);}
@@ -109,6 +111,8 @@ async function pages(port,r){
   assert.equal(state.progress.generations,count);assert.equal(state.progress.verified,count);assert.equal(state.progress.total,count+13);assert.equal(state.progress.payloadBytes,totalBytes);assert.equal(state.progress.gaps,0);assert.equal(state.progress.references,0);
   let seen=0;for(let i=0;i<state.progress.pages;i++){const p=await port.generationInventoryPage(state.run,i);assert(p.rows.every(r=>r.identity.namespace===null&&r.summary.reasons.includes('service_or_non_dialogue')));seen+=p.rows.length;}
   assert.equal(seen,count);
+  const reviewed=await port.reviewInventory(state.run,'mirror');
+  assert.equal(reviewed.generations,count);assert.deepEqual(reviewed.candidates,[]);
   console.log('PASS scalable generation inventory: '+count+' verified CSD generations / '+totalBytes+' bytes, '+state.progress.pages+' pages, 13 excluded shares; no deletion authority.');
  }
 })().catch(e=>{console.error(e);process.exitCode=1;});

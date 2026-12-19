@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 require('../lib/hash');
 const A=require('../contracts/artifact-observation'),C=require('../lib/csd-artifact');
 const ROOT_SCHEMA='cae.vault.v3.experimental',RECEIPT_SCHEMA='cae.vault.v3.generation.v1';
-const HEAD_LIMIT=4096,ARTIFACT_LIMIT=10000,BYTE_LIMIT=48*1024*1024,RECEIPT_LIMIT=64*1024;
+const HEAD_LIMIT=4096,ARTIFACT_LIMIT=50000,BYTE_LIMIT=48*1024*1024,RECEIPT_LIMIT=64*1024;
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const hex=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);

@@ -1,3 +1,10 @@
+## v0.2.2 rev.12.15 (0.2.2.72) - Vault V3 development
+
+- Share monitor execution policy, preserve accepted local work on pause and distinguish effective Chat and Library monitoring.
+- Add isolated V3 storage, restartable indexes, exact revision review and declared peer checkpoint evidence. Readable projections preserve local revisions.
+- Exercise indexed V2 file copy, compact backup recovery and static offline composite reports. See QA-0039 for limits and pending physical tests.
+- Development artifact only. Existing V2 remains active. No new hosts, automatic migration or deletion.
+
 ## v0.2.2 rev.12.14 (0.2.2.71) - Storage Contract candidate
 
 - Extend the existing storage registry to scoped typed CSD artifacts, explicit dependency readback, independent byte integrity, predecessor CAS, retention and bounded resolution. Type knowledge is independent of acquisition. Existing V2 dialogue backend uses the shared registry and does not declare composite fidelity.

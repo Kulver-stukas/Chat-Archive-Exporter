@@ -39,3 +39,11 @@ Post-link/post-merge candidate validated even if unchanged. Read-only local reco
 Recovery for existing oversized/corrupt snapshot: stop the affected Library monitor, preserve original bytes/indexes and backup, use read-only diagnostics; no automatic truncation or rewrite. Segmentation/repair requires reviewed migration. Keep prior valid snapshot and no absence advancement for a limited scan.
 
 Tests include exact item/UTF-8 limits, +1, invalid scope/schema, durable/direct invalid packet, valid previous snapshot and job lifecycle preflight. Combined enumeration/real near-limit scans, full Chromium UAT, and complete Storage Port implementation remain distinct coverage.
+
+## Indexed review and peer evidence · rev.12.15
+
+The development V3 backend issues a new run ID for a full generation inventory. The coordinator supplies an explicit roster of distinct installation IDs. Each participant reads its local accepted jobs and polling checkpoints under the original physical binding, writes one immutable offer under the common guard, then checks its local inventory again. Offers bind the scope, logical root, run, roster digest, owner, checkpoint digest and exact pins. Return only a matching acknowledgement. A changed snapshot requires a new run. No credentials or staged bodies are exchanged.
+
+Review needs all expected acknowledgements, a matching set of offers and an unchanged second read. Check the full chain and exact canonical payloads, join all incoming references before returning any candidates, and include pending-job lineage and exact selectors. Unknown semantics, missing evidence and conflicting scope block review. The join retains addresses and counts in memory and rereads payloads individually. The inventory itself is resumable. An interrupted join restarts from page zero.
+
+The result is non-atomic evidence for the declared roster. An installation ID is a correlation key, not authenticated ownership. No implicit quorum, TTL eviction, downgrade, deletion or production capability follows. Only a separate lossless compressed copy with independently verified restore is exercised here. See [QA-0039](../development/QA-0039-Vault-V3.md).
