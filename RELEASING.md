@@ -10,19 +10,21 @@
 
 ## Staged production profiles
 
-Follow the [delivery plan](docs/development/vault-v3-and-multi-provider-plan.md) for the development and migration sequence agreed on 12 December 2026. The [release requirements](docs/development/multi-provider-release-qualification.md) retain the 11 December public provider order. Build profiles determine package contents.
+Follow the [delivery plan](docs/development/vault-v3-and-multi-provider-plan.md) and [release requirements](docs/development/multi-provider-release-qualification.md) revised on 20 December 2026. The RC and Store submission use the same provider and storage profile.
 
 - Development/QA: include reviewed experimental adapters only in explicit test builds. Keep exact source commit, version, provider allowlist, permissions and test evidence.
-- ChatGPT-only production: after rev.13–15 and Vault v3 acceptance, build from the same core with only ChatGPT registered, its host permissions/content scripts, and no executable additional-provider modules, routes or UI. Verify the packaged manifest, dependency closure, absence of extra host access and complete ChatGPT regression including background monitoring.
-- Four-provider production: enable ChatGPT, Claude, Gemini and Grok only after each additional provider passes every mandatory gate (including opt-in automatic background monitoring) and ChatGPT parity is verified. Full optional parity is not required, but a failed/blocked/untested mandatory feature blocks publication. No separate public experimental adapter rollout.
+- **0.2.3 RC and first Store update** include ChatGPT, Claude, Vault v3 and optional Readable Vault v1. Qualify both providers, migration, opt-in monitoring, offline reading and complete released ChatGPT parity. Exclude other adapters, hosts, scripts, routes and UI. Any corrective 0.2.3.x retains this scope.
+- **0.3.0** adds Gemini and Grok. Require all 40 mandatory results on the same four-provider package.
+- **0.3.1** retains existing support and adds export of chats and original uploads across all researched providers. Qualify generated files and artifacts separately by provider and type.
+- **0.3.2** adds Editable Vault with local version and conflict handling. Keep read-only projection available.
 
-The provisional targets are 0.2.3 for ChatGPT with verified v3 migration and 0.3.0 for the combined package. Use 0.2.3.x only if a separate ChatGPT-only correction is warranted. Exercise fresh installation, direct upgrade from the legacy v2 baseline, deferred migration and an existing active v3 Vault where applicable. Users may skip intermediate releases. Rehearse recovery with and without new v3 writes. Before submission inspect and test the exact runtime-only ZIP. Exclude unreviewed privilege expansion, dynamic remote code and alternate private runtimes.
+Build each candidate through GitHub Actions. Inspect the exact runtime-only ZIP for the approved provider allowlist, dependency closure and permissions. Verify clean installation, direct upgrade from the legacy v2 baseline, deferred migration and an active v3 Vault where applicable. Rehearse recovery before and after new writes. Exclude unreviewed privilege expansion, dynamic remote code and alternate private runtimes.
 
 The Chrome Web Store and GitHub Releases serve distinct audiences. Store 0.2.1 rev.2 (0.2.1.2) is the last single-provider legacy production build, as confirmed by the maintainer; GitHub v0.2.0.29 is the separately published stable developer reference. Version numbers need not advance in lockstep. Retain the exact source/build provenance for each channel; the historical 0.2.1.2 development note alone does not establish Store artifact identity.
 
 ### GitHub-only developer milestone
 
-After scoped acceptance of the [12.12 contract-first architecture checkpoint](docs/development/0.2.2-rev12.11-12.12-contract-first-plan.md), the maintainer may separately approve a GitHub-only 0.2.2 developer snapshot. Disclose any unavailable residual legacy capabilities; this is not a full capture/job parity or production upgrade qualification. Record immutable source and tag, reproducible artifact, scoped regression and authenticated test evidence, and known limitations. Claude remains development/QA scope. Do not advance the Store version. The 12.13–12.17 work, rev.13–15, v3 migration and full ChatGPT qualification still precede the intermediate Store release.
+After scoped acceptance of the [12.12 contract-first architecture checkpoint](docs/development/0.2.2-rev12.11-12.12-contract-first-plan.md), the maintainer may separately approve a GitHub-only 0.2.2 developer snapshot. Disclose any unavailable residual legacy capabilities; this is not a full capture/job parity or production upgrade qualification. Record immutable source and tag, reproducible artifact, scoped regression and authenticated test evidence, and known limitations. Claude remains in development/QA for that snapshot. Do not advance the Store version. The 12.13–12.17 work, rev.13–15, v3 migration and ChatGPT and Claude qualification still precede the intermediate Store release.
 
 ## Chrome Web Store and GitHub
 

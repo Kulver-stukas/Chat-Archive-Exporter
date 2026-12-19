@@ -8,7 +8,7 @@
 
 The words MUST, MUST NOT, SHOULD and MAY express requirements of the contract. The rev.9.1 checkpoint implements the boundaries identified above; other common-runtime and provider-integration requirements remain acceptance gates. Per-feature implementation support and live readiness must still be verified separately. The specification is intended to be usable without reading the entire legacy ChatGPT implementation.
 
-> **Release policy update — 2026-12-11.** Adapter implementation, effective readiness and public provider qualification are separate. The [mandatory release baseline](../development/multi-provider-release-qualification.md) governs packaging: modular ChatGPT-only release on Vault v3 first, followed by a four-provider release only when Claude, Gemini and Grok each pass all mandatory gates, including `monitor.chats`. This changes no v1 feature IDs, declaration schemas or historical evidence. A valid partial adapter can be used in development without qualifying for publication.
+> **Release policy · 20 December 2026.** The [qualification matrix](../development/multi-provider-release-qualification.md) covers ChatGPT and Claude for 0.2.3 and all four established providers for 0.3.0. In 0.3.1 additional researched providers require chat and original upload export. Qualify generated types individually. Declare acquisition independently from decoding and preserve [late attachment evidence](csd-composite-artifacts.md#incremental-artifact-acquisition). No v1 feature ID, declaration schema or historical result changes here.
 
 ## 1. Purpose and boundaries
 
@@ -236,7 +236,7 @@ Research deliverables:
 
 ### C. Implement and verify
 
-Use existing normalized contracts, shared services and UI. Implement the minimum verified vertical slice first: identity, current/list/detail and manual export; add resources, metadata/configuration, background monitoring and lifecycle observation only as evidence and tests warrant. The vertical slice is not the public minimum: all additional providers must subsequently demonstrate supported original image/document retrieval, user-authored personalization and opt-in automatic chat monitoring before the common four-provider release. Register host permissions, adapter hooks, capabilities and storage profile through the maintained extension build/review process. Loading a JSON file alone cannot register executable adapter code. No dynamic remote-code loader or automatic permission expansion is specified.
+Use existing normalized contracts, shared services and UI. Implement the minimum verified vertical slice first: identity, current/list/detail and manual export; add resources, metadata/configuration, background monitoring and lifecycle observation only as evidence and tests warrant. Apply the public minimum for the target release. Test original uploads separately from generated assets. Register host permissions, adapter hooks, capabilities and storage profile through the maintained extension build/review process. Loading a JSON file alone cannot register executable adapter code. No dynamic remote-code loader or automatic permission expansion is specified.
 
 Run schema/semantic checks, isolated contract and writer tests, regression against ChatGPT and Claude, then authenticated UAT against the real new provider with a disposable shared Vault. Test account switches, restart, waiting/retry, incomplete inventory, duplicate IDs across providers, protected local copies and integrity where relevant. No synthetic third provider is required for live integration or release acceptance. Small fixtures remain appropriate for deterministic contract/failure testing. Record actual evidence before upgrading support to implemented for the exact tested scope; do not overstate coverage.
 
@@ -260,7 +260,7 @@ The JSON Schema remains structural validation; passing it alone does not admit a
 
 Contributors may propose a new feature ID or report a gap with its semantics, evidence, common behavior, dependencies, safety implications and tests. Do not change the common engine merely to mirror a provider-specific UI or private API. Where a feature genuinely cannot be expressed, extend the public vocabulary through a reviewed compatible revision. Keep the specification, schema, feature catalog and tests in sync. Do not expand support claims without evidence.
 
-Acceptance of a real adapter remains subject to host/permission review, appropriate code licensing, scoped read/normalization evidence, common-runtime regression, authenticated UAT and Vault Integrity. Additional real-provider research is permitted independently of architecture completion. Shipping additional adapters remains gated on the completed common runtime, Vault v3, ChatGPT-only production qualification and the full mandatory release baseline for all three additional providers.
+Acceptance of a real adapter remains subject to host/permission review, appropriate code licensing, scoped read/normalization evidence, common-runtime regression, authenticated UAT and Vault Integrity. Additional real-provider research is permitted independently of architecture completion. Production requires the completed common runtime, Vault v3 and the applicable per-release evidence above.
 
 ## Dialogue coverage and revision policy (rev.12.9)
 

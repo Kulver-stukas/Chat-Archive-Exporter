@@ -82,3 +82,31 @@ Optional `capture.nativeDocuments` records observedPlacements, represented, meta
 4. **Publication.** Distinguish immutable version, mutable live resource and unknown mutability. Record selected path, graph, conversation-wide or uncertain provenance separately. Bind representations to their own bytes, type evidence, length and digest. Never silently replace a historical revision with live, rendered, converted or reconstructed content.
 5. **Activity.** Preserve observed order and hierarchy of permitted visible activity, answer, file and generation segments. Unknown required blocks or unresolved applicable references block a complete claim and require a diagnostic. Positive sibling exclusion requires provenance. Keep logical identity independent of physical byte reuse.
 6. **Comparison.** Check the exact target revision and selected element. A change to a retained inactive dataset changes the dependent comparison. A display-only filter does not. Missing rules give unknown. Do not recapture for a UI-only change.
+
+## Incremental artifact acquisition
+
+**20 December 2026 · design for Vault v3, #26, #31, #40, #49 and #51.** Preserve historical CSD JSON byte for byte. A new decoder, file transfer or resource type must not require rewriting the collection. This applies to the managed archive. A previously downloaded standalone JSON or ZIP stays a snapshot. Users can export a new snapshot that includes the additions.
+
+### Evidence and scope
+
+At initial capture retain the permitted stable source identity, exact source revision where exposed, origin, ordered occurrences, selected path, message and variant, provenance and safe typed fragment or an explicit gap. A type may be unknown without its occurrence being lost. Never store raw provider dumps, temporary access URLs, session data, hidden process content or Memory as a fallback. Separate dialogue coverage, reference discovery, interpretation and original-byte verification. An unknown or missing upload cannot pass the upload requirement.
+
+| Later evidence | Required action |
+| --- | --- |
+| An admitted fragment is now understood | Decode locally. Bind the interpretation to the exact source and decoder version. Preserve the original fragment and its historical hash. |
+| An exact resource was recorded but bytes were unavailable | Check already verified local bytes first. With authorization, resolve the resource through the adapter and verify type, size and digest. Record independent evidence for an original, preview and conversion. |
+| A provider exposes a previously unseen object | Rediscover within the authorized scope as needed. Link to an earlier occurrence only with positive evidence for that exact version. Otherwise retain the new observation separately or report unresolved. |
+| Only a mutable current version remains, access expired or the original disappeared | Keep the old evidence. Report the affected gap. A new capture may establish current state only. No inferred historic bytes, guessed filename match or destructive retry. |
+
+### Publication and reading
+
+1. Keep the existing conversation generation immutable. For an independent object use its own scoped CSD record and verified payload. A later placement can point **back to** the exact conversation identity, generation and element using a typed relation. Preserve leaf, variant and occurrence within the placement. A separate association record can join several occurrences and a shared object without changing either endpoint. Inline interpretations remain tied to their source. A real change to conversation semantics may require a new generation of that conversation only.
+2. Bind provider, verified account/workspace, namespace, surface and physical root. Validate generation, element, path membership, variant, occurrence and object revision. Use stable identities and representation digests for retry. Identical bytes alone never merge logical uploads. Stage dependencies before publication, recheck authority and predecessor, commit through the Storage Port and verify on readback. An interruption must leave an independently readable base and resumable or explicitly unresolved work.
+3. Derive incoming links from verified committed records. The index must be rebuildable offline and scoped to the chosen historical view. Retain exact referenced generations during compaction. Recheck branch selection and permissions before export. Exclude siblings and other scopes. Refresh only affected projections and their dependent index entries. Keep local edits and conflicts intact. Distinguish the original snapshot from the view including later additions.
+4. Recompute effective coverage and dependent comparisons separately from the original dialogue digest. Unknown optional records survive an older reader or writer. Unsupported required semantics block the affected operation. Replaying the same evidence must not create another logical placement, write unchanged dialogue JSON or require another network fetch of verified bytes.
+
+### Acceptance evidence
+
+[Late artifact test](../../tests/rev1215-late-artifact.test.js) exercises the .72 file backend with synthetic ChatGPT and Claude conversations. The initial writer knows only conversation types. A second writer admits a dataset with a reverse link. The test checks unchanged payload and receipt bytes, identical replay, missing generation/element, foreign workspace, different namespace, restricted reader and independent historical resolution after a changed answer. It checks leaf and variant in the test itself. The generic resolver currently checks the revision and element only.
+
+Before freezing v3, exercise missing and contradictory variants, duplicate placements, unknown types, historical pins, index loss, failed publication and restart on the browser backend. Before 0.3.1, upgrade an earlier archive, enable a previously unavailable type and test both offline decoding and authenticated targeted retrieval, including expired originals. Prove zero unrelated rewrites, idempotence, scoped rendering, independent cold reconstruction and no loss of prior or locally edited data. The file test alone establishes none of the live acquisition or automatic discovery cases.

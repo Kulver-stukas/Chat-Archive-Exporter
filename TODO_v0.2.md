@@ -2,7 +2,15 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
-## Current work through Vault v3 and the four-provider Store release · 2026-12-17
+## Current work after .72 · 2026-12-20
+
+Integration baseline **0.2.2.72 / rev.12.15** at `35588ca`, [QA-0039](docs/development/QA-0039-Vault-V3.md). Keep V2 authoritative for existing users. The [delivery plan](docs/development/vault-v3-and-multi-provider-plan.md) supersedes earlier sequencing. Build numbers below are provisional.
+
+- [ ] **.73 · Working Vault v3** Complete remaining storage and recovery checks, peer pins and safe retention. Resolve Claude D1–D8. Implement [incremental artifact acquisition](docs/specifications/csd-composite-artifacts.md#incremental-artifact-acquisition) with verified historical placements, variant checks and a rebuildable reverse index (#26, #31, #40, #49, #51).
+- [ ] **.74 · Readable Vault v1** Integrate separate plain Markdown or offline HTML output through common settings. Protect external changes. Defer imports to 0.3.2.
+- [ ] **.75 · acceptance** Chrome, Edge, Drive and separate installations on copies, scale, offline reconstruction, late links and full GEM-A4. Then Gemini, Grok and rev.13–15 below.
+
+### Earlier development evidence
 
 **Integration baseline · 0.2.2.70 / rev.12.13.3** · [QA-0037 Amendment 1](docs/development/QA-0037-Native-Documents.md) records scoped field results (PARTIAL) and green exact-runtime CI. N05 adjudicated against the actual CSD/ZIP and frozen-selection contract; no established corrective runtime defect. **Next: rev.12.14 — Storage Contract**, then Vault v3 12.15. [QA-0036 Amendment 9](docs/development/QA-0036-Common-UI-and-Vault-Lifecycle.md) remains the prior .69 field baseline and residual Writer/monitoring, enrollment and UI/lifecycle tests retain their assigned milestones. ChatGPT native live recognition/portable coverage, full legacy engine convergence, automatic originals (#22), native publication (#40/G05) and provider release gates remain open. Continue on `dev/v0.2.2-rev9-capability-contract`.
 
@@ -16,7 +24,7 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 - [ ] **Optional · configurable Sources/Library polling intervals:** retain nominal 6 h and 5 min initially; later add validated interval fields to the same policy draft and Apply, no new control path. Not a prerequisite for v3.
 - [ ] **Required · production Vault v3/Storage Contract:** complete S01–S03 and V01 gates, real browser FSA writer and independent cold reader, bounded recovery and unique journal proof, full GEM-A4 selection/output and responsive-copy scope, Windows and multi-browser qualification. Keep V2 compatibility, migrate disposable copy only after qualification; no working-Vault schema changes in this checkpoint.
 
-- [ ] **Required · Readable Vault / rev.12.15:** [specification](docs/specifications/readable-vault-v1.md), RV01–RV05. Optional separate MD or HTML plain conversation folder; no Library, Configuration, originals or service files. Canonical root holds projection receipts and exact base mapping. Only managed MD edits import as typed local variants; ambiguous text preserved, no overwrites. HTML/CSD integrity recovery distinct; canonical repair only exact verified revision. Preserve local editions across provider recapture, scope change and restart. Common controller and Storage Port; no second writer or API scheduling.
+- [ ] **Required · Readable Vault / rev.12.15** Follow [profile checks](docs/specifications/readable-vault-v1.md). Preserve local variants and changed files. Only Editable Vault in 0.3.2 can import mapped text.
 - [ ] **Required · isolate V1 → V2 legacy:** remove new automatic migration/assistant from normal runtime after proving old pending sessions/checkpoints safely recoverable or quarantined; retain offline source, tests and documentation. Protect mixed/unknown roots. V2 → V3 remains separately qualified copy, preserve old archive and optional readable projection.
 
 
@@ -122,25 +130,29 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 - [ ] **rev.15 · graph regression** Repeat N01–N05 and G01–G09 with path-only and graph-capable fixtures. Check deterministic identity, conflict handling, selected Markdown/HTML/CSD parity, link independence and privacy. Distinguish live provider evidence from fixture results.
 - [ ] **Migration M0–M2** Inventory v2 without changes, pin workspace and destination, plan exceptions and required space, stage verified local originals and explicitly limited legacy records. Keep v2 tree coverage unknown without independent proof. Separate authorized recapture from offline import. Interrupt and resume on copies (#7, #26, #27, #39).
 - [ ] **Migration M3–M5** Reconcile each source item, recheck drift and active writers, explicitly switch, reopen offline and test rollback before and after new writes. Verify linked artifacts and unresolved targets after a cold read (G09). Retain the source. Never purge as part of migration (#26, #42).
-- [ ] **0.2.3 · intermediate Store release** Qualify ChatGPT only on the exact package, including fresh install, upgrade, deferred v2 migration, opt-in monitoring, Library, Project Sources, configuration, local export and verified recovery. Verify exclusions and publishing records (#48).
-- [ ] **0.2.3.x · conditional** Resolve any verified field regression before adding providers. Ship a separate ChatGPT-only correction if warranted or record the skip.
+- [ ] **0.2.3 · RC and first Store update** ChatGPT + Claude + Working Vault v3 + Readable Vault v1. Verify both columns on the same package, migration, deferral, opt-in monitoring, Library, Project Sources, configuration, export and recovery. Inspect package exclusions (#48).
+- [ ] **0.2.3.x · conditional** Resolve any verified field regression before adding providers. Ship a separate two-provider correction if warranted or record the skip.
 - [ ] **0.3.0 · four-provider Store release** Complete the [ten-row matrix](docs/development/multi-provider-release-qualification.md) on one package. Verify simultaneous isolated operation and direct upgrades from v2 or v3. Require all 40 cells to pass and explicit release acceptance. Verify actual Store availability and upgraded behavior.
 
 ### After the four-provider release
+
+- [ ] **0.3.1 · wider Store coverage** Z.ai → DeepSeek → Kimi → Qwen → Google AI Studio → NotebookLM. Check Grok in X as a separate surface. Require chats and original user uploads per provider, generated files and artifacts by demonstrated type. Test old Vault upgrades, targeted backfill, missing originals and unchanged base JSON. Preserve existing provider features.
+- [ ] **0.3.2 · Editable Vault** Enable managed Markdown import, version history and explicit conflict resolution. Qualify late attachments against local edits, restart, profile changes and exact base retention.
+- [ ] **0.4.x direction** Evaluate Explorer and research items below separately.
 
 - [ ] **Conversation Graph Explorer** Build a tree view, edited-prompt and retry diffs, and Conversation Family navigation across independent chats. Distinguish evidence of origin from matching content.
 - [ ] **Derived exports and Vault Research** Evaluate Obsidian Canvas, optional file-per-message export and branch-aware search/RAG. Avoid counting verified copied prefixes as independent sources. Keep per-chat attribution and rebuild indexes from CSD. Evaluate a disposable SQLite search index only if workspace measurements justify it. These features are outside the 0.3.0 minimum.
 
 ## Roadmap history and carried requirements
 
-The 12 December sequence above advances v3 implementation and orders the two adapter trials. The 11 December public provider order remains in force. Earlier open items below remain subject to review. Keep the historical rev.9–11 requirements and the rev.12 recovery record until their acceptance evidence is reconciled.
+The 12 December sequence above advances v3 implementation and orders the two adapter trials. The 20 December decision replaces the earlier public order. Earlier open items below remain subject to review. Keep the historical rev.9–11 requirements and the rev.12 recovery record until their acceptance evidence is reconciled.
 
 - [ ] rev.9.x — finish stabilization (#27–#30), current QA and exhaustive parity baseline. Maintainer accepted 0.2.2.26 manually (2026-12-08); rev.9.5 / 0.2.2.27 addresses resource evidence (#28/#29), with authenticated QA-0006 pending. Remaining exact identity, generated-image deletion reproduction and parity coverage stay explicit.
 - [ ] rev.10 — Common Storage & Writer Coordination (#7/#6): Storage Port, exact scoped locks, per-workspace installation fingerprints, proven local orphan recovery; v2 authority unchanged.
 - [ ] rev.11 — Complete CSD & Common Renderers (#31): standalone public CSD round-trip, portable reader, no ordinary compatibility-sidecar dependency, MD/HTML/JSON.
 - [ ] rev.12 — Common Capture & Archive Jobs: inventory, resource identity and transfer, durable capture and delivery/recovery. QA-0022 failed WR-02 on rev.12.7 (0.2.2.43); rev.12.7.1 (0.2.2.44) fixes order-dependent session-receipt verification. QA-0022A and the remaining exit-gate review must pass before marking complete.
 
-The ChatGPT-only package preserves all released workflows. The joint release requires complete observed prompts and answers, applicable native responses, resource inventory, original generated images and documents, explicit personalization, opt-in automatic chat monitoring and common CSD/v3 on all four providers. Historical inventory, all branches, advanced media and optional configuration coverage may expand later. Do not stage a partial public provider rollout.
+The two-provider release preserves all released workflows. The joint release requires complete observed prompts and answers, applicable native responses, resource inventory, original generated images and documents, explicit personalization, opt-in automatic chat monitoring and common CSD/v3 on all four providers. Historical inventory, all branches, advanced media and optional configuration coverage may expand later. Apply the separate 0.3.1 export minimum to the next six providers.
 
 Store 0.2.1.2 is the last single-provider legacy production build. GitHub v0.2.0.29 is a distinct stable developer reference. Retain provenance for both. Historical Store artifact reconciliation does not block the developer snapshot.
 

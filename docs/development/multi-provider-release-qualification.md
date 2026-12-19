@@ -1,6 +1,6 @@
 # CAE — Staged production releases and minimum provider qualification
 
-**Public sequence agreed 11 December 2026, development order updated 12 December.** Follow the [architecture roadmap](0.2.2-architecture-completion-roadmap.md) and [delivery plan](vault-v3-and-multi-provider-plan.md). The [capability contract](../specifications/provider-capability-contract-v1.md) defines the vocabulary. The requirements below govern promotion. Implementation or inclusion in a test package does not certify public support.
+**Production sequence revised 20 December 2026.** Follow the [architecture roadmap](0.2.2-architecture-completion-roadmap.md) and [delivery plan](vault-v3-and-multi-provider-plan.md). The [capability contract](../specifications/provider-capability-contract-v1.md) defines the vocabulary. The requirements below govern promotion. Implementation or inclusion in a test package does not certify public support.
 
 ## 1. Sequence and release profiles
 
@@ -12,19 +12,21 @@
 | rev.13 | Common Monitoring & Lifecycle; preserve existing scheduling, scope/enrollment, retry, completion, resource/lifecycle evidence | Unchanged |
 | rev.14 | Common UI & Service Controllers, settings, Activity, Tools, integrity and removal of legacy controller dispatch | Unchanged |
 | rev.15 | Architecture validation: CSD portable round-trip, provider/storage substitution, shared controllers, real-adapter regression | Unchanged; no Store RC |
-| Migration and intermediate Store release | #26, explicit recoverable v2 migration, safe deferral, independent verification and rollback after rev.15. Qualify a fresh install and upgrade on the exact ChatGPT-only package. | ChatGPT only (target 0.2.3, provisional) |
-| Optional corrective Store release | Resolve a confirmed field issue, then requalify affected compatibility and upgrade cases. Skip if no separate correction is needed. | ChatGPT only (0.2.3.x) |
-| Combined Store release | Complete all mandatory rows on one v3-capable package, including ChatGPT parity. Test direct upgrades from the previous v2 line, deferred migration and an active v3 Vault. | ChatGPT + Claude + Gemini + Grok (target 0.3.0, provisional) |
+| 0.2.3 RC and first Store update | After rev.15, qualify #26 migration, deferral, recovery, Working Vault v3 and Readable Vault v1 on the exact two-provider package. | ChatGPT + Claude |
+| Optional corrective Store release | Resolve a confirmed field issue, then requalify affected compatibility and upgrade cases. Skip if no separate correction is needed. | ChatGPT + Claude (0.2.3.x) |
+| Combined Store release | Complete all mandatory rows on one v3-capable package, including ChatGPT parity. Test direct upgrades from the previous v2 line, deferred migration and an active v3 Vault. | ChatGPT + Claude + Gemini + Grok (0.3.0) |
+| 0.3.1 | Extend chat and upload export to all researched providers. Release generated formats individually as verified. | Four established providers plus the six in §3.1 |
+| 0.3.2 | Editable Vault with explicit local imports, conflicts and history. | Retain 0.3.1 scope |
 
-Architecture work and adapter discovery may overlap. The initial ChatGPT-only release must not wait for full additional-provider functionality. Preserve all released ChatGPT behavior, including automatic monitoring; the maintainer identifies Store 0.2.1.2 as an existing monitoring baseline. Do not waive safety or regression gates. The Chrome Web Store and GitHub Releases serve distinct audiences. Store 0.2.1 rev.2 (0.2.1.2) is the last single-provider legacy production build, as confirmed by the maintainer; GitHub v0.2.0.29 is the separately published stable developer reference. Version numbers need not advance in lockstep. Retain the exact source/build provenance for each channel; the historical 0.2.1.2 development note alone does not establish Store artifact identity.
+Architecture work and adapter discovery may overlap. Claude qualifies alongside ChatGPT. Full Gemini and Grok qualification follows in 0.3.0. Preserve all released ChatGPT behavior, including automatic monitoring; the maintainer identifies Store 0.2.1.2 as an existing monitoring baseline. Do not waive safety or regression gates. The Chrome Web Store and GitHub Releases serve distinct audiences. Store 0.2.1 rev.2 (0.2.1.2) is the last single-provider legacy production build, as confirmed by the maintainer; GitHub v0.2.0.29 is the separately published stable developer reference. Version numbers need not advance in lockstep. Retain the exact source/build provenance for each channel; the historical 0.2.1.2 development note alone does not establish Store artifact identity.
 
-A separately accepted snapshot at 12.12 may be published on GitHub with immutable source and tag, reproducible artifact, scoped regression, authenticated test evidence and known limitations. Keep Claude in development/QA scope. Do not submit a development snapshot to the Store. For existing v2 archives, activation requires explicit choice after verified migration. Existing users may defer. An isolated v3 development implementation grants no authority to migrate.
+A separately accepted snapshot at 12.12 may be published on GitHub with immutable source and tag, reproducible artifact, scoped regression, authenticated test evidence and known limitations. Keep experimental adapters in development/QA scope for that snapshot. Do not submit a development snapshot to the Store. For existing v2 archives, activation requires explicit choice after verified migration. Existing users may defer. An isolated v3 development implementation grants no authority to migrate.
 
-One source tree, explicit build/composition profiles: development/QA may include Claude and independently hardened Gemini/Grok prototypes; production ChatGPT-only includes only ChatGPT descriptor, provider modules, hosts, content scripts, routes and UI. Multi-provider production includes the four accepted providers only. No hidden enabled adapters, extra host permissions or remote code. Test actual package contents, load order, manifest, provider allowlist, registry, permission footprint and runtime dependency closure. Release builds must reproduce from exact committed source and include documented package evidence. Existing source and tags remain immutable where previously released.
+Use one source tree and explicit profiles. Package only the approved descriptors, executable adapters, hosts, content scripts, routes and UI for each release. Exclude test adapters and remote code. Check actual ZIP contents, load order, manifest, registry, permissions and runtime dependency closure. Reproduce releases from exact committed source. Preserve prior releases and tags.
 
 ## 2. Multi-provider Minimum Capability Baseline (MMCB)
 
-Every row is mandatory for each additional provider. The same shared mechanisms must be used; provider-specific data and optional features may differ. The baseline applies to authenticated user-accessible content within documented supported scopes; do not claim inaccessible data is captured. Empty inventory or unsupported plans cannot substitute for positive test fixtures. Tests must distinguish actual absence, access denial, unknown, incomplete and intentionally excluded content.
+Apply all ten rows to ChatGPT and Claude in 0.2.3 and to all four providers in 0.3.0. For the six additions in 0.3.1 apply §3.1. The same shared mechanisms must be used; provider-specific data and optional features may differ. The baseline applies to authenticated user-accessible content within documented supported scopes; do not claim inaccessible data is captured. Empty inventory or unsupported plans cannot substitute for positive test fixtures. Tests must distinguish actual absence, access denial, unknown, incomplete and intentionally excluded content.
 
 | Requirement | Contract mapping (existing IDs) | Authenticated acceptance evidence |
 | --- | --- | --- |
@@ -58,7 +60,25 @@ Record per row and per provider for the exact build, supported account/plan and 
 | Automatic background monitoring | NOT TESTED | NOT TESTED | NOT TESTED | NOT TESTED |
 | CSD/Vault v3 | NOT TESTED | NOT TESTED | NOT TESTED | NOT TESTED |
 
-A single FAIL, BLOCKED or NOT TESTED on mandatory scope prevents four-provider promotion. A partial response, synthetic fixture, UI screenshot or catalog entry is insufficient proof of authenticated support. Test exact packages on disposable Vaults, identity switches, independent workspaces/roots, simultaneous provider operation, read-only access and pre/post Integrity checks. Verify source byte and record hashes, duplicate and partial data handling, no cross-scope writes, safe restart/cancel/recovery and privacy exclusions. The ChatGPT-only package has the separate full released-feature parity and v3 migration gates; it need not wait for the other columns.
+A FAIL, BLOCKED or NOT TESTED on a mandatory row prevents promotion for that scope. Record a separate matrix for each candidate. Use the first two columns in 0.2.3 and rerun all four in 0.3.0. Keep full ChatGPT parity, v3 migration and Readable Vault checks in addition to the matrix. Test actual packages, authenticated sessions, simultaneous providers, account and root changes, permission loss, restart, cancellation, recovery and pre/post Integrity on disposable Vaults. Require actual bytes and sanitized evidence.
+
+### 3.1 Broader export coverage in 0.3.1
+
+Require both chat export and original user uploads across all ten providers. Repeat these checks on the first four while preserving all their released capabilities. Integrate the remaining [research set](../research/RES-0010-0013-review.md) in this working order. Test every provider on the final combined package. Grok in X is an additional access surface under Grok with separate authorization and identity evidence. A matching ID alone cannot justify merging its records.
+
+| Additional provider | Mandatory chat export | Mandatory original user uploads | Generated outputs |
+| --- | --- | --- | --- |
+| Z.ai | NOT TESTED | NOT TESTED | By type |
+| DeepSeek | NOT TESTED | NOT TESTED | By type |
+| Kimi | NOT TESTED | NOT TESTED | By type |
+| Qwen | NOT TESTED | NOT TESTED | By type |
+| Google AI Studio | NOT TESTED | NOT TESTED | By type |
+| NotebookLM | NOT TESTED | NOT TESTED | By type |
+
+- **Chats.** Verify identity, discovery and pagination, selected dialogue and available history, ordered prompts and answers including attachment-only turns, honest scope and continuation, CSD/V3 persistence, independent readback and Readable rendering. Preserve the accessible answer even when a specialized rendering is pending. A missing answer cannot count as a complete chat.
+- **Uploads.** Test known original user files with exact verified bytes, name, length, type evidence, digest and correct occurrence or source association. Include identical bytes under distinct upload IDs and inaccessible originals. A transcript, thumbnail, URL, extracted text or listing alone cannot pass. An unavailable original remains an explicit gap. If the provider cannot demonstrate either mandatory operation, record the blocker and revisit the release scope explicitly.
+- **Generated files and artifacts.** Report support by provider, type, revision and representation. Preserve admissible references and gaps for [incremental acquisition](../specifications/csd-composite-artifacts.md#incremental-artifact-acquisition). An unfinished generated type alone does not block the new provider. Full Library, personalization and automatic monitoring for these additions are separate qualifications. Never downgrade prior support.
+- **0.3.2.** Test local Markdown import against the exact base, concurrent provider changes and late attachments, restart, conflicts, downgrade and recovery. Preserve originals and variant history. No writes to providers.
 
 ## 4. Independent adapter research and integration
 

@@ -1,8 +1,20 @@
-# CAE delivery plan through Vault v3 and the four-provider Chrome Web Store release
+# CAE delivery plan through 0.3.2
 
-**12 December 2026 · Engineering sequence agreed with the maintainer.** This plan brings canonical CSD storage into development before common monitoring. Users keep their current Vault until they explicitly activate a verified migration. The Store receives a ChatGPT-only package first, then one jointly qualified package for ChatGPT, Claude, Gemini and Grok.
+**20 December 2026 · Maintainer decision.** The 0.2.3 RC and first Store update include ChatGPT, Claude, Working Vault v3 and Readable Vault v1. Add Gemini and Grok in 0.3.0, the remaining researched providers in 0.3.1 and Editable Vault in 0.3.2. Existing users keep v2 until a verified migration and explicit activation.
 
-The [architecture roadmap](0.2.2-architecture-completion-roadmap.md) defines the boundaries. This document orders the work and the [backlog](../../TODO_v0.2.md) tracks it. The [release requirements and provider matrix](multi-provider-release-qualification.md) govern promotion. The integration candidate on 15 December is [.61 / rev.12.13.1.1](0.2.2-rev12.13.1.1-integrity.md). Subsequent versions are targets until allocated. This plan records no release approval, schema activation or permission change.
+## Next development checkpoints
+
+Numbers after .72 are planning targets. The tasks below group the engineering requirements later in this document. Corrections can consume extra build numbers. Use the existing GitHub Actions test artifact format on the integration branch.
+
+| Target | Work | Evidence needed |
+| --- | --- | --- |
+| .73 | Working Vault v3, Claude D1–D8 and [incremental artifact acquisition](../specifications/csd-composite-artifacts.md#incremental-artifact-acquisition) | Complete storage coverage, safe retention including peer and late-link pins, bounded recovery, exact file and publication identity, old-reader compatibility. |
+| .74 | Integrate Readable Vault v1 into common settings and jobs | Separate folder, clean Obsidian Markdown or static HTML with offline main.html, no second capture, protect changed output. |
+| .75 | Storage acceptance on disposable copies | Chrome and Edge, independent installations and Drive sync, large originals, restart and interrupted migration, GEM-A4, offline index reconstruction. Freeze only after evidence. |
+| .76 onward | Gemini trial, freeze common implementation, then Grok | rev.12.16–17, scoped comparison and substitution tests. Resolve shared gaps separately. |
+| rev.13–15 | Monitoring and lifecycle, common UI and languages, architecture validation | Then qualify M0–M5 and the exact two-provider RC. |
+
+The [architecture roadmap](0.2.2-architecture-completion-roadmap.md) defines the boundaries. This document orders the work and the [backlog](../../TODO_v0.2.md) tracks it. The [release requirements and provider matrix](multi-provider-release-qualification.md) govern promotion. The baseline is [.72 / rev.12.15](QA-0039-Vault-V3.md) at `35588ca`. Subsequent versions are targets until allocated. This plan records no release approval, schema activation or permission change.
 
 **13 December · [CSD artifact and conversation graph plan](csd-artifacts-and-conversation-graphs.md).** Define artifact identity and observed topology before the first Current/Download implementation. Require preservation of admitted observations throughout the architecture. Exhaustive discovery, public all-branch export and graph navigation are outside the four-provider release minimum.
 
@@ -25,9 +37,11 @@ The [architecture roadmap](0.2.2-architecture-completion-roadmap.md) defines the
 | [12.16 and 12.17](#two-adapter-trials) | Integrate Gemini, freeze the shared implementation, then integrate Grok. Measure which files changed. | Development and QA only |
 | [13–15](#common-services-and-validation) | Complete common monitoring, UI and independent substitution tests. Decide on architecture acceptance. | Both storage versions and supported provider scopes |
 | [Migration](#migration-and-activation) | Assess v2, stage v3 separately, reconcile, rehearse activation and rollback. | Disposable copies first, then the qualified migration assistant |
-| [0.2.3](#store-releases) | Qualify and publish the ChatGPT-only package. Observe upgrades and handle corrections. | Chrome Web Store, existing listing |
+| [0.2.3](#store-releases) | Qualify ChatGPT and Claude with v3 and Readable Vault v1. Observe upgrades and handle corrections. | Chrome Web Store, existing listing |
 | [0.3.0](#four-provider-qualification) | Verify all ten mandatory rows for each provider on the same package and repeat the migration routes. | Chrome Web Store, same listing |
-| [After 0.3.0](csd-artifacts-and-conversation-graphs.md#after-the-four-provider-release) | Explore trees, compare variants, link chat families and derive Canvas, per-message exports and provenance-aware research indexes. | Separate Explorer and Research backlog |
+| [0.3.1](#store-releases) | Chat and original upload export for all researched providers. | Chrome Web Store, same listing |
+| [0.3.2](#store-releases) | Editable Vault with local Markdown import and history. | Chrome Web Store, same listing |
+| [0.4.x direction](csd-artifacts-and-conversation-graphs.md#after-the-four-provider-release) | Explore trees, compare variants, link chat families and derive Canvas, per-message exports and provenance-aware research indexes. | Separate Explorer and Research backlog |
 
 The previous schedule put all of #26 after rev.15. Its storage implementation and independent Vault reader now belong to 12.15. Migration design and fixtures start there too. User migration, switching write authority and the production upgrade decision remain after rev.15. The optional GitHub developer snapshot may follow scoped acceptance of the new 12.12 architecture checkpoint; disclose incomplete legacy capabilities. Full capture/job parity remains required before Store release.
 
@@ -103,7 +117,7 @@ Before reopening parallel runtime work, run the [12.14 independent change trial]
 
 ## Canonical storage
 
-**12.15 · #7, #26, #31, #39, #42–44.** Implement v3 in a separate disposable root selected by the development profile. Keep v2 authoritative for existing users. No automatic mirror, background conversion, reuse of a test root as production or simultaneous writes to two authoritative archives. Optional separate Readable Vault is a derived MD/HTML conversation-only projection of verified commits, with editable MD imported as local versions; see [RV01–RV05](../specifications/readable-vault-v1.md). Canonical V3/HTML integrity failures are never edits. Retire new V1 migration from runtime; preserve legacy recovery and source until safe.
+**12.15 · #7, #26, #31, #39, #42–44.** Implement v3 in a separate disposable root selected by the development profile. Keep v2 authoritative for existing users. No automatic mirror, background conversion, reuse of a test root as production or simultaneous writes to two authoritative archives. Optional separate Readable Vault is a derived MD/HTML conversation-only projection of verified commits, with local import reserved for Editable Vault in 0.3.2. See [profile acceptance](../specifications/readable-vault-v1.md). Canonical V3/HTML integrity failures are never edits. Retire new V1 migration from runtime; preserve legacy recovery and source until safe.
 
 Use **one canonical CSD document per independently identified provider artifact**. Apply the shared identity, metadata, typed content, resources, relations, provenance, coverage and integrity model to currently supported ChatGPT and Claude kinds first. Inline-only elements retain their parent document. A physical companion, derived view or operational receipt does not acquire provider identity by being a separate file.
 
@@ -113,10 +127,10 @@ Use **one canonical CSD document per independently identified provider artifact*
 | --- | --- | --- |
 | Conversation | Store admitted nodes and edges, selected-path evidence, branch-specific placements, typed links and independent coverage. Each new-chat fork keeps its own key and supplied prefix. | Resolve message order, unanswered and attachment-only turns, stable anchors, repeated relations, visible tool activity, source TeX and native revisions. A partial selection cannot replace a fuller graph. |
 | Admitted source fragments (#49) | Store the permitted source, occurrence, order and provenance independently of derived interpretations. Link gaps to safe reason codes. | Reinterpret a retained fragment with a newer decoder offline. Verify the source and links are unchanged. Missing historical data remains unknown. |
-| Local revisions and annotations | Editor-owned fields or separate linked records, bound to stable objects and a base revision. Only a coordinated import of managed Markdown may add a local text version under the new Readable Vault policy. Existing optional editor-owned metadata remains preserved. | A provider refresh preserves them. Ambiguous targets remain unresolved. Portable exports omit local-only material unless requested. No editor UI required. |
+| Local revisions and annotations | Editor-owned fields or separate linked records, bound to stable objects and a base revision. Only a coordinated import of managed Markdown may add a local text version under the 0.3.2 Editable Vault policy. Existing optional editor-owned metadata remains preserved. | A provider refresh preserves them. Ambiguous targets remain unresolved. Portable exports omit local-only material unless requested. No editor UI required. |
 | Documents, images and payloads | Keep a separate typed record for a provider-identified artifact. Prefer structured JSON and verified external originals with MIME, length, digest and safe relative references. Consider small embedded payloads for portable export separately. | Validate bytes and links independently. Preserve the same artifact across several placements. Distinguish inventory, extracted content, previews and originals. Never invent a generation prompt. |
 | Workspace data | Typed project, container, instruction, source inventory, configuration, Library and lifecycle records. | Preserve supported personalization, pasted material and accessible originals with explicit availability. Preserve metadata when access is incomplete. Never infer deletion from a partial inventory. |
-| Coordination and views | Checked commit evidence lives outside the record it verifies. Derived indexes, Markdown for Obsidian, HTML and search views can be regenerated. | Rebuild derived views from committed content. Import mapped managed MD edits before rewriting; retain ambiguous edits, do not overwrite untracked files. Repair HTML only from verified canonical evidence. Changing language, formatting or a view cannot change the archived conversation. |
+| Coordination and views | Checked commit evidence lives outside the record it verifies. Derived indexes, Markdown for Obsidian, HTML and search views can be regenerated. | Rebuild derived views from committed content. Hold changed output for review. Only Editable Vault may import mapped edits. Never overwrite untracked files. Repair HTML only from verified canonical evidence. Changing language, formatting or a view cannot change the archived conversation. |
 
 ### Implementation order
 
@@ -195,7 +209,7 @@ Also run equal remote IDs across providers and workspaces, two tabs switching ac
 - **Markdown only.** Retain exact source material, provenance and separate snapshots. A recovered transcript can describe a path. Mark graph coverage unknown without independent evidence. Do not infer hidden branches, fork points, missing object IDs, delivery evidence or native revisions. Any separately authorized provider re-read adds a new observation. M3–M5 verify known links and distinguish unavailable related files from integrity failures (G09).
 - **Local edits and unknown files.** Preserve separately with hashes and origin. Never relabel edited text as a provider response. A collision, unknown owner or ambiguous alias goes to review. Derived Markdown for Obsidian is optional, reproducible and safe against overwriting user edits.
 - **Unavailable or deleted remote content.** Preserve the available local record, coverage and lifecycle state. A failed re-fetch cannot erase it. Do not require a live account just to verify local bytes.
-- **Unsupported provider or mixed workspace.** Leave excluded branches intact. A ChatGPT-only package cannot claim a whole multi-provider root migrated or rewrite another provider's data. Require a verified independent scope or defer the migration.
+- **Unsupported provider or mixed workspace.** Leave excluded branches intact. A package supporting only a subset of providers cannot claim a whole multi-provider root migrated or rewrite another provider's data. Require a verified independent scope or defer the migration.
 
 ### Recovery and rollback
 
@@ -209,14 +223,16 @@ Also run equal remote IDs across providers and workspaces, two tabs switching ac
 
 ## Store releases
 
-The [release procedure](../../RELEASING.md) owns immutable publication records. Store **0.2.1.2** is the maintainer-confirmed legacy baseline. GitHub **v0.2.0.29** is a separate historical reference. Preserve both. The following order separates migration defects from changes in provider access.
+The [release procedure](../../RELEASING.md) owns immutable publication records. Store **0.2.1.2** is the maintainer-confirmed legacy baseline. GitHub **v0.2.0.29** is a separate historical reference. Preserve both. Exercise migration and both providers together from the first RC.
 
 | Target | User-visible scope | Go / hold decision |
 | --- | --- | --- |
 | **0.2.2 development** | Optional GitHub snapshot at 12.12. Subsequent experimental builds stay in development. | No Store submission from this line. Never include a test adapter in a production package. |
-| **0.2.3 · intermediate Store release** | ChatGPT only. Existing workflows, optional migration, v3 for new archives, offline reading and Markdown export. A user who defers migration retains supported v2 functionality. | Require rev.15 acceptance, M0–M5, fresh install, upgrade from the released v2 line, defer/resume, supported imports, closed-panel monitoring, Library and Project Source parity. Package contains no Claude, Gemini or Grok runtime, routes, scripts or host access. |
-| **0.2.3.x · optional corrective release** | Same ChatGPT-only profile. Ship separately if field evidence requires a compatibility, recovery, migration, performance or usability correction before expansion. | Reproduce on a disposable case, fix the shared path, verify all affected upgrade states and rerun package gates. Skip if no corrective release is justified. Never defer an archive-integrity defect to the provider launch. |
-| **0.3.0 · four-provider Store release** | ChatGPT, Claude, Gemini and Grok, each with declared scope and optional features. Preserve existing archives and provider preferences. | Require the full matrix below, verified upgrade from both deferred v2 and active v3, and a direct upgrade from the legacy Store baseline for users who skipped 0.2.3. No public two- or three-provider interim build. |
+| **0.2.3 · RC and first Store update** | ChatGPT + Claude, v3 for new archives, optional verified migration and Readable Vault v1. Preserve supported v2 workflows on deferral. | Require rev.15, M0–M5, both provider columns, fresh install, upgrade from 0.2.1.2, deferral/resume, closed-panel monitoring, Library and Project Source parity. Exclude Gemini and Grok code, hosts and routes. |
+| **0.2.3.x · optional corrective release** | Same two-provider profile. Ship separately if field evidence requires a compatibility, recovery, migration, performance or usability correction before expansion. | Reproduce on a disposable case, fix the shared path, verify all affected upgrade states and rerun package gates. Skip if no corrective release is justified. Never defer an archive-integrity defect to the provider launch. |
+| **0.3.0 · four-provider Store release** | ChatGPT, Claude, Gemini and Grok, each with declared scope and optional features. Preserve existing archives and provider preferences. | Require the full matrix below, verified upgrade from both deferred v2 and active v3, and a direct upgrade from the legacy Store baseline for users who skipped 0.2.3. Repeat both earlier columns. Editable Vault is outside this release. |
+| **0.3.1 · broader coverage** | Add Z.ai, DeepSeek, Kimi, Qwen, Google AI Studio and NotebookLM. Treat Grok in X as an additional Grok surface. | Require chat and original upload export under [§3.1](multi-provider-release-qualification.md) and prove late additions on existing archives. Generated objects ship by demonstrated type. Preserve the first four providers. |
+| **0.3.2 · Editable Vault** | Opt-in local Markdown revisions with stable mapping, history and explicit conflict handling. | Preserve provider and local variants through recapture, backfill, downgrade and restart. No reverse sync to providers. |
 
 ### For each Store candidate
 
@@ -247,12 +263,12 @@ A provider lacking a mandatory feature stays out of production pending evidence 
 | Owner | Start now | Deliver before the next dependent step |
 | --- | --- | --- |
 | Lead architect | Reconcile ordering, retention and scope decisions with #7, #26 and #42. Map Provider and Storage boundaries against real callers. | Contract changes, compatibility table, blocked integrations, decisions on open assumptions and reviewed retirement criteria. |
-| Developer | Finish 12.12.3–6 from the common dialogue command in .54. Verify scope, predecessor retention, writer admission and status, then extend recovery and scale controls in 12.14–12.15. | Reviewed changes per revision, contract tests, old/new path ledger, redacted failure evidence, reproducible profile builds and exact release record. |
+| Developer | Complete outstanding storage and provider evidence from .72, then Readable integration and acceptance. | Reviewed changes, compatibility, reproducible builds and test records per revision. |
 | Researcher | Continue Claude RES-0006A. Gather separate Gemini and Grok evidence for identity, response structure, branches, bytes and availability. | Sanitized examples with expected typed results and counterexamples. Label observed, inferred and unavailable data. Supply evidence for each mandatory row before qualification. |
-| Tester | Run [QA-0027](QA-0027-Storage-Command.md) on .54. Prepare controlled datasets for recovery, migration and scoped permissions. | Targeted reports by operation, provider, storage and observed version. Maintain the migration disposition ledger and release matrix independently of the implementation report. |
-| Maintainer | Decide disputed product policies and optional release scope when evidence is ready. | Separate acceptance records for the developer snapshot if wanted, architecture, migration, ChatGPT-only publication and four-provider publication. |
+| Tester | Carry [QA-0039](QA-0039-Vault-V3.md) forward on disposable roots. | Reports per build, scope and backend, separate migration and provider matrices. |
+| Maintainer | Decide disputed product policies and optional release scope when evidence is ready. | Separate acceptance records for the developer snapshot if wanted, architecture, migration, each RC and each Store publication. |
 
-**Open decisions with deadlines.** Resolve journal retention and automatic packing before any policy change (12.14–12.15); keep current readers and policy until then. Set the default for derived Markdown, storage overhead targets and exception presentation before freezing the migration assistant. Confirm the widget close behavior, one-off selection lifetime and Vault success navigation before 14.3. Resolve any mandatory provider gap before 0.3.0. Until a decision changes them, retain existing settings, user files, release requirements and conservative conflict behavior.
+**Open decisions with deadlines.** Resolve journal retention and automatic packing before any policy change (12.14–12.15); keep current readers and policy until then. Set the default for derived Markdown, storage overhead targets and exception presentation before freezing the migration assistant. Confirm the widget close behavior, one-off selection lifetime and Vault success navigation before 14.3. Resolve mandatory gaps before the corresponding provider release. Until a decision changes them, retain existing settings, user files, release requirements and conservative conflict behavior.
 
 ### 20 December · scoped .72 copy tests
 
