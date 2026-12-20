@@ -43,3 +43,7 @@ Pack retains the root marker, receipts and canonical payloads. It omits derived 
 ## Further qualification
 
 Keep #26 open. Test physical independent browsers and a delayed sync client under an explicit installation roster, safe relocation, consent and downgrade, interrupted migration and rollback after new writes. Do not infer complete peer coverage from timeout or a local registry. Provider-side inventory continuation and large authenticated sessions need separate trials. Keep product qualification separate from the offline G07 matrix. No live Gemini session is required for the fixture. Research work is tracked in #51 and #40.
+
+## Evidence received 2026-12-20
+
+Operator report for .72 records PASS on S01–S06. The 38,000-item scale run and disposable copy checks passed. Unclean ChatGPT and Claude copies stopped with 7 and 27 blockers. On prepared disposable copies 91 and 182 indexed records restored 397 and 757 files byte-for-byte respectively. No production V3 activation. Live pause retained queued work without pausing Library or Claude. Windows native sweep ran 221/227 successfully. Six platform-dependent test failures are tracked in QA-0040 S07. Configuration and monitoring UX findings are tracked separately from migration acceptance.

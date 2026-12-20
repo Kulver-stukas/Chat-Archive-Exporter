@@ -14,7 +14,10 @@ const assert=require('node:assert/strict'),{monitoringApply}=require('../lib/arc
  let unit=monitoringApply(io);
  await assert.rejects(unit.apply({...b,desired:policy(true,true,true)}),e=>e.code==='CAPABILITY_MODE_UNAVAILABLE');assert.equal(rows.size,0);
  await assert.rejects(unit.apply({...a,desired:policy(false,true,true)}),e=>e.code==='INVALID_MONITORING_POLICY');
- let r=await unit.apply({...a,desired:policy(true,true,true)});assert.equal(r.status,'incomplete');assert.equal(r.lanes.library.code,'VAULT_BUSY');assert.equal(r.effective.chat.sources,true);assert.equal(r.effective.library.enabled,false);
+ const optionsDraft={monitorOnStart:true,sourceHours:12,libraryMinutes:15};
+ await assert.rejects(unit.apply({...a,optionsDraft:{...optionsDraft,libraryMinutes:3},desired:policy(false,false)}),e=>e.code==='INVALID_MONITORING_POLICY');
+ let r=await unit.apply({...a,optionsDraft,optionsBase:null,desired:policy(true,true,true)});assert.equal(r.status,'incomplete');assert.equal(r.lanes.library.code,'VAULT_BUSY');assert.equal(r.effective.chat.sources,true);assert.equal(r.effective.library.enabled,false);
+ assert.equal(rows.get(key(a)).appliedOptions,null);
  assert.equal(rows.get(key(a)).rootId,'root-A');
  // Restart and an identically named replacement root cannot activate the
  // failed sibling. Already accepted chat settings remain untouched.
@@ -28,5 +31,10 @@ const assert=require('node:assert/strict'),{monitoringApply}=require('../lib/arc
  // Stop pending baseline without fetching or contacting the provider.
  state(b).library={enabled:false,enableAfter:true,vaultRelation:current};
  r=await unit.apply({...b,desired:{chat:{enabled:false,scope:'',enrollment:'',sources:false},library:{enabled:false}}});assert.equal(r.status,'complete');assert.equal(calls.filter(c=>c[0]==='pin').length,n);assert.equal(state(b).library.enableAfter,false);
+ const change={...a,optionsDraft,optionsBase:null,desired:policy(false,false)};
+ assert.deepEqual((await unit.apply(change)).appliedOptions,optionsDraft);
+ assert.equal(rows.get(key(b)).appliedOptions,null);
+ await assert.rejects(unit.apply(change),e=>e.code==='POLICY_CHANGED');
+ assert.deepEqual((await monitoringApply(io).apply({...change,optionsBase:optionsDraft})).appliedOptions,optionsDraft);
  console.log('PASS monitoring unit: validation, scope isolation, partial Apply, root pin, pending baseline, restart, offline disable');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -202,6 +202,63 @@
   function receiptReviewStatus(r){
     const p=r.progress||{};return T.t('receipt_review_progress',{repaired:r.reconciled.length,scanned:p.scanned??0,total:p.total??0,next:T.t(p.more?'receipt_review_more':'receipt_review_done')});
   }
-  const api={vaultBindingHint,reviewReceiptBatches,receiptDiagnosticStatus,receiptReviewStatus,KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,monitorSettingsPolicy,monitorEnrollment,paintMonitorEnrollment,paintMonitorSettings,fileMonitorSettings,paintFileMonitorSettings,status:S};root.CAEUIState=api;
+  // One draft per mounted surface. The worker reads and commits the scoped
+  // policy. Unrelated Interface changes cannot enroll a Library.
+  function monitoringForm(document,provider,changed){
+    const el=id=>document.getElementById(id);
+    let scope=null,base=null,initial=null,draft=null,generation=0;
+    const fields=['sourceHours','libraryMinutes','libraryMonitorOnStart'];
+    function reset(){generation++;scope=initial=base=draft=null;}
+    function paint(){
+      const p=draft||initial;if(!p)return;
+      el('sourceHours').value=String(p.sourceHours);
+      el('libraryMinutes').value=String(p.libraryMinutes);
+      el('libraryMonitorOnStart').checked=p.monitorOnStart;
+    }
+    async function load(account,fallback,current){
+      if(account!==scope){reset();scope=account;}
+      const key='cae.monitoring-unit.v1.'+JSON.stringify([provider,account]),g=++generation;
+      const row=(await root.chrome.storage.local.get(key))?.[key];
+      if(g!==generation||!current()||draft)return;
+      base=row?.provider===provider&&row.account===account?row.appliedOptions||null:null;
+      initial=base||{monitorOnStart:!!fallback,sourceHours:6,libraryMinutes:5};paint();
+    }
+    for(const field of fields)el(field)?.addEventListener('change',()=>{
+      if(initial){
+        const p={monitorOnStart:el('libraryMonitorOnStart').checked,sourceHours:Number(el('sourceHours').value),libraryMinutes:Number(el('libraryMinutes').value)};
+        draft=Object.keys(p).every(k=>p[k]===initial[k])?null:p;
+      }
+      changed();
+    });
+    function controls(busy,dirty,available){
+      const locked=busy||!available||!initial;
+      el('sourceHours').disabled=locked||el('syncSources').disabled||!el('syncSources').checked;
+      el('libraryMinutes').disabled=locked||(!el('libraryMonitor').checked&&!el('libraryMonitorOnStart').checked);
+      el('libraryMonitorOnStart').disabled=locked;
+      el('monitorDraftStatus').textContent=!busy&&(dirty||draft)?'Unsaved changes.':'';
+    }
+    async function apply(options,current){
+      if(!current()||scope!==options.account||!initial)throw Error('Verify the monitoring workspace first.');
+      const sent=draft;
+      const r=await root.chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'monitoring',action:'apply',
+        options:{...options,...(sent?{optionsDraft:sent,optionsBase:base}:{})}});
+      if(!current())return null;
+      const m=r?.result;
+      if(!r?.ok||m?.schema!=='cae.monitoring-unit.v1'||!m.lanes?.chat||!m.lanes.library)
+        throw Error(r?.error||'Monitoring acknowledgement unavailable.');
+      if(sent&&m.status!=='incomplete'){
+        if(!Object.keys(sent).every(k=>sent[k]===m.appliedOptions?.[k]))throw Error('Monitoring options unverified.');
+        generation++;initial=base=m.appliedOptions;draft=null;paint();
+      }
+      return m;
+    }
+    return {load,reset,controls,apply,dirty:()=>!!draft,appliedStart:()=>initial?.monitorOnStart};
+  }
+  function monitoringResult(m){
+    const lane=v=>v.state+(v.code?' ('+v.code+')':'');
+    return m.status==='complete'?'Monitoring settings applied.':m.status==='pending'?'Monitoring settings accepted; Library baseline pending.':
+      'Monitoring update incomplete. Chat: '+lane(m.lanes.chat)+'. Library: '+lane(m.lanes.library)+'. Retry unapplied settings.';
+  }
+  const api={monitoringForm,monitoringResult,vaultBindingHint,reviewReceiptBatches,receiptDiagnosticStatus,receiptReviewStatus,KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,monitorSettingsPolicy,monitorEnrollment,paintMonitorEnrollment,paintMonitorSettings,fileMonitorSettings,paintFileMonitorSettings,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

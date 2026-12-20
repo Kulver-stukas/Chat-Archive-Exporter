@@ -20,7 +20,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),T=require('../l
  const el=()=>({checked:false,disabled:false,value:'tracked_and_new',textContent:'',dataset:{},options:[],handlers:{},classList:{toggle(){}},querySelector:()=>null,closest:()=>({after(){}}),prepend(e){this.options.unshift(e);e.remove=()=>{this.options=this.options.filter(o=>o!==e);};},before(){},setAttribute(){},addEventListener(k,f){this.handlers[k]=f;}});
  const document={body:{dataset:{surface:'panel'}},createElement:el,getElementById(id){if(!elements.has(id))elements.set(id,el());return elements.get(id);}};
  let response={ok:false,code:'BRIDGE_UNAVAILABLE',bridgeReason:'backoff',error:'Bridge unavailable'},report,verifyCalls=0;
- const chrome={runtime:{getManifest:()=>({version:'0.2.2.29'}),sendMessage:async()=>response},storage:{onChanged:{addListener(){}}}};
+ const chrome={runtime:{getManifest:()=>({version:'0.2.2.29'}),sendMessage:async()=>response},storage:{local:{get:async()=>({})},onChanged:{addListener(){}}}};
+ globalThis.chrome=chrome;
  const root={CAEUIState:{...require('../ui/state.js'),status:{monitor:x=>x,monitorSummary:x=>x?'Monitoring enabled':'Unavailable'},paintMonitor(){},monitorDiagnosticReport:x=>({...x,verified:!!x.raw})},CAEUIDiagnosticExport:{downloadJSON(_p,_k,x){report=x;}}};
  new Function('globalThis','document','chrome','setTimeout','clearTimeout',fs.readFileSync(__dirname+'/../ui/polling-monitor.js','utf8'))(root,document,chrome,()=>1,()=>{});
  const ctx={epoch:1,scope:{accountId:'a'},tab:{id:1},vault:{dir:{},permission:'granted'},mode:'monitor'};

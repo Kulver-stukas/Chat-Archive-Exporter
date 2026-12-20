@@ -42,6 +42,45 @@
   const extracted=attachment&&typeof f.extracted_content==='string'&&(f.extracted_content.length>0||size===0);
   return {id:(attachment?'attachment-text:':'file:')+fid,fileId:fid,name:label(f.file_name||f.name),kind:attachment?'Chat attachment':'Chat file',origin:m.sender==='human'?'uploaded':'generated',size,mime,created:f.created_at||null,representation:original?'original':extracted?'extracted_text':'metadata_only',requestable:original||extracted,placements:[{chatId,messageId:m.uuid}]};
  }
+ // RES-0014A. Only an exact path in this conversation links a VM row
+ // to a message. Never use display name, size or a content hash as identity.
+ function correlateUploads(raw,c,rows){
+  const paths=new Map(),ids=new Map(),active=new Set(),kept=[];
+  for(let id=raw.current_leaf_message_uuid,byId=new Map(raw.chat_messages.map(m=>[m.uuid,m]));byId.has(id)&&!active.has(id);id=byId.get(id).parent_message_uuid)active.add(id);
+  for(const m of raw.chat_messages)for(const f of Array.isArray(m.files)?m.files:[]){
+   if(!localPath(f?.path)||!f.path.startsWith('/mnt/user-data/uploads/'))continue;
+   paths.set(f.path,paths.has(f.path)?null:{m,f});
+   ids.set(f.file_uuid,(ids.get(f.file_uuid)||0)+1);
+  }
+  const occurrences=new Map(c.resources.flatMap(r=>r.placements.map(p=>[p.messageId+'|'+r.id,r])));
+  function unresolved(){
+   c.resourceReferencesComplete=false;c.completeness.resources=false;
+   const warning='Upload placement unverified. Selected resource coverage is partial.';
+   if(!c.warnings.includes(warning))c.warnings.push(warning);
+  }
+  for(const row of rows){
+   const parts=row.components,path=parts?.[0]?.path;
+   if(!path?.startsWith('/mnt/user-data/uploads/')||row.placements.some(p=>p.messageId)){kept.push(row);continue;}
+   const link=paths.get(path);
+   if(parts.length!==1||!link||link.m.sender!=='human'||!uuid(link.f.file_uuid)||ids.get(link.f.file_uuid)!==1){
+    unresolved();kept.push(row);continue;
+   }
+   const {m,f}=link;
+   if(!active.has(m.uuid))continue;
+   const r=occurrences.get(m.uuid+'|file:'+f.file_uuid);
+   if(!r||r.size!==null&&r.size!==row.size||r.mime&&r.mime!==row.mime){
+    unresolved();kept.push(row);continue;
+   }
+   if(!r.requestable&&f.file_kind==='blob'&&f.original_asset==null&&nonnegative(row.size)!==null&&typeof row.mime==='string'&&/^[a-z0-9.+_-]+\/[a-z0-9.+_-]+$/i.test(row.mime)){
+    Object.assign(r,{size:row.size,mime:row.mime,representation:'original',requestable:true});
+    for(const msg of c.messages)for(const a of msg.attachments||[])if(a.resourceId===r.id&&a.messageId===m.uuid){
+     a.sizeBytes=r.size;a.mimeType=r.mime;a.mediaClass=r.mime.startsWith('image/')?'image':'file';
+    }
+   }
+   if(!r.requestable){unresolved();kept.push(row);}
+  }
+  return kept;
+ }
  function conversation(raw,expected,org=null,row=null){
   if(!uuid(expected)||raw?.uuid!==expected||raw.is_temporary!==false||!Array.isArray(raw.chat_messages)||!uuid(raw.current_leaf_message_uuid))fail('Conversation identity, eligibility or active branch unavailable.');
   const map=new Map(),warnings=new Set(),branch=[],completeness={conversation:true,resources:true,metadata:true},excluded=new Set(['account_and_project_memory']);
@@ -178,6 +217,6 @@
   const leaf=map.get(chat.branchNode);if(leaf?.sender!=='assistant'||leaf?.truncated||!['end_turn','stop_sequence'].includes(leaf?.stop_reason)){chat.completeness.conversation=false;chat.complete=false;}
   return O.captureSelected({identity:{providerId:'claude',workspaceId,kind:O.KIND,artifactId:expected,namespace:null},chat,sourceIds:ids,purpose,activeEvidence});
  }
- root.CAEClaudeNormalize={uuid,scope,conversation,current,observeConversation,observeSelected,label,membership,placement,fileResource,correlateLocalResources};
+ root.CAEClaudeNormalize={uuid,scope,conversation,current,observeConversation,observeSelected,label,membership,placement,fileResource,correlateLocalResources,correlateUploads};
  if(typeof module!=='undefined')module.exports=root.CAEClaudeNormalize;
 })(globalThis);

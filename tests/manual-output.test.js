@@ -17,7 +17,7 @@ const {createEnvironment}=require('./manual-fixtures');
  let r=await command('CAE_MANUAL_PREPARE');assert.equal(r.ok,true);assert(r.result.filename.endsWith('.zip'));
  const url=r.result.url;assert.equal((await command('CAE_MANUAL_PREPARE')).result.url,url,'prepare idempotent');
  const zip=new Uint8Array(await (await fetch(url)).arrayBuffer());
- fs.writeFileSync('/tmp/cae-manual-offscreen.zip',zip);
+ fs.writeFileSync(require('./temp-output')('cae-manual-offscreen.zip'),zip);
  // ZIP CRC/UTF-8 and source bytes are additionally checked by Python in packaging.
  assert.equal(new DataView(zip.buffer).getUint32(0,true),0x04034b50);
  assert.equal(listener({target:'cae-manual-output',type:'CAE_MANUAL_PREPARE',jobId:o.requestId},{id:'self',tab:{id:1}},()=>{}),false);
@@ -31,7 +31,7 @@ const {createEnvironment}=require('./manual-fixtures');
  j.package_partial=true;await e.S.put(j);
  const partial=new TextEncoder().encode('PARTIAL EXPORT');await e.S.stage(j,'partial-report',j.prefix+'/export-report.json',new Blob([partial]),{store:false,sha256:e.box.ChatArchiveHash.hex(partial)});
  r=await command('CAE_MANUAL_PREPARE');assert(r.result.filename.includes('-partial.zip'));
- fs.writeFileSync('/tmp/cae-manual-partial.zip',new Uint8Array(await(await fetch(r.result.url)).arrayBuffer()));
+ fs.writeFileSync(require('./temp-output')('cae-manual-partial.zip'),new Uint8Array(await(await fetch(r.result.url)).arrayBuffer()));
  await command('CAE_MANUAL_RELEASE');
  // New job already staged as a single .md. No accidental ZIP wrapping.
  j.id='job-single-output-12345';j.mode='current';j.batch_download=false;j.exportSelection=null;j.staged_bytes=0;j.cancel_requested=false;j.items=[e.chat(1)];await e.S.put(j);

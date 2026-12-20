@@ -22,7 +22,7 @@ function fixtureBackend(durable){
  }};
 }
 (async()=>{
- execFileSync(process.env.PYTHON||'python3',['-I','-m','zipfile','-e',zip,tmp]);
+ require('./run-python')(['-I','-m','zipfile','-e',zip,tmp]);
  const base=json('report.json'),sources=json('sources.json'),projects=json('objects/02-projects.json'),rawMethods=json('objects/03-methods.json'),methods=require('./gem-a4-adapter').methods([rawMethods,structuredClone(rawMethods)]),bytes=fs.readFileSync(path.join(tmp,'objects/01-illustration.jpg'));
  const binary={base64:bytes.toString('base64'),bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
  const responsive=require('./gem-a4-adapter'),alternate=structuredClone(rawMethods);

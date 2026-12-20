@@ -55,6 +55,10 @@ with sync_playwright() as p:
     assert page.evaluate("document.body.scrollHeight<=590")
    else:
     assert page.locator('#syncSection h2').inner_text()=='Chat monitoring' and page.locator('#librarySettings #libraryMonitor').is_visible()
+    assert page.locator('#syncSection #librarySettings').is_visible()
+    assert page.locator('#syncSection #libraryMinutes').input_value()=='5'
+    assert page.locator('#syncSection #sourceHours').input_value()=='6'
+    assert page.locator('#syncApply').evaluate("b=>!!(b.compareDocumentPosition(document.querySelector('#libraryMinutes')) & Node.DOCUMENT_POSITION_PRECEDING)")
     assert page.locator('#fullSettings').is_hidden()
    page.locator('#openTools').click();page.wait_for_function("document.body.dataset.uiView==='tools'")
    assert page.locator('#statusBar #developerMode[role=switch]').is_visible()

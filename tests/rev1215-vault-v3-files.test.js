@@ -108,7 +108,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
  // Independently reopen real admitted GEM-A4 data from disk only.
  const input=root('input'),zip=path.join(__dirname,'fixtures/gem-a4/CAE-GEM-A4.zip');
  assert.equal(createHash('sha256').update(fs.readFileSync(zip)).digest('hex'),'f7c6483ab8e0c7bdb90213ef5fabfd09262fbbddd0354c88812591ef29e22f9a');
- execFileSync(process.env.PYTHON||'python3',['-I','-m','zipfile','-e',zip,input]);
+ require('./run-python')(['-I','-m','zipfile','-e',zip,input]);
  const json=f=>JSON.parse(fs.readFileSync(path.join(input,f),'utf8')),report=json('report.json'),sources=json('sources.json'),projects=json('objects/02-projects.json'),rawMethods=json('objects/03-methods.json'),methods=require('./gem-a4-adapter').methods([rawMethods,structuredClone(rawMethods)]),evidence=json('evidence.json');
  const bytes=fs.readFileSync(path.join(input,'objects/01-illustration.jpg')),binary={base64:bytes.toString('base64'),bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
  const responsive=require('./gem-a4-adapter'),alternate=structuredClone(rawMethods);

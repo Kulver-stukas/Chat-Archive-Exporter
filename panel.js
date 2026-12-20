@@ -16,6 +16,7 @@ function startLegacyPanel() {
   const SURFACE=document.body.dataset.surface||'panel';
   const U=globalThis.CAEUIState;
   const providers=globalThis.ChatArchiveProviders,legacyDescriptor=providers.legacy;
+  const form=U.monitoringForm(document,legacyDescriptor.id,updateSyncApply);
   const legacyVault=ChatArchiveVault;
   const E=globalThis.ChatArchiveExportSelection;
   const selections=U.createSelectionController(chrome.storage.session,message=>log('WARNING: '+message));
@@ -197,7 +198,7 @@ function startLegacyPanel() {
   }
   async function savePreferences(){
     prefs=U.preferences({theme:$('themeSelect').value,autoClosePanel:$('autoClosePanel').checked,
-      widgetEnabled:$('widgetEnabled').checked,monitorOnStart:migrationHeld()?prefs.monitorOnStart:$('libraryMonitorOnStart').checked});
+      widgetEnabled:$('widgetEnabled').checked,monitorOnStart:prefs.monitorOnStart});
     await chrome.storage.local.set({[U.KEY]:prefs});applyPreferences();
     // Visible existing tabs can obtain the optional UI without reloading the site.
     if(prefs.widgetEnabled&&state.tab?.id)chrome.runtime.sendMessage({type:'CAE_UI_SHOW_WIDGET',tabId:state.tab.id}).catch(fail);
@@ -205,7 +206,7 @@ function startLegacyPanel() {
   function applyPreferences(){
     document.documentElement.dataset.theme=prefs.theme;
     $('themeSelect').value=prefs.theme;$('autoClosePanel').checked=prefs.autoClosePanel;
-    $('widgetEnabled').checked=prefs.widgetEnabled;if(!pendingRestore())$('libraryMonitorOnStart').checked=!migrationHeld()&&prefs.monitorOnStart;
+    $('widgetEnabled').checked=prefs.widgetEnabled;if(!pendingRestore()&&!form.dirty())$('libraryMonitorOnStart').checked=!migrationHeld()&&(form.appliedStart()??prefs.monitorOnStart);
     uiRefresh();
   }
   function exportCategoriesSelected(){return EXPORT_FIELDS.some(k=>exportPrefs[k]);}
@@ -979,7 +980,7 @@ function startLegacyPanel() {
   }
   async function startLibrary(){
     if(state.librarySubmitting)return;
-    const scope=state.scope?{...state.scope}:null,tabId=state.tab?.id,dir=state.directory,monitor=$('libraryMonitorOnStart').checked;
+    const scope=state.scope?{...state.scope}:null,tabId=state.tab?.id,dir=state.directory,monitor=form.appliedStart()??prefs.monitorOnStart;
     state.librarySubmitting=true;refreshButtons();
     try{
       if(!scope?.observed||!scope.accountId||!tabId)throw Error('Connect the active ChatGPT workspace first.');
@@ -1621,7 +1622,8 @@ function startLegacyPanel() {
     U.paintMonitorSettings(document,monitorPolicy(),{editable,busy:popupMonitoringApplying||state.busy,enrollmentView:enrollment});
     $('syncApply').textContent=pending?'Apply restored settings':SURFACE==='popup'?'Apply changes':enabled?'Apply changes':'Apply / enable';
     $('syncApply').classList.toggle('required-action',!!pending);
-    $('syncApply').disabled=popupMonitoringApplying||applyingRestored||state.busy||!editable||(!pending&&state.libraryStatusAccount!==state.scope?.accountId)||($('syncEnabled').checked&&!enabled&&!enrollment.configurable)||!(isSyncDirty()||quickLibraryDirty())||(quickLibraryDirty()&&$('libraryMonitor').disabled);
+    $('syncApply').disabled=popupMonitoringApplying||applyingRestored||state.busy||!editable||(!pending&&state.libraryStatusAccount!==state.scope?.accountId)||($('syncEnabled').checked&&!enabled&&!enrollment.configurable)||!(isSyncDirty()||quickLibraryDirty()||form.dirty())||(quickLibraryDirty()&&$('libraryMonitor').disabled);
+    form.controls(popupMonitoringApplying||applyingRestored||state.busy,isSyncDirty()||quickLibraryDirty(),editable&&state.libraryStatusAccount===state.scope?.accountId);
     if(!pending)$('restoreHint').classList.add('hidden');
     $('syncPause').disabled=!editable||(!enabled&&(!state.directory||state.vaultPermission!=='granted'||!state.sync?.startedAt||!enrollment.configurable||enrollment.kind!=='current'));$('syncPause').textContent=enabled?'Pause':'Resume';
     if($('pollingCheckNow'))$('pollingCheckNow').disabled=!editable||!enabled||state.sync?.activeWriter===true||state.sync?.nextAttempt>Date.now()||(Date.now()-(Date.parse(state.sync?.monitoring?.last_complete_chat_scan||'')||0)<60000);
@@ -1631,12 +1633,15 @@ function startLegacyPanel() {
   async function refreshSync(force=false) {
     const workspace=syncWorkspace();
     if(!workspace?.accountId){
-      state.syncLoaded=false;
+      form.reset();state.syncLoaded=false;
       $('syncStatus').textContent='Connect to a verified ChatGPT workspace first.';
       updateSyncApply();return;
     }
     const accountId=workspace.accountId,dir=state.directory,context=contextGeneration;
-    let c;try{c=await syncCommand('CAE_SYNC_STATUS',{accountId});}
+    let c;try{c=await syncCommand('CAE_SYNC_STATUS',{accountId});
+      if(!pendingRestore()&&contextGeneration===context&&syncWorkspace()?.accountId===accountId)
+        await form.load(accountId,prefs.monitorOnStart,()=>contextGeneration===context&&state.directory===dir&&!pendingRestore());
+    }
     catch(e){if(syncWorkspace()?.accountId===accountId){state.syncLoaded=false;$('syncStatus').textContent='Monitoring status unavailable in this browser. Refresh connection status.';updateSyncApply();uiRefresh();}throw e;}
     if(syncWorkspace()?.accountId!==accountId||state.directory!==dir||contextGeneration!==context)return; // Ignore replies from previous tabs/workspaces or roots.
     const preserveEdits=!force&&!migrationHeld()&&state.syncAccountId===accountId&&isSyncDirty();
@@ -1692,7 +1697,7 @@ function startLegacyPanel() {
         await refreshLibraryState(true);
       }
       await refreshSync(true);
-      await persistPortable({chat:syncSaved(),library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:prefs.monitorOnStart},export:exportPrefs}).catch(e=>log('WARNING: Could not save portable settings: '+e.message));
+      await persistPortable({chat:syncSaved(),library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:form.appliedStart()??prefs.monitorOnStart},export:exportPrefs}).catch(e=>log('WARNING: Could not save portable settings: '+e.message));
     }finally{applyingRestored=false;updateSyncApply();}
   }
   let reviewedClaims=null,reviewedBinding=null;
@@ -2371,7 +2376,7 @@ function startLegacyPanel() {
     const account=state.scope?.accountId,dir=state.directory,tabId=state.tab?.id,g=contextGeneration;
     if(!canEditSync(account)||onboardingBlocked()||!state.syncLoaded||state.libraryStatusAccount!==account)throw Error('Verify the current workspace and monitoring status first.');
     const desired={chat:syncForm(),library:{enabled:$('libraryMonitor').checked}};
-    if(!isSyncDirty()&&!quickLibraryDirty())return;
+    if(!isSyncDirty()&&!quickLibraryDirty()&&!form.dirty())return;
     if(quickLibraryDirty()&&$('libraryMonitor').disabled)throw Error('Library monitoring is not available for this workspace.');
     const current=()=>g===contextGeneration&&canEditSync(account)&&state.directory===dir&&state.tab?.id===tabId;
     popupMonitoringApplying=true;updateSyncApply();$('libraryMonitor').disabled=true;
@@ -2380,7 +2385,7 @@ function startLegacyPanel() {
         await verifyMonitoringBinding(dir,account,current);
       }
       if(!current())throw Error('Workspace changed before applying monitoring.');
-      const result=await syncCommand('CAE_ARCHIVE_JOB',{kind:'monitoring',action:'apply',options:{provider:legacyDescriptor.id,account,tabId,display:state.scope.display,identity:state.scope.archiveIdentity||null,desired}});
+      const result=await form.apply({provider:legacyDescriptor.id,account,tabId,display:state.scope.display,identity:state.scope.archiveIdentity||null,desired},current);
       if(!current())return;
       if(result?.schema!=='cae.monitoring-unit.v1')throw Error('Invalid monitoring acknowledgement.');
       await refreshSync(true);await refreshLibraryState();
@@ -2389,11 +2394,11 @@ function startLegacyPanel() {
       if(chat.state!=='effective'){$('syncEnabled').checked=desired.chat.enabled;$('syncScope').value=desired.chat.scope;$('syncEnrollment').value=desired.chat.enrollment;$('syncSources').checked=desired.chat.sources;}
       if(['effective','pending'].includes(library.state))popupLibraryDraft=null;
       else popupLibraryDraft={account,dir,enabled:desired.library.enabled};
-      await persistPortable({chat:syncSaved(),library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:prefs.monitorOnStart},export:exportPrefs}).catch(e=>log('WARNING: Monitoring setting saved locally; portable settings: '+e.message));
-      status(result.status==='complete'?'Monitoring settings applied.':result.status==='pending'?'Monitoring settings accepted; Library baseline pending.':'Monitoring update incomplete. Chat: '+chat.state+(chat.code?' ('+chat.code+')':'')+'. Library: '+library.state+(library.code?' ('+library.code+')':'')+'. Retry unapplied settings.');
+      await persistPortable({chat:syncSaved(),library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:form.appliedStart()??prefs.monitorOnStart},export:exportPrefs}).catch(e=>log('WARNING: Monitoring setting saved locally; portable settings: '+e.message));
+      status(U.monitoringResult(result));
     }finally{popupMonitoringApplying=false;refreshLibraryControls();updateSyncApply();}
   }
-  $('syncApply').addEventListener('click',()=>applyMonitoring().catch(e=>{fail(e);refreshSync(true).catch(()=>{});refreshLibraryState().catch(()=>{});}));
+  $('syncApply').addEventListener('click',()=>applyMonitoring().catch(e=>{fail(e);refreshSync().catch(()=>{});refreshLibraryState().catch(()=>{});}));
   $('pollingDiagnostics')?.addEventListener('click',async()=>{
     const a=state.scope?.accountId,g=contextGeneration;if(!a||!canEditSync(a))return;
     try{let raw=null,code=null;try{raw=await syncCommand('CAE_SYNC_STATUS',{accountId:a});}catch(e){code=connectionCode(e);}
@@ -2650,7 +2655,7 @@ function startLegacyPanel() {
       onboardingAt=0;refreshOnboarding(state.directory,state.scope?.accountId,true).then(()=>Promise.all([refreshSync(true),refreshLibraryState(true)])).catch(()=>{});
     }
   });
-  for(const id of ['themeSelect','autoClosePanel','widgetEnabled','libraryMonitorOnStart'])$(id).addEventListener('change',()=>{if(id==='libraryMonitorOnStart'&&pendingRestore()){updateSyncApply();return;}savePreferences().then(()=>id==='libraryMonitorOnStart'?persistPortable({library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:prefs.monitorOnStart}}):null).catch(fail);});
+  for(const id of ['themeSelect','autoClosePanel','widgetEnabled'])$(id).addEventListener('change',()=>savePreferences().catch(fail));
   for(const id of ['chatContainer','chatArchived','chatProviderState'])$(id)?.addEventListener('change',renderChats);
   for(const id of ['libraryOrigin','libraryMedia','libraryArchiveFilter'])$(id).addEventListener('change',renderLibrary);
   $('keepPanelOpen').addEventListener('change',uiRefresh);

@@ -2,7 +2,6 @@
 // Input integrity only. Product acceptance requires the two independent runs in the matrix.
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
-const { execFileSync } = require('node:child_process');
 const { mkdtempSync, readFileSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
@@ -16,13 +15,12 @@ const json = path => JSON.parse(readFileSync(path, 'utf8'));
 // Never extract an unpinned bundle or run a verifier provided by an arbitrary input.
 assert.equal(sha(zip), 'f7c6483ab8e0c7bdb90213ef5fabfd09262fbbddd0354c88812591ef29e22f9a');
 assert.equal(sha(html), '1deaff8828afe3e99aaf14dba012cedf135e525e21b4a1b9f4085657a694d185');
-const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const dir = mkdtempSync(join(tmpdir(), 'cae-gem-a4-'));
 try {
-  execFileSync(python, ['-I', '-m', 'zipfile', '-e', zip, dir]);
+  require('./run-python')(['-I', '-m', 'zipfile', '-e', zip, dir]);
   const verify = join(dir, 'verify.py');
   assert.equal(sha(verify), '28921c27dee549a8fc6f2867cfcd9926478bcf05f9cc42506115ac85eccbb51a');
-  execFileSync(python, ['-I', verify, html], { stdio: 'inherit' });
+  require('./run-python')(['-I', verify, html], { stdio: 'inherit' });
   const report = json(join(dir, 'report.json'));
   const surfaces = json(join(root, 'surfaces.json'));
   const { evidence, control } = surfaces;

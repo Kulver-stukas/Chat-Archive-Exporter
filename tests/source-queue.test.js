@@ -36,7 +36,7 @@ const M=require('../lib/meta');
  const meta=M.entries({captured_at:'2026-11-09',projects:[raw],projects_complete:true,personalization_requested:false,source_downloads:report},'Work',{layout});
  assert(meta.find(f=>f.path.endsWith('_sources.md')).content.includes('"download_status": "saved"'));
  for(const entry of meta)await writer.add(entry);
- const zip=writer.finish();fs.writeFileSync('/tmp/cae-v014-binary-test.zip',Buffer.from(await zip.arrayBuffer()));
+ const zip=writer.finish();fs.writeFileSync(require('./temp-output')('cae-v014-binary-test.zip'),Buffer.from(await zip.arrayBuffer()));
  const cancelled=await S.run(jobs,{transport,sink:Z.createWriter(),cancelled:()=>true,pause:async()=>{}});
  assert.equal(cancelled.counts.cancelled,4);
  const rate=await S.run(jobs,{transport:{...transport,start:async()=>{const e=Error('Rate limited');e.httpStatus=429;throw e;}},sink:Z.createWriter(),pause:async()=>{}});

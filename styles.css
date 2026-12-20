@@ -148,3 +148,10 @@ body:not([data-developer-mode="on"]) [data-developer-only]{display:none!importan
 /* In the Current selector, global masks occupy layout space instead of intercepting shortcuts. */
 .panel.message-selector-active .current-actions .export-split{flex-wrap:wrap;min-width:0}
 .panel.message-selector-active .export-content-menu{position:static;flex:0 0 100%;width:auto;max-width:none;box-sizing:border-box;margin-top:5px;box-shadow:none}
+
+#syncSection h3{font-size:inherit;margin:12px 0 6px}
+.monitor-rate{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.monitor-rate label.inline-option{margin:0;flex:1 1 145px}
+.monitor-rate select{width:auto;max-width:100%;font:inherit}
+.popup .monitor-rate,#monitorDraftStatus:empty{display:none}
+#syncSection #monitorDraftStatus:not(:empty){display:block;white-space:pre-line}

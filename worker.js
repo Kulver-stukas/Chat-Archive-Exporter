@@ -34,7 +34,7 @@ function caeMessageContext(sender) {
 
 const admitVaultBinding=(fn)=>globalThis.CAEVaultAccess.bindingAdmission(fn);
 const bindingJobActions=new Set(['submit','enable','start','restore','hydrate','refreshOnce','submitArchive','monitor','resume','retry','apply']);
-const bindingWires=new Set(['CAE_MANUAL_QUICK','CAE_MANUAL_SUBMIT','CAE_MANUAL_RETRY','CAE_MANUAL_WAKE','CAE_BACKGROUND_ENABLE','CAE_SNAPSHOT_SUBMIT','CAE_SNAPSHOT_RESUME','CAE_LIBRARY_JOB_START','CAE_LIBRARY_JOB_RESTORE','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_LIBRARY_JOB_REFRESH_ONCE','CAE_LIBRARY_JOB_MONITOR','CAE_LIBRARY_JOB_RESUME','CAE_LIBRARY_JOB_ARCHIVE']);
+const bindingWires=new Set(['CAE_SYNC_ENABLE','CAE_SYNC_RECOVER_CHECKPOINT','CAE_MANUAL_QUICK','CAE_MANUAL_SUBMIT','CAE_MANUAL_RETRY','CAE_MANUAL_WAKE','CAE_BACKGROUND_ENABLE','CAE_SNAPSHOT_SUBMIT','CAE_SNAPSHOT_RESUME','CAE_LIBRARY_JOB_START','CAE_LIBRARY_JOB_RESTORE','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_LIBRARY_JOB_REFRESH_ONCE','CAE_LIBRARY_JOB_MONITOR','CAE_LIBRARY_JOB_RESUME','CAE_LIBRARY_JOB_ARCHIVE']);
 const rootBridgeReason=e=>globalThis.ChatArchiveJobTransport?.bridgeReason?.(e?.bridgeReason)??null;
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const context=caeMessageContext(sender);
@@ -106,21 +106,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     chrome.storage.session.set({['cae.ui.intent.'+sender.tab.windowId]:{providerId:'chatgpt',windowId:sender.tab.windowId,mode:message.mode==='all'?'all':'current',at:Date.now(),nonce:crypto.randomUUID()}}).catch(()=>{});
     opened.then(()=>sendResponse({ok:true}),e=>sendResponse({ok:false,error:e.message}));return true;
   }
-  const commands=new Set(['CAE_SYNC_ENABLE','CAE_SYNC_RECOVER_CHECKPOINT','CAE_SYNC_PAUSE','CAE_SYNC_STATUS','CAE_SYNC_WAKE','CAE_SYNC_HELLO','CAE_SYNC_SIGNAL','CAE_VAULT_READY','CAE_VAULT_DIAGNOSTICS','CAE_ENSURE_TAB']);
+  const commands=new Set(['CAE_SYNC_HELLO','CAE_SYNC_SIGNAL','CAE_VAULT_READY','CAE_VAULT_DIAGNOSTICS','CAE_ENSURE_TAB']);
   if(!commands.has(message?.type))return false;
   // A content script can report activity, never enable sync or change its Vault.
   const signal=['CAE_SYNC_HELLO','CAE_SYNC_SIGNAL'].includes(message.type);
   if(signal ? context!=='chat' : context!=='ui')return false;
   const operation=async()=>{
-    if(message.type==='CAE_SYNC_ENABLE'){
-      const result=await background.command(legacyBackground,'enable',message.options||{});
-      return result;
-    }
-    if(message.type==='CAE_SYNC_RECOVER_CHECKPOINT')return background.command(legacyBackground,'recoverCheckpoint',message.options||{});
-    if(message.type==='CAE_SYNC_PAUSE'){
-      const result=await background.command(legacyBackground,'pause',message.accountId);
-      return result;
-    }
     if(message.type==='CAE_VAULT_READY'){
       await globalThis.ChatArchiveVaultOnboarding?.recover(message.accountId).catch(()=>{});
       const result=await background.command(legacyBackground,'accessReady',message.accountId);
@@ -132,19 +123,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       // Diagnostics are intentionally passive, even if every Vault IPC is stuck.
       return await ChatArchiveVaultDiagnostics.report();
     }
-    if(message.type==='CAE_SYNC_STATUS')return await background.command(legacyBackground,'inspect',message.accountId);
     if(message.type==='CAE_ENSURE_TAB'){
       // Only an extension UI may request a recovery, and the tab-bootstrap
       // module itself enforces the narrow ChatGPT host allowlist.
       if(!Number.isInteger(message.tabId))throw new Error('Invalid tab ID.');
       return await globalThis.ChatArchiveTabBootstrap.ensure(message.tabId,{force:true});
     }
-    if(message.type==='CAE_SYNC_WAKE')return await background.command(legacyBackground,'resume',message.accountId);
     if(!sender.tab)return null;
     if(message.type==='CAE_SYNC_HELLO')return await background.armTab(sender.tab.id);
     return await background.legacySignal(sender.tab.id,message);
   };
-  (['CAE_SYNC_ENABLE','CAE_SYNC_RECOVER_CHECKPOINT'].includes(message.type)?admitVaultBinding(operation):operation()).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code==='VAULT_BUSY'?'VAULT_BUSY':undefined}));return true;
+  operation().then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code==='VAULT_BUSY'?'VAULT_BUSY':undefined}));return true;
 });
 chrome.alarms.onAlarm.addListener(a=>archiveJobs.alarm(a.name).catch(console.warn));
 chrome.downloads.onChanged.addListener(d=>archiveJobs.downloadChanged(d).catch(console.warn));

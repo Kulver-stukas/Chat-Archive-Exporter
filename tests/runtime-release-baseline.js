@@ -10,13 +10,19 @@ const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
  const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),devPaths=scan().sort();
+ const post=require('./fixtures/v0.2.2-rev12.15.1-runtime.json');
+ for(const [p,h] of Object.entries(post.changes)){
+  assert(devPaths.includes(p));assert.notEqual(h.rev1215,h.candidate);
+  assert.equal(sha(p),h.candidate,'Unreviewed .73 delta: '+p);
+ }
+ const prev73=p=>Object.hasOwn(post.changes,p)?post.changes[p].rev1215:sha(p);
  assert.equal(devPaths.length,dev.runtimeCount,'Unexpected rev.12.15 development runtime count');
  for(const [p,h] of Object.entries(dev.changes)){
   assert.notEqual(h.rev1214,h.candidate);
   if(h.candidate===null)assert(!devPaths.includes(p),'Retired runtime path shipped: '+p);
-  else{assert(devPaths.includes(p));assert.equal(sha(p),h.candidate,'Unreviewed rev.12.15 development delta: '+p);}
+  else{assert(devPaths.includes(p));assert.equal(prev73(p),h.candidate,'Unreviewed rev.12.15 development delta: '+p);}
  }
- const devParent=p=>Object.hasOwn(dev.changes,p)?dev.changes[p].rev1214:sha(p);
+ const devParent=p=>Object.hasOwn(dev.changes,p)?dev.changes[p].rev1214:prev73(p);
  const rev1214=require('./fixtures/v0.2.2-rev12.14-runtime.json'),rev1214Paths=[...devPaths.filter(p=>dev.changes[p]?.rev1214!==null),...Object.keys(dev.changes).filter(p=>dev.changes[p].candidate===null)].sort();
  assert.equal(rev1214Paths.length,rev1214.runtimeCount,'Unexpected rev.12.14 runtime count');
  for(const [p,h] of Object.entries(rev1214.changes)){assert.notEqual(h.rev12133,h.candidate);assert(rev1214Paths.includes(p));assert.equal(devParent(p),h.candidate,'Unreviewed rev.12.14 delta: '+p);}

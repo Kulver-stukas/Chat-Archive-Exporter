@@ -32,7 +32,7 @@
   if(surface!=='popup'||$('serviceFooter-settings'))return;
   const heading=$('syncSection')?.querySelector('h2'),library=$('libraryMonitor')?.closest('label');
   if(heading)heading.textContent='Monitoring';
-  if(library)$('syncApply')?.before(library);
+  if(library){library.lastChild.textContent='Monitor new file metadata';$('syncApply')?.before(library);}
   $('librarySettings')?.classList.add('popup-monitor-moved');
   for(const [id,view]of [['fullSettings','settings'],['fullTools','tools'],['fullTrash','trash']]){
    const b=$(id);if(!b)continue;
