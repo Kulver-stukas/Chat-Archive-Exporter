@@ -4,6 +4,13 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ## Current delivery order after .74 · 2026-12-20
 
+.75 implementation is available for [QA-0042](docs/development/QA-0042-Working-Vault.md). Acceptance boxes remain open until field results. Check [Claude API evidence](docs/research/RES-0015-Claude-Working-Vault.md) and [exact recovery](docs/development/HUM-0001-Working-Vault-Recovery.md) separately. Normal saves and background monitoring continue on v2.
+
+- [x] Expose explicit isolated v3 creation, reopen, scoped current-path jobs, bounded inventory, non-destructive retention review and receipt-matched restore in Developer Tools.
+- [x] Accept exact late attachments and explicit user copies. Verify offline reverse lookup for both providers. Preserve original generation bytes.
+- [ ] Confirm versioned Claude compiled HTML and mutable output evidence on live cases. Keep ambiguous VM aliases, incomplete multipart resources and unknown files_v2 shapes unresolved.
+- [ ] Check the historical common-vault-ui-browser.py candidate-binding fixture against current grant and reconnect dialogs. The maintained common-trash-ui-browser.py suite covers granted access and paused history.
+
 - [ ] **.75 · QA-0041** BUG-04 stale permission after pause, BUG-05 resume saved policy on both providers without applying drafts, BUG-03 Tools Back in options. Verify independently in QA-0042, including Claude Library state.
 - [ ] **.75 · Working Vault v3** Complete isolated storage operations, maintenance and portable restore. Verify peer retention, recovery and bounded journal growth (#42). Resolve Claude D1–D8 with explicit evidence limits. Verify late [CSD representation acquisition](docs/specifications/csd-composite-artifacts.md#incremental-artifact-acquisition) without changing prior JSON, including offline readback and retry.
 - [ ] **.76 · Readable Vault v1 + storage acceptance** Integrated Markdown and offline HTML from saved records, protect changed output. Chrome, Edge, Drive, independent installations, large files, interrupted migration, rollback, late links, offline indexes and GEM-A4 on copies.

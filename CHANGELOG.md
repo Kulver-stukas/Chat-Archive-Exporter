@@ -1,3 +1,10 @@
+## 0.2.2.75 · rev.12.15.3 · Working Vault test
+
+- Restore saved monitoring policy on Resume, keep stale paused permission history out of active repair prompts and close the dedicated Tools tab on Back.
+- Add a separate Developer Tools Working Vault for both providers. Save a selected path, check archived generations, inspect retention and restore exact payloads from copies. V2 remains the ordinary destination.
+- Store new binary representations with exact message and branch addresses. Distinguish local copies, Claude uploads, extracted text, current generated outputs and versioned Frame HTML. Recover text only from unambiguous successful publication operations.
+- Verify from checkout with tools/vault-v3-reader.js attachments. No automatic migration, pruning, provider write or new permission. Field tests are tracked in QA-0042.
+
 ## v0.2.2 rev.12.15 (0.2.2.72) - Vault V3 development
 
 - Share monitor execution policy, preserve accepted local work on pause and distinguish effective Chat and Library monitoring.

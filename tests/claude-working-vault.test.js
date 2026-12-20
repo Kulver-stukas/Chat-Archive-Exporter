@@ -63,6 +63,10 @@ global.fetch=async(url,options)=>{
  const output=snap.resources.find(x=>x.resource.representation==='observed_output');
  body='BAD!';await assert.rejects(put(output),/format/);
  raw.updated_at='2026-12-20T11:00:00Z';await assert.rejects(put(output),/revision/);
- await assert.rejects(put(snap.resources.find(x=>x.resource.representation==='original')),/revision/);
+ const original=snap.resources.find(x=>x.resource.representation==='original');
+ await assert.rejects(api.resourceRead(original.resource,scope),/revision/);
+ assert.equal((await put(original)).state,'skipped');
+ assert.equal((await put(snap.resources[0])).state,'skipped');
+ assert.equal(sourceCalls,2);
  console.log('PASS Claude selected replay, original, extracted, output and exact Frame placements');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -34,10 +34,13 @@ const supported=(type,v)=>v===1&&['cae.conversation','cae.conversation.message',
    for(const link of d.relations.filter(x=>x.type==='cae.attachment.placement')){
     const {data,target}=link;
     if(target.kind!=='artifact'||!A.sameIdentity(target.identity,identity)||target.revisionId!==r.revision)continue;
+    const {leaf,variantId,sourceId,resourceId,providerVersion,providerFile,representation}=data;
+    const placement={leaf,variantId,sourceId,resourceId,providerVersion,providerFile};
+    const expectedKey=resourceId&&representation!=='observed_output'?A.digest({target,placement,representation}):A.digest({target,data,sha256:b.sha256});
     const path=g.paths.find(p=>p.leaf===data.leaf);
     const source=doc.elements.find(e=>e.id===target.elementId)?.data.sourceId;
     if(link.version!==1||!path?.items.some(x=>x.elementId===target.elementId&&x.variantId===data.variantId)||
-       source!==data.sourceId||A.digest({target,data,sha256:b.sha256})!==row.identity.artifactId||
+       source!==data.sourceId||expectedKey!==row.identity.artifactId||
        !(await port.resolve(child.record)).complete){
       gaps.push({key:row.key,state:'invalid_placement'});continue;
     }
