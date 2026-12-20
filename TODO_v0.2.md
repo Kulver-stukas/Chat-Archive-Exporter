@@ -2,6 +2,23 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
+## UI review of .72 checked against .73 (9f46851) · 2026-12-20
+
+Planning only. Keep QA-0040 on .73. Reconcile its results before choosing .74 scope. A wired control still needs live verification.
+
+| Priority | Work and acceptance |
+| --- | --- |
+| P0 · #47 #46 | Trace ChatGPT panel.js and Claude ui/provider-shell.js through ui/polling-monitor.js, ui/catalog-monitor.js and ui/snapshot-vault.js to worker.js and lib/archive-jobs.js. Inventory portable restore, manual export, snapshot, monitoring, recovery and Tools. Per action require one command owner, one status model and one renderer across surfaces. Adapters supply data and capabilities only. Inventory every old caller before removal. Keep necessary old messages as translation only. Test old and new entry points for identical scope checks and exactly one job, including retries after worker restart. Preserve queues, original enrollment and Vault binding. |
+| P0 · #36 | .73 stages settings together. Show acknowledged Active/Paused/Pending/Blocked separately from edits. Label Apply by effect, add Discard without worker mutation and retain failed edits. Explain a fixed Scope inline. One primary Library switch with interval. Put the independent after-inventory preference under advanced options and keep it usable while paused. Test all four combinations and concurrent windows. |
+| P0 · #14 #16 | Claude now shows saved project Sources. Check live versus saved coverage, source kind, copy state, verified relative path when available and refresh time. Distinguish empty, partial and unavailable. Qualify monitor.project_sources separately before enabling it. No deletion inference from a partial inventory. |
+| P0 · #41 #46 | Monitor first shows health, Chat controls and active or blocked work. Expose Check now when supported. Collapse completed Manual and Trash rows with expandable operation IDs. Map manual_export, buffer_conflict and unknown codes to readable labels. Keep raw details in diagnostics. P1 conflict count opens scoped affected chats and safe next steps without resolving anything automatically. |
+| P0 · #41 #47 | Keep [Tools specification](docs/development/Tools-UX-spec-073.md) as the control inventory. Organize it into everyday actions, collapsed maintenance, and support with a visible Support report. Gate specialist diagnostics and dangerous operations separately. Enforce mutation gates in the worker. Show v1 migration only with applicable v1 evidence. Reuse the confirmation UI while keeping operation-specific review evidence and invalidation. Diagnostic ZIP optional. |
+| P1 · #50 | Label Vault actions and expose the actual blocking job or permission reason beside disabled controls. Offer explicit pause when applicable. No silent pause. Keep writer, holder and offscreen terminology in details. |
+| P1 · #52 | Widget scripts are registered on both hosts. Verify Claude toggle after binding. Separate local collapse and dismissal from global disable. Add scoped Monitor, Pause/Resume and permission recovery actions. |
+| P2 · #37 #47 | Verify keepPanelOpen and openStableSettings on both providers after connection, tab changes and reconnect. Distinguish intended options-page restrictions from stale disabled states. |
+
+Acceptance across both providers includes popup, panel and options where applicable, keyboard access, narrow and wide layouts, unavailable capabilities, permission loss and stale replies. Test that status refresh never submits a command or replaces a dirty draft. Keep V2 data compatibility independent of UI cleanup.
+
 ## 0.2.2.73 · rev.12.15.1 development
 
 - [x] Review [QA-0039](docs/development/QA-0039-Vault-V3.md) and [RES-0014A/B](docs/research/RES-0014/Results-AB.md). Keep production V2 and the agreed Store milestones.
