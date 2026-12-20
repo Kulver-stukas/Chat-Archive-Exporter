@@ -8,7 +8,7 @@
     },
     "lib/archive-jobs.js": {
       "rev73": "28c1cc8afad78d49663078dd42d0eb7bd9cb38ee35673f3273e8bd2b3e6e7e38",
-      "candidate": "96e7efde6d2f569a0ccd7d00c85ec46359b20993ac4d63c1785261d101b1f0b6"
+      "candidate": "a3365737e63c9874be5480e0dd9369003430a47ab22a88c9617f9fe40fceaaf6"
     },
     "manifest.json": {
       "rev73": "590e91809846ad5d0df13ec5d59904fa7f1fee521ee90c84f899c3334c40a3dd",
@@ -56,7 +56,7 @@
     },
     "worker.js": {
       "rev73": "69926dc62a2a99213c0a50e8dd6d98ea131c0091d047bb216fe6b9587f855db9",
-      "candidate": "37a87564c1a419df5fab11602a5e6ac111b694fbaf4752484642178fd0f33715"
+      "candidate": "86d7ef0a70d19a84a4cb1bd26e0f06350ee340e849b2dbe6080022a4c234bc28"
     }
   }
 }

@@ -10,7 +10,7 @@ importScripts('ui/navigation.js');
 const background=globalThis.CAEBackgroundHostFactory.create({registry:globalThis.ChatArchiveProviders,ports:globalThis.CAEBackgroundServices.createPorts(),getTab:id=>chrome.tabs.get(id)});
 globalThis.CAEBackgroundHost=background;
 const journalMaintenance=globalThis.CAEJournalMaintenance.create({writers:()=>globalThis.ChatArchiveProviders.list().flatMap(d=>{const profile=globalThis.CAEProviderJobProfiles?.[d.id];if(typeof profile?.writer!=='function')return [];const writer=profile.writer();return writer&&typeof writer.journalAccounts==='function'&&typeof writer.compactJournal==='function'?[{provider:d.id,writer}]:[];}),storage:chrome.storage.local,alarms:chrome.alarms});
-const archiveJobs=globalThis.CAEArchiveJobs.create({registry:globalThis.ChatArchiveProviders,background,manual:globalThis.ChatArchiveManualJobs,library:globalThis.ChatArchiveLibraryJobs,snapshot:globalThis.CAEWorkspaceSnapshot,catalog:globalThis.CAECatalogJobs,trash:globalThis.ChatArchiveTrashJobs,store:globalThis.ChatArchiveManualStore,journal:journalMaintenance});
+const archiveJobs=globalThis.CAEArchiveJobs.create({registry:globalThis.ChatArchiveProviders,background,manual:globalThis.ChatArchiveManualJobs,library:globalThis.ChatArchiveLibraryJobs,snapshot:globalThis.CAEWorkspaceSnapshot,catalog:globalThis.CAECatalogJobs,trash:globalThis.ChatArchiveTrashJobs,store:globalThis.ChatArchiveManualStore,journal:journalMaintenance,onboarding:globalThis.ChatArchiveVaultOnboarding});
 globalThis.CAEArchiveJobHost=archiveJobs;
 const capabilityRuntime=globalThis.CAECapabilityRuntime.create({registry:globalThis.ChatArchiveProviders,background});
 const legacyBackground=globalThis.ChatArchiveProviders.legacy.id;
