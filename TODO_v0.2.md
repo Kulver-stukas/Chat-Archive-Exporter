@@ -2,6 +2,14 @@
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
+## Current delivery order after .74 · 2026-12-20
+
+- [ ] **.75 · QA-0041** BUG-04 stale permission after pause, BUG-05 resume saved policy on both providers without applying drafts, BUG-03 Tools Back in options. Verify independently in QA-0042, including Claude Library state.
+- [ ] **.75 · Working Vault v3** Complete isolated storage operations, maintenance and portable restore. Verify peer retention, recovery and bounded journal growth (#42). Resolve Claude D1–D8 with explicit evidence limits. Verify late [CSD representation acquisition](docs/specifications/csd-composite-artifacts.md#incremental-artifact-acquisition) without changing prior JSON, including offline readback and retry.
+- [ ] **.76 · Readable Vault v1 + storage acceptance** Integrated Markdown and offline HTML from saved records, protect changed output. Chrome, Edge, Drive, independent installations, large files, interrupted migration, rollback, late links, offline indexes and GEM-A4 on copies.
+- [ ] **.77 · Common services** Monitoring, Tools, Monitor, localization, controller parity, independent adapter and storage substitution tests.
+- [ ] **.78 · Joint adapter trial** Gemini first, freeze the shared implementation, then Grok in the same build. Compare diffs and repeat affected checks before migration and two-provider RC qualification.
+
 ## UI review of .72 checked against .73 (9f46851) · 2026-12-20
 
 .74 development · QA-0040 BUG-01 and BUG-02 addressed. Verify in [QA-0041](docs/development/QA-0041-Shared-Commands.md). Current main UI callers use scoped archive commands for manual jobs, monitoring, Library, snapshot and recovery. Keep old wire names at worker ingress only. Remaining work includes the provider-specific maintenance handlers, portable restore confirmation and status rendering. A wired control still needs live verification.
@@ -27,15 +35,12 @@ Acceptance across both providers includes popup, panel and options where applica
 - [ ] Retire remaining old UI messages after migration of portable restore, manual and snapshot callers. Consolidate status presentation and remove direct DOM writes in provider shells. Keep storage and queue compatibility until restart and old-client tests pass.
 - [ ] #29 #40 #51 Close Claude D4–D8, exact Frame versions, project-source polling, schedules and agent definitions. #14 #16 Follow up ChatGPT settings, automations and plugin policies. #31 Verify additive representation retrieval on immutable JSON.
 
-## Current work after .72 · 2026-12-20
+## Earlier baseline after .72 · 2026-12-20
 
 Integration baseline **0.2.2.72 / rev.12.15** at `35588ca`, [QA-0039](docs/development/QA-0039-Vault-V3.md). Keep V2 authoritative for existing users. The [delivery plan](docs/development/vault-v3-and-multi-provider-plan.md) supersedes earlier sequencing. Build numbers below are provisional.
 
 - [ ] **[RES-0014](docs/research/RES-0014/README.md)** Continue with C–J and remaining A/B evidence gaps. Review uploads, generated artifacts, personal and project instructions, schedules, skills and agent definitions separately for each provider. Record recovery limits, source evidence, late retrieval and contract gaps. Keep existing release criteria.
 
-- [ ] **.73 · Working Vault v3** Complete remaining storage and recovery checks, peer pins and safe retention. Resolve Claude D1–D8. Implement [incremental artifact acquisition](docs/specifications/csd-composite-artifacts.md#incremental-artifact-acquisition) with verified historical placements, variant checks and a rebuildable reverse index (#26, #31, #40, #49, #51).
-- [ ] **.74 · Readable Vault v1** Integrate separate plain Markdown or offline HTML output through common settings. Protect external changes. Defer imports to 0.3.2.
-- [ ] **.75 · acceptance** Chrome, Edge, Drive and separate installations on copies, scale, offline reconstruction, late links and full GEM-A4. Then Gemini, Grok and rev.13–15 below.
 
 ### Earlier development evidence
 

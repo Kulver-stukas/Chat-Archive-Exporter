@@ -8,7 +8,7 @@ The [mandatory QA handoff rules](QA-operator-and-destructive-scope.md) require a
 |---|---|---|
 | QA-0039 | [Vault V3](QA-0039-Vault-V3.md) | .72 operator PASS S01–S06. Windows follow-up S07. |
 | QA-0040 | [Unified monitoring](QA-0040-Unified-Monitoring.md) | .73 S01–02 FAIL, S03–06 PASS, S07 Windows PASS and Linux CI verified. |
-| QA-0041 | [Shared commands](QA-0041-Shared-Commands.md) | .74 pending independent run. |
+| QA-0041 | [Shared commands](QA-0041-Shared-Commands.md) | .74 S01 and S04 failed, S02–03 and S05–06 passed. Follow up BUG-03–05. |
 | QA-0001 | [QA-0001-MCP-Capability-Test](QA-0001-MCP-Capability-Test.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |
 | QA-0002 | [QA-0002-Native-Side-Panel-Capability](QA-0002-Native-Side-Panel-Capability.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |
 | QA-0003 | [QA-0003-Two-Provider-Functional-Smoke](QA-0003-Two-Provider-Functional-Smoke.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |

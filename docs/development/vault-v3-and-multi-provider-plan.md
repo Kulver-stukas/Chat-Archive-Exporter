@@ -4,17 +4,17 @@
 
 ## Next development checkpoints
 
-Numbers after .72 are planning targets. The tasks below group the engineering requirements later in this document. Corrections can consume extra build numbers. Use the existing GitHub Actions test artifact format on the integration branch.
+The .74 checkpoint is b1e7e8e. Numbers after .74 are planning targets. Work package IDs describe scope and no longer imply execution order. The tasks below group the engineering requirements later in this document. Corrections can consume extra build numbers. Use the existing GitHub Actions test artifact format on the integration branch.
 
 | Target | Work | Evidence needed |
 | --- | --- | --- |
-| .73 | Working Vault v3, Claude D1–D8 and [incremental artifact acquisition](../specifications/csd-composite-artifacts.md#incremental-artifact-acquisition) | Complete storage coverage, safe retention including peer and late-link pins, bounded recovery, exact file and publication identity, old-reader compatibility. |
-| .74 | Integrate Readable Vault v1 into common settings and jobs | Separate folder, clean Obsidian Markdown or static HTML with offline main.html, no second capture, protect changed output. |
-| .75 | Storage acceptance on disposable copies | Chrome and Edge, independent installations and Drive sync, large originals, restart and interrupted migration, GEM-A4, offline index reconstruction. Freeze only after evidence. |
-| .76 onward | Gemini trial, freeze common implementation, then Grok | rev.12.16–17, scoped comparison and substitution tests. Resolve shared gaps separately. |
-| rev.13–15 | Monitoring and lifecycle, common UI and languages, architecture validation | Then qualify M0–M5 and the exact two-provider RC. |
+| .73–.74 delivered | Monitoring, Claude evidence and shared commands | QA-0041 confirmed QA-0040 fixes. S01 and S04 carry forward. V2 remains authoritative. |
+| .75 | Working Vault v3, Claude D1–D8, [incremental artifact acquisition](../specifications/csd-composite-artifacts.md#incremental-artifact-acquisition) | Start with BUG-03–05. Verify isolated capture and recovery, scoped maintenance and restore, immutable late links, old readers, exact identity, peer retention and bounded journal growth. QA-0042. |
+| .76 | Readable Vault v1 and storage acceptance together | Separate protected Obsidian Markdown and offline HTML with main.html from one saved capture. On disposable copies test Chrome, Edge, concurrent installations, Drive sync, large originals, restart, interrupted migration, offline reconstruction, GEM-A4 and rollback. |
+| .77 | Common services and architecture qualification (rev.13–15) | Unify monitoring, maintenance, Tools, Monitor, status, localization and settings. Run independent provider and storage substitution tests before adding adapters. |
+| .78 | Gemini and Grok in one development build (rev.12.16–17) | Verify Gemini, freeze shared code, add Grok and inspect both diffs. Requalify any shared changes. No additional Store provider yet. |
 
-The [architecture roadmap](0.2.2-architecture-completion-roadmap.md) defines the boundaries. This document orders the work and the [backlog](../../TODO_v0.2.md) tracks it. The [release requirements and provider matrix](multi-provider-release-qualification.md) govern promotion. The baseline is [.72 / rev.12.15](QA-0039-Vault-V3.md) at `35588ca`. Subsequent versions are targets until allocated. This plan records no release approval, schema activation or permission change.
+The [architecture roadmap](0.2.2-architecture-completion-roadmap.md) defines the boundaries. This document orders the work and the [backlog](../../TODO_v0.2.md) tracks it. The [release requirements and provider matrix](multi-provider-release-qualification.md) govern promotion. The isolated storage baseline is [.72 / rev.12.15](QA-0039-Vault-V3.md) at `35588ca`. Subsequent versions are targets until allocated. This plan records no release approval, schema activation or permission change.
 
 **13 December · [CSD artifact and conversation graph plan](csd-artifacts-and-conversation-graphs.md).** Define artifact identity and observed topology before the first Current/Download implementation. Require preservation of admitted observations throughout the architecture. Exhaustive discovery, public all-branch export and graph navigation are outside the four-provider release minimum.
 
@@ -34,8 +34,8 @@ The [architecture roadmap](0.2.2-architecture-completion-roadmap.md) defines the
 | [12.13](#provider-contract) | Complete provider boundary across the remaining operations, after the minimal adapter and Current/Download slice in 12.11. | ChatGPT, Claude, isolated test adapter |
 | [12.14](#storage-contract) | Complete storage boundary across remaining archive/maintenance operations; isolate Markdown persistence and qualify recovery/scale. | Vault v2 and an independent test implementation |
 | [12.15](#canonical-storage) | Save, reopen, update and recover canonical CSD records. Rebuild derived indexes offline. | Separate test Vault v3, v2 regression |
-| [12.16 and 12.17](#two-adapter-trials) | Integrate Gemini, freeze the shared implementation, then integrate Grok. Measure which files changed. | Development and QA only |
 | [13–15](#common-services-and-validation) | Complete common monitoring, UI and independent substitution tests. Decide on architecture acceptance. | Both storage versions and supported provider scopes |
+| [12.16 and 12.17](#two-adapter-trials) | Integrate Gemini, freeze the shared implementation, then integrate Grok. Measure which files changed. | Development and QA only |
 | [Migration](#migration-and-activation) | Assess v2, stage v3 separately, reconcile, rehearse activation and rollback. | Disposable copies first, then the qualified migration assistant |
 | [0.2.3](#store-releases) | Qualify ChatGPT and Claude with v3 and Readable Vault v1. Observe upgrades and handle corrections. | Chrome Web Store, existing listing |
 | [0.3.0](#four-provider-qualification) | Verify all ten mandatory rows for each provider on the same package and repeat the migration routes. | Chrome Web Store, same listing |
@@ -43,7 +43,7 @@ The [architecture roadmap](0.2.2-architecture-completion-roadmap.md) defines the
 | [0.3.2](#store-releases) | Editable Vault with local Markdown import and history. | Chrome Web Store, same listing |
 | [0.4.x direction](csd-artifacts-and-conversation-graphs.md#after-the-four-provider-release) | Explore trees, compare variants, link chat families and derive Canvas, per-message exports and provenance-aware research indexes. | Separate Explorer and Research backlog |
 
-The previous schedule put all of #26 after rev.15. Its storage implementation and independent Vault reader now belong to 12.15. Migration design and fixtures start there too. User migration, switching write authority and the production upgrade decision remain after rev.15. The optional GitHub developer snapshot may follow scoped acceptance of the new 12.12 architecture checkpoint; disclose incomplete legacy capabilities. Full capture/job parity remains required before Store release.
+The previous schedule put all of #26 after rev.15. Its storage implementation and independent Vault reader now belong to 12.15. Migration design and fixtures start there too. User migration, switching write authority and the production upgrade decision remain after .78 and requalification. The optional GitHub developer snapshot may follow scoped acceptance of the new 12.12 architecture checkpoint; disclose incomplete legacy capabilities. Full capture/job parity remains required before Store release.
 
 ## Starting evidence
 
@@ -190,7 +190,7 @@ Also run equal remote IDs across providers and workspaces, two tabs switching ac
 
 ## Migration and activation
 
-**#26, #7, #27, #39, #42–44 · implement the assessment and recovery fixtures early. Qualify the user path after rev.15.** A fresh install can create an empty v3 Vault. Existing v2 users may defer and continue supported v2 workflows. An extension update, reconnect, opening Options or discovering an older archive must never start conversion. A v1 source follows the already supported import route on a separate copy before v2 assessment. Do not silently chain conversions.
+**#26, #7, #27, #39, #42–44 · implement the assessment and recovery fixtures early. Qualify the user path after .78 and requalification.** A fresh install can create an empty v3 Vault. Existing v2 users may defer and continue supported v2 workflows. An extension update, reconnect, opening Options or discovering an older archive must never start conversion. A v1 source follows the already supported import route on a separate copy before v2 assessment. Do not silently chain conversions.
 
 ### Migration assistant
 

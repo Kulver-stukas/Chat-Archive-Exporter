@@ -12,3 +12,7 @@
 | S06 | Повторить QA-0040 S03, S05, S06 на синтетических примерах. Проверить интервалы, инструкции и соответствие файлов выбранной ветке. |
 
 Для каждого случая указать PASS, FAIL или BLOCKED, ожидаемый и наблюдаемый результат, число принятых операций и обезличенные ошибки. Непроверенные случаи не считать успешными.
+
+## Operator results · .74
+
+S01 FAIL (BUG-03), S02 PASS, S03 PASS, S04 FAIL (BUG-04 and BUG-05), S05 PASS, S06 PASS including Windows 227/227. Prior BUG-01 and BUG-02 verified fixed. Three manual operations had one ID each. Chat monitoring was restored through Settings. Claude Library desired state remained false. Verify separately before changing it. No production cleanup authorized.
