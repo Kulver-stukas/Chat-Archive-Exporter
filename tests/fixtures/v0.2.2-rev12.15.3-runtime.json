@@ -14,6 +14,10 @@
       "rev74": "af7b76315e8900a6f50e75fe5a360e9c1d28cd6d03a068318e8847496862aa56",
       "candidate": "966de925496d2bce5412a6884f2ccc1def227dadfe84bc5887a9712d888959ab"
     },
+    "lib/manual-jobs.js": {
+      "rev74": "6374c8472840096e25269b68e7a7e531067b2405203c7585b19695e7ab4dac6c",
+      "candidate": "bf89c96da885390496a12f57307a3c29738509a424e127a5618cd2fb60282305"
+    },
     "lib/sync.js": {
       "rev74": "06eb5ea6e55d00e663d5cc4942e8504d0bf6e5483d1d277bbbf7a8ccf949d560",
       "candidate": "c2f0766fad8076578e1a27090a071e854d92d028c979dc7744f30638aa364f5e"
@@ -22,6 +26,14 @@
       "rev74": "5abe0e20ba57ecd899fa15ec83a8eb7df17969ca7a662361404261b6689afe4d",
       "candidate": "c0600ffee67d7f4660307976bb48717789630d797ed8512c82ea71707a5af121"
     },
+    "lib/vault-v3-runtime.js": {
+      "rev74": "2e995eb2cf256f5961a02d325196115ca96b92d800229f14842f7e301eb33e54",
+      "candidate": "a654bbe7a6ca2a052ae5ca3f00519ef135e82d508b8138ed9a3d60b0613cb4da"
+    },
+    "lib/working-vault.js": {
+      "rev74": null,
+      "candidate": "2ba48c33e713bda4dea3b33bbd879605bc4d0e3baac91c637cbb76613f95013a"
+    },
     "manifest.json": {
       "rev74": "3513fc4e1bad0f5c3c36f83c5edbc1a72a98e70c908ff7e73ee2e53088901ca8",
       "candidate": "57b7d804700adc3ded3df54ef9117c3a854188edbd7ca92ed598c17747c5f939"
@@ -29,6 +41,14 @@
     "panel.js": {
       "rev74": "affe38056268f6f6755de6663bcfb1574426ec568dfbb6d27c568b931f8aa0ea",
       "candidate": "bc8f06fdf1e2d42969523ef8ebfaa79712b488ad1f38640d4ff87a0285260541"
+    },
+    "providers/claude/api.js": {
+      "rev74": "f10a06d2ecccc6cbd95a167ceb4cdc688b5c482a5e3bdb97a5b3c6da2b04d5f6",
+      "candidate": "fb4beff830c5c97bffb2068a0fa3a1fce5e0fa6c5da8d0d8e78f057f3230fba3"
+    },
+    "providers/claude/normalize.js": {
+      "rev74": "a7440b694dd7b443e12df9dab40e53c101c2e264f9fff6d11618e036c032ce5a",
+      "candidate": "fb0a260eb24e404ab6fa1d136d6746a7d8b941e8946c1129ddecfd0fe7d84fbc"
     },
     "ui/navigation.js": {
       "rev74": "c9fa40d3d50bb20bc18f6e900617e94f98fcac2b35280ade60860cb4a27b53cb",
@@ -46,9 +66,13 @@
       "rev74": "7454b616b19e2c4ffc9c2e56569ff8e89771c08639fefe21cab87adc1a659d86",
       "candidate": "a3aa8006e4a3b9ce2bdf031a09d3784e37019bcae6d715ce42b04ae41de00f04"
     },
+    "ui/tools-service.js": {
+      "rev74": "0961e1fd69c3401a4f18cddd9bf0a318c7185d4d3360b628ce5a9988f70e8850",
+      "candidate": "8b46f26d6c2f034fc0d576733719c4b8cc3cf60af099b40ecabb7eda413513e5"
+    },
     "worker.js": {
       "rev74": "86d7ef0a70d19a84a4cb1bd26e0f06350ee340e849b2dbe6080022a4c234bc28",
-      "candidate": "a4a725e1d746d4dfe82255b1e5050c15f78b2bd5934ce4b1ae97e040e9937165"
+      "candidate": "78e0b5b1aecffdb4d1a1d24d5907f86ede41c60d90870a7fce1dd7347aeddcb7"
     }
   }
 }

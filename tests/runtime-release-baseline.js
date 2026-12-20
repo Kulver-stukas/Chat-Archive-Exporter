@@ -9,12 +9,13 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),devPaths=scan().sort();
+ const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),runtimePaths=scan().sort();
  const rev75=require('./fixtures/v0.2.2-rev12.15.3-runtime.json');
  for(const [p,h] of Object.entries(rev75.changes)){
-  assert(devPaths.includes(p));assert.notEqual(h.rev74,h.candidate);
+  assert(runtimePaths.includes(p));assert.notEqual(h.rev74,h.candidate);
   assert.equal(sha(p),h.candidate,'Unreviewed .75 delta: '+p);
  }
+ const devPaths=runtimePaths.filter(p=>rev75.changes[p]?.rev74!==null);
  const before75=p=>Object.hasOwn(rev75.changes,p)?rev75.changes[p].rev74:sha(p);
  const rev74=require('./fixtures/v0.2.2-rev12.15.2-runtime.json');
  for(const [p,h] of Object.entries(rev74.changes)){

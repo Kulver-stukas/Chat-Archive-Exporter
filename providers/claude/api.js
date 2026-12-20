@@ -46,7 +46,10 @@
  async function digest(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');}
  async function getChat(item,expected,purpose=null){if(!uuid(item?.id))fail('Invalid conversation ID.');return checked(expected,async s=>{const base=pathFor(s.organizationId),raw=await get(detailPath(base,item.id));if(raw?.uuid!==item.id||raw.is_temporary!==false)fail('Conversation identity changed.','INVALID_RESPONSE');let row=null;try{row=await listEvidence(base,raw);}catch(e){if(propagate(e))throw e;}const c=N.conversation(raw,item.id,s.organizationId,row);
   if(c.projectId){try{const p=await projectDetail(base,c.projectId);if(p?.uuid!==c.projectId)fail('Project identity changed.','INVALID_RESPONSE');c.projectName=N.label(p.name);}catch(e){if(propagate(e))throw e;c.projectName='N/A';c.warnings.push('Project name unavailable; project ID retained.');c.completeness.metadata=false;c.complete=false;}}
-  try{const rows=await wiggle(base,item.id);N.correlateLocalResources(c,rows);c.resources.push(...N.correlateUploads(raw,c,rows));c.resourceInventoryComplete=true;}catch(e){if(propagate(e))throw e;c.resourceInventoryComplete=false;c.resourceReferencesComplete=false;c.completeness.resources=false;c.warnings.push('Conversation file catalog unavailable.');}if(c.resources.length)c.completeness.resources=false;c.complete=Object.values(c.completeness).every(Boolean);if(purpose==='download'||purpose==='archive'){if(purpose==='archive')c.normalizerVersion=root.ChatArchiveProviders?.get('claude')?.dialogueCaptureRevision;if(item.updated!=null)root.ChatArchiveProviderContracts.assertFreshRevision(c,item.updated);return N.observeSelected(raw,c,item.id,expected,purpose);}return c;});}
+  try{const rows=await wiggle(base,item.id);N.correlateLocalResources(c,rows);c.resources.push(...N.correlateUploads(raw,c,rows));c.resourceInventoryComplete=true;}catch(e){if(propagate(e))throw e;c.resourceInventoryComplete=false;c.resourceReferencesComplete=false;c.completeness.resources=false;c.warnings.push('Conversation file catalog unavailable.');}if(c.resources.length)c.completeness.resources=false;c.complete=Object.values(c.completeness).every(Boolean);if(purpose==='download'||purpose==='archive'){if(purpose==='archive')for(const r of c.resources)if(r.observedOutput&&r.placements.filter(p=>p.messageId).length===1){
+   r.representation='observed_output';r.requestable=true;
+  }
+  if(purpose==='archive')c.normalizerVersion=root.ChatArchiveProviders?.get('claude')?.dialogueCaptureRevision;if(item.updated!=null)root.ChatArchiveProviderContracts.assertFreshRevision(c,item.updated);return N.observeSelected(raw,c,item.id,expected,purpose);}return c;});}
  async function readCurrent(item,expected){
   if(!uuid(item?.id))fail('Invalid conversation ID.');
   return checked(expected,async s=>N.current(await get(detailPath(pathFor(s.organizationId),item.id)),item.id,s.organizationId),
@@ -92,13 +95,70 @@
   warnings.push('Partial inventory: project sources, artifact catalogs and discovered chat files.');return {items,complete:false,coverage,warnings:[...new Set(warnings)]};});}
  const CAP=8*1024*1024;
  function encode(bytes){let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s);}
- async function binary(path,size,mime){checkCooldown();if(size===null||size>CAP)fail('Original exceeds the bounded transfer limit or size is unknown.','RESOURCE_LIMIT');const request=()=>fetch(path,{credentials:'include',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});const res=await (diagnostics?diagnostics.http(path,request):request());if(!res.ok)throw httpError(res);const ct=(res.headers.get('content-type')||'').split(';')[0].toLowerCase(),declared=Number(res.headers.get('content-length'));if(res.headers.has('content-length')&&declared!==size)fail('Original size mismatch.','INVALID_RESPONSE');if(ct&&ct!==mime&&ct!=='application/octet-stream'&&ct!=='x-unknown')fail('Original media type mismatch.','INVALID_RESPONSE');const reader=res.body.getReader(),data=new Uint8Array(size);let n=0;try{while(true){const {done,value}=await reader.read();if(done)break;if(n+value.length>size)fail('Original exceeded declared size.','INVALID_RESPONSE');data.set(value,n);n+=value.length;}}finally{await reader.cancel().catch(()=>{});}if(n!==size)fail('Original size mismatch.','INVALID_RESPONSE');if(mime==='image/jpeg'&&!(data[0]===255&&data[1]===216&&data[2]===255)||mime==='image/png'&&!(data[0]===137&&data[1]===80&&data[2]===78&&data[3]===71)||mime==='image/gif'&&String.fromCharCode(...data.subarray(0,3))!=='GIF'||mime==='image/webp'&&String.fromCharCode(...data.subarray(8,12))!=='WEBP')fail('Original signature mismatch.','INVALID_RESPONSE');return data;}
- async function resourceRead(item,expected){return checked(expected,async s=>{const base=pathFor(s.organizationId),fid=item?.fileId;if(!uuid(fid))fail('Invalid file identity.','INVALID_RESPONSE');let bytes,mime,representation;
+ function verifyMedia(data,mime){
+  const has=(...sig)=>sig.every((v,i)=>data[i]===v);
+  const png=has(137,80,78,71,13,10,26,10),pdf=has(37,80,68,70,45);
+  if((mime==='image/png')!==png||(mime==='application/pdf')!==pdf)fail('Original signature mismatch.','INVALID_RESPONSE');
+  if(['text/csv','text/plain','text/markdown'].includes(mime)){
+   let body;try{body=new TextDecoder('utf-8',{fatal:true}).decode(data);}catch{fail('Invalid UTF-8 resource.','INVALID_RESPONSE');}
+   if(body.includes('\x00')||/^\s*(?:<!doctype html|<html[ >])/i.test(body)||mime==='text/csv'&&body&&!/[,;\t]/.test(body))
+    fail('Conflicting text format.','INVALID_RESPONSE');
+  }
+ }
+ async function binary(path,size,mime){checkCooldown();if(size===null||size>CAP)fail('Original exceeds the bounded transfer limit or size is unknown.','RESOURCE_LIMIT');const request=()=>fetch(path,{credentials:'include',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});const res=await (diagnostics?diagnostics.http(path,request):request());if(!res.ok)throw httpError(res);const ct=(res.headers.get('content-type')||'').split(';')[0].toLowerCase(),declared=Number(res.headers.get('content-length'));if(res.headers.has('content-length')&&declared!==size)fail('Original size mismatch.','INVALID_RESPONSE');if(ct&&ct!==mime&&ct!=='application/octet-stream'&&ct!=='x-unknown')fail('Original media type mismatch.','INVALID_RESPONSE');const reader=res.body.getReader(),data=new Uint8Array(size);let n=0;try{while(true){const {done,value}=await reader.read();if(done)break;if(n+value.length>size)fail('Original exceeded declared size.','INVALID_RESPONSE');data.set(value,n);n+=value.length;}}finally{await reader.cancel().catch(()=>{});}if(n!==size)fail('Original size mismatch.','INVALID_RESPONSE');verifyMedia(data,mime);if(mime==='image/jpeg'&&!(data[0]===255&&data[1]===216&&data[2]===255)||mime==='image/png'&&!(data[0]===137&&data[1]===80&&data[2]===78&&data[3]===71)||mime==='image/gif'&&String.fromCharCode(...data.subarray(0,3))!=='GIF'||mime==='image/webp'&&String.fromCharCode(...data.subarray(8,12))!=='WEBP')fail('Original signature mismatch.','INVALID_RESPONSE');return data;}
+ // Versioned HTML is inert archive data. Never forward the temporary
+ // credential, response URLs, or historical viewer state to the worker.
+ async function frameCopy(item,s,c,place){
+  const id=item.fileId,version=item.version;
+  if(!uuid(id)||typeof version!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(version)||
+     !c.messages.some(m=>m.sourceMessageId===place.messageId&&m.structuredBlocks?.some(x=>x.type==='native_document'&&x.providerDocumentId===id&&x.nativeEvidence?.providerRevision===version&&x.observationId===item.observationId)))
+    fail('Publication changed.','ATTACHMENT_CHANGED');
+  checkCooldown();
+  const response=await fetch('/api/frame/'+id+'?org='+s.organizationId+'&ver='+encodeURIComponent(version),
+   {credentials:'include',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000),headers:{'X-Frame-CP':'go','X-Frame-Platform':'web','X-Frame-Surface':'chat'}});
+  if(!response.ok)throw httpError(response);
+  const info=await response.json();
+  if(info.ver!==version||typeof info.assetToken!=='string'||!info.assetToken||info.assetToken.length>16384)
+   fail('Exact Frame version unavailable.','ATTACHMENT_CHANGED');
+  let source;
+  try{source=await fetch('https://'+id+'.frame.claudeusercontent.com/_f/'+version+'/_src/index.html?__frame_t='+encodeURIComponent(info.assetToken),
+   {mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});}
+  catch{fail('Compiled Frame unavailable.','RESOURCE_UNAVAILABLE');}
+  if(!source.ok)throw httpError(source);
+  if(!/^text\/html(?:;|$)/i.test(source.headers.get('content-type')||''))fail('Unexpected Frame format.','INVALID_RESPONSE');
+  const reader=source.body.getReader(),bytes=new Uint8Array(CAP);let count=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;
+   if(count+value.length>CAP)fail('Frame exceeds bounded transfer limit.','RESOURCE_LIMIT');
+   bytes.set(value,count);count+=value.length;
+  }}finally{await reader.cancel().catch(()=>{});}
+  if(!count)fail('Empty Frame.','INVALID_RESPONSE');
+  return bytes.slice(0,count);
+ }
+ async function lateRead(item,s,base){
+  const place=item.placements?.[0];
+  if(!uuid(place?.chatId)||!uuid(place.messageId)||s.currentId!==place.chatId)fail('Conversation changed.','ATTACHMENT_CHANGED');
+  const raw=await get(detailPath(base,place.chatId)),c=N.conversation(raw,place.chatId,s.organizationId);
+  if(raw.is_temporary!==false||raw.uuid!==place.chatId||c.branchNode!==item.leaf||!item.updated||Date.parse(c.updated)!==Date.parse(item.updated))
+   fail('Saved branch or revision changed.','ATTACHMENT_CHANGED');
+  let data,mime;
+  if(item.representation==='compiled_html'){
+   data=await frameCopy(item,s,c,place);mime='text/html';
+  }else{
+   const rows=await wiggle(base,c.id);N.correlateLocalResources(c,rows);
+   const match=rows.find(x=>x.id===item.id&&x.observedOutput),path=match?.components?.[0]?.path;
+   if(!match||!path||match.components.length!==1||path!==item.components?.[0]?.path||match.size!==item.size||match.mime!==item.mime||
+      match.placements.filter(x=>x.messageId).length!==1||!match.placements.some(x=>x.messageId===place.messageId))
+    fail('Output placement changed.','ATTACHMENT_CHANGED');
+   mime=match.mime;data=await binary(base+'/conversations/'+c.id+'/wiggle/download-file?path='+encodeURIComponent(path),match.size,mime);
+  }
+  return {id:item.id,representation:item.representation,mime,bytes:data.length,base64:encode(data)};
+ }
+ async function resourceRead(item,expected){return checked(expected,async s=>{const base=pathFor(s.organizationId),fid=item?.fileId;if(['compiled_html','observed_output'].includes(item?.representation))return lateRead(item,s,base);if(!uuid(fid))fail('Invalid file identity.','INVALID_RESPONSE');let bytes,mime,representation;
   if(item.id==='file:'+fid||item.id==='attachment-text:'+fid){const place=item.placements?.find(x=>uuid(x.chatId)&&uuid(x.messageId)&&(!item.occurrence||x.chatId===item.occurrence.conversationId&&x.messageId===item.occurrence.messageId));if(!place)fail('Attachment placement unavailable.','INVALID_RESPONSE');const raw=await get(detailPath(base,place.chatId));if(raw?.uuid!==place.chatId||raw.is_temporary!==false)fail('Conversation identity changed.','INVALID_RESPONSE');const c=N.conversation(raw,place.chatId,s.organizationId);
   if(item.id==='file:'+fid&&item.representation==='original'&&c.resources.some(r=>r.id===item.id&&!r.requestable)){
    const rows=await wiggle(base,place.chatId);N.correlateLocalResources(c,rows);N.correlateUploads(raw,c,rows);
   }
-  const match=c.resources.find(r=>r.id===item.id&&r.placements.some(p=>p.messageId===place.messageId));if(item.occurrence){const o=item.occurrence;if(o.conversationId!==place.chatId||o.messageId!==place.messageId||o.resourceId!==item.id||o.fileId!==fid)fail('Resource occurrence differs.','ATTACHMENT_CHANGED');root.ChatArchiveProviderContracts.verifyResourceOccurrence(c,o,o);}if(!match?.requestable||match.representation!==item.representation)fail('Resource no longer verified.','INVALID_RESPONSE');if(match.representation==='original'){if(item.size!==match.size||item.mime!==match.mime)fail('Resource metadata changed.','INVALID_RESPONSE');bytes=await binary(base+'/files/'+fid+'/contents',match.size,match.mime);mime=match.mime;representation='original';}else{const f=raw.chat_messages.find(m=>m.uuid===place.messageId)?.attachments?.find(a=>a.id===fid);if(typeof f?.extracted_content!=='string'||(!f.extracted_content.length&&f.file_size!==0))fail('Extracted text unavailable.','INVALID_RESPONSE');bytes=new TextEncoder().encode(f.extracted_content);mime='text/plain';representation='extracted_text';}}
+  const match=c.resources.find(r=>r.id===item.id&&r.placements.some(p=>p.messageId===place.messageId));if(item.occurrence){const o=item.occurrence;if(o.conversationId!==place.chatId||o.messageId!==place.messageId||o.resourceId!==item.id||o.fileId!==fid)fail('Resource occurrence differs.','ATTACHMENT_CHANGED');root.ChatArchiveProviderContracts.verifyResourceOccurrence(c,o,o);}if(!match?.requestable||match.representation!==item.representation)fail('Resource no longer verified.','INVALID_RESPONSE');if(match.representation==='original'){if(item.size!==match.size||item.mime!==match.mime||item.components&&item.components[0]?.path!==match.components?.[0]?.path)fail('Resource metadata changed.','INVALID_RESPONSE');bytes=await binary(base+'/files/'+fid+'/contents',match.size,match.mime);mime=match.mime;representation='original';}else{const f=raw.chat_messages.find(m=>m.uuid===place.messageId)?.attachments?.find(a=>a.id===fid);if(typeof f?.extracted_content!=='string'||(!f.extracted_content.length&&f.file_size!==0))fail('Extracted text unavailable.','INVALID_RESPONSE');bytes=new TextEncoder().encode(f.extracted_content);mime='text/plain';representation='extracted_text';}}
   else if(item.id==='project-doc:'+fid&&uuid(item.projectId)){const rows=await get(base+'/projects/'+item.projectId+'/docs?compact=false');const f=Array.isArray(rows)?rows.find(x=>x.uuid===fid&&x.project_uuid===item.projectId):null;if(!f||typeof f.content!=='string'||(!f.content.length&&f.content_length!==0))fail('Project document content unavailable.','INVALID_RESPONSE');bytes=new TextEncoder().encode(f.content);mime='text/plain';representation='extracted_text';}
   else fail('Original representation unsupported.','INVALID_RESPONSE');if(bytes.length>CAP)fail('Resource exceeds bounded transfer limit.','RESOURCE_LIMIT');return {id:item.id,representation,mime,bytes:bytes.length,base64:encode(bytes)};});}
  root.CAEProviderReadApi={status,getChat,readCurrent,observeConversation,listAll,getWorkspaceSnapshot:snapshot,libraryInventory:inventory,resourceRead};

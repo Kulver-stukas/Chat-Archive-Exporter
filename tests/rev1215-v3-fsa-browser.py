@@ -27,7 +27,7 @@ modules=[
  'lib/export-selection.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js',
  'contracts/artifact-observation.js','lib/conversation-observation.js','lib/csd-artifact.js',
  'lib/archive-job-runtime.js','lib/archive-storage-port.js','lib/markdown-primitives.js','providers/chatgpt/markdown-profile.js','lib/markdown.js',
- 'lib/manual-store.js','lib/readable-vault.js','lib/vault-v3-fsa.js','lib/readable-vault-fsa.js','lib/vault-v3-runtime.js'
+ 'lib/manual-store.js','lib/readable-vault.js','lib/vault-v3-fsa.js','lib/readable-vault-fsa.js','lib/vault-v3-runtime.js','lib/working-vault.js'
 ]
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -129,6 +129,47 @@ try:
         assert(review.references===state.progress.references&&review.targets>0&&!review.deletionAuthorized);
       }
     }""")
+    # Same commands as Developer Tools, with real FSA, file and IDB handles.
+    a.evaluate("""async archives=>{
+      const S=ChatArchiveManualStore,W=CAEWorkingVault,key='cae.tools.developerMode.v1';
+      for(const [provider,record] of Object.entries(archives)){
+        const id=record.artifact.identity,dir=await topDir.getDirectoryHandle('tools-'+provider,{create:true});
+        const handle=crypto.randomUUID(),file=crypto.randomUUID(),writer=access(provider,dir).writer;
+        const o={provider,account:id.workspaceId,tabId:1,handle};
+        window.CAEProviderJobProfiles={[provider]:{writer:()=>writer,storage:()=>writer.storage,wire:{}}};
+        window.ChatArchiveJobTransport={forProvider:()=>({verifyTab:async()=>({scope:{currentId:id.artifactId},rpc:{close(){}}}),readBound:async()=>({result:record.artifact})})};
+        window.ChatArchiveManualJobs={submitTyped:async (job,h)=>{
+          assert(await h.isSameEntry(dir)&&job.identity.workspaceId===id.workspaceId&&job.selection.leaf===record.artifact.content.data.active);
+          return {status:'queued',id:job.requestId};
+        }};
+        const run=(action,x={})=>W.run({...o,action,...x});
+        await S.bind(handle,dir);
+        await chrome.storage.local.set({[key]:false});
+        await run('initialize').then(()=>assert(false),e=>assert(e.message.includes('Developer mode')));
+        await chrome.storage.local.set({[key]:true});
+        o.rootId=(await run('initialize')).rootId;
+        assert((await run('open')).rootId===o.rootId);
+        assert((await run('save')).state==='queued');
+        const port=await runtime.bind(id,access(provider,dir)),base=await port.publish(record);
+        const snap=await run('inspect');assert(snap.state==='verified'&&snap.revision===base.revision);
+        const local=await topDir.getFileHandle('sample.txt',{create:true});await overwrite(topDir,['sample.txt'],'test');
+        await S.bind(file,local);
+        const params={...snap.items[0],chatId:id.artifactId,revision:snap.revision,file};
+        assert((await run('append',params)).state==='saved');
+        assert((await run('append',params)).state==='skipped');
+        assert((await run('inventory')).state==='complete');
+        assert((await run('review')).deletionAuthorized===false);
+        const name=snap.revision+'.csd.json',parts=['.cae','records',CAEArtifactObservation.digest(id),'payloads',name];
+        await topDir.getFileHandle(name,{create:true});await overwrite(topDir,[name],CAECSDArtifact.serialize(record));
+        await S.bind(file,await topDir.getFileHandle(name));
+        await overwrite(dir,parts,'suspect');
+        assert((await run('restore',{file})).status==='recovered');
+        assert((await run('inspect')).revision===snap.revision);
+        await S.clearPayload(handle);await S.clearPayload(file);
+      }
+      delete window.ChatArchiveManualJobs;delete window.ChatArchiveJobTransport;delete window.CAEProviderJobProfiles;
+    }""",archive_fixtures)
+    print('PASS Working Vault Tools commands, OPFS late placement and exact repair on both providers',flush=True)
     # Native IndexedDB structured-clones real directory handles. Stage and
     # receipt survive a fresh page; no provider read is permitted on replay.
     a.evaluate("""async()=>{

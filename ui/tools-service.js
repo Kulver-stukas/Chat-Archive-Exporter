@@ -76,6 +76,81 @@
  }
  root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,downloadBlob,downloadStatus,writerTransactions,trashCommitted,diagnosticDeadline,archiveJobDiagnostics,bindArchiveJobDiagnostics});
 
+ function attachWorkingVault(provider,context){
+  const parent=$('toolsDiagnostics'),store=root.ChatArchiveManualStore;
+  if(!parent||!store||typeof root.showDirectoryPicker!=='function')return;
+  const box=document.createElement('details');
+  const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;box.append(el);return el;};
+  add('summary','Working Vault v3 · test only');
+  add('p','Use a separate empty folder. Normal saves and monitoring stay on v2. Keep this view open until each command returns.');
+  const buttons=[],line=add('p','No test folder selected.');
+  line.setAttribute('role','status');line.style.overflowWrap='anywhere';
+  let binding=null,snapshot=null,busy=false;
+  const choices=add('select','');choices.setAttribute('aria-label','Saved message or available file');choices.style.maxWidth='100%';
+  function reset(){snapshot=null;choices.replaceChildren();choices.hidden=true;}
+  reset();
+  const same=(a,b)=>a?.verified&&b?.verified&&a.tabId===b.tabId&&a.accountId===b.accountId&&a.epoch===b.epoch;
+  function control(action,label,hint){
+   const button=add('button',label);button.type='button';button.title=hint;button.className='small wide';button.dataset.workingVault=action;buttons.push(button);
+   button.addEventListener('click',async()=>{
+    if(busy)return;
+    busy=true;buttons.forEach(b=>b.disabled=true);
+    const c=context(),temp=[];
+    const keep=async h=>{const id=crypto.randomUUID();temp.push(id);await store.bind(id,h);return id;};
+    try{
+     if(!c.verified||document.body.dataset.developerMode!=='on')throw Error('Verify the workspace and enable Developer mode.');
+     const fresh=['initialize','open'].includes(action);
+     if(!fresh&&!same(binding?.context,c))throw Error('Open the test folder for this workspace.');
+     let dir=binding?.dir,file,placement;
+     if(fresh){
+      binding=null;reset();
+      dir=await root.showDirectoryPicker({mode:'readwrite',id:'cae-working-v3'});
+      if(action==='initialize'&&!root.confirm('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?'))return;
+     }
+     if(action==='append'){
+      const choice=choices.selectedOptions[0]?.entry;
+      if(!choice||!snapshot)throw Error('Inspect the saved conversation and select a message or file.');
+      placement={...choice.item,resourceId:choice.id,revision:snapshot.revision,chatId:snapshot.chatId};
+     }
+     if(action==='restore'||action==='append'&&!placement.resourceId){
+      const [selected]=await root.showOpenFilePicker({multiple:false});
+      if(action==='restore'&&!root.confirm('Restore the exact generation from '+selected.name+'? Damaged bytes will be retained.'))return;
+      file=await keep(selected);
+     }
+     if(['save','restore','inspect'].includes(action))reset();
+     const handle=await keep(dir);
+     if(!same(c,context()))throw Error('Workspace changed.');
+     line.textContent='Working…';
+     const response=await chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{
+      provider,account:c.accountId,tabId:c.tabId,action,handle,file,rootId:binding?.rootId,...placement}});
+     if(!same(c,context())){binding=null;reset();throw Error('Workspace changed. Check the original folder.');}
+     if(!response?.ok)throw Error(response?.error||'Working Vault unavailable.');
+     const r=response.result;
+     if(fresh)binding={dir,context:c,rootId:r.rootId};
+     if(action==='inspect'&&r.state==='verified'){
+      snapshot=r;
+      const option=(text,entry)=>{const o=new Option(text);o.entry=entry;choices.add(o);};
+      for(const x of r.resources)option(x.representation+' · '+x.name,x);
+      r.items.forEach((item,i)=>option('Local copy · '+(i+1)+' · '+item.role+' · '+item.sourceId.slice(-8),{item}));
+      choices.hidden=!choices.length;
+     }
+     const {items,resources,chatId,rootId,...info}=r;
+     line.textContent=dir.name+' · '+JSON.stringify(info)+(r.job?' · Check Monitor before inspection.':'')+
+      (items?' · '+items.length+' messages, '+resources.length+' available representations.':'');
+    }catch(e){line.textContent=e.name==='AbortError'?'Cancelled.':e.message;}
+    finally{await Promise.allSettled(temp.map(id=>store.clearPayload(id)));busy=false;buttons.forEach(b=>b.disabled=false);}
+   });
+  }
+  control('initialize','Initialize empty folder','Create an isolated v3 marker in a new, empty test directory.');
+  control('open','Open existing v3','Verify a previously initialized test directory without changing the normal Vault.');
+  control('save','Save current path','Queue a verified capture of the open conversation in the test folder.');
+  control('inspect','Inspect saved path','Verify the saved revision and list message placements and supported files.');
+  control('append','Add selected representation','Fetch a verified file or select a local copy up to 16 MiB. The saved conversation stays unchanged.');
+  control('inventory','Check generations / continue','Verify a bounded batch of generations. Repeat until complete.');
+  control('review','Review retention','Read local job pins and dependencies. No deletion or compaction.');
+  control('restore','Restore exact generation','Select a backup named with its revision and .csd.json. Only existing matching receipts authorize repair.');
+  parent.append(box);
+ }
  function attach({descriptor,context,read,status,readCurrent=null,capabilityServices={}}){
   const history=attachHistory({descriptor,context,status}),journal=root.CAEUIJournalMaintenance?.attach({descriptor,context,status});
   const toggle=$('developerMode');if(!toggle)return;
@@ -83,6 +158,7 @@
   toggle.addEventListener('change',async()=>{changing=true;const value=toggle.checked;toggle.disabled=true;try{await chrome.storage.local.set({[KEY]:value});apply(value);}catch{apply(!value);status('Developer mode preference could not be saved.');}finally{toggle.disabled=false;changing=false;}});
   chrome.storage.onChanged?.addListener((changes,area)=>{if(area==='local'&&Object.hasOwn(changes,KEY))apply(changes[KEY].newValue===true);});
   const provider=descriptor.id;
+  attachWorkingVault(provider,context);
   async function collect(detail){const local=context();const report={schema:'cae.support-report.v1',extensionVersion:chrome.runtime.getManifest().version,provider,capabilities:descriptor.capabilities,exportedAt:new Date().toISOString(),workspaceVerified:local.verified===true,online:navigator.onLine!==false,connectionCode:safeCode(local.connectionCode),bridgeConnected:local.connected===true,vaultBound:local.vaultBound===true,vaultPermission:['granted','prompt','denied'].includes(local.permission)?local.permission:'N/A',monitoring:typeof local.monitoring==='boolean'?local.monitoring:null,diagnosticsAvailable:false};
    const current=()=>{const c=context();return c.accountId===local.accountId&&c.epoch===local.epoch&&c.tabId===local.tabId&&c.verified===local.verified;};
    report.capabilityContract={schema:'cae.capability-report.v1',provider,declaration:descriptor.capabilityDeclaration,effective:null,scope_verified:false,query_error:local.verified?'CAPABILITY_QUERY_UNAVAILABLE':'WORKSPACE_UNVERIFIED'};

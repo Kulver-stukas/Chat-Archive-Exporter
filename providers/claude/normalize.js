@@ -32,6 +32,9 @@
   for(const ref of localRefs.get(c)||[]){const matches=(byPath.get(ref.path)||[]).filter(r=>!ref.attachment.mimeType||!r.mime||ref.attachment.mimeType===r.mime);
    if(matches.length!==1){c.resourceReferencesComplete=false;if(!c.warnings.includes('Local resource reference could not be correlated with scoped inventory.'))c.warnings.push('Local resource reference could not be correlated with scoped inventory.');continue;}
    const r=matches[0];r.origin='generated';if(!r.placements.some(p=>p.messageId===ref.attachment.messageId))r.placements.push({chatId:c.id,messageId:ref.attachment.messageId});ref.attachment.resourceId=r.id;
+   if(ref.verified&&ref.path.startsWith('/mnt/user-data/outputs/')&&Number.isSafeInteger(r.size)&&r.size>=0&&['image/png','application/pdf','text/csv','text/plain','text/markdown'].includes(r.mime)){
+    r.observedOutput=true;
+   }
   }
   localRefs.delete(c);
  }
@@ -52,6 +55,8 @@
    paths.set(f.path,paths.has(f.path)?null:{m,f});
    ids.set(f.file_uuid,(ids.get(f.file_uuid)||0)+1);
   }
+  const counts=new Map();
+  for(const row of rows)for(const x of row.components||[])counts.set(x.path,(counts.get(x.path)||0)+1);
   const occurrences=new Map(c.resources.flatMap(r=>r.placements.map(p=>[p.messageId+'|'+r.id,r])));
   function unresolved(){
    c.resourceReferencesComplete=false;c.completeness.resources=false;
@@ -62,7 +67,7 @@
    const parts=row.components,path=parts?.[0]?.path;
    if(!path?.startsWith('/mnt/user-data/uploads/')||row.placements.some(p=>p.messageId)){kept.push(row);continue;}
    const link=paths.get(path);
-   if(parts.length!==1||!link||link.m.sender!=='human'||!uuid(link.f.file_uuid)||ids.get(link.f.file_uuid)!==1){
+   if(parts.length!==1||counts.get(path)!==1||!link||link.m.sender!=='human'||!uuid(link.f.file_uuid)||ids.get(link.f.file_uuid)!==1){
     unresolved();kept.push(row);continue;
    }
    const {m,f}=link;
@@ -72,7 +77,7 @@
     unresolved();kept.push(row);continue;
    }
    if(!r.requestable&&f.file_kind==='blob'&&f.original_asset==null&&nonnegative(row.size)!==null&&typeof row.mime==='string'&&/^[a-z0-9.+_-]+\/[a-z0-9.+_-]+$/i.test(row.mime)){
-    Object.assign(r,{size:row.size,mime:row.mime,representation:'original',requestable:true});
+    Object.assign(r,{size:row.size,mime:row.mime,components:row.components,representation:'original',requestable:true});
     for(const msg of c.messages)for(const a of msg.attachments||[])if(a.resourceId===r.id&&a.messageId===m.uuid){
      a.sizeBytes=r.size;a.mimeType=r.mime;a.mediaClass=r.mime.startsWith('image/')?'image':'file';
     }
@@ -92,6 +97,32 @@
   const pairedResult=b=>{const t=toolIndex.get(b.id),r=resultIndex.get(b.id);return t?.part===b&&r&&r.index>t.index&&r.part.is_error===false?r.part:null;};
   const token=x=>typeof x==='string'&&x.length>0&&x.length<=512&&!/[\x00-\x1f\x7f]/.test(x);
   const publicationEvidence=b=>{if(b?.type!=='tool_use'||b.name!=='Artifact'||!['publish','edit'].includes(b.input?.action))return null;const v=pairedResult(b)?.structured_content;return v&&token(v.artifact_id)&&token(v.version)?v:null;};
+  // Branch-local publication replay. A path is not an artifact ID.
+  // Admit only a completed creation followed by an explicit publication.
+  const buffers=new Map(),published=new Map(),versions=new Set();
+  const output=x=>localPath(x)&&x.startsWith('/mnt/user-data/outputs/');
+  const replay=(b,v)=>{
+   const i=b.input,path=i.file_path,k=JSON.stringify([v.artifact_id,v.version]);
+   const previous=published.get(v.artifact_id);published.delete(v.artifact_id);
+   if(versions.has(k)||!output(path))return null;
+   versions.add(k);
+   const buffer=buffers.get(path);buffers.delete(path);
+   if(!buffer||buffer.until>=toolIndex.get(b.id).index)return null;
+   let text=buffer.text;
+   if(i.action==='edit'){
+    if(previous!==buffer||!Array.isArray(i.edits)||!i.edits.length||i.edits.length>128)return null;
+    for(const e of i.edits){
+     if(typeof e?.old_str!=='string'||!e.old_str||typeof e.new_str!=='string')return null;
+     const at=text.indexOf(e.old_str);
+     if(at<0||at!==text.lastIndexOf(e.old_str))return null;
+     text=text.slice(0,at)+e.new_str+text.slice(at+e.old_str.length);
+     if(text.length>1000000)return null;
+    }
+   }else if(buffer.bound)return null;
+   const next={text,bound:true,until:resultIndex.get(b.id).index};
+   buffers.set(path,next);published.set(v.artifact_id,next);
+   return text;
+  };
   const memoryTools=new Set(branch.flatMap(m=>Array.isArray(m.content)?m.content:[]).filter(b=>b?.type==='tool_use'&&['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)).map(b=>b.id));
   const emit=(m,role,content,id,extra={})=>messages.push({id,sourceMessageId:m.uuid,parentId:m.parent_message_uuid,role,content,time:m.created_at,model:role==='user'?'':str(raw.model),...extra});
   for(const m of branch){if(!['human','assistant'].includes(m.sender)){warn('Unknown sender; message content unavailable.','conversation');continue;}const role=m.sender==='human'?'user':'assistant';if(m.truncated||m.sender==='assistant'&&!['end_turn','stop_sequence'].includes(m.stop_reason))warn('One or more responses ended before a complete answer was available.','conversation');
@@ -114,13 +145,22 @@
    for(const [i,b] of parts.entries()){if(!b||typeof b!=='object'||excludedPart(b)){fragment(b,i,'invalid_part');continue;}if(b.type==='text'){textPart(b,[i]);if(Array.isArray(b.citations)&&b.citations.length){const refs=b.citations.map(c=>{const u=c?.url||c?.source?.url;return typeof u==='string'&&/^https?:\/\//i.test(u)&&!/[\s<>]/.test(u)&&!/[?&](?:token|sig|signature|access_token|x-amz-[^=]+|x-goog-[^=]+)=/i.test(u)?u:null;}).filter(Boolean);if(refs.length)add('Sources:\n'+[...new Set(refs)].map(u=>'- <'+u+'>').join('\n'));if(refs.length!==b.citations.length)warn('One or more citation targets unavailable.');}}
     else if(b.type==='thinking'||b.type==='redacted_thinking'){flush();const summaries=Array.isArray(b.summaries)?b.summaries.map(s=>str(s?.summary)).filter(Boolean):[];const t=summaries.length?'Provider-supplied thinking summary:\n'+summaries.join('\n\n'):'Thinking text unavailable / redacted.';emit(m,'thinking',t,m.uuid+'_thinking_'+n++);}
     else if(b.type==='tool_use'||b.type==='tool_result'){if(['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)||memoryTools.has(b.tool_use_id)){excluded.add('memory_tool_payloads');continue;}const input=b.input;
-     // RES-0006A: exact publish/edit result provides identity and opaque
-     // revision. Body acquisition is intentionally a stub for this shape.
+     if(b.type==='tool_use'&&b.name==='create_file'&&output(input?.path)){
+      buffers.delete(input.path);
+      if(role==='assistant'&&pairedResult(b)&&typeof input.file_text==='string'&&input.file_text.length<=1000000)
+       buffers.set(input.path,{text:input.file_text,until:resultIndex.get(b.id).index});
+     }else if(b.type==='tool_use'&&b.name!=='Artifact'&&b.name!=='present_files'){
+      // Unknown mutators, including shell commands, invalidate replay.
+      buffers.clear();published.clear();
+     }
      if(b.type==='tool_use'&&b.name==='Artifact'&&input&&['publish','edit'].includes(input.action)){
       const v=publicationEvidence(b);
-      if(!v){warn('Artifact publication has no uniquely paired successful identity and version.');continue;}
-      // The structured publication is observed; it does not authorize reading
-      // arbitrary tool input, local paths, or a current viewer as this revision.
+      if(!v){if(resultIndex.get(b.id)?.part.is_error!==true){buffers.clear();published.clear();}warn('Artifact publication has no uniquely paired successful identity and version.');continue;}
+      const text=role==='assistant'?replay(b,v):null;
+      if(text!==null){
+       add(text,{type:'native_document',kind:'artifact',providerDocumentId:v.artifact_id,title:'Artifact',format:/\.md$/i.test(input.file_path)?'markdown':'text',text,observationId:b.id,nativeEvidence:{providerRevision:v.version,representation:'reconstructed_text',original:'not_requested',reason:null}});
+       artifacts.delete(v.artifact_id);continue;
+      }
       add(F().NATIVE_DOCUMENT_NOTICE,{type:'native_document',kind:'artifact',providerDocumentId:v.artifact_id,title:'Artifact',format:'text',text:null,observationId:b.id,nativeEvidence:{providerRevision:v.version,representation:'metadata_only',original:'not_implemented',reason:'RETRIEVAL_NOT_IMPLEMENTED'}});
       artifacts.delete(v.artifact_id);warnings.add('Artifact publication observed; exact-version body acquisition not implemented.');
      }
@@ -129,7 +169,7 @@
       const owner=toolIndex.get(b.tool_use_id)?.part;
       if(publicationEvidence(owner)&&pairedResult(owner)===b&&(!Array.isArray(b.content)||!b.content.length))continue;
       const items=Array.isArray(b.content)?b.content:[],locals=items.filter(x=>x?.type==='local_resource');
-      if(locals.length&&b.is_error!==true){for(const x of locals){if(refs.length>=5000||!localPath(x.file_path)||typeof x.name!=='string'||!x.name.trim()||x.name.length>300){warn('Invalid local resource reference.');continue;}const mime=typeof x.mime_type==='string'&&/^[a-z0-9.+_-]+\/[a-z0-9.+_-]+$/i.test(x.mime_type)?x.mime_type:null;const attachment={key:m.uuid+'_local_'+localAttachments.length,messageId:m.uuid,origin:'generated',name:label(x.name),fileId:null,sizeBytes:null,mimeType:mime,mediaClass:mime?.startsWith('image/')?'image':'file',resourceId:null,relationship:'conversation_local_resource'};localAttachments.push(attachment);refs.push({path:x.file_path,attachment});}
+      if(locals.length&&b.is_error!==true){for(const x of locals){if(refs.length>=5000||!localPath(x.file_path)||typeof x.name!=='string'||!x.name.trim()||x.name.length>300){warn('Invalid local resource reference.');continue;}const mime=typeof x.mime_type==='string'&&/^[a-z0-9.+_-]+\/[a-z0-9.+_-]+$/i.test(x.mime_type)?x.mime_type:null;const attachment={key:m.uuid+'_local_'+localAttachments.length,messageId:m.uuid,origin:'generated',name:label(x.name),fileId:null,sizeBytes:null,mimeType:mime,mediaClass:mime?.startsWith('image/')?'image':'file',resourceId:null,relationship:'conversation_local_resource'};localAttachments.push(attachment);refs.push({path:x.file_path,attachment,verified:owner?.name==='present_files'&&pairedResult(owner)===b});}
        warnings.add('Local resource references observed; original bytes not verified.');if(items.some(x=>!['local_resource','text'].includes(x?.type)))warn('Unrecognized tool result content.');
       }else if(items.length&&items.every(x=>x?.type==='text'))warnings.add('Text-only tool result omitted; no resource reference observed in that result.');else warn('Tool result omitted: no verified user-visible textual representation.');
      }}}
