@@ -33,7 +33,7 @@ fixture=r'''provider=>{
    }
   }
   if(!old&&(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='manual'&&m.action==='catalog')){const response=await send(m);for(const [id,r] of Object.entries(ledger.chats)){response.result.chats[id]={title:r.title,projectId:r.project_id||'',archived:false,updated:r.updated,deleted:!!r.deleted_observed_at,localRestore:!!r.local_restore_at};}return response;}
-  if(!old&&(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitor'&&m.action==='inspect'))return {ok:true,result:{enabled:true,status:'idle',alarmArmed:true,enrollment:'all',queue:0,counts:{saved:20,conflict:28},resourceConflicts:0,activeCaptureConflicts:0}};
+  if(!old&&(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitor'&&m.action==='inspect'))return {ok:true,result:{enabled:true,status:'idle',alarmArmed:true,enrollment:'all',queue:0,counts:{saved:20,conflict:28},resourceConflicts:0,activeCaptureConflicts:0,...window.accessProbe}};
   return send(m);
  };
 }'''
@@ -146,6 +146,16 @@ with sync_playwright() as p:
    page.wait_for_function("document.querySelector('#vaultBadge').textContent.includes('confirmation required here')")
    page.evaluate("readbackReady()")
    page.wait_for_function("document.querySelector('#vaultBadge').textContent.endsWith(' - connected') && document.querySelector('#headerReconnect').classList.contains('hidden')")
+   if provider=='claude' and surface=='panel':
+    # QA-0041 BUG-04. Only the enabled monitor should request repair.
+    page.evaluate("""()=>{window.probeMonitor=enabled=>{
+      window.accessProbe={enabled,status:enabled?'waiting':'paused',alarmArmed:enabled,lastCode:'VAULT_PERMISSION_REQUIRED',access:{worker:'prompt',offscreen:'granted'}};
+      chrome.storage.onChanged.fire({['cae.background-monitor.v1.'+JSON.stringify(['claude',mock.scope.accountId])]:{}},'local');
+    };probeMonitor(true)}""")
+    page.wait_for_function("document.querySelector('#vaultBadge').textContent.includes('background access needs repair')")
+    page.evaluate("probeMonitor(false)")
+    page.wait_for_function("document.querySelector('#vaultBadge').textContent.endsWith(' - connected') && document.querySelector('#headerReconnect').classList.contains('hidden')")
+    print('PASS: Claude paused permission history with a granted Vault',flush=True)
    page.evaluate("readbackLost()")
    page.wait_for_function("document.querySelector('#vaultBadge').textContent.includes('confirmation required here') && document.querySelector('#headerReconnect').textContent==='Reconnect Vault'")
    # A disconnected workspace reaches a terminal no-Vault state. Old lists,
