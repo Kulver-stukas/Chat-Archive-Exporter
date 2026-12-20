@@ -33,8 +33,8 @@ function caeMessageContext(sender) {
 }
 
 const admitVaultBinding=(fn)=>globalThis.CAEVaultAccess.bindingAdmission(fn);
-const bindingJobActions=new Set(['submit','enable','start','restore','hydrate','refreshOnce','submitArchive','monitor','resume','retry','apply']);
-const bindingWires=new Set(['CAE_SYNC_ENABLE','CAE_SYNC_RECOVER_CHECKPOINT','CAE_MANUAL_QUICK','CAE_MANUAL_SUBMIT','CAE_MANUAL_RETRY','CAE_MANUAL_WAKE','CAE_BACKGROUND_ENABLE','CAE_SNAPSHOT_SUBMIT','CAE_SNAPSHOT_RESUME','CAE_LIBRARY_JOB_START','CAE_LIBRARY_JOB_RESTORE','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_LIBRARY_JOB_REFRESH_ONCE','CAE_LIBRARY_JOB_MONITOR','CAE_LIBRARY_JOB_RESUME','CAE_LIBRARY_JOB_ARCHIVE']);
+const bindingJobActions=new Set(['recoverCheckpoint','submit','enable','start','restore','hydrate','refreshOnce','submitArchive','monitor','resume','retry','apply']);
+const bindingWires=new Set(['CAE_TRASH_SUBMIT','CAE_SYNC_ENABLE','CAE_SYNC_RECOVER_CHECKPOINT','CAE_MANUAL_QUICK','CAE_MANUAL_SUBMIT','CAE_MANUAL_RETRY','CAE_MANUAL_WAKE','CAE_BACKGROUND_ENABLE','CAE_SNAPSHOT_SUBMIT','CAE_SNAPSHOT_RESUME','CAE_LIBRARY_JOB_START','CAE_LIBRARY_JOB_RESTORE','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_LIBRARY_JOB_REFRESH_ONCE','CAE_LIBRARY_JOB_MONITOR','CAE_LIBRARY_JOB_RESUME','CAE_LIBRARY_JOB_ARCHIVE']);
 const rootBridgeReason=e=>globalThis.ChatArchiveJobTransport?.bridgeReason?.(e?.bridgeReason)??null;
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const context=caeMessageContext(sender);
@@ -91,13 +91,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     Promise.resolve().then(run).then(result=>sendResponse({ok:true,result}),
       e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code==='VAULT_BUSY'?'VAULT_BUSY':undefined}));return true;
   }
-  if(message?.type?.startsWith('CAE_TRASH_')){
-    if(context!=='ui')return false;
-    const J=globalThis.ChatArchiveTrashJobs;
-    const commands={CAE_TRASH_SUBMIT:()=>J.submit(message.options),CAE_TRASH_STATUS:()=>J.inspect(message.accountId),CAE_TRASH_CANCEL:()=>J.cancel(message.accountId,message.jobId),CAE_TRASH_WAKE:()=>J.startup()};
-    const fn=commands[message.type];if(!fn)return false;
-    Promise.resolve().then(()=>message.type==='CAE_TRASH_SUBMIT'?admitVaultBinding(fn):fn()).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code}));return true;
-  }
   if (message?.type === 'CAE_OPEN_PANEL') {
     if(context!=='chat')return false;
     const tabId=sender.tab?.id;
@@ -106,19 +99,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     chrome.storage.session.set({['cae.ui.intent.'+sender.tab.windowId]:{providerId:'chatgpt',windowId:sender.tab.windowId,mode:message.mode==='all'?'all':'current',at:Date.now(),nonce:crypto.randomUUID()}}).catch(()=>{});
     opened.then(()=>sendResponse({ok:true}),e=>sendResponse({ok:false,error:e.message}));return true;
   }
-  const commands=new Set(['CAE_SYNC_HELLO','CAE_SYNC_SIGNAL','CAE_VAULT_READY','CAE_VAULT_DIAGNOSTICS','CAE_ENSURE_TAB']);
+  const commands=new Set(['CAE_SYNC_HELLO','CAE_SYNC_SIGNAL','CAE_VAULT_DIAGNOSTICS','CAE_ENSURE_TAB']);
   if(!commands.has(message?.type))return false;
   // A content script can report activity, never enable sync or change its Vault.
   const signal=['CAE_SYNC_HELLO','CAE_SYNC_SIGNAL'].includes(message.type);
   if(signal ? context!=='chat' : context!=='ui')return false;
   const operation=async()=>{
-    if(message.type==='CAE_VAULT_READY'){
-      await globalThis.ChatArchiveVaultOnboarding?.recover(message.accountId).catch(()=>{});
-      const result=await background.command(legacyBackground,'accessReady',message.accountId);
-      await ChatArchiveManualJobs.resume(message.accountId);
-      await globalThis.ChatArchiveTrashJobs?.startup().catch(()=>{});
-      return result;
-    }
     if(message.type==='CAE_VAULT_DIAGNOSTICS'){
       // Diagnostics are intentionally passive, even if every Vault IPC is stuck.
       return await ChatArchiveVaultDiagnostics.report();

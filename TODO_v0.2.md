@@ -4,7 +4,7 @@ The v0.1 maintenance line is frozen. Apply subsequent fixes and provider archite
 
 ## UI review of .72 checked against .73 (9f46851) · 2026-12-20
 
-Planning only. Keep QA-0040 on .73. Reconcile its results before choosing .74 scope. A wired control still needs live verification.
+.74 development · QA-0040 BUG-01 and BUG-02 addressed. Verify in [QA-0041](docs/development/QA-0041-Shared-Commands.md). Current main UI callers use scoped archive commands for manual jobs, monitoring, Library, snapshot and recovery. Keep old wire names at worker ingress only. Remaining work includes the provider-specific maintenance handlers, portable restore confirmation and status rendering. A wired control still needs live verification.
 
 | Priority | Work and acceptance |
 | --- | --- |

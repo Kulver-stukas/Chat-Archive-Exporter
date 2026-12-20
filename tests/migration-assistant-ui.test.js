@@ -41,9 +41,10 @@ const exercise=async function exercise(MF,code,read){
       "const ChatArchiveVaultImport={plan:async(_d,opts)=>{calls.push(['plan']);ctrl.planCount++;await ctrl.onPlan?.(opts);opts.check();return clone(plans.shift()||plans.at(-1)||ctrl.lastPlan);}};"+
       "const ChatArchiveVault={hasPermission:async()=>true,inspectMaintenanceClaims:async()=>ctrl.maint?[{}]:[]};"+
       "const ChatArchiveManualStore={bind:async(id,d)=>calls.push(['bind',id,d])};"+
+      "const archiveCommand=(kind,action,extra)=>syncCommand(kind+'.'+action,extra);"+
       "const syncCommand=async(type,extra)=>{calls.push([type,extra]);if(type==='CAE_ONBOARDING_BEGIN'){await ctrl.hold();if(ctrl.beginError)throw Error(ctrl.beginError);o={...o,session:true,phase:'review'};return o;}"+
-      "if(type==='CAE_SYNC_STATUS')return {enabled:ctrl.localBusy};if(type==='CAE_LIBRARY_JOB_STATUS')return {enabled:false,job:{active:false}};if(type==='CAE_MANUAL_STATUS')return manualJob;"+
-      "if(type==='CAE_MANUAL_SUBMIT')return {id:'migration-job-1',mode:'migration',accountId:account,active:true,status:'running',migration:{done:0,total:73,counts:{}}};throw Error('unexpected command '+type);};"+
+      "if(type==='monitor.inspect')return {enabled:ctrl.localBusy};if(type==='library.inspect')return {enabled:false,job:{active:false}};if(type==='manual.inspect')return manualJob;"+
+      "if(type==='manual.submit')return {id:'migration-job-1',mode:'migration',accountId:account,active:true,status:'running',migration:{done:0,total:73,counts:{}}};throw Error('unexpected command '+type);};"+
       code+"\nreturn {state,refreshLegacyButtons,startLegacyReview,openMigrationAssistant,legacyReady,legacyStage,route,showManual,getView:()=>uiView,setOnboarding:x=>{o=x;refreshLegacyButtons();},switchTab:()=>{contextGeneration++;state.tab={id:2};refreshLegacyButtons();},setSurface:x=>SURFACE=x, setIntent:x=>{legacyIntent=x;refreshLegacyButtons();},getPlan:()=>legacyPlan};");
     ctrl.lastPlan=sample();
     const api=fixture(node,MF,dir,account,ctrl,calls,errors,plans,clone,code);
@@ -52,7 +53,7 @@ const exercise=async function exercise(MF,code,read){
   }
   const shown=(h,id)=>!h.node(id).classList.contains('hidden');
   const confirm=async h=>{h.node('legacyImportConfirmed').checked=true;await h.node('legacyImportConfirmed').fire('change');};
-  const submitted=h=>h.calls.filter(x=>x[0]==='CAE_MANUAL_SUBMIT');
+  const submitted=h=>h.calls.filter(x=>x[0]==='manual.submit');
   let h=harness();
   assert.equal(h.api.legacyStage(),'review');assert(shown(h,'reviewLegacyImport'));assert(!shown(h,'migrationImportStep'));
   await h.api.startLegacyReview();
@@ -74,7 +75,7 @@ const exercise=async function exercise(MF,code,read){
   release();await pending;
   assert.equal(h.api.legacyStage(),'ready');assert.equal(h.ctrl.planCount,2);
   assert(!h.node('startLegacyImport').disabled&&shown(h,'migrationImportStep'));
-  assert(h.calls.findIndex(x=>x[0]==='CAE_ONBOARDING_BEGIN')<h.calls.findIndex(x=>x[0]==='CAE_SYNC_STATUS'));
+  assert(h.calls.findIndex(x=>x[0]==='CAE_ONBOARDING_BEGIN')<h.calls.findIndex(x=>x[0]==='monitor.inspect'));
   await h.node('startLegacyImport').fire('click');
   assert.equal(submitted(h).length,1);
   assert.equal(submitted(h)[0][1].options.confirmLegacy,true);

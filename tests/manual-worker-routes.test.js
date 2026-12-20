@@ -21,3 +21,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  await Promise.resolve();assert(called.some(([k])=>k==='tick'));assert(called.some(([k])=>k==='snapshot-tick'));assert(called.some(([k,a])=>k==='downloadChanged'&&a.id===4));
  console.log('PASS: UI-only manual controls, content quick-save cannot spoof tab/workspace, alarm/download event routing');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Current surfaces must never issue a parallel legacy operation.
+for(const path of ['panel.js','ui/provider-shell.js','ui/polling-monitor.js','ui/catalog-monitor.js','ui/snapshot-vault.js']){
+ const source=fs.readFileSync(__dirname+'/../'+path,'utf8');
+ assert.doesNotMatch(source,/['"]CAE_(?:(?:MANUAL|SNAPSHOT|SYNC|LIBRARY_JOB|BACKGROUND|TRASH)_[A-Z_]+|VAULT_(?:ACCESS_)?READY)['"]/,path);
+}

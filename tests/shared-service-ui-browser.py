@@ -8,7 +8,7 @@ root=Path(__file__).resolve().parents[1]
 claude=next(ast.literal_eval(n.value) for n in ast.parse((root/'tests/shared-archive-ui-browser.py').read_text()).body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='mock' for t in n.targets))
 manifest=json.loads((root/'manifest.json').read_text())
 version='v'+manifest['version_name']+' ('+manifest['version']+')'
-patch=r'''(()=>{let state={enabled:true,status:'idle',alarmArmed:true,enrollment:'tracked_and_new',queue:0,counts:{saved:4},events:[],scanIntervalMs:120000,settleMs:60000};const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async m=>{if(m.type==='CAE_BACKGROUND_STATUS')return {ok:true,result:state};if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='library')return {ok:true,result:{enabled:false,baseline_at:null,job:null,events:[]}};return send(m);};})();'''
+patch=r'''(()=>{let state={enabled:true,status:'idle',alarmArmed:true,enrollment:'tracked_and_new',queue:0,counts:{saved:4},events:[],scanIntervalMs:120000,settleMs:60000};const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async m=>{if((m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitor'&&m.action==='inspect'))return {ok:true,result:state};if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='library')return {ok:true,result:{enabled:false,baseline_at:null,job:null,events:[]}};return send(m);};})();'''
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CAE_CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  layouts={}
@@ -22,7 +22,7 @@ with sync_playwright() as p:
     # Standalone Settings intentionally has no workspace; use the verified source tab.
     tab_id=11 if provider=="chatgpt" else 1
     page.route("https://cae.test/**",lambda route:route.fulfill(body=html,content_type="text/html") if route.request.is_navigation_request() else route.fulfill(status=404,body=""))
-    page.goto(f"https://cae.test/options.html?tab={tab_id}#settings")
+    page.goto(f"https://cae.test/options.html?tab={tab_id}")
    else:page.set_content(html)
    page.add_style_tag(content=(root/"styles.css").read_text())
    page.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text() if provider=='chatgpt' else claude)
@@ -37,6 +37,7 @@ with sync_playwright() as p:
    page.add_script_tag(content=(root/'panel.js').read_text())
    try:page.wait_for_function("document.querySelector('#scope').textContent.includes('"+('Test workspace' if provider=='chatgpt' else 'Fixture User')+"')")
    except Exception as exc:raise AssertionError((provider,surface,page.locator('#scope').inner_text(),errors)) from exc
+   if surface=="options":assert page.evaluate("document.body.dataset.uiView")=="settings",provider
    if page.evaluate("document.body.dataset.uiView")!='settings':page.locator('#openSettings').click()
    page.wait_for_function("document.body.dataset.uiView==='settings' && document.querySelector('.version').textContent.length>0")
    page.wait_for_function("!document.querySelector('#syncEnabled').disabled")
@@ -57,6 +58,12 @@ with sync_playwright() as p:
     assert page.locator('#syncSection h2').inner_text()=='Chat monitoring' and page.locator('#librarySettings #libraryMonitor').is_visible()
     assert page.locator('#syncSection #librarySettings').is_visible()
     assert page.locator('#syncSection #libraryMinutes').input_value()=='5'
+    page.locator('.monitor-advanced summary').click()
+    start=page.locator('#libraryMonitorOnStart')
+    before=start.is_checked()
+    start.click()
+    page.locator('#discardMonitoring').click()
+    assert start.is_checked()==before and page.locator('#discardMonitoring').is_hidden()
     assert page.locator('#syncSection #sourceHours').input_value()=='6'
     assert page.locator('#syncApply').evaluate("b=>!!(b.compareDocumentPosition(document.querySelector('#libraryMinutes')) & Node.DOCUMENT_POSITION_PRECEDING)")
     assert page.locator('#fullSettings').is_hidden()

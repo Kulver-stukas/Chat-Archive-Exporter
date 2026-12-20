@@ -41,7 +41,7 @@ with sync_playwright() as p:
    pg.screenshot(path=str(qa/'popup-export.png'),full_page=True)
    pg.locator('#navSettings').click();assert pg.locator('#pickFolder').is_visible()
    pg.locator('#syncEnabled').check();pg.locator('#syncScope').select_option('workspace');pg.locator('#syncApply').click()
-   pg.wait_for_function("__ui.calls.some(m=>m.type==='CAE_SYNC_ENABLE')")
+   pg.wait_for_function("__ui.calls.some(m=>(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitor'&&m.action==='enable'))")
    pg.screenshot(path=str(qa/'popup-settings.png'),full_page=True)
    pg.locator('#navActivity').click();pg.locator('#syncPause').click();pg.wait_for_function('!__ui.sync.enabled')
    pg.locator('#openTools').click();assert pg.locator('#snapshotSettings').is_visible()
@@ -58,7 +58,7 @@ with sync_playwright() as p:
    pg.locator('#navSettings').click();assert pg.locator('#uiSettings').is_visible(),'accepted task must not force a navigation'
    pg.evaluate('finishUIManual()');pg.wait_for_timeout(150)
    pg.locator('#navExport').click();pg.locator('#quickVault').click();pg.wait_for_function("__ui.manual.destination==='vault'")
-   assert pg.evaluate("__ui.calls.filter(m=>m.type==='CAE_MANUAL_SUBMIT').at(-1).options.mode")=='current'
+   assert pg.evaluate("__ui.calls.filter(m=>(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='manual'&&m.action==='submit')).at(-1).options.mode")=='current'
    assert not err,err
   check('Quick MD / Vault submit durable jobs and navigation stays unlocked',manual)
   def access():

@@ -941,9 +941,9 @@ function startLegacyPanel() {
     if(state.libraryRefresh){await state.libraryRefresh;if(includeCatalog)return refreshLibraryState(true,updateAPI);return;}
     const context=contextGeneration,dir=state.directory,valid=()=>libraryAccount()===account&&contextGeneration===context&&state.directory===dir;
     const operation=(async()=>{
-      let j=await syncCommand('CAE_LIBRARY_JOB_STATUS',{accountId:account,withCatalog:includeCatalog});
+      let j=await archiveCommand('library','inspect',{accountId:account,withCatalog:includeCatalog});
       if(!valid())return;
-      if(j&&!includeCatalog&&j.catalog_revision!==state.libraryCatalogRevision)j=await syncCommand('CAE_LIBRARY_JOB_STATUS',{accountId:account,withCatalog:true});
+      if(j&&!includeCatalog&&j.catalog_revision!==state.libraryCatalogRevision)j=await archiveCommand('library','inspect',{accountId:account,withCatalog:true});
       if(!valid())return;
       applyLibraryState(j,account);
       // Only a live verified binding may load the disk snapshot; a cached
@@ -951,14 +951,14 @@ function startLegacyPanel() {
       if(!onboardingBlocked()&&includeCatalog&&dir&&dir===state.directory&&state.vaultPermission==='granted'&&providers.verified(state.scope,account)&&!state.currentContextPending&&!j?.job?.active&&Number.isInteger(state.tab?.id)){
         const options={accountId:account,display:state.scope.display,identity:state.scope.archiveIdentity||null,tabId:state.tab.id};
         try{
-          j=await syncCommand('CAE_LIBRARY_JOB_LOAD_VAULT',{options});
+          j=await archiveCommand('library','hydrate',{options});
           if(!valid()||dir!==state.directory)return;
           state.libraryLoadError=null;applyLibraryState(j,account);
           // Paint the existing catalog before starting the optional one-shot
           // metadata update. Never create the first baseline automatically.
           if(updateAPI&&j?.baseline_at&&j.catalog&&state.mode==='library'&&uiView==='export'){
             status('Saved inventory loaded from Vault. Checking for updates if due.','export/library');
-            j=await syncCommand('CAE_LIBRARY_JOB_REFRESH_ONCE',{options});
+            j=await archiveCommand('library','refreshOnce',{options});
             if(!valid()||dir!==state.directory)return;applyLibraryState(j,account);
             status(j?.job?.active?'Saved inventory displayed; checking API for updates.':'Saved inventory loaded from Vault.','export/library');
           }else if(updateAPI&&!j?.catalog)status('No saved inventory. Use Start inventory.','export/library');
@@ -988,7 +988,7 @@ function startLegacyPanel() {
       if(!(await ChatArchiveVault.hasPermission(dir,true)))throw Error('Vault write access is required.');
       if(state.scope?.accountId!==scope.accountId||state.tab?.id!==tabId)throw Error('Workspace changed before inventory acceptance.');
       await ChatArchiveVault.verifySameDirectory(dir,await ChatArchiveVault.restoreWorkspaceDirectory(scope.accountId));
-      state.libraryJob=await syncCommand('CAE_LIBRARY_JOB_START',{options:{accountId:scope.accountId,display:scope.display,identity:scope.archiveIdentity||null,tabId,monitor,requireBoundVault:true}});
+      state.libraryJob=await archiveCommand('library','start',{options:{accountId:scope.accountId,display:scope.display,identity:scope.archiveIdentity||null,tabId,monitor,requireBoundVault:true}});
       status('Library inventory accepted. You may switch sections or close this interface.');
       await refreshLibraryState(true);
     }catch(e){fail(e);}finally{state.librarySubmitting=false;refreshButtons();}
@@ -1002,7 +1002,7 @@ function startLegacyPanel() {
       state.librarySubmitting=true;refreshButtons();
       const current=await ChatArchiveVault.restoreWorkspaceDirectory(account);if(!current)throw Error('Workspace Vault binding unavailable.');await ChatArchiveVault.verifySameDirectory(current,dir);
       if(g!==contextGeneration||!selectionReady()||state.scope.accountId!==account||state.directory!==dir)throw Error('Workspace or Vault changed.');
-      state.libraryJob=await syncCommand('CAE_LIBRARY_JOB_ARCHIVE',{options:{accountId:account,tabId,ids}});
+      state.libraryJob=await archiveCommand('library','submitArchive',{options:{accountId:account,tabId,ids}});
       status('Selected originals queued. Existing archived copies will not be duplicated.');
       await acceptedExport();
       await refreshLibraryState(true);
@@ -1040,7 +1040,7 @@ function startLegacyPanel() {
     const key=accountId;
     if(!force&&holderReadyKey===key&&Date.now()-holderReadyAt<60000)return;
     const p=(async()=>{
-      const result=await syncCommand('CAE_VAULT_READY',{accountId});
+      const result=await archiveCommand('access','ready',{accountId});
       if(state.scope?.accountId!==accountId)return;
       holderReadyKey=key;holderReadyAt=Date.now();
       if(result?.access){
@@ -1195,7 +1195,7 @@ function startLegacyPanel() {
   let vaultRecoveryRunning=false;
   async function recoverLinkedAccess(account,context){
     if(context!==contextGeneration||!providers.verified(state.scope,account)||state.currentContextPending)throw Error('Workspace changed during Vault recovery.');
-    return syncCommand('CAE_VAULT_ACCESS_READY',{options:{provider:'chatgpt',account,tabId:state.tab?.id,recoverLinked:true}});
+    return archiveCommand('access','recover',{accountId:account,tabId:state.tab?.id});
   }
   async function grantVaultAccess() {
     if(vaultRecoveryRunning)return;
@@ -1259,7 +1259,7 @@ function startLegacyPanel() {
   }
   function refreshManual() {
     if (manualRefresh) return manualRefresh;
-    const p = syncCommand('CAE_MANUAL_STATUS').then(j => { if (!manualSubmitting) showManual(j); }).finally(()=>{if(manualRefresh===p)manualRefresh=null;});
+    const p = archiveCommand('manual','inspect').then(j => { if (!manualSubmitting) showManual(j); }).finally(()=>{if(manualRefresh===p)manualRefresh=null;});
     manualRefresh=p;return p;
   }
   async function exportChats(items,options={}) {
@@ -1289,7 +1289,7 @@ function startLegacyPanel() {
       }
       if(isSelection&&(boundContext!==contextGeneration||!selectionReady()||(destination==='vault'||items.some(c=>c.localArchive===true))&&state.directory!==boundDirectory)||state.scope?.accountId!==boundScope.accountId||state.tab?.id!==boundTab||
         exportMode==='current'&&state.scope?.currentId!==items[0]?.id)throw Error('Workspace or conversation changed before acceptance. Start again in the intended workspace.');
-      const j=await syncCommand('CAE_MANUAL_SUBMIT',{options:{requestId,
+      const j=await archiveCommand('manual','submit',{options:{requestId,
         accountId:boundScope.accountId,display:boundScope.display,identity:boundScope.archiveIdentity||null,tabId:boundTab,
         destination,mode:exportMode,requireBoundVault:destination==='vault',...(options.branchNode?{branchNode:options.branchNode}:{}),...(destination==='download'&&documentFormat!=='markdown'?{documentFormat}:{}),items:items.map(x=>({...x})),projects:projectSnapshot,
         ...(options.exportSelection?{exportSelection:structuredClone(options.exportSelection)}:{}),
@@ -1320,7 +1320,7 @@ function startLegacyPanel() {
         throw Error('Vault write permission is required.');
       await ChatArchiveManualStore.bind(requestId,dir);
       if(state.scope?.accountId!==scope.accountId||state.tab?.id!==tabId)throw Error('Workspace changed before snapshot acceptance.');
-      const j=await syncCommand('CAE_MANUAL_SUBMIT',{options:{requestId,
+      const j=await archiveCommand('manual','submit',{options:{requestId,
         accountId:scope.accountId,display:scope.display,identity:scope.archiveIdentity||null,tabId,
         destination:'vault',mode:'configuration',items:[],projects:[],fullWorkspace:true}});
       showManual(j);status('Workspace snapshot accepted. See Activity for progress.');return j;
@@ -1556,11 +1556,18 @@ function startLegacyPanel() {
     try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error(label+' timed out.'),{code:'TIMEOUT'})),ms);})]);}
     finally{clearTimeout(timer);}
   }
+  function archiveCommand(kind,action,request={}){
+    const o=request.options||request;
+    const account=o.accountId??o.account??state.scope?.accountId;
+    if(!account&&kind==='manual'&&action==='inspect')return Promise.resolve(null);
+    const msg=U.archiveRequest(kind,action,{...o,provider:legacyDescriptor.id,account});
+    return syncCommand(msg.type,msg);
+  }
   async function syncCommand(type, extra={}) {
     try{
       const pending=chrome.runtime.sendMessage({type,...extra});
       // Read requests can expire; never automatically retry a mutating command.
-      const readOnly=['CAE_MANUAL_STATUS','CAE_SYNC_STATUS','CAE_LIBRARY_JOB_STATUS','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_UI_WORKSPACE_HISTORY','CAE_EXPORT_PREFS_GET','CAE_UI_CHAT_CACHE','CAE_VAULT_DIAGNOSTICS','CAE_TRASH_STATUS'].includes(type)||type==='CAE_ARCHIVE_JOB'&&['trash','binding'].includes(extra.kind)&&['inspect','review','reviewRestored','reviewLocal'].includes(extra.action);
+      const readOnly=['CAE_UI_WORKSPACE_HISTORY','CAE_EXPORT_PREFS_GET','CAE_UI_CHAT_CACHE','CAE_VAULT_DIAGNOSTICS'].includes(type)||type==='CAE_ARCHIVE_JOB'&&['manual','monitor','library','trash','binding'].includes(extra.kind)&&['hydrate','inspect','review','reviewRestored','reviewLocal'].includes(extra.action);
       const response=readOnly?await deadline(pending,type,12000):await pending;
       if(!response?.ok)throw Object.assign(new Error(response?.error||'No response to '+type+' from the background controller.'),{code:response?.code});
       return response.result;
@@ -1620,10 +1627,10 @@ function startLegacyPanel() {
     const editable=state.syncLoaded&&canEditSync(state.syncAccountId)&&!onboardingBlocked();
     const pending=pendingRestore(),enrollment=enrollmentView();
     U.paintMonitorSettings(document,monitorPolicy(),{editable,busy:popupMonitoringApplying||state.busy,enrollmentView:enrollment});
-    $('syncApply').textContent=pending?'Apply restored settings':SURFACE==='popup'?'Apply changes':enabled?'Apply changes':'Apply / enable';
+    $('syncApply').textContent=pending?'Apply restored settings':!enabled&&$('syncEnabled').checked?'Save and enable':'Apply changes';
     $('syncApply').classList.toggle('required-action',!!pending);
     $('syncApply').disabled=popupMonitoringApplying||applyingRestored||state.busy||!editable||(!pending&&state.libraryStatusAccount!==state.scope?.accountId)||($('syncEnabled').checked&&!enabled&&!enrollment.configurable)||!(isSyncDirty()||quickLibraryDirty()||form.dirty())||(quickLibraryDirty()&&$('libraryMonitor').disabled);
-    form.controls(popupMonitoringApplying||applyingRestored||state.busy,isSyncDirty()||quickLibraryDirty(),editable&&state.libraryStatusAccount===state.scope?.accountId);
+    form.controls(popupMonitoringApplying||applyingRestored||state.busy,isSyncDirty()||quickLibraryDirty(),editable&&state.libraryStatusAccount===state.scope?.accountId,state.sync,state.libraryJob,!!pending);
     if(!pending)$('restoreHint').classList.add('hidden');
     $('syncPause').disabled=!editable||(!enabled&&(!state.directory||state.vaultPermission!=='granted'||!state.sync?.startedAt||!enrollment.configurable||enrollment.kind!=='current'));$('syncPause').textContent=enabled?'Pause':'Resume';
     if($('pollingCheckNow'))$('pollingCheckNow').disabled=!editable||!enabled||state.sync?.activeWriter===true||state.sync?.nextAttempt>Date.now()||(Date.now()-(Date.parse(state.sync?.monitoring?.last_complete_chat_scan||'')||0)<60000);
@@ -1638,7 +1645,7 @@ function startLegacyPanel() {
       updateSyncApply();return;
     }
     const accountId=workspace.accountId,dir=state.directory,context=contextGeneration;
-    let c;try{c=await syncCommand('CAE_SYNC_STATUS',{accountId});
+    let c;try{c=await archiveCommand('monitor','inspect',{accountId});
       if(!pendingRestore()&&contextGeneration===context&&syncWorkspace()?.accountId===accountId)
         await form.load(accountId,prefs.monitorOnStart,()=>contextGeneration===context&&state.directory===dir&&!pendingRestore());
     }
@@ -1677,18 +1684,18 @@ function startLegacyPanel() {
     const libraryDesired=$('libraryMonitor').checked,monitorOnStart=$('libraryMonitorOnStart').checked;
     applyingRestored=!!pending;
     try{
-      if(!$('syncEnabled').checked){await syncCommand('CAE_SYNC_PAUSE',{accountId:state.scope.accountId});}
+      if(!$('syncEnabled').checked){await archiveCommand('monitor','pause',{accountId:state.scope.accountId});}
       else{
         const dir=state.directory,scope={...state.scope},tabId=state.tab?.id,context=contextGeneration,settings=syncForm();
         await verifyMonitoringBinding(dir,scope.accountId,()=>context===contextGeneration&&providers.verified(state.scope,scope.accountId)&&state.tab?.id===tabId&&!state.currentContextPending&&state.directory===dir);
-        await syncCommand('CAE_SYNC_ENABLE',{options:{accountId:scope.accountId,display:scope.display,
+        await archiveCommand('monitor','enable',{options:{accountId:scope.accountId,display:scope.display,
           tabId,scope:settings.scope,enrollment:settings.enrollment,sources:settings.sources,requireBoundVault:true}});
       }
       if(pending){
         if(!providers.verified(state.scope,binding.account)||state.directory!==binding.dir||state.currentContextPending)throw Error('Workspace changed during confirmation.');
         if(pending.saved.hasInventory){
           await ChatArchiveLibraryStore.bind(binding.account,binding.dir);
-          await syncCommand('CAE_LIBRARY_JOB_RESTORE',{options:{accountId:binding.account,display:binding.display,tabId:binding.tabId,enabled:libraryDesired}});
+          await archiveCommand('library','restore',{options:{accountId:binding.account,display:binding.display,tabId:binding.tabId,enabled:libraryDesired}});
         }
         if(pending.saved.export)await patchExportPreferences(pending.saved.export);
         prefs=U.preferences({...prefs,monitorOnStart});
@@ -1738,9 +1745,9 @@ function startLegacyPanel() {
       // Do not race a timeout against deletion; wait for the actual result.
       const count=await ChatArchiveVault.clearWriterClaims(dir,rows,confirmed,binding.account);
       $('writerClaimsStatus').textContent=count+' reviewed writer claim(s) removed. No archive indexes were deleted.';
-      await syncCommand('CAE_SYNC_WAKE',{accountId:binding.account}).catch(()=>{});
-      await syncCommand('CAE_MANUAL_WAKE',{accountId:binding.account}).catch(()=>{});
-      await syncCommand('CAE_TRASH_WAKE',{accountId:binding.account}).catch(()=>{});
+      await archiveCommand('monitor','resume',{accountId:binding.account}).catch(()=>{});
+      await archiveCommand('manual','resume',{accountId:binding.account}).catch(()=>{});
+      await archiveCommand('trash','wake',{accountId:binding.account}).catch(()=>{});
       status('Writer claims cleared. Monitoring and queued jobs can retry.');
     }catch(e){$('writerClaimsStatus').textContent=e.message;fail(e);}
   });
@@ -2014,8 +2021,8 @@ function startLegacyPanel() {
         ' '+result.repairs.length+' controls repaired, '+result.finalized.length+' interrupted receipts finalized, '+
         result.packs.reduce((n,x)=>n+x.removed,0)+' redundant receipts packed. '+(result.error||'')+
         ' Report: '+result.report;
-      await syncCommand('CAE_SYNC_WAKE',{accountId:b.account}).catch(()=>{});
-      await syncCommand('CAE_MANUAL_WAKE',{accountId:b.account}).catch(()=>{});
+      await archiveCommand('monitor','resume',{accountId:b.account}).catch(()=>{});
+      await archiveCommand('manual','resume',{accountId:b.account}).catch(()=>{});
       // No preference changes: previously enabled monitors remain enabled.
     }catch(e){line.textContent=e.message;resetMaintenanceReview();fail(e);}
     finally{maintenanceActions(false);}
@@ -2045,8 +2052,8 @@ function startLegacyPanel() {
       maintenanceCheck(b);const count=await ChatArchiveVault.clearMaintenanceClaims(b.dir,rows,true);
       line.textContent=count+' reviewed lock(s) cleared. Review maintenance again before any repair.';
       resetMaintenanceReview();
-      await syncCommand('CAE_SYNC_WAKE',{accountId:b.account}).catch(()=>{});
-      await syncCommand('CAE_MANUAL_WAKE',{accountId:b.account}).catch(()=>{});
+      await archiveCommand('monitor','resume',{accountId:b.account}).catch(()=>{});
+      await archiveCommand('manual','resume',{accountId:b.account}).catch(()=>{});
     }catch(e){line.textContent=e.message;fail(e);}finally{maintenanceActions(false);}
   });
   $('scanVaultIntegrity')?.addEventListener('click',async()=>{
@@ -2101,7 +2108,7 @@ function startLegacyPanel() {
       const report=await globalThis.CAEUIDiagnosticExport.writerTransactions(ChatArchiveVault,dir,account,{check});check();
       const rows=report.writer_claims;
 
-      const [sync,library]=await Promise.allSettled([syncCommand('CAE_SYNC_STATUS',{accountId:account}),syncCommand('CAE_LIBRARY_JOB_STATUS',{accountId:account,withCatalog:false})]);check();
+      const [sync,library]=await Promise.allSettled([archiveCommand('monitor','inspect',{accountId:account}),archiveCommand('library','inspect',{accountId:account,withCatalog:false})]);check();
       const c=sync.status==='fulfilled'?sync.value:null,l=library.status==='fulfilled'?library.value:null;
       report.monitoring={chat:c?{enabled:c.enabled,scope:c.scope||null,status:c.status,queue:c.queue||0,tracked:c.trackedChats||0,last_run:c.lastRun||null,next_attempt:c.nextAttempt||null,...c.monitoring}:{status:'unavailable'},
         library:l?{enabled:l.enabled,last_poll_at:l.last_poll_at,next_poll_at:l.next_poll_at,job_status:l.job?.status||null,job_phase:l.job?.phase||null,job_started_at:l.job?.started_at||null,job_finished_at:l.job?.finished_at||null,nodes:l.job?.nodes||0,images:l.job?.images||0,checked:l.job?.checked||0,total_details:l.job?.total_details||0,lifecycle_events:(l.events||[]).filter(x=>/^Resource lifecycle |^Recovered interrupted resource move:/.test(x.text||'')).slice(-40)}:{status:library.status==='fulfilled'?'not_configured':'unavailable'}};
@@ -2208,7 +2215,7 @@ function startLegacyPanel() {
     }
   }
   async function importIdle(account){
-    const [manual,sync,library]=await Promise.all([syncCommand('CAE_MANUAL_STATUS'),syncCommand('CAE_SYNC_STATUS',{accountId:account}),syncCommand('CAE_LIBRARY_JOB_STATUS',{accountId:account,withCatalog:false})]);
+    const [manual,sync,library]=await Promise.all([archiveCommand('manual','inspect'),archiveCommand('monitor','inspect',{accountId:account}),archiveCommand('library','inspect',{accountId:account,withCatalog:false})]);
     if(typeof sync?.enabled!=='boolean'||manual?.active||sync.enabled||sync.pendingWrites||library?.enabled||library?.job?.active||library?.bindingPinned)throw Error('Local writers have not paused yet. Retry preparation after the active job stops.');
   }
   function describeLegacyPlan(plan,live){
@@ -2313,7 +2320,7 @@ function startLegacyPanel() {
       if(!integrityCurrent(b)||state.tab?.id!==tabId||b.tabId!==tabId||!$('legacyImportConfirmed').checked||!legacyPrepared)
         throw Error('Workspace or confirmation changed. Review again.');
       await ChatArchiveManualStore.bind(requestId,b.dir);
-      const j=await syncCommand('CAE_MANUAL_SUBMIT',{options:{requestId,accountId:b.account,display:scope.display,identity:scope.archiveIdentity||null,
+      const j=await archiveCommand('manual','submit',{options:{requestId,accountId:b.account,display:scope.display,identity:scope.archiveIdentity||null,
         tabId,mode:'migration',destination:'vault',items:[],projects:plan.projects,confirmLegacy:true,migrationPlan:plan}});
       resetLegacyPlan();legacyProgressId=j.id;showManual(j);
     }catch(e){legacyPrepared=false;$('legacyImportConfirmed').checked=false;$('migrationPrepareStatus').textContent=e.message;fail(e);markBusy(false);}
@@ -2398,10 +2405,19 @@ function startLegacyPanel() {
       status(U.monitoringResult(result));
     }finally{popupMonitoringApplying=false;refreshLibraryControls();updateSyncApply();}
   }
+  $('discardMonitoring').addEventListener('click',()=>{
+    if(popupMonitoringApplying||pendingRestore()||!canEditSync(state.syncAccountId))return;
+    form.discard();popupLibraryDraft=null;
+    const chat=syncSaved();
+    $('syncEnabled').checked=chat.enabled;$('syncScope').value=chat.scope;
+    U.paintMonitorEnrollment(document,enrollmentView(),{reset:true});
+    $('syncSources').checked=chat.sources;
+    refreshLibraryControls();
+  });
   $('syncApply').addEventListener('click',()=>applyMonitoring().catch(e=>{fail(e);refreshSync().catch(()=>{});refreshLibraryState().catch(()=>{});}));
   $('pollingDiagnostics')?.addEventListener('click',async()=>{
     const a=state.scope?.accountId,g=contextGeneration;if(!a||!canEditSync(a))return;
-    try{let raw=null,code=null;try{raw=await syncCommand('CAE_SYNC_STATUS',{accountId:a});}catch(e){code=connectionCode(e);}
+    try{let raw=null,code=null;try{raw=await archiveCommand('monitor','inspect',{accountId:a});}catch(e){code=connectionCode(e);}
       if(g!==contextGeneration||!canEditSync(a))throw Error('Workspace changed; export diagnostics again.');
       exportDiagnosticJson(U.monitorDiagnosticReport({provider:legacyDescriptor.id,version:chrome.runtime.getManifest().version,format:'legacy',raw,vaultPermission:state.vaultPermission,commandError:code}),'CAE-background-monitor-'+legacyDescriptor.id);
     }catch(e){fail(e);}
@@ -2412,14 +2428,14 @@ function startLegacyPanel() {
     try{
       const result=await CAEUIVaultDialog.confirm({kind:'recover_checkpoint',folder:dir?.name,workspace:state.scope?.display,perform:async()=>{
         if(generation!==contextGeneration||state.directory!==dir||state.scope?.accountId!==accountId||state.currentContextPending)throw Error('Workspace changed.');
-        return syncCommand('CAE_SYNC_RECOVER_CHECKPOINT',{options:{accountId,tabId,confirmed:true}});
+        return archiveCommand('monitor','recoverCheckpoint',{options:{accountId,tabId,confirmed:true}});
       }});
       if(result){await refreshSync(true);await refreshVaultStatus();}
     }catch(err){fail(err);}
   });
   $('syncPause').addEventListener('click',async()=>{
     if(!canEditSync(state.syncAccountId))return;
-    try{if(state.sync?.enabled)await syncCommand('CAE_SYNC_PAUSE',{accountId:state.scope.accountId});else{$('syncEnabled').checked=true;await applySync();}await refreshSync(true);}catch(e){fail(e);}
+    try{if(state.sync?.enabled)await archiveCommand('monitor','pause',{accountId:state.scope.accountId});else{$('syncEnabled').checked=true;await applySync();}await refreshSync(true);}catch(e){fail(e);}
   });
   $('pollingCheckNow')?.addEventListener('click',async()=>{if(!canEditSync(state.syncAccountId)||!state.sync?.enabled)return;try{await syncCommand('CAE_ARCHIVE_JOB',{kind:'monitor',action:'scanNow',options:{provider:legacyDescriptor.id,account:state.scope.accountId,tabId:state.tab?.id}});await refreshSync();status('Inventory check requested.');}catch(e){fail(e);}});
   for(const id of ['syncEnabled','syncScope','syncEnrollment','syncSources'])
@@ -2528,10 +2544,10 @@ function startLegacyPanel() {
   $('libraryPickVault').addEventListener('click',()=>selectFolder().catch(fail));
   $('libraryGrantVault').addEventListener('click',()=>grantVaultAccess().catch(fail));
   $('libraryStop').addEventListener('click',async()=>{
-    try{await syncCommand('CAE_LIBRARY_JOB_STOP',{accountId:libraryAccount()});await refreshLibraryState(true);}catch(e){fail(e);}
+    try{await archiveCommand('library','stop',{accountId:libraryAccount()});await refreshLibraryState(true);}catch(e){fail(e);}
   });
   $('libraryResume').addEventListener('click',async()=>{
-    try{await syncCommand('CAE_LIBRARY_JOB_RESUME',{accountId:libraryAccount()});await refreshLibraryState(true);}catch(e){fail(e);}
+    try{await archiveCommand('library','resume',{accountId:libraryAccount()});await refreshLibraryState(true);}catch(e){fail(e);}
   });
   $('libraryMonitor').addEventListener('change',async()=>{
     if(pendingRestore()){updateSyncApply();return;}
@@ -2582,11 +2598,11 @@ function startLegacyPanel() {
   $('clearSelection').addEventListener('click', () => { if(!selectionReady()||state.busy)return;state.selected.clear();state.selectedProjects.clear();saveSelection('chats');saveSelection('projects');renderChats(); });
   $('cancel').addEventListener('click', async () => {
     if(!manualJob?.active)return;
-    try { showManual(await syncCommand('CAE_MANUAL_CANCEL',{jobId:manualJob.id})); } catch(e){fail(e);}
+    try { showManual(await archiveCommand('manual','cancel',{jobId:manualJob.id,accountId:manualJob.accountId})); } catch(e){fail(e);}
   });
   $('retryManual').addEventListener('click', async()=>{
     if(!manualJob?.active)return;
-    try{showManual(await syncCommand('CAE_MANUAL_RETRY',{jobId:manualJob.id}));}catch(e){fail(e);}
+    try{showManual(await archiveCommand('manual','retry',{jobId:manualJob.id,accountId:manualJob.accountId}));}catch(e){fail(e);}
   });
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area==='local'&&changes['cae.background.v2']&&uiView==='configuration'&&configurationLive()){

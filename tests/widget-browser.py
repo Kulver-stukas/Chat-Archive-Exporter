@@ -39,7 +39,7 @@ with sync_playwright() as p:
  assert pg.locator('#cae-inpage-button').is_hidden(),'Closing the widget must not restore the old floating MD button'
  pg.evaluate("chrome.storage.local.set({'cae.ui.preferences.v2':{widgetEnabled:true,theme:'dark'}})");pg.wait_for_function("!!document.getElementById('cae-monitor-widget')")
  assert pg.locator('#cae-monitor-widget').get_attribute('data-theme')=='dark'
- click('dismiss');pg.wait_for_function("!__ui.local['cae.ui.preferences.v2'].widgetEnabled")
+ click('dismiss');assert pg.evaluate("__ui.local['cae.ui.preferences.v2'].widgetEnabled")
  assert pg.locator('#cae-monitor-widget').count()==0
  pg.evaluate("chrome.runtime.onMessage.fire({type:'CAE_UI_WIDGET_TOGGLE'},{id:'mock-extension'},()=>{})")
  pg.wait_for_function("!!document.getElementById('cae-monitor-widget')")
@@ -47,5 +47,5 @@ with sync_playwright() as p:
  pg.wait_for_function("!document.getElementById('cae-monitor-widget')")
  assert not errors,errors
  (qa/'widget-results.json').write_text(json.dumps({'passed':True,'scenarios':['opt-in','show monitor directly / dismiss','workspace and progress','cached status only','no export controls','open files/settings','keyboard reposition','theme'],'errors':errors},indent=2))
- print('PASS: optional widget, cached state, commands, permanent legacy button suppression, short/long logs, dismiss resets settings toggle, keyboard reposition and theme; no JS errors')
+ print('PASS: optional widget, cached state, commands, permanent legacy button suppression, short/long logs, dismiss preserves settings toggle, keyboard reposition and theme; no JS errors')
  b.close()

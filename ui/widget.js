@@ -26,7 +26,7 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
 `;
   const markup=`
 <section id="box" class="box" aria-label="Chat Archive monitor">
-  <div class="head"><span id="widgetBadge" hidden></span><button id="drag" class="drag" title="Drag to move; arrow keys reposition">Chat Archive Exporter</button><button id="dismiss" aria-label="Close widget and turn it off" title="Close the widget and turn off automatic display.">×</button></div>
+  <div class="head"><span id="widgetBadge" hidden></span><button id="drag" class="drag" title="Drag to move; arrow keys reposition">Chat Archive Exporter</button><button id="dismiss" aria-label="Hide widget on this tab" title="Hide on this tab. Change automatic display in Settings.">×</button></div>
   <div class="body">
     <div id="workspace" class="workspace">Workspace not verified</div><div id="state" class="state" role="status">Checking status…</div>
     <div id="monitoring" class="field muted">Monitoring status unavailable.</div>
@@ -70,7 +70,6 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
   }
   function remove(){host?.remove();host=null;shadow=null;shown=false;lastGood=null;suppressLegacy();}
   async function closeWidget(){dismissed=true;manualShow=false;remove();
-    if(prefs.widgetEnabled){prefs={...prefs,widgetEnabled:false};await chrome.storage.local.set({[KEY]:prefs});}
   }
   const showError=e=>put('error',e?.message||String(e));
   function place(){
@@ -153,7 +152,7 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
   }
   function changes(c,area){
     if(area!=='local')return;
-    if(c[KEY]){if(c[KEY].newValue?.widgetEnabled)dismissed=false;else manualShow=false;refreshPreferences();}
+    if(c[KEY]){if(c[KEY].newValue?.widgetEnabled&&!prefs.widgetEnabled)dismissed=false;else if(!c[KEY].newValue?.widgetEnabled)manualShow=false;refreshPreferences();}
     if(Object.keys(c).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')||k.startsWith('cae.catalog-job.v1.')))schedule();
   }
   function visible(){if(document.visibilityState==='visible'&&shown)update(true);}

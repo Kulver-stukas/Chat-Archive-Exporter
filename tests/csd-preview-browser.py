@@ -42,8 +42,8 @@ with sync_playwright() as p:
    if page.locator('#exportContentMenu').is_visible():page.locator('#exportMenuToggle').click()
    page.wait_for_function("document.querySelector('#exportCurrent').textContent.includes('JSON')")
    if provider=='chatgpt':
-    page.locator('#exportCurrent').click();page.wait_for_function("__ui.calls.some(x=>x.type==='CAE_MANUAL_SUBMIT')")
-    assert page.evaluate("__ui.calls.find(x=>x.type==='CAE_MANUAL_SUBMIT').options.documentFormat")=='json'
+    page.locator('#exportCurrent').click();page.wait_for_function("__ui.calls.some(x=>(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='manual'&&x.action==='submit'))")
+    assert page.evaluate("__ui.calls.find(x=>(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='manual'&&x.action==='submit')).options.documentFormat")=='json'
     page.evaluate("finishUIManual();chrome.storage.onChanged.fire({'cae.manual-status.v2':{newValue:__ui.manual}},'local')")
     if surface=='panel':page.locator('#modeCurrent').click()
    else:
@@ -57,9 +57,9 @@ with sync_playwright() as p:
    if page.locator('#exportContentMenu').is_visible():page.locator('#exportMenuToggle').click()
    page.wait_for_function("document.querySelector('#exportCurrent').textContent.includes('HTML')")
    if provider=='chatgpt':
-    n=page.evaluate("__ui.calls.filter(x=>x.type==='CAE_MANUAL_SUBMIT').length")
-    page.locator('#exportCurrent').click();page.wait_for_function("__ui.calls.filter(x=>x.type==='CAE_MANUAL_SUBMIT').length>"+str(n))
-    assert page.evaluate("__ui.calls.filter(x=>x.type==='CAE_MANUAL_SUBMIT').at(-1).options.documentFormat")=='html'
+    n=page.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='manual'&&x.action==='submit')).length")
+    page.locator('#exportCurrent').click();page.wait_for_function("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='manual'&&x.action==='submit')).length>"+str(n))
+    assert page.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='manual'&&x.action==='submit')).at(-1).options.documentFormat")=='html'
     page.evaluate("finishUIManual();chrome.storage.onChanged.fire({'cae.manual-status.v2':{newValue:__ui.manual}},'local')")
     if surface=='panel':page.locator('#modeCurrent').click()
    else:

@@ -73,18 +73,18 @@ with sync_playwright() as p:
     assert pg.locator('.version').inner_text().endswith('rev.7.3 (0.2.0.29)')
     assert pg.locator('#fullSettings').evaluate("e=>e.closest('section')===Array.from(document.querySelectorAll('main>[data-view=settings]')).at(-1)")
     assert pg.evaluate("document.body.scrollHeight <= 590")
-    initial=pg.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&['library','monitoring'].includes(x.kind)&&['monitor','apply'].includes(x.action))||x.type==='CAE_SYNC_PAUSE').length")
+    initial=pg.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&['library','monitoring'].includes(x.kind)&&['monitor','apply'].includes(x.action))||(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='monitor'&&x.action==='pause')).length")
     pg.locator('#syncEnabled').uncheck();pg.locator('#libraryMonitor').check()
     pg.wait_for_function("!document.querySelector('#syncApply').disabled")
-    assert pg.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&['library','monitoring'].includes(x.kind)&&['monitor','apply'].includes(x.action))||x.type==='CAE_SYNC_PAUSE').length")==initial
+    assert pg.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&['library','monitoring'].includes(x.kind)&&['monitor','apply'].includes(x.action))||(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='monitor'&&x.action==='pause')).length")==initial
     pg.locator('#syncApply').click()
     pg.wait_for_function("__ui.sync.enabled===false && __ui.lib.enabled===true")
     pg.wait_for_function("document.querySelector('#status').textContent.includes('Monitoring settings applied')")
     # Reverse combined operation; no request may escape the staged form.
-    initial=pg.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&['library','monitoring'].includes(x.kind)&&['monitor','apply'].includes(x.action))||x.type==='CAE_SYNC_ENABLE').length")
+    initial=pg.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&['library','monitoring'].includes(x.kind)&&['monitor','apply'].includes(x.action))||(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='monitor'&&x.action==='enable')).length")
     pg.locator('#syncEnabled').check();pg.locator('#libraryMonitor').uncheck()
     pg.wait_for_function("!document.querySelector('#syncApply').disabled")
-    assert pg.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&['library','monitoring'].includes(x.kind)&&['monitor','apply'].includes(x.action))||x.type==='CAE_SYNC_ENABLE').length")==initial
+    assert pg.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&['library','monitoring'].includes(x.kind)&&['monitor','apply'].includes(x.action))||(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='monitor'&&x.action==='enable')).length")==initial
     pg.locator('#syncApply').click()
     pg.wait_for_function("__ui.sync.enabled===true && __ui.lib.enabled===false")
     pg.wait_for_function("document.querySelector('#status').textContent.includes('Monitoring settings applied')")

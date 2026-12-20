@@ -44,7 +44,13 @@
     const get=id=>document.getElementById(id),configurable=enrollmentView?.configurable!==false,set=(id,allowed,reason)=>{const e=get(id);if(!e)return;e.disabled=busy||!editable||!allowed;e.title=allowed?'':reason;};
     if(enrollmentView){const e=get('syncEnrollment'),changed=e?.dataset.checkpointView!==enrollmentView.kind;paintMonitorEnrollment(document,enrollmentView);if(changed&&enrollmentView.configurable&&get('syncScope'))get('syncScope').value=enrollmentView.scope;}
     const choices=(id,values)=>{const e=get(id);if(!e)return;for(const option of e.options||[]){option.disabled=!values.includes(option.value);option.title=option.disabled&&!option.dataset?.caeEnrollmentPlaceholder?'Not implemented for this provider.':'';}if(configurable&&!values.includes(e.value)&&values.length)e.value=values[0];set(id,configurable&&policy.chat&&values.length>1,values.length===1?'Only this option is implemented for the provider.':'No supported options.');};
-    set('syncEnabled',policy.chat&&(configurable||enrollmentView?.savedEnabled===true),configurable?'Chat monitoring not implemented.':enrollmentView.label);choices('syncScope',policy.scopes);choices('syncEnrollment',policy.enrollments);
+    set('syncEnabled',policy.chat&&(configurable||enrollmentView?.savedEnabled===true),configurable?'Chat monitoring not implemented.':enrollmentView.label);choices('syncScope',policy.scopes);
+    const scope=get('syncScope');
+    if(scope?.closest?.('label')?.append&&policy.scopes.length===1&&!get('fixedScopeNote')){
+      const note=document.createElement('small');note.id='fixedScopeNote';
+      note.textContent='Only this scope is available for this provider.';scope.closest('label').append(note);
+    }
+    choices('syncEnrollment',policy.enrollments);
     let recovery=get('recoverCheckpoint');
     if(enrollmentView?.recoverable&&!recovery&&get('syncApply')){recovery=document.createElement('button');recovery.type='button';recovery.id='recoverCheckpoint';recovery.textContent=T.t('checkpoint_recover');get('syncApply').before(recovery);}
     if(recovery){recovery.hidden=!enrollmentView?.recoverable;recovery.disabled=busy||!editable||!enrollmentView?.recoverable;}
@@ -204,6 +210,9 @@
   }
   // One draft per mounted surface. The worker reads and commits the scoped
   // policy. Unrelated Interface changes cannot enroll a Library.
+  function archiveRequest(kind,action,options){
+    return {type:'CAE_ARCHIVE_JOB',kind,action,options};
+  }
   function monitoringForm(document,provider,changed){
     const el=id=>document.getElementById(id);
     let scope=null,base=null,initial=null,draft=null,generation=0;
@@ -230,7 +239,16 @@
       }
       changed();
     });
-    function controls(busy,dirty,available){
+    function controls(busy,dirty,available,chat,library,restoring=false){
+      const discard=el('discardMonitoring'),effective=el('effectiveMonitoring');
+      if(discard){
+        discard.hidden=restoring||!(dirty||draft);
+        discard.disabled=busy||!available;
+      }
+      if(effective){
+        const label=x=>!x?'Unknown':x.enableAfter&&!x.enabled?'Pending':x.enabled?'Enabled':'Paused';
+        effective.textContent='Saved settings · Chat '+label(chat)+' · Library '+label(library);
+      }
       const locked=busy||!available||!initial;
       el('sourceHours').disabled=locked||el('syncSources').disabled||!el('syncSources').checked;
       el('libraryMinutes').disabled=locked||(!el('libraryMonitor').checked&&!el('libraryMonitorOnStart').checked);
@@ -240,25 +258,25 @@
     async function apply(options,current){
       if(!current()||scope!==options.account||!initial)throw Error('Verify the monitoring workspace first.');
       const sent=draft;
-      const r=await root.chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'monitoring',action:'apply',
-        options:{...options,...(sent?{optionsDraft:sent,optionsBase:base}:{})}});
+      const r=await root.chrome.runtime.sendMessage(archiveRequest('monitoring','apply',
+        {...options,...(sent?{optionsDraft:sent,optionsBase:base}:{})}));
       if(!current())return null;
       const m=r?.result;
       if(!r?.ok||m?.schema!=='cae.monitoring-unit.v1'||!m.lanes?.chat||!m.lanes.library)
-        throw Error(r?.error||'Monitoring acknowledgement unavailable.');
+        throw Object.assign(Error(r?.error||'Monitoring acknowledgement unavailable.'),{code:r?.code});
       if(sent&&m.status!=='incomplete'){
         if(!Object.keys(sent).every(k=>sent[k]===m.appliedOptions?.[k]))throw Error('Monitoring options unverified.');
         generation++;initial=base=m.appliedOptions;draft=null;paint();
       }
       return m;
     }
-    return {load,reset,controls,apply,dirty:()=>!!draft,appliedStart:()=>initial?.monitorOnStart};
+    return {load,reset,controls,apply,discard(){generation++;draft=null;paint();},dirty:()=>!!draft,appliedStart:()=>initial?.monitorOnStart};
   }
   function monitoringResult(m){
     const lane=v=>v.state+(v.code?' ('+v.code+')':'');
     return m.status==='complete'?'Monitoring settings applied.':m.status==='pending'?'Monitoring settings accepted; Library baseline pending.':
       'Monitoring update incomplete. Chat: '+lane(m.lanes.chat)+'. Library: '+lane(m.lanes.library)+'. Retry unapplied settings.';
   }
-  const api={monitoringForm,monitoringResult,vaultBindingHint,reviewReceiptBatches,receiptDiagnosticStatus,receiptReviewStatus,KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,monitorSettingsPolicy,monitorEnrollment,paintMonitorEnrollment,paintMonitorSettings,fileMonitorSettings,paintFileMonitorSettings,status:S};root.CAEUIState=api;
+  const api={archiveRequest,monitoringForm,monitoringResult,vaultBindingHint,reviewReceiptBatches,receiptDiagnosticStatus,receiptReviewStatus,KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,monitorSettingsPolicy,monitorEnrollment,paintMonitorEnrollment,paintMonitorSettings,fileMonitorSettings,paintFileMonitorSettings,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

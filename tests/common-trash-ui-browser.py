@@ -32,8 +32,8 @@ fixture=r'''provider=>{
     const j={provider,accountId:account,prefix,epoch,id:o.requestId,action:o.action,status:'complete',total:o.items.length,done:o.items.length,active:false,failed:0,message:'Finished selected items.',createdAt:new Date().toISOString(),finishedAt:new Date().toISOString(),finishOrder:jobs.length+1};jobs.unshift(j);chrome.storage.onChanged.fire({'cae.trash-jobs.v1':{newValue:{jobs}}},'local');return {ok:true,result:j};
    }
   }
-  if(!old&&m.type==='CAE_SNAPSHOT_CATALOG'){const response=await send(m);for(const [id,r] of Object.entries(ledger.chats)){response.result.chats[id]={title:r.title,projectId:r.project_id||'',archived:false,updated:r.updated,deleted:!!r.deleted_observed_at,localRestore:!!r.local_restore_at};}return response;}
-  if(!old&&m.type==='CAE_BACKGROUND_STATUS')return {ok:true,result:{enabled:true,status:'idle',alarmArmed:true,enrollment:'all',queue:0,counts:{saved:20,conflict:28},resourceConflicts:0,activeCaptureConflicts:0}};
+  if(!old&&(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='manual'&&m.action==='catalog')){const response=await send(m);for(const [id,r] of Object.entries(ledger.chats)){response.result.chats[id]={title:r.title,projectId:r.project_id||'',archived:false,updated:r.updated,deleted:!!r.deleted_observed_at,localRestore:!!r.local_restore_at};}return response;}
+  if(!old&&(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitor'&&m.action==='inspect'))return {ok:true,result:{enabled:true,status:'idle',alarmArmed:true,enrollment:'all',queue:0,counts:{saved:20,conflict:28},resourceConflicts:0,activeCaptureConflicts:0}};
   return send(m);
  };
 }'''

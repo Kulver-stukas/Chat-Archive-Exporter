@@ -10,12 +10,18 @@ const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
  const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),devPaths=scan().sort();
+ const rev74=require('./fixtures/v0.2.2-rev12.15.2-runtime.json');
+ for(const [p,h] of Object.entries(rev74.changes)){
+  assert(devPaths.includes(p));assert.notEqual(h.rev73,h.candidate);
+  assert.equal(sha(p),h.candidate,'Unreviewed .74 delta: '+p);
+ }
+ const before74=p=>Object.hasOwn(rev74.changes,p)?rev74.changes[p].rev73:sha(p);
  const post=require('./fixtures/v0.2.2-rev12.15.1-runtime.json');
  for(const [p,h] of Object.entries(post.changes)){
   assert(devPaths.includes(p));assert.notEqual(h.rev1215,h.candidate);
-  assert.equal(sha(p),h.candidate,'Unreviewed .73 delta: '+p);
+  assert.equal(before74(p),h.candidate,'Unreviewed .73 delta: '+p);
  }
- const prev73=p=>Object.hasOwn(post.changes,p)?post.changes[p].rev1215:sha(p);
+ const prev73=p=>Object.hasOwn(post.changes,p)?post.changes[p].rev1215:before74(p);
  assert.equal(devPaths.length,dev.runtimeCount,'Unexpected rev.12.15 development runtime count');
  for(const [p,h] of Object.entries(dev.changes)){
   assert.notEqual(h.rev1214,h.candidate);

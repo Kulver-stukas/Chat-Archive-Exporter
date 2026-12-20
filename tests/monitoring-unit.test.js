@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),{monitoringApply}=require('../lib/arc
  const current={state:'current'},initial=()=>({chat:{enabled:false},library:{enabled:false}});
  const state=o=>{const k=key(o);if(!actual.has(k))actual.set(k,initial());return actual.get(k);};
  let pin='root-A',offline=false,rejectLibrary=true;
- const io={read:async o=>structuredClone(rows.get(key(o))),write:async(o,r)=>rows.set(key(o),structuredClone(r)),inspect:async o=>structuredClone(state(o)),
+ const io={read:async o=>{const row=rows.get(key(o));return row&&JSON.parse(JSON.stringify(row,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v));},write:async(o,r)=>rows.set(key(o),structuredClone(r)),inspect:async o=>structuredClone(state(o)),
   validate:async(o,d)=>{if(o.provider==='claude'&&d.chat.sources)throw Object.assign(Error('Unsupported'),{code:'CAPABILITY_MODE_UNAVAILABLE'});},
   pin:async o=>{calls.push(['pin',key(o)]);if(offline)throw Object.assign(Error('Offline'),{code:'AUTH_REQUIRED'});return pin;},
   change:async(o,l,d)=>{calls.push([l,key(o),d.enabled]);if(l==='library'&&d.enabled&&rejectLibrary)throw Object.assign(Error('Interrupted'),{code:'VAULT_BUSY'});state(o)[l]=l==='chat'?{...d,vaultRelation:current}:d.enabled?{enabled:false,enableAfter:true,vaultRelation:current}:{enabled:false,enableAfter:false};}};
@@ -35,6 +35,7 @@ const assert=require('node:assert/strict'),{monitoringApply}=require('../lib/arc
  assert.deepEqual((await unit.apply(change)).appliedOptions,optionsDraft);
  assert.equal(rows.get(key(b)).appliedOptions,null);
  await assert.rejects(unit.apply(change),e=>e.code==='POLICY_CHANGED');
+ await assert.rejects(unit.apply({...change,optionsBase:{...optionsDraft,sourceHours:24}}),e=>e.code==='POLICY_CHANGED');
  assert.deepEqual((await monitoringApply(io).apply({...change,optionsBase:optionsDraft})).appliedOptions,optionsDraft);
  console.log('PASS monitoring unit: validation, scope isolation, partial Apply, root pin, pending baseline, restart, offline disable');
 })().catch(e=>{console.error(e);process.exitCode=1;});

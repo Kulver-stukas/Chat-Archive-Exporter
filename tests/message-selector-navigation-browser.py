@@ -114,6 +114,6 @@ with sync_playwright() as p:
   wait_read(1);deliver(1);wait_rows(1)
   print('PASS: stale popup intent cannot auto-fetch an unintended chat; verified intent works')
   assert not errors,errors
-  assert page.evaluate("!__ui.calls.some(x=>['CAE_MANUAL_SUBMIT','CAE_LIBRARY_JOB_START','CAE_LIBRARY_JOB_ARCHIVE'].includes(x.type))")
+  assert page.evaluate("!__ui.calls.some(x=>x.type==='CAE_ARCHIVE_JOB'&&['submit','start','submitArchive'].includes(x.action))")
   print('PASS: Complete conversation disables following; no downloads or inventory triggered by navigation')
  finally:browser.close()

@@ -1,0 +1,62 @@
+{
+  "version": "0.2.2.74",
+  "versionName": "0.2.2 rev.12.15.2 — Shared archive commands",
+  "changes": {
+    "lib/archive-job-runtime.js": {
+      "rev73": "029b17b01f73d768014b3a73f4ddc95dcbcc6dc13e4d96138909751775a0cc09",
+      "candidate": "eca3a940f35909445d9c2c2f68d67c544dddb4e6bd527da1a38a04d516ef5d44"
+    },
+    "lib/archive-jobs.js": {
+      "rev73": "28c1cc8afad78d49663078dd42d0eb7bd9cb38ee35673f3273e8bd2b3e6e7e38",
+      "candidate": "96e7efde6d2f569a0ccd7d00c85ec46359b20993ac4d63c1785261d101b1f0b6"
+    },
+    "manifest.json": {
+      "rev73": "590e91809846ad5d0df13ec5d59904fa7f1fee521ee90c84f899c3334c40a3dd",
+      "candidate": "3513fc4e1bad0f5c3c36f83c5edbc1a72a98e70c908ff7e73ee2e53088901ca8"
+    },
+    "options.html": {
+      "rev73": "46cdd478d71d4312874e55c567273db0139694731238964919aac2e8970034ca",
+      "candidate": "3e9ae18f9271184dc4ba7f1ad78163cfc75c4ef89428a80eea01b5d86fd9bfb9"
+    },
+    "panel.html": {
+      "rev73": "4b1704854d2dd87ae56ff46a676d5c52c11afd7fbc3b0e4b6abe1ebce484916c",
+      "candidate": "edc1241920fd2cb656dc38e3a2a52b1d896266bf351e0ceede19bad55126cc6b"
+    },
+    "panel.js": {
+      "rev73": "b360c7287f3c3d8dc55481f5b6a106cb93db5b44409c9e70c0d474445677f002",
+      "candidate": "affe38056268f6f6755de6663bcfb1574426ec568dfbb6d27c568b931f8aa0ea"
+    },
+    "popup.html": {
+      "rev73": "13d07ab6a60b6c26d137e0b3abccf2188a69b0108d5441e604e28101d57653e8",
+      "candidate": "ed2a78d3de362a75853ee3211a76a3f028f4ba30623b5cd92b46c6e6ea452f4d"
+    },
+    "ui/catalog-monitor.js": {
+      "rev73": "77167cfcd96eaccb50728dd40044c47bb705d5fdc70287533d60d5b071b68ca6",
+      "candidate": "286cc58e926b3695d46ff1d43a35309949ee19423b7da6c33aa96899e2574e55"
+    },
+    "ui/polling-monitor.js": {
+      "rev73": "18c928954aa6a7616dde661df2acc29b56c5c782a05b39970b10d0ac333116d7",
+      "candidate": "e3f9ba7df951dee2fd5a7b7639270661030f90f02be6a481326c2a7da40a9b97"
+    },
+    "ui/provider-shell.js": {
+      "rev73": "637d2947944879c0a80b683bf092537c6ed93aeda2b66917e66370f5004a6248",
+      "candidate": "d9d4ca39509b7a468444f4c751e6075afbb89e9d0cfd0812fbadadc2389346f3"
+    },
+    "ui/snapshot-vault.js": {
+      "rev73": "d9d20cf8cd6b42d6651544d7555e3a12f0486b10e1471ba9186937181c164567",
+      "candidate": "7454b616b19e2c4ffc9c2e56569ff8e89771c08639fefe21cab87adc1a659d86"
+    },
+    "ui/state.js": {
+      "rev73": "65ea103ff9c40660e285931fd0ba8b389db7ce7e71a044beb7fc97011ad0562d",
+      "candidate": "368f7d46dbfd9fd7f6822e2f0c5e27aa230951fe171144d288ade57dfa67975b"
+    },
+    "ui/widget.js": {
+      "rev73": "de3dc2e870d2d6cb2f776d9b473aca1b6206a475a6c43e83f44309d8f75985ce",
+      "candidate": "a5fbabd43542c8baa5664a1796645fff30293ab5f7acfe7382c97553d23f6f74"
+    },
+    "worker.js": {
+      "rev73": "69926dc62a2a99213c0a50e8dd6d98ea131c0091d047bb216fe6b9587f855db9",
+      "candidate": "37a87564c1a419df5fab11602a5e6ac111b694fbaf4752484642178fd0f33715"
+    }
+  }
+}

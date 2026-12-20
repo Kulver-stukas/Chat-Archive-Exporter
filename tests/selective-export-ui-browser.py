@@ -90,8 +90,8 @@ with sync_playwright() as p:
         popup.keyboard.press('Escape')
         assert not popup.locator('#exportContentMenu').is_visible()
         popup.locator('#exportCurrent').click()
-        popup.wait_for_function("__ui.calls.some(x=>x.type==='CAE_MANUAL_SUBMIT')")
-        selected = popup.evaluate("__ui.calls.find(x=>x.type==='CAE_MANUAL_SUBMIT').options.exportSelection")
+        popup.wait_for_function("__ui.calls.some(x=>(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='manual'&&x.action==='submit'))")
+        selected = popup.evaluate("__ui.calls.find(x=>(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='manual'&&x.action==='submit')).options.exportSelection")
         assert selected['completeConversation'] and not selected['thinking'] and selected['questions']
         record('Split button, mixed All, keyboard close and current export settings snapshot')
 
@@ -99,11 +99,11 @@ with sync_playwright() as p:
         popup.locator('#navExport').click()
         popup.locator('#currentSelect').uncheck()
         popup.wait_for_function("!document.querySelector('#exportCurrent').disabled")
-        before = popup.evaluate("__ui.calls.filter(x=>x.type==='CAE_MANUAL_SUBMIT').length")
+        before = popup.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='manual'&&x.action==='submit')).length")
         popup.locator('#exportCurrent').click()
         intent = popup.evaluate("__ui.session['cae.ui.intent.1']")
         assert intent['selectMessages'] and intent['conversationId'] and intent['tabId'] == 11
-        assert popup.evaluate("__ui.calls.filter(x=>x.type==='CAE_MANUAL_SUBMIT').length") == before
+        assert popup.evaluate("__ui.calls.filter(x=>(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='manual'&&x.action==='submit')).length") == before
         record('Incomplete conversation opens panel with bound chat intent without submitting a job')
 
         panel, panel_errors = page('panel', 320)
@@ -150,8 +150,8 @@ with sync_playwright() as p:
         assert panel.locator('.message-checkbox:checked').count() == 1
         panel.locator('#keepPanelOpen').check()
         panel.locator('#downloadMessages').click()
-        panel.wait_for_function("__ui.calls.some(x=>x.type==='CAE_MANUAL_SUBMIT')")
-        request = panel.evaluate("__ui.calls.find(x=>x.type==='CAE_MANUAL_SUBMIT').options.exportSelection")
+        panel.wait_for_function("__ui.calls.some(x=>(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='manual'&&x.action==='submit'))")
+        request = panel.evaluate("__ui.calls.find(x=>(x.type==='CAE_ARCHIVE_JOB'&&x.kind==='manual'&&x.action==='submit')).options.exportSelection")
         assert request['messageIds'] == ['q2'] and request['uploadedFiles'] and not request['questions'] and not request['completeConversation']
         assert request['branchNode'] == 'a2'
         record('Preferences synchronize across surfaces; attachment-only exports include selected message IDs')

@@ -5,7 +5,7 @@ import ast,re
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 mock=next(ast.literal_eval(n.value) for n in ast.parse((root/'tests/shared-archive-ui-browser.py').read_text()).body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='mock' for t in n.targets))
-patch=r'''(()=>{let state={enabled:false,status:'paused',alarmArmed:false,enrollment:'tracked_and_new',queue:0,counts:{},events:[],scanIntervalMs:120000,settleMs:60000,lastScanMs:2100,lastScanLagMs:500,lastCaptureMs:3800,capabilities:{liveSignals:'local_navigation_hints',conversationCompletion:'unsupported'},signalCount:4,lastSignal:{at:Date.now(),entity:'workspace',reason:'route',streaming:false}};const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async m=>{if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitoring'&&m.action==='apply'){mock.calls.push(m);const d=m.options.desired;state={...state,...d.chat,status:d.chat.enabled?'active':'paused',alarmArmed:d.chat.enabled};return {ok:true,result:{schema:'cae.monitoring-unit.v1',status:'complete',effective:{chat:state,library:{enabled:false}},lanes:{chat:{state:'effective'},library:{state:'effective'}}}};}if(!m.type.startsWith('CAE_BACKGROUND_'))return send(m);mock.calls.push(m);if(m.type==='CAE_BACKGROUND_ENABLE')state={...state,enabled:true,status:'active',alarmArmed:true,enrollment:m.options.enrollment};if(m.type==='CAE_BACKGROUND_PAUSE')state={...state,enabled:false,status:'paused',alarmArmed:false};return {ok:true,result:state};};})();'''
+patch=r'''(()=>{let state={enabled:false,status:'paused',alarmArmed:false,enrollment:'tracked_and_new',queue:0,counts:{},events:[],scanIntervalMs:120000,settleMs:60000,lastScanMs:2100,lastScanLagMs:500,lastCaptureMs:3800,capabilities:{liveSignals:'local_navigation_hints',conversationCompletion:'unsupported'},signalCount:4,lastSignal:{at:Date.now(),entity:'workspace',reason:'route',streaming:false}};const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async m=>{if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitoring'&&m.action==='apply'){mock.calls.push(m);const d=m.options.desired;state={...state,...d.chat,status:d.chat.enabled?'active':'paused',alarmArmed:d.chat.enabled};return {ok:true,result:{schema:'cae.monitoring-unit.v1',status:'complete',effective:{chat:state,library:{enabled:false}},lanes:{chat:{state:'effective'},library:{state:'effective'}}}};}if(m.kind!=='monitor')return send(m);mock.calls.push(m);if((m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitor'&&m.action==='enable'))state={...state,enabled:true,status:'active',alarmArmed:true,enrollment:m.options.enrollment};if((m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitor'&&m.action==='pause'))state={...state,enabled:false,status:'paused',alarmArmed:false};return {ok:true,result:state};};})();'''
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CAE_CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  for surface in ('panel','popup'):
@@ -18,7 +18,7 @@ with sync_playwright() as p:
   page.wait_for_function("document.querySelector('#scope').textContent.includes('Fixture User')")
   page.locator('#openSettings').click();page.wait_for_function("!document.querySelector('#syncEnabled').disabled");assert page.locator('#syncApply').is_disabled()
   assert not page.locator('#syncEnabled').is_checked();assert page.locator('#syncScope').input_value()=='workspace';assert page.locator('#syncScope').is_disabled() and page.locator('#syncSources').is_disabled()
-  assert not page.evaluate("mock.calls.some(m=>m.type==='CAE_BACKGROUND_ENABLE'||m.kind==='monitoring'&&m.action==='apply')")
+  assert not page.evaluate("mock.calls.some(m=>(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitor'&&m.action==='enable')||m.kind==='monitoring'&&m.action==='apply')")
   enrollment='tracked' if surface=='panel' else 'tracked_and_new'
   if surface=='panel':page.locator('#syncEnrollment').select_option(enrollment)
   else:assert not page.locator('#syncEnrollment').is_visible()
@@ -30,7 +30,7 @@ with sync_playwright() as p:
   else:
    page.locator('#syncEnabled').uncheck();page.locator('#syncApply').click()
   page.wait_for_function("document.querySelector('#syncStatus').textContent.includes('paused')")
-  assert page.evaluate("mock.calls.some(m=>(m.type==='CAE_BACKGROUND_PAUSE'||m.kind==='monitoring'&&m.action==='apply'&&!m.options.desired.chat.enabled)&&m.options.account===mock.scope.accountId)")
+  assert page.evaluate("mock.calls.some(m=>((m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitor'&&m.action==='pause')||m.kind==='monitoring'&&m.action==='apply'&&!m.options.desired.chat.enabled)&&m.options.account===mock.scope.accountId)")
   assert page.locator('#syncApply').is_disabled();assert not errors,errors
   page.close();print('PASS:',surface,'explicit scoped enable, enrollment and pause; unavailable controls disabled',flush=True)
  b.close()

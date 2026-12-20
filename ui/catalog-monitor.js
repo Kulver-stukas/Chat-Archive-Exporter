@@ -8,7 +8,7 @@
   const wanted=()=>state?.enabled===true||state?.enableAfter===true;const dirty=()=>draft!==null&&draft!==wanted();
   const same=c=>{const n=context();return n.epoch===c.epoch&&n.scope?.accountId===c.scope?.accountId&&n.tab?.id===c.tab?.id;};
   const enabled=(id,v)=>{if($(id))$(id).disabled=!v;};
-  async function call(action,c,extra={}){if(!c.scope||!same(c))throw Error('Workspace changed.');const r=await chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'library',action,options:{provider:descriptor.id,account:c.scope.accountId,tabId:c.tab.id,...extra}});if(!same(c))throw Error('Workspace changed.');if(!r?.ok||typeof r.result?.enabled!=='boolean')throw Error(r?.error||'Library status unavailable.');return r.result;}
+  async function call(action,c,extra={}){if(!c.scope||!same(c))throw Error('Workspace changed.');const r=await chrome.runtime.sendMessage(root.CAEUIState.archiveRequest('library',action,{provider:descriptor.id,account:c.scope.accountId,tabId:c.tab.id,...extra}));if(!same(c))throw Error('Workspace changed.');if(!r?.ok||typeof r.result?.enabled!=='boolean')throw Error(r?.error||'Library status unavailable.');return r.result;}
   function controls(){const c=context(),bound=!!c.scope&&c.vault?.permission==='granted'&&!c.vault?.repairing,model=root.CAEUIState.status.library(state,{known});
    if($('libraryJobStatus'))$('libraryJobStatus').textContent=root.CAEUIState.status.librarySummary(model);
    if($('libraryWarnings')){$('libraryWarnings').textContent=root.CAEUIState.status.logLines(model.logs,40).join('\n');$('libraryWarnings').classList.toggle('hidden',!model.logs.length);}
@@ -22,7 +22,7 @@
   const run=(fn)=>Promise.resolve().then(fn).catch(e=>status(String(e.message||e)));
   $('libraryMonitor')?.addEventListener('change',()=>{const desired=$('libraryMonitor').checked;draft=desired;controls();onChange?.();});$('libraryStop')?.addEventListener('click',()=>run(()=>command('stop')));$('libraryResume')?.addEventListener('click',()=>run(()=>command('resume')));
   chrome.storage.onChanged?.addListener((changes,area)=>{const c=context();if(area==='local'&&c.scope&&Object.hasOwn(changes,'cae.catalog-job.v1.'+JSON.stringify([descriptor.id,c.scope.accountId]))){clearTimeout(timer);timer=setTimeout(refresh,500);}});
-  return {refresh,reset,controls,dirty,setApplying:value=>{applying=value;controls();},desired:()=>dirty()?draft:wanted(),accept:(v,lane)=>{if(!v)return;if(['effective','pending'].includes(lane?.state))draft=null;publish(v);},start:()=>command('start'),state:()=>state,known:()=>known};
+  return {refresh,reset,controls,dirty,discard(){draft=null;controls();},setApplying:value=>{applying=value;controls();},desired:()=>dirty()?draft:wanted(),accept:(v,lane)=>{if(!v)return;if(['effective','pending'].includes(lane?.state))draft=null;publish(v);},start:()=>command('start'),state:()=>state,known:()=>known};
  }
  root.CAEUICatalogMonitor={attach};
 })(globalThis);
