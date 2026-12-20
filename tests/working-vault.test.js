@@ -23,6 +23,22 @@ const W=global.CAEWorkingVault;
   const rows=await cold.enumerate('cae.storage.binary');
   assert.equal(rows.length,1);
   assert((await cold.resolve(rows[0].record)).complete);
+  const fs=require('node:fs'),path=require('node:path'),folder=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'cae-attachments-'));
+  function copy(dir,into){
+   for(const [name,x] of dir.children){
+    const dest=path.join(into,name);
+    if(x.kind==='file')fs.writeFileSync(dest,x.data);
+    else{fs.mkdirSync(dest);copy(x,dest);}
+   }
+  }
+  try{
+   copy(ac.dir,folder);
+   const report=JSON.parse(require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'../tools/vault-v3-reader.js'),'attachments',folder,JSON.stringify(id)],{encoding:'utf8'}));
+   assert.equal(report.results.length,1);
+   assert.equal(report.results[0].representation,'user_copy');
+   assert.equal(report.results[0].bytes,3);
+   assert.deepEqual(report.gaps,[]);
+  }finally{fs.rmSync(folder,{recursive:true,force:true});}
  }
  console.log('PASS Working Vault late binary, exact placement, cold read, no base mutation');
 })().catch(e=>{console.error(e);process.exitCode=1;});

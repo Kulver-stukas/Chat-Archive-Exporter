@@ -157,7 +157,9 @@ try:
         const params={...snap.items[0],chatId:id.artifactId,revision:snap.revision,file};
         assert((await run('append',params)).state==='saved');
         assert((await run('append',params)).state==='skipped');
-        assert((await run('inventory')).state==='complete');
+        let inv=await run('inventory');
+        for(let page=0;page<10&&['building','verifying'].includes(inv.state);page++)inv=await run('inventory');
+        assert(inv.state==='complete',JSON.stringify(inv));
         assert((await run('review')).deletionAuthorized===false);
         const name=snap.revision+'.csd.json',parts=['.cae','records',CAEArtifactObservation.digest(id),'payloads',name];
         await topDir.getFileHandle(name,{create:true});await overwrite(topDir,[name],CAECSDArtifact.serialize(record));

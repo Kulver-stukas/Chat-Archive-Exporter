@@ -8,7 +8,7 @@ const supported=(type,v)=>v===1&&['cae.conversation','cae.conversation.message',
  'cae.test.report','cae.test.dataset','cae.test.sources','cae.test.child','cae.test.placement','cae.test.link'].includes(type);
 (async()=>{
  const [command,folder,identityJson,revision]=process.argv.slice(2);
- if(!folder||!['inventory','read','verify','json','markdown','html','readable-md','readable-html'].includes(command))throw Error('Usage: node tools/vault-v3-reader.js inventory ROOT [SCOPE_JSON] | read|verify|json|markdown|html|readable-md|readable-html ROOT IDENTITY_JSON [REVISION]');
+ if(!folder||!['inventory','attachments','read','verify','json','markdown','html','readable-md','readable-html'].includes(command))throw Error('Usage: node tools/vault-v3-reader.js inventory ROOT [SCOPE_JSON] | read|verify|attachments|json|markdown|html|readable-md|readable-html ROOT IDENTITY_JSON [REVISION]');
  const io=V.opened(folder);
  if(command==='inventory'){
   const scope=identityJson?JSON.parse(identityJson):null;
@@ -21,6 +21,33 @@ const supported=(type,v)=>v===1&&['cae.conversation','cae.conversation.message',
  const port=await service.bind(identity),r=await port.read(identity,revision??null);
  if(r.state!=='verified')throw Object.assign(Error('Artifact '+r.state+'.'),{code:'ARTIFACT_'+r.state.toUpperCase()});
  if(command==='read'){process.stdout.write(C.serialize(r.record));return;}
+ if(command==='attachments'){
+  if(identity.kind!=='cae.conversation')throw Error('A conversation identity is required.');
+  const doc=require('../lib/conversation-observation').validate(r.record.artifact,identity);
+  const g=doc.content.data,results=[],gaps=[];
+  for(const row of io.enumerate({scope:identity})){
+   if(row.state!=='verified'){gaps.push({key:row.key,state:row.state});continue;}
+   if(row.identity.kind!=='cae.storage.binary')continue;
+   const child=await port.read(row.identity,row.revision);
+   if(child.state!=='verified'){gaps.push({key:row.key,state:child.state});continue;}
+   const d=child.record.artifact,b=d.content.data;
+   for(const link of d.relations.filter(x=>x.type==='cae.attachment.placement')){
+    const {data,target}=link;
+    if(target.kind!=='artifact'||!A.sameIdentity(target.identity,identity)||target.revisionId!==r.revision)continue;
+    const path=g.paths.find(p=>p.leaf===data.leaf);
+    const source=doc.elements.find(e=>e.id===target.elementId)?.data.sourceId;
+    if(link.version!==1||!path?.items.some(x=>x.elementId===target.elementId&&x.variantId===data.variantId)||
+       source!==data.sourceId||A.digest({target,data,sha256:b.sha256})!==row.identity.artifactId||
+       !(await port.resolve(child.record)).complete){
+      gaps.push({key:row.key,state:'invalid_placement'});continue;
+    }
+    results.push({identity:row.identity,revision:row.revision,elementId:target.elementId,...data,bytes:b.bytes,sha256:b.sha256});
+   }
+  }
+  console.log(JSON.stringify({identity,revision:r.revision,results,gaps},null,2));
+  if(gaps.length)process.exitCode=2;
+  return;
+ }
  if(command==='verify'){
   const evidence=await port.resolve(r.record);console.log(JSON.stringify({revision:r.revision,identity,...evidence},null,2));if(!evidence.complete)process.exitCode=2;return;
  }
