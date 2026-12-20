@@ -2435,7 +2435,13 @@ function startLegacyPanel() {
   });
   $('syncPause').addEventListener('click',async()=>{
     if(!canEditSync(state.syncAccountId))return;
-    try{if(state.sync?.enabled)await archiveCommand('monitor','pause',{accountId:state.scope.accountId});else{$('syncEnabled').checked=true;await applySync();}await refreshSync(true);}catch(e){fail(e);}
+    const accountId=state.scope.accountId,tabId=state.tab?.id,context=contextGeneration;
+    $('syncPause').disabled=true;
+    try{
+      await archiveCommand('monitor',state.sync?.enabled?'pause':'unpause',{accountId,tabId,display:state.scope.display});
+      if(context===contextGeneration)await refreshSync(true);
+    }catch(e){if(context===contextGeneration)fail(e);}
+    finally{if(context===contextGeneration)updateSyncApply();}
   });
   $('pollingCheckNow')?.addEventListener('click',async()=>{if(!canEditSync(state.syncAccountId)||!state.sync?.enabled)return;try{await syncCommand('CAE_ARCHIVE_JOB',{kind:'monitor',action:'scanNow',options:{provider:legacyDescriptor.id,account:state.scope.accountId,tabId:state.tab?.id}});await refreshSync();status('Inventory check requested.');}catch(e){fail(e);}});
   for(const id of ['syncEnabled','syncScope','syncEnrollment','syncSources'])
@@ -2632,7 +2638,7 @@ function startLegacyPanel() {
   for(const [id,view] of [['fullSettings','settings'],['fullTools','tools'],['fullTrash','trash'],['openPanelConfiguration','configuration'],['openPanelMonitor','monitor']])$(id)?.addEventListener('click',()=>openPanel(view));
   $('toolsBack').addEventListener('click',()=>{
     if(SURFACE==='options'){
-      chrome.tabs.getCurrent?.().then(t=>t?.id?chrome.tabs.remove(t.id):window.close()).catch(()=>window.close());
+      globalThis.CAEUINavigation.closeOptions();
     }else route(previousView);
   });
   $('quickVault').addEventListener('click',()=>currentChat('vault').catch(fail));

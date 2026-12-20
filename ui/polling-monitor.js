@@ -11,7 +11,7 @@
   const current=c=>{const v=context();return c.epoch===v.epoch&&c.scope?.accountId===v.scope?.accountId&&c.tab?.id===v.tab?.id;};
   const valid=()=>!!context().scope;
   async function call(type,c,extra={}){if(type!=='inspect')await verify();if(!current(c))throw Error('Workspace changed.');const r=await chrome.runtime.sendMessage(root.CAEUIState.archiveRequest('monitor',type,{provider:descriptor.id,account:c.scope.accountId,tabId:c.tab.id,...extra}));if(!current(c))throw Error('Workspace changed.');if(!r?.ok)throw Object.assign(Error(r?.error||'Monitoring unavailable.'),{code:r?.code,bridgeReason:r?.bridgeReason});if(!r.result||typeof r.result.enabled!=='boolean')throw Error('Invalid monitoring response.');return r.result;}
-  const hint=$('syncSection').querySelector('.hint');if(hint)hint.textContent='Polling Beta: saved/new conversations, depending on Enrollment. Completed replies only. Resource metadata; no automatic original downloads or provider-side deletion/restore.';
+  const hint=$('syncSection').querySelector('.hint:not(#effectiveMonitoring)');if(hint)hint.textContent='Polling Beta: saved/new conversations, depending on Enrollment. Completed replies only. Resource metadata; no automatic original downloads or provider-side deletion/restore.';
   const form=root.CAEUIState.monitoringForm(document,descriptor.id,controls);
   const compact=document.body.dataset.surface==='popup';
   const line=document.createElement('p');line.id='pollingSettingsStatus';line.className='activity-summary';line.setAttribute('role','status');line.setAttribute('aria-live','polite');$('syncApply').before(line);
@@ -45,7 +45,7 @@
     publish(m.effective.chat,m.lanes.chat.state==='effective');acceptFiles(m.effective.library,m.lanes.library);
     status(root.CAEUIState.monitoringResult(m));
    }catch(e){if(current(c)){error={message:String(e.message||e),code:safeCode(e)};status(error.message);}}finally{if(current(c)){busy=false;fileApplying(false);controls();schedule();}}
-  });$('syncPause')?.addEventListener('click',()=>command(state?.enabled?'pause':'enable',{enrollment:state?.enrollment||'tracked_and_new'}));check.addEventListener('click',()=>command('scanNow'));
+  });$('syncPause')?.addEventListener('click',()=>command(state?.enabled?'pause':'unpause'));check.addEventListener('click',()=>command('scanNow'));
   diagnostic.addEventListener('click',async()=>{const c=context();let v=null,e=null;try{v=await call('inspect',c);}catch(x){e={code:safeCode(x),bridgeReason:x.bridgeReason||null};}if(!current(c))return;if(v){error=null;publish(v,!dirty());}const report=root.CAEUIState.monitorDiagnosticReport({provider:descriptor.id,version:chrome.runtime.getManifest().version,format:'polling',raw:v,vaultPermission:c.vault?.permission,commandError:e?.code});if(e?.bridgeReason&&['invalid_tab','ineligible_tab','page_loading','provider_changed','backoff','scripting_unavailable','injection_failed'].includes(e.bridgeReason))report.commandErrorReason=e.bridgeReason;root.CAEUIDiagnosticExport.downloadJSON(descriptor.id,'background-monitor',report);});
   // State changes arrive immediately; read back through the verified Worker API,
   // never paint a different workspace from a storage event payload.

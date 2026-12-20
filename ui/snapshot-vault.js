@@ -12,8 +12,7 @@
   const snapshot=()=>({dir,candidate,permission,job,jobKnown,manualJob:displayedJob(),manualKnown:jobKnown&&downloadKnown,accessError,repairing,trashJobs:trash.snapshot().jobs,trashKnown:trash.snapshot().known});
   const monitorActive=()=>monitorState?.()?.enabled;
   const pinned=()=>trash.snapshot().jobs.some(j=>j.active)||active.has(job?.status)||monitorActive()===true||libraryState?.()?.enabled===true||active.has(libraryState?.()?.job?.status);
-  const currentStatus=s=>root.CAEStatusContract.historical(s)&&!s?.enabled&&!s?.job?.active?null:s;
-  const repairNeeded=()=>!!dir&&(permission!=='granted'||root.CAEVaultAccess.permissionFailure(currentStatus(monitorState?.())?.lastCode)||root.CAEVaultAccess.permissionFailure(job?.lastCode)||root.CAEVaultAccess.permissionFailure(currentStatus(libraryState?.())?.job?.lastCode)||monitorActive()===true&&!!monitorState()?.access&&monitorState().access.worker!=='granted');
+  const repairNeeded=()=>!!dir&&(permission!=='granted'||root.CAEVaultAccess.needsBackgroundRepair(monitorState?.(),job,libraryState?.()));
   function assert(c){const now=context();if(!c?.scope||c.epoch!==now.epoch||c.scope.accountId!==now.scope?.accountId||c.tab.id!==now.tab?.id)throw Error('Workspace changed.');return c;}
   async function command(action,c,extra={},kind='manual'){
    assert(c);

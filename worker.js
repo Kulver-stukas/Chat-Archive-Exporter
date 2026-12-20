@@ -33,7 +33,7 @@ function caeMessageContext(sender) {
 }
 
 const admitVaultBinding=(fn)=>globalThis.CAEVaultAccess.bindingAdmission(fn);
-const bindingJobActions=new Set(['recoverCheckpoint','submit','enable','start','restore','hydrate','refreshOnce','submitArchive','monitor','resume','retry','apply']);
+const bindingJobActions=new Set(['unpause','recoverCheckpoint','submit','enable','start','restore','hydrate','refreshOnce','submitArchive','monitor','resume','retry','apply']);
 const bindingWires=new Set(['CAE_TRASH_SUBMIT','CAE_SYNC_ENABLE','CAE_SYNC_RECOVER_CHECKPOINT','CAE_MANUAL_QUICK','CAE_MANUAL_SUBMIT','CAE_MANUAL_RETRY','CAE_MANUAL_WAKE','CAE_BACKGROUND_ENABLE','CAE_SNAPSHOT_SUBMIT','CAE_SNAPSHOT_RESUME','CAE_LIBRARY_JOB_START','CAE_LIBRARY_JOB_RESTORE','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_LIBRARY_JOB_REFRESH_ONCE','CAE_LIBRARY_JOB_MONITOR','CAE_LIBRARY_JOB_RESUME','CAE_LIBRARY_JOB_ARCHIVE']);
 const rootBridgeReason=e=>globalThis.ChatArchiveJobTransport?.bridgeReason?.(e?.bridgeReason)??null;
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

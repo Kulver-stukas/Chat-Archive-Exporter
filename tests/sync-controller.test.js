@@ -103,10 +103,17 @@ async function drain(C){for(let n=0;n<30;n++){await C.tick();const c=C._state()?
  const seed=s.ChatArchiveMeta.renderWorkspaceConfiguration({active_scope:{account_id:account},
    projects:[],projects_complete:true},'2026-11-09T20:00:00Z');
  await vault.writeText(configPath,seed,{kind:'metadata',key:account+'|'+configPath});});
- await C.enable({...opts,display:'Workspace account fallback',enrollment:'tracked_and_new'});
+ await C.enable({...opts,display:'Workspace account fallback',enrollment:'tracked_and_new',sources:true});
  assert.equal(C._state().workspaces[account].prefix,layout.prefix,'reconnect existing configuration under changed display name');
  assert.equal((await C.inspect(account)).enabled,true,'configuration-only seed can enable background tracking');
  await C.pause(account);await new Promise(r=>setImmediate(r));
+ const pausedPolicy=await C.inspect(account);
+ assert.equal(pausedPolicy.sources,false);assert.equal(pausedPolicy.pausedSources,true);
+ const resumeOpts={...opts,enrollment:pausedPolicy.enrollment,sources:true,resumeOnly:true,checkpoint:pausedPolicy.startedAt};
+ await assert.rejects(C.enable({...resumeOpts,sources:false}),e=>e.code==='POLICY_CHANGED');
+ const resumedPolicy=await C.enable(resumeOpts);
+ assert.equal(resumedPolicy.startedAt,pausedPolicy.startedAt);assert(resumedPolicy.sources);
+ await C.pause(account);
  await withStore(async vault=>{await vault.writeText(layout.chatPath(archived),markdown(archived),{kind:'chats',key:account+'|'+archived.id,remoteChat:archived});
  });const rawProject={gizmo:{id:pid,workspace_id:account,display:{name:'Project test'},created_at:'2026-01-01T00:00:00Z'},files:[],connectors:[],connector_scopes_complete:true};
  const pp=layout.projectPath(pid,'Project test')+'/_project.md';

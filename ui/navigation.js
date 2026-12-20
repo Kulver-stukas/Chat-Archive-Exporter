@@ -33,6 +33,13 @@
   if(typeof sidePanel?.close==='function')try{await sidePanel.close({windowId:source.windowId});closed=true;}catch{}
   return {tabId:target?.id??null,closed};
  }
- root.CAEUINavigation={restore,remember,normalize,intent,intentKey,consume,accepts,openSettingsTab,isMain:m=>MAIN.has(normalize(m))};
+ async function closeOptions(tabs=chrome.tabs,close=()=>window.close()){
+  try{
+   const t=await tabs.getCurrent?.();
+   if(t?.id!=null){await tabs.remove(t.id);return;}
+  }catch{}
+  close();
+ }
+ root.CAEUINavigation={closeOptions,restore,remember,normalize,intent,intentKey,consume,accepts,openSettingsTab,isMain:m=>MAIN.has(normalize(m))};
  if(typeof module!=='undefined')module.exports=root.CAEUINavigation;
 })(globalThis);

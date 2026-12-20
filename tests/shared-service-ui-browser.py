@@ -79,6 +79,11 @@ with sync_playwright() as p:
    page.evaluate("chrome.storage.onChanged.fire({'cae.tools.developerMode.v1':{newValue:false}},'local')")
    page.wait_for_function("document.body.dataset.developerMode==='off'")
    assert not page.locator('#developerMode').is_checked() and page.locator('#toolsDiagnostics').is_hidden()
+   if surface=='options':
+    page.evaluate("window.closedIds=[];chrome.tabs.getCurrent=async()=>({id:71});chrome.tabs.remove=async id=>closedIds.push(id)")
+    page.locator('#serviceBack').click()
+    page.wait_for_function("closedIds.length===1")
+    assert page.evaluate("closedIds[0]===71 && document.body.dataset.uiView==='tools'")
    page.locator('#openSettings').click();assert page.locator('#developerMode').is_hidden() and page.locator('.version').is_visible()
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
    assert not errors,errors
