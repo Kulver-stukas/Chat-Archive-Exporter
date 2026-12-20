@@ -38,3 +38,41 @@ const assert=require('node:assert/strict'),{monitoringApply}=require('../lib/arc
  assert.deepEqual((await monitoringApply(io).apply({...change,optionsBase:optionsDraft})).appliedOptions,optionsDraft);
  console.log('PASS monitoring unit: validation, scope isolation, partial Apply, root pin, pending baseline, restart, offline disable');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// A delayed read must not repaint the next account. Failed Apply retains
+// the visible draft, and no preference write is allowed before Apply.
+(async()=>{
+ const elements={},requests=[];
+ const document={getElementById:id=>elements[id]||=( {addEventListener(_,fn){this.change=fn;}} )};
+ let release,blocked=true;
+ global.chrome={storage:{local:{get:async key=>{
+  if(key.includes('slow'))await new Promise(resolve=>release=resolve);
+  return {};
+ }}},runtime:{sendMessage:async m=>{
+  requests.push(m);
+  return {ok:true,result:{schema:'cae.monitoring-unit.v1',lanes:{chat:{},library:{}},status:blocked?'incomplete':'complete',appliedOptions:blocked?null:m.options.optionsDraft}};
+ }}};
+ const f=require('../ui/state').monitoringForm(document,'fixture',()=>{}),current=()=>true;
+ const old=f.load('slow',true,current);
+ await f.load('new',false,current);release();await old;
+ assert.equal(elements.libraryMonitorOnStart.checked,false);
+ elements.libraryMinutes.value='30';elements.libraryMinutes.change();
+ await f.load('new',false,current);assert(f.dirty());assert.equal(requests.length,0);
+ await assert.rejects(f.apply({account:'slow'},current));
+ await f.apply({account:'new'},current);assert(f.dirty());
+ assert.equal(requests[0].options.optionsDraft.libraryMinutes,30);
+ blocked=false;await f.apply({account:'new'},current);assert(!f.dirty());
+ elements.sourceHours.value='24';elements.sourceHours.change();
+ await f.load('other',false,current);assert(!f.dirty());assert.equal(elements.sourceHours.value,'6');
+ console.log('PASS scoped settings draft, delayed read, failed Apply and retry');
+})().catch(e=>{console.error(e);process.exitCode=1;});
+
+require('../lib/legacy-background-inventory');
+{
+ const hour=3600000,c={next_project_scan:0,next_chat_scan:Infinity,sources:true,source_interval_ms:12*hour,queue:[]};
+ const policy={INTERVALS:{projectsMs:6*hour},enqueue:(ctx,task)=>ctx.queue.push(task)};
+ for(const [h,check] of [[1,true],[7,false],[13,true]]){
+  global.ChatArchiveBackgroundInventory.schedule(c,{},[],false,h*hour,policy);
+  const task=c.queue.shift();assert.equal(task.kind,'projects');assert.equal(task.checkSources,check);
+ }
+}

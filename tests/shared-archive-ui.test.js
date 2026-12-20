@@ -24,4 +24,16 @@ let run=start();local.resolve('cached');await flush();assert.deepEqual(events,[[
 local=deferred();live=deferred();events=[];run=start();live.resolve('fresh');await flush();local.resolve('cached');await run;assert.deepEqual(events,[['live','fresh'],['saved','cached',true]]);
 local=deferred();live=deferred();events=[];run=start();live.reject(Error('offline'));await flush();local.resolve('cached');await run;assert.deepEqual(events,[['saved','cached',false],['error','offline']]);
 local=deferred();live=deferred();events=[];run=start();valid=false;local.resolve('wrong workspace');live.resolve('wrong workspace');await run;assert.deepEqual(events,[]);
+const withSources=P.claude.configModel({
+ account:[],personalization:{conversation_preferences:'  keep spacing  '},
+ projects:[{id:project,name:'Research'},{id:'other',name:'Research'}],
+ sources:[{id:'file-a',projectId:project,name:'A',archiveStatus:'indexed',representation:'original'},
+ {id:'file-b',projectId:'other',name:'B',archiveStatus:'missing'},
+ {id:'file-c',projectId:project,name:'C',archiveStatus:'trash'}]
+},'scope',{saved:true});
+assert.equal(withSources.accountDoc.sections[1].fields[0].value,'  keep spacing  ');
+for(const [i,name] of ['A','B'].entries()){
+ const sources=withSources.projects[i].display.sections[1];
+ assert.equal(sources.cards.length,1);assert.equal(sources.cards[0].title,name);
+}
 const cfg=P.claude.configModel({account:[['User','Fixture']],projects:[{id:project,name:'Research',description:'Description',instructions:'Instructions'}]},'scope',{saved:true});assert.equal(cfg.projects[0].display.sections[0].fields.find(f=>f.label==='Instructions').value,'Instructions');assert.equal(cfg.accountDoc.status,'Saved · partial coverage');console.log('PASS: shared grouping, project action, filters, configuration model and cache publication ordering');})().catch(e=>{console.error(e);process.exitCode=1;});
