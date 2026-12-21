@@ -39,3 +39,7 @@ You choose what to export and where to save it. In Settings you can pause backgr
 The use of information obtained through Chrome APIs is limited to the disclosed local archive purpose and related operational requirements. The developer does not use that information for advertising, profiling, credit decisions, or unrelated purposes. This extension's use and transfer of information received from Google APIs adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.
 
 This is independent software, not affiliated with OpenAI. It uses undocumented web endpoints; service terms and workspace rules may restrict automated extraction. Use only where you are authorized to archive the data. For privacy questions or security reports, contact the developer through the repository's contact/support facilities: https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues (do not include confidential data in a public issue).
+
+### 0.2.2.78 experimental transcript downloads
+
+Gemini and Grok site permissions are optional. On a supported conversation page, Read visible messages asks for the corresponding origin and reads rendered message text and image labels on demand. The preview remains in the extension page until replaced or closed. Downloaded files are local and may contain sensitive text and links. No automatic collection or Vault synchronization is enabled for these sites. You may revoke access in the browser's extension settings.

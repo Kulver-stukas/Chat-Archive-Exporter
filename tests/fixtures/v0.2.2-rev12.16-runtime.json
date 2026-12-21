@@ -4,11 +4,15 @@
   "changes": {
     "manifest.json": {
       "rev77": "c43ed722304366bc092222108edb028be3221509fcba97591bd4b9de28f8f95c",
-      "candidate": "308d13cd7493160d721bc0438d182f7c81706004cc9bbc60237cf7a3a1a4f2fd"
+      "candidate": "149bc809d0a49d511d0be9854d89dd011ea55704077921f507bf60c7d344e2e7"
     },
     "providers/chatgpt/normalize.js": {
       "rev77": "40f31ce6e96406c0e8b1bdb408701cbba02f61929030474796af45e9876f40ef",
       "candidate": "d2bf8032090c2a244994234fdc087a775ca2eeb6a788b3b9e26137ef563438bb"
+    },
+    "ui/provider-shell.js": {
+      "rev77": "d56649876656442ba78be8c395bffb28268b0545d2fba2384b568474bce34b28",
+      "candidate": "b603224f15179d7304a0e9cdd8908037218e84baf6eb452eda84f2e2dee492dd"
     }
   }
 }

@@ -93,3 +93,7 @@ with sync_playwright() as p:
   assert all(abs(x-y)<=1 for x,y in zip(a,c)),layouts
  print('PASS: equivalent compact Settings card geometry (x, width, height)',layouts,flush=True)
  b.close()
+
+# Isolated, manually invoked provider snapshots use a different shell.
+import runpy
+runpy.run_path(str(root/'tests/trial78-browser.py'))

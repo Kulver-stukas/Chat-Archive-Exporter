@@ -20,3 +20,8 @@ for(const role of ['tool','assistant','user']){
  const chat=N.normalizeChat(raw);assert.equal(chat.messages.length,2);assert(!JSON.stringify(chat).includes('PROJECT_SECRET'));
 }
 console.log('PASS ordered AsyncImage, ambiguity and context isolation');
+const review=require('../tools/chatgpt-page-review');
+const page={conversation_id:'demo',messages:[{...node('x',null,'user','question').message,id:'x',metadata:{parent_id:'unseen'}},
+ {...node('z',null,'assistant','secret').message,id:'z',metadata:{command:'context_stuff'}}],page_info:{has_next_page:true}};
+const r=review(page);assert.equal(r.complete,false);assert.equal(r.unresolvedParents,1);assert.equal(r.messages.length,1);
+assert.throws(()=>review({...page,messages:[page.messages[0],page.messages[0]]}),/Ambiguous/);

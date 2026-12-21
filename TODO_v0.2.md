@@ -1,5 +1,8 @@
 # v0.2 engineering backlog
 
+**22 December · .78 trial.** Gemini and Grok support manual visible transcript previews and local downloads on supported routes with optional site permission. QA-0045 and RES-0018 pending. No background, Vault, owner or original-byte claims for either. Complete adapters remain open. ChatGPT DIL test recovered 26 of 26 media references in the flat sample. 259 parent references unresolved. Keep page review outside canonical storage. HUM-0004 required before concurrent writer qualification. #56 and #57 unchanged.
+
+
 ## .78 development · 22 December 2026
 
 - [ ] [Qualification and remaining field checks](docs/development/0.2.2.78-entry.md). Repeat S04–06 on disk, S12 on a real failed job, G4/D3 on file-bearing sibling branches and H3 in isolation.

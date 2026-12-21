@@ -1,5 +1,8 @@
 # CAE delivery plan through 0.3.2
 
+**22 December · .78 trial.** Gemini and Grok support manual visible transcript previews and local downloads on supported routes with optional site permission. QA-0045 and RES-0018 pending. No background, Vault, owner or original-byte claims for either. Complete adapters remain open. ChatGPT DIL test recovered 26 of 26 media references in the flat sample. 259 parent references unresolved. Keep page review outside canonical storage. HUM-0004 required before concurrent writer qualification. #56 and #57 unchanged.
+
+
 ## 22 December 2026 · Upgrade path amendment (supersedes customer file-migration approach)
 
 See [Vault Rebuild, Archive Policy and Legacy Preservation](vault-rebuild-archive-policy-2026-12-22.md), #56, #57; policy/configuration work remains in #53/#54. For existing Store users, **build a new v3 from provider CSD**, not by converting v2 Markdown into CSD. Import policy only after an explicit preview; preserve v2 throughout capture and reconciliation. Allow verified local reuse of eligible large ChatGPT binary originals as an optional acquisition optimization, never an assumption of equivalence. Readable HTML/Markdown is generated from committed v3 CSD. Unrecovered historical content may be kept separately or placed in a protected Legacy Archive under Readable Vault. Cleanup follows individual user choice and verified copy/manifest safeguards. Keep v3/Readable/Chrome/Edge/Drive/multi-browser recovery gates and the **0.2.3 RC first Store v3 release** target unchanged; earlier “migration” references elsewhere in this plan are historical wording pending #56.
