@@ -329,12 +329,34 @@
         if(replacement)assign(a,b,replacement);
       }
     }
+    // Resolve only message-local, unambiguous DIL evidence. A failed match
+    // must never shift subsequent cards or override explicit legacy positions.
+    const asyncGroups=new Map();
+    if(!entries.some(r=>r?.type==='image_group')&&Array.isArray(metadata.genui_components)){
+      const cards=metadata.genui_components.filter(c=>c?.type==='async_image').sort((a,b)=>a.start_index-b.start_index);
+      const images=markers.filter(m=>m[0].startsWith(OPEN+'image_group'+SEP));
+      const ids=new Set(cards.map(c=>c.component_resolution_id));
+      if(cards.length===images.length&&ids.size===cards.length&&cards.every((c,i)=>
+        Number.isSafeInteger(c.start_index)&&c.start_index>=0&&(!i||c.start_index>cards[i-1].start_index))){
+        cards.forEach((card,i)=>{
+          const id=card.component_resolution_id,marker=images[i];
+          if(typeof id!=='string'||!id||!table||!Object.hasOwn(table,id))return;
+          const result=table[id],list=result?.state?.images;
+          if(result?.componentName!=='AsyncImage'||result.status!=='resolved'||!Array.isArray(list)||!list.length)return;
+          let query;
+          try{query=JSON.parse(marker[0].slice((OPEN+'image_group'+SEP).length,-1)).query;}catch{return;}
+          if(!Array.isArray(query)||query.length!==1||typeof query[0]!=='string'||!query[0].trim()||
+            !list.every(v=>v?.image_search_query===query[0]))return;
+          asyncGroups.set(marker.index,{images:list.map(v=>({image_result:{...v,source_page_url:v.url}}))});
+        });
+      }
+    }
     for(const m of markers){
       const a=m.index,b=a+m[0].length,key=a+':'+b;
       if(changes.has(key)||conflicts.has(key))continue;
       const marker=m[0];
       if(marker.startsWith(OPEN+'image_group'+SEP)){
-        const media=externalGroup(null);assign(a,b,mediaMarkdown(media),media);
+        const media=externalGroup(asyncGroups.get(a));assign(a,b,mediaMarkdown(media),media);
       }else if(marker.startsWith(OPEN+'url'+SEP)){
         const fields=marker.slice((OPEN+'url'+SEP).length,-1).split(SEP);
         const first=urlString(fields[0]),second=urlString(fields[1]);
@@ -561,6 +583,7 @@
     return update.multiple===true?body.split(p).join(r):body.slice(0,at)+r+body.slice(at+p.length);
   }
   function turnDocuments(nodes,canvas,addWarning){
+    nodes=nodes.filter(n=>n?.message?.metadata?.command!=='context_stuff');
     const docs=[],research=new Map(),canvasInTurn=[];
     const sdk=nodes.map(n=>n?.message?.metadata?.chatgpt_sdk);
     if(sdk.some(x=>x?.attribution_id==='connector_openai_deep_research')){
@@ -645,6 +668,7 @@
     };
     for (const node of path) {
       const msg = node?.message;
+      if(msg?.metadata?.command==='context_stuff')continue;
       if(msg?.author?.role==='user'&&!msg.metadata?.is_visually_hidden_from_conversation){flushDocuments();turnStart=messages.length;}
       else if(msg)turn.push(node);
       if (!msg || msg.metadata?.is_visually_hidden_from_conversation) continue;
@@ -748,7 +772,7 @@
   function observationTopology(raw){return Object.entries(raw.mapping).map(([id,n])=>({id:n?.id===id?id:null,parentId:n?.parent}));}
   function dialogueEvidence(raw,leaf,ids,c){
     const normalized=new Set(c.messages.map(m=>m.id));let complete=true,visible=0,lastRole=null;
-    for(const id of ids){const m=raw.mapping[id]?.message;if(!m||m.metadata?.is_visually_hidden_from_conversation)continue;
+    for(const id of ids){const m=raw.mapping[id]?.message;if(!m||m.metadata?.command==='context_stuff'||m.metadata?.is_visually_hidden_from_conversation)continue;
       const role=m.author?.role,channel=m.channel||m.author?.metadata?.channel||m.metadata?.channel||m.metadata?.message_type,recipient=m.recipient||m.metadata?.recipient||m.author?.recipient||'',type=m.content?.content_type||'';
       if(role==='tool'&&normalized.has(id)&&generatedToolImageParts(m).length){
         visible++;lastRole='assistant';if(m.status&&m.status!=='finished_successfully')complete=false;continue;

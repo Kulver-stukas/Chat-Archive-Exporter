@@ -10,12 +10,18 @@ const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
  const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),runtimePaths=scan().sort();
+ const rev78=require('./fixtures/v0.2.2-rev12.16-runtime.json');
+ for(const [p,h] of Object.entries(rev78.changes)){
+  assert(runtimePaths.includes(p));assert.notEqual(h.rev77,h.candidate);
+  assert.equal(sha(p),h.candidate,'Unreviewed .78 delta: '+p);
+ }
+ const before78=p=>Object.hasOwn(rev78.changes,p)?rev78.changes[p].rev77:sha(p);
  const rev77=require('./fixtures/v0.2.2-rev12.15.5-runtime.json');
  for(const [p,h] of Object.entries(rev77.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev76,h.candidate);
-  assert.equal(sha(p),h.candidate,'Unreviewed .77 delta: '+p);
+  assert.equal(before78(p),h.candidate,'Unreviewed .77 delta: '+p);
  }
- const before77=p=>Object.hasOwn(rev77.changes,p)?rev77.changes[p].rev76:sha(p);
+ const before77=p=>Object.hasOwn(rev77.changes,p)?rev77.changes[p].rev76:before78(p);
  const rev76=require('./fixtures/v0.2.2-rev12.15.4-runtime.json');
  for(const [p,h] of Object.entries(rev76.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev75,h.candidate);

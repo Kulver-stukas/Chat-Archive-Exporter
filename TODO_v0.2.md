@@ -1,5 +1,11 @@
 # v0.2 engineering backlog
 
+## .78 development · 22 December 2026
+
+- [ ] [Qualification and remaining field checks](docs/development/0.2.2.78-entry.md). Repeat S04–06 on disk, S12 on a real failed job, G4/D3 on file-bearing sibling branches and H3 in isolation.
+- [ ] #55 Compare guarded DIL image mapping with private samples, qualify paginated messages and inert visual projections.
+- [ ] Gemini then Grok. Preserve #56 and #57 assignments.
+
 ## 22 December 2026 · Approved design follow-ups (no release activation)
 
 Consolidated specification: [Vault Rebuild, Archive Policy and Legacy Preservation](docs/development/vault-rebuild-archive-policy-2026-12-22.md). This is a *design/implementation backlog*; not a claim of completed tests or an authorized Store migration.

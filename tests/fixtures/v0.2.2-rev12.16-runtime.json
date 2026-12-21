@@ -1,0 +1,14 @@
+{
+  "version": "0.2.2.78",
+  "versionName": "0.2.2 rev.12.16 — Adapter qualification",
+  "changes": {
+    "manifest.json": {
+      "rev77": "c43ed722304366bc092222108edb028be3221509fcba97591bd4b9de28f8f95c",
+      "candidate": "308d13cd7493160d721bc0438d182f7c81706004cc9bbc60237cf7a3a1a4f2fd"
+    },
+    "providers/chatgpt/normalize.js": {
+      "rev77": "40f31ce6e96406c0e8b1bdb408701cbba02f61929030474796af45e9876f40ef",
+      "candidate": "d2bf8032090c2a244994234fdc087a775ca2eeb6a788b3b9e26137ef563438bb"
+    }
+  }
+}
