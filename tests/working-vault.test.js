@@ -20,6 +20,18 @@ const W=global.CAEWorkingVault;
   assert.equal((await p.read(id)).revision,base.revision);
   assert.equal(C.serialize((await p.read(id)).record),C.serialize(record));
   const {target,entry,overwrite,RF}=require('./fsa-v3-fixture');
+  const out=newDir(),build=()=>W.collection(p,id,ac,out,async()=>{});
+  await assert.rejects(W.collection(p,id,ac,ac.dir,async()=>{}));
+  assert.equal((await build()).written,4);
+  assert.equal((await build()).skipped,4);
+  const index=F.decode(await F.bytes(out,'main.html',1e6));
+  for(const name of index.match(/chat-\w+\.(html|md)/g)){
+   const text=F.decode(await F.bytes(out,name,1e6));
+   assert(text.includes('Answer A')&&text.includes('asset-'+F.sha(F.encode('abc'))+'.txt'));
+  }
+  await overwrite(await entry(out,['main.html']),index+' edit');
+  await assert.rejects(build(),/Edited/);
+  assert.equal(F.decode(await F.bytes(out,'main.html',1e6)),index+' edit');
   const dest=target(newDir());
   for(const format of ['md','html']){
    const project=(revision=base.revision)=>runtime().reconcileReadable(id,ac,dest,format,{title:'QA'},{protectEdits:true,expectedRevision:revision});

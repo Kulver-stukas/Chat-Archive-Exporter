@@ -107,6 +107,7 @@
       dir=await root.showDirectoryPicker({mode:'readwrite',id:'cae-working-v3'});
       if(action==='initialize'&&!root.confirm('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?'))return;
      }
+     if(action==='collection')file=await keep(await root.showDirectoryPicker({mode:'readwrite',id:'cae-collection'}));
      if(action==='readable'){
       if(!snapshot)throw Error('Inspect a saved path first.');
       placement={revision:snapshot.revision,chatId:snapshot.chatId,format:button.dataset.format};
@@ -156,6 +157,7 @@
    control('readable',title,'Render the inspected revision to a separate folder. Existing edits require review.');
    buttons.at(-1).dataset.format=format;
   }
+  control('collection','Build collection','Choose a separate folder for main.html, Markdown, HTML and verified attachments of current saved paths. Older outputs remain.');
   control('inventory','Check generations / continue','Verify a bounded batch of generations. Repeat until complete.');
   control('review','Review retention','Read local job pins and dependencies. No deletion or compaction.');
   control('restore','Restore exact generation','Select a backup named with its revision and .csd.json. Only existing matching receipts authorize repair.');

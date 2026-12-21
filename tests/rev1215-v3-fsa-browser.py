@@ -169,6 +169,10 @@ try:
         const params={...snap.items[0],chatId:id.artifactId,revision:snap.revision,file};
         assert((await run('append',params)).state==='saved');
         assert((await run('append',params)).state==='skipped');
+        await S.bind(file,await topDir.getDirectoryHandle('collection-'+provider,{create:true}));
+        const collection=await run('collection',{file});
+        assert(collection.placements===1&&collection.written===4,JSON.stringify(collection));
+        assert((await run('collection',{file})).skipped===4);
         let inv=await run('inventory');
         for(let page=0;page<10&&['building','verifying'].includes(inv.state);page++)inv=await run('inventory');
         assert(inv.state==='complete',JSON.stringify(inv));
