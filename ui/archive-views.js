@@ -189,6 +189,7 @@
  }
  let timing=null;
  function backgroundSettings(provider,account,editable){
+  if(root.document?.body?.dataset?.surface==='popup')return;
   const P=root.ChatArchiveSyncPolicy,anchor=$('effectiveMonitoring');
   if(!P||!anchor?.after||!root.chrome?.storage?.local)return;
   const key=account&&P.restrictionKey(provider,account);

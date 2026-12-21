@@ -66,7 +66,7 @@ with sync_playwright() as p:
         pg.locator('#open'+name).click()
     pg.locator('#openSettings').click()
     pg.wait_for_function("!document.querySelector('#libraryMonitor').disabled && !document.querySelector('#syncEnabled').disabled")
-    assert pg.locator('#syncSection h2').inner_text()=='Monitoring'
+    assert pg.locator('#syncSection h2').inner_text()=='Background archiving'
     assert pg.locator('#syncSection #libraryMonitor').is_visible()
     assert pg.locator('#statusBar #serviceBack').is_visible()
     assert pg.locator('#syncScope').is_hidden()

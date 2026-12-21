@@ -40,11 +40,11 @@
     },
     "popup.html": {
       "rev76": "5531ccab0146a347aad546370c0fab2e6afff29f4c1527b20219a77c3e8aaf67",
-      "candidate": "6cd608f761a3426f8a5bb94cb03d2939f4eb53e5c7edf0671093d0bd1070dd96"
+      "candidate": "34b9c45c0076281db823fe05d7d80d8f0241fd8fe2c71bd804cdcccc05a4aa86"
     },
     "ui/archive-views.js": {
       "rev76": "3a7cc9578cc4f07ccf2bc0d5276141f4b9b3d665d8c7ebba96a930b1952eef16",
-      "candidate": "68c5dbddcbbdedd3694f85aae43ce7fc2c253e87e7a2273d7fc36922ff43cd7a"
+      "candidate": "8d181a674055b440ded3d220ca781ed27968073efd05e4c68f568e782cb1bf29"
     },
     "ui/polling-monitor.js": {
       "rev76": "a0c4abef61e4602d5dd0747811072abf9e1db8f2e9047492f31b80e60bb5dfd7",

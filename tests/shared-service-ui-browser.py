@@ -44,7 +44,7 @@ with sync_playwright() as p:
    assert page.locator('.version').is_visible() and page.locator('.version').inner_text()==version
    assert page.locator('#developerMode').is_hidden()
    if surface=='popup':
-    assert page.locator('#syncSection h2').inner_text()=='Monitoring'
+    assert page.locator('#syncSection h2').inner_text()=='Background archiving'
     assert page.locator('#syncSection #libraryMonitor').is_visible()
     assert page.locator('#librarySettings').is_hidden()
     assert page.locator('#syncApply').inner_text()=='Apply changes'
@@ -55,7 +55,7 @@ with sync_playwright() as p:
     layouts[provider]=page.evaluate("""()=>['syncSection','uiSettings','serviceFooter-settings'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.x,r.width,r.height]})""")
     assert page.evaluate("document.body.scrollHeight<=590")
    else:
-    assert page.locator('#syncSection h2').inner_text()=='Chat monitoring' and page.locator('#librarySettings #libraryMonitor').is_visible()
+    assert page.locator('#syncSection h2').inner_text()=='Background archiving' and page.locator('#librarySettings #libraryMonitor').is_visible()
     assert page.locator('#syncSection #librarySettings').is_visible()
     assert page.locator('#syncSection #libraryMinutes').input_value()=='5'
     page.locator('.monitor-advanced summary').click()
