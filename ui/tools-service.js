@@ -114,6 +114,10 @@
       const destination=await root.showDirectoryPicker({mode:'readwrite',id:'cae-readable-v1'});
       file=await keep(destination);
      }
+     if(action==='uploads'){
+      if(!snapshot)throw Error('Inspect a saved path first.');
+      placement={chatId:snapshot.chatId,revision:snapshot.revision};
+     }
      if(action==='append'){
       const choice=choices.selectedOptions[0]?.entry;
       if(!choice||!snapshot)throw Error('Inspect the saved conversation and select a message or file.');
@@ -152,6 +156,7 @@
   control('open','Open existing v3','Verify a previously initialized test directory without changing the normal Vault.');
   control('save','Save current path','Queue a verified capture of the open conversation in the test folder.');
   control('inspect','Inspect saved path','Verify the saved revision and list message placements and supported files.');
+  control('uploads','Fetch eligible uploads','Fetch up to 10 message-bound originals per pass, 16 MiB per file and 64 MiB total. Repeat for remaining files.');
   control('append','Add selected representation','Fetch a verified file or select a local copy up to 16 MiB. The saved conversation stays unchanged.');
   for(const [format,title] of [['md','Obsidian Markdown'],['html','Offline HTML']]){
    control('readable',title,'Render the inspected revision to a separate folder. Existing edits require review.');
