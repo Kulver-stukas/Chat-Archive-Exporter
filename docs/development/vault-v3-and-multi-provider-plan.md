@@ -1,5 +1,14 @@
 # CAE delivery plan through 0.3.2
 
+**21 December 2026 · .77 field candidate** · [QA-0044](QA-0044-Background.md), [RES-0017](../research/RES-0017-Uploads.md), [HUM-0003](HUM-0003-Storage.md). Supersedes the .76 progress note. QA-0043 reported 31 passes, 232 Windows suites and exact recovery. HUM-0002 confirmed sequential Drive copies only. H3 remains open and H5 used one chat. Frame evidence does not qualify the original D1–D3 matrix.
+
+- [x] .77 Local restrictive chat filter, adjustable periodic scans, snapshot-aware tabs, verified upload batch command and completed-job status. Keep ordinary v2 and opt-in v3 isolated.
+- [ ] #53 Verify access loss, conflict handling, checkpoint recovery and 20+ physical chats. Complete portable policies, Library item exclusions, independent category scheduling and consistent archive status before enabling expanded writes.
+- [ ] #54 Add verified last check, last semantic change and next scheduled check to Configuration, qualify explicit agent settings. Exclude Memory.
+- [ ] #55 Test original bytes and branches independently of inline source. Qualify automatic background acquisition before enabling it. Safe visual previews and Store comparison pending.
+- [ ] .78 Gemini then Grok on shared services. Require storage acceptance before default migration. 0.2.3 RC and first Store update retain ChatGPT, Claude, Working Vault v3 and Readable Vault. 0.3.0 adds Gemini and Grok, 0.3.1 covers researched providers for conversations and user uploads, 0.3.2 adds Editable Vault.
+
+
 **21 December · .76 in progress.** [QA-0042 findings, Readable Vault acceptance and Archive Policy](0.2.2.76-acceptance.md). S05 and S07 require field retest. Preserve v2 and current activation until explicit migration.
 
 **20 December 2026 · Maintainer decision.** The 0.2.3 RC and first Store update include ChatGPT, Claude, Working Vault v3 and Readable Vault v1. Add Gemini and Grok in 0.3.0, the remaining researched providers in 0.3.1 and Editable Vault in 0.3.2. Existing users keep v2 until a verified migration and explicit activation.

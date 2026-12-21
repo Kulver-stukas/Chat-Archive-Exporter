@@ -36,7 +36,7 @@
     },
     "panel.js": {
       "rev76": "24a43d809d731d39c1bc5c605ecebc5ad6727a5c5e36f2627d679608ffe829ad",
-      "candidate": "16e5fad98e58a565b283af2e74ce5802afccb534ae001dda312baceb114c3bdf"
+      "candidate": "aae35516b258128ecce56520a0489645eba9bc0b3fa142a768f5b69c10739135"
     },
     "popup.html": {
       "rev76": "5531ccab0146a347aad546370c0fab2e6afff29f4c1527b20219a77c3e8aaf67",
@@ -44,7 +44,7 @@
     },
     "ui/archive-views.js": {
       "rev76": "3a7cc9578cc4f07ccf2bc0d5276141f4b9b3d665d8c7ebba96a930b1952eef16",
-      "candidate": "cb3a0ebe175ead8528995cdda6e861cfc9c5bb6fac7d21db50a1106d56e0044b"
+      "candidate": "68c5dbddcbbdedd3694f85aae43ce7fc2c253e87e7a2273d7fc36922ff43cd7a"
     },
     "ui/polling-monitor.js": {
       "rev76": "a0c4abef61e4602d5dd0747811072abf9e1db8f2e9047492f31b80e60bb5dfd7",

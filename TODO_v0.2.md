@@ -1,5 +1,14 @@
 # v0.2 engineering backlog
 
+**21 December 2026 · .77 field candidate** · [QA-0044](docs/development/QA-0044-Background.md), [RES-0017](docs/research/RES-0017-Uploads.md), [HUM-0003](docs/development/HUM-0003-Storage.md). Supersedes the .76 progress note. QA-0043 reported 31 passes, 232 Windows suites and exact recovery. HUM-0002 confirmed sequential Drive copies only. H3 remains open and H5 used one chat. Frame evidence does not qualify the original D1–D3 matrix.
+
+- [x] .77 Local restrictive chat filter, adjustable periodic scans, snapshot-aware tabs, verified upload batch command and completed-job status. Keep ordinary v2 and opt-in v3 isolated.
+- [ ] #53 Verify access loss, conflict handling, checkpoint recovery and 20+ physical chats. Complete portable policies, Library item exclusions, independent category scheduling and consistent archive status before enabling expanded writes.
+- [ ] #54 Add verified last check, last semantic change and next scheduled check to Configuration, qualify explicit agent settings. Exclude Memory.
+- [ ] #55 Test original bytes and branches independently of inline source. Qualify automatic background acquisition before enabling it. Safe visual previews and Store comparison pending.
+- [ ] .78 Gemini then Grok on shared services. Require storage acceptance before default migration. 0.2.3 RC and first Store update retain ChatGPT, Claude, Working Vault v3 and Readable Vault. 0.3.0 adds Gemini and Grok, 0.3.1 covers researched providers for conversations and user uploads, 0.3.2 adds Editable Vault.
+
+
 **21 December · .76 test candidate.** [QA-0043](docs/development/QA-0043-Readable-Vault.md) and HUM-0002 pending. Gate on recovery, field coverage and storage integrity.
 - [ ] #53 (.77) One background policy and category intervals. Implement the [transition rules](docs/development/0.2.2.76-acceptance.md), workspace review, local activation and conflicts. Add independent Saved/Excluded filters, bell and batch controls to Chats and Library. Keep Save now, Export, Remove and exclusion independent.
 - [ ] #54 Configuration from archived snapshots, freshness, semantic history, refresh and export. Gate agent configuration by provider research. No Memory or inferred profiles.

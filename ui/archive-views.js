@@ -6,7 +6,7 @@
  const S=()=>root.CAEStorageStatus||(typeof require==='function'?require('../contracts/storage-status.js'):null);
  function chatBadge(p,restored=false){return S().get(S().chatKey(p,restored))?.label||'';}
  const currentChat=(p,restored)=>['current','contract_current'].includes(S().chatKey(p,restored));
- function chatFilter(rows,project,{query='',container='all',archive='all',remote='all'}={}){const q=query.trim().toLocaleLowerCase();return rows.filter(c=>{const p=project(c);return (container==='all'||p.container.kind===container)&&(remote==='all'||p.remote===remote)&&(archive==='all'||archive==='excluded'&&p.excluded||archive==='saved'&&p.integrity==='verified'||archive==='unsaved'&&(p.integrity==='missing'||!p.indexed&&p.currency==='missing')||archive==='archived'&&currentChat(p,c.locallyRestored)||archive==='active'&&!currentChat(p,c.locallyRestored)&&(['missing','outdated','current'].includes(p.currency)||['missing','modified','unverified','checking'].includes(p.integrity)||S().chatKey(p,c.locallyRestored)==='contract_pending'))&&(!q||p.search.toLocaleLowerCase().includes(q));});}
+ function chatFilter(rows,project,{query='',container='all',archive='all',remote='all'}={}){const q=query.trim().toLocaleLowerCase();return rows.filter(c=>{const p=project(c);return (container==='all'||p.container.kind===container)&&(remote==='all'||p.remote===remote)&&(archive==='all'||archive==='excluded'&&(p.excluded||activeFilter?.rule?.excluded.includes(c.id))||archive==='saved'&&p.integrity==='verified'||archive==='unsaved'&&(p.integrity==='missing'||!p.indexed&&p.currency==='missing')||archive==='archived'&&currentChat(p,c.locallyRestored)||archive==='active'&&!currentChat(p,c.locallyRestored)&&(['missing','outdated','current'].includes(p.currency)||['missing','modified','unverified','checking'].includes(p.integrity)||S().chatKey(p,c.locallyRestored)==='contract_pending'))&&(!q||p.search.toLocaleLowerCase().includes(q));});}
  function chatFilters(){return {query:$('search')?.value||'',container:value('chatContainer'),archive:value('chatArchived'),remote:value('chatProviderState')};}
  function chatGroups(rows,projects,project,filters,{archiveLabel='Archived',emptyProjects=false}={}){
   const all=new Map(),seen=new Set(chatFilter(rows,project,filters).map(c=>c.id));
@@ -52,7 +52,8 @@
    const report=e=>{hint.textContent=e.message;box.open=true;};
    async function change(action){
     if(activeFilter!==view||!view.rule||view.busy||!view.options.current())return;
-    const ids=view.options.rows.filter(c=>view.options.selected.has(c.id)).map(c=>c.id);
+    if(view.options.disabled)throw Error('Wait for a verified list.');
+    const ids=view.options.rows.filter(c=>(view.options.selection?.()||view.options.selected).has(c.id)).map(c=>c.id);
     if(action&&!ids.length)throw Error('Select chats first.');
     const r=structuredClone(view.rule);
     if(action){
@@ -63,7 +64,7 @@
      r.mode=mode.value;r.from=dates.value==='new'?r.from||Date.now():null;
     }
     const count=view.options.rows.filter(c=>P.restriction(r,c)==='eligible').length;
-    if(!root.confirm(count+' of '+view.options.rows.length+' loaded chats pass this filter. Existing enrollment still applies. Save for this workspace?'))return;
+    if(!root.confirm((action?ids.length+' checked chats (including hidden selections). ':'')+count+' of '+view.options.rows.length+' loaded chats pass this filter. Existing enrollment still applies. Save for this workspace?'))return;
     view.busy=true;
     try{
      await navigator.locks.request(key,async()=>{
@@ -103,7 +104,7 @@
   for(const n of document.querySelectorAll('.version'))n.textContent='v'+(m.version_name||m.version||'unknown')+(m.version_name?' ('+m.version+')':'');
   if(surface!=='popup'||$('serviceFooter-settings'))return;
   const heading=$('syncSection')?.querySelector('h2'),library=$('libraryMonitor')?.closest('label');
-  if(heading)heading.textContent='Monitoring';
+  if(heading)heading.textContent='Background archiving';
   if(library){library.lastChild.textContent='Monitor new file metadata';$('syncApply')?.before(library);}
   $('librarySettings')?.classList.add('popup-monitor-moved');
   for(const [id,view]of [['fullSettings','settings'],['fullTools','tools'],['fullTrash','trash']]){
