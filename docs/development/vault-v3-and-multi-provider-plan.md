@@ -1,5 +1,7 @@
 # CAE delivery plan through 0.3.2
 
+**21 December · .76 in progress.** [QA-0042 findings, Readable Vault acceptance and Archive Policy](0.2.2.76-acceptance.md). S05 and S07 require field retest. Preserve v2 and current activation until explicit migration.
+
 **20 December 2026 · Maintainer decision.** The 0.2.3 RC and first Store update include ChatGPT, Claude, Working Vault v3 and Readable Vault v1. Add Gemini and Grok in 0.3.0, the remaining researched providers in 0.3.1 and Editable Vault in 0.3.2. Existing users keep v2 until a verified migration and explicit activation.
 
 ## Next development checkpoints

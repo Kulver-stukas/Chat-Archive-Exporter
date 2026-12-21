@@ -1,5 +1,7 @@
 # v0.2 engineering backlog
 
+**21 December · .76 in progress.** [QA-0042 findings, Readable Vault acceptance and Archive Policy](docs/development/0.2.2.76-acceptance.md). S05 and S07 require field retest. Preserve v2 and current activation until explicit migration.
+
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
 ## Current delivery order after .74 · 2026-12-20
