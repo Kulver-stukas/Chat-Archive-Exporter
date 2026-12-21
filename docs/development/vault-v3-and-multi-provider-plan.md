@@ -1,5 +1,10 @@
 # CAE delivery plan through 0.3.2
 
+## 22 December 2026 · Upgrade path amendment (supersedes customer file-migration approach)
+
+See [Vault Rebuild, Archive Policy and Legacy Preservation](vault-rebuild-archive-policy-2026-12-22.md), #56, #57; policy/configuration work remains in #53/#54. For existing Store users, **build a new v3 from provider CSD**, not by converting v2 Markdown into CSD. Import policy only after an explicit preview; preserve v2 throughout capture and reconciliation. Allow verified local reuse of eligible large ChatGPT binary originals as an optional acquisition optimization, never an assumption of equivalence. Readable HTML/Markdown is generated from committed v3 CSD. Unrecovered historical content may be kept separately or placed in a protected Legacy Archive under Readable Vault. Cleanup follows individual user choice and verified copy/manifest safeguards. Keep v3/Readable/Chrome/Edge/Drive/multi-browser recovery gates and the **0.2.3 RC first Store v3 release** target unchanged; earlier “migration” references elsewhere in this plan are historical wording pending #56.
+
+
 **21 December 2026 · .77 field candidate** · [QA-0044](QA-0044-Background.md), [RES-0017](../research/RES-0017-Uploads.md), [HUM-0003](HUM-0003-Storage.md). Supersedes the .76 progress note. QA-0043 reported 31 passes, 232 Windows suites and exact recovery. HUM-0002 confirmed sequential Drive copies only. H3 remains open and H5 used one chat. Frame evidence does not qualify the original D1–D3 matrix.
 
 - [x] .77 Local restrictive chat filter, adjustable periodic scans, snapshot-aware tabs, verified upload batch command and completed-job status. Keep ordinary v2 and opt-in v3 isolated.
