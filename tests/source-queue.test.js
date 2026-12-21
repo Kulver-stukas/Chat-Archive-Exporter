@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+if(!globalThis.crypto)globalThis.crypto=require('node:crypto').webcrypto;
 require('../lib/normalize');
 const P=require('../lib/paths');
 const S=require('../lib/sources');

@@ -12,6 +12,18 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':390,'height':900});page.set_default_timeout(8000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   raw=(root/(surface+'.html')).read_text();scripts=re.findall(r'<script\s+src="([^"]+)"',raw)
   page.set_content(re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>','',raw,flags=re.S));page.add_style_tag(content=(root/'styles.css').read_text());page.add_script_tag(content=mock);page.add_script_tag(content=patch)
+  if surface=='panel':
+   page.evaluate('''()=>{const previous=chrome.runtime.sendMessage;
+    const blocked={typedVault:true,id:'qa0042-retry',status:'storage_error',active:true,provider:'claude',accountId:mock.scope.accountId,destination:'vault',counts:{},totalChats:1,chatsDone:0,logs:[]};
+    chrome.runtime.sendMessage=async m=>{
+     if(m.kind==='export'&&['inspect','retry'].includes(m.action)){
+      mock.calls.push(m);
+      if(m.action==='retry')blocked.status='queued';
+      return {ok:true,result:{...blocked}};
+     }
+     return previous(m);
+    };
+   }''')
   for f in scripts:
    if f!='panel.js':page.add_script_tag(content=(root/f).read_text())
   page.evaluate("""()=>{const original=CAEProviderStorageProfiles.claude,h={name:'Fixture Vault'};CAEProviderStorageProfiles.claude={...original,writer:()=>({restoreWorkspaceDirectory:async()=>h,restoreDirectory:async()=>h,permissionState:async()=>({state:'granted'})})};ChatArchiveVaultDiagnostics.appendFor=async()=>{};CAEProviderShell.start(()=>{throw Error('Unexpected legacy controller')});}""")
@@ -35,6 +47,8 @@ with sync_playwright() as p:
    page.locator('#syncPause').click()
    page.wait_for_function("document.querySelector('#syncStatus').textContent.includes('active')")
    assert page.evaluate("mock.calls.filter(m=>m.kind==='monitor'&&m.action==='unpause').length===1")
+   page.locator('#retryManual').click()
+   page.wait_for_function("mock.calls.some(m=>m.kind==='export'&&m.action==='retry'&&m.options.jobId==='qa0042-retry'&&m.options.account===mock.scope.accountId)")
   assert page.locator('#syncApply').is_disabled();assert not errors,errors
   page.close();print('PASS:',surface,'explicit scoped enable, enrollment and pause; unavailable controls disabled',flush=True)
  b.close()

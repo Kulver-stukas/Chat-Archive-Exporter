@@ -107,6 +107,12 @@
       dir=await root.showDirectoryPicker({mode:'readwrite',id:'cae-working-v3'});
       if(action==='initialize'&&!root.confirm('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?'))return;
      }
+     if(action==='readable'){
+      if(!snapshot)throw Error('Inspect a saved path first.');
+      placement={revision:snapshot.revision,chatId:snapshot.chatId,format:button.dataset.format};
+      const destination=await root.showDirectoryPicker({mode:'readwrite',id:'cae-readable-v1'});
+      file=await keep(destination);
+     }
      if(action==='append'){
       const choice=choices.selectedOptions[0]?.entry;
       if(!choice||!snapshot)throw Error('Inspect the saved conversation and select a message or file.');
@@ -146,6 +152,10 @@
   control('save','Save current path','Queue a verified capture of the open conversation in the test folder.');
   control('inspect','Inspect saved path','Verify the saved revision and list message placements and supported files.');
   control('append','Add selected representation','Fetch a verified file or select a local copy up to 16 MiB. The saved conversation stays unchanged.');
+  for(const [format,title] of [['md','Obsidian Markdown'],['html','Offline HTML']]){
+   control('readable',title,'Render the inspected revision to a separate folder. Existing edits require review.');
+   buttons.at(-1).dataset.format=format;
+  }
   control('inventory','Check generations / continue','Verify a bounded batch of generations. Repeat until complete.');
   control('review','Review retention','Read local job pins and dependencies. No deletion or compaction.');
   control('restore','Restore exact generation','Select a backup named with its revision and .csd.json. Only existing matching receipts authorize repair.');

@@ -1,0 +1,50 @@
+{
+  "version": "0.2.2.76",
+  "versionName": "0.2.2 rev.12.15.4 — Readable Vault development",
+  "changes": {
+    "lib/archive-jobs.js": {
+      "rev75": "e08317696a2310726517fa9f0cd6bad733fd10ca9560d3019b9a2555ac7a0e27",
+      "candidate": "18527be6d5fab0c0e979c9a493fea8537052f95174f99c6e1ab09652bf71ca93"
+    },
+    "lib/manual-jobs.js": {
+      "rev75": "bf89c96da885390496a12f57307a3c29738509a424e127a5618cd2fb60282305",
+      "candidate": "24d3f3fee2f8ef38b2b39ece9f63dc635051afc726d2b256031e2d376c8fcaf1"
+    },
+    "lib/readable-vault.js": {
+      "rev75": "3c88d5acd683a07b2526b3c4596834a1904a5a5ea2220307121ff88ac0301083",
+      "candidate": "cdaa6c8b5dd4d0fff25d25d155177ed983930501b4db9be679bc977654aea5eb"
+    },
+    "lib/sync-policy.js": {
+      "rev75": "1c5c1ddf9c5080ae66ab9b05c053b0b0809147a8d5e3af98c58b132d3852806c",
+      "candidate": "a4b7427ce37c1e69acef277be82d025d8f87ae3c7a4d904b12c0d8afcd82e7fd"
+    },
+    "lib/vault-v3-runtime.js": {
+      "rev75": "a654bbe7a6ca2a052ae5ca3f00519ef135e82d508b8138ed9a3d60b0613cb4da",
+      "candidate": "0bdfabfd6d47ea091619f73081608a1cfa078bc7fc45b39522c122f3086892ec"
+    },
+    "lib/working-vault.js": {
+      "rev75": "3c31ae5bf1c7220066bd9a9c1a862599d6b1652316030846037e8e003d20f6a9",
+      "candidate": "079fa1efb07575a0d951ebbbbd6a0491a8db43bc5f285e4b49151e7213550df9"
+    },
+    "manifest.json": {
+      "rev75": "57b7d804700adc3ded3df54ef9117c3a854188edbd7ca92ed598c17747c5f939",
+      "candidate": "e578b71023eb14b38d8d914650eff05be47b16b09aeccc9796023834c0c77929"
+    },
+    "panel.js": {
+      "rev75": "bc8f06fdf1e2d42969523ef8ebfaa79712b488ad1f38640d4ff87a0285260541",
+      "candidate": "24a43d809d731d39c1bc5c605ecebc5ad6727a5c5e36f2627d679608ffe829ad"
+    },
+    "providers/claude/api.js": {
+      "rev75": "fb4beff830c5c97bffb2068a0fa3a1fce5e0fa6c5da8d0d8e78f057f3230fba3",
+      "candidate": "33d0c85feb025fea5c85d159fab7b48d290684e4f41a5f227b390964353b0679"
+    },
+    "ui/snapshot-vault.js": {
+      "rev75": "a3aa8006e4a3b9ce2bdf031a09d3784e37019bcae6d715ce42b04ae41de00f04",
+      "candidate": "712bc0d58c74eb2f7cf0433eb3310e2bc1d7b8aafc72a73405d88f853b02d8f7"
+    },
+    "ui/tools-service.js": {
+      "rev75": "8b46f26d6c2f034fc0d576733719c4b8cc3cf60af099b40ecabb7eda413513e5",
+      "candidate": "cea8d32fe05fd22f94652756e97aeea2c30102bf25edaaf66efbe36a21e77ee0"
+    }
+  }
+}

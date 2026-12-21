@@ -19,6 +19,19 @@ const W=global.CAEWorkingVault;
   await assert.rejects(put(request,async()=>({...await read(),representation:'original'})));
   assert.equal((await p.read(id)).revision,base.revision);
   assert.equal(C.serialize((await p.read(id)).record),C.serialize(record));
+  const {target,entry,overwrite,RF}=require('./fsa-v3-fixture');
+  const dest=target(newDir());
+  for(const format of ['md','html']){
+   const project=(revision=base.revision)=>runtime().reconcileReadable(id,ac,dest,format,{title:'QA'},{protectEdits:true,expectedRevision:revision});
+   assert.equal((await project()).state,'verified');
+   const output=await RF.bind(p,id,ac,dest,format,{title:'QA'});
+   const original=await output.read();assert(original.includes('Answer A'));
+   assert.equal((await project('invalid')).state,'canonical_changed');
+   await overwrite(await entry(dest.dir,output.parts),original+' local');
+   assert.equal((await project()).state,'local_review');
+   assert.equal(await output.read(),original+' local');
+   assert.equal((await p.read(id)).revision,base.revision);
+  }
   const cold=await runtime().bind(id,ac);
   const rows=await cold.enumerate('cae.storage.binary');
   assert.equal(rows.length,1);

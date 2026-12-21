@@ -1247,7 +1247,7 @@ function startLegacyPanel() {
     U.paintManual(document,U.status.manual(j));
     $('cancel').classList.toggle('hidden', !busy);
     $('cancel').disabled = !!j.cancelRequested;
-    $('retryManual').classList.toggle('hidden', !['download_failed','delivery_uncertain','storage_error','error'].includes(j.status));
+    $('retryManual').classList.toggle('hidden', !['download_failed','delivery_uncertain','storage_error','error','typed_paused'].includes(j.status));
     $('manualHint').textContent = unsaved
       ? 'Selection processed; no browser file was saved. The job is closed and another export may start. Vault access was not changed.'
       : userCanceled

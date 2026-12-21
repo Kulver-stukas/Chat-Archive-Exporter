@@ -152,6 +152,18 @@ try:
         assert((await run('save')).state==='queued');
         const port=await runtime.bind(id,access(provider,dir)),base=await port.publish(record);
         const snap=await run('inspect');assert(snap.state==='verified'&&snap.revision===base.revision);
+        const dest=await topDir.getDirectoryHandle('view-'+provider,{create:true});
+        await S.bind(file,dest);
+        for(const format of ['md','html']){
+          const args={format,file,revision:snap.revision,chatId:id.artifactId};
+          const rendered=await run('readable',args);
+          assert(rendered.state==='verified',JSON.stringify(rendered));
+          const view=await CAEReadableVaultFSA.bind(port,id,access(provider,dir),target(dest),format,{});
+          const edited=(await view.read())+' local edit';
+          await overwrite(dest,view.parts,edited);
+          assert((await run('readable',args)).state==='local_review');
+          assert(await view.read()===edited);
+        }
         const local=await topDir.getFileHandle('sample.txt',{create:true});await overwrite(topDir,['sample.txt'],'test');
         await S.bind(file,local);
         const params={...snap.items[0],chatId:id.artifactId,revision:snap.revision,file};

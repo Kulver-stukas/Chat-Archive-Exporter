@@ -1,7 +1,7 @@
 name: Rev.8.2 common Trash browser regression
 on:
   push:
-    branches: ['dev/v0.2.2-rev8-trash-ui', 'dev/v0.2.2-rev9-capability-contract', 'dev/v0.2.2.75-working-vault']
+    branches: ['dev/v0.2.2-rev8-trash-ui', 'dev/v0.2.2-rev9-capability-contract', 'dev/v0.2.2.75-working-vault', 'dev/v0.2.2.76-readable-vault']
   workflow_dispatch:
 permissions:
   contents: read
