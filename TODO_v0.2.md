@@ -1,5 +1,16 @@
 # v0.2 engineering backlog
 
+## 22 December 2026 · Approved design follow-ups (no release activation)
+
+Consolidated specification: [Vault Rebuild, Archive Policy and Legacy Preservation](docs/development/vault-rebuild-archive-policy-2026-12-22.md). This is a *design/implementation backlog*; not a claim of completed tests or an authorized Store migration.
+
+- [ ] **#53** Finish unified Background Archive Policy and UX: portable inclusion/exclusion, Library item overrides, configurable category cadence, saved vs excluded states, review before translating old enrollment, local browser activation and cross-browser revision guards. Preserve existing metadata-only/disabled scope until explicit opt-in.
+- [ ] **#54** Dynamic Configuration: archived semantic snapshots, freshness/history, provider capability gating and future explicitly user-authored agent setup; exclude Memory, inferred profiles and secrets.
+- [ ] **#56** Build a safe opt-in **v2 → v3 rebuild**, not a Markdown/CSD file converter: inherit verified policy with preview; separate roots; rescan provider and capture canonical CSD; generate Readable Vault from committed v3 records; reconcile v2 including historical versions, locally changed files and Trash; offer keep v2, keep unrecovered separately, preserve unrecovered inside protected Readable Legacy Archive, or explicit deletion after verification and risk review. V2 remains untouched until separately confirmed cleanup; interruption/rollback/cross-browser/Drive tests required.
+- [ ] **#57 (optional; non-blocking)** Research *ChatGPT only* verified reuse of v2 binary originals: images, documents >=400 KiB, audio, conditional actual video originals. Reuse only on sufficiently evidenced byte identity; otherwise download from provider normally.
+- [ ] Retain the published roadmap's **0.2.3 RC / first v3 Store update** version target unless release planning explicitly changes it. No automatic conversion of live 0.2.1 archives or widened monitoring, and no release promotion inferred from this note.
+
+
 **21 December 2026 · .77 field candidate** · [QA-0044](docs/development/QA-0044-Background.md), [RES-0017](docs/research/RES-0017-Uploads.md), [HUM-0003](docs/development/HUM-0003-Storage.md). Supersedes the .76 progress note. QA-0043 reported 31 passes, 232 Windows suites and exact recovery. HUM-0002 confirmed sequential Drive copies only. H3 remains open and H5 used one chat. Frame evidence does not qualify the original D1–D3 matrix.
 
 - [x] .77 Local restrictive chat filter, adjustable periodic scans, snapshot-aware tabs, verified upload batch command and completed-job status. Keep ordinary v2 and opt-in v3 isolated.
