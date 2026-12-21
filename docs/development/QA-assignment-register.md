@@ -10,6 +10,7 @@ The [mandatory QA handoff rules](QA-operator-and-destructive-scope.md) require a
 | QA-0040 | [Unified monitoring](QA-0040-Unified-Monitoring.md) | .73 S01–02 FAIL, S03–06 PASS, S07 Windows PASS and Linux CI verified. |
 | QA-0041 | [Shared commands](QA-0041-Shared-Commands.md) | .74 S01 and S04 failed, S02–03 and S05–06 passed. Follow up BUG-03–05. |
 | QA-0042 | [Working Vault](QA-0042-Working-Vault.md) | .75 S05 failed, S07 UI blocked, S10 Linux 229/230. See [RES-0015](../research/RES-0015-Claude-Working-Vault.md) and [HUM-0001](HUM-0001-Working-Vault-Recovery.md). HUM-0001 passed. [Follow-up](0.2.2.76-acceptance.md). |
+| QA-0043 | [Readable Vault](QA-0043-Readable-Vault.md) | .76 field acceptance pending, [RES-0016](../research/RES-0016-ChatGPT-inline.md), [HUM-0002](HUM-0002-Storage.md). |
 | QA-0001 | [QA-0001-MCP-Capability-Test](QA-0001-MCP-Capability-Test.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |
 | QA-0002 | [QA-0002-Native-Side-Panel-Capability](QA-0002-Native-Side-Panel-Capability.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |
 | QA-0003 | [QA-0003-Two-Provider-Functional-Smoke](QA-0003-Two-Provider-Functional-Smoke.md) | Issued MCP/functional QA instruction recovered from conversation export; historical only. |

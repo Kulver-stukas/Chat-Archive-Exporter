@@ -1,6 +1,11 @@
 # v0.2 engineering backlog
 
-**21 December · .76 in progress.** [QA-0042 findings, Readable Vault acceptance and Archive Policy](docs/development/0.2.2.76-acceptance.md). S05 and S07 require field retest. Preserve v2 and current activation until explicit migration.
+**21 December · .76 test candidate.** [QA-0043](docs/development/QA-0043-Readable-Vault.md) and HUM-0002 pending. Gate on recovery, field coverage and storage integrity.
+- [ ] #53 (.77) One background policy and category intervals. Implement the [transition rules](docs/development/0.2.2.76-acceptance.md), workspace review, local activation and conflicts. Add independent Saved/Excluded filters, bell and batch controls to Chats and Library. Keep Save now, Export, Remove and exclusion independent.
+- [ ] #54 Configuration from archived snapshots, freshness, semantic history, refresh and export. Gate agent configuration by provider research. No Memory or inferred profiles.
+- [ ] #55 [RES-0016](docs/research/RES-0016-ChatGPT-inline.md) Locate inline component and SVG loss before changing ChatGPT adapter, CSD or renderers. Preserve occurrences and inert original representations where available.
+
+**.75 follow-up.** [QA-0042 findings, Readable Vault acceptance and Archive Policy](docs/development/0.2.2.76-acceptance.md). S05 and S07 require field retest. Preserve v2 and current activation until explicit migration.
 
 The v0.1 maintenance line is frozen. Apply subsequent fixes and provider architecture work to v0.2 only; promote a tested v0.2 version to the Chrome Web Store when ready.
 
