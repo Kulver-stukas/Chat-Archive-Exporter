@@ -1,0 +1,70 @@
+{
+  "version": "0.2.2.81",
+  "versionName": "0.2.2 rev.12.18 — Replica and configuration parity",
+  "changes": {
+    "lib/vault-access.js": {
+      "rev80": "c0600ffee67d7f4660307976bb48717789630d797ed8512c82ea71707a5af121",
+      "candidate": "962bcd293a8e0b12802b52d879edf3cdb06e23f258e132968506aadbd2d3541c"
+    },
+    "lib/vault-v3-fsa.js": {
+      "rev80": "47797da644e5527f555d20a98c8e1c7a50030b6cbcc05815f751d9d67f67498e",
+      "candidate": "9168d989290e3dc4ac8b72e9fb86e86f8ab3b01312c73252178dd30126ed0f7f"
+    },
+    "lib/vault-v3-runtime.js": {
+      "rev80": "0bdfabfd6d47ea091619f73081608a1cfa078bc7fc45b39522c122f3086892ec",
+      "candidate": "033193c094f47568b769096953d1d32a6bd89488a4de587af6e3610f042b23d8"
+    },
+    "lib/working-vault.js": {
+      "rev80": "daa625969f746d21989dd0dbdbdf673d7611d5d33fe5ad105caa27916139d9f5",
+      "candidate": "4161c20661e47ced39463bcd4d3944618f9d8344782752ce55dd30a61c9a3218"
+    },
+    "manifest.json": {
+      "rev80": "92d53ae5ce63a44b34070c5b484ef963ef032b2078b30fe7572ab784ae2dd2fa",
+      "candidate": "90a6e39fa346ac86236fc55b01bc782a95f80b8ce63efb1d9f491395ef829f1e"
+    },
+    "options.html": {
+      "rev80": "26dfca750f3341cda8f469da8b07875b3e2da4498872b9e6bdc96e9d44c79df4",
+      "candidate": "82d43c0677e7190f0aaa6f9d22e431599098a7215157b8a8a9ac24d86924a1a5"
+    },
+    "panel.html": {
+      "rev80": "cbb63bbd124af0428c0d77b304c1d5661bbc2557c8036307d8cb96b401bc8119",
+      "candidate": "3b86234bc57d5e20f82746f23327b6038387c50990f361307f07c5835bfbe240"
+    },
+    "panel.js": {
+      "rev80": "aae35516b258128ecce56520a0489645eba9bc0b3fa142a768f5b69c10739135",
+      "candidate": "cdd1febd69b9f97ef17be67a4c8258c25e55b10027a133fb8d79ca9ad9efe0f2"
+    },
+    "popup.html": {
+      "rev80": "38726e4b93123f194d13e174d44671f035d7500fb28f57b65b40ae8122481da3",
+      "candidate": "76d1d167b878867966acb31db324b66bb3a12ca4d9c6699c6cbde408890bdfac"
+    },
+    "providers/claude/configuration-profile.js": {
+      "rev80": null,
+      "candidate": "b0d237ddb72d1abb2ac88c0bf04dc07a2d2e5e26b2e3454902e36261745762b9"
+    },
+    "providers/claude/ui-profile.js": {
+      "rev80": "ca5b22e260a651b6fd7c5eb3064a80469295c690f3f03a5931e143668ebca836",
+      "candidate": "79b3cb39dcd0cd8ef465033d91bbd1f69ea0475ac86cd23a0b94c3c2bce3e7f8"
+    },
+    "ui/provider-shell.js": {
+      "rev80": "855dcda021a7f7a2d9d8673f87adedc79ca9ba48a23d4c8e6bfde5346d457986",
+      "candidate": "e18f09c0a6610596353dd471b2510b7be1601312f70276d044323a57a8d4bae0"
+    },
+    "ui/snapshot-vault.js": {
+      "rev80": "712bc0d58c74eb2f7cf0433eb3310e2bc1d7b8aafc72a73405d88f853b02d8f7",
+      "candidate": "9b6d9702647322b9d8a79b7b3243e3ce288b1da868d662980777e05a36ae0ea4"
+    },
+    "ui/state.js": {
+      "rev80": "368f7d46dbfd9fd7f6822e2f0c5e27aa230951fe171144d288ade57dfa67975b",
+      "candidate": "ead1c405b76a7b5f7807b95915e9310733c25a93472df34f8705fa8f349609de"
+    },
+    "ui/tools-service.js": {
+      "rev80": "904d871b072b3b502dd9d4815f3e1060fcb5a568673b5ea1a3f368dcc5906b52",
+      "candidate": "b5365070b8412f07aec1394de8966de0139f394d10c4d7b21be838ec1aaf606f"
+    },
+    "worker.js": {
+      "rev80": "78e0b5b1aecffdb4d1a1d24d5907f86ede41c60d90870a7fce1dd7347aeddcb7",
+      "candidate": "0596472966583774cb75e8e79a00b095199549a6d2f76cb40122bcef935c7644"
+    }
+  }
+}

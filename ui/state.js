@@ -213,6 +213,19 @@
   function archiveRequest(kind,action,options){
     return {type:'CAE_ARCHIVE_JOB',kind,action,options};
   }
+  // Route job admission through one transport. Only read operations have a deadline.
+  async function archiveCommand(kind,action,options){
+    const request=archiveRequest(kind,action,options);
+    const pending=root.chrome.runtime.sendMessage(request);
+    let timer;
+    try{
+      const response=await (['inspect','hydrate','catalog'].includes(action)
+        ?Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Archive read timed out.')),12000);})]):pending);
+      if(!response?.ok)throw Object.assign(Error(response?.error||'Archive unavailable. Check Monitor before retrying.'),{code:response?.code});
+      return response.result;
+    }finally{clearTimeout(timer);}
+  }
+  const ensureTab=tabId=>root.chrome.runtime.sendMessage({type:'CAE_ENSURE_TAB',tabId});
   function monitoringForm(document,provider,changed){
     const el=id=>document.getElementById(id);
     let scope=null,base=null,initial=null,draft=null,generation=0;
@@ -277,6 +290,6 @@
     return m.status==='complete'?'Monitoring settings applied.':m.status==='pending'?'Monitoring settings accepted; Library baseline pending.':
       'Monitoring update incomplete. Chat: '+lane(m.lanes.chat)+'. Library: '+lane(m.lanes.library)+'. Retry unapplied settings.';
   }
-  const api={archiveRequest,monitoringForm,monitoringResult,vaultBindingHint,reviewReceiptBatches,receiptDiagnosticStatus,receiptReviewStatus,KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,monitorSettingsPolicy,monitorEnrollment,paintMonitorEnrollment,paintMonitorSettings,fileMonitorSettings,paintFileMonitorSettings,status:S};root.CAEUIState=api;
+  const api={archiveCommand,ensureTab,archiveRequest,monitoringForm,monitoringResult,vaultBindingHint,reviewReceiptBatches,receiptDiagnosticStatus,receiptReviewStatus,KEY,VAULT_CHANGED,acceptedExport,createSelectionController,flushSelections,selectionCoverage,verifiedSelection,requireSelected,chatDelivery,canDownloadSavedMarkdown,localArchiveNote,invalidateVault,defaults,preferences,running,needsAttention,userCanceledDownload,humanStatus,activity,pollingActivity,indicator,selection,vaultPresentation,paintActivity,paintVault,paintMonitor,paintManual,paintNotice,noticeIds,monitorDiagnosticReport,monitorSettingsPolicy,monitorEnrollment,paintMonitorEnrollment,paintMonitorSettings,fileMonitorSettings,paintFileMonitorSettings,status:S};root.CAEUIState=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

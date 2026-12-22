@@ -4,7 +4,7 @@
 // or existing index, is the only source of committed content.
 const V=require('./vault-v3-file-backend'),A=require('../contracts/artifact-observation');
 const C=require('../lib/csd-artifact'),S=require('../lib/archive-storage-port');
-const supported=(type,v)=>v===1&&['cae.conversation','cae.conversation.message','cae.conversation.visible_predecessor','cae.conversation.path_context','cae.storage.binary','cae.attachment.placement','cae.storage.readable_projection','cae.storage.readable_snapshot',
+const supported=(type,v)=>v===1&&['cae.configuration','cae.conversation','cae.conversation.message','cae.conversation.visible_predecessor','cae.conversation.path_context','cae.storage.binary','cae.attachment.placement','cae.storage.readable_projection','cae.storage.readable_snapshot',
  'cae.test.report','cae.test.dataset','cae.test.sources','cae.test.child','cae.test.placement','cae.test.link'].includes(type);
 (async()=>{
  const [command,folder,identityJson,revision]=process.argv.slice(2);

@@ -77,7 +77,10 @@ function opened(folder){
  }
  assertBound();
  const key=id=>A.digest(A.identity(id));
+ const copies=names=>new Set(names.map(n=>/^([a-f0-9]{64}) \([0-9]+\)$/i.exec(n)?.[1].toLowerCase()).filter(Boolean));
+ function unique(id){if(copies(fs.readdirSync(records)).has(key(id)))fail('Conflicting record directories. Preserve both copies.');}
  const location=(id,create=false)=>{
+  unique(id);
   const base=path.join(records,key(id));
   if(!directory(base,{create}))return null;
   const receipts=path.join(base,'receipts'),payloads=path.join(base,'payloads');
@@ -122,7 +125,7 @@ function opened(folder){
    const loc=location(id),rows=chain(loc,id);
    const row=revision===null?rows.at(-1):rows.find(x=>x.revision===revision);
    if(!row)return null;
-   return payload(loc,row);
+   const value=payload(loc,row);unique(id);return value;
   }catch(e){if(integrity(e))return {state:'corrupt',error:e.code};throw e;}
  }
  async function guarded(fn){
@@ -174,7 +177,7 @@ function opened(folder){
    // Orphan stage is not authority. A retry can reuse only exact staged bytes.
    if(!readBytes(dest,BYTE_LIMIT)?.equals(bytes))fail('Stage readback mismatch.');
    await fault('after_payload');await check();assertBound();
-   const latest=chain(loc,id).at(-1)?.revision??null;
+   unique(id);const latest=chain(loc,id).at(-1)?.revision??null;
    if(latest!==expectedRevision)return {status:'conflict',code:'REVISION_CHANGED'};
    immutable(path.join(loc.receipts,seqName(row.generation)),jsonBytes(row));
    await fault('after_receipt');
@@ -207,7 +210,7 @@ function opened(folder){
     await check();assertBound();
     const current=readBytes(dest,BYTE_LIMIT);
     if((current===null)!==(before===null)||current&&!current.equals(before))return {status:'conflict',code:'RECOVERY_TARGET_CHANGED'};
-    const latest=chain(loc,id).find(r=>r.revision===revision);
+    unique(id);const latest=chain(loc,id).find(r=>r.revision===revision);
     if(!latest||A.canonical(latest)!==A.canonical(row))return {status:'conflict',code:'RECOVERY_RECEIPT_CHANGED'};
     if(before===null)fs.linkSync(tmp,dest);else fs.renameSync(tmp,dest);
     flushDir(loc.payloads);
@@ -218,7 +221,7 @@ function opened(folder){
  }
  function enumerate({scope=null}={}){
   assertBound();const keys=fs.readdirSync(records).sort();if(keys.length>ARTIFACT_LIMIT)fail('Artifact review budget exceeded.','V3_LIMIT');
-  const result=[];let unknownScope=false;
+  const duplicates=copies(keys),result=[];let unknownScope=false;
   for(const k of keys){
    const base=path.join(records,k);
    if(!hex(k)){if(!scope)result.push({key:k,state:'corrupt'});else unknownScope=true;continue;}
@@ -229,6 +232,7 @@ function opened(folder){
     if(!rows.length){if(!scope)result.push({key:k,state:'uncommitted'});else unknownScope=true;continue;}
     head=rows.at(-1);
     if(scope&&!sameScope(scope,head.identity))continue;
+    if(duplicates.has(k)){result.push({key:k,state:'replica_conflict'});continue;}
     const {receipt}=payload(loc,head);
     const admitted=new Set(rows.map(r=>r.revision+'.csd.json'));
     const uncommittedPayloads=fs.readdirSync(payloads).filter(n=>!admitted.has(n)).length;

@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 require('../lib/sort.js');require('../lib/paths.js');require('../lib/configuration-document.js');require('../ui/provider-view.js');
-require('../providers/chatgpt/ui-profile.js');require('../providers/claude/ui-profile.js');
+require('../providers/chatgpt/ui-profile.js');require('../providers/claude/configuration-profile.js');require('../providers/claude/ui-profile.js');
 const A=require('../ui/archive-views.js'),P=globalThis.CAEProviderUIProfiles;
 const project='aaaaaaaa-1111-4222-8333-000000000001',gizmo='g-p-1234567890abcdef1234567890abcdef';
 const model=(id,p)=>({id,title:'Example '+id,projectId:p,project:'Research',updated:'2026-12-05T00:00:00Z',archived:false});

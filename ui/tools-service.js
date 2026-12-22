@@ -145,7 +145,9 @@
       file=await keep(binding.source);
       placement={token:p.token,cursor:p.cursor};
      }
-     if(action==='collection')file=await keep(await root.showDirectoryPicker({mode:'readwrite',id:'cae-collection'}));
+     if(action==='saveConfiguration'&&!root.confirm('Save a partial copy of indexed configuration, including personal and project instructions, to this test v3?'))return;
+     if(action==='collectionConfig'&&!root.confirm('Include private instructions in readable files? Previously written copies remain in this folder.'))return;
+     if(['collection','collectionConfig'].includes(action))file=await keep(await root.showDirectoryPicker({mode:'readwrite',id:'cae-collection'}));
      if(action==='readable'){
       if(!snapshot)throw Error('Inspect a saved path first.');
       placement={revision:snapshot.revision,chatId:snapshot.chatId,format:button.dataset.format};
@@ -167,7 +169,7 @@
       file=await keep(selected);
      }
      if(['save','restore','inspect'].includes(action))reset();
-     if(['collection','readable'].includes(action)&&binding.source)
+     if(['collection','collectionConfig','readable'].includes(action)&&binding.source)
       placement={...placement,source:await keep(binding.source)};
      const handle=await keep(dir);
      if(!same(c,context()))throw Error('Workspace changed.');
@@ -200,7 +202,7 @@
       (items?' · '+items.length+' messages, '+resources.length+' available representations.':'');
     }catch(e){if(action==='rebuild'&&binding)binding.preview=null;
      line.textContent=e.name==='AbortError'?'Cancelled.':e.message+(action==='rebuild'?' Preview again before continuing.':'');}
-    finally{await Promise.allSettled(temp.map(id=>store.clearPayload(id)));busy=false;buttons.forEach(b=>b.disabled=false);}
+    finally{await Promise.allSettled(temp.map(id=>store.clearPayload(id)));busy=false;updateAvailability();}
    });
   }
   control('initialize','Initialize empty folder','Create an isolated v3 marker in a new, empty test directory.');
@@ -213,6 +215,9 @@
    control('readable',title,'Render the inspected revision to a separate folder. Existing edits require review.');
    buttons.at(-1).dataset.format=format;
   }
+  control('saveConfiguration','Save configuration to v3','Copy verified saved settings, including private instructions. Unchanged content keeps its revision.');
+  control('configHistory','Configuration history','Verify up to ten recent v3 configuration revisions and show their save times.');
+  control('collectionConfig','Build collection with configuration','Include the latest saved v3 configuration in offline HTML and Markdown. Earlier files remain.');
   control('collection','Build collection','Choose a separate folder for main.html, Markdown, HTML and verified attachments of current saved paths. Older outputs remain.');
   control('previewRebuild','Preview v2 rebuild','Select a separate read-only v2 source. Only indexed chats within current local restrictions are eligible.');
   control('rebuild','Rebuild next batch','Capture up to three selected paths. Repeat preview after interruption. Existing entries stay unchanged.');
@@ -226,7 +231,15 @@
   control('inventory','Check generations / continue','Verify a bounded batch of generations. Repeat until complete.');
   control('review','Review retention','Read local job pins and dependencies. No deletion or compaction.');
   control('restore','Restore exact generation','Select a backup named with its revision and .csd.json. Only existing matching receipts authorize repair.');
-  parent.append(box);
+  function updateAvailability(){
+   const ready=binding&&same(binding.context,context());
+   if(binding&&!ready&&!busy){binding=null;reset();line.textContent='Workspace changed. Open the corresponding v3 folder.';}
+   for(const b of buttons)b.disabled=busy||(!ready&&!['initialize','open'].includes(b.dataset.workingVault));
+   if(!ready&&!binding&&line.textContent==='No test folder selected.')line.textContent='Initialize an empty folder or open an existing v3 first.';
+  }
+  box.addEventListener('toggle',updateAvailability);
+  updateAvailability();
+  parent.append(box);return updateAvailability;
  }
  function attach({descriptor,context,read,status,readCurrent=null,capabilityServices={}}){
   const history=attachHistory({descriptor,context,status}),journal=root.CAEUIJournalMaintenance?.attach({descriptor,context,status});
@@ -235,7 +248,7 @@
   toggle.addEventListener('change',async()=>{changing=true;const value=toggle.checked;toggle.disabled=true;try{await chrome.storage.local.set({[KEY]:value});apply(value);}catch{apply(!value);status('Developer mode preference could not be saved.');}finally{toggle.disabled=false;changing=false;}});
   chrome.storage.onChanged?.addListener((changes,area)=>{if(area==='local'&&Object.hasOwn(changes,KEY))apply(changes[KEY].newValue===true);});
   const provider=descriptor.id;
-  attachWorkingVault(provider,context);
+  const syncWorking=attachWorkingVault(provider,context);
   async function collect(detail){const local=context();const report={schema:'cae.support-report.v1',extensionVersion:chrome.runtime.getManifest().version,provider,capabilities:descriptor.capabilities,exportedAt:new Date().toISOString(),workspaceVerified:local.verified===true,online:navigator.onLine!==false,connectionCode:safeCode(local.connectionCode),bridgeConnected:local.connected===true,vaultBound:local.vaultBound===true,vaultPermission:['granted','prompt','denied'].includes(local.permission)?local.permission:'N/A',monitoring:typeof local.monitoring==='boolean'?local.monitoring:null,diagnosticsAvailable:false};
    const current=()=>{const c=context();return c.accountId===local.accountId&&c.epoch===local.epoch&&c.tabId===local.tabId&&c.verified===local.verified;};
    report.capabilityContract={schema:'cae.capability-report.v1',provider,declaration:descriptor.capabilityDeclaration,effective:null,scope_verified:false,query_error:local.verified?'CAPABILITY_QUERY_UNAVAILABLE':'WORKSPACE_UNVERIFIED'};
@@ -270,7 +283,7 @@
    }catch(e){status('CSD preview not exported: '+String(e?.message||'Unavailable'));}finally{csd.disabled=false;}});
   }
   button('copySupportReport',async()=>{const text=await collect(false);try{await navigator.clipboard.writeText(text);status('Support report copied.');}catch{const area=$('supportReportText');area.value=text;area.classList.remove('hidden');area.focus();area.select();status('Select and copy the support report.');}});
-  return journal?{sync(){history?.sync();journal.sync();}}:history;
+  return {sync(){history?.sync();journal?.sync();syncWorking?.();}};
  }
  root.CAEProviderTools=Object.freeze({attach,KEY});
 })(globalThis);

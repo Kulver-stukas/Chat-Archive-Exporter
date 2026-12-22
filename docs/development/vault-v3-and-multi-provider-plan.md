@@ -1,5 +1,12 @@
 # CAE delivery plan through 0.3.2
 
+## .81 test and .82 acceptance plan (supersedes earlier sequencing)
+
+- .80 QA-0047/HUM-0006 H4 generation 1 failed on two live replicas. Drive copied the record directory, allowing divergent verified results. Generation 2+ receipt detection passed. .81 blocks ambiguous record reads and writes. QA-0048/HUM-0007 must repeat this on two machines, including clean independent chats and large volumes, before concurrent writing is qualified.
+- .81 moves job admission, bound-directory checks and provider bridge recovery into shared services. Explicit indexed configuration copies, recent v3 revisions and an opt-in Readable collection remain experimental. Normal capture still uses v2. Audit remaining provider-specific maintenance, onboarding and background integration before cutover. No destructive migration or automatic conflict resolution.
+- .82 UI/UX and acceptance: Current selection invalidation on branch switches, visible ZIP completion and failure, Monitor provenance and retry, group Tools, collapse infrequent operations, gate destructive commands, audit tooltips, keyboard and narrow layouts. Verify permission loss, Chrome/Edge, Drive conflicts, large inventories, original bytes, restore, migration and rollback. Do not waive storage acceptance for UI work.
+- 0.2.3 RC baseline: ChatGPT + Claude + Working Vault v3 + Readable Vault after those gates. RES-0021 assesses Gemini and Grok independently. Conditional manual-only scope requires verified visible text and attachments, truthful incompleteness, no background/Vault jobs, provider logo, Current and real Monitor activity, other tabs disabled. Neither trial qualifies in .81. Full integration stays targeted at 0.3.0.
+
 ## 22 December 2026 · .80 test scope and remaining gates
 
 QA-0046 and HUM-0005 support continued isolated testing. Grok text, Markdown and reload fixes held. Field notes cite an unconfirmed checkout hash, so QA-0047 records the Actions digest. Drive preserved the fork but normal reads failed closed. RES-0019D found overwritten paths and transcoded previews. ChatGPT C1/C2 have synthetic evidence only. Long Gemini pagination and Grok branch switching remain open.

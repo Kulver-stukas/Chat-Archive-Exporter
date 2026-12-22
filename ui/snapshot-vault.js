@@ -4,7 +4,7 @@
  const $=id=>document.getElementById(id),active=new Set(['queued','running','waiting','paused']);
  function attach({descriptor,context,verify,status,route,selected,resources,onChange,onCatalog,onBindingChange,accepted,monitorState,libraryState,openSettings,onAccessReady}){
   const p=root.CAEProviderStorageProfiles?.[descriptor.id];if(!p||!root.ChatArchiveVault)return null;
-  const V=p.writer(),surface=document.body.dataset.surface;
+  const V=root.CAEVaultAccess.providerWriter(descriptor.id),surface=document.body.dataset.surface;
   let dir=null,candidate=null,permission='unknown',accessError=null,jobKnown=false,repairing=false,scopeKey=null,job=null,downloadJob=null,downloadKnown=false,integrity=null,reviewed=null,generation=0,poll=null,lifecycleReview=null,fullReview=null;
   const txt=(id,t)=>{if($(id))$(id).textContent=t;},enable=(id,on)=>{if($(id))$(id).disabled=!on;},show=(id,on)=>$(id)?.classList.toggle('hidden',!on);
   const options=c=>({provider:descriptor.id,account:c.scope.accountId,tabId:c.tab.id});
@@ -17,10 +17,8 @@
   async function command(action,c,extra={},kind='manual'){
    assert(c);
    const payload={...options(c),...extra};
-   const message=root.CAEUIState.archiveRequest(kind,action,payload);
-   const r=await chrome.runtime.sendMessage(message);
-   assert(c);if(!r?.ok)throw Error(r?.error||'Vault operation unavailable.');
-   return r.result;
+   const result=await root.CAEUIState.archiveCommand(kind,action,payload);
+   assert(c);return result;
   }
   const exportCommand=(action,c,extra)=>command(action,c,extra,'export');
   const trashCommand=(action,c,extra)=>command(action,c,extra,'trash');

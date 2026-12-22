@@ -9,7 +9,7 @@ with sync_playwright() as p:
  errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
  for surface in ['panel','popup']:
   page.set_content(re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>','',(root/(surface+'.html')).read_text(),flags=re.S));page.add_style_tag(content=(root/'styles.css').read_text());page.add_script_tag(content=mock)
-  for f in ['contracts/capability-catalog.js','contracts/capabilities.js','contracts/provider.js','providers/chatgpt/capabilities.js','providers/claude/capabilities.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','lib/export-selection.js','lib/current-conversation.js','lib/markdown-primitives.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/markdown.js','lib/hash.js','lib/zip.js','providers/claude/ui-profile.js','ui/provider-view.js','ui/tools-service.js','ui/provider-shell.js']:
+  for f in ['contracts/capability-catalog.js','contracts/capabilities.js','contracts/provider.js','providers/chatgpt/capabilities.js','providers/claude/capabilities.js','providers/chatgpt/descriptor.js','providers/claude/descriptor.js','providers/registry.js','lib/export-selection.js','lib/current-conversation.js','lib/markdown-primitives.js','lib/csd-markup.js','lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','lib/markdown.js','lib/hash.js','lib/zip.js','lib/configuration-document.js','providers/claude/configuration-profile.js','providers/claude/ui-profile.js','ui/provider-view.js','ui/tools-service.js','ui/provider-shell.js']:
    page.add_script_tag(content=(root/f).read_text())
   page.evaluate("CAEProviderShell.start(()=>{throw Error('Legacy controller entered on Claude')})")
   page.wait_for_function("document.querySelector('#scope').textContent.includes('Claude - Test User')")
@@ -20,7 +20,7 @@ with sync_playwright() as p:
    page.locator('#modeAll').click();page.wait_for_function("document.querySelector('#groupList').textContent.includes('Fixture chat')")
    page.locator('#selectAll').check();assert not page.locator('#exportSelected').is_disabled()
    page.locator('#modeLibrary').click();page.wait_for_function("document.querySelector('#libraryGroups').textContent.includes('Fixture.md')");assert 'N/A' in page.locator('#libraryGroups').inner_text();assert page.locator('#libraryArchive').is_disabled()
-   page.locator('#modeConfiguration').click();page.wait_for_function("document.querySelector('#configurationContent').textContent.includes('Test User')");page.locator('#configurationProjects').click();assert 'Test instructions' in page.locator('#configurationContent').inner_text()
+   page.locator('#modeConfiguration').click();page.locator('#configurationRefresh').click();page.wait_for_function("document.querySelector('#configurationContent').textContent.includes('Test User')");page.locator('#configurationProjects').click();assert 'Test instructions' in page.locator('#configurationContent').inner_text()
    with page.expect_download() as dl: page.locator('#configurationDownload').click()
    assert 'Test instructions' in Path(dl.value.path()).read_text()
    with page.expect_download() as dl: page.locator('#configurationDownloadAll').click()

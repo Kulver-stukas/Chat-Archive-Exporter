@@ -17,7 +17,7 @@ function startLegacyPanel() {
   const U=globalThis.CAEUIState;
   const providers=globalThis.ChatArchiveProviders,legacyDescriptor=providers.legacy;
   const form=U.monitoringForm(document,legacyDescriptor.id,updateSyncApply);
-  const legacyVault=ChatArchiveVault;
+  const legacyVault=globalThis.CAEVaultAccess.providerWriter(legacyDescriptor.id);
   const E=globalThis.ChatArchiveExportSelection;
   const selections=U.createSelectionController(chrome.storage.session,message=>log('WARNING: '+message));
   const selectionIdentity=()=>providers.identity(state.scope);
@@ -627,7 +627,7 @@ function startLegacyPanel() {
       // asking the worker to restore the content-script bridge in-place.
       const missingReceiver = /receiving end|could not establish connection|context invalidated/i.test(reason);
       if (missingReceiver && failedTabId != null) {
-        chrome.runtime.sendMessage({type:'CAE_ENSURE_TAB',tabId:failedTabId})
+        U.ensureTab(failedTabId)
           .then(reply => {
             if (reply?.ok && reply?.result?.ok && !state.busy) {
               state.nextAutoAttempt = 0; state.autoFailures = 0;
@@ -987,7 +987,7 @@ function startLegacyPanel() {
       if(!dir)throw Error('Choose a Vault first.');
       if(!(await ChatArchiveVault.hasPermission(dir,true)))throw Error('Vault write access is required.');
       if(state.scope?.accountId!==scope.accountId||state.tab?.id!==tabId)throw Error('Workspace changed before inventory acceptance.');
-      await ChatArchiveVault.verifySameDirectory(dir,await ChatArchiveVault.restoreWorkspaceDirectory(scope.accountId));
+      await globalThis.CAEVaultAccess.verifyBound(legacyDescriptor.id,scope.accountId,dir);
       state.libraryJob=await archiveCommand('library','start',{options:{accountId:scope.accountId,display:scope.display,identity:scope.archiveIdentity||null,tabId,monitor,requireBoundVault:true}});
       status('Library inventory accepted. You may switch sections or close this interface.');
       await refreshLibraryState(true);
@@ -1000,7 +1000,7 @@ function startLegacyPanel() {
       const ids=U.verifiedSelection(state.librarySelected,eligibleResourceIds()),account=state.scope.accountId,tabId=state.tab?.id,dir=state.directory,g=contextGeneration;
       if(!ids.length||!dir)throw Error('Select eligible resources and connect the Vault first.');
       state.librarySubmitting=true;refreshButtons();
-      const current=await ChatArchiveVault.restoreWorkspaceDirectory(account);if(!current)throw Error('Workspace Vault binding unavailable.');await ChatArchiveVault.verifySameDirectory(current,dir);
+      await globalThis.CAEVaultAccess.verifyBound(legacyDescriptor.id,account,dir);
       if(g!==contextGeneration||!selectionReady()||state.scope.accountId!==account||state.directory!==dir)throw Error('Workspace or Vault changed.');
       state.libraryJob=await archiveCommand('library','submitArchive',{options:{accountId:account,tabId,ids}});
       status('Selected originals queued. Existing archived copies will not be duplicated.');
@@ -1279,12 +1279,11 @@ function startLegacyPanel() {
         if (!boundDirectory) throw new Error('Choose a Vault first.');
         if (!(await ChatArchiveVault.hasPermission(boundDirectory,true))) throw new Error('Vault write permission required.');
         if(options.reviewBinding)maintenanceCheck(options.reviewBinding);
-        if(isSelection){const current=await ChatArchiveVault.restoreWorkspaceDirectory(boundScope.accountId);if(!current)throw Error('Workspace Vault binding unavailable.');await ChatArchiveVault.verifySameDirectory(current,boundDirectory);}
+        if(isSelection)await globalThis.CAEVaultAccess.verifyBound(legacyDescriptor.id,boundScope.accountId,boundDirectory);
         await ChatArchiveManualStore.bind(requestId,boundDirectory);
         if(options.reviewBinding)maintenanceCheck(options.reviewBinding);
       }else if(items.some(c=>c.localArchive===true)){
-        if(!boundDirectory||!await ChatArchiveVault.hasPermission(boundDirectory,false))throw Error('Reconnect the original Vault to read local conversations.');
-        await ChatArchiveVault.verifySameDirectory(boundDirectory,await ChatArchiveVault.restoreWorkspaceDirectory(boundScope.accountId));
+        await globalThis.CAEVaultAccess.verifyBound(legacyDescriptor.id,boundScope.accountId,boundDirectory,false);
         await ChatArchiveManualStore.bind(requestId,boundDirectory);
       }
       if(isSelection&&(boundContext!==contextGeneration||!selectionReady()||(destination==='vault'||items.some(c=>c.localArchive===true))&&state.directory!==boundDirectory)||state.scope?.accountId!==boundScope.accountId||state.tab?.id!==boundTab||
@@ -1560,8 +1559,7 @@ function startLegacyPanel() {
     const o=request.options||request;
     const account=o.accountId??o.account??state.scope?.accountId;
     if(!account&&kind==='manual'&&action==='inspect')return Promise.resolve(null);
-    const msg=U.archiveRequest(kind,action,{...o,provider:legacyDescriptor.id,account});
-    return syncCommand(msg.type,msg);
+    return U.archiveCommand(kind,action,{...o,provider:legacyDescriptor.id,account}).catch(e=>{state.lastControllerCode=connectionCode(e);state.lastControllerCommand='CAE_ARCHIVE_JOB';throw e;});
   }
   async function syncCommand(type, extra={}) {
     try{
@@ -1672,7 +1670,7 @@ function startLegacyPanel() {
     if(!dir)throw Error('Connect an existing Vault or choose a new one.');
     if(!await ChatArchiveVault.hasPermission(dir,true))throw Error('Vault write permission is required.');
     if(!current())throw Error('Workspace changed before applying monitoring.');
-    await ChatArchiveVault.verifySameDirectory(dir,await ChatArchiveVault.restoreWorkspaceDirectory(account));
+    await globalThis.CAEVaultAccess.verifyBound(legacyDescriptor.id,account,dir);
     if(!current())throw Error('Workspace changed before applying monitoring.');
   }
   async function applySync() {

@@ -10,12 +10,18 @@ const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
  const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),runtimePaths=scan().sort();
+ const rev81=require('./fixtures/v0.2.2-rev12.18-runtime.json');
+ for(const [p,h] of Object.entries(rev81.changes)){
+  assert(runtimePaths.includes(p));assert.notEqual(h.rev80,h.candidate);
+  assert.equal(sha(p),h.candidate,'Unreviewed .81 delta: '+p);
+ }
+ const before81=p=>Object.hasOwn(rev81.changes,p)?rev81.changes[p].rev80:sha(p);
  const rev80=require('./fixtures/v0.2.2-rev12.17-runtime.json');
  for(const [p,h] of Object.entries(rev80.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev79,h.candidate);
-  assert.equal(sha(p),h.candidate,'Unreviewed .80 delta: '+p);
+  assert.equal(before81(p),h.candidate,'Unreviewed .80 delta: '+p);
  }
- const before80=p=>Object.hasOwn(rev80.changes,p)?rev80.changes[p].rev79:sha(p);
+ const before80=p=>Object.hasOwn(rev80.changes,p)?rev80.changes[p].rev79:before81(p);
  const rev79=require('./fixtures/v0.2.2-rev12.16.1-runtime.json');
  for(const [p,h] of Object.entries(rev79.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev78,h.candidate);
@@ -45,7 +51,7 @@ function verify(){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev74,h.candidate);
   assert.equal(before76(p),h.candidate,'Unreviewed .75 delta: '+p);
  }
- const devPaths=runtimePaths.filter(p=>rev79.changes[p]?.rev78!==null&&rev75.changes[p]?.rev74!==null);
+ const devPaths=runtimePaths.filter(p=>rev81.changes[p]?.rev80!==null&&rev79.changes[p]?.rev78!==null&&rev75.changes[p]?.rev74!==null);
  const before75=p=>Object.hasOwn(rev75.changes,p)?rev75.changes[p].rev74:before76(p);
  const rev74=require('./fixtures/v0.2.2-rev12.15.2-runtime.json');
  for(const [p,h] of Object.entries(rev74.changes)){
