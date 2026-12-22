@@ -2,6 +2,15 @@
 
 **22 December · .78 trial.** Gemini and Grok support manual visible transcript previews and local downloads on supported routes with optional site permission. QA-0045 and RES-0018 pending. No background, Vault, owner or original-byte claims for either. Complete adapters remain open. ChatGPT DIL test recovered 26 of 26 media references in the flat sample. 259 parent references unresolved. Keep page review outside canonical storage. HUM-0004 required before concurrent writer qualification. #56 and #57 unchanged.
 
+## 22 December 2026 · #58 Permission Contract and non-blocking QA (P1 proposed)
+
+- [ ] Centralize host-access checks and requests across all adapters. Replace the .78 trial's `ui/provider-shell.js:74` read-coupled request with passive check + separate explicit Grant access action; only exact allowlisted origin, no automatic requests on read/export/startup/monitoring/retry. Keep current required hosts and optional Gemini/Grok; grant is not provider login, workspace selection, Vault permission or enrollment.
+- [ ] Report scoped `PERMISSION_REQUIRED` in UI/Monitor and diagnostics; isolate denial/cancellation/revocation, settle pending UI, invalidate stale preview, reconcile accepted jobs/checkpoints and protect committed Vault bytes. No automatic regrant or permission import. Retain existing explicit Vault access/picker contract.
+- [ ] Add static guard and CI coverage for grant/missing/withheld/deny/cancel/error, repeated read, concurrent grant, context switch and external revoke; qualify authenticated Chrome/Edge native behavior and existing ChatGPT/Claude/FSA regression on successor build. The .78 browser test currently mocks request=true.
+- [x] Document passive, scoped QA Preflight and native-dialog escalation in [common QA instructions](docs/development/QA-operator-and-destructive-scope.md); clarify [QA-0045](docs/development/QA-0045-Adapters.md) expected .78 prompts, with BLOCKED_PERMISSION as a reason for BLOCKED, not a product failure by itself. Product implementation and field qualification remain open.
+
+Do not widen permissions, change release targets, or activate new providers/background storage on the basis of this documentation-only change.
+
 
 ## .78 development · 22 December 2026
 

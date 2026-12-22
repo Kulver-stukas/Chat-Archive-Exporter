@@ -1,6 +1,6 @@
 # Common QA handoff — practical testing and scope
 
-Revised 2026-12-14 following QA-0031; includes the 2026-12-12 correction after QA-0025A blocked starts. This rule supersedes contradictory preflight, provenance and repeated-confirmation requirements in earlier QA assignments and related documents, including when those assignments are resumed. Historical release records remain unchanged.
+Revised 2026-12-22 (#58: scoped permission preflight and native-dialog recovery); includes the 2026-12-14 QA-0031 revision; includes the 2026-12-12 correction after QA-0025A blocked starts. This rule supersedes contradictory preflight, provenance and repeated-confirmation requirements in earlier QA assignments and related documents, including when those assignments are resumed. Historical release records remain unchanged.
 
 ## 1. Start testing
 
@@ -56,11 +56,15 @@ use least-privilege permission consistent with the assigned case. A retained
 grant is not new grant evidence. No fabricated grants, bypassing browser
 controls, manipulating production permissions or confirming an unproven root.
 
-If a tester cannot see or interact with an OS/browser window, the operator
-instead owns the entire sequence, starting with the extension button (do not
-hand off an already-open native dialog). Reconcile the actual outcome before
-resuming; mark BLOCKED if indeterminate. No repeating a successful grant just
-to manufacture another prompt.
+If a tester cannot see or interact with an OS/browser window, avoid initiating
+an expected native prompt: the operator owns the entire sequence, starting
+with the extension button. If an unexpected dialog is already open, do not
+replay the gesture; stop affected actions, capture available sanitized evidence
+and request the operator to resolve the existing dialog. Reconcile the actual
+choice, effective access, context and any accepted operation before resuming.
+Mark BLOCKED if indeterminate, continue independent cases if the browser/tool
+allows, and report wider blockage only if observed. No repeating a successful
+grant just to manufacture another prompt.
 
 Explicit fault-injection assignments may specify a minimal local test checkpoint
 key or synthetic journal mutation on a dedicated disposable fixture/profile,
@@ -73,3 +77,15 @@ independent repository suites if the test host can do so; otherwise record
 NOT RUN, and keep functional field evidence separate. Supply a small sanitized
 evidence bundle (raw before/after bytes where relevant, receipts, logs, CRC and
 hash manifest) rather than an unqualified PASS matrix.
+
+## 7. QA Preflight — permissions and native prompts (2026-12-22, #58)
+
+Apply at the start of each new run or changed profile/provider/scope; reuse confirmed state and do not repeat successful preflight. This is a passive, scoped readiness check, not a universal gate requiring human confirmation or CI provenance.
+
+- Record observed installed version, browser/profile alias and scope; affected providers' effective site-access status (granted/missing/withheld/unknown), sign-in and verified test workspace as relevant; Test Vault binding/read-write status if the case needs it, current monitoring, and whether native desktop/browser UI is observable and controllable. Use available read-only UI/diagnostics; do not use permission requests or directory pickers as probes. Missing diagnostics or inaccessible data = unknown, not an invented grant. CI/build provenance remains the developer's responsibility.
+- Ordinary regression uses a stable dedicated QA profile with necessary grants established explicitly before dependent cases. Test install/update, denial, revocation and regrant in a separate disposable profile when assigned. Do not broaden access beyond the named origin, grant on production profiles, or change browser policy/internal permission state to bypass native consent. Existing grant does not prove a new grant path. Chromium may regrant without another dialog: verify effective permission and actual result, not dialog presence alone.
+- Distinguish host permission, provider sign-in/workspace identity, Vault/FSA access, file chooser, extension-owned confirmation and unrelated browser/provider prompt. For an expected native action, use section 6 authorized native-tool/operator sequence; never assume a DOM tool can handle browser-owned UI. Only assigned and delegated actions may be approved; verify exact site/folder and decision. If an unexpected dialog appears, record the initiating control, provider/origin or sanitized folder alias, time/version/profile and visible dialog/choice if available. Do not save private identifiers, cookies, paths or tokens.
+- If already open and inaccessible, request one specific operator action to resolve it; no forced close, synthetic clicks, background approval or repeated triggering. Determine actual permission/access and job acceptance/terminal state afterward (timeout does not cancel an outstanding request). Continue other cases when possible; preserve checkpoints/receipts and original binding. Never retry an unresolved write or clear locks.
+- Reporting retains PASS / FAIL / BLOCKED / NOT TESTED. Missing permission is BLOCKED with reason `BLOCKED_PERMISSION` (record host vs Vault); distinguish missing login and missing tool. Failure to observe a native choice is not a denial or product timeout. An unexpected popup on a specified no-prompt route is FAIL for that invariant, even if dependent tests are BLOCKED. A valid assigned denial case can PASS if no data access/write occurs and the UI returns to a usable state. Historical .78 A01/A07 deliberately request access from Read visible messages; do not demand the proposed successor's Grant access UI or mark that expected .78 prompt as a regression.
+- On successor implementation of #58, verify no native prompts from ordinary read/export, startup/update, monitoring or background/retry; missing permission yields product-owned remediation; explicit Grant access can trigger only the intended origin; denial/cancellation leaves no automatic reprompt or capture; external revocation stops scoped work and protects existing bytes/checkpoints; other providers remain available. Native FSA grant/picker cases remain explicit and separate. Report mocked CI versus actual Chrome/Edge field evidence independently.
+
