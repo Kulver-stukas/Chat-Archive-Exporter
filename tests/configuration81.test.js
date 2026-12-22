@@ -27,3 +27,9 @@ const W=global.CAEWorkingVault;
  }
  console.log('PASS scoped configuration, semantic no-op, explicit readable opt-in');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+for(const surface of ['popup','panel','options']){
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'..',surface+'.html'),'utf8');
+ for(const profile of ['providers/chatgpt/job-profile.js','providers/claude/job-profile.js','providers/claude/configuration-profile.js']){
+  assert(html.includes(profile)&&html.indexOf(profile)<html.indexOf('panel.js'),surface+' missing '+profile);
+ }
+}

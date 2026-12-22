@@ -2,13 +2,17 @@
   "version": "0.2.2.81",
   "versionName": "0.2.2 rev.12.18 — Replica and configuration parity",
   "changes": {
+    "lib/archive-storage-port.js": {
+      "rev80": "69b4a4476789812437f041087eb91919377b98383b33dbb064896f78b6e19ae9",
+      "candidate": "8e397275699d5516fe843effb9231e795744dff5e7f4bc5ede89d8797fd85711"
+    },
     "lib/vault-access.js": {
       "rev80": "c0600ffee67d7f4660307976bb48717789630d797ed8512c82ea71707a5af121",
       "candidate": "962bcd293a8e0b12802b52d879edf3cdb06e23f258e132968506aadbd2d3541c"
     },
     "lib/vault-v3-fsa.js": {
       "rev80": "47797da644e5527f555d20a98c8e1c7a50030b6cbcc05815f751d9d67f67498e",
-      "candidate": "9168d989290e3dc4ac8b72e9fb86e86f8ab3b01312c73252178dd30126ed0f7f"
+      "candidate": "12aacf489525dddb34c68d1e2d84b59710ea394d5a44f8b3aef44c8fc2b850c5"
     },
     "lib/vault-v3-runtime.js": {
       "rev80": "0bdfabfd6d47ea091619f73081608a1cfa078bc7fc45b39522c122f3086892ec",
@@ -36,7 +40,7 @@
     },
     "popup.html": {
       "rev80": "38726e4b93123f194d13e174d44671f035d7500fb28f57b65b40ae8122481da3",
-      "candidate": "76d1d167b878867966acb31db324b66bb3a12ca4d9c6699c6cbde408890bdfac"
+      "candidate": "510828877b221fac6672fa9711def7427f84b99cb1f648bf463e8fb157285955"
     },
     "providers/claude/configuration-profile.js": {
       "rev80": null,
