@@ -985,9 +985,8 @@ function startLegacyPanel() {
     try{
       if(!scope?.observed||!scope.accountId||!tabId)throw Error('Connect the active ChatGPT workspace first.');
       if(!dir)throw Error('Choose a Vault first.');
-      if(!(await ChatArchiveVault.hasPermission(dir,true)))throw Error('Vault write access is required.');
-      if(state.scope?.accountId!==scope.accountId||state.tab?.id!==tabId)throw Error('Workspace changed before inventory acceptance.');
       await globalThis.CAEVaultAccess.verifyBound(legacyDescriptor.id,scope.accountId,dir);
+      if(state.scope?.accountId!==scope.accountId||state.tab?.id!==tabId)throw Error('Workspace changed before inventory acceptance.');
       state.libraryJob=await archiveCommand('library','start',{options:{accountId:scope.accountId,display:scope.display,identity:scope.archiveIdentity||null,tabId,monitor,requireBoundVault:true}});
       status('Library inventory accepted. You may switch sections or close this interface.');
       await refreshLibraryState(true);
@@ -1668,7 +1667,6 @@ function startLegacyPanel() {
   }
   async function verifyMonitoringBinding(dir,account,current){
     if(!dir)throw Error('Connect an existing Vault or choose a new one.');
-    if(!await ChatArchiveVault.hasPermission(dir,true))throw Error('Vault write permission is required.');
     if(!current())throw Error('Workspace changed before applying monitoring.');
     await globalThis.CAEVaultAccess.verifyBound(legacyDescriptor.id,account,dir);
     if(!current())throw Error('Workspace changed before applying monitoring.');

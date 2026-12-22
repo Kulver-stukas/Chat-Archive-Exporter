@@ -8,7 +8,7 @@
     },
     "lib/vault-access.js": {
       "rev80": "c0600ffee67d7f4660307976bb48717789630d797ed8512c82ea71707a5af121",
-      "candidate": "962bcd293a8e0b12802b52d879edf3cdb06e23f258e132968506aadbd2d3541c"
+      "candidate": "38aec60b1370d21e7ce2177dcdd56b3c3fadd1d77ee9371f84e2e222b9d1906a"
     },
     "lib/vault-v3-fsa.js": {
       "rev80": "47797da644e5527f555d20a98c8e1c7a50030b6cbcc05815f751d9d67f67498e",
@@ -36,7 +36,7 @@
     },
     "panel.js": {
       "rev80": "aae35516b258128ecce56520a0489645eba9bc0b3fa142a768f5b69c10739135",
-      "candidate": "cdd1febd69b9f97ef17be67a4c8258c25e55b10027a133fb8d79ca9ad9efe0f2"
+      "candidate": "e7a84496e9f8e40d42a227404bab8b467f4aba941bfd8043826fd7190b231fb0"
     },
     "popup.html": {
       "rev80": "38726e4b93123f194d13e174d44671f035d7500fb28f57b65b40ae8122481da3",
