@@ -1,0 +1,34 @@
+{
+  "version": "0.2.2.80",
+  "versionName": "0.2.2 rev.12.17 — Reconciliation",
+  "changes": {
+    "lib/vault-v3-fsa.js": {
+      "rev79": "c05fcc92666b54a4a9e585ab44f189c5a3b5792ffc3cbe3c132180abc21544a3",
+      "candidate": "47797da644e5527f555d20a98c8e1c7a50030b6cbcc05815f751d9d67f67498e"
+    },
+    "lib/working-vault.js": {
+      "rev79": "9e24b15c2b05af9a24ae11934f5a69a09b0d687244999bf06aa1ba88b79e9f83",
+      "candidate": "daa625969f746d21989dd0dbdbdf673d7611d5d33fe5ad105caa27916139d9f5"
+    },
+    "manifest.json": {
+      "rev79": "d452f6be57840b16f11296808a8ac37f1d79cb085668db66f336130dc84b066a",
+      "candidate": "92d53ae5ce63a44b34070c5b484ef963ef032b2078b30fe7572ab784ae2dd2fa"
+    },
+    "providers/claude/api.js": {
+      "rev79": "33d0c85feb025fea5c85d159fab7b48d290684e4f41a5f227b390964353b0679",
+      "candidate": "2162c93bb81da80acb75c7758ac6c15666f8bfb800f4ebeb860130ab6491b716"
+    },
+    "providers/claude/descriptor.js": {
+      "rev79": "c77e1720e6097e882dbac343e3bcfc21d9804bac6223bcbbb1ff5a284b25aebd",
+      "candidate": "d9bfca8d4df3ed14b0b5dd0bdfd42381879652f7eab1c33b485f943aeb432a45"
+    },
+    "providers/claude/normalize.js": {
+      "rev79": "fb0a260eb24e404ab6fa1d136d6746a7d8b941e8946c1129ddecfd0fe7d84fbc",
+      "candidate": "55ae9cd35253f133c650584e83dcc2855f42880b0fe0138ffc279c69ef163e3e"
+    },
+    "ui/tools-service.js": {
+      "rev79": "7fd855a62d7e5d892c584bc684026cd45923ee01aca502709cba7e2d62325bb3",
+      "candidate": "904d871b072b3b502dd9d4815f3e1060fcb5a568673b5ea1a3f368dcc5906b52"
+    }
+  }
+}

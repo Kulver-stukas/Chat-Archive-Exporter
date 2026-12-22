@@ -30,6 +30,7 @@
  function correlateLocalResources(c,rows){
   const byPath=new Map();for(const r of rows){if(r.kind!=='Conversation file'||r.components?.length!==1)continue;const path=r.components[0].path,matches=byPath.get(path)||[];matches.push(r);byPath.set(path,matches);}
   for(const ref of localRefs.get(c)||[]){const matches=(byPath.get(ref.path)||[]).filter(r=>!ref.attachment.mimeType||!r.mime||ref.attachment.mimeType===r.mime);
+   if(ref.ambiguous){c.resourceReferencesComplete=false;c.warnings.push('Output path shared across branches. Container bytes withheld.');continue;}
    if(matches.length!==1){c.resourceReferencesComplete=false;if(!c.warnings.includes('Local resource reference could not be correlated with scoped inventory.'))c.warnings.push('Local resource reference could not be correlated with scoped inventory.');continue;}
    const r=matches[0];r.origin='generated';if(!r.placements.some(p=>p.messageId===ref.attachment.messageId))r.placements.push({chatId:c.id,messageId:ref.attachment.messageId});ref.attachment.resourceId=r.id;
    if(ref.verified&&ref.path.startsWith('/mnt/user-data/outputs/')&&Number.isSafeInteger(r.size)&&r.size>=0&&['image/png','application/pdf','text/csv','text/plain','text/markdown'].includes(r.mime)){
@@ -45,12 +46,20 @@
   const extracted=attachment&&typeof f.extracted_content==='string'&&(f.extracted_content.length>0||size===0);
   return {id:(attachment?'attachment-text:':'file:')+fid,fileId:fid,name:label(f.file_name||f.name),kind:attachment?'Chat attachment':'Chat file',origin:m.sender==='human'?'uploaded':'generated',size,mime,created:f.created_at||null,representation:original?'original':extracted?'extracted_text':'metadata_only',requestable:original||extracted,placements:[{chatId,messageId:m.uuid}]};
  }
+ // RES-0019D. A preview URL cannot establish original bytes. Never infer a
+ // container path from a display name or merge two occurrences by name.
+ function messageFiles(m){
+  const files=Array.isArray(m.files)?m.files:[];
+  if(files.length||m.sender!=='human'||!Array.isArray(m.files_v2))return files;
+  return m.files_v2.filter(f=>uuid(f?.file_uuid)&&['image','blob'].includes(f.file_kind)&&typeof f.file_name==='string'&&f.file_name)
+   .map(f=>({file_uuid:f.file_uuid,file_kind:f.file_kind,file_name:f.file_name,path:f.path,size_bytes:f.size_bytes,media_type:f.media_type}));
+ }
  // RES-0014A. Only an exact path in this conversation links a VM row
  // to a message. Never use display name, size or a content hash as identity.
  function correlateUploads(raw,c,rows){
   const paths=new Map(),ids=new Map(),active=new Set(),kept=[];
   for(let id=raw.current_leaf_message_uuid,byId=new Map(raw.chat_messages.map(m=>[m.uuid,m]));byId.has(id)&&!active.has(id);id=byId.get(id).parent_message_uuid)active.add(id);
-  for(const m of raw.chat_messages)for(const f of Array.isArray(m.files)?m.files:[]){
+  for(const m of raw.chat_messages)for(const f of messageFiles(m)){
    if(!localPath(f?.path)||!f.path.startsWith('/mnt/user-data/uploads/'))continue;
    paths.set(f.path,paths.has(f.path)?null:{m,f});
    ids.set(f.file_uuid,(ids.get(f.file_uuid)||0)+1);
@@ -76,7 +85,7 @@
    if(!r||r.size!==null&&r.size!==row.size||r.mime&&r.mime!==row.mime){
     unresolved();kept.push(row);continue;
    }
-   if(!r.requestable&&f.file_kind==='blob'&&f.original_asset==null&&nonnegative(row.size)!==null&&typeof row.mime==='string'&&/^[a-z0-9.+_-]+\/[a-z0-9.+_-]+$/i.test(row.mime)){
+   if(!r.requestable&&(f.file_kind==='blob'||f.file_kind==='image'&&row.mime?.startsWith('image/'))&&f.original_asset==null&&nonnegative(row.size)!==null&&typeof row.mime==='string'&&/^[a-z0-9.+_-]+\/[a-z0-9.+_-]+$/i.test(row.mime)){
     Object.assign(r,{size:row.size,mime:row.mime,components:row.components,representation:'original',requestable:true});
     for(const msg of c.messages)for(const a of msg.attachments||[])if(a.resourceId===r.id&&a.messageId===m.uuid){
      a.sizeBytes=r.size;a.mimeType=r.mime;a.mediaClass=r.mime.startsWith('image/')?'image':'file';
@@ -99,6 +108,19 @@
   const publicationEvidence=b=>{if(b?.type!=='tool_use'||b.name!=='Artifact'||!['publish','edit'].includes(b.input?.action))return null;const v=pairedResult(b)?.structured_content;return v&&token(v.artifact_id)&&token(v.version)?v:null;};
   // Branch-local publication replay. A path is not an artifact ID.
   // Admit only a completed creation followed by an explicit publication.
+  // The container is mutable across branches. Never assign its current bytes
+  // to a path also written or presented outside the selected branch.
+  const foreignOutputs=new Set(),publications=new Set();
+  for(const m of raw.chat_messages)for(const b of Array.isArray(m.content)?m.content:[]){
+   if(!b||excludedPart(b))continue;
+   if(seen.has(m.uuid)){
+    if(publicationEvidence(b))publications.add(b.input.file_path);
+   }else{
+    if(b.type==='tool_use'&&b.name==='create_file')foreignOutputs.add(b.input?.path);
+    if(b.type==='tool_result'&&Array.isArray(b.content))for(const x of b.content)
+     if(x?.type==='local_resource')foreignOutputs.add(x.file_path);
+   }
+  }
   const buffers=new Map(),published=new Map(),versions=new Set();
   const output=x=>localPath(x)&&x.startsWith('/mnt/user-data/outputs/');
   const replay=(b,v)=>{
@@ -148,7 +170,16 @@
      if(b.type==='tool_use'&&b.name==='create_file'&&output(input?.path)){
       buffers.delete(input.path);
       if(role==='assistant'&&pairedResult(b)&&typeof input.file_text==='string'&&input.file_text.length<=1000000)
+      {
        buffers.set(input.path,{text:input.file_text,until:resultIndex.get(b.id).index});
+       if((foreignOutputs.has(input.path)||!publications.has(input.path))&&token(b.id)&&/\.(md|txt|csv)$/i.test(input.path)){
+        const text=input.file_text,title=label(input.path.split('/').pop());
+        add(text,{type:'native_document',kind:'artifact',providerDocumentId:'create-'+b.id,title,
+         format:/\.md$/i.test(title)?'markdown':'text',text,observationId:b.id,
+         nativeEvidence:{providerRevision:null,representation:'observed_text',original:'not_implemented',reason:null}});
+        continue;
+       }
+      }
      }else if(b.type==='tool_use'&&b.name!=='Artifact'&&b.name!=='present_files'){
       // Unknown mutators, including shell commands, invalidate replay.
       buffers.clear();published.clear();
@@ -169,17 +200,16 @@
       const owner=toolIndex.get(b.tool_use_id)?.part;
       if(publicationEvidence(owner)&&pairedResult(owner)===b&&(!Array.isArray(b.content)||!b.content.length))continue;
       const items=Array.isArray(b.content)?b.content:[],locals=items.filter(x=>x?.type==='local_resource');
-      if(locals.length&&b.is_error!==true){for(const x of locals){if(refs.length>=5000||!localPath(x.file_path)||typeof x.name!=='string'||!x.name.trim()||x.name.length>300){warn('Invalid local resource reference.');continue;}const mime=typeof x.mime_type==='string'&&/^[a-z0-9.+_-]+\/[a-z0-9.+_-]+$/i.test(x.mime_type)?x.mime_type:null;const attachment={key:m.uuid+'_local_'+localAttachments.length,messageId:m.uuid,origin:'generated',name:label(x.name),fileId:null,sizeBytes:null,mimeType:mime,mediaClass:mime?.startsWith('image/')?'image':'file',resourceId:null,relationship:'conversation_local_resource'};localAttachments.push(attachment);refs.push({path:x.file_path,attachment,verified:owner?.name==='present_files'&&pairedResult(owner)===b});}
+      if(locals.length&&b.is_error!==true){for(const x of locals){if(refs.length>=5000||!localPath(x.file_path)||typeof x.name!=='string'||!x.name.trim()||x.name.length>300){warn('Invalid local resource reference.');continue;}const mime=typeof x.mime_type==='string'&&/^[a-z0-9.+_-]+\/[a-z0-9.+_-]+$/i.test(x.mime_type)?x.mime_type:null;const attachment={key:m.uuid+'_local_'+localAttachments.length,messageId:m.uuid,origin:'generated',name:label(x.name),fileId:null,sizeBytes:null,mimeType:mime,mediaClass:mime?.startsWith('image/')?'image':'file',resourceId:null,relationship:'conversation_local_resource'};localAttachments.push(attachment);refs.push({path:x.file_path,attachment,ambiguous:foreignOutputs.has(x.file_path),verified:!foreignOutputs.has(x.file_path)&&owner?.name==='present_files'&&pairedResult(owner)===b});}
        warnings.add('Local resource references observed; original bytes not verified.');if(items.some(x=>!['local_resource','text'].includes(x?.type)))warn('Unrecognized tool result content.');
       }else if(items.length&&items.every(x=>x?.type==='text'))warnings.add('Text-only tool result omitted; no resource reference observed in that result.');else warn('Tool result omitted: no verified user-visible textual representation.');
      }}}
     else fragment(b,i);
    }
    if(!parts.length&&str(m.text))add(m.text);if(body.some(t=>/https:\/\/claude\.ai\/artifact\//.test(t)))warn('Native Claude document linked; original representation not yet resolved.');flush();
-   // files_v2 is not a verified representation contract. Until its live
-   // identity/placement is established, do not assert reference completeness.
+   // Retain incomplete coverage until every occurrence has independent evidence.
    if(Object.hasOwn(m,'files_v2')&&(!Array.isArray(m.files_v2)||m.files_v2.length))warn('Unverified files_v2 references; resource coverage incomplete.');
-   const files=[...(Array.isArray(m.files)?m.files:[]).map(f=>[f,false]),...(Array.isArray(m.attachments)?m.attachments:[]).map(f=>[f,true])];if(files.length){const attachments=files.map(([f,extracted],i)=>{const r=fileResource(f,m,expected,org,extracted);if(r)resources.push(r);else warn('File reference identity unavailable.');return {key:m.uuid+'_file_'+i,messageId:m.uuid,origin:role==='user'?'uploaded':'generated',name:label(f?.file_name||f?.name),fileId:r?.fileId||null,sizeBytes:r?.size??null,mimeType:r?.mime||null,mediaClass:r?.mime?.startsWith('image/')?'image':'file',resourceId:r?.id||null};});emit(m,role,'',m.uuid+'_files',{attachments});warnings.add('File references; archived representations are tracked in the resource catalog.');}
+   const files=[...messageFiles(m).map(f=>[f,false]),...(Array.isArray(m.attachments)?m.attachments:[]).map(f=>[f,true])];if(files.length){const attachments=files.map(([f,extracted],i)=>{const r=fileResource(f,m,expected,org,extracted);if(r)resources.push(r);else warn('File reference identity unavailable.');return {key:m.uuid+'_file_'+i,messageId:m.uuid,origin:role==='user'?'uploaded':'generated',name:label(f?.file_name||f?.name),fileId:r?.fileId||null,sizeBytes:r?.size??null,mimeType:r?.mime||null,mediaClass:r?.mime?.startsWith('image/')?'image':'file',resourceId:r?.id||null};});emit(m,role,'',m.uuid+'_files',{attachments});warnings.add('File references; archived representations are tracked in the resource catalog.');}
    if(localAttachments.length)emit(m,role,'',m.uuid+'_local_resources',{attachments:localAttachments});
    if(m.sync_sources?.length)warn('Connected source references are not archived in this Beta.');
    if(!messages.some(x=>x.sourceMessageId===m.uuid)&&!(parts.length&&parts.every(b=>excludedPart(b)||['tool_use','tool_result'].includes(b?.type)&&(['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)||memoryTools.has(b.tool_use_id))))){warn('A message has no verified content representation.','conversation');emit(m,role,'[Content unavailable]',m.uuid);}

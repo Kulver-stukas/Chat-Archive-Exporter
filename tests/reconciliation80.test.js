@@ -1,0 +1,45 @@
+'use strict';
+const {assert,A,F,fixtures,access,runtime,newDir,list,entry,mutate}=require('./fsa-v3-fixture');
+require('../lib/sync-policy');require('../lib/working-vault');
+const W=global.CAEWorkingVault;
+(async()=>{
+ for(const provider of ['chatgpt','claude']){
+  const record=fixtures.captureArchive(provider,{browserScope:true}),id=record.artifact.identity,dir=newDir(),legacy=newDir(),out=newDir(),ac=access(provider,dir);
+  const rootId=(await F.initialize(ac,id)).root_id,port=await runtime().bind(id,ac),io=await F.opened(id,ac);
+  const account=id.workspaceId,chats={[id.artifactId]:{created:'2026-01-02T00:00:00Z'},'older-record':{created:'2020-01-01'},'unknown-date':{}};
+  const rule={version:1,mode:'except',included:[],excluded:[],from:Date.parse('2025-01-01')};
+  const k=global.ChatArchiveSyncPolicy.restrictionKey(provider,account);
+  await chrome.storage.local.set({[k]:rule});
+  const bytes=F.encode('archived text'),source={blob:new Blob([bytes]),report:{sha256:F.sha(bytes),bytes:bytes.length,updated:'2025-01-01'}};
+  const writer={registeredWorkspace:async()=>({prefix:'p'}),readWorkspaceIndex:async()=>({chats}),readArchivedChat:async()=>source};
+  const run=(action,extra={})=>W.rebuild({provider,account,rootId,action,...extra},legacy,dir,writer,port,{}, {},async()=>{},out);
+  const p=await run('previewRebuild');assert.equal(p.eligible,1);
+  const arg={cursor:0,token:p.token};
+  const {document}=await run('policyExport',arg);
+  assert.equal((await run('policyCompare',{...arg,document})).added,0);
+  await assert.rejects(run('policyCompare',{...arg,document:{...document,scope:'foreign'}}));
+  assert.equal((await run('reconcile',arg)).itemsReviewed[0].status,'missing_in_v3');
+  for(let i=0;i<2;i++)assert.equal((await run('preserve',arg)).itemsReviewed[0].copy,source.report.sha256);
+  assert.equal((await list(out)).length,2);assert.deepEqual(await list(legacy),[]);
+  await assert.rejects(W.preserveLegacy(legacy,legacy,dir,id,source,async()=>{}));
+  const text=await entry(out,(await list(out)).find(n=>n.endsWith('.txt')).split('/'));
+  mutate(text,'edited');await assert.rejects(run('preserve',arg));assert.equal(F.decode(text.data),'edited');
+  await port.publish(record);
+  assert.equal((await run('reconcile',arg)).itemsReviewed[0].target,'verified');
+  assert.equal((await io.replicaReview(id)).state,'verified_chain');
+  const base=await F.dir(await F.dir(await F.dir(dir,'.cae'),'records'),A.digest(id)),receipts=await F.dir(base,'receipts'),payloads=await F.dir(base,'payloads');
+  const first=await F.file(receipts,'00000001.json');
+  const copy=await F.file(receipts,'00000001 (1).json',true);
+  mutate(copy,first.data);assert.equal((await io.replicaReview(id)).state,'receipt_copy');
+  const {revision,...fields}=JSON.parse(F.decode(first.data));
+  const next=fixtures.captureArchive(provider,{browserScope:true,append:true}),data=F.encode(global.CAECSDArtifact.serialize(next));
+  Object.assign(fields,{bytes:data.length,sha256:F.sha(data),semantic_sha256:next.artifact.revision.semanticSha256});
+  const rev=A.digest(fields);assert.notEqual(rev,revision);
+  mutate(await F.file(payloads,rev+'.csd.json',true),data);
+  mutate(copy,JSON.stringify({...fields,revision:rev}));
+  assert.equal((await io.replicaReview(id)).state,'replica_conflict');
+  assert.equal((await port.read(id)).state,'corrupt');
+  mutate(copy,'bad');await assert.rejects(io.replicaReview(id));
+ }
+ console.log('PASS reconciliation, bounded copies, policy preview, receipt forks, no automatic repair');
+})().catch(e=>{console.error(e);process.exitCode=1;});

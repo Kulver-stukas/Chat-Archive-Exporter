@@ -1,5 +1,13 @@
 # v0.2 engineering backlog
 
+## 22 December 2026 · .80 test scope and remaining gates
+
+QA-0046 and HUM-0005 support continued isolated testing. Grok text, Markdown and reload fixes held. Field notes cite an unconfirmed checkout hash, so QA-0047 records the Actions digest. Drive preserved the fork but normal reads failed closed. RES-0019D found overwritten paths and transcoded previews. ChatGPT C1/C2 have synthetic evidence only. Long Gemini pagination and Grok branch switching remain open.
+
+- .80 QA-0047 / HUM-0006 / RES-0020: #56 indexed reconciliation in independent batches, local checkpoint/reset/defer, inert checksummed copies of verified missing Markdown, read-only receipt fork diagnosis. #53 restriction preview and comparison only. Claude capture revision 3 isolates shared output paths. Observe the exact files_v2 path before granting original coverage.
+- Keep all v2 content. No activation, automatic merge, deletion or legacy cleanup. Resume requires a fresh preview. Reset only clears progress. Portable scheduling, full inventory (Trash, revisions, local edits, originals), portable conflict handling and actual post-cutover rollback remain open before Store. #57 reuse remains gated.
+- .81 continue common services, Configuration and provider parity. .82 acceptance includes recovery and test replicas. Gemini/Grok trials stay outside public v3 scope through .82.
+
 ## 22 December 2026 · .79–.82 (supersedes earlier scheduling)
 
 - **.79** QA-0045 found missing Grok replies under display:contents, Markdown escaping and stale snapshots. QA-0046 retests these and checks permanent trial hosts in the test source only. #59 separates page readers from UI and Worker. RES-0019A/B continue through .82. C/D address ChatGPT parent/media and Claude attachment failures. #56 developer preview uses only the registered v2 index, current local restrictions, fresh selected paths and verified v3 readback. No conversion, activation, binary reuse or deletion. HUM-0005 tests interruptions.

@@ -112,6 +112,32 @@
       binding.source=await root.showDirectoryPicker({mode:'read',id:'cae-v2-source'});
       file=await keep(binding.source);
      }
+     if(['policyCompare','policyExport','resetPass'].includes(action)){
+      if(!binding.preview)throw Error('Preview the v2 index first.');
+      placement={token:binding.preview.token};
+      if(action==='resetPass'&&!root.confirm('Forget local progress? Keep all files in both Vaults.'))return;
+      if(action==='policyCompare'){
+       const [picked]=await root.showOpenFilePicker({multiple:false});
+       const input=await picked.getFile();
+       if(input.size>1024*1024)throw Error('Preview too large.');
+       placement.document=JSON.parse(await input.text());
+      }
+      file=await keep(binding.source);
+     }
+     if(['defer','reconcile','preserve'].includes(action)){
+      const p=binding.preview;
+      if(!p||!p.eligible)throw Error('Preview the v2 index first.');
+      const cursor=action==='defer'?p.cursor:(p[action]||0);
+      if(cursor>=p.eligible)throw Error('Pass finished. Preview again to restart.');
+      if(action==='defer'&&!root.confirm('Defer index item '+(cursor+1)+'? This will not capture or delete it. Use reconciliation to find gaps.'))return;
+      placement={token:p.token,cursor};
+      if(action==='preserve'){
+       if(!root.confirm('Copy up to three verified v2 Markdown files missing in v3, as inert text plus manifests? Keep the entire v2. No moves or activation.'))return;
+       if(!binding.output)binding.output=await root.showDirectoryPicker({mode:'readwrite',id:'cae-legacy-archive'});
+       placement.output=await keep(binding.output);
+      }
+      file=await keep(binding.source);
+     }
      if(action==='rebuild'){
       const p=binding.preview;
       if(!p||p.cursor>=p.eligible)throw Error('Preview an eligible v2 index first.');
@@ -141,6 +167,8 @@
       file=await keep(selected);
      }
      if(['save','restore','inspect'].includes(action))reset();
+     if(['collection','readable'].includes(action)&&binding.source)
+      placement={...placement,source:await keep(binding.source)};
      const handle=await keep(dir);
      if(!same(c,context()))throw Error('Workspace changed.');
      line.textContent='Working…';
@@ -149,8 +177,16 @@
      if(!same(c,context())){binding=null;reset();throw Error('Workspace changed. Check the original folder.');}
      if(!response?.ok)throw Error(response?.error||'Working Vault unavailable.');
      const r=response.result;
-     if(action==='previewRebuild')binding.preview=r;
-     if(action==='rebuild')binding.preview.cursor=r.cursor;
+     if(action==='policyExport'){
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(r.document,null,2)],{type:'application/json'}));
+      a.download='cae-policy-preview.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      delete r.document;
+     }
+     if(action==='resetPass'){binding.preview=null;binding.output=null;}
+     if(action==='previewRebuild'){binding.preview=r;binding.output=null;}
+     if(['reconcile','preserve'].includes(action))binding.preview[action]=r.cursor;
+     if(['rebuild','defer'].includes(action))binding.preview.cursor=r.cursor;
      if(fresh)binding={dir,context:c,rootId:r.rootId};
      if(action==='inspect'&&r.state==='verified'){
       snapshot=r;
@@ -159,10 +195,11 @@
       r.items.forEach((item,i)=>option('Local copy · '+(i+1)+' · '+item.role+' · '+item.sourceId.slice(-8),{item}));
       choices.hidden=!choices.length;
      }
-     const {items,resources,chatId,rootId,token,...info}=r;
+     const {items,resources,chatId,rootId,token,policyDigest,...info}=r;
      line.textContent=dir.name+' · '+JSON.stringify(info)+(r.job?' · Check Monitor before inspection.':'')+
       (items?' · '+items.length+' messages, '+resources.length+' available representations.':'');
-    }catch(e){line.textContent=e.name==='AbortError'?'Cancelled.':e.message;}
+    }catch(e){if(action==='rebuild'&&binding)binding.preview=null;
+     line.textContent=e.name==='AbortError'?'Cancelled.':e.message+(action==='rebuild'?' Preview again before continuing.':'');}
     finally{await Promise.allSettled(temp.map(id=>store.clearPayload(id)));busy=false;buttons.forEach(b=>b.disabled=false);}
    });
   }
@@ -179,6 +216,13 @@
   control('collection','Build collection','Choose a separate folder for main.html, Markdown, HTML and verified attachments of current saved paths. Older outputs remain.');
   control('previewRebuild','Preview v2 rebuild','Select a separate read-only v2 source. Only indexed chats within current local restrictions are eligible.');
   control('rebuild','Rebuild next batch','Capture up to three selected paths. Repeat preview after interruption. Existing entries stay unchanged.');
+  control('policyExport','Export restriction preview','Local JSON includes chat IDs. Keep private. No monitoring credentials or activation.');
+  control('policyCompare','Compare restriction preview','Compare inclusion changes for this workspace and root. Never applies the file.');
+  control('resetPass','Reset rebuild progress','Forget this local cursor only. No files removed. Normal saves stay on v2.');
+  control('defer','Defer next indexed chat','After an error, preview again to locate the first unfinished item. Defer only that item.');
+  control('reconcile','Reconcile next batch','Check three eligible indexed v2 files and current v3 records. Matching timestamps do not certify identical contents.');
+  control('preserve','Copy missing to Legacy Archive','Separate pass. Choose a separate folder to keep verified missing Markdown copies. Edited files, Trash and attachments stay in v2.');
+  control('replicaReview','Check current chat receipts','Read-only check of receipt copies and payload hashes. Never selects a winning replica.');
   control('inventory','Check generations / continue','Verify a bounded batch of generations. Repeat until complete.');
   control('review','Review retention','Read local job pins and dependencies. No deletion or compaction.');
   control('restore','Restore exact generation','Select a backup named with its revision and .csd.json. Only existing matching receipts authorize repair.');
