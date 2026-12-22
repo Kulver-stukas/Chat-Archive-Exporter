@@ -1,5 +1,15 @@
 # v0.2 engineering backlog
 
+## 22 December 2026 · .79–.82 (supersedes earlier scheduling)
+
+- **.79** QA-0045 found missing Grok replies under display:contents, Markdown escaping and stale snapshots. QA-0046 retests these and checks permanent trial hosts in the test source only. #59 separates page readers from UI and Worker. RES-0019A/B continue through .82. C/D address ChatGPT parent/media and Claude attachment failures. #56 developer preview uses only the registered v2 index, current local restrictions, fresh selected paths and verified v3 readback. No conversion, activation, binary reuse or deletion. HUM-0005 tests interruptions.
+- **.80** #56 reconciliation, resumable exceptions, protected Legacy Archive and rollback. #53 portable policy preview with explicit consent. #57 optional verified ChatGPT binary reuse after eligibility evidence.
+- **.81** Close shared capture/storage bypasses, upload and Readable parity, configuration history #54. For each ChatGPT and Claude bypass record caller, shared replacement, regression and remaining exception. Use Gemini and Grok as reference adapters and experimental consumers only.
+- **.82** Repeat Chrome/Edge, large vault, recovery, isolated Drive replica and permission tests. HUM-0004 H2/H3 remain blocked on shared Drive. Require physical evidence for B04/B05. No production promotion of trial providers through .82.
+- **0.2.3 RC** first Store v3 update after acceptance and separate approval: ChatGPT, Claude, Working Vault v3 and Readable Vault. Gemini/Grok target 0.3.0, wider chat and upload coverage 0.3.1, Editable Vault 0.3.2.
+
+### Historical notes
+
 **22 December · .78 trial.** Gemini and Grok support manual visible transcript previews and local downloads on supported routes with optional site permission. QA-0045 and RES-0018 pending. No background, Vault, owner or original-byte claims for either. Complete adapters remain open. ChatGPT DIL test recovered 26 of 26 media references in the flat sample. 259 parent references unresolved. Keep page review outside canonical storage. HUM-0004 required before concurrent writer qualification. #56 and #57 unchanged.
 
 

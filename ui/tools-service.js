@@ -107,6 +107,18 @@
       dir=await root.showDirectoryPicker({mode:'readwrite',id:'cae-working-v3'});
       if(action==='initialize'&&!root.confirm('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?'))return;
      }
+     if(action==='previewRebuild'){
+      binding.preview=null;
+      binding.source=await root.showDirectoryPicker({mode:'read',id:'cae-v2-source'});
+      file=await keep(binding.source);
+     }
+     if(action==='rebuild'){
+      const p=binding.preview;
+      if(!p||p.cursor>=p.eligible)throw Error('Preview an eligible v2 index first.');
+      if(!root.confirm('Read up to 3 indexed conversations from the provider, including past history, into '+dir.name+'? Existing v3 entries will be skipped. No activation or file downloads.'))return;
+      file=await keep(binding.source);
+      placement={token:p.token,cursor:p.cursor};
+     }
      if(action==='collection')file=await keep(await root.showDirectoryPicker({mode:'readwrite',id:'cae-collection'}));
      if(action==='readable'){
       if(!snapshot)throw Error('Inspect a saved path first.');
@@ -137,6 +149,8 @@
      if(!same(c,context())){binding=null;reset();throw Error('Workspace changed. Check the original folder.');}
      if(!response?.ok)throw Error(response?.error||'Working Vault unavailable.');
      const r=response.result;
+     if(action==='previewRebuild')binding.preview=r;
+     if(action==='rebuild')binding.preview.cursor=r.cursor;
      if(fresh)binding={dir,context:c,rootId:r.rootId};
      if(action==='inspect'&&r.state==='verified'){
       snapshot=r;
@@ -145,7 +159,7 @@
       r.items.forEach((item,i)=>option('Local copy · '+(i+1)+' · '+item.role+' · '+item.sourceId.slice(-8),{item}));
       choices.hidden=!choices.length;
      }
-     const {items,resources,chatId,rootId,...info}=r;
+     const {items,resources,chatId,rootId,token,...info}=r;
      line.textContent=dir.name+' · '+JSON.stringify(info)+(r.job?' · Check Monitor before inspection.':'')+
       (items?' · '+items.length+' messages, '+resources.length+' available representations.':'');
     }catch(e){line.textContent=e.name==='AbortError'?'Cancelled.':e.message;}
@@ -163,6 +177,8 @@
    buttons.at(-1).dataset.format=format;
   }
   control('collection','Build collection','Choose a separate folder for main.html, Markdown, HTML and verified attachments of current saved paths. Older outputs remain.');
+  control('previewRebuild','Preview v2 rebuild','Select a separate read-only v2 source. Only indexed chats within current local restrictions are eligible.');
+  control('rebuild','Rebuild next batch','Capture up to three selected paths. Repeat preview after interruption. Existing entries stay unchanged.');
   control('inventory','Check generations / continue','Verify a bounded batch of generations. Repeat until complete.');
   control('review','Review retention','Read local job pins and dependencies. No deletion or compaction.');
   control('restore','Restore exact generation','Select a backup named with its revision and .csd.json. Only existing matching receipts authorize repair.');

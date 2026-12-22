@@ -25,11 +25,17 @@ def verify(archive, prefix):
             rel = name[len(prefix):]
             assert rel and rel not in files and (ROOT / rel).is_file(), name
             data = z.read(name)
+            if rel == "manifest.json": files[rel]=data; continue
             assert data == (ROOT / rel).read_bytes(), ('Byte mismatch', name)
             files[rel] = data
         assert len(files) == len({name.casefold() for name in files}), 'Case collision'
         manifest = json.loads(files['manifest.json'])
-        assert manifest == json.loads((ROOT / 'manifest.json').read_text())
+        expected=json.loads((ROOT / 'manifest.json').read_text())
+        sites=expected.pop('optional_host_permissions')
+        assert sites==['https://gemini.google.com/*','https://grok.com/*']
+        if prefix: expected['host_permissions'].extend(sites)
+        else: expected['description']='Local ChatGPT and Claude chat export and archive management.'
+        assert manifest==expected
         assert manifest['version_name']
         required = {manifest['background']['service_worker'], manifest['action']['default_popup'], manifest['side_panel']['default_path'], manifest['options_ui']['page']}
         required.update(manifest['icons'].values())

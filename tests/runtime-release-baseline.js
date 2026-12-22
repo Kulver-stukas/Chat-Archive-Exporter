@@ -10,12 +10,18 @@ const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
  const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),runtimePaths=scan().sort();
+ const rev79=require('./fixtures/v0.2.2-rev12.16.1-runtime.json');
+ for(const [p,h] of Object.entries(rev79.changes)){
+  assert(runtimePaths.includes(p));assert.notEqual(h.rev78,h.candidate);
+  assert.equal(sha(p),h.candidate,'Unreviewed .79 delta: '+p);
+ }
+ const before79=p=>Object.hasOwn(rev79.changes,p)?rev79.changes[p].rev78:sha(p);
  const rev78=require('./fixtures/v0.2.2-rev12.16-runtime.json');
  for(const [p,h] of Object.entries(rev78.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev77,h.candidate);
-  assert.equal(sha(p),h.candidate,'Unreviewed .78 delta: '+p);
+  assert.equal(before79(p),h.candidate,'Unreviewed .78 delta: '+p);
  }
- const before78=p=>Object.hasOwn(rev78.changes,p)?rev78.changes[p].rev77:sha(p);
+ const before78=p=>Object.hasOwn(rev78.changes,p)?rev78.changes[p].rev77:before79(p);
  const rev77=require('./fixtures/v0.2.2-rev12.15.5-runtime.json');
  for(const [p,h] of Object.entries(rev77.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev76,h.candidate);
@@ -33,7 +39,7 @@ function verify(){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev74,h.candidate);
   assert.equal(before76(p),h.candidate,'Unreviewed .75 delta: '+p);
  }
- const devPaths=runtimePaths.filter(p=>rev75.changes[p]?.rev74!==null);
+ const devPaths=runtimePaths.filter(p=>rev79.changes[p]?.rev78!==null&&rev75.changes[p]?.rev74!==null);
  const before75=p=>Object.hasOwn(rev75.changes,p)?rev75.changes[p].rev74:before76(p);
  const rev74=require('./fixtures/v0.2.2-rev12.15.2-runtime.json');
  for(const [p,h] of Object.entries(rev74.changes)){

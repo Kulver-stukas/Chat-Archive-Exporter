@@ -1,0 +1,38 @@
+{
+  "version": "0.2.2.79",
+  "versionName": "0.2.2 rev.12.16.1 — Rebuild preview",
+  "changes": {
+    "lib/working-vault.js": {
+      "rev78": "a94f6fe5915b4cbfc55d71a094cfa1971d57bbe8696cdc997e4eab83328de564",
+      "candidate": "9e24b15c2b05af9a24ae11934f5a69a09b0d687244999bf06aa1ba88b79e9f83"
+    },
+    "manifest.json": {
+      "rev78": "149bc809d0a49d511d0be9854d89dd011ea55704077921f507bf60c7d344e2e7",
+      "candidate": "d452f6be57840b16f11296808a8ac37f1d79cb085668db66f336130dc84b066a"
+    },
+    "options.html": {
+      "rev78": "54d6d356ec4df98d0573e578d945b27ca26f7a4132708846d3c07b9b403a0b20",
+      "candidate": "26dfca750f3341cda8f469da8b07875b3e2da4498872b9e6bdc96e9d44c79df4"
+    },
+    "panel.html": {
+      "rev78": "8ae0d0d18f075a3fb1d9604f38788da8b3c8d66d99972ca6d940fefed61fa79b",
+      "candidate": "cbb63bbd124af0428c0d77b304c1d5661bbc2557c8036307d8cb96b401bc8119"
+    },
+    "popup.html": {
+      "rev78": "34b9c45c0076281db823fe05d7d80d8f0241fd8fe2c71bd804cdcccc05a4aa86",
+      "candidate": "38726e4b93123f194d13e174d44671f035d7500fb28f57b65b40ae8122481da3"
+    },
+    "providers/visible.js": {
+      "rev78": null,
+      "candidate": "36e22f4d1d2563a923b712f3e4d68c055a33d87a37e26c4ee75b88381cf41e91"
+    },
+    "ui/provider-shell.js": {
+      "rev78": "b603224f15179d7304a0e9cdd8908037218e84baf6eb452eda84f2e2dee492dd",
+      "candidate": "855dcda021a7f7a2d9d8673f87adedc79ca9ba48a23d4c8e6bfde5346d457986"
+    },
+    "ui/tools-service.js": {
+      "rev78": "a1bda652c45717f5bfeb8d9d6ee64da3937e449b08ce5acf48d74e9f674dd7d7",
+      "candidate": "7fd855a62d7e5d892c584bc684026cd45923ee01aca502709cba7e2d62325bb3"
+    }
+  }
+}

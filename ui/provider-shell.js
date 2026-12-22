@@ -8,55 +8,12 @@
  function logo(d){const n=$('providerLogo');if(!n)return;n.hidden=!d;if(d){n.src=d.logo||'icons/provider-chatgpt.svg';n.alt=d.displayName;n.title=d.displayName;}}
  function profile(id){return root.CAEProviderUIProfiles?.[id]||null;}
  function trialRoute(value){
-  try{
-   const u=new URL(value);
-   if(u.origin==='https://gemini.google.com'&&/^\/(?:u\/\d+\/)?(?:app|share)\/[\w-]+\/?$/.test(u.pathname))return 'Gemini';
-   if(u.origin==='https://grok.com'&&/^\/(?:c|share|chat)\/[\w-]+\/?$/.test(u.pathname))return 'Grok';
-  }catch{}
-  return null;
+  const p=root.CAEVisibleAdapters?.match(value);if(!p)return null;
+  const manifest=chrome.runtime.getManifest(),origin=p.origin+'/*';
+  return [...manifest.host_permissions||[],...manifest.optional_host_permissions||[]].includes(origin)?p:null;
  }
- // Serialized by scripting.executeScript. No page scripts, cookies or network.
- function readVisible(provider,expected){
-  if(location.href!==expected||document.visibilityState!=='visible')throw Error('Return to the original conversation.');
-  const visible=e=>e.getClientRects().length&&!e.closest('[hidden],[inert],[aria-hidden="true"]')&&getComputedStyle(e).visibility==='visible';
-  const gem=provider==='Gemini';
-  const selectors=gem?['user-query,model-response','user-query-content,message-content']:['[data-message-author-role="user"],[data-message-author-role="assistant"]','[data-testid="user-message"],[data-testid="assistant-message"]','.message-bubble'];
-  let nodes=[];
-  for(const sel of selectors){
-   nodes=Array.from(document.querySelectorAll(sel)).filter(visible);
-   if(nodes.length)break;
-  }
-  if(!nodes.length||nodes.length>3000)throw Error('No reliable visible message list. Load the conversation and try again.');
-  const messages=[];let size=0;
-  for(const el of nodes){
-   if(nodes.some(parent=>parent!==el&&parent.contains(el)))throw Error('Overlapping message containers.');
-   const role=gem?(el.matches('user-query,user-query-content')?'user':'assistant'):
-    el.getAttribute('data-message-author-role')||({'user-message':'user','assistant-message':'assistant'}[el.getAttribute('data-testid')])||'unknown';
-   const source=gem?el.querySelector(role==='user'?'.query-text, .user-query-text':'message-content, .markdown')||el:el;
-   const lines=[],files=[];
-   function walk(n){
-    if(n.nodeType===3){lines.push(n.textContent);return;}
-    if(n.nodeType!==1||n.matches('button,script,style,noscript,template,textarea,input,select,nav,svg,iframe,[role="button"],[aria-hidden="true"],[hidden],[inert],.thoughts-container,model-thoughts')||!visible(n))return;
-    if(n.tagName==='IMG'){if(n.alt)files.push(n.alt.slice(0,300));return;}
-    if(n.tagName==='PRE'){lines.push('\n\n'+n.innerText+'\n\n');return;}
-    if(n.tagName==='BR'){lines.push('\n');return;}
-    const block=n.matches('div,p,section,li,tr,h1,h2,h3,h4,blockquote');
-    if(block)lines.push('\n');
-    if(n.tagName==='LI')lines.push('• ');
-    for(const child of n.childNodes)walk(child);
-    if(n.tagName==='A'&&/^https?:$/.test(n.protocol)&&!n.search&&!n.username&&!n.password)lines.push(' ('+n.href+')');
-    if(n.matches('td,th'))lines.push('\t');
-    if(block)lines.push('\n');
-   }
-   walk(source);
-   const text=lines.join('').trim();
-   if(!text&&!files.length)throw Error('An empty message was detected. Wait for completion.');
-   size+=text.length;if(size>8000000)throw Error('Visible snapshot exceeds the text limit.');
-   messages.push({role,text,images:files});
-  }
-  return {messages};
- }
- function startTrial(tab,provider){
+ function startTrial(tab,profile){
+  const {name:provider,selectors,roles,bodies}=profile;
   const main=document.createElement('main'),make=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;main.append(n);return n;};
   document.body.replaceChildren(main);
   main.style.cssText='padding:16px;overflow:auto;height:auto;max-height:560px;min-width:300px';
@@ -71,9 +28,9 @@
   read.onclick=async()=>{
    read.disabled=save.disabled=true;snapshot=null;list.replaceChildren();
    try{
-    if(!await chrome.permissions.request({origins:[new URL(tab.url).origin+'/*']}))throw Error('Site access not granted.');
+    if(!chrome.runtime.getManifest().host_permissions?.includes(profile.origin+'/*')&&!await chrome.permissions.request({origins:[new URL(tab.url).origin+'/*']}))throw Error('Site access not granted.');
     await same();
-    const [frame]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:readVisible,args:[provider,tab.url]});
+    const [frame]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:root.CAEVisibleAdapters.readVisible,args:[{name:provider,selectors,roles,bodies},tab.url]});
     await same();
     if(!frame?.result?.messages?.length)throw Error('No messages captured. Check that the conversation is visible.');
     snapshot={provider,scope:'visible_dom_only',complete:false,captured:new Date().toISOString(),...frame.result};
@@ -91,7 +48,7 @@
     const type=format.value,ext=type==='JSON'?'json':type==='Markdown'?'md':'html';
     const text='# '+provider+' · visible transcript\n\n'+data.captured+' · Incomplete coverage. Images listed by label only.\n\n'+data.messages.map(m=>'## '+m.role+'\n\n'+m.text+m.images.map(x=>'\n[Image: '+x+']').join('')).join('\n\n');
     const safe=text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-    const content=ext==='json'?JSON.stringify(data,null,2):ext==='html'?'<!doctype html><meta charset="utf-8"><title>'+provider+'</title><pre style="white-space:pre-wrap;max-width:80ch;margin:auto">'+safe+'</pre>':safe;
+    const content=ext==='json'?JSON.stringify(data,null,2):ext==='html'?'<!doctype html><meta charset="utf-8"><title>'+provider+'</title><pre style="white-space:pre-wrap;max-width:80ch;margin:auto">'+safe+'</pre>':text;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'application/octet-stream'}));a.download=provider+'-visible-'+Date.now()+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
    }catch(e){line.textContent=e.message;}
   };
@@ -101,7 +58,7 @@
   const trial=trialRoute(tab?.url);
   if(trial&&surfaceType!=='options'){
    chrome.tabs.onActivated?.addListener(info=>{if(info.windowId===tab.windowId&&info.tabId!==tab.id)location.reload();});
-   chrome.tabs.onUpdated?.addListener((id,c)=>{if(id===tab.id&&c.url&&c.url!==tab.url)location.reload();});
+   chrome.tabs.onUpdated?.addListener((id,c)=>{if(id===tab.id&&(c.status==='loading'||c.url&&c.url!==tab.url))location.reload();});
    return startTrial(tab,trial);
   }
   watchBoundary(d?.id||null,tab?.windowId);

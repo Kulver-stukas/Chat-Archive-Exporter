@@ -15,5 +15,11 @@ for call in re.findall(r'importScripts\((.*?)\)',(root/'worker.js').read_text(),
  for item in re.findall(r"'([^']+\.js)'",call):assert item in names,item
 args.output.parent.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(args.output,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
- for f in sorted(files):z.write(f,'chat-archive-exporter/'+str(f.relative_to(root)))
+ sites=manifest.pop('optional_host_permissions')
+ assert set(sites)=={'https://gemini.google.com/*','https://grok.com/*'}
+ manifest['host_permissions'].extend(sites)
+ for f in sorted(files):
+  name='chat-archive-exporter/'+str(f.relative_to(root))
+  if f==root/'manifest.json':z.writestr(name,json.dumps(manifest,indent=2,ensure_ascii=False)+'\n')
+  else:z.write(f,name)
 print(f'{args.output.name}: {len(files)} files, {args.output.stat().st_size} bytes')

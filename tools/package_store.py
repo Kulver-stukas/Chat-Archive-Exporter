@@ -24,7 +24,12 @@ assert required <= names, required - names
 args.output.parent.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(args.output, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for f in sorted(files):
-        z.write(f, f.relative_to(root).as_posix())
+        if f==root/'manifest.json':
+            m.pop('optional_host_permissions')
+            m['description']='Local ChatGPT and Claude chat export and archive management.'
+            z.writestr('manifest.json',json.dumps(m,indent=2,ensure_ascii=False)+'\n')
+        else:
+            z.write(f, f.relative_to(root).as_posix())
 with zipfile.ZipFile(args.output) as z:
     assert z.testzip() is None
     assert 'manifest.json' in z.namelist() and not any(n.startswith(('tests/', 'chat-archive-exporter/')) for n in z.namelist())
