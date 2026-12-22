@@ -22,7 +22,8 @@ with sync_playwright() as p:
         pg.evaluate('CAEProviderShell.start(()=>{throw Error()})')
         pg.get_by_text('Read visible messages').click()
         pg.wait_for_selector('details')
-        assert pg.locator('pre').all_text_contents()==['Question','Grok\nAnswer < 3 & 4' if 'grok.com' in url else 'Answer']
+        actual=pg.locator('pre').all_text_contents()
+        assert actual==['Question','Grok\nAnswer < 3 & 4' if 'grok.com' in url else 'Answer'],actual
         for f in ['Markdown','Offline HTML','JSON']:
             pg.locator('select').select_option(f)
             with pg.expect_download() as d:pg.get_by_text('Download snapshot').click()

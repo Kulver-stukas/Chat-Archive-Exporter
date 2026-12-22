@@ -3,7 +3,7 @@
   {name:'Gemini',origin:'https://gemini.google.com',path:/^\/(?:u\/\d+\/)?(?:app|share)\/[\w-]+\/?$/,selectors:['user-query,model-response','user-query-content,message-content'],
    roles:{'user-query':'user','user-query-content':'user','model-response':'assistant','message-content':'assistant'},
    bodies:{user:'.query-text, .user-query-text',assistant:'message-content, .markdown'}},
-  {name:'Grok',origin:'https://grok.com',path:/^\/(?:c|share|chat)\/[\w-]+\/?$/,selectors:['[data-testid="user-message"],[data-testid="assistant-message"]','[data-message-author-role="user"],[data-message-author-role="assistant"]','.message-bubble'],
+  {name:'Grok',origin:'https://grok.com',path:/^\/(?:c|share|chat)\/[\w-]+\/?$/,selectors:['[data-testid="user-message"],[data-testid="assistant-message"],[data-message-author-role="user"],[data-message-author-role="assistant"]','.message-bubble'],
    roles:{'user-message':'user','assistant-message':'assistant'},bodies:{}}
  ];
  function match(value){
