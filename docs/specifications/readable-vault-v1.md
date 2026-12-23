@@ -1,5 +1,11 @@
 # Readable Vault and local conversation revisions — rev.12.15
 
+## RES-0022 E/F · Requirements for 0.2.3
+
+A verified visible nontextual turn must survive MD and HTML projection with its role and inline marker even if all bytes are withheld. Do not drop the turn merely because its legacy attachment carrier is selectionOnly or legacyOmitted. Resolve visibility before projection. Do not expose hidden tools, add duplicate mixed replies or fabricate a historical file. Test Current, Chats and reopened Vault projections separately (#64).
+
+[Evidence and limitations](../research/RES-0022/results-E-F.md) · Design requirements, not shipped behavior.
+
 ## Post-.81 requirements · 23 December 2026
 
 Readable is a regenerable read-only view. No reverse import or edit preservation guarantee. Respect unrelated files and existing conflict checks. Place a local link or explicit omission at the corresponding message slot, with accessible filename where known. Footers alone are insufficient. Rebuild on binding changes even without a dialogue update. Keep HTML inert under restrictive CSP, no active embedded HTML, SVG, scripts or remote loads. Test literal reserved Markdown markers without aborting projection. Test raw angle brackets and literal entities independently through both direct and v2 Configuration paths. No unconditional unescaping.

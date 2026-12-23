@@ -1,19 +1,24 @@
 # v0.2 engineering backlog
 
-## Active priorities · RES-0022 A–D · 23 December 2026
+## Active priorities · RES-0022 A–F · 23 December 2026
 
 - [x] Evaluate 72 field matrix rows and D local probes. 14/14 synthetic roots accepted additions. Findings and limits in docs/research/RES-0022/results-A-D.md. These are research results, not implementation acceptance.
-- [ ] Research E then F. Record comparable denominators, namespace evidence, ambiguous and missing links. Retry only C1-GPT-20 when quota permits. Preserve completed C4-GPT-22, EDGE-23 and C1C2-GPT-18/19 observations. Track live canmore and dedicated research connector separately.
-- [ ] .82 #55 #49 #60. Capture DIL and SVG evidence before fallback, test real vs fenced objects, include markers with zero successful files. Reproduce original no-ZIP separately from B1 partial. Verify branch, permissions and selection on both destinations.
-- [ ] .82 #29 #40. Reconcile image twins, prove empty-list CSV/ZIP routes independently, compare archive/download and MIME restrictions. Retain B4 guards. Keep original, provider copy and preview distinct.
-- [ ] .82 #61 #62. Test failures inside payload and receipt writes, restart, replicas and recovery. Reject conflicting IDs and duplicate-key order dependence. Define scoped evidence per catalog.
-- [ ] .83 #26 #43 #63. Build paged alias index from immutable evidence, share verified bytes, rebind only proven versions, test capability-only updates, rebuild affected Readable views and handle literal markers. Recheck C03 via v2.
+- [x] Review E/F (28 historical chats, 25 F cases, 19 alias observations). See docs/research/RES-0022/results-E-F.md for limits.
+- [ ] RES-0023A image-only evidence, B document reconstruction, C Canvas/Writing Block/Spaces and independent C1-GPT-20 retry if quota permits. Keep live dedicated research coverage separate.
+- [ ] .82.1 #64 DEF-E-01. Preserve user-visible nontextual replies and occurrence markers across normalization, CSD and Readable. Negative controls for hidden tools.
+- [ ] .82.2 #65 DEF-F-02 and #62 DEF-F-01. Enforce verified scope, namespaces and order-independent ambiguity across catalog and cache boundaries.
+- [ ] .82.3 #61. Qualify interrupted payload and receipt recovery without unsafe automatic repair.
+- [ ] .82.4 #55. Capture ChatGPT DIL v2 and SVG evidence before fallback. Preserve unknown-object markers.
+- [ ] .82.5 #40 #29 #66. Align Claude download/archive, verify direct acquisition independently of incomplete catalogs and retain document revision evidence.
+- [ ] .82.6 #60 #56. Isolate file failures in Current, Chats and Vault. Retest delivery, stale selection, permission changes and remaining QA-0048 defects.
+- [ ] .82.7 Run full regression and acceptance checks before any separate GitHub Actions test publication.
+- [ ] .83 #26 #43 #63. Verify document replay against historical snapshots. Build paged alias index from immutable evidence, share verified bytes, rebind only proven versions, test capability-only updates, rebuild affected Readable views and handle literal markers. Recheck C03 via v2.
 - [ ] .84–.85 #56 #54 #46 #59. Retain H6 and normal/background cutover, rollback and trial exclusions below. Defer visual work pending separate agreement.
 
 ### Retained .81 acceptance checklist
 
 - [x] HUM-0007 H1–H5 confirmed both generations of Drive conflicts and independent records on two machines. Retain regression coverage. No automatic conflict resolution.
-- [ ] Run docs/research/RES-0022 A–E. Ratify the **attempt** list after evidence review. Candidates are user uploads and ordinary downloadable outputs including images, documents, code and archives. For specialist objects capture available source where supported and always mark evidenced omissions in sequence. Defer exact reproduction of exotic interactions.
+- [ ] Verify required attempts for user uploads and ordinary downloadable outputs including images, documents, code and archives. For specialist objects capture available source where supported and always mark evidenced omissions in sequence. Defer exact reproduction of exotic interactions.
 - [ ] P0 #60 #49 #55. Preserve selected verified Q/A for Current and Chats, manual single/batch and Vault create/update even with zero recovered bytes. Handle unknown nested blocks without dropping surrounding text. Show type, position and reason when available. Keep prior verified resources and unrelated jobs. Test file-only selection independently.
 - [ ] #40 #29 #51. Reproduce Claude D1 separately from generated PNG/CSS. Compare download/archive, catalog, message placement and actual bytes. Test same names, branch reuse, representation changes and ambiguous matches. Distinguish dialogue, discovery, acquisition, fidelity and storage integrity.
 - [ ] #43 #26. Track capability revisions per category independent of chat timestamp. Reparse offline first, then bounded refresh. Preserve historical revisions. Test missing bytes vs missing observations, idempotence, cross-revision binding and restart. Rebuild affected readable views with inline markers, local links, literal reserved text and single escaping.

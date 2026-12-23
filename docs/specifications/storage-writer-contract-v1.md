@@ -1,5 +1,11 @@
 # Storage & Writer Contract v1 — rev.10.1
 
+## RES-0022 E/F · Requirements for 0.2.3
+
+Reject unverified or mismatched provider, account, workspace or access context before merging, queueing, indexing or reusing content. Namespace external identifiers. Require verified parent scope for historic rows or isolate them without changing originals. Revalidate scope on resume and discard stale callbacks. RC requires both visible-turn preservation and prevention of unproven historical substitution across versions, branches, conversations and accounts (#64–65).
+
+[Evidence and limitations](../research/RES-0022/results-E-F.md) · Design requirements, not shipped behavior.
+
 ## Post-.81 requirements · 23 December 2026
 
 For v3 resource writes, #61 requires interruption tests inside both writes in addition to completed-stage faults. Use durable intent and verified readback. Uncertain replicas remain protected. A valid zero-byte upload differs from an empty receipt. #63 requires historical placement preservation and cross-revision reuse only with evidence. Existing v2 behavior remains in force until explicit verified activation.

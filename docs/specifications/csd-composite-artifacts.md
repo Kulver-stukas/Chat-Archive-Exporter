@@ -1,5 +1,13 @@
 # CSD · Composite artifacts and scoped observations
 
+## RES-0022 E/F · Requirements for 0.2.3
+
+For image-only or other tool-backed visible results, capture a first-class reply with ordered slots before text filters. Keep provenance separate from the displayed role. A missing generator title or dalle flag alone does not establish invisibility. Preserve evidence for ambiguous blocks without revealing hidden tools. Test bare and mixed results, multiple objects, edited variants, visible failure and negative controls.
+
+For mutable documents, retain bounded authorized source snapshots and typed operation evidence with base, order, message, variant and outcome independently of tool-log display. Keep reconstructed versions distinct from bytes observed later. Stop replay on missing base, ambiguous edit or incompatible branch. Preserve last verified state and unbound observation separately. No executable replay, raw tool logs or dependence on future Editable Vault (#66).
+
+[Evidence and limitations](../research/RES-0022/results-E-F.md) · Design requirements, not shipped behavior.
+
 ## Post-.81 requirements · 23 December 2026
 
 CSD is an internal, developer-documented format. Preserve the ordered Dialogue Spine and typed occurrence slots before flattening. An object may be a native component without a downloadable file. Retain message, variant, slot, available kind and name, evidence, acquisition status and reason. An inline marker survives conversion. If only conversation-level evidence exists, report that gap without inventing a position.

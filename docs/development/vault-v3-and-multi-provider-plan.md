@@ -2,13 +2,21 @@
 
 ## 23 December 2026 · RES-0022 decisions after .81
 
+Planning only. .82.1–.82.7 are internal stages of one future build. UI changes remain limited to legacy correctness. RC gates include no lost visible turn and no unproven historical substitution.
+
 This schedule supersedes previous .82 UI and trial-provider proposals. See [evidence and scope](../research/RES-0022/results-A-D.md) and [resource contract](../specifications/working-vault-v3-resources.md).
 
 | Stage | Required outcome |
 | --- | --- |
-| Research now | A–D assessed. Run E on authorized archive copies, then F on alias and version evidence. C1-GPT-20 remains quota-blocked. Track live Canvas and dedicated research coverage independently. |
-| .82 | Preserve Dialogue Spine, detect DIL before fallback, align Claude routes and partial ZIP reporting. Resolve contradictory identifiers deterministically by withholding ambiguous joins. Qualify interrupted writes #61 and scoped identity #62. Only legacy correctness fixes in UI. |
-| .83 | Durable alias evidence, shared scoped bytes, version-safe new placements #63, category backfill, inline Readable markers and selective regeneration. No historical rewrite. |
+| Research | [E/F assessed](../research/RES-0022/results-E-F.md). [RES-0023A–C](../research/RES-0023/README.md) on .81. A first, B independent, C subject to access. |
+| .82.1 | #64 DEF-E-01. Preserve user-visible nontextual replies and occurrence markers across normalization, CSD and Readable. Negative controls for hidden tools. |
+| .82.2 | #65 DEF-F-02 and #62 DEF-F-01. Enforce verified scope, namespaces and order-independent ambiguity across catalog and cache boundaries. |
+| .82.3 | #61. Qualify interrupted payload and receipt recovery without unsafe automatic repair. |
+| .82.4 | #55. Capture ChatGPT DIL v2 and SVG evidence before fallback. Preserve unknown-object markers. |
+| .82.5 | #40 #29 #66. Align Claude download/archive, verify direct acquisition independently of incomplete catalogs and retain document revision evidence. |
+| .82.6 | #60 #56. Isolate file failures in Current, Chats and Vault. Retest delivery, stale selection, permission changes and remaining QA-0048 defects. |
+| .82.7 | Run full regression and acceptance checks before any separate GitHub Actions test publication. |
+| .83 | Durable alias evidence, shared scoped bytes, version-safe new placements #63, category backfill, verified document replay, inline Readable markers and selective regeneration. No historical rewrite. |
 | .84 | Prove normal and background v3 adoption, recovery, Configuration and migration. Visual redesign stays subject to a separate review. |
 | .85 if needed | Chrome/Edge, scale, replica conflicts, restart, restore, mixed clients and rollback. Acceptance remains mandatory even if stages merge. |
 | 0.2.3 RC | ChatGPT + Claude + Working Vault v3 + Readable Vault. Gemini/Grok remain trials outside Store. |

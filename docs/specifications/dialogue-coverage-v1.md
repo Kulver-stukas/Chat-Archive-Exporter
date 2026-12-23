@@ -1,5 +1,11 @@
 # Dialogue coverage contract v1
 
+## RES-0022 E/F · Requirements for 0.2.3
+
+Dialogue Spine is the ordered sequence of selected user-visible turns, including turns with no text. Keep every evidenced reply, its role, sequence and occurrence markers when bytes are unavailable or files are disabled. A single turn may contain several outputs. Preserve a visible refusal, distinguish an unanswered prompt, and never infer a response from prompt count alone. Do not promote hidden tools or expand file-only selection. DEF-E-01 (#64) is an RC blocker.
+
+[Evidence and limitations](../research/RES-0022/results-E-F.md) · Design requirements, not shipped behavior.
+
 ## Post-.81 requirements · 23 December 2026
 
 Current and Chats must retain selected verified Q/A and text surrounding omitted objects on manual single or batch export, Vault create and update. Record missing, ambiguous, excluded, unsupported and unverified resources at the evidenced position. No bytes received does not mean an empty inventory. Keep successful files and report partial coverage. Do not expand a file-only selection, change destination, overwrite prior verified content or bypass identity, scope, cancellation and integrity checks. Verify the actual delivered ZIP or reopened Vault independently of job acceptance.

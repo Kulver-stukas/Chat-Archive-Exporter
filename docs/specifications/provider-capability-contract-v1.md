@@ -1,5 +1,11 @@
 # CAE Provider Capability Contract — v1
 
+## RES-0022 E/F · Requirements for 0.2.3
+
+Describe observed catalog scopes independently (account, workspace, project, conversation, message, external), including page completeness and direct lookup availability. No mandatory global file surface. For ChatGPT distinguish first origination from later placements. For Claude distinguish uploads, explicit user outputs and intermediate container files. Prioritize selected uploads and delivered results. Inventory-only intermediate files have a separate opt-in acquisition policy. Do not automatically fetch every output or external reference.
+
+[Evidence and limitations](../research/RES-0022/results-E-F.md) · Design requirements, not shipped behavior.
+
 ## Post-.81 requirements · 23 December 2026
 
 Report catalog capabilities by current authorized session and scope, including unknown and partial states. Supply namespaced identifiers, role, provenance and version evidence independently from transfer capabilities. No inference from plan, shared UI or a matching display name. Candidate required attempts include user uploads and ordinary downloadable generated files. Specialized unsupported objects still require markers.

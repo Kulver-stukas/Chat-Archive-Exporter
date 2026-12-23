@@ -1,5 +1,13 @@
 # Working Vault v3 · resource identity, backfill and recovery
 
+## RES-0022 E/F · Requirements for 0.2.3
+
+#65 · Require verified scope on every merge input, including retained and current rows. A composite key alone cannot make an unverified scope trustworthy. Check scope before comparisons, including cache, queue, projection and byte reuse. Reject a stale response after scope changes. Conflicting identifiers must not choose a winner by input order, including display labels (#62).
+
+#63 #66 · Provider file IDs can identify an object without proving an immutable revision. Require version evidence or a qualified immutable binary contract plus verified local bytes and scope for network-free reuse. The 19 F observations supplied no exact-version matches. Treat mutable container paths as dated observations. Never link the current bytes to a historical occurrence solely by path. Explicitly test shared containers, missing edits and earlier branches. A proven byte match permits scoped physical sharing only. No bulk acquisition of intermediate outputs by default.
+
+[Evidence and limitations](../research/RES-0022/results-E-F.md) · Design requirements, not shipped behavior.
+
 Approved design direction, 23 December 2026. Target .82–.85, issues #26, #29, #40, #43, #51, #55, #60–63. [Evidence](../research/RES-0022/results-A-D.md). Requirements below describe future behavior. Names are conceptual. No change to current wire schema, release permissions or storage authority.
 
 ## Identity and evidence
