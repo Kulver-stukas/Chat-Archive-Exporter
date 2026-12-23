@@ -1,6 +1,16 @@
 # v0.2 engineering backlog
 
-## 23 December 2026 · Active backlog after .81 (supersedes older priorities)
+## Active priorities · RES-0022 A–D · 23 December 2026
+
+- [x] Evaluate 72 field matrix rows and D local probes. 14/14 synthetic roots accepted additions. Findings and limits in docs/research/RES-0022/results-A-D.md. These are research results, not implementation acceptance.
+- [ ] Research E then F. Record comparable denominators, namespace evidence, ambiguous and missing links. Retry only C1-GPT-20 when quota permits. Preserve completed C4-GPT-22, EDGE-23 and C1C2-GPT-18/19 observations. Track live canmore and dedicated research connector separately.
+- [ ] .82 #55 #49 #60. Capture DIL and SVG evidence before fallback, test real vs fenced objects, include markers with zero successful files. Reproduce original no-ZIP separately from B1 partial. Verify branch, permissions and selection on both destinations.
+- [ ] .82 #29 #40. Reconcile image twins, prove empty-list CSV/ZIP routes independently, compare archive/download and MIME restrictions. Retain B4 guards. Keep original, provider copy and preview distinct.
+- [ ] .82 #61 #62. Test failures inside payload and receipt writes, restart, replicas and recovery. Reject conflicting IDs and duplicate-key order dependence. Define scoped evidence per catalog.
+- [ ] .83 #26 #43 #63. Build paged alias index from immutable evidence, share verified bytes, rebind only proven versions, test capability-only updates, rebuild affected Readable views and handle literal markers. Recheck C03 via v2.
+- [ ] .84–.85 #56 #54 #46 #59. Retain H6 and normal/background cutover, rollback and trial exclusions below. Defer visual work pending separate agreement.
+
+### Retained .81 acceptance checklist
 
 - [x] HUM-0007 H1–H5 confirmed both generations of Drive conflicts and independent records on two machines. Retain regression coverage. No automatic conflict resolution.
 - [ ] Run docs/research/RES-0022 A–E. Ratify the **attempt** list after evidence review. Candidates are user uploads and ordinary downloadable outputs including images, documents, code and archives. For specialist objects capture available source where supported and always mark evidenced omissions in sequence. Defer exact reproduction of exotic interactions.

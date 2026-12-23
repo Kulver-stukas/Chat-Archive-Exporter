@@ -1,0 +1,74 @@
+case,provider,browser,profile,chat_alias,branch_alias,message_alias,occurrence,kind,route,attempt,site_evidence,api_evidence,normalized,csd,marker,spine,discovery,acquisition,representation,expected_bytes,actual_bytes,hash_match,disk,readable,reason,verdict,limitation
+D1,chatgpt,Node 24 FSA fixture,33f595a,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,claude,Node 24 FSA fixture,33f595a,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,chatgpt,Node 24 FSA fixture,8b7946e,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,claude,Node 24 FSA fixture,8b7946e,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,chatgpt,Node 24 FSA fixture,8c5995c,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,claude,Node 24 FSA fixture,8c5995c,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,chatgpt,Node 24 FSA fixture,a497019,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,claude,Node 24 FSA fixture,a497019,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,chatgpt,Node 24 FSA fixture,c1a8bbd,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,claude,Node 24 FSA fixture,c1a8bbd,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,chatgpt,Node 24 FSA fixture,dd336c0,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,claude,Node 24 FSA fixture,dd336c0,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,chatgpt,Node 24 FSA fixture,ea3c05e,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D1,claude,Node 24 FSA fixture,ea3c05e,n/a,n/a,n/a,n/a,n/a,v3 append,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,yes,n/a,1 link,"3 original files intact, 5 final",PASS,offline
+D6,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,configuration,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,beta &lt;script&gt;alert(2)&lt;/script&gt;,single escaping on direct model only,PASS,offline
+D6,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,md,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,READABLE_MARKER,reserved marker,FAIL,offline
+D6,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,html,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,True,reserved marker,PASS,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,2,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut 1 / saved,PASS,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,3,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut 1 / skipped,PASS,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,2,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,V3_UNRESOLVED,V3_UNRESOLVED,cut 2 / STAGED_CHECKSUM,FAIL,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,3,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,V3_UNRESOLVED,V3_UNRESOLVED,cut 2 / STAGED_CHECKSUM,FAIL,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,2,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,V3_INTEGRITY,V3_INTEGRITY,cut 3 / ARCHIVE_EVIDENCE_MISMATCH,FAIL,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,3,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,V3_INTEGRITY,V3_INTEGRITY,cut 3 / ARCHIVE_EVIDENCE_MISMATCH,FAIL,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,2,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut after_payload / saved,PASS,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,3,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut after_payload / skipped,PASS,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,2,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut after_receipt / skipped,PASS,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,3,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut after_receipt / skipped,PASS,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,duplicate directory,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,V3_INTEGRITY,blocked even with equal revision,PASS,offline
+D5,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,different local copies,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,2,both retained,PASS,offline
+D1,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,stable upload,2,n/a,n/a,n/a,n/a,n/a,n/a,n/a,saved,original,n/a,n/a,n/a,n/a,n/a,1 read on 2 attempts,PASS,offline
+D3,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,2,n/a,copy twice,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,n/a,n/a,2 links,"two records, one asset",PARTIAL,offline
+D4,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,new revision,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,2 historical,0,same first variant,PARTIAL,offline
+D6,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,configuration,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,beta &lt;script&gt;alert(2)&lt;/script&gt;,single escaping on direct model only,PASS,offline
+D6,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,md,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,READABLE_MARKER,reserved marker,FAIL,offline
+D6,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,html,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,True,reserved marker,PASS,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,2,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut 1 / saved,PASS,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,3,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut 1 / skipped,PASS,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,2,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,V3_UNRESOLVED,V3_UNRESOLVED,cut 2 / STAGED_CHECKSUM,FAIL,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,3,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,V3_UNRESOLVED,V3_UNRESOLVED,cut 2 / STAGED_CHECKSUM,FAIL,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,2,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,V3_INTEGRITY,V3_INTEGRITY,cut 3 / ARCHIVE_EVIDENCE_MISMATCH,FAIL,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,3,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,V3_INTEGRITY,V3_INTEGRITY,cut 3 / ARCHIVE_EVIDENCE_MISMATCH,FAIL,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,2,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut after_payload / saved,PASS,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,3,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut after_payload / skipped,PASS,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,2,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut after_receipt / skipped,PASS,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,retry,3,n/a,n/a,n/a,n/a,n/a,complete,n/a,n/a,n/a,n/a,n/a,n/a,1,1,cut after_receipt / skipped,PASS,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,duplicate directory,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,V3_INTEGRITY,blocked even with equal revision,PASS,offline
+D5,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,different local copies,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,2,both retained,PASS,offline
+D3,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,2,n/a,copy twice,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,user_copy,n/a,3,n/a,n/a,2 links,"two records, one asset",PARTIAL,offline
+D4,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,new revision,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,2 historical,0,same first variant,PARTIAL,offline
+D2,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,future_component,observed graph,1,n/a,n/a,n/a,n/a,Content not interpreted,complete,unknown,n/a,n/a,n/a,n/a,n/a,n/a,n/a,source fields absent,PARTIAL,offline
+D2,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,future_component,observed graph,1,n/a,n/a,n/a,n/a,Content not interpreted,complete,unknown,n/a,n/a,n/a,n/a,n/a,n/a,n/a,source fields absent,PARTIAL,offline
+D6,chatgpt,Node 24 FSA fixture,.75 on .81,n/a,n/a,n/a,n/a,n/a,old client,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,verified,n/a,read only,PASS,offline
+D6,claude,Node 24 FSA fixture,.75 on .81,n/a,n/a,n/a,n/a,n/a,old client,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,verified,n/a,read only,PASS,offline
+D4,chatgpt,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,upload after continuation,3,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,2 records,0 then 1,"same fileId and variant, changed resource.id",FAIL,offline
+D3,chatgpt,Node 24,synthetic .81,n/a,n/a,n/a,n/a,n/a,linkCatalog,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,agree -> A,PASS,offline
+D3,chatgpt,Node 24,synthetic .81,n/a,n/a,n/a,n/a,n/a,linkCatalog,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,conflict -> A,FAIL,offline
+D3,chatgpt,Node 24,synthetic .81,n/a,n/a,n/a,n/a,n/a,linkCatalog,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,duplicate -> C,FAIL,offline
+D3,chatgpt,Node 24,synthetic .81,n/a,n/a,n/a,n/a,n/a,linkCatalog,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,reversed -> A,FAIL,offline
+D2,chatgpt,Node 24 Map,prototype,offline,n/a,n/a,n/a,n/a,mock rediscovery,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,marker,PASS,simulated only
+D2,chatgpt,Node 24 Map,prototype,online,n/a,n/a,n/a,n/a,mock rediscovery,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,marker,PASS,simulated only
+D2,chatgpt,Node 24 Map,prototype,removed,n/a,n/a,n/a,n/a,mock rediscovery,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,missing,PASS,simulated only
+D2,chatgpt,Node 24 Map,prototype,changed,n/a,n/a,n/a,n/a,mock rediscovery,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,unbound,PASS,simulated only
+D2,chatgpt,Node 24 Map,prototype,ordinary,n/a,n/a,n/a,n/a,mock rediscovery,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,skip,PASS,simulated only
+D3,chatgpt,Node 24 Map,prototype,n/a,n/a,n/a,n/a,n/a,alias model,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,"5 bindings, 3 blobs",PASS,simulated only
+D2,claude,Node 24 Map,prototype,offline,n/a,n/a,n/a,n/a,mock rediscovery,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,marker,PASS,simulated only
+D2,claude,Node 24 Map,prototype,online,n/a,n/a,n/a,n/a,mock rediscovery,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,marker,PASS,simulated only
+D2,claude,Node 24 Map,prototype,removed,n/a,n/a,n/a,n/a,mock rediscovery,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,missing,PASS,simulated only
+D2,claude,Node 24 Map,prototype,changed,n/a,n/a,n/a,n/a,mock rediscovery,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,unbound,PASS,simulated only
+D2,claude,Node 24 Map,prototype,ordinary,n/a,n/a,n/a,n/a,mock rediscovery,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,skip,PASS,simulated only
+D3,claude,Node 24 Map,prototype,n/a,n/a,n/a,n/a,n/a,alias model,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,"5 bindings, 3 blobs",PASS,simulated only
+D1,claude,Node 24 FSA fixture,synthetic .81,n/a,n/a,n/a,n/a,n/a,native mock API,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,5 placements and stale guard,PASS,claude-working-vault.test.js
+D1,claude,offline Python,field ZIP,n/a,n/a,n/a,n/a,n/a,manual ZIP,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,yes,5 checked,n/a,complete selection,PARTIAL,"only ZIP bytes, no live API"
+D1,claude,offline Python,field ZIP,n/a,n/a,n/a,n/a,n/a,manual ZIP,1,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,yes,8 checked,n/a,subset,PASS,"only ZIP bytes, no live API"

@@ -1,4 +1,13 @@
 # Readable Vault and local conversation revisions — rev.12.15
+
+## Post-.81 requirements · 23 December 2026
+
+Readable is a regenerable read-only view. No reverse import or edit preservation guarantee. Respect unrelated files and existing conflict checks. Place a local link or explicit omission at the corresponding message slot, with accessible filename where known. Footers alone are insufficient. Rebuild on binding changes even without a dialogue update. Keep HTML inert under restrictive CSP, no active embedded HTML, SVG, scripts or remote loads. Test literal reserved Markdown markers without aborting projection. Test raw angle brackets and literal entities independently through both direct and v2 Configuration paths. No unconditional unescaping.
+
+See [Working Vault v3 resources](working-vault-v3-resources.md). This amendment takes precedence for the planned 0.2.3 profile. Earlier sections retain historical context.
+
+## Earlier contract
+
 **20 December 2026 · Release profiles.** The 17 December design spans two releases. Existing v2 users retain their current behavior until explicit, verified activation of v3.
 
 | Profile | First Store target | Behavior |

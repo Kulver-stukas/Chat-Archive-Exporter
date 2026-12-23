@@ -1,5 +1,13 @@
 # Storage & Writer Contract v1 — rev.10.1
 
+## Post-.81 requirements · 23 December 2026
+
+For v3 resource writes, #61 requires interruption tests inside both writes in addition to completed-stage faults. Use durable intent and verified readback. Uncertain replicas remain protected. A valid zero-byte upload differs from an empty receipt. #63 requires historical placement preservation and cross-revision reuse only with evidence. Existing v2 behavior remains in force until explicit verified activation.
+
+See [Working Vault v3 resources](working-vault-v3-resources.md). This amendment takes precedence for the planned 0.2.3 profile. Earlier sections retain historical context.
+
+## Earlier contract
+
 Status: initial design and pure value implementation in contracts/storage-writer.js. Not a full Storage Port or new lock protocol. #7, #10, #33; extends runtime-evidence-and-signals. Vault v2 remains authoritative.
 
 ## Boundary and protocol

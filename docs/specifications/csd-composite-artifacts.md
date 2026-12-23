@@ -1,5 +1,17 @@
 # CSD · Composite artifacts and scoped observations
 
+## Post-.81 requirements · 23 December 2026
+
+CSD is an internal, developer-documented format. Preserve the ordered Dialogue Spine and typed occurrence slots before flattening. An object may be a native component without a downloadable file. Retain message, variant, slot, available kind and name, evidence, acquisition status and reason. An inline marker survives conversion. If only conversation-level evidence exists, report that gap without inventing a position.
+
+For ChatGPT inspect content.parts and metadata.model_dil_v2 before using fallbackMarkdown. Preserve permitted declarative source and SVG separately from fallback text, with explicit fidelity gaps for missing layout or controls. Distinguish authored defaults from ephemeral clicks. Keep fenced examples as code. Unknown types retain bounded allowlisted evidence for offline reclassification, never raw API envelopes, credentials, Memory or arbitrary executable behavior.
+
+Record later discoveries as independently hashed supplements to the evidenced observation. Revalidate provenance when binding a placement. A flat historical export alone cannot establish a lost object's identity. Maintain separate discovery, acquisition, fidelity and dialogue coverage. No silent extension of the semantic v2 hash by ignored top-level fields.
+
+See [Working Vault v3 resources](working-vault-v3-resources.md). This amendment takes precedence for the planned 0.2.3 profile. Earlier sections retain historical context.
+
+## Earlier contract
+
 **15 December 2026 · Required design for rev.12.14 and rev.12.15 · #31, #26, #43, #44, #49.** This extends the [CSD artifact contract](../development/csd-artifacts-and-conversation-graphs.md) and its incremental compatibility rules. It defines observable behavior for the next encoding. The [semantic v2 schema](csd-semantic-v2.schema.json), its hashes, accepted checkpoints, current permissions and Vault v2 authority remain unchanged. Freeze the versioned encoding, limits and compatibility fixtures at 12.15.1. Field names in examples below are illustrative.
 
 

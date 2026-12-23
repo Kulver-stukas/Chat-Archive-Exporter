@@ -1,5 +1,15 @@
 # CAE Provider Capability Contract — v1
 
+## Post-.81 requirements · 23 December 2026
+
+Report catalog capabilities by current authorized session and scope, including unknown and partial states. Supply namespaced identifiers, role, provenance and version evidence independently from transfer capabilities. No inference from plan, shared UI or a matching display name. Candidate required attempts include user uploads and ordinary downloadable generated files. Specialized unsupported objects still require markers.
+
+Claude download and archive must apply identical evidence rules for the same requested representation. Distinguish verified uploads, extracted text, previews, observed outputs and native artifacts. An empty wiggle listing alone cannot disqualify an independently verified route. Test CSS, HTML and ZIP separately from present_files and MIME admission. Recheck stale tab, branch, provider revision and overwritten paths before accepting bytes. No permission broadening.
+
+See [Working Vault v3 resources](working-vault-v3-resources.md). This amendment takes precedence for the planned 0.2.3 profile. Earlier sections retain historical context.
+
+## Earlier contract
+
 **Status:** public-facing v1 specification, with an installed two-provider implementation checkpoint in rev.9.1 (`0.2.2.23`), 2026-12-07. Rev.9.1 implements declaration/catalog validation, effective resolution and separate policy evaluation, plus verified read-only support reporting and monitoring-mode admission. It retains the current engines and preference stores. The complete common-runtime migration remains in progress; this is not a released third-party adapter ABI or a mechanism for loading arbitrary scripts into the extension. See the [checkpoint boundaries](../development/0.2.3-rev9.1-capability-contract.md) and [parity ledger](../development/0.2.3-capability-parity-ledger.md).
 
 **Audience:** adapter authors, maintainers, researchers and coding agents investigating an additional chat provider.

@@ -1,11 +1,18 @@
 # CAE delivery plan through 0.3.2
 
-## .81 test and .82 acceptance plan (supersedes earlier sequencing)
+## 23 December 2026 · RES-0022 decisions after .81
 
-- .80 QA-0047/HUM-0006 H4 generation 1 failed on two live replicas. Drive copied the record directory, allowing divergent verified results. Generation 2+ receipt detection passed. .81 blocks ambiguous record reads and writes. QA-0048/HUM-0007 must repeat this on two machines, including clean independent chats and large volumes, before concurrent writing is qualified.
-- .81 moves job admission, bound-directory checks and provider bridge recovery into shared services. Explicit indexed configuration copies, recent v3 revisions and an opt-in Readable collection remain experimental. Normal capture still uses v2. Audit remaining provider-specific maintenance, onboarding and background integration before cutover. No destructive migration or automatic conflict resolution.
-- .82 UI/UX and acceptance: Current selection invalidation on branch switches, visible ZIP completion and failure, Monitor provenance and retry, group Tools, collapse infrequent operations, gate destructive commands, audit tooltips, keyboard and narrow layouts. Verify permission loss, Chrome/Edge, Drive conflicts, large inventories, original bytes, restore, migration and rollback. Do not waive storage acceptance for UI work.
-- 0.2.3 RC baseline: ChatGPT + Claude + Working Vault v3 + Readable Vault after those gates. RES-0021 assesses Gemini and Grok independently. Conditional manual-only scope requires verified visible text and attachments, truthful incompleteness, no background/Vault jobs, provider logo, Current and real Monitor activity, other tabs disabled. Neither trial qualifies in .81. Full integration stays targeted at 0.3.0.
+This schedule supersedes previous .82 UI and trial-provider proposals. See [evidence and scope](../research/RES-0022/results-A-D.md) and [resource contract](../specifications/working-vault-v3-resources.md).
+
+| Stage | Required outcome |
+| --- | --- |
+| Research now | A–D assessed. Run E on authorized archive copies, then F on alias and version evidence. C1-GPT-20 remains quota-blocked. Track live Canvas and dedicated research coverage independently. |
+| .82 | Preserve Dialogue Spine, detect DIL before fallback, align Claude routes and partial ZIP reporting. Resolve contradictory identifiers deterministically by withholding ambiguous joins. Qualify interrupted writes #61 and scoped identity #62. Only legacy correctness fixes in UI. |
+| .83 | Durable alias evidence, shared scoped bytes, version-safe new placements #63, category backfill, inline Readable markers and selective regeneration. No historical rewrite. |
+| .84 | Prove normal and background v3 adoption, recovery, Configuration and migration. Visual redesign stays subject to a separate review. |
+| .85 if needed | Chrome/Edge, scale, replica conflicts, restart, restore, mixed clients and rollback. Acceptance remains mandatory even if stages merge. |
+| 0.2.3 RC | ChatGPT + Claude + Working Vault v3 + Readable Vault. Gemini/Grok remain trials outside Store. |
+| 0.3.0 / 0.3.1 / 0.3.2 | Gemini and Grok / researched providers with chats and uploads, generated formats as ready / Editable Vault separately. |
 
 ## 22 December 2026 · .80 test scope and remaining gates
 

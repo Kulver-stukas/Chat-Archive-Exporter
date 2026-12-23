@@ -1,5 +1,13 @@
 # Dialogue coverage contract v1
 
+## Post-.81 requirements · 23 December 2026
+
+Current and Chats must retain selected verified Q/A and text surrounding omitted objects on manual single or batch export, Vault create and update. Record missing, ambiguous, excluded, unsupported and unverified resources at the evidenced position. No bytes received does not mean an empty inventory. Keep successful files and report partial coverage. Do not expand a file-only selection, change destination, overwrite prior verified content or bypass identity, scope, cancellation and integrity checks. Verify the actual delivered ZIP or reopened Vault independently of job acceptance.
+
+See [Working Vault v3 resources](working-vault-v3-resources.md). This amendment takes precedence for the planned 0.2.3 profile. Earlier sections retain historical context.
+
+## Earlier contract
+
 Scope: Provider Capability Contract v1, Common Archive Runtime and Vault v3. Introduced in v0.2.2 rev.12.9 (0.2.2.46).
 
 ## Required core and optional evidence
