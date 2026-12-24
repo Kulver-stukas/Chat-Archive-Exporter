@@ -207,13 +207,18 @@
     // obsolete duplicate when a later Library scan exposes the same file_id.
     catalog.items=(catalog.items||[]).filter(x=>!x.source_only);
     const byFile=new Map(),byLibrary=new Map(),unmatched=[];
+    const bind=(index,key,item)=>index.set(key,index.has(key)&&index.get(key)!==item?null:item);
     for(const item of catalog.items){
-      if(item.file_id)byFile.set(item.file_id,item);
-      for(const l of item.library_locations||[])if(l.library_id)byLibrary.set(l.library_id,item);
+      if(item.file_id)bind(byFile,item.file_id,item);
+      for(const l of item.library_locations||[])if(l.library_id)bind(byLibrary,l.library_id,item);
     }
     const links=new Map();
     for(const p of projectRefs){
-      const e=(p.file_id&&byFile.get(p.file_id)) || (p.library_file_id&&byLibrary.get(p.library_file_id));
+      const a=byFile.get(p.file_id),b=byLibrary.get(p.library_file_id);
+      if(a===null||b===null||a&&b&&a!==b||b&&p.file_id&&b.file_id&&p.file_id!==b.file_id){
+        unmatched.push({...p,identityConflict:true});continue;
+      }
+      const e=a||b;
       if(!e){unmatched.push(p);continue;}
       if(!links.has(e.id))links.set(e.id,[]);
       links.get(e.id).push(p);
@@ -224,6 +229,7 @@
     }
     const sourceOnly=new Map();
     for(const p of unmatched){
+      if(p.identityConflict)continue;
       const key=p.file_id?'file:'+p.file_id:'project_source:'+p.project_id+':'+(p.source_record_id||p.library_file_id);
       if(!sourceOnly.has(key))sourceOnly.set(key,[]);
       sourceOnly.get(key).push(p);

@@ -30,7 +30,7 @@ assert.equal(all[1].name,'Generated illustration');
 assert.equal(all[1].origin,'generated');
 assert.equal(all[1].mediaClass,'image');
 assert.equal(all[1].messageId,'image1');
-assert.equal(chat.messages.find(m=>m.id==='image1').textContent,'');
+assert.equal(chat.messages.find(m=>m.id==='image1').textContent,'[Generated image]');
 assert(!JSON.stringify(chat).includes('DO_NOT_EXPORT'));
 assert(!JSON.stringify(chat).includes('SERVICE OUTPUT NOT FOR EXPORT'));
 const rows=E.rows(chat,E.DEFAULTS);
@@ -39,15 +39,16 @@ assert.match(rows[0].preview,/Reference\.png/);
 assert.match(rows[1].preview,/Generated illustration/);
 assert.equal(rows[1].attachmentCount,1);
 assert.equal(rows[3].preview,'A textual answer.');
-assert.equal(E.rows(chat,{...E.DEFAULTS,generatedFiles:false,thinking:false})[1].eligible,false);
+assert.equal(E.rows(chat,{...E.DEFAULTS,generatedFiles:false,thinking:false})[1].eligible,true);
 const selection={...E.DEFAULTS,completeConversation:false,conversationId:cid,branchNode:'a2',messageIds:rows[1].messageIds};
 assert.deepEqual(E.attachments(chat,selection).map(a=>a.fileId),[image]);
 assert.match(N.renderMarkdown(chat,{exportSelection:selection}),/Generated illustration/);
 assert(!N.renderMarkdown(chat,{exportSelection:selection}).includes('Reference.png'));
 assert.equal(E.attachments(chat,{...E.DEFAULTS,uploadedFiles:false,generatedFiles:false}).length,0);
-// Preserve the pre-existing complete Vault Markdown renderer exactly: omit only
-// the newly recognized tool-only synthetic records in the legacy renderer.
-const oldChat={...chat,messages:chat.messages.filter(m=>!m.selectionOnly)};
-const info={exportedAt:'2026-11-25T00:00:00Z',timeZone:'UTC'};
-assert.equal(N.renderMarkdown(chat,info),N.renderMarkdown(oldChat,info));
-console.log('PASS: explicit image-generation tool outputs, upload name, active branch, file-only rows, filtering and unchanged full Markdown');
+const full=N.renderMarkdown(chat,{timeZone:'UTC'});
+assert.equal(full.split('[Generated image]').length,3);
+for(const command of ['context_stuff','spinner']){
+ const copy=structuredClone(raw);copy.mapping.image1.message.metadata.command=command;
+ assert(!N.normalizeChat(copy).messages.some(m=>m.id==='image1'));
+}
+console.log('PASS visible generated images and hidden service controls');

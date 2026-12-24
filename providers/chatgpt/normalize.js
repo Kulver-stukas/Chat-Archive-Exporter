@@ -52,11 +52,37 @@
       .filter(x=>x.version&&typeof x.value?.fallbackMarkdown==='string'&&x.value.fallbackMarkdown.trim())
       .sort((a,b)=>Number(b.version)-Number(a.version))[0]?.value||null;
   }
+  // Preserve authored material as inert source. Never copy appData, runtime
+  // results, transport URLs or tool context into a document.
+  function dilSource(message,rows) {
+    const v=message.metadata?.model_dil_v2;
+    if(!v||message.author?.role!=='assistant')return null;
+    const source=rows.map(r=>r.body).join('\n\n');
+    let svg=false;
+    outsideCode(source,s=>{if(/<svg(?:\s|>)/i.test(s))svg=true;return s;});
+    if(!svg&&!v.code)return null;
+    const title=svg?'DIL v2 · inline SVG':'DIL v2 · layout';
+    let text;
+    try{
+      text=JSON.stringify({source,code:v.code,constants:v.constants});
+      if(text.length>262144||/https?:[^"\s]*(?:[?&](?:sig|token|key|x-amz-signature)=)|"(?:access_token|authorization|cookie|assetToken)"\s*:/i.test(text))text=null;
+    }catch{text=null;}
+    const marker='['+title+' · '+(text?'static projection':'source unavailable')+']';
+    const fallback=(typeof v.fallbackMarkdown==='string'&&v.fallbackMarkdown.trim())||
+      outsideCode(source,s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
+    const prefix=svg?source.slice(0,source.search(/<svg(?:\s|>)/i)).trim():'';
+    const at=prefix&&fallback.startsWith(prefix)?prefix.length:0;
+    return {body:[fallback.slice(0,at),marker,fallback.slice(at)].filter(Boolean).join('\n\n'),
+      block:{type:'native_document',kind:'dil_v2',title,format:'source',text,
+       nativeEvidence:{providerRevision:null,representation:text?'observed_text':'metadata_only',original:'not_implemented',reason:text?null:'CONTENT_UNAVAILABLE'}}};
+  }
   function inspectPayload(message){
     const content=message.content||{},fragments=[],budget={count:0};let rows;
     if(excludedPart(content)||partKind(content)!==null&&!textKinds.has(partKind(content))&&!mediaKinds.has(partKind(content)))rows=[fragmentFor(content,[0],fragments)];
     else {const nested=Array.isArray(content.parts)?content.parts:Array.isArray(content.content)?content.content:null;
       rows=nested?.length?nested.map((p,i)=>partToMd(p,[i],fragments,budget)): [partToMd(content,[0],fragments,budget)];}
+    const dil=!fragments.length&&dilSource(message,rows);
+    if(dil)return {body:dil.body,text:dil.body,fragments,dil:dil.block};
     const fallback=selectedDIL(message)?.fallbackMarkdown;
     // A known alternate Markdown projection may be used only when no nested
     // ambiguity or policy exclusion was observed in the ordered source.
@@ -651,7 +677,7 @@
     const addWarning = warning => { if (!warningSet.has(warning)) { warnings.push(warning); warningSet.add(warning); } };
     let droppedToolMessages = 0;
     const knownFileOrigins=new Map();
-    const canvas=new Map();let turn=[],turnStart=0;
+    const seenImages=new Set(),canvas=new Map();let turn=[],turnStart=0;
     const flushDocuments=()=>{
       for(const doc of turnDocuments(turn,canvas,addWarning)){
         const block=documentBlock(doc.kind,doc.content===null?F().NATIVE_DOCUMENT_NOTICE:doc.content,doc.title);
@@ -668,8 +694,8 @@
     };
     for (const node of path) {
       const msg = node?.message;
-      if(msg?.metadata?.command==='context_stuff')continue;
-      if(msg?.author?.role==='user'&&!msg.metadata?.is_visually_hidden_from_conversation){flushDocuments();turnStart=messages.length;}
+      if(['context_stuff','spinner'].includes(msg?.metadata?.command)||msg?.content?.content_type==='tether_browsing_display')continue;
+      if(msg?.author?.role==='user'&&!msg.metadata?.is_visually_hidden_from_conversation){seenImages.clear();flushDocuments();turnStart=messages.length;}
       else if(msg)turn.push(node);
       if (!msg || msg.metadata?.is_visually_hidden_from_conversation) continue;
       const role = msg.author?.role;
@@ -682,8 +708,14 @@
           const imageMessage={author:{role:'assistant'},content:{content_type:'multimodal_text',parts},
             metadata:{image_gen_title:msg.metadata?.image_gen_title}};
           const attachments=attachmentReferences(imageMessage,node.id,asString(raw.conversation_id||raw.id||hints.id),knownFileOrigins);
-          if(attachments.length)messages.push({role:'assistant',blockType:'result',content:'',textContent:'',attachments:attachments.map(a=>({...a,relationship:'result_reference'})),
-            legacyOmitted:true,selectionOnly:true,time:iso(msg.create_time),id:node.id,model:''});
+          const distinct=attachments.filter(a=>{
+            const key=a.fileId||a.key;
+            if(seenImages.has(key))return false;
+            seenImages.add(key);return true;
+          });
+          const notice=distinct.map(()=> '[Generated image]').join('\n');
+          if(distinct.length)messages.push({role:'assistant',blockType:'result',content:notice,textContent:notice,attachments:distinct.map(a=>({...a,relationship:'result_reference'})),
+            time:iso(msg.create_time),id:node.id,model:''});
         }
         continue;
       }
@@ -716,14 +748,20 @@
       if (channel === 'analysis' || channel === 'justify' || channel === 'confidence') continue;
       const observed=inspectPayload(msg);let body=observed.body;
       const externalMedia=[],contentWarnings=[];
+      if(observed.dil)contentWarnings.push(observed.dil.title+" shown as static content. Interactive state unavailable.");
       if (body) body = rewriteReferences(body, msg, contentWarnings, externalMedia);
       for(const warning of contentWarnings)addWarning(warning);
       let textContent = rewriteReferences(observed.text, msg, []);
       const structuredBlocks=[];
       if(role==='assistant'){body=writingDocuments(body,msg);textContent=writingDocuments(textContent,msg,structuredBlocks);}
+      if(observed.dil){
+        if(!structuredBlocks.length)structuredBlocks.push({type:'markdown',text:textContent});
+        structuredBlocks.push({...observed.dil,observationId:node.id});
+      }
       const attachments = attachmentReferences(msg, node.id, asString(raw.conversation_id || raw.id || hints.id), knownFileOrigins);
       if (role === 'user') body = attachmentsMarkdown(msg, body);
       if (!body && !attachments.length) continue;
+      if(!body&&role==='assistant'&&attachments.length)body=textContent='[Attachment]';
       messages.push({ role:role==='assistant'&&channel==='commentary'?'thinking':role,
         blockType:role==='assistant'&&channel==='commentary'?'commentary':role==='assistant'?'answer':'prompt', content: body, textContent, attachments, ...(contentWarnings.length?{contentWarnings:[...new Set(contentWarnings)]}:{}), ...(observed.fragments.length?{sourceFragments:observed.fragments}:{}), ...(structuredBlocks.some(x=>x.type==='native_document')?{structuredBlocks}:{}), ...(externalMedia.length?{externalMedia}:{}), legacyOmitted: !body, time, id: node.id,
         model: asString(msg.metadata?.model_slug || msg.metadata?.default_model_slug),
@@ -772,7 +810,7 @@
   function observationTopology(raw){return Object.entries(raw.mapping).map(([id,n])=>({id:n?.id===id?id:null,parentId:n?.parent}));}
   function dialogueEvidence(raw,leaf,ids,c){
     const normalized=new Set(c.messages.map(m=>m.id));let complete=true,visible=0,lastRole=null;
-    for(const id of ids){const m=raw.mapping[id]?.message;if(!m||m.metadata?.command==='context_stuff'||m.metadata?.is_visually_hidden_from_conversation)continue;
+    for(const id of ids){const m=raw.mapping[id]?.message;if(!m||['context_stuff','spinner'].includes(m.metadata?.command)||m.content?.content_type==='tether_browsing_display'||m.metadata?.is_visually_hidden_from_conversation)continue;
       const role=m.author?.role,channel=m.channel||m.author?.metadata?.channel||m.metadata?.channel||m.metadata?.message_type,recipient=m.recipient||m.metadata?.recipient||m.author?.recipient||'',type=m.content?.content_type||'';
       if(role==='tool'&&normalized.has(id)&&generatedToolImageParts(m).length){
         visible++;lastRole='assistant';if(m.status&&m.status!=='finished_successfully')complete=false;continue;

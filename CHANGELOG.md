@@ -1,3 +1,11 @@
+## 0.2.2.82 · rev.12.19 · Dialogue and resource fidelity (test)
+
+- Preserve visible generated-image replies, keep service images out, and record bounded DIL v2 source evidence alongside a static fallback. No interactive replay.
+- Reject conflicting file aliases and mixed catalog scopes. Verify complete transfers and recheck selection before a selected download.
+- Qualify Claude project and message originals, mixed file lists, exact outputs and Frame history. No latest-version substitution. Inventory coverage remains partial.
+- Require local file-handle and generation evidence for retrying interrupted v3 writes. No automatic Drive conflict resolution. Normal archive operations remain on v2.
+- Test with QA-0049, RES-0026 and HUM-0008. The source profile retains trial permissions. This build is not a Store release.
+
 ## 0.2.2.75 · rev.12.15.3 · Working Vault test
 
 - Restore saved monitoring policy on Resume, keep stale paused permission history out of active repair prompts and close the dedicated Tools tab on Back.

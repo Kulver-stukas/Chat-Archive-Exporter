@@ -208,6 +208,9 @@ def smoke(archive, prefix, manifest):
                 }""")
                 assert local_action == {'calls':['restore'],'count':1,'selected':['other'],'rowCheckbox':False}, local_action
                 print('PASS independent local Markdown ZIP action in MV3 panel', flush=True)
+                recovery = (ROOT / 'tests/stream-recovery-browser.js').read_text(encoding='utf-8')
+                assert worker.evaluate(recovery + '()') == 'verified'
+                print('PASS interrupted OPFS write and IndexedDB handle recovery', flush=True)
                 writer_receipt_smoke(worker)
                 service_journal_smoke(worker)
                 scenario = (ROOT / 'tests/dialogue-storage-browser.js').read_text(encoding='utf-8')

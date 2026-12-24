@@ -47,9 +47,10 @@
     if (!force && sessionCache && Date.now() - sessionAt < 4 * 60_000) return sessionCache;
     checkCooldown();
     const {r,j}=await bounded(caller,20000,'SESSION_TIMEOUT',async signal=>{
-      let r;try{r=await traced('/api/auth/session',{credentials:'include',cache:'no-store',signal});}
+      let r;try{r=await traced('/api/auth/session',{redirect:'error',credentials:'include',cache:'no-store',signal});}
       catch(e){if(['AbortError','TimeoutError'].includes(e?.name))throw e;throw fault('NETWORK_ERROR','ChatGPT session network request failed.');}
       if(!r.ok)return {r};
+      if(r.status===206||r.headers?.has?.('content-range'))throw fault('INVALID_RESPONSE','Partial provider response.');
       let j;try{j=await r.json();}catch(e){if(['AbortError','TimeoutError'].includes(e?.name))throw e;throw fault('SESSION_INVALID_RESPONSE','ChatGPT session response was not valid JSON.');}
       return {r,j};
     });
@@ -62,6 +63,7 @@
   }
   let lastBackendRequestAt = 0;
   async function getJSON(path, retry = 0, options = {}) {
+    if(typeof path!=='string'||!/^\/(?!\/)/.test(path)||/[\\\x00-\x1f]/.test(path))throw fault('INVALID_RESPONSE','Untrusted provider request path.');
     checkCaller(options.signal);checkCooldown();
     const session = await getSession(Boolean(retry) || Boolean(options.expectedAccountId) || options.verifyFreshScope===true,options.signal);
     checkCaller(options.signal);
@@ -81,6 +83,7 @@
       let r;try { r = await traced(path, { credentials: 'include', headers, signal, redirect: 'error', ...((options.currentView||options.verifyFreshScope||options.freshObservation)?{cache:'no-store'}:{}) }); }
       catch(e){if(['AbortError','TimeoutError'].includes(e?.name))throw e;throw fault('NETWORK_ERROR','Network error: ChatGPT request failed.');}
       if(!r.ok)return {r};
+      if(r.status===206||r.headers?.has?.('content-range'))throw fault('INVALID_RESPONSE','Partial provider response.');
       const type=r.headers.get('content-type')||'';
       if(!type.includes('json'))throw fault('INVALID_RESPONSE',`Unexpected response from ${new URL(path,location.origin).pathname} (not JSON).`);
       let body;try{body=await r.json();}catch(e){if(['AbortError','TimeoutError'].includes(e?.name))throw e;throw fault('INVALID_RESPONSE','ChatGPT response was not valid JSON.');}

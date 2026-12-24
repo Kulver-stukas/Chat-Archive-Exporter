@@ -2,7 +2,7 @@
 
 ## Active priorities · 24 December 2026
 
-- [x] Review RES-0022A–F, RES-0023A–C with A.1, RES-0024 and RES-0025. See [evidence, limits and controls](docs/research/RES-0023-0025-decisions.md). Implementation remains open.
+- [x] Review RES-0022A–F, RES-0023A–C with A.1, RES-0024 and RES-0025. See [evidence, limits and controls](docs/research/RES-0023-0025-decisions.md). Candidate .82 implements the first pass. Keep acceptance tasks open until QA-0049, RES-0026 and HUM-0008. No v3 cutover or Store release.
 - [ ] Retry C2/C3 and C5 when authorized fixtures are available. Keep dedicated research and shared-project evidence separate.
 - [ ] .82.1 #64 DEF-E-01. Test image-only markers before and after Markdown rendering, repeated pointers and negative A5 controls with downloads disabled and unavailable.
 - [ ] .82.2 #65 #62 #69. Enforce account/workspace isolation, order-independent alias conflicts, origin and credential boundaries, partial-response rejection and cancellation.

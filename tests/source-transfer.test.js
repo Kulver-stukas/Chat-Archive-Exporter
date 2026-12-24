@@ -29,6 +29,12 @@ const headers={Authorization:'Bearer private-test-token','ChatGPT-Account-Id':'w
  await assert.rejects(tooLarge.read(),e=>e.code==='SOURCE_LIMIT');
  const length=T.createTransport({authorize,fetchImpl:async()=>new Response('x',{headers:{'content-length':'100'}})});
  await assert.rejects(length.open({downloadUrl:url,origin,headers,maxBytes:10}),e=>e.code==='SOURCE_LIMIT');
+ assert.throws(()=>authorize('https://test.oaiusercontent.com:8443/a',origin,headers));
+ const part=T.createTransport({authorize,fetchImpl:async()=>new Response('x',{status:206})});
+ await assert.rejects(part.open({downloadUrl:url,origin,headers}),e=>e.code==='SOURCE_HTTP');
+ const short=T.createTransport({authorize,fetchImpl:async()=>new Response('x',{headers:{'content-length':'2'}})});
+ await short.open({downloadUrl:url,origin,headers});await short.read();
+ await assert.rejects(short.read(),e=>e.code==='SOURCE_STREAM_INVALID');
  const network=T.createTransport({authorize,fetchImpl:async()=>{throw Error(url);}});
  await assert.rejects(network.open({downloadUrl:url,origin,headers}),e=>e.code==='SOURCE_NETWORK'&&!e.message.includes('secret'));
  const slow=T.createTransport({authorize,fetchImpl:async(_u,o)=>new Promise((res,rej)=>o.signal.addEventListener('abort',()=>rej(new DOMException('cancel','AbortError')))),timeoutMs:20});

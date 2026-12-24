@@ -19,7 +19,11 @@ function digests(snapshot){
 }
 if(require.main===module){
  require('./runtime-release-baseline').verify();
- const actual=JSON.parse(cp.execFileSync(process.execPath,[path.join(__dirname,'parity-capture.js'),path.resolve(__dirname,'..')],{encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024}));
+ const capture=mode=>JSON.parse(cp.execFileSync(process.execPath,[path.join(__dirname,'parity-capture.js'),path.resolve(__dirname,'..'),mode],{encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024}));
+ const current=capture('current');
+ assert(current.fullMarkdown.includes('[Generated image]')&&current.selectedMarkdown.includes('[Generated image]'));
+ assert.deepEqual(digests(current),require('./fixtures/rev1219-image-digests.json'));
+ const actual=capture('legacy-image');
  const expected=require('./fixtures/v0.2.0.29-functional-digests.json');
  // rev.12.11.3 deliberately enriches the normalized graph with observed
  // direct parents. Verify precisely those additions, then run the immutable

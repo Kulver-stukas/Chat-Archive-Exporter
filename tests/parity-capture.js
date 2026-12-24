@@ -41,6 +41,13 @@ async function snapshotFiles(dir,prefix='',out={}){for(const [name,item]of [...d
 (async()=>{
   const e=createEnvironment(),{raw,upload,image}=rawChat(e),N=e.box.ChatArchiveNormalize,E=e.box.ChatArchiveExportSelection;
   const chat=N.normalizeChat(raw,{project:'Project test'}),info={workspace:'Workspace test',exportedAt:'2026-11-12T02:00:00Z',timeZone:'UTC'};
+  // Isolate the intentional image-only delta for the historic comparison.
+  if(process.argv[3]==='legacy-image'){
+   const m=chat.messages.find(x=>x.id==='i1');
+   assert.equal(m.content,'[Generated image]');
+   const {time,id,model,parentId,...rest}=m;
+   chat.messages[chat.messages.indexOf(m)]={...rest,content:'',textContent:'',legacyOmitted:true,selectionOnly:true,time,id,model,parentId};
+  }
   const png=Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kJ3sAAAAASUVORK5CYII=','base64'));
   e.normalizedChats.set(chat.id,chat);e.blobs.set(upload,png);e.blobs.set(image,png);e.downloadState='in_progress';
   const selection={...E.DEFAULTS,completeConversation:false,conversationId:chat.id,branchNode:'a1',messageIds:['q1','t1','i1','a1']};

@@ -9,7 +9,7 @@
   function policy(downloadUrl, origin, headers) {
     let url;
     try { url = new URL(downloadUrl, origin); } catch { throw error('SOURCE_URL_INVALID', 'Invalid source download URL.'); }
-    if (url.protocol !== 'https:' || url.username || url.password)
+    if (url.protocol !== 'https:' || url.port || url.username || url.password)
       throw error('SOURCE_URL_INVALID', 'Source URL must use HTTPS without embedded credentials.');
     if (url.origin === origin && url.pathname === '/backend-api/estuary/content') {
       return { url: url.href, headers, credentials: 'include', redirect: 'error', cache: 'no-store' };

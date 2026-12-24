@@ -39,6 +39,7 @@ global.fetch=async(url,options)=>{
  if(url.endsWith('/files/'+file+'/contents')||url.endsWith('/wiggle/download-file?path='+encodeURIComponent(out)))return new Response(body,{headers:{'content-type':'application/octet-stream'}});
  if(url.startsWith('/api/frame/'+art+'?')){
   assert.equal(options.headers['X-Frame-CP'],'go');
+  if(!url.includes('&ver='))return json({history:[{ver:'v1'},{ver:'v2'}]});
   return json({ver:versionMismatch?'other':url.split('&ver=')[1],live:'sibling',assetToken:'mockToken'});
  }
  if(url.startsWith('https://'+art+'.frame.claudeusercontent.com/_f/')){

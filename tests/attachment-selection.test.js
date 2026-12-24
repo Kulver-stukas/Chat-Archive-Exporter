@@ -33,12 +33,12 @@ const raw={id:'conversation',title:'Files only',current_node:'a',mapping:{
 }};
 const chat=N.normalizeChat(raw);
 assert.equal(chat.messages.length,2,'binary-only assistant message remains selectable');
-assert(chat.messages.every(m=>m.textContent===''));
+assert.deepEqual(chat.messages.map(m=>m.textContent),['','[Attachment]']);
 assert.equal(E.attachments(chat,E.DEFAULTS).length,2);
 const md=N.renderMarkdown(chat,{exportSelection:{...E.DEFAULTS,questions:false,answers:false,thinking:false}});
 assert(md.includes('user.pdf — unavailable'));
 assert(md.includes('generated.pdf — unavailable'));
-assert.throws(()=>E.validate(chat,{...E.DEFAULTS,uploadedFiles:false,generatedFiles:false}),/No available content/);
+assert.doesNotThrow(()=>E.validate(chat,{...E.DEFAULTS,uploadedFiles:false,generatedFiles:false}));assert(!md.includes('[Attachment]'));
 // Explicit upload provenance wins over the assistant role; a reused upload is
 // not silently reclassified as a generated file in a later answer.
 const explicitUpload=N.attachmentReferences(msg([],{attachments:[{id:'file_known',name:'source.pdf',origin:'uploaded'}]}),'a','conversation');

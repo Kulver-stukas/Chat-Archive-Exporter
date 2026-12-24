@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chat Archive Exporter",
   "description": "ChatGPT and Claude archive. Experimental visible conversation downloads for Gemini and Grok.",
-  "version": "0.2.2.81",
+  "version": "0.2.2.82",
   "minimum_chrome_version": "116",
   "permissions": [
     "sidePanel",
@@ -105,7 +105,7 @@
       "run_at": "document_idle"
     }
   ],
-  "version_name": "0.2.2 rev.12.18 — Replica and configuration parity",
+  "version_name": "0.2.2 rev.12.19 — Dialogue and resource fidelity",
   "icons": {
     "16": "icons/cae-base-16.png",
     "32": "icons/cae-base-32.png",

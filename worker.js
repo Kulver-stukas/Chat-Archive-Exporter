@@ -26,6 +26,9 @@ globalThis.CAENetworkActivity.create({webRequest:chrome.webRequest,registry:glob
 function caeMessageContext(sender) {
   if (sender?.id !== chrome.runtime.id) return '';
   const url=String(sender.url||'').split(/[?#]/)[0];
+  if(sender.origin!==undefined){
+    try{if(sender.origin!==new URL(url).origin&&!(url.startsWith(chrome.runtime.getURL(''))&&sender.origin===chrome.runtime.getURL('').slice(0,-1)))return '';}catch{return '';}
+  }
   if (['panel.html','popup.html','options.html'].some(p=>url===chrome.runtime.getURL(p))) return 'ui';
   const providers=globalThis.ChatArchiveProviders;
   if (Number.isInteger(sender.tab?.id)&&sender.frameId===0){const p=providers.resolve(url),t=providers.resolve(sender.tab.url||'');if(p&&t?.id===p.id)return p.id===providers.legacy.id?'chat':'provider';}

@@ -115,7 +115,7 @@
      if(['policyCompare','policyExport','resetPass'].includes(action)){
       if(!binding.preview)throw Error('Preview the v2 index first.');
       placement={token:binding.preview.token};
-      if(action==='resetPass'&&!root.confirm('Forget local progress? Keep all files in both Vaults.'))return;
+      if(action==='resetPass'&&!root.confirm('Forget local progress? Keep all files in both Vaults.')){line.textContent='Cancelled. No files or progress changed.';return;}
       if(action==='policyCompare'){
        const [picked]=await root.showOpenFilePicker({multiple:false});
        const input=await picked.getFile();
@@ -132,7 +132,7 @@
       if(action==='defer'&&!root.confirm('Defer index item '+(cursor+1)+'? This will not capture or delete it. Use reconciliation to find gaps.'))return;
       placement={token:p.token,cursor};
       if(action==='preserve'){
-       if(!root.confirm('Copy up to three verified v2 Markdown files missing in v3, as inert text plus manifests? Keep the entire v2. No moves or activation.'))return;
+       if(!root.confirm('Copy up to three verified v2 Markdown files missing in v3, as inert text plus manifests? Keep the entire v2. No moves or activation.')){line.textContent='Cancelled. No files or progress changed.';return;}
        if(!binding.output)binding.output=await root.showDirectoryPicker({mode:'readwrite',id:'cae-legacy-archive'});
        placement.output=await keep(binding.output);
       }

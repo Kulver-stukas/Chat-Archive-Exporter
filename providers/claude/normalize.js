@@ -33,26 +33,48 @@
    if(ref.ambiguous){c.resourceReferencesComplete=false;c.warnings.push('Output path shared across branches. Container bytes withheld.');continue;}
    if(matches.length!==1){c.resourceReferencesComplete=false;if(!c.warnings.includes('Local resource reference could not be correlated with scoped inventory.'))c.warnings.push('Local resource reference could not be correlated with scoped inventory.');continue;}
    const r=matches[0];r.origin='generated';if(!r.placements.some(p=>p.messageId===ref.attachment.messageId))r.placements.push({chatId:c.id,messageId:ref.attachment.messageId});ref.attachment.resourceId=r.id;
-   if(ref.verified&&ref.path.startsWith('/mnt/user-data/outputs/')&&Number.isSafeInteger(r.size)&&r.size>=0&&['image/png','application/pdf','text/csv','text/plain','text/markdown'].includes(r.mime)){
+   if(ref.verified&&ref.path.startsWith('/mnt/user-data/outputs/')&&Number.isSafeInteger(r.size)&&r.size>=0&&[...mediaByExtension.values()].includes(r.mime)){
     r.observedOutput=true;
    }
   }
   localRefs.delete(c);
  }
  const nonnegative=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+ const mediaByExtension=new Map(Object.entries({
+  pdf:'application/pdf',csv:'text/csv',zip:'application/zip',txt:'text/plain',md:'text/markdown',
+  png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',
+  json:'application/json',css:'text/css',py:'text/x-python',js:'text/javascript',
+  docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+ }));
+ function media(f){
+  const declared=str(f.media_type||f.mime_type).split(';')[0].trim().toLowerCase();
+  return declared&&declared!=='application/octet-stream'?declared:mediaByExtension.get(str(f.file_name||f.name).split('.').pop().toLowerCase())||null;
+ }
  function fileResource(f,m,chatId,org,attachment=false){const fid=attachment?f?.id:f?.file_uuid;if(!uuid(fid))return null;
-  const size=nonnegative(attachment?f.file_size:f.size_bytes),mime=str(attachment?f.file_type:f.media_type)||null;
-  const original=(!attachment&&uuid(org)&&f.original_asset?.url==='/api/organizations/'+org+'/files/'+fid+'/contents'&&size!==null&&!!mime);
+  const size=nonnegative(attachment?f.file_size:f.size_bytes??f.file_size_bytes),mime=attachment?str(f.file_type)||null:media(f);
+  const original=(!attachment&&uuid(org)&&!f.identityConflict&&(f.original_asset?.url==='/api/organizations/'+org+'/files/'+fid+'/contents'||
+   f.original_asset==null&&['image','document','blob'].includes(f.file_kind)&&[...mediaByExtension.values()].includes(mime))&&size!==null&&!!mime);
   const extracted=attachment&&typeof f.extracted_content==='string'&&(f.extracted_content.length>0||size===0);
-  return {id:(attachment?'attachment-text:':'file:')+fid,fileId:fid,name:label(f.file_name||f.name),kind:attachment?'Chat attachment':'Chat file',origin:m.sender==='human'?'uploaded':'generated',size,mime,created:f.created_at||null,representation:original?'original':extracted?'extracted_text':'metadata_only',requestable:original||extracted,placements:[{chatId,messageId:m.uuid}]};
+  return {...(f.identityConflict?{identityConflict:true}:{}),id:(attachment?'attachment-text:':'file:')+fid,fileId:fid,name:label(f.file_name||f.name),kind:attachment?'Chat attachment':'Chat file',origin:m.sender==='human'?'uploaded':'generated',size,mime,created:f.created_at||null,representation:original?'original':extracted?'extracted_text':'metadata_only',requestable:original||extracted,placements:[{chatId,messageId:m.uuid}]};
  }
  // RES-0019D. A preview URL cannot establish original bytes. Never infer a
  // container path from a display name or merge two occurrences by name.
  function messageFiles(m){
-  const files=Array.isArray(m.files)?m.files:[];
-  if(files.length||m.sender!=='human'||!Array.isArray(m.files_v2))return files;
-  return m.files_v2.filter(f=>uuid(f?.file_uuid)&&['image','blob'].includes(f.file_kind)&&typeof f.file_name==='string'&&f.file_name)
-   .map(f=>({file_uuid:f.file_uuid,file_kind:f.file_kind,file_name:f.file_name,path:f.path,size_bytes:f.size_bytes,media_type:f.media_type}));
+  const rows=new Map(),unknown=[];
+  for(const f of [...(Array.isArray(m.files)?m.files:[]),...(Array.isArray(m.files_v2)?m.files_v2:[])]){
+   if(!uuid(f?.file_uuid)){unknown.push(f);continue;}
+   const old=rows.get(f.file_uuid);
+   if(!old){rows.set(f.file_uuid,{...f});continue;}
+   for(const key of ['file_kind','file_name','path','size_bytes','media_type','download_source']){
+    if(old[key]!=null&&f[key]!=null&&old[key]!==f[key])old.identityConflict=true;
+    old[key]??=f[key];
+   }
+   if(old.original_asset&&f.original_asset&&old.original_asset.url!==f.original_asset.url)old.identityConflict=true;
+   old.original_asset??=f.original_asset;
+  }
+  return [...rows.values(),...unknown];
  }
  // RES-0014A. Only an exact path in this conversation links a VM row
  // to a message. Never use display name, size or a content hash as identity.
@@ -82,14 +104,13 @@
    const {m,f}=link;
    if(!active.has(m.uuid))continue;
    const r=occurrences.get(m.uuid+'|file:'+f.file_uuid);
-   if(!r||r.size!==null&&r.size!==row.size||r.mime&&r.mime!==row.mime){
+   if(!r||r.identityConflict||r.size!==null&&r.size!==row.size||r.mime&&r.mime!==row.mime){
     unresolved();kept.push(row);continue;
    }
    if(!r.requestable&&(f.file_kind==='blob'||f.file_kind==='image'&&row.mime?.startsWith('image/'))&&f.original_asset==null&&nonnegative(row.size)!==null&&typeof row.mime==='string'&&/^[a-z0-9.+_-]+\/[a-z0-9.+_-]+$/i.test(row.mime)){
     Object.assign(r,{size:row.size,mime:row.mime,components:row.components,representation:'original',requestable:true});
-    for(const msg of c.messages)for(const a of msg.attachments||[])if(a.resourceId===r.id&&a.messageId===m.uuid){
-     a.sizeBytes=r.size;a.mimeType=r.mime;a.mediaClass=r.mime.startsWith('image/')?'image':'file';
-    }
+    // Keep the preview occurrence immutable. Size and MIME learned during
+    // acquisition belong to the resource, not the user's selection token.
    }
    if(!r.requestable){unresolved();kept.push(row);}
   }
@@ -180,7 +201,7 @@
         continue;
        }
       }
-     }else if(b.type==='tool_use'&&b.name!=='Artifact'&&b.name!=='present_files'){
+     }else if(b.type==='tool_use'&&b.name!=='Artifact'&&b.name!=='present_files'&&b.name!=='view'){
       // Unknown mutators, including shell commands, invalidate replay.
       buffers.clear();published.clear();
      }
@@ -208,8 +229,8 @@
    }
    if(!parts.length&&str(m.text))add(m.text);if(body.some(t=>/https:\/\/claude\.ai\/artifact\//.test(t)))warn('Native Claude document linked; original representation not yet resolved.');flush();
    // Retain incomplete coverage until every occurrence has independent evidence.
-   if(Object.hasOwn(m,'files_v2')&&(!Array.isArray(m.files_v2)||m.files_v2.length))warn('Unverified files_v2 references; resource coverage incomplete.');
-   const files=[...messageFiles(m).map(f=>[f,false]),...(Array.isArray(m.attachments)?m.attachments:[]).map(f=>[f,true])];if(files.length){const attachments=files.map(([f,extracted],i)=>{const r=fileResource(f,m,expected,org,extracted);if(r)resources.push(r);else warn('File reference identity unavailable.');return {key:m.uuid+'_file_'+i,messageId:m.uuid,origin:role==='user'?'uploaded':'generated',name:label(f?.file_name||f?.name),fileId:r?.fileId||null,sizeBytes:r?.size??null,mimeType:r?.mime||null,mediaClass:r?.mime?.startsWith('image/')?'image':'file',resourceId:r?.id||null};});emit(m,role,'',m.uuid+'_files',{attachments});warnings.add('File references; archived representations are tracked in the resource catalog.');}
+   if(Object.hasOwn(m,'files_v2')&&!Array.isArray(m.files_v2))warn('Unverified files_v2 references; resource coverage incomplete.');
+   const files=[...messageFiles(m).map(f=>[f,false]),...(Array.isArray(m.attachments)?m.attachments:[]).map(f=>[f,true])];if(files.length){const attachments=files.map(([f,extracted],i)=>{const r=fileResource(f,m,expected,org,extracted);if(r){resources.push(r);if(!r.requestable)warn('Unverified file representation.');}else warn('File reference identity unavailable.');return {key:m.uuid+'_file_'+i,messageId:m.uuid,origin:role==='user'?'uploaded':'generated',name:label(f?.file_name||f?.name),fileId:r?.fileId||null,sizeBytes:r?.size??null,mimeType:r?.mime||null,mediaClass:r?.mime?.startsWith('image/')?'image':'file',resourceId:r?.id||null};});emit(m,role,'',m.uuid+'_files',{attachments});warnings.add('File references; archived representations are tracked in the resource catalog.');}
    if(localAttachments.length)emit(m,role,'',m.uuid+'_local_resources',{attachments:localAttachments});
    if(m.sync_sources?.length)warn('Connected source references are not archived in this Beta.');
    if(!messages.some(x=>x.sourceMessageId===m.uuid)&&!(parts.length&&parts.every(b=>excludedPart(b)||['tool_use','tool_result'].includes(b?.type)&&(['memory_read','memory_write','memory_search','memory_edit'].includes(b.name)||memoryTools.has(b.tool_use_id))))){warn('A message has no verified content representation.','conversation');emit(m,role,'[Content unavailable]',m.uuid);}
@@ -287,6 +308,6 @@
   const leaf=map.get(chat.branchNode);if(leaf?.sender!=='assistant'||leaf?.truncated||!['end_turn','stop_sequence'].includes(leaf?.stop_reason)){chat.completeness.conversation=false;chat.complete=false;}
   return O.captureSelected({identity:{providerId:'claude',workspaceId,kind:O.KIND,artifactId:expected,namespace:null},chat,sourceIds:ids,purpose,activeEvidence});
  }
- root.CAEClaudeNormalize={uuid,scope,conversation,current,observeConversation,observeSelected,label,membership,placement,fileResource,correlateLocalResources,correlateUploads};
+ root.CAEClaudeNormalize={uuid,scope,conversation,current,observeConversation,observeSelected,label,membership,placement,media,fileResource,correlateLocalResources,correlateUploads};
  if(typeof module!=='undefined')module.exports=root.CAEClaudeNormalize;
 })(globalThis);
