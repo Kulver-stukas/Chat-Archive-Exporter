@@ -1,6 +1,23 @@
 # CAE delivery plan through 0.3.2
 
-## 24 December 2026 · RES-0023–0025 decisions after .81
+## 24 December 2026 · Standalone qualification sequence
+
+This schedule supersedes all earlier version targets below. Keep the existing development history. No Store publication before acceptance.
+
+| Build | Scope and exit criteria |
+| --- | --- |
+| 0.2.2.83 | #62 #63 #66. Scoped verified byte reuse, immutable placements, explicit category backfill, version evidence, inline Readable links and missing markers. #56 Separate Tools source and preview state. Ordinary writes remain v2. |
+| 0.2.2.84 | Integrate Current, Chats, Files, background, Configuration, recovery and status with v3. Extract common writer, locks and permissions. Remove indexed_v2 dependency for new captures. Preserve a baseline branch. |
+| 1.2.2.84 | #71 Standalone branch, fresh v3 only. Physically exclude v2 code, fallback, migration, dual indexes and duplicate developer operations. CI must verify import graph and ZIP. Refuse existing v2 without writes. |
+| 1.2.2.85 | #72 After Standalone acceptance promote this branch. Integrate only reviewed read-only legacy import into a separate root. Test rollback and interrupted upgrades. No full merge from legacy. |
+| 1.2.2.86 | Separate visual review, UI cleanup and full acceptance. |
+| 1.2.3.00 RC | manifest version 1.2.3.0, display via version_name. ChatGPT, Claude, Working Vault v3 and read-only Readable Vault. Gemini and Grok outside Store. |
+
+If a second standalone build is needed use the next increasing 1.2.2.x number and shift remaining test builds. Never downgrade after the major version change. Prior 0.3.x functional sequence remains Gemini/Grok, wider uploads coverage, then Editable Vault. Future numeric versions must exceed the released version.
+
+Standalone gates include fresh install and an upgraded profile with no legacy attachment, disconnected manual exports, foreground and background capture, exclusions, late files, Trash, cold index rebuild without IndexedDB or extension state, permissions, cancellation, restarts, account changes and live Drive conflicts. Test both browsers and providers.
+
+## Historical · 23 December 2026 · RES-0023–0025 decisions after .81
 
 Planning only. .82.1–.82.7 are internal stages of one future build. UI changes remain limited to legacy correctness. RC gates include no lost visible turn and no unproven historical substitution.
 

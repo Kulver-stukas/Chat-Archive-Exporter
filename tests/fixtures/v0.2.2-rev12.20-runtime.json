@@ -1,0 +1,26 @@
+{
+  "version": "0.2.2.83",
+  "versionName": "0.2.2 rev.12.20 — Scoped resource backfill",
+  "changes": {
+    "lib/readable-vault.js": {
+      "rev82": "cdaa6c8b5dd4d0fff25d25d155177ed983930501b4db9be679bc977654aea5eb",
+      "candidate": "cf9031f89577583984fcb820839847d0ecdc8668d7e8f73989005c6a5d429198"
+    },
+    "lib/vault-v3-runtime.js": {
+      "rev82": "033193c094f47568b769096953d1d32a6bd89488a4de587af6e3610f042b23d8",
+      "candidate": "3fd8041d73ea922174fdf93bd115045173c026a1072bce7923d2ded58b939cb2"
+    },
+    "lib/working-vault.js": {
+      "rev82": "e3faf0484deafdb81ffa221837052b1e791e00ee06c2f59a1bd34f0fc0a67c1e",
+      "candidate": "13f38c337bfba5f6aba4f6da1977aa980cf1d7cda44597b35a612848be7391ae"
+    },
+    "manifest.json": {
+      "rev82": "3703eb416778e525e5b5b2f97b88deec084a8b951d74b519d184bc17fa3ac3f1",
+      "candidate": "c2c6cefe8be38d0e790f99a367755b133d8b6e8750fa7821454577db4bbcb8b4"
+    },
+    "ui/tools-service.js": {
+      "rev82": "1923198c2223e4b86ab413c752619e3c366bd990935f4a03fb88304b94710f1c",
+      "candidate": "340140135fe8b56bf91a428ded61a10600a72bf8a20c1d770c0570da5aa18274"
+    }
+  }
+}

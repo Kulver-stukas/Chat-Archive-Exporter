@@ -1,6 +1,14 @@
 # v0.2 engineering backlog
 
-## Active priorities · 24 December 2026
+## Active priorities · 0.2.2.83 and Standalone
+
+- [x] Review QA-0049 (12 pass, 20 partial, 20 untested rows), RES-0026 and HUM-0008. Claude mixed download 16/16 matches provider bytes. Frame compiled HTML differs from source. Configuration escaping passed in tested case. Both providers copied legacy content after renewed preview.
+- [ ] QA-0050 / RES-0027 / HUM-0009. Verify scoped shared bytes, conflict refusal, revision carry, literal markers, offline reader, missing output, retry and legacy cursor recovery. Retain live gaps on test accounts, Edge, permissions, branch switching and two PCs.
+- [ ] 0.2.2.84 Replace ordinary v2 flows with v3 commands and remove indexed_v2 dependency. Extract common services first.
+- [ ] 1.2.2.84 #71 Standalone. Assert absent v2 modules and clean index reconstruction. Keep original branch until qualification.
+- [ ] 1.2.2.85 #72 isolated legacy reader and import. 1.2.2.86 UX and acceptance. 1.2.3.00 RC display, numeric 1.2.3.0. Shift numbers if extra builds are needed.
+
+## Retained evidence and earlier targets · .82
 
 - [x] Review RES-0022A–F, RES-0023A–C with A.1, RES-0024 and RES-0025. See [evidence, limits and controls](docs/research/RES-0023-0025-decisions.md). Candidate .82 implements the first pass. Keep acceptance tasks open until QA-0049, RES-0026 and HUM-0008. No v3 cutover or Store release.
 - [ ] Retry C2/C3 and C5 when authorized fixtures are available. Keep dedicated research and shared-project evidence separate.

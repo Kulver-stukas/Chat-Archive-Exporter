@@ -4,7 +4,7 @@
 // or existing index, is the only source of committed content.
 const V=require('./vault-v3-file-backend'),A=require('../contracts/artifact-observation');
 const C=require('../lib/csd-artifact'),S=require('../lib/archive-storage-port');
-const supported=(type,v)=>v===1&&['cae.configuration','cae.conversation','cae.conversation.message','cae.conversation.visible_predecessor','cae.conversation.path_context','cae.storage.binary','cae.attachment.placement','cae.storage.readable_projection','cae.storage.readable_snapshot',
+const supported=(type,v)=>v===1&&['cae.configuration','cae.conversation','cae.conversation.message','cae.conversation.visible_predecessor','cae.conversation.path_context','cae.storage.binary','cae.storage.placement','cae.attachment.blob','cae.attachment.placement','cae.storage.readable_projection','cae.storage.readable_snapshot',
  'cae.test.report','cae.test.dataset','cae.test.sources','cae.test.child','cae.test.placement','cae.test.link'].includes(type);
 (async()=>{
  const [command,folder,identityJson,revision]=process.argv.slice(2);
@@ -27,10 +27,18 @@ const supported=(type,v)=>v===1&&['cae.configuration','cae.conversation','cae.co
   const g=doc.content.data,results=[],gaps=[];
   for(const row of io.enumerate({scope:identity})){
    if(row.state!=='verified'){gaps.push({key:row.key,state:row.state});continue;}
-   if(row.identity.kind!=='cae.storage.binary')continue;
+   if(!['cae.storage.binary','cae.storage.placement'].includes(row.identity.kind))continue;
    const child=await port.read(row.identity,row.revision);
    if(child.state!=='verified'){gaps.push({key:row.key,state:child.state});continue;}
    const d=child.record.artifact,b=d.content.data;
+   if(row.identity.kind==='cae.storage.placement'){
+    const ref=d.relations.find(x=>x.id==='blob')?.target;
+    const blob=ref?.revisionId&&await port.read(ref.identity,ref.revisionId);
+    if(ref?.identity.kind!=='cae.storage.binary'||ref.identity.artifactId!==b.sha256||
+      blob?.state!=='verified'||blob.record.artifact.content.data.sha256!==b.sha256||blob.record.artifact.content.data.bytes!==b.bytes){
+     gaps.push({key:row.key,state:'invalid_blob'});continue;
+    }
+   }
    for(const link of d.relations.filter(x=>x.type==='cae.attachment.placement')){
     const {data,target}=link;
     if(target.kind!=='artifact'||!A.sameIdentity(target.identity,identity)||target.revisionId!==r.revision)continue;

@@ -126,7 +126,7 @@
      }
      if(['defer','reconcile','preserve'].includes(action)){
       const p=binding.preview;
-      if(!p||!p.eligible)throw Error('Preview the v2 index first.');
+      if(!p||!p.eligible||(action==='defer'&&p.needsRefresh))throw Error('Preview the v2 index first.');
       const cursor=action==='defer'?p.cursor:(p[action]||0);
       if(cursor>=p.eligible)throw Error('Pass finished. Preview again to restart.');
       if(action==='defer'&&!root.confirm('Defer index item '+(cursor+1)+'? This will not capture or delete it. Use reconciliation to find gaps.'))return;
@@ -140,7 +140,7 @@
      }
      if(action==='rebuild'){
       const p=binding.preview;
-      if(!p||p.cursor>=p.eligible)throw Error('Preview an eligible v2 index first.');
+      if(!p||p.needsRefresh||p.cursor>=p.eligible)throw Error('Preview an eligible v2 index first.');
       if(!root.confirm('Read up to 3 indexed conversations from the provider, including past history, into '+dir.name+'? Existing v3 entries will be skipped. No activation or file downloads.'))return;
       file=await keep(binding.source);
       placement={token:p.token,cursor:p.cursor};
@@ -154,7 +154,7 @@
       const destination=await root.showDirectoryPicker({mode:'readwrite',id:'cae-readable-v1'});
       file=await keep(destination);
      }
-     if(action==='uploads'){
+     if(['uploads','versions'].includes(action)){
       if(!snapshot)throw Error('Inspect a saved path first.');
       placement={chatId:snapshot.chatId,revision:snapshot.revision};
      }
@@ -185,7 +185,7 @@
       a.download='cae-policy-preview.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
       delete r.document;
      }
-     if(action==='resetPass'){binding.preview=null;binding.output=null;}
+     if(action==='resetPass'){binding.preview={...binding.preview,cursor:0,preserve:0,reconcile:0,needsRefresh:false};binding.output=null;}
      if(action==='previewRebuild'){binding.preview=r;binding.output=null;}
      if(['reconcile','preserve'].includes(action))binding.preview[action]=r.cursor;
      if(['rebuild','defer'].includes(action))binding.preview.cursor=r.cursor;
@@ -200,7 +200,7 @@
      const {items,resources,chatId,rootId,token,policyDigest,...info}=r;
      line.textContent=dir.name+' · '+JSON.stringify(info)+(r.job?' · Check Monitor before inspection.':'')+
       (items?' · '+items.length+' messages, '+resources.length+' available representations.':'');
-    }catch(e){if(action==='rebuild'&&binding)binding.preview=null;
+    }catch(e){if(action==='rebuild'&&binding?.preview)binding.preview.needsRefresh=true;
      line.textContent=e.name==='AbortError'?'Cancelled.':e.message+(action==='rebuild'?' Preview again before continuing.':'');}
     finally{await Promise.allSettled(temp.map(id=>store.clearPayload(id)));busy=false;updateAvailability();}
    });
@@ -209,6 +209,7 @@
   control('open','Open existing v3','Verify a previously initialized test directory without changing the normal Vault.');
   control('save','Save current path','Queue a verified capture of the open conversation in the test folder.');
   control('inspect','Inspect saved path','Verify the saved revision and list message placements and supported files.');
+  control('versions','Fetch Frame versions and extracted text','Fetch up to 10 eligible representations, 16 MiB each and 64 MiB total. Mutable outputs require individual selection.');
   control('uploads','Fetch eligible uploads','Fetch up to 10 message-bound originals per pass, 16 MiB per file and 64 MiB total. Repeat for remaining files.');
   control('append','Add selected representation','Fetch a verified file or select a local copy up to 16 MiB. The saved conversation stays unchanged.');
   for(const [format,title] of [['md','Obsidian Markdown'],['html','Offline HTML']]){

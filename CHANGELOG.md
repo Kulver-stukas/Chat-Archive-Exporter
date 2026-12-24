@@ -1,3 +1,10 @@
+## 0.2.2.83 · rev.12.20 · Working Vault resource qualification (test)
+
+- Publish one verified provider payload per scoped SHA-256 and separate immutable placements. Keep old inline generations and explicit local copies readable. Reuse only matching versioned Frame observations on the same path.
+- Add explicit Frame and extracted text batches. Show local links and missing references in HTML and Markdown collections. Keep mutable outputs individually selected.
+- Retain the source and guarded preview for reconciliation after an interrupted rebuild or cursor reset. Ordinary archiving remains on v2. No automatic upgrade.
+- See QA-0050, RES-0027 and HUM-0009. Standalone v3 qualification is scheduled separately.
+
 ## 0.2.2.82 · rev.12.19 · Dialogue and resource fidelity (test)
 
 - Preserve visible generated-image replies, keep service images out, and record bounded DIL v2 source evidence alongside a static fallback. No interactive replay.

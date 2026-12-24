@@ -56,10 +56,25 @@ global.fetch=async(url,options)=>{
  const put=x=>W.append(p,id,{revision:snap.revision,...x.item,resourceId:x.resource.id},r=>api.resourceRead(r,scope),async()=>{});
  versionMismatch=true;await assert.rejects(put(snap.resources[0]),/version/);assert.equal(sourceCalls,0);
  versionMismatch=false;
+ const interrupted={...p,publish:async(record,options)=>{
+  if(record.artifact.identity.kind==='cae.storage.placement')throw Error('interrupted');
+  return p.publish(record,options);
+ }};
+ const first=snap.resources[0];
+ await assert.rejects(W.append(interrupted,id,{revision:snap.revision,...first.item,resourceId:first.resource.id},r=>api.resourceRead(r,scope),async()=>{}),/interrupted/);
+ assert.equal((await p.enumerate('cae.storage.binary')).length,1);
+ const before=newDir();
+ assert.equal((await W.collection(p,id,ac,before,async()=>{})).placements,0);
+ const main=F.decode(await F.bytes(before,'main.html',1e6));
+ for(const file of main.match(/chat-\w+\.(html|md)/g)){
+  const page=F.decode(await F.bytes(before,file,1e6));
+  assert(page.includes('[Not archived]')&&!page.includes('asset-'));
+ }
+ sourceCalls=0;
  for(const x of snap.resources)assert.equal((await put(x)).state,'saved');
  assert.equal(sourceCalls,2);
  const rows=await p.enumerate('cae.storage.binary');
- assert.equal(rows.length,5);assert(!JSON.stringify(rows).includes('mockToken'));
+ assert.equal(rows.length,3);assert.equal((await p.enumerate('cae.storage.placement')).length,5);assert(!JSON.stringify(rows).includes('mockToken'));
  assert.equal((await p.read(id)).revision,base.revision);
  const output=snap.resources.find(x=>x.resource.representation==='observed_output');
  body='BAD!';await assert.rejects(put(output),/format/);
@@ -69,5 +84,16 @@ global.fetch=async(url,options)=>{
  assert.equal((await put(original)).state,'skipped');
  assert.equal((await put(snap.resources[0])).state,'skipped');
  assert.equal(sourceCalls,2);
+ raw.name='second';
+ const next=C.encode(await api.observeConversation({id:chat},scope,{purpose:'archive',requireCurrent:true}));
+ await p.publish(next,{expectedRevision:base.revision});
+ const changed=await W.inspect(p,id);
+ assert.notEqual(changed.revision,base.revision);
+ const frame=changed.resources.find(x=>x.resource.representation==='compiled_html');
+ const again=()=>W.append(p,id,{revision:changed.revision,...frame.item,resourceId:frame.resource.id},()=>assert.fail('unexpected network'),async()=>{});
+ assert.equal((await again()).carried,true);
+ assert.equal((await again()).state,'skipped');
+ assert.equal((await p.enumerate('cae.storage.binary')).length,3);
+ assert.equal((await W.collection(p,id,ac,newDir(),async()=>{})).placements,1);
  console.log('PASS Claude selected replay, original, extracted, output and exact Frame placements');
 })().catch(e=>{console.error(e);process.exitCode=1;});
