@@ -2661,7 +2661,9 @@ function startLegacyPanel() {
   $('reviewDetectedLegacy')?.addEventListener('click',()=>openMigrationAssistant(!migrationJob()?.active));
   $('freshVault')?.addEventListener('click',async()=>{
     if(SURFACE==='popup'){openPanel('settings');return;}
-    if(!confirm('Start a new v2 archive without importing the existing v1 records? All v1 files will be retained. Stop other Vault writers first.'))return;
+    const before=contextGeneration,previous=state.directory;
+    if(!await CAEUIVaultDialog.ask('New v2 archive','Start a new v2 archive without importing the existing v1 records? All v1 files will be retained. Stop other Vault writers first.'))return;
+    if(before!==contextGeneration||previous!==state.directory)return;
     try{await syncCommand('CAE_ONBOARDING_FRESH',{options:{...onboardingOptions(),confirm:true}});await refreshOnboarding(state.directory,state.scope?.accountId,true);await refreshSync(true);await refreshLibraryState(true);}
     catch(e){fail(e);}
   });

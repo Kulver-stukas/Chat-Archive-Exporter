@@ -91,48 +91,86 @@
   reset();
   const same=(a,b)=>a?.verified&&b?.verified&&a.tabId===b.tabId&&a.accountId===b.accountId&&a.epoch===b.epoch;
   const groups={
-   currentSection:['initialize','open','save','inspect','replicaReview'],
-   inventorySection:['open','selected','inventory'],
-   librarySection:['open','inspect','uploads','versions','append'],
-   configurationSection:['open','liveConfig','configHistory','collection','collectionConfig'],
-   vaultSettings:['initialize','open','collection','collectionConfig'],
-   syncSection:['open','monitorStart','monitorPause','monitorStatus'],
-   manualActivity:['monitorStatus','monitorPause']
+   currentSection:['initialize','open','reconnect','save','inspect','replicaReview'],
+   inventorySection:['open','reconnect','selected','inventory'],
+   librarySection:['open','reconnect','batchStatus','inspect','uploads','versions','append'],
+   configurationSection:['open','reconnect','liveConfig','configHistory','collection','collectionConfig'],
+   vaultSettings:['initialize','open','reconnect','forget','changeOutput','collection','collectionConfig'],
+   syncSection:['open','reconnect','monitorStart','monitorPause','monitorStatus'],
+   manualActivity:['monitorStatus','monitorPause','batchStatus']
   };
   const standard=new Set(Object.values(groups).flat()),mirrors=[],messages=[],handlers=new Map();
   function report(value){line.textContent=value;for(const el of messages)el.textContent=value;}
+  const timed=(promise,ms,reason)=>new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error(reason)),ms);
+   Promise.resolve(promise).then(resolve,reject).finally(()=>clearTimeout(timer));
+  });
   function control(action,label,hint){
    const button=add('button',label);button.type='button';button.title=hint;button.className='small wide';button.dataset.workingVault=action;buttons.push(button);
    const invoke=async()=>{
     if(busy)return;
     busy=true;updateAvailability();
     const c=context(),temp=[];
+    const ask=async(message,perform)=>{
+     const result=await root.CAEUIVaultDialog.ask(label,message,()=>{
+      if(!same(c,context()))throw Error('Workspace changed. Confirm again.');
+      return perform?perform():true;
+     });
+     if(!result)report('Cancelled.');
+     return result;
+    };
+    const remember=async value=>{
+     if(!same(c,context()))throw Error('Workspace changed.');
+     await store.workingFolders(provider,c.accountId,value);
+    };
+    const permit=async dir=>{
+     if(await dir.queryPermission({mode:'readwrite'})==='granted')return;
+     const answer=await ask('Allow access to the previously selected folder “'+dir.name+'”?',()=>dir.requestPermission({mode:'readwrite'}));
+     if(answer!=='granted')throw Error('Folder access unavailable. Choose the original folder again.');
+    };
     const keep=async h=>{const id=crypto.randomUUID();temp.push(id);await store.bind(id,h);return id;};
     try{
      report(label+'…');
      if(!c.verified)throw Error('Verify the workspace first.');
      if(!standard.has(action)&&document.body.dataset.developerMode!=='on')throw Error('Enable Developer mode.');
+     if(action==='forget'){
+      if(!await ask('Forget the saved v3 and collection folders for this workspace? Files and background subscriptions are retained.'))return;
+      await remember(null);binding=null;reset();report('Folders forgotten. Background subscriptions unchanged.');return;
+     }
+     if(action==='batchStatus'){
+      const reply=await timed(chrome.runtime.sendMessage({type:'CAE_WORKING_BATCH_STATUS',provider,account:c.accountId}),5000,'Status unavailable. Inspect before retry.');
+      if(!same(c,context()))throw Error('Workspace changed.');
+      report('Last workspace batch · '+JSON.stringify(reply?.progress||{state:'unknown'}));return;
+     }
      if(['monitorStatus','monitorPause'].includes(action)){
       const response=await chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{action,provider,account:c.accountId,tabId:c.tabId}});
       if(!same(c,context()))throw Error('Workspace changed.');
       if(!response?.ok)throw Error(response?.error||'Monitor unavailable.');
       report('v3 · '+JSON.stringify(response.result));return;
      }
-     const fresh=['initialize','open'].includes(action);
+     const fresh=['initialize','open','reconnect'].includes(action);
      if(!fresh&&!same(binding?.context,c))throw Error('Open the test folder for this workspace.');
-     let dir=binding?.dir,file,placement;
-     if(fresh){
+     let dir=binding?.dir,file,placement,saved,destination;
+     if(action==='changeOutput'){
+      await remember({dir,rootId:binding.rootId});binding.collection=null;
+      report('Next collection will ask for a new folder. Existing files retained.');return;
+     }
+     if(action==='reconnect'){
+      saved=await store.workingFolders(provider,c.accountId);
+      if(!saved?.dir||!saved.rootId)throw Error('No saved folder here. Use Open existing v3.');
+      dir=saved.dir;await permit(dir);
+     }else if(fresh){
       dir=await root.showDirectoryPicker({mode:'readwrite',id:'cae-working-v3'});
-      if(action==='initialize'&&!root.confirm('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?')){report('Initialization cancelled.');return;}
+      if(action==='initialize'&&!await ask('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?')){report('Initialization cancelled.');return;}
      }
      if(action==='selected'){
       const ids=Array.from(selectedChats());
       if(!ids.length||ids.length>30)throw Error('Select 1–30 available chats.');
-      if(!root.confirm('Save '+ids.length+' selected paths to v3 in '+dir.name+'? Attachments are acquired separately.')){report('Cancelled.');return;}
+      if(!await ask('Save '+ids.length+' selected paths to v3 in '+dir.name+'? Attachments are acquired separately.')){report('Cancelled.');return;}
       placement={ids};
      }
-     if(action==='monitorStart'&&!root.confirm('Update chats already saved to '+dir.name+' in the background? Existing v2 subscriptions are separate.')){report('Cancelled.');return;}
-     if(action==='liveConfig'&&!root.confirm('Read current settings and project instructions from this provider and save a partial snapshot to '+dir.name+'?')){report('Cancelled.');return;}
+     if(action==='monitorStart'&&!await ask('Update chats already saved to '+dir.name+' in the background? Existing v2 subscriptions are separate.')){report('Cancelled.');return;}
+     if(action==='liveConfig'&&!await ask('Read current settings and project instructions from this provider and save a partial snapshot to '+dir.name+'?')){report('Cancelled.');return;}
      if(action==='previewRebuild'){
       binding.preview=null;
       binding.source=await root.showDirectoryPicker({mode:'read',id:'cae-v2-source'});
@@ -141,7 +179,7 @@
      if(['policyCompare','policyExport','resetPass'].includes(action)){
       if(!binding.preview)throw Error('Preview the v2 index first.');
       placement={token:binding.preview.token};
-      if(action==='resetPass'&&!root.confirm('Forget local progress? Keep all files in both Vaults.')){line.textContent='Cancelled. No files or progress changed.';return;}
+      if(action==='resetPass'&&!await ask('Forget local progress? Keep all files in both Vaults.')){line.textContent='Cancelled. No files or progress changed.';return;}
       if(action==='policyCompare'){
        const [picked]=await root.showOpenFilePicker({multiple:false});
        const input=await picked.getFile();
@@ -155,11 +193,13 @@
       if(!p||!p.eligible||(action==='defer'&&p.needsRefresh))throw Error('Preview the v2 index first.');
       const cursor=action==='defer'?p.cursor:(p[action]||0);
       if(cursor>=p.eligible)throw Error('Pass finished. Preview again to restart.');
-      if(action==='defer'&&!root.confirm('Defer index item '+(cursor+1)+'? This will not capture or delete it. Use reconciliation to find gaps.'))return;
+      if(action==='defer'&&!await ask('Defer index item '+(cursor+1)+'? This will not capture or delete it. Use reconciliation to find gaps.'))return;
       placement={token:p.token,cursor};
       if(action==='preserve'){
-       if(!root.confirm('Copy up to three verified v2 Markdown files missing in v3, as inert text plus manifests? Keep the entire v2. No moves or activation.')){line.textContent='Cancelled. No files or progress changed.';return;}
-       if(!binding.output)binding.output=await root.showDirectoryPicker({mode:'readwrite',id:'cae-legacy-archive'});
+       const output=await ask('Copy verified missing v2 Markdown to Legacy Archive? The source stays unchanged.',
+        ()=>binding.output||root.showDirectoryPicker({mode:'readwrite',id:'cae-legacy-archive'}));
+       if(!output)return;
+       binding.output=output;
        placement.output=await keep(binding.output);
       }
       file=await keep(binding.source);
@@ -167,13 +207,18 @@
      if(action==='rebuild'){
       const p=binding.preview;
       if(!p||p.needsRefresh||p.cursor>=p.eligible)throw Error('Preview an eligible v2 index first.');
-      if(!root.confirm('Read up to 3 indexed conversations from the provider, including past history, into '+dir.name+'? Existing v3 entries will be skipped. No activation or file downloads.'))return;
+      if(!await ask('Read up to 3 indexed conversations from the provider, including past history, into '+dir.name+'? Existing v3 entries will be skipped. No activation or file downloads.'))return;
       file=await keep(binding.source);
       placement={token:p.token,cursor:p.cursor};
      }
-     if(action==='saveConfiguration'&&!root.confirm('Save a partial copy of indexed configuration, including personal and project instructions, to this test v3?'))return;
-     if(action==='collectionConfig'&&!root.confirm('Include private instructions in readable files? Previously written copies remain in this folder.')){report('Cancelled.');return;}
-     if(['collection','collectionConfig'].includes(action))file=await keep(await root.showDirectoryPicker({mode:'readwrite',id:'cae-collection'}));
+     if(action==='saveConfiguration'&&!await ask('Save a partial copy of indexed configuration, including personal and project instructions, to this test v3?'))return;
+     if(['collection','collectionConfig'].includes(action)){
+      const pick=()=>binding.collection||root.showDirectoryPicker({mode:'readwrite',id:'cae-collection'});
+      destination=action==='collectionConfig'?await ask('Include private instructions in '+(binding.collection?.name||'the chosen collection')+'? Existing copies remain.',pick):await pick();
+      if(!destination)return;
+      if(binding.collection)await permit(destination);
+      file=await keep(destination);
+     }
      if(action==='readable'){
       if(!snapshot)throw Error('Inspect a saved path first.');
       placement={revision:snapshot.revision,chatId:snapshot.chatId,format:button.dataset.format};
@@ -191,7 +236,7 @@
      }
      if(action==='restore'||action==='append'&&!placement.resourceId){
       const [selected]=await root.showOpenFilePicker({multiple:false});
-      if(action==='restore'&&!root.confirm('Restore the exact generation from '+selected.name+'? Damaged bytes will be retained.'))return;
+      if(action==='restore'&&!await ask('Restore the exact generation from '+selected.name+'? Damaged bytes will be retained.'))return;
       file=await keep(selected);
      }
      if(['save','restore','inspect'].includes(action))reset();
@@ -199,9 +244,28 @@
       placement={...placement,source:await keep(binding.source)};
      const handle=await keep(dir);
      if(!same(c,context()))throw Error('Workspace changed.');
-     line.textContent='Working…';
-     const response=await chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{
-      provider,account:c.accountId,tabId:c.tabId,action,handle,file,rootId:binding?.rootId,...placement}});
+     report(label+' · Working…');
+     const batch=['uploads','versions'].includes(action),operationId=crypto.randomUUID();
+     const request=chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{
+      provider,account:c.accountId,tabId:c.tabId,action:action==='reconnect'?'open':action,handle,file,
+      rootId:fresh?saved?.rootId:binding?.rootId,operationId,...placement}});
+     let response;
+     if(!batch)response=await request;
+     else{
+      // The Worker owns the temporary batch handle until settlement.
+      temp.splice(temp.indexOf(handle),1);
+      let alive=true,started=Date.now();
+      const poll=async()=>{
+       try{
+        const r=await chrome.runtime.sendMessage({type:'CAE_WORKING_BATCH_STATUS',provider,account:c.accountId});
+        if(alive&&same(c,context())&&r?.progress?.operationId===operationId)
+         report(label+' · '+Math.floor((Date.now()-started)/1000)+' s · '+JSON.stringify(r.progress));
+       }catch{}
+      };
+      const timer=setInterval(poll,3000);
+      try{response=await timed(request,90000,'No final reply yet. Check batch status before retry. The Worker may still be writing.');}
+      finally{alive=false;clearInterval(timer);}
+     }
      if(!same(c,context())){binding=null;reset();throw Error('Workspace changed. Check the original folder.');}
      if(!response?.ok)throw Error(response?.error||'Working Vault unavailable.');
      const r=response.result;
@@ -215,7 +279,17 @@
      if(action==='previewRebuild'){binding.preview=r;binding.output=null;}
      if(['reconcile','preserve'].includes(action))binding.preview[action]=r.cursor;
      if(['rebuild','defer'].includes(action))binding.preview.cursor=r.cursor;
-     if(fresh){reset();binding={dir,context:c,rootId:r.rootId};}
+     let reminder='';
+     if(fresh){
+      reset();
+      if(saved&&saved.rootId!==r.rootId){binding=null;throw Error('Saved root changed. Reconnect refused.');}
+      binding={dir,context:c,rootId:r.rootId,collection:saved?.output||null};
+      if(!saved)try{await remember({dir,rootId:r.rootId});}catch{reminder=' · Folder not remembered.';}
+     }
+     if(destination){
+      binding.collection=destination;
+      try{await remember({dir,rootId:binding.rootId,output:destination});}catch{reminder=' · Output not remembered.';}
+     }
      if(action==='inspect'&&r.state==='verified'){
       snapshot=r;
       const option=(text,entry)=>{const o=new Option(text);o.entry=entry;choices.add(o);};
@@ -224,17 +298,21 @@
       choices.hidden=!choices.length;
      }
      const {items,resources,chatId,rootId,token,policyDigest,...info}=r;
-     line.textContent=dir.name+' · '+JSON.stringify(info)+(r.job?' · Check Monitor before inspection.':'')+
+     line.textContent=dir.name+(destination?' → '+destination.name:'')+' · '+JSON.stringify(info)+reminder+(r.job?' · Check Monitor before inspection.':'')+
       (items?' · '+items.length+' messages, '+resources.length+' available representations.':'');
     }catch(e){if(action==='rebuild'&&binding?.preview)binding.preview.needsRefresh=true;
      line.textContent=e.name==='AbortError'?'Cancelled.':e.message+(action==='rebuild'?' Preview again before continuing.':'');}
     finally{
-     try{await Promise.allSettled(temp.map(async id=>store.clearPayload(id)));}
-     finally{busy=false;updateAvailability();report(line.textContent);}
+     busy=false;updateAvailability();
+     void Promise.allSettled(temp.map(async id=>store.clearPayload(id)));
     }
    };
    handlers.set(action,invoke);button.addEventListener('click',invoke);
   }
+  control('reconnect','Reconnect saved v3','Reuse the last verified workspace folder and its collection destination.');
+  control('changeOutput','Change collection folder','Forget the current output. Pick another folder on the next build.');
+  control('forget','Forget v3 folders','Remove local shortcuts only. Pause monitoring separately.');
+  control('batchStatus','Check batch status','Last resource batch in this workspace. Reinspect the original chat after interruption.');
   control('selected','Save selected chats to v3','Save up to 30 provider paths. Keep this panel open. Repeat after interruption.');
   control('liveConfig','Save live configuration','Read the provider directly. No saved v2 configuration required.');
   control('monitorStart','Start v3 updates','Update only conversations already saved in the selected v3.');
@@ -290,7 +368,7 @@
   function updateAvailability(){
    const ready=binding&&same(binding.context,context());
    if(binding&&!ready&&!busy){binding=null;reset();line.textContent='Workspace changed. Open the corresponding v3 folder.';}
-   for(const b of buttons)b.disabled=busy||(!ready&&!['initialize','open','monitorPause','monitorStatus'].includes(b.dataset.workingVault));
+   for(const b of buttons)b.disabled=busy||(!ready&&!['initialize','open','reconnect','forget','batchStatus','monitorPause','monitorStatus'].includes(b.dataset.workingVault));
    if(!ready&&!binding&&line.textContent==='No test folder selected.')line.textContent='Initialize an empty folder or open an existing v3 first.';
    for(const {view,original} of mirrors)view.disabled=original.disabled;
    report(line.textContent);

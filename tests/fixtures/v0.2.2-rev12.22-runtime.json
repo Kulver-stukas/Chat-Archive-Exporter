@@ -1,0 +1,38 @@
+{
+  "version": "0.2.2.85",
+  "versionName": "0.2.2 rev.12.22 — Vault access and batch recovery",
+  "changes": {
+    "lib/manual-store.js": {
+      "rev84": "058677ea01d4461b448a7b9c111a6af445ab8051031fc52eed88c727696e67c7",
+      "candidate": "8976cd1b077745dbbd172780061fd24a49cc157c7f89a66769a292c7649253e4"
+    },
+    "lib/working-vault.js": {
+      "rev84": "ae8d88e2a96ece8673319bec8f561d0edf1d7073b8eeb944149e1be68f82172c",
+      "candidate": "9f3abcb8d438524f7773f62579d01e8b236f1c65d7d623368427d866bce55913"
+    },
+    "manifest.json": {
+      "rev84": "ffe64f000851f3d38491446a8fdab28438de2b7e4c56d6d0e9edaf1dc5da05c5",
+      "candidate": "a6689ec6c9059843ece91261452df80cc7e448c838a3f7b0f4d9adfea30591b2"
+    },
+    "panel.js": {
+      "rev84": "32b67cfa308a0c3e52faedadea6dc71b49de75af663707a3c1b2f224406c8a54",
+      "candidate": "cd073988f55b6816ae9d155fce383276e527a21d6a588b3f7aa323c85934609e"
+    },
+    "ui/archive-views.js": {
+      "rev84": "8d181a674055b440ded3d220ca781ed27968073efd05e4c68f568e782cb1bf29",
+      "candidate": "1df4f50a4f957d9eb1ce34c20059f18fbf54ef9e83bb552340121c2ab2ad1100"
+    },
+    "ui/tools-service.js": {
+      "rev84": "fcc0fc86e7f1d2d657833cd12baa0868c8e2a2f77249cbece3e04f8708264dc6",
+      "candidate": "da95a4e44ba02c9964a7e9dc669af9bd2b5f62f99b8d8e66a09425ece0785d09"
+    },
+    "ui/vault-dialog.js": {
+      "rev84": "c11167a73f26db82c426877a2a11abba97894f7b52b881b5c4a9b6fa8cbad316",
+      "candidate": "5054f7985992ec75380c1ac0a8f0e23eb72f4cb39b6a51f607992661dfffbf2f"
+    },
+    "worker.js": {
+      "rev84": "82b1424221812928d25f37efa14273bfe46b1b4ee8a305390634532a0a593ec8",
+      "candidate": "a3b7c76e2053927dde5b6fc58a964e20283ed82a071cec3873848c1a2800b323"
+    }
+  }
+}

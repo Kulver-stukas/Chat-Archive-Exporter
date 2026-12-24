@@ -1,3 +1,12 @@
+## 0.2.2.85 · rev.12.22 · Vault access and batch recovery
+
+This supersedes the direct .84 to Standalone transition. QA-0051 recorded 8 pass, 2 partial, 2 failed, 7 blocked and 25 untested. The missing-configuration preflight wrote zero files. Browser confirmation suppression blocked selected capture, direct configuration and monitoring. Claude wrote ten placements and six blobs with zero reported gaps, but the panel did not settle. The exact stalled stage remains unknown.
+
+- [x] #73 Shared HTML confirmations, explicit folder reuse scoped by provider and workspace, pinned marker checks, batch progress and independent cleanup. Keep browser-owned permissions and allow cancellation.
+- [ ] QA-0052 / RES-0029 / HUM-0011. Verify live P03, P04, P06 and P08 on both providers, restart, permission denial and restoration. Test isolated Drive before enabling synchronized production use.
+- [ ] #71 Keep 1.2.2.84 Standalone after patch qualification. No v2 removal, migration or Store release in 0.2.2.85.
+- [ ] #72 Preserve v2 evidence. RES-0028 R5 identified a size and digest mismatch. Reconcile excludes local restores before assigning positions. Confirm the second unverified row by scoped key and header, without weakening integrity checks.
+
 ## 0.2.2.84 · rev.12.21 · Explicit Working Vault v3 integration
 
 QA-0050A on .83 recorded 13 pass, 2 partial, 1 failed first attempt, 10 untested. Four fresh roots and four cross-browser opens succeeded after retry. The first failed attempt never reached the picker. The stale Tools error was visible, causality remains unproven. Real permission denial, two-PC Drive and live Frame carry remain open.

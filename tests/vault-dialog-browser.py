@@ -140,5 +140,63 @@ with sync_playwright() as p:
     page.evaluate("draw({...a,enabled:false,vaultRelation:{state:'unknown',reason:'pin_read_failed'}},true)")
     assert page.locator('#recoverCheckpoint').is_hidden(), 'unknown read failure is not missing pin'
 
+    # Exercise the real panel dispatcher with native confirmations disabled.
+    # Only permission/picker, IndexedDB and worker responses are simulated.
+    ui=browser.new_page(viewport={'width':360,'height':720})
+    ui.set_content('<section id="currentSection"></section><section id="configurationSection"></section><section id="inventorySection"></section><section id="syncSection"></section><div hidden id="toolsDiagnostics"></div>')
+    ui.add_script_tag(content=(root/'contracts/ui-strings.js').read_text())
+    ui.add_script_tag(content=source)
+    ui.add_script_tag(content=(root/'ui/tools-service.js').read_text().replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})'))
+    ui.evaluate("""()=>{
+      window.confirm=()=>{throw Error('Native confirm must not be called')};
+      if(!crypto.randomUUID)crypto.randomUUID=()=>String(Math.random());
+      window.picks=0;window.sent=[];window.epoch=1;
+      let saved=null;
+      window.ChatArchiveManualStore={
+        bind:async()=>{},clearPayload:async()=>{},
+        workingFolders:async(p,a,v)=>v===undefined?saved:(saved=v)
+      };
+      window.showDirectoryPicker=async()=>{
+        if(!navigator.userActivation.isActive)throw Error('Picker lost activation');
+        picks++;return {name:'QA',kind:'directory',queryPermission:async()=>'granted'};
+      };
+      window.chrome=window.chrome||{};
+      chrome.runtime={sendMessage:async({options:o})=>{
+        sent.push(o.action);
+        return o.action==='collectionConfig'?{ok:false,error:'Configuration missing'}:{ok:true,result:{state:'ok',rootId:'root'}};
+      }};
+      CAEProviderTools.attachWorkingVault('claude',()=>({verified:true,epoch,accountId:'workspace',tabId:7}),()=>['qa-chat-1']);
+      document.querySelectorAll('details').forEach(e=>e.open=true);
+    }""")
+    def act(area,action):
+        ui.locator('#'+area+' [data-v3-action="'+action+'"]').click(timeout=5000)
+    def approve():
+        ui.locator('#vaultActionConfirm [value=confirm]').click(timeout=5000)
+    act('currentSection','initialize')
+    ui.keyboard.press('Escape')
+    assert ui.evaluate('sent.length===0')
+    act('currentSection','initialize')
+    approve()
+    act('configurationSection','collectionConfig')
+    approve()
+    ui.wait_for_function("document.querySelector('#currentSection p').textContent==='Configuration missing'", timeout=5000)
+    act('currentSection','initialize')
+    approve()
+    act('inventorySection','selected')
+    approve()
+    act('configurationSection','liveConfig')
+    approve()
+    act('syncSection','monitorStart')
+    approve()
+    act('configurationSection','collection')
+    act('configurationSection','collection')
+    act('currentSection','reconnect')
+    assert ui.evaluate("sent.join(',')")== 'initialize,collectionConfig,initialize,selected,liveConfig,monitorStart,collection,collection,open'
+    assert ui.evaluate('picks')==5
+    act('inventorySection','selected')
+    ui.evaluate('epoch++')
+    approve()
+    assert ui.evaluate('sent.length')==9
+    ui.close()
     browser.close()
 print('Vault dialog: PASS (cancel, Escape, delayed confirmation/activation, abort, denied, stale, duplicate, disconnect, Enrollment projection)')

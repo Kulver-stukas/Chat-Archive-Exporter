@@ -9,9 +9,9 @@
  function diagnostics({provider,account,surface}){
   return values=>typeof account==='string'&&account&&root.ChatArchiveVaultDiagnostics?.appendFor(provider,account,'ui_vault_dialog_'+(['popup','panel','options'].includes(surface)?surface:'unknown'),values);
  }
- function confirm({kind,folder,workspace,perform,observe}){
+ function confirm({kind,folder,workspace,perform,observe,message,title,approve}){
   if(pending){emit(observe,'confirmation_busy');return Promise.resolve(null);}
-  if(!['change','disconnect','recover_checkpoint'].includes(kind)||typeof perform!=='function')return Promise.reject(Error('Invalid Vault action.'));
+  if(!['change','disconnect','recover_checkpoint','action'].includes(kind)||typeof perform!=='function')return Promise.reject(Error('Invalid Vault action.'));
   pending=true;
   const d=document.createElement('dialog');d.id='vaultActionConfirm';
   d.setAttribute('aria-labelledby','vaultActionTitle');d.setAttribute('aria-describedby','vaultActionContext vaultActionDescription');
@@ -21,6 +21,11 @@
   d.querySelector('#vaultActionContext').textContent=[workspace,folder?t('vault_folder_context',{name:folder}):''].filter(Boolean).join(' · ');
   d.querySelector('#vaultActionDescription').textContent=t(recover?'checkpoint_recover_description':change?'vault_change_description':'vault_disconnect_description');
   cancel.textContent=t('vault_cancel');ok.textContent=t(recover?'checkpoint_recover_confirm':change?'vault_choose_folder':'vault_disconnect');
+  if(kind==='action'){
+   d.querySelector('#vaultActionTitle').textContent=title;
+   d.querySelector('#vaultActionDescription').textContent=message;
+   ok.textContent=approve||'Continue';
+  }
   return new Promise((resolve,reject)=>{
    let settled=false;
    const finish=(approved,stage)=>{
@@ -50,5 +55,8 @@
   if(confirmChange)return confirm({kind:'change',folder,workspace,perform,observe});
   try{return perform();}catch(e){emit(observe,'action_rejected',e);return Promise.reject(e);}
  }
- root.CAEUIVaultDialog=Object.freeze({confirm,pickDirectory,chooseDirectory,diagnostics});
+ function ask(title,message,perform=()=>true,approve){
+  return confirm({kind:'action',title,message,perform,approve});
+ }
+ root.CAEUIVaultDialog=Object.freeze({ask,confirm,pickDirectory,chooseDirectory,diagnostics});
 })(globalThis);

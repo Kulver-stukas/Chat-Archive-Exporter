@@ -64,7 +64,7 @@
      r.mode=mode.value;r.from=dates.value==='new'?r.from||Date.now():null;
     }
     const count=view.options.rows.filter(c=>P.restriction(r,c)==='eligible').length;
-    if(!root.confirm((action?ids.length+' checked chats (including hidden selections). ':'')+count+' of '+view.options.rows.length+' loaded chats pass this filter. Existing enrollment still applies. Save for this workspace?'))return;
+    if(!await root.CAEUIVaultDialog.ask('Background archive policy',(action?ids.length+' checked chats (including hidden selections). ':'')+count+' of '+view.options.rows.length+' loaded chats pass this filter. Existing enrollment still applies. Save for this workspace?'))return;
     view.busy=true;
     try{
      await navigator.locks.request(key,async()=>{

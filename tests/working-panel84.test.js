@@ -9,8 +9,11 @@ for(const provider of ['chatgpt','claude']){
   const e={tag,style:{},dataset:{},setAttribute(){},append(){},replaceChildren(){},addEventListener(k,v){this[k]=v;}};
   nodes.push(e);return e;
  }};
- const ctx={document,crypto,confirm:()=>true,ChatArchiveManualStore:{bind:(id,h)=>handles.set(id,h),clearPayload:id=>handles.delete(id)},
-  showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id};},
+ let allow=true;
+ const pins=new Map();
+ const ctx={document,crypto,confirm:()=>assert.fail('native dialog'),CAEUIVaultDialog:{ask:async(t,m,perform)=>allow?perform():null},
+  ChatArchiveManualStore:{workingFolders:async(p,a,v)=>v===undefined?pins.get(p+a):pins.set(p+a,v),bind:(id,h)=>handles.set(id,h),clearPayload:id=>handles.delete(id)},
+  showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id,kind:"directory",queryPermission:async()=>"granted"};},
   chrome:{runtime:{sendMessage:async({options:o})=>{
    requests.push({...o,folder:handles.get(o.file)?.name});
    if(o.action==='rebuild'||o.action==='collectionConfig')return {ok:false,error:'fixture failure'};
@@ -24,7 +27,13 @@ for(const provider of ['chatgpt','claude']){
   assert(b&&!b.disabled,action);await b.click();
  };
  document.body.dataset.developerMode='off';
- await trigger('open');await trigger('selected');
+ await trigger('open');
+ const n=requests.length;allow=false;await trigger('selected');assert.equal(requests.length,n);
+ allow=true;await trigger('reconnect');assert.equal(requests.at(-1).action,'open');
+ assert.equal(pickers.length,1);assert.equal(requests.at(-1).rootId,'root');
+ await trigger('collection');await trigger('collection');
+ assert.equal(pickers.filter(x=>x==='cae-collection').length,1);
+ await trigger('selected');
  assert.equal(requests.at(-1).ids[0],'fixture-chat');
  await trigger('liveConfig');assert.equal(requests.at(-1).action,'liveConfig');
  await trigger('monitorStatus');assert.equal(requests.at(-1).action,'monitorStatus');
