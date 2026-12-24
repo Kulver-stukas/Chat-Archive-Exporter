@@ -65,6 +65,10 @@
   }
   const wire=Object.freeze({"status":"CAE_STATUS","list":"CAE_LIST","chat":"CAE_GET_CHAT","observation":"CAE_OBSERVE_CONVERSATION","workspaceSnapshot":"CAE_CONTEXT","backgroundPage":"CAE_BG_PAGE","conversationLifecycle":"CAE_CONVERSATION_LIFECYCLE","libraryInventory":"CAE_LIBRARY_INVENTORY","libraryPage":"CAE_LIBRARY_PAGE","sourceStart":"CAE_SOURCE_START","sourceRead":"CAE_SOURCE_READ","sourceClose":"CAE_SOURCE_CLOSE","attachmentStart":"CAE_ATTACHMENT_START","assetStart":"CAE_ASSET_START"});
   const descriptor=root.ChatArchiveProviders.legacy;
-  root.ChatArchiveJobProfile=Object.freeze({descriptor,exportResources:'stream',legacyVault:true,storage:()=>root.ChatArchiveStorageProfile,writer:()=>root.ChatArchiveVault,renderer:()=>root.ChatArchiveNormalize,networkState:()=>root.ChatArchiveSync?._state?.(),networkBusy:()=>root.ChatArchiveSync?.isRunning?.(),deferNetwork:t=>root.ChatArchiveSync?.deferNetwork?.(t),wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,containerSpecs,planManualContext,captureManual,manualChat});
+  function monitorItem(item){
+    const iso=v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<8640000000000?new Date(v*1000).toISOString():v;
+    return {...item,updated:iso(item.updated),created:iso(item.created),projectMembershipKnown:item.containerObserved===true};
+  }
+  root.ChatArchiveJobProfile=Object.freeze({descriptor,monitorItem,exportResources:'stream',legacyVault:true,storage:()=>root.ChatArchiveStorageProfile,writer:()=>root.ChatArchiveVault,renderer:()=>root.ChatArchiveNormalize,networkState:()=>root.ChatArchiveSync?._state?.(),networkBusy:()=>root.ChatArchiveSync?.isRunning?.(),deferNetwork:t=>root.ChatArchiveSync?.deferNetwork?.(t),wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,containerSpecs,planManualContext,captureManual,manualChat});
   root.CAEProviderJobProfiles ||= Object.create(null);root.CAEProviderJobProfiles[descriptor.id]=root.ChatArchiveJobProfile;
 })(globalThis);

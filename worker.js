@@ -9,6 +9,14 @@ importScripts('providers/chatgpt/activity-profile.js','providers/claude/activity
 importScripts('ui/navigation.js');
 const background=globalThis.CAEBackgroundHostFactory.create({registry:globalThis.ChatArchiveProviders,ports:globalThis.CAEBackgroundServices.createPorts(),getTab:id=>chrome.tabs.get(id)});
 globalThis.CAEBackgroundHost=background;
+// Explicit v3 enrollments use distinct alarms and persistent checkpoints.
+const workingMonitors=new Map();
+for(const profile of Object.values(globalThis.CAEProviderBackgroundProfiles||{})){
+ if(!globalThis.CAEProviderJobProfiles?.[profile.id])continue;
+ const port=globalThis.CAEBackgroundServices.createPollingPort({...profile,workingVault:true});
+ workingMonitors.set(profile.id,port);
+}
+globalThis.CAEWorkingMonitors=workingMonitors;
 const journalMaintenance=globalThis.CAEJournalMaintenance.create({writers:()=>globalThis.ChatArchiveProviders.list().flatMap(d=>{const profile=globalThis.CAEProviderJobProfiles?.[d.id];if(typeof profile?.writer!=='function')return [];const writer=profile.writer();return writer&&typeof writer.journalAccounts==='function'&&typeof writer.compactJournal==='function'?[{provider:d.id,writer}]:[];}),storage:chrome.storage.local,alarms:chrome.alarms});
 const archiveJobs=globalThis.CAEArchiveJobs.create({registry:globalThis.ChatArchiveProviders,background,manual:globalThis.ChatArchiveManualJobs,library:globalThis.ChatArchiveLibraryJobs,snapshot:globalThis.CAEWorkspaceSnapshot,catalog:globalThis.CAECatalogJobs,trash:globalThis.ChatArchiveTrashJobs,store:globalThis.ChatArchiveManualStore,journal:journalMaintenance,onboarding:globalThis.ChatArchiveVaultOnboarding});
 globalThis.CAEArchiveJobHost=archiveJobs;
@@ -129,7 +137,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   };
   operation().then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code==='VAULT_BUSY'?'VAULT_BUSY':undefined}));return true;
 });
-chrome.alarms.onAlarm.addListener(a=>archiveJobs.alarm(a.name).catch(console.warn));
+chrome.alarms.onAlarm.addListener(a=>{
+ for(const port of workingMonitors.values())if(a.name===port.alarm){port.tick().catch(console.warn);return;}
+ archiveJobs.alarm(a.name).catch(console.warn);
+});
 chrome.downloads.onChanged.addListener(d=>archiveJobs.downloadChanged(d).catch(console.warn));
 let lastAccessEvent=0;
 function observeEnabledAccess(event){
@@ -166,6 +177,7 @@ const startBackground=async()=>{
   // A failed controller must not suppress recovery of the other two.
   await globalThis.ChatArchiveVaultOnboarding?.startup().catch(console.warn);
   await archiveJobs.startup();
+  for(const port of workingMonitors.values())await port.startup().catch(console.warn);
 };
 chrome.runtime.onStartup.addListener(()=>startBackground().catch(console.warn));
 chrome.runtime.onInstalled.addListener(info=>{

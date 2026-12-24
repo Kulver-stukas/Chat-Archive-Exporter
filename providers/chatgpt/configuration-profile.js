@@ -230,7 +230,18 @@ function sourceSummary(text,id){
   for(const x of Array.isArray(raw.connector_scopes)?raw.connector_scopes:[])cards.push({title:String(x.name||x.scope_id||'Connector source'),fields:[f('Connector',x.provider),f('Scope',x.scope_type),f('Last sync status',x.last_sync_status),f('Download status',x.download_status)]});
   return s('Sources',fields,{cards});
 }
-const api={providerId,accountKeys,sanitizeAccount,accountRecord,parseAccount,mergeAccount,accountModel,renderAccount,projectRecord,parseProject,mergeProject,projectModel,renderProjectRecord,workspaceModel,schedulesModel,sourceSummary};
+function liveModel(snapshot,account){
+  if(snapshot?.active_scope?.account_id!==account)throw Error('Configuration scope changed.');
+  const meta=root.ChatArchiveMeta;
+  const raw=JSON.parse(meta.renderWorkspaceConfiguration(snapshot,null));
+  const projects=(snapshot.projects||[]).map(x=>meta.normalizeProject(x)).filter(x=>x?.id).map(p=>{
+    if(p.workspace_id&&p.workspace_id!==account)throw Error('Project scope changed.');
+    return {id:p.id,name:p.name,doc:projectModel(projectRecord(p,null),account)};
+  });
+  return {projects,accountDoc:snapshot.personalization?accountModel(accountRecord(snapshot.personalization,null),account):null,
+   workspaceDoc:workspaceModel(raw,account,projects),schedulesDoc:schedulesModel(raw,account)};
+}
+const api={providerId,liveModel,accountKeys,sanitizeAccount,accountRecord,parseAccount,mergeAccount,accountModel,renderAccount,projectRecord,parseProject,mergeProject,projectModel,renderProjectRecord,workspaceModel,schedulesModel,sourceSummary};
 root.CAEConfigurationProfiles=Object.assign(root.CAEConfigurationProfiles||Object.create(null),{[providerId]:Object.freeze(api)});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

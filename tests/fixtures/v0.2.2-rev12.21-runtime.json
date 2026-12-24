@@ -1,0 +1,50 @@
+{
+  "version": "0.2.2.84",
+  "versionName": "0.2.2 rev.12.21 — Working Vault v3 integration",
+  "changes": {
+    "lib/background-monitor.js": {
+      "rev83": "bac0f83790d645c91c6fb8c6a38dcd4b5f3b03129df8236a6b448eac4183c774",
+      "candidate": "c639a8eac8c5c96e4f19be3351c87494b7f7691a0d905c6568418119352d4268"
+    },
+    "lib/background-services.js": {
+      "rev83": "966de925496d2bce5412a6884f2ccc1def227dadfe84bc5887a9712d888959ab",
+      "candidate": "d76556bebab046e8938cf9db4e19378685c06b7bcae1ffe20db2aa18913c34d8"
+    },
+    "lib/working-vault.js": {
+      "rev83": "13f38c337bfba5f6aba4f6da1977aa980cf1d7cda44597b35a612848be7391ae",
+      "candidate": "ae8d88e2a96ece8673319bec8f561d0edf1d7073b8eeb944149e1be68f82172c"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev83": "b5fc2442a4f7fc081008dd717f3719c40cff1af6f607a6dbea50e52ffcb100db",
+      "candidate": "bc6acaf148dd9114925b8f88ae5845032cfbdb8ffcc7144f0a4a631e144b828a"
+    },
+    "manifest.json": {
+      "rev83": "c2c6cefe8be38d0e790f99a367755b133d8b6e8750fa7821454577db4bbcb8b4",
+      "candidate": "ffe64f000851f3d38491446a8fdab28438de2b7e4c56d6d0e9edaf1dc5da05c5"
+    },
+    "panel.js": {
+      "rev83": "e7a84496e9f8e40d42a227404bab8b467f4aba941bfd8043826fd7190b231fb0",
+      "candidate": "32b67cfa308a0c3e52faedadea6dc71b49de75af663707a3c1b2f224406c8a54"
+    },
+    "providers/chatgpt/configuration-profile.js": {
+      "rev83": "cbc95c43e5a8895f280ef2098536d04be709959fd262c10733d4e4f5262a28f2",
+      "candidate": "34be1475ebdf26d567cba59288d7a6af00937610fd424a2b29030ee8ee78fe83"
+    },
+    "providers/chatgpt/job-profile.js": {
+      "rev83": "c778440a932dca420e35a8490e6541ecdeabc094f5debda9dd12495c691143d4",
+      "candidate": "3312f4e6bfc563a7783f6a4f1847ad531708e2dc74711efc40bd8ac60e753533"
+    },
+    "ui/provider-shell.js": {
+      "rev83": "ff8bf9cca79eb9909406ac45c3f3da625cfddaeace784853df23395ed408f35c",
+      "candidate": "8a9d8637c828c27ce8315142282386a6ae37993b03efcdb2cfc148e8f8e4f86d"
+    },
+    "ui/tools-service.js": {
+      "rev83": "340140135fe8b56bf91a428ded61a10600a72bf8a20c1d770c0570da5aa18274",
+      "candidate": "fcc0fc86e7f1d2d657833cd12baa0868c8e2a2f77249cbece3e04f8708264dc6"
+    },
+    "worker.js": {
+      "rev83": "5de8e26b88a359b563099f10240bfe86bb4f48f7d00d6802eb430cea556c5c9b",
+      "candidate": "82b1424221812928d25f37efa14273bfe46b1b4ee8a305390634532a0a593ec8"
+    }
+  }
+}

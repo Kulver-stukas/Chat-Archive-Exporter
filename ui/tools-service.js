@@ -76,13 +76,13 @@
  }
  root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,downloadBlob,downloadStatus,writerTransactions,trashCommitted,diagnosticDeadline,archiveJobDiagnostics,bindArchiveJobDiagnostics});
 
- function attachWorkingVault(provider,context){
+ function attachWorkingVault(provider,context,selectedChats){
   const parent=$('toolsDiagnostics'),store=root.ChatArchiveManualStore;
   if(!parent||!store||typeof root.showDirectoryPicker!=='function')return;
   const box=document.createElement('details');
   const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;box.append(el);return el;};
   add('summary','Working Vault v3 · test only');
-  add('p','Use a separate empty folder. Normal saves and monitoring stay on v2. Keep this view open until each command returns.');
+  add('p','Working Vault v3 is separate. Legacy Vault actions still target v2. Keep the panel open while saving a selection.');
   const buttons=[],line=add('p','No test folder selected.');
   line.setAttribute('role','status');line.style.overflowWrap='anywhere';
   let binding=null,snapshot=null,busy=false;
@@ -90,23 +90,49 @@
   function reset(){snapshot=null;choices.replaceChildren();choices.hidden=true;}
   reset();
   const same=(a,b)=>a?.verified&&b?.verified&&a.tabId===b.tabId&&a.accountId===b.accountId&&a.epoch===b.epoch;
+  const groups={
+   currentSection:['initialize','open','save','inspect','replicaReview'],
+   inventorySection:['open','selected','inventory'],
+   librarySection:['open','inspect','uploads','versions','append'],
+   configurationSection:['open','liveConfig','configHistory','collection','collectionConfig'],
+   vaultSettings:['initialize','open','collection','collectionConfig'],
+   syncSection:['open','monitorStart','monitorPause','monitorStatus'],
+   manualActivity:['monitorStatus','monitorPause']
+  };
+  const standard=new Set(Object.values(groups).flat()),mirrors=[],messages=[],handlers=new Map();
+  function report(value){line.textContent=value;for(const el of messages)el.textContent=value;}
   function control(action,label,hint){
    const button=add('button',label);button.type='button';button.title=hint;button.className='small wide';button.dataset.workingVault=action;buttons.push(button);
-   button.addEventListener('click',async()=>{
+   const invoke=async()=>{
     if(busy)return;
-    busy=true;buttons.forEach(b=>b.disabled=true);
+    busy=true;updateAvailability();
     const c=context(),temp=[];
     const keep=async h=>{const id=crypto.randomUUID();temp.push(id);await store.bind(id,h);return id;};
     try{
-     if(!c.verified||document.body.dataset.developerMode!=='on')throw Error('Verify the workspace and enable Developer mode.');
+     report(label+'…');
+     if(!c.verified)throw Error('Verify the workspace first.');
+     if(!standard.has(action)&&document.body.dataset.developerMode!=='on')throw Error('Enable Developer mode.');
+     if(['monitorStatus','monitorPause'].includes(action)){
+      const response=await chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{action,provider,account:c.accountId,tabId:c.tabId}});
+      if(!same(c,context()))throw Error('Workspace changed.');
+      if(!response?.ok)throw Error(response?.error||'Monitor unavailable.');
+      report('v3 · '+JSON.stringify(response.result));return;
+     }
      const fresh=['initialize','open'].includes(action);
      if(!fresh&&!same(binding?.context,c))throw Error('Open the test folder for this workspace.');
      let dir=binding?.dir,file,placement;
      if(fresh){
-      binding=null;reset();
       dir=await root.showDirectoryPicker({mode:'readwrite',id:'cae-working-v3'});
-      if(action==='initialize'&&!root.confirm('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?'))return;
+      if(action==='initialize'&&!root.confirm('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?')){report('Initialization cancelled.');return;}
      }
+     if(action==='selected'){
+      const ids=Array.from(selectedChats());
+      if(!ids.length||ids.length>30)throw Error('Select 1–30 available chats.');
+      if(!root.confirm('Save '+ids.length+' selected paths to v3 in '+dir.name+'? Attachments are acquired separately.')){report('Cancelled.');return;}
+      placement={ids};
+     }
+     if(action==='monitorStart'&&!root.confirm('Update chats already saved to '+dir.name+' in the background? Existing v2 subscriptions are separate.')){report('Cancelled.');return;}
+     if(action==='liveConfig'&&!root.confirm('Read current settings and project instructions from this provider and save a partial snapshot to '+dir.name+'?')){report('Cancelled.');return;}
      if(action==='previewRebuild'){
       binding.preview=null;
       binding.source=await root.showDirectoryPicker({mode:'read',id:'cae-v2-source'});
@@ -146,7 +172,7 @@
       placement={token:p.token,cursor:p.cursor};
      }
      if(action==='saveConfiguration'&&!root.confirm('Save a partial copy of indexed configuration, including personal and project instructions, to this test v3?'))return;
-     if(action==='collectionConfig'&&!root.confirm('Include private instructions in readable files? Previously written copies remain in this folder.'))return;
+     if(action==='collectionConfig'&&!root.confirm('Include private instructions in readable files? Previously written copies remain in this folder.')){report('Cancelled.');return;}
      if(['collection','collectionConfig'].includes(action))file=await keep(await root.showDirectoryPicker({mode:'readwrite',id:'cae-collection'}));
      if(action==='readable'){
       if(!snapshot)throw Error('Inspect a saved path first.');
@@ -189,7 +215,7 @@
      if(action==='previewRebuild'){binding.preview=r;binding.output=null;}
      if(['reconcile','preserve'].includes(action))binding.preview[action]=r.cursor;
      if(['rebuild','defer'].includes(action))binding.preview.cursor=r.cursor;
-     if(fresh)binding={dir,context:c,rootId:r.rootId};
+     if(fresh){reset();binding={dir,context:c,rootId:r.rootId};}
      if(action==='inspect'&&r.state==='verified'){
       snapshot=r;
       const option=(text,entry)=>{const o=new Option(text);o.entry=entry;choices.add(o);};
@@ -202,9 +228,18 @@
       (items?' · '+items.length+' messages, '+resources.length+' available representations.':'');
     }catch(e){if(action==='rebuild'&&binding?.preview)binding.preview.needsRefresh=true;
      line.textContent=e.name==='AbortError'?'Cancelled.':e.message+(action==='rebuild'?' Preview again before continuing.':'');}
-    finally{await Promise.allSettled(temp.map(id=>store.clearPayload(id)));busy=false;updateAvailability();}
-   });
+    finally{
+     try{await Promise.allSettled(temp.map(async id=>store.clearPayload(id)));}
+     finally{busy=false;updateAvailability();report(line.textContent);}
+    }
+   };
+   handlers.set(action,invoke);button.addEventListener('click',invoke);
   }
+  control('selected','Save selected chats to v3','Save up to 30 provider paths. Keep this panel open. Repeat after interruption.');
+  control('liveConfig','Save live configuration','Read the provider directly. No saved v2 configuration required.');
+  control('monitorStart','Start v3 updates','Update only conversations already saved in the selected v3.');
+  control('monitorPause','Pause v3 updates','Pause the v3 subscription for this account, retaining pending work.');
+  control('monitorStatus','Check v3 updates','Inspect the independent v3 subscription for this account.');
   control('initialize','Initialize empty folder','Create an isolated v3 marker in a new, empty test directory.');
   control('open','Open existing v3','Verify a previously initialized test directory without changing the normal Vault.');
   control('save','Save current path','Queue a verified capture of the open conversation in the test folder.');
@@ -216,7 +251,7 @@
    control('readable',title,'Render the inspected revision to a separate folder. Existing edits require review.');
    buttons.at(-1).dataset.format=format;
   }
-  control('saveConfiguration','Save configuration to v3','Copy verified saved settings, including private instructions. Unchanged content keeps its revision.');
+  control('saveConfiguration','Copy indexed v2 configuration to v3','Copy verified saved settings, including private instructions. Unchanged content keeps its revision.');
   control('configHistory','Configuration history','Verify up to ten recent v3 configuration revisions and show their save times.');
   control('collectionConfig','Build collection with configuration','Include the latest saved v3 configuration in offline HTML and Markdown. Earlier files remain.');
   control('collection','Build collection','Choose a separate folder for main.html, Markdown, HTML and verified attachments of current saved paths. Older outputs remain.');
@@ -232,24 +267,46 @@
   control('inventory','Check generations / continue','Verify a bounded batch of generations. Repeat until complete.');
   control('review','Review retention','Read local job pins and dependencies. No deletion or compaction.');
   control('restore','Restore exact generation','Select a backup named with its revision and .csd.json. Only existing matching receipts authorize repair.');
+  // One dispatcher and one binding for the whole panel, including Developer Tools.
+  for(const [section,actions] of Object.entries(groups)){
+   const host=$(section);if(!host?.append||!selectedChats)continue;
+   const area=document.createElement('details'),heading=document.createElement('summary'),message=document.createElement('p');
+   heading.textContent='Working Vault v3';message.className='hint';message.setAttribute('role','status');
+   area.append(heading,message);messages.push(message);
+   for(const action of actions){
+    const original=buttons.find(b=>b.dataset.workingVault===action);
+    if(action==='append')area.append(choices);
+    const view=document.createElement('button');
+    view.type='button';view.className='small wide';view.title=original.title;view.textContent=original.textContent;
+    view.dataset.v3Action=action;view.addEventListener('click',handlers.get(action));
+    area.append(view);mirrors.push({view,original});
+   }
+   host.append(area);
+  }
+  if(choices.parentElement!==box){
+   const extra=buttons.find(b=>b.dataset.workingVault==='append');
+   if(extra)extra.hidden=true;
+  }
   function updateAvailability(){
    const ready=binding&&same(binding.context,context());
    if(binding&&!ready&&!busy){binding=null;reset();line.textContent='Workspace changed. Open the corresponding v3 folder.';}
-   for(const b of buttons)b.disabled=busy||(!ready&&!['initialize','open'].includes(b.dataset.workingVault));
+   for(const b of buttons)b.disabled=busy||(!ready&&!['initialize','open','monitorPause','monitorStatus'].includes(b.dataset.workingVault));
    if(!ready&&!binding&&line.textContent==='No test folder selected.')line.textContent='Initialize an empty folder or open an existing v3 first.';
+   for(const {view,original} of mirrors)view.disabled=original.disabled;
+   report(line.textContent);
   }
   box.addEventListener('toggle',updateAvailability);
   updateAvailability();
   parent.append(box);return updateAvailability;
  }
- function attach({descriptor,context,read,status,readCurrent=null,capabilityServices={}}){
+ function attach({descriptor,context,read,status,selectedChats,readCurrent=null,capabilityServices={}}){
   const history=attachHistory({descriptor,context,status}),journal=root.CAEUIJournalMaintenance?.attach({descriptor,context,status});
   const toggle=$('developerMode');if(!toggle)return;
   apply(false);let changing=false;chrome.storage.local.get(KEY).then(v=>{if(!changing)apply(v[KEY]===true);}).catch(()=>{});
   toggle.addEventListener('change',async()=>{changing=true;const value=toggle.checked;toggle.disabled=true;try{await chrome.storage.local.set({[KEY]:value});apply(value);}catch{apply(!value);status('Developer mode preference could not be saved.');}finally{toggle.disabled=false;changing=false;}});
   chrome.storage.onChanged?.addListener((changes,area)=>{if(area==='local'&&Object.hasOwn(changes,KEY))apply(changes[KEY].newValue===true);});
   const provider=descriptor.id;
-  const syncWorking=attachWorkingVault(provider,context);
+  const syncWorking=attachWorkingVault(provider,context,selectedChats);
   async function collect(detail){const local=context();const report={schema:'cae.support-report.v1',extensionVersion:chrome.runtime.getManifest().version,provider,capabilities:descriptor.capabilities,exportedAt:new Date().toISOString(),workspaceVerified:local.verified===true,online:navigator.onLine!==false,connectionCode:safeCode(local.connectionCode),bridgeConnected:local.connected===true,vaultBound:local.vaultBound===true,vaultPermission:['granted','prompt','denied'].includes(local.permission)?local.permission:'N/A',monitoring:typeof local.monitoring==='boolean'?local.monitoring:null,diagnosticsAvailable:false};
    const current=()=>{const c=context();return c.accountId===local.accountId&&c.epoch===local.epoch&&c.tabId===local.tabId&&c.verified===local.verified;};
    report.capabilityContract={schema:'cae.capability-report.v1',provider,declaration:descriptor.capabilityDeclaration,effective:null,scope_verified:false,query_error:local.verified?'CAPABILITY_QUERY_UNAVAILABLE':'WORKSPACE_UNVERIFIED'};

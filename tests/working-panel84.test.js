@@ -1,0 +1,48 @@
+// Node 24, run from the checkout root. Mock DOM and Worker only.
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const src=fs.readFileSync('ui/tools-service.js','utf8').replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})');
+(async()=>{
+for(const provider of ['chatgpt','claude']){
+ const nodes=[],requests=[],pickers=[],handles=new Map();
+ const document={getElementById:()=>({append(){}}),body:{dataset:{developerMode:'on'}},createElement:tag=>{
+  const e={tag,style:{},dataset:{},setAttribute(){},append(){},replaceChildren(){},addEventListener(k,v){this[k]=v;}};
+  nodes.push(e);return e;
+ }};
+ const ctx={document,crypto,confirm:()=>true,ChatArchiveManualStore:{bind:(id,h)=>handles.set(id,h),clearPayload:id=>handles.delete(id)},
+  showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id};},
+  chrome:{runtime:{sendMessage:async({options:o})=>{
+   requests.push({...o,folder:handles.get(o.file)?.name});
+   if(o.action==='rebuild'||o.action==='collectionConfig')return {ok:false,error:'fixture failure'};
+   return {ok:true,result:{rootId:'root',token:'preview',eligible:6,cursor:o.action==='previewRebuild'?2:3}};
+  }}}};
+ vm.runInNewContext(src,ctx);
+ const c={verified:true,accountId:'test',epoch:1,tabId:1};
+ const update=ctx.CAEProviderTools.attachWorkingVault(provider,()=>({...c}),()=>['fixture-chat']);
+ const trigger=async action=>{
+  const b=nodes.find(e=>e.dataset.v3Action===action);
+  assert(b&&!b.disabled,action);await b.click();
+ };
+ document.body.dataset.developerMode='off';
+ await trigger('open');await trigger('selected');
+ assert.equal(requests.at(-1).ids[0],'fixture-chat');
+ await trigger('liveConfig');assert.equal(requests.at(-1).action,'liveConfig');
+ await trigger('monitorStatus');assert.equal(requests.at(-1).action,'monitorStatus');
+ document.body.dataset.developerMode='on';
+ const click=async(action,sends=true)=>{
+  const button=nodes.find(e=>e.dataset.workingVault===action);
+  assert(!button.disabled);const n=requests.length;await button.click();
+  assert.equal(requests.length,n+Number(sends),action);assert.equal(handles.size,0);
+  if(sends)assert.equal(requests.at(-1).action,action);
+ };
+ await trigger('collectionConfig');await trigger('initialize');
+ assert.equal(requests.at(-1).action,'initialize');
+ await click('open');await click('previewRebuild');await click('rebuild');await click('rebuild',false);await click('defer',false);
+ await click('reconcile');await click('preserve');await click('resetPass');await click('reconcile');await click('preserve');await click('rebuild');
+ assert.equal(requests.at(-1).cursor,0);
+ for(const o of requests.slice(-3)){assert.equal(o.folder,'cae-v2-source');assert.equal(o.token,'preview');assert.equal(o.cursor,0);}
+ assert.equal(pickers.filter(x=>x==='cae-v2-source').length,1);
+ c.epoch++;update();assert(nodes.find(e=>e.dataset.workingVault==='resetPass').disabled);
+ console.log('PASS simulated preview, failed rebuild, reset, preserve, epoch change',provider);
+}
+})().catch(e=>{console.error(e);process.exitCode=1;});

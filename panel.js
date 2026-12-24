@@ -2708,6 +2708,7 @@ function startLegacyPanel() {
     return {chat,workspace:state.scope.display,workspaceId:bound.accountId,verify};
   }
   historyUI=globalThis.CAEProviderTools?.attach({descriptor:legacyDescriptor,status,readCurrent:readCurrentCSD,
+    selectedChats:()=>{if(!selectionReady()||state.busy||state.selectedProjects.size)throw Error('Select available chats only.');return U.verifiedSelection(state.selected,eligibleChatIds());},
     capabilityServices:{reconciliation:{review:reviewReconciliation,refresh:refreshReviewedChats}},
     context:()=>({verified:providers.verified(state.scope)&&!state.currentContextPending,connected:!!state.port,vaultBound:!!state.directory,permission:state.vaultPermission,connectionCode:state.lastConnectionCode,monitoring:state.syncLoaded?!!state.sync?.enabled:null,accountId:state.scope?.accountId,tabId:state.tab?.id,epoch:contextGeneration}),
     read:async b=>{if(!b.connected)throw Error('Provider disconnected.');const result=await call('CAE_PROVIDER_DIAGNOSTICS',{expectedAccountId:b.accountId},null,30000);if(contextGeneration!==b.epoch||state.tab?.id!==b.tabId||!providers.verified(state.scope,b.accountId)||state.currentContextPending)throw Error('Workspace changed.');return result;}});
