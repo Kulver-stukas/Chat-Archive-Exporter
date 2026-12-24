@@ -145,13 +145,17 @@ try:
         const run=(action,x={})=>W.run({...o,action,...x});
         await S.bind(handle,dir);
         await chrome.storage.local.set({[key]:false});
-        await run('initialize').then(()=>assert(false),e=>assert(e.message.includes('Developer mode')));
-        await chrome.storage.local.set({[key]:true});
+        // .84 allows ordinary v3 creation and capture in the shared panel.
+        // Administrative recovery, local revision handling and legacy access stay gated.
+        for(const action of ['restore','previewRebuild','resetPass','readable']){
+          await run(action).then(()=>assert(false,'Ungated '+action),e=>assert(e.message.includes('Developer mode')));
+        }
         o.rootId=(await run('initialize')).rootId;
         assert((await run('open')).rootId===o.rootId);
         assert((await run('save')).state==='queued');
         const port=await runtime.bind(id,access(provider,dir)),base=await port.publish(record);
         const snap=await run('inspect');assert(snap.state==='verified'&&snap.revision===base.revision);
+        await chrome.storage.local.set({[key]:true});
         const dest=await topDir.getDirectoryHandle('view-'+provider,{create:true});
         await S.bind(file,dest);
         for(const format of ['md','html']){
