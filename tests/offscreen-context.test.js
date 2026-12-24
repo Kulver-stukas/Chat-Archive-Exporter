@@ -27,6 +27,12 @@ const base=path.resolve(__dirname,'..'),source=p=>fs.readFileSync(path.join(base
   w.CAEProviderStorageProfiles={fixture:{writer:()=>({permissionState:V.permissionState,restoreWorkspaceDirectory:async id=>{assert.equal(id,'account-one');return alternate;},registeredWorkspace:async()=>null})}};
   vm.runInNewContext(source('offscreen.js'),w);
   const call=msg=>new Promise(resolve=>assert.equal(handler({target:'cae-vault-context',...msg},{id:'self'},resolve),true));
+  w.ChatArchiveManualStore={validId:v=>v==='test-handle',directory:async()=>({...r1,kind:'directory'})};
+  const hold=monitorHandle=>call({type:'CAE_VAULT_CONTEXT_CHECK',accountId:'account-one',monitorHandle});
+  assert.equal((await hold('test-handle')).result.retained,true);
+  assert.equal((await call({type:'CAE_VAULT_CONTEXT_RECONCILE',accountIds:[]})).result.retainedCount,1);
+  assert.equal((await hold(null)).result.retainedCount,0);
+  assert.equal(restores+reads,0);
   const ck=(id,refresh=false)=>call({type:'CAE_VAULT_CONTEXT_CHECK',accountId:id,refresh});
   assert.equal((await ck('account-one')).result.retained,true);
   assert.equal(restores,1);assert.equal(reads,1);

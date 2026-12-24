@@ -70,6 +70,20 @@
 
   async function handle(msg) {
     const provider=msg.provider??'chatgpt';writer(provider);
+    // A v3 holder only samples the enrolled handle. It cannot open a v2 index.
+    if(msg.type==='CAE_VAULT_CONTEXT_CHECK'&&Object.hasOwn(msg,'monitorHandle')){
+      if(!validScope(provider,msg.accountId))throw new TypeError('Invalid workspace ID.');
+      const scope=JSON.stringify([provider,msg.accountId,'working-v3']);
+      retained.delete(scope);
+      const store=globalThis.ChatArchiveManualStore,h=msg.monitorHandle;
+      if(h===null)return {permission:'released',retained:false,retainedCount:retained.size};
+      if(!store.validId(h)||retained.size>=100)throw Error('Invalid monitor handle.');
+      const dir=await store.directory(h);
+      if(dir?.kind!=='directory')return {permission:'no_handle',retained:false};
+      const result=await writer(provider).permissionState(dir);
+      if(result.state==='granted')retained.set(scope,{dir});
+      return {permission:result.state,retained:retained.has(scope),holderInstance:instance,retainedCount:retained.size};
+    }
     if (msg.type === 'CAE_VAULT_CONTEXT_CHECK') return check(msg.accountId, !!msg.refresh,provider);
     if (msg.type === 'CAE_VAULT_CONTEXT_RELEASE') {
       if (!validScope(provider,msg.accountId)) throw new TypeError('Invalid workspace ID.');
@@ -80,7 +94,7 @@
       if (!Array.isArray(msg.accountIds) || msg.accountIds.length>100 || !msg.accountIds.every(id=>validScope(provider,id)))
         throw new TypeError('Invalid enabled workspace list.');
       const ids = new Set(msg.accountIds);
-      for (const scope of retained.keys()){const [p,a]=JSON.parse(scope);if(p===provider&&!ids.has(a))retained.delete(scope); }
+      for (const scope of retained.keys()){const [p,a,kind]=JSON.parse(scope);if(!kind&&p===provider&&!ids.has(a))retained.delete(scope); }
       const results=[];
       for (const id of ids) results.push(await check(id,false,provider));
       return {results, holderInstance:instance, retainedCount:retained.size};

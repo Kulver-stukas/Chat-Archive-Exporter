@@ -1,5 +1,14 @@
 # CAE delivery plan through 0.3.2
 
+## 0.2.2.86 · rev.12.23 · Vault connectivity and monitored capture
+
+QA-0052 on .85 recorded 10 pass, 5 partial, 5 failed and 24 untested. Edge verified 11 Claude placements over 7 bodies and two ChatGPT uploads without changing conversation revisions. Configuration and offline output passed there. Hidden Chats controls, blocked Claude injection and an uncommitted ChatGPT background update prevent Standalone. The specific live pin and selection mismatches remain unconfirmed.
+
+- [x] #74 Move selected capture to allSection, test real layout and CSS, bound bridge recovery and UI waits. Compare pins field by field and verify the directory. Scope resident handles to enabled monitors. Rescan unmaterialized selection mismatches, protect staged checkpoints.
+- [ ] #73 QA-0053 and RES-0030 on Chrome and Edge, ChatGPT and Claude. Require Current, Chats, independent file verification, Configuration, Readable, actual background revision and exclusion. Recheck delayed replies and closing the panel. Carry forward Claude Frame and #72 v2 evidence.
+- [ ] HUM-0012. Require restart, refusal, recovery and no writes to replacement roots. Verify isolated Drive before production sync and repair on disposable copies before public release.
+- [ ] #71 Only then evaluate 1.2.2.84 Standalone with v3 only, fresh folders, no migration. Keep v2 in .86. Gemini/Grok remain separate manual experiments. No Store submission here.
+
 ## 0.2.2.85 · rev.12.22 · Vault access and batch recovery
 
 This supersedes the direct .84 to Standalone transition. QA-0051 recorded 8 pass, 2 partial, 2 failed, 7 blocked and 25 untested. The missing-configuration preflight wrote zero files. Browser confirmation suppression blocked selected capture, direct configuration and monitoring. Claude wrote ten placements and six blobs with zero reported gaps, but the panel did not settle. The exact stalled stage remains unknown.

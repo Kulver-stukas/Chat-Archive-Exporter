@@ -11,7 +11,7 @@ for(const provider of ['chatgpt','claude']){
  }};
  let allow=true;
  const pins=new Map();
- const ctx={document,crypto,confirm:()=>assert.fail('native dialog'),CAEUIVaultDialog:{ask:async(t,m,perform)=>allow?perform():null},
+ const ctx={document,crypto,setTimeout,clearTimeout,confirm:()=>assert.fail('native dialog'),CAEUIVaultDialog:{ask:async(t,m,perform)=>allow?perform():null},
   ChatArchiveManualStore:{workingFolders:async(p,a,v)=>v===undefined?pins.get(p+a):pins.set(p+a,v),bind:(id,h)=>handles.set(id,h),clearPayload:id=>handles.delete(id)},
   showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id,kind:"directory",queryPermission:async()=>"granted"};},
   chrome:{runtime:{sendMessage:async({options:o})=>{

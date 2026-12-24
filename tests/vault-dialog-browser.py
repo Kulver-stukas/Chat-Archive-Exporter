@@ -143,7 +143,7 @@ with sync_playwright() as p:
     # Exercise the real panel dispatcher with native confirmations disabled.
     # Only permission/picker, IndexedDB and worker responses are simulated.
     ui=browser.new_page(viewport={'width':360,'height':720})
-    ui.set_content('<section id="currentSection"></section><section id="configurationSection"></section><section id="inventorySection"></section><section id="syncSection"></section><div hidden id="toolsDiagnostics"></div>')
+    ui.set_content('<section id="currentSection"></section><section id="configurationSection"></section><section id="allSection"></section><section id="syncSection"></section><div hidden id="toolsDiagnostics"></div>')
     ui.add_script_tag(content=(root/'contracts/ui-strings.js').read_text())
     ui.add_script_tag(content=source)
     ui.add_script_tag(content=(root/'ui/tools-service.js').read_text().replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})'))
@@ -182,7 +182,7 @@ with sync_playwright() as p:
     ui.wait_for_function("document.querySelector('#currentSection p').textContent==='Configuration missing'", timeout=5000)
     act('currentSection','initialize')
     approve()
-    act('inventorySection','selected')
+    act('allSection','selected')
     approve()
     act('configurationSection','liveConfig')
     approve()
@@ -193,10 +193,33 @@ with sync_playwright() as p:
     act('currentSection','reconnect')
     assert ui.evaluate("sent.join(',')")== 'initialize,collectionConfig,initialize,selected,liveConfig,monitorStart,collection,collection,open'
     assert ui.evaluate('picks')==5
-    act('inventorySection','selected')
+    act('allSection','selected')
     ui.evaluate('epoch++')
     approve()
     assert ui.evaluate('sent.length')==9
+    # Render the shipping layout, CSS and navigation instead of relying on
+    # synthetic sections alone. Test both provider mounts at panel size.
+    import re
+    for provider in ('chatgpt','claude'):
+        layout=browser.new_page(viewport={'width':360,'height':650})
+        html=re.sub(r'<script\b.*?</script>|<link[^>]*>', '', (root/'panel.html').read_text(),flags=re.S)
+        layout.set_content(html)
+        layout.add_style_tag(content=(root/'styles.css').read_text())
+        layout.add_script_tag(content=(root/'ui/archive-views.js').read_text())
+        layout.add_script_tag(content=(root/'ui/tools-service.js').read_text().replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})'))
+        layout.evaluate('''provider=>{
+          window.ChatArchiveManualStore={workingFolders:async()=>null};
+          window.showDirectoryPicker=()=>{throw Error('Unexpected picker')};
+          CAEProviderTools.attachWorkingVault(provider,()=>({verified:true,epoch:1,accountId:'qa',tabId:7}),()=>[]);
+          CAEArchiveViews.mainView('panel','export','all');
+        }''',provider)
+        chosen=layout.locator('#allSection [data-v3-action=selected]')
+        assert chosen.count()==1
+        chosen.locator('..').locator('summary').click(timeout=5000)
+        assert chosen.is_visible() and chosen.is_disabled()
+        layout.evaluate("CAEArchiveViews.mainView('panel','export','library')")
+        assert chosen.is_hidden()
+        layout.close()
     ui.close()
     browser.close()
 print('Vault dialog: PASS (cancel, Escape, delayed confirmation/activation, abort, denied, stale, duplicate, disconnect, Enrollment projection)')

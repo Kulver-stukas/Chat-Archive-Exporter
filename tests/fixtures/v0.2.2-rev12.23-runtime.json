@@ -1,0 +1,50 @@
+{
+  "version": "0.2.2.86",
+  "versionName": "0.2.2 rev.12.23 — Vault connectivity and monitored capture",
+  "changes": {
+    "lib/background-monitor.js": {
+      "rev85": "c639a8eac8c5c96e4f19be3351c87494b7f7691a0d905c6568418119352d4268",
+      "candidate": "c8b9853f698a8bc82c043e443ab6dbed56f14228748d4be777cfdd903d9d6f2c"
+    },
+    "lib/background-services.js": {
+      "rev85": "d76556bebab046e8938cf9db4e19378685c06b7bcae1ffe20db2aa18913c34d8",
+      "candidate": "37439bf1bc5bacd50c8936d2c4fbe087f626e710eeb18238ce0f90c3e6448508"
+    },
+    "lib/job-transport.js": {
+      "rev85": "a012f7fe9c8f5c98a8d2b353ff160a673f958eb7f267aa9a0e47661b41d4f866",
+      "candidate": "cc634992e6d651e57712d055f09d4869f7db8ecbd887ebcd026b233be9afd7bf"
+    },
+    "lib/manual-store.js": {
+      "rev85": "8976cd1b077745dbbd172780061fd24a49cc157c7f89a66769a292c7649253e4",
+      "candidate": "7d5e4eec6098cc14ec587d759a6e032dd105850d30a2e3a292a576908f63ec57"
+    },
+    "lib/tab-bootstrap.js": {
+      "rev85": "8f6628da31526804d56953e23a2200de7bc4c9518fd05484e9d0d1523e20a886",
+      "candidate": "41279f02ba9674652144a0228140750fab861cdda324cf8a6e813f4be0b8dbe8"
+    },
+    "lib/vault-context.js": {
+      "rev85": "3c4f84b21b0a12070a8971bc43633fbc822091d7db04e44958fa6353e9be2334",
+      "candidate": "522fa2332eead5c3d313c2eb134fe7a3a60b0ecf5ac6f3c8851b94cfc742afe8"
+    },
+    "lib/vault-v3-runtime.js": {
+      "rev85": "3fd8041d73ea922174fdf93bd115045173c026a1072bce7923d2ded58b939cb2",
+      "candidate": "959c8e7ea94971f89eb5dd241c3ee7386ea911f987fb11bedc8ede58f875d383"
+    },
+    "lib/working-vault.js": {
+      "rev85": "9f3abcb8d438524f7773f62579d01e8b236f1c65d7d623368427d866bce55913",
+      "candidate": "fafbbe2b4e33b8eab348e30c25faf9b18e0d2fe0020b30e404c4f71ae911f86b"
+    },
+    "manifest.json": {
+      "rev85": "a6689ec6c9059843ece91261452df80cc7e448c838a3f7b0f4d9adfea30591b2",
+      "candidate": "6d80ab54127d203bb1ce4ca5037f340295190948195dc9c4123bfd0cbb349d2d"
+    },
+    "offscreen.js": {
+      "rev85": "790440a8b6cc6be045c2c6c660a5e20d1c5aa419ee0016de0ab14865ec3f21a0",
+      "candidate": "4c7ca91d0995b1107f72deb467eb33e4546caadb6053aaac1bb194dd40ba979f"
+    },
+    "ui/tools-service.js": {
+      "rev85": "da95a4e44ba02c9964a7e9dc669af9bd2b5f62f99b8d8e66a09425ece0785d09",
+      "candidate": "619fd7d546f8a82f1f18b32c196972f90f7056538dd1fdf95f65776d8ef803cb"
+    }
+  }
+}

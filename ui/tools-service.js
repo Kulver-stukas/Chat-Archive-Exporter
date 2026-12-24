@@ -92,7 +92,7 @@
   const same=(a,b)=>a?.verified&&b?.verified&&a.tabId===b.tabId&&a.accountId===b.accountId&&a.epoch===b.epoch;
   const groups={
    currentSection:['initialize','open','reconnect','save','inspect','replicaReview'],
-   inventorySection:['open','reconnect','selected','inventory'],
+   allSection:['open','reconnect','selected','inventory'],
    librarySection:['open','reconnect','batchStatus','inspect','uploads','versions','append'],
    configurationSection:['open','reconnect','liveConfig','configHistory','collection','collectionConfig'],
    vaultSettings:['initialize','open','reconnect','forget','changeOutput','collection','collectionConfig'],
@@ -107,7 +107,8 @@
   });
   function control(action,label,hint){
    const button=add('button',label);button.type='button';button.title=hint;button.className='small wide';button.dataset.workingVault=action;buttons.push(button);
-   const invoke=async()=>{
+   const invoke=async(event)=>{
+    const automatic=event==='restoreGranted';
     if(busy)return;
     busy=true;updateAvailability();
     const c=context(),temp=[];
@@ -143,7 +144,7 @@
       report('Last workspace batch · '+JSON.stringify(reply?.progress||{state:'unknown'}));return;
      }
      if(['monitorStatus','monitorPause'].includes(action)){
-      const response=await chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{action,provider,account:c.accountId,tabId:c.tabId}});
+      const response=await timed(chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{action,provider,account:c.accountId,tabId:c.tabId}}),45000,'Monitor reply delayed. Check status before retrying.');
       if(!same(c,context()))throw Error('Workspace changed.');
       if(!response?.ok)throw Error(response?.error||'Monitor unavailable.');
       report('v3 · '+JSON.stringify(response.result));return;
@@ -157,8 +158,12 @@
      }
      if(action==='reconnect'){
       saved=await store.workingFolders(provider,c.accountId);
+      if(automatic){
+       if(!saved?.dir||!saved.rootId){report('Initialize an empty folder or open an existing v3 first.');return;}
+       if(await saved.dir.queryPermission({mode:'readwrite'})!=='granted'){report('Permission required. Use Reconnect saved v3.');return;}
+      }
       if(!saved?.dir||!saved.rootId)throw Error('No saved folder here. Use Open existing v3.');
-      dir=saved.dir;await permit(dir);
+      dir=saved.dir;if(!automatic)await permit(dir);
      }else if(fresh){
       dir=await root.showDirectoryPicker({mode:'readwrite',id:'cae-working-v3'});
       if(action==='initialize'&&!await ask('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?')){report('Initialization cancelled.');return;}
@@ -250,7 +255,14 @@
       provider,account:c.accountId,tabId:c.tabId,action:action==='reconnect'?'open':action,handle,file,
       rootId:fresh?saved?.rootId:binding?.rootId,operationId,...placement}});
      let response;
-     if(!batch)response=await request;
+     if(!batch){
+      // An expired UI wait cannot cancel a running writer or revoke its handles.
+      const owned=temp.splice(0);
+      const clear=()=>{void Promise.allSettled(owned.map(async id=>store.clearPayload(id)));};
+      request.then(clear,clear);
+      const limit=['inspect','open','reconnect','initialize'].includes(action)?60000:180000;
+      response=await timed(request,limit,'No final reply for '+label+'. Check Monitor and disk before retrying. The operation may still complete.');
+     }
      else{
       // The Worker owns the temporary batch handle until settlement.
       temp.splice(temp.indexOf(handle),1);
@@ -359,6 +371,10 @@
     view.dataset.v3Action=action;view.addEventListener('click',handlers.get(action));
     area.append(view);mirrors.push({view,original});
    }
+   area.addEventListener('toggle',()=>{
+    if(area.open&&!busy&&!binding&&context()?.verified&&area.querySelector?.('[data-v3-action="reconnect"]'))
+     void handlers.get('reconnect')('restoreGranted');
+   });
    host.append(area);
   }
   if(choices.parentElement!==box){

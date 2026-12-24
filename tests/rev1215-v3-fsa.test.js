@@ -291,7 +291,7 @@ const {assert,V,A,C,R,F,RF,fixtures,capture,writer,access,target,runtime,newDir,
    capture:async(s,d,i,check,accepted)=>{const rt=failReceipt?realRuntime.create({fault:stage=>{if(stage==='after_receipt'){failReceipt=false;throw Error('polling receipt interruption');}}}):runtime();const r=await rt.executeMonitorCapture(s,d,ac.writer,i,async()=>{fetches++;return record.artifact;},{check,accepted});if(failQueueAck){failQueueAck=false;throw Error('interrupted queue acknowledgement');}return r;},
    drainCapture:async(s,d,i,check)=>{const r=await runtime().drainMonitorCapture(s,d,ac.writer,i,check);if(failQueueAck){failQueueAck=false;throw Error('interrupted queue acknowledgement');}return r;}};
   const boot=()=>M.create({id:provider,io,capabilities:{monitoring:'polling_beta'},now:()=>t});let monitor=boot();
-  await monitor.enableTyped(config,dir);await monitor.tick();let s=await monitor.inspectCached(id.workspaceId);assert.equal(s.status,'waiting');assert.equal(fetches,1);assert.equal(scans,1);const staged=await store.loadMonitorTyped(handle);assert(staged.stage);assert.equal(staged.ack,null);
+  await monitor.enableTyped(config,dir);await monitor.tick();let s=await monitor.inspectCached(id.workspaceId);assert.equal(s.status,'waiting');assert.equal(fetches,1);assert.equal(scans,1);const staged=await store.loadMonitorTyped(handle);assert(staged.stage);assert.equal(staged.ack,null);await assert.rejects(store.discardEmptyMonitor(handle,staged.intent.operationId));
   const other=newDir();await F.initialize(access(provider,other),id);await store.bind(handle,other);t=s.retryAt+1;monitor=boot();await monitor.startup();await monitor.tick();s=await monitor.inspectCached(id.workspaceId);assert.equal(s.lastCode,'V3_ROOT_CHANGED');assert.equal(fetches,1);assert.equal(scans,1);assert.equal((await (await runtime().bind(id,access(provider,other))).read(id)).state,'missing');
   s=await monitor.pause(config);assert(!s.enabled);assert.equal(s.localDrain.state,'blocked');assert.equal(s.localDrain.code,'V3_ROOT_CHANGED');assert.equal(s.queue,1);assert.equal(fetches,1);assert.equal(scans,1);assert((await store.loadMonitorTyped(handle)).stage);
   await store.bind(handle,dir);s=await monitor.pause(config);assert(!s.enabled);assert.equal(s.localDrain.state,'blocked');assert((await store.loadMonitorTyped(handle)).ack);assert.equal(s.queue,1);
@@ -299,6 +299,14 @@ const {assert,V,A,C,R,F,RF,fixtures,capture,writer,access,target,runtime,newDir,
   s=provider==='claude'?await monitor.enableTyped({...config,enrollment:'tracked'},dir):await monitor.pause(config);assert.equal(s.enabled,provider==='claude');assert.equal(s.localDrain.state,'complete');assert.equal(s.localDrain.handled,1);assert.equal(s.queue,0);assert.equal(s.counts.recovered,1);assert.equal(fetches,1);assert.equal(scans,1);assert.equal(await store.loadMonitorTyped(handle),null);
   await assert.rejects(monitor.enable(config),e=>e.code==='INVALID_STORAGE_CONTRACT');
   const empty={...config,account:id.workspaceId,dialogue_backend:'vault-v3-fsa',handle,typed_binding:pin,captureCheckpoint:{operationId:crypto.randomUUID(),item,accepted:false}};
+  // An inventory mismatch cannot discard a staged record or retry a stale intent indefinitely.
+  const wrongTitle={...item,title:'Outdated listing'};
+  const stale={...empty,captureCheckpoint:{...empty.captureCheckpoint,item:wrongTitle}};
+  await assert.rejects(runtime().executeMonitorCapture(stale,dir,ac.writer,wrongTitle,async()=>record.artifact,
+    {check:()=>{},accepted:async()=>{}}),e=>e.selectionReason==='TITLE'&&e.unstagedOperation===stale.captureCheckpoint.operationId);
+  await assert.rejects(store.discardEmptyMonitor(handle,crypto.randomUUID()));
+  assert.equal(await store.discardEmptyMonitor(handle,stale.captureCheckpoint.operationId),true);
+  assert.equal(await store.discardEmptyMonitor(handle,stale.captureCheckpoint.operationId),false);
   const noStage=await runtime().drainMonitorCapture(empty,dir,ac.writer,item,()=>{});assert.equal(noStage.status,'retained');assert.equal(await store.loadMonitorTyped(handle),null,'stop cannot admit new capture');
   const port=await runtime().bind(id,ac),rows=await port.enumerate('cae.conversation');assert.equal(rows.length,1);assert.equal(rows[0].record.integrity.recordSha256,record.integrity.recordSha256);
   const boundMonitor={...config,account:id.workspaceId,dialogue_backend:'vault-v3-fsa',handle,typed_binding:pin};

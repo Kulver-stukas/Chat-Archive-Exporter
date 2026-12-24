@@ -1,3 +1,9 @@
+## 0.2.2.86 · rev.12.23 · Vault connectivity and monitored capture
+
+QA-0052 on .85 recorded 10 pass, 5 partial, 5 failed and 24 untested. Edge verified 11 Claude placements over 7 bodies and two ChatGPT uploads without changing conversation revisions. Configuration and offline output passed there. Hidden Chats controls, blocked Claude injection and an uncommitted ChatGPT background update prevent Standalone. The specific live pin and selection mismatches remain unconfirmed.
+
+Use Chats in the actual panel. Bound bridge injection and panel waits, prevent duplicate writes, restore permitted folders on section expansion, and distinguish monitored directory, metadata and revision mismatches. A v3 offscreen handle is scoped independently of v2 and never asks for permission. Only an unstaged attempt can be retired for a new scan. Test build only.
+
 ## 0.2.2.85 · rev.12.22 · Vault access and batch recovery
 
 This supersedes the direct .84 to Standalone transition. QA-0051 recorded 8 pass, 2 partial, 2 failed, 7 blocked and 25 untested. The missing-configuration preflight wrote zero files. Browser confirmation suppression blocked selected capture, direct configuration and monitoring. Claude wrote ten placements and six blobs with zero reported gaps, but the panel did not settle. The exact stalled stage remains unknown.
