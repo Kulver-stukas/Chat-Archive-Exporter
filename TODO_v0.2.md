@@ -1,19 +1,24 @@
 # v0.2 engineering backlog
 
-## Active priorities · RES-0022 A–F · 23 December 2026
+## Active priorities · 24 December 2026
 
-- [x] Evaluate 72 field matrix rows and D local probes. 14/14 synthetic roots accepted additions. Findings and limits in docs/research/RES-0022/results-A-D.md. These are research results, not implementation acceptance.
-- [x] Review E/F (28 historical chats, 25 F cases, 19 alias observations). See docs/research/RES-0022/results-E-F.md for limits.
-- [ ] RES-0023A image-only evidence, B document reconstruction, C Canvas/Writing Block/Spaces and independent C1-GPT-20 retry if quota permits. Keep live dedicated research coverage separate.
-- [ ] .82.1 #64 DEF-E-01. Preserve user-visible nontextual replies and occurrence markers across normalization, CSD and Readable. Negative controls for hidden tools.
-- [ ] .82.2 #65 DEF-F-02 and #62 DEF-F-01. Enforce verified scope, namespaces and order-independent ambiguity across catalog and cache boundaries.
-- [ ] .82.3 #61. Qualify interrupted payload and receipt recovery without unsafe automatic repair.
-- [ ] .82.4 #55. Capture ChatGPT DIL v2 and SVG evidence before fallback. Preserve unknown-object markers.
-- [ ] .82.5 #40 #29 #66. Align Claude download/archive, verify direct acquisition independently of incomplete catalogs and retain document revision evidence.
+- [x] Review RES-0022A–F, RES-0023A–C with A.1, RES-0024 and RES-0025. See [evidence, limits and controls](docs/research/RES-0023-0025-decisions.md). Implementation remains open.
+- [ ] Retry C2/C3 and C5 when authorized fixtures are available. Keep dedicated research and shared-project evidence separate.
+- [ ] .82.1 #64 DEF-E-01. Test image-only markers before and after Markdown rendering, repeated pointers and negative A5 controls with downloads disabled and unavailable.
+- [ ] .82.2 #65 #62 #69. Enforce account/workspace isolation, order-independent alias conflicts, origin and credential boundaries, partial-response rejection and cancellation.
+- [ ] .82.3 #61. Inject lock, promotion, read-back and receipt faults. Retain two-machine conflict tests and verified previous state. No unsafe overwrite.
+- [ ] .82.4 #55. Capture ChatGPT DIL v2 and SVG evidence before fallback. Preserve unknown-object markers and literal code controls.
+- [ ] .82.5 #67 #29. Verify Claude project and message originals, mixed files/files_v2, blob and empty MIME controls, generated PNG and present_files across download and archive.
+- [ ] .82.5 #68. Compare paged active, archived and Harmony inventories. Regress existing strong reads and empty Wiggle prefix. No automatic enrollment.
+- [ ] .82.5 #40 #66. Share Frame request headers, preserve exact publication and history evidence, distinguish derived source and compiled HTML. Test read-only tools and uncertain overwrites.
 - [ ] .82.6 #60 #56. Isolate file failures in Current, Chats and Vault. Retest delivery, stale selection, permission changes and remaining QA-0048 defects.
 - [ ] .82.7 Run full regression and acceptance checks before any separate GitHub Actions test publication.
 - [ ] .83 #26 #43 #63. Verify document replay against historical snapshots. Build paged alias index from immutable evidence, share verified bytes, rebind only proven versions, test capability-only updates, rebuild affected Readable views and handle literal markers. Recheck C03 via v2.
 - [ ] .84–.85 #56 #54 #46 #59. Retain H6 and normal/background cutover, rollback and trial exclusions below. Defer visual work pending separate agreement.
+
+- [ ] Post-RC #70. Research per-response model evidence via ChatGPT API only. #59 Qualify Gemini RPCs and Grok graph and file reads before promotion.
+- [ ] Around 0.3.1 #68. Obtain populated Channels, sessions, delivery and trigger fixtures if available. Exclude Memory.
+- [ ] Evaluate bundled descriptors and local health diagnostics. Keep edit preservation in the 0.3.2 review.
 
 ### Retained .81 acceptance checklist
 
