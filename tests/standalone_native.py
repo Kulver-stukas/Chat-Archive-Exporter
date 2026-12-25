@@ -27,7 +27,7 @@ def choose(page,root):
     for _ in range(35):
         page.wait_for_timeout(250)
         names=command('xdotool','search','--onlyvisible','--name','.*','getwindowname','%@')
-        if any(x in names.lower() for x in ['select folder','open folder','choose folder','select a folder']):break
+        if any(x in names.lower() for x in ['select where this site can save changes','select folder','open folder','choose folder','select a folder']):break
     else:
         raise AssertionError((names,page.evaluate('window.pickerState'),screen()[:45]))
     command('xdotool','key','--clearmodifiers','ctrl+l')
