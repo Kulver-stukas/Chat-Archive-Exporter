@@ -16,7 +16,9 @@ The [Chats increment](docs/development/Standalone-85.md) connects provider inven
 
 ## Vault Access Manager · .85 rev.1
 
-The browser layer owns directory lifetime independently of visible surfaces. Bind only a verified directory for the exact provider, account, workspace and Vault. Establish the access document before acknowledging automatic enrollment. The document reads the enrolled handle via IndexedDB and checks a bounded metadata Blob. It has no authority to publish or request a grant. Check access independently in the worker and storage layer on each operation. Release one scope on Pause and close the shared document on the final release. On permission loss stop new work without dropping queue references and require a user gesture to request access. The same boundary applies to future Library and Configuration consumers.
+The worker serializes scoped access checks on enrollment, resume and scheduled work. Verify provider, account, workspace, physical directory and bounded v3 marker before capture. Pause releases the scope reference. Changing directories requires Pause. A saved handle does not guarantee a grant. Restore only enabled scopes. The common v3 writer alone publishes records.
+
+Current opens an ordinary extension tab by explicit user action with a short-lived scope ticket. Reconnect requests permission only on a separate click. For temporary grants keep the access tab open while the panel is closed. Closing all extension pages can interrupt access. Stop capture on loss, retain queued references and recheck on the next alarm. Pause before reconnecting to prevent automatic continuation. No offscreen permission is requested. A native test showed permission returning to prompt even with an offscreen document. Test panel closure and closure of all pages separately before extending this contract to Library or Configuration.
 
 ## Boundaries
 

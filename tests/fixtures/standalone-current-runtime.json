@@ -15,10 +15,6 @@
     "previous": null,
     "candidate": "d51caa9b7e32cd133da6fcb85e5615459f065c208cf18a59801e1bf192b12b79"
   },
-  "standalone/browser/access.html": {
-    "previous": null,
-    "candidate": "679d322a424a892353f36eae310be38e80b889f2ec115563282bf40de6d6a60d"
-  },
   "standalone/browser/access.mjs": {
     "previous": null,
     "candidate": "a72c1fdedc83bde53941213d6ac210360d6fddc056372d71e1e25191904d4c3b"
