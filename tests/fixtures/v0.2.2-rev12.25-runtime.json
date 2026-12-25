@@ -1,0 +1,22 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 — Monitored revision confirmation",
+  "changes": {
+    "manifest.json": {
+      "rev87": "048c5faf7180748a0c0b7e6627c7c8c3222a98b85d7d9d7b6ea78a297a647d44",
+      "candidate": "85d43bb0a12772427ae3e3d168a157275e8964a0f96d7742fdaf272253832c38"
+    },
+    "lib/working-vault.js": {
+      "rev87": "6549d66b2f3874e25952d5812d3e456451230de77992cca650acb2b5941fae74",
+      "candidate": "d12a6262f609957db6f994680425c341945667d40f6e212c213a9de0826fda3c"
+    },
+    "lib/background-monitor.js": {
+      "rev87": "c8b9853f698a8bc82c043e443ab6dbed56f14228748d4be777cfdd903d9d6f2c",
+      "candidate": "e5f32a445a2f41e882e5979b2b81195b484f6d88aa09c19a9c1f7ac25bf1f90a"
+    },
+    "lib/vault-v3-runtime.js": {
+      "rev87": "959c8e7ea94971f89eb5dd241c3ee7386ea911f987fb11bedc8ede58f875d383",
+      "candidate": "404f3555d93db4e15c84cc63e9fe3cd85c374d0de1520f5ddcc7d8e7c5febae6"
+    }
+  }
+}

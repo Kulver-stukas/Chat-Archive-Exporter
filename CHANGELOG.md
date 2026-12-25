@@ -1,3 +1,9 @@
+## 0.2.2.88 · rev.12.25 · Monitored revision confirmation
+
+QA-0054A on .87, Chrome ChatGPT only. E0, A1 and A5 passed. A2–A4 failed to publish A. Unchanged B and absent C during a failed capture do not establish a successful policy check. The status samples do not measure the actual timestamp delta. Start worked after reconnect. No foreign-root write was observed.
+
+The provider freshness floor and exact monitor selection disagreed for newer detail. Keep the first mismatch uncommitted. After a fresh eligible inventory and settle interval, require the same detail time and verified semantic digest before publication. Bind the proof to the typed intent, including replay. Preserve the original listing, previous generation, scope, coverage, workspace and retry bounds. No automatic migration or Store release.
+
 ## 0.2.2.87 · rev.12.24 · Workspace ownership and attachment continuity
 
 QA-0053A on .86 (16 pass, 3 fail, 1 partial, 3 not tested) keeps #71 on hold. Edge Claude transport and monitor controls progressed. H4 accepted another workspace's root, without proof of data disclosure. B2 lost current links after a new generation. B3 reported replacement of an edited index on disk despite simulated refusal.

@@ -1,5 +1,16 @@
 # v0.2 engineering backlog
 
+## 0.2.2.88 · rev.12.25 · Monitored revision confirmation
+
+QA-0054A on .87, Chrome ChatGPT only. E0, A1 and A5 passed. A2–A4 failed to publish A. Unchanged B and absent C during a failed capture do not establish a successful policy check. The status samples do not measure the actual timestamp delta. Start worked after reconnect. No foreign-root write was observed.
+
+The provider freshness floor and exact monitor selection disagreed for newer detail. Keep the first mismatch uncommitted. After a fresh eligible inventory and settle interval, require the same detail time and verified semantic digest before publication. Bind the proof to the typed intent, including replay. Preserve the original listing, previous generation, scope, coverage, workspace and retry bounds. No automatic migration or Store release.
+
+- [ ] [QA-0055](docs/development/QA-0055-Revision.md) Verify tracked A on disk, exclusion B and absent C together, pause and browser restart. Run Claude independently. Record whether a positive delta was actually reconfirmed. Keep #71 open.
+- [ ] #71 Separate the writer guard from lib/vault.js and remove the active vault-v2 registration, legacy jobs, migration and dual indexes from the Standalone package. Require dependency and ZIP checks before publishing 1.2.2.84. Keep .87 available as baseline. Do not require a general UX cleanup for this step.
+- [ ] Check whether explicit manual save changes exclusion membership. Keep shortcut removal distinct from paused root binding. Never silently retarget accepted work.
+
+
 ## 0.2.2.87 · rev.12.24 · Workspace ownership and attachment continuity
 
 QA-0053A on .86 (16 pass, 3 fail, 1 partial, 3 not tested) keeps #71 on hold. Edge Claude transport and monitor controls progressed. H4 accepted another workspace's root, without proof of data disclosure. B2 lost current links after a new generation. B3 reported replacement of an edited index on disk despite simulated refusal.
