@@ -55,7 +55,11 @@ with TemporaryDirectory() as profile,sync_playwright() as p:
             panel.goto(origin+'/panel.html')
             panel.evaluate("""()=>{window.showDirectoryPicker=async()=> (await navigator.storage.getDirectory()).getDirectoryHandle('test-'+document.querySelector('#provider').textContent,{create:true})}""")
             def wait(expr):
-                try:panel.wait_for_function(expr,timeout=18000,polling=100)
+                try:
+                    for _ in range(120):
+                        if panel.evaluate(expr):return
+                        panel.wait_for_timeout(120)
+                    raise AssertionError(expr)
                 except Exception:
                     print(host,expr,panel.locator('body').inner_text(),flush=True)
                     raise
