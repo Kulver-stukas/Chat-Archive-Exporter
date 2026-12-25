@@ -12,7 +12,8 @@
 - [x] #79 Verify provider capture, download, physical save and reconnect on both providers. Refine Current selection state, download notice and error messages on the .85 branch.
 - [x] #53 Implement the first scoped Chats controller and local persistence. [Acceptance and next steps](docs/development/Standalone-85.md)
 - [ ] Exercise native permission loss, interrupted publication and independent idle scan with the background worker. Keep Edge and 125% zoom in the acceptance backlog.
-- [ ] #53 Wire the controller to provider inventories, scheduling, writer receipts, Chats, policy preview and Monitor. Test both full and tracked subscriptions including a separate idle scan and Edge.
+- [x] #53 Connect provider inventories, alarms, guarded publication, Chats, policy preview and Monitor in the 1.2.2.85 test package.
+- [ ] Qualify full and selected policies, native permissions, ordinary usage and closed-panel idle scans. [QA-0057](docs/development/QA-0057-Chats.md) · [RES-0033](docs/research/RES-0033-Background.md) · [HUM-0015](docs/development/HUM-0015-Chats.md)
 - [ ] #78 Apply alias-aware object/type rules to originals, derived resources and byte reuse. #54 Filter combined configuration responses by setting and section before storage.
 - [ ] #47 service and recovery, #72 removable rebuild, #46 localization, #52 widget. Complete full acceptance before 1.2.3.00 RC.
 

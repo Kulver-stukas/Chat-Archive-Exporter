@@ -3,6 +3,9 @@ import {monitorRequest,installMonitor} from './monitor.mjs'
 import {currentController} from '../application/current.mjs'
 import {createRouter} from '../contracts/modules.mjs'
 import {connect,describe,publish,savedChats} from './folders.mjs'
+// Read-only monitor refreshes must not force a provider session fetch every 3s.
+// Only reuse a recent verified binding for this tab, URL and exact scope.
+const bindings=new Map()
 const fail=code=>{throw Error(code)}
 async function active(){
  const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true})
@@ -30,7 +33,13 @@ function render(c,obs,m){
 }
 async function handle(m){
  if(m.version!==1||!/^[-a-f0-9]{36}$/.test(m.requestId))fail('INVALID_INTENT')
- const tab=await active(), c=await rpc(tab,'context')
+ const tab=await active()
+ const binding=bindings.get(tab.id)
+ if(m.action==='chats.status'&&binding&&binding.until>Date.now()&&binding.url===tab.url&&
+    m.context?.tab===tab.id&&same(binding.context,m.context)&&binding.scope.vault===m.rootId){
+   return monitorRequest(m,binding.scope,tab,rpc)
+ }
+ const c=await rpc(tab,'context')
  const check=async()=>{
   const now=await active()
   if(now.id!==tab.id||now.url!==tab.url)fail('SCOPE_CHANGED')
@@ -51,6 +60,10 @@ async function handle(m){
     CAEConversationObservation.validate(obs,{providerId:c.provider,workspaceId:c.workspace,namespace:null,artifactId:m.chatId,kind:'cae.conversation'})
     if(m.action==='chats.download')return {file:render(target,obs,{format:m.format})}
     return publish(target,obs,{...m,check},m.rootId)
+  }
+  if(m.action==='chats.status'||m.action==='chats.list'){
+    if(bindings.size>=20)bindings.clear()
+    bindings.set(tab.id,{context:c,scope,url:tab.url,until:Date.now()+60000})
   }
   return monitorRequest(m,scope,tab,rpc,check)
  }

@@ -12,10 +12,20 @@ The Chats controller projects counts before Apply. Fresh policy is full history,
 
 A scan requires a complete deduplicated inventory and matching cycle. Missing membership is unavailable. The reader resolves current membership before capture and the writer must call its supplied guard before committing. Publication serializes with policy edits. Do not re-enter the policy lock from the writer. Retain unconfirmed references. The writer owns recovery of accepted stages even after a policy change. Reconcile receipts before further work. A changed group can disqualify an unaccepted job while queued. A manual Current operation never edits background rules.
 
-## Required before distribution
+## Integrated test candidate
 
-1. Connect scoped ChatGPT and Claude inventory adapters, pagination and verified group ancestry. Prevent incomplete inventories from advancing the scan. Separate access failures, permission loss and provider cooldown from exclusion.
-2. Connect alarms, durable checkpoints, retry limits and writer recovery. Check context, physical root, identity and policy under the write guard. Recover interrupted stages before recapture. Handle unavailable heads without indefinitely delaying unrelated chats.
-3. Expose Chats, exclusion explanations, preview and Apply, pause/resume and Monitor. Keep Library and Configuration disabled. Verify idle, stale tabs, delayed results and permission loss.
-4. Run fresh full history with excluded B, new C, group moves and re-inclusion. Repeat with selected-only and cutoff policies, edits during transfer, independent idle cycle, browser restart, recovery and cold readback. Verify Current regression.
-5. Set the install version and restore artifact upload only for the integrated .85 candidate. The preparation workflow exercises the Current packaging baseline and the new modules separately.
+Use the inner CAE-1.2.2.85-Standalone.zip in the Actions artifact v1.2.2.85-Standalone-test. The integration source manifest remains separate. Load unpacked in a dedicated test profile. Open a completed ChatGPT or Claude chat, expand the side panel and connect a fresh local folder under Current. Open Chats. An eligible test account must have an accessible signed-in provider tab during capture. The panel can close.
+
+The default draft covers all eligible history but is initially off. Apply and enable starts background archiving. Only use full mode in an entirely authorized test workspace. Only selected can track chats or projects. Explicit exclusions override selection. From now compares creation time with the selected cutoff. Use Pause before switching test folders. Apply and Resume start a fresh scan. Manual capture and downloads do not change subscriptions.
+
+The worker schedules a one-minute alarm and runs up to five jobs per scope per pass. An empty queue normally waits five minutes for discovery. Provider cooldown or loss of permission may delay work. Missing required inventory pages halt the new scan. Claude covers active chats and owned active projects, with archived chats when verified. Shared and archived projects have no completeness guarantee. Unknown membership is unavailable. A membership change observed in conversation detail is checked before publication. No deletion is inferred.
+
+A confirmed provider timestamp, project and archive state allow subsequent scans to skip redundant fetches. Every twelfth interval the planner bypasses this optimization. A missing timestamp requires another read. Check Vault verifies existing heads on request up to the reader limits (1,000 records and 32 MiB of current payloads). Presence is not proof of freshness. Background recovery only replays automatic accepted stages. Resume save handles a pending manual write in its original chat. A failed write must not be silently redirected.
+
+Only the active conversation path with attachment references is captured. Original binaries, deletion, Library, Configuration and Readable remain outside this package.
+
+## Handoff
+
+[QA-0057](QA-0057-Chats.md) · [RES-0033](../research/RES-0033-Background.md) · [HUM-0015](HUM-0015-Chats.md)
+
+Require independent readback for both providers, new chat discovery while the panel is closed, separate idle scans, exclusions, selected mode, physical isolation and restart. Distinguish fixtures and OPFS in Actions from native folder access and live provider acceptance.

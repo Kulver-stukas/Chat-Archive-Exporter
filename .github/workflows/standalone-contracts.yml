@@ -43,3 +43,10 @@ jobs:
           python tests/standalone-installed.py "$RUNNER_TEMP/standalone"
       - name: Exercise OPFS recovery and compatibility
         run: python tests/rev1215-v3-fsa-browser.py
+      - name: Check package negative controls
+        run: python tools/negative.py dist/CAE-1.2.2.85-Standalone.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v1.2.2.85-Standalone-test
+          path: dist/CAE-1.2.2.85-Standalone.zip
+          if-no-files-found: error

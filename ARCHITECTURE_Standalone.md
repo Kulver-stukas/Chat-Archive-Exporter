@@ -10,6 +10,10 @@ The 1.2.2.84 test ZIP uses the MV3 module worker and the Current host in both po
 
 Policy decisions retain all matching exclusion reasons. Chats inherit group rules, Library objects inherit type rules across aliases and Configuration settings inherit section rules. Keep direct exclusions when a parent is re-enabled. New eligible items inherit current rules. This contract precedes activation in .85–.87.
 
+## Chats test composition · 1.2.2.85
+
+The [Chats increment](docs/development/Standalone-85.md) connects provider inventory and capture through the isolated bridge, a scoped policy and queue controller, IndexedDB storage and Web Locks, alarm scheduling and Monitor. Policy edits serialize with writer admission. Pause invalidates unaccepted references. The worker reconciles a previously accepted automatic stage in its original physical folder before continuing. No UI lifetime owns the queue. The existing Current controller remains independent of enrollment. The existing integration branch and .84 package remain available.
+
 ## Boundaries
 
 | Component | Owns | Excludes |

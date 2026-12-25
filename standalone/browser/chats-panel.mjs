@@ -45,6 +45,7 @@ export function showChats({rpc,report,context,folder,downloadFile}){
    const v=await rpc('chats.list')
    if(closed)return
    monitor(v);draft=structuredClone(v.policy);list=v.list;vault=null
+   $('filter').value='all'
    $('mode').value=draft.mode
    $('history').value=draft.from===null?'all':'now'
    show('coverage',!list.complete?'Incomplete inventory. Apply disabled.':list.limited?
@@ -109,7 +110,10 @@ export function showChats({rpc,report,context,folder,downloadFile}){
      const head=entry(section,id,g.name+' · '+g.rows.length,'groups','')
      head.style.fontWeight='600'
      const body=document.createElement('div')
-     head.prepend(button('▾',e=>{body.hidden=!body.hidden;e.target.textContent=body.hidden?'▸':'▾'}))
+     const collapse=button('▾',e=>{body.hidden=!body.hidden;e.target.textContent=body.hidden?'▸':'▾';collapse.setAttribute('aria-expanded',String(!body.hidden))})
+     collapse.setAttribute('aria-label','Toggle '+g.name)
+     collapse.setAttribute('aria-expanded','true')
+     head.prepend(collapse)
      section.append(body);fragment.append(section)
      for(const {x,d,kind} of g.rows){
        if(displayed>=limit)break
@@ -133,8 +137,8 @@ export function showChats({rpc,report,context,folder,downloadFile}){
    root.replaceChildren(fragment);root.scrollTop=top
    $('more').hidden=total<=displayed
  }
- $('mode').onchange=()=>{draft.mode=$('mode').value;draw()}
- $('history').onchange=()=>{draft.from=$('history').value==='now'?Date.now():null;draw()}
+ $('mode').onchange=()=>{show('result','Unsaved changes · review and apply');draft.mode=$('mode').value;draw()}
+ $('history').onchange=()=>{show('result','Unsaved changes · review and apply');draft.from=$('history').value==='now'?Date.now():null;draw()}
  $('search').oninput=$('filter').onchange=()=>{limit=100;draw();if(!vault&&['saved','missing'].includes($('filter').value))$('verify').click()}
  $('more').onclick=()=>{limit+=100;draw()}
  $('verify').onclick=()=>run(async()=>{vault=new Set(await rpc('chats.verify'));if(!closed){draw();show('result',vault.size+' verified records · ✓ saved, ○ absent')}})

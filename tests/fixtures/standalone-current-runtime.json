@@ -17,7 +17,7 @@
   },
   "standalone/browser/chats-panel.mjs": {
     "previous": null,
-    "candidate": "1f09a27722f938dc1b80ff02fe0b54131d8403a8a47186a2e544ac6f52df879d"
+    "candidate": "b1d9da0c68aaf6bf852f7b89ce53663884103aa9a98c85db5cae1f322dff4aea"
   },
   "standalone/browser/folders.mjs": {
     "previous": null,
@@ -37,7 +37,7 @@
   },
   "standalone/browser/worker.mjs": {
     "previous": null,
-    "candidate": "b49a2c8de9994b25d6996ea90e40fa6fea7b8338eb62fffe6c4f642e97f81098"
+    "candidate": "7aa19b7ca29bd4268d29d2f95bd5d80aa3d3308839961b7ebbd7868a950646de"
   },
   "standalone/contracts/archive-policy.mjs": {
     "previous": "7ea6defcb4e5491cddf9f092cc0613fc25996796d20b16f5f083a72b18af746e",
