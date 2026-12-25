@@ -30,10 +30,13 @@ def choose(page,root):
         if any(x in names.lower() for x in ['select where this site can save changes','select folder','open folder','choose folder','select a folder']):break
     else:
         raise AssertionError((names,page.evaluate('window.pickerState'),screen()[:45]))
+    win=command('xdotool','search','--onlyvisible','--name','Select where this site can save changes|Select Folder|Open Folder|Choose Folder').splitlines()[-1]
+    command('xdotool','windowfocus','--sync',win)
+    page.wait_for_timeout(650)
     command('xdotool','key','--clearmodifiers','ctrl+l')
-    page.wait_for_timeout(400)
-    command('xdotool','type','--delay','25',str(root))
-    page.wait_for_timeout(600)
+    page.wait_for_timeout(500)
+    command('xdotool','type','--delay','40',str(root))
+    page.wait_for_timeout(650)
     command('xdotool','key','Return')
     for i in range(12):
         page.wait_for_timeout(700)
@@ -43,10 +46,18 @@ def choose(page,root):
             return
         words=screen()
         label=' '.join(t.lower() for t,_,_ in words)
-        if i in (0,4):print('CI picker',state,label[:380],flush=True)
+        if i in (0,2,4,7):print('CI picker',state,label[:380],flush=True)
         if state!='selecting':break
-        if 'vault' not in label:continue
-        if 'cancel' in label:
+        if 'vault' not in label:
+            if i==1:
+                command('xdotool','windowfocus','--sync',win)
+                command('xdotool','key','slash')
+                page.wait_for_timeout(350)
+                command('xdotool','type','--delay','35',str(root)[1:])
+                page.wait_for_timeout(700)
+                command('xdotool','key','Return')
+            continue
+        if 'cancel' in label or 'allow' in label:
             buttons=[(x,y) for t,x,y in words if t.lower().strip('.,') in ('allow','select','open','save')]
             if buttons:
                 x,y=max(buttons,key=lambda p:p[1])
