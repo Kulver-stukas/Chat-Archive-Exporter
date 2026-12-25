@@ -1,0 +1,40 @@
+{
+  "changes": {
+    "lib/vault.js": {
+      "prep": "2adc07bb28ca23b8a21669ae2c3f951171b89e6b680a05a5981617f137bba39c",
+      "candidate": "613a117b6d27ec47e89733edcccf3368d34d7b05034ec622add36ca88c9ffaeb"
+    },
+    "lib/writer-coordinator.js": {
+      "prep": "38df78f70be64f606037ebc63b73e84898444e189d59b3471ba5a87add61d14f",
+      "candidate": "8f6ecc5707c7a791e3208c8dd91be520b59282a8af20a009c4559f3ff0e117ef"
+    },
+    "standalone/application/background.mjs": {
+      "prep": null,
+      "candidate": "6eaa29d3ac8185bd59c156f615eb6d8a49f5c0772063704d11cdbbd17dcc1d74"
+    },
+    "standalone/application/current.mjs": {
+      "prep": null,
+      "candidate": "d1eff71026a39c4a7c22150f820d58cffd701243549bafebc628b7c3d7920c97"
+    },
+    "standalone/contracts/archive-policy.mjs": {
+      "prep": null,
+      "candidate": "7ea6defcb4e5491cddf9f092cc0613fc25996796d20b16f5f083a72b18af746e"
+    },
+    "standalone/contracts/modules.mjs": {
+      "prep": null,
+      "candidate": "795c8aeba3204c20cd46de547fc36dfd90e92276688853f789121ff07bbefa0b"
+    },
+    "standalone/storage/writer.mjs": {
+      "prep": null,
+      "candidate": "5d006dc771b1e0020d0cf033b3f591b729e25ae25dd46ec997950d47fda0794e"
+    },
+    "standalone/ui/en.mjs": {
+      "prep": null,
+      "candidate": "4ca159eba731272faa896f8fc19d240ccdb52636d0b2463994560027e4af9060"
+    },
+    "standalone/ui/shell.mjs": {
+      "prep": null,
+      "candidate": "d7e8702f7f2018fc9c458071e0f696581b8a5d031ff2bde3c40ea752b83f27ee"
+    }
+  }
+}

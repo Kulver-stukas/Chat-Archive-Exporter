@@ -10,12 +10,18 @@ const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
  const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),runtimePaths=scan().sort();
+ const modular=require('./fixtures/standalone-modules-runtime.json');
+ for(const [p,h] of Object.entries(modular.changes)){
+  assert.equal(sha(p),h.candidate,'Unreviewed modular change '+p);
+ }
+ assert.deepEqual(fs.readdirSync(path.join(root,'standalone'),{recursive:true}).filter(x=>x.endsWith('.mjs')).map(x=>'standalone/'+x.replaceAll('\\','/')).sort(),Object.keys(modular.changes).filter(x=>x.startsWith('standalone/')).sort());
+ const beforeModules=p=>Object.hasOwn(modular.changes,p)?modular.changes[p].prep:sha(p);
  const prep=require('./fixtures/standalone-preparation-runtime.json');
  for(const [p,h] of Object.entries(prep.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev88,h.candidate);
-  assert.equal(sha(p),h.candidate,'Unreviewed Standalone preparation delta: '+p);
+  assert.equal(beforeModules(p),h.candidate,'Unreviewed Standalone preparation delta: '+p);
  }
- const beforePrep=p=>Object.hasOwn(prep.changes,p)?prep.changes[p].rev88:sha(p);
+ const beforePrep=p=>Object.hasOwn(prep.changes,p)?prep.changes[p].rev88:beforeModules(p);
  const rev88=require('./fixtures/v0.2.2-rev12.25-runtime.json');
  for(const [p,h] of Object.entries(rev88.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev87,h.candidate);

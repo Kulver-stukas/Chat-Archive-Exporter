@@ -1,5 +1,11 @@
 # Standalone preparation · #71
 
+## Phase 1 · #71 #79
+
+The typed writer now obtains browser root identity and locking directly from the shared coordinator. The standalone writer test imports no legacy Vault. The earlier fixture remains for comparison. Standalone UI and policy modules are isolated from installation and tested with injected ports. Browser composition, production adapters and ZIP removal remain open. See [the active roadmap](0.2.2-architecture-completion-roadmap.md).
+
+### Initial preparation record at bf06351
+
 This branch is internal. Keep the .88 test build and QA-0055 on the integration branch. Do not install this checkout over .88 or submit it to the Store. The numeric version stays at the base until the package qualifies for a distinct test build.
 
 The typed registry exposes only vault-v3-fsa. Explicit requests for the old backend fail. The shared coordinator owns withArtifactGuard. The old writer delegates to it while the legacy composition still exists. The two-provider test supplies a restricted writer interface with only storage, physicalRootIdentity, acquireLock and withArtifactGuard. It still uses a fixture based on the old writer.

@@ -1,6 +1,24 @@
 # Vault Rebuild, Unified Archive Policy and Legacy Preservation — implementation decision
 
-**Status:** Maintainer design direction, 22 December 2026. **Target:** follow-up work after .77 qualification, before a Store upgrade to Vault v3. No runtime activation, production migration, deletion or release approval is authorized by this document.
+**Status** · Updated 25 December 2026. Standalone #53, #54, #71, #78. First release candidate 1.2.3.00. Rebuild is an optional module scheduled for 1.2.2.89.
+
+## Binding policy contract for Standalone
+
+A fresh scope defaults to full eligible history plus future items. Local activation requires explicit confirmation for this Vault, provider, account and workspace. Never broaden an old profile or enable a disabled one. Keep selected-only and created-from modes. Apply a revisioned policy atomically. Check it before enqueue, transfer, byte reuse and guarded commit. Reject stale edits and re-evaluate retries. Keep immutable history and reconcile accepted transactions separately.
+
+| Domain | Exclusion keys | Semantics |
+| --- | --- | --- |
+| Chats | chats, groups | Stable ID or project/folder ancestor. Evaluate current membership at execution. Keep manual export available. |
+| Library | objects, types | Use canonical ID plus proven aliases across provider Library, project, attachment and generated output. Match every stable type tag, including future items. One exclusion covers versions and representations. Never merge solely by filename or content hash. |
+| Configuration | sections | Stable provider-mapped tab ID, independent of translation and order. Exclude the section before fetching when possible. Split combined payloads in memory and discard disallowed fields before staging, logging, indexing or export. |
+
+An exclusion wins over selection. Removing a direct rule cannot defeat an inherited rule. Newly eligible items return to the next scan, subject to the creation window. Missing scope, capability, safety, classification or alias evidence defers processing. Never treat an omission as deletion. Saving once does not modify the policy. Exclusion leaves previously stored generations intact.
+
+A chat exclusion suppresses discovery through that chat. An independent permitted Library occurrence remains eligible unless an object or type rule blocks it. A resource exclusion suppresses new automatic bodies, sidecars, previews and placements across all routes, even if bytes already exist. A chat can retain a reference with an explicit policy omission. Do not remove text already embedded in an eligible chat, including fenced code. Excluding code as a Library type prevents separate extraction. Restrict the chat too when the text itself must be excluded. Avoid exposing excluded source titles or private links through related objects.
+
+Working Vault collects all eligible representations exposed by the provider. Readable selection, format support and UI size filters are independent. Memory of any scope, credentials, secrets and hidden internal tool payloads are outside capture. Adapter output must be allowlisted. Unknown sections stay unavailable until reviewed. Never infer that a raw mixed payload is safe from a UI checkbox.
+
+QA must cover future items, duplicate aliases, group moves, overlapping rules, manual save, re-inclusion, changed policy during capture, combined settings payloads, restart, failed permissions and two scopes. In fresh full mode C is eligible. In the QA-0055 tracked reference C must remain absent.
 
 ## 1. Architectural decision
 
@@ -8,7 +26,6 @@ Replace the customer-facing **Vault v2 → v3 migration** with an opt-in **Vault
 
 **Permitted optimization:** verified binary reuse (section 6), not v2 Markdown → v3 CSD conversion.
 
-**Store release naming:** current roadmap specifies first Vault v3 Store update as **0.2.3 RC**; the maintainer used 0.2.1 → 0.2.2 as a conceptual upgrade example. Preserve the existing planned release version and revise only after a separate release decision.
 
 ## 2. Unified Archive Policy (extends #53)
 

@@ -1,5 +1,9 @@
 # CAE delivery plan through 0.3.2
 
+## Current decision · 25 December 2026
+
+Follow the [Standalone release sequence](0.2.2-architecture-completion-roadmap.md). The 1.2.2.84–90 branch is the new development line. Retain .88 as integration reference. Later provider experiments and editable projections stay outside RC. Earlier numbering below is historical.
+
 ## 0.2.2.87 · rev.12.24 · Workspace ownership and attachment continuity
 
 QA-0053A on .86 (16 pass, 3 fail, 1 partial, 3 not tested) keeps #71 on hold. Edge Claude transport and monitor controls progressed. H4 accepted another workspace's root, without proof of data disclosure. B2 lost current links after a new generation. B3 reported replacement of an edited index on disk despite simulated refusal.
