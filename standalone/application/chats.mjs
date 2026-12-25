@@ -32,7 +32,7 @@ export function chatsController(bound,store){
       &&Array.isArray(s.queue)&&Number.isSafeInteger(s.cycle),'INVALID_STATE')
     return fn(s)
   })
-  const view=s=>copy({policy:s.policy,mode:s.mode,queued:s.queue.length,counts:s.counts,cycle:s.cycle})
+  const view=s=>copy({policy:s.policy,mode:s.mode,queued:s.queue.length,counts:s.counts,cycle:s.cycle,progress:s.progress||{},lastScan:s.lastScan||0})
   const save=async s=>{await store.write(scope,s);return view(s)}
   function check(s,revision){
     requireThat(s.policy.revision===revision,'STALE_POLICY')
@@ -42,6 +42,8 @@ export function chatsController(bound,store){
     requireThat(sameScope(scope,policy.scope),'SCOPE_CHANGED')
     s.policy=validate({...policy,revision:revision+1})
     s.mode=mode
+    s.progress={}
+    s.lastScan=0
     s.queue=[]
     s.counts=stats()
     return save(s)
@@ -50,6 +52,11 @@ export function chatsController(bound,store){
     enabled:s.mode==='running',revision:s.policy.revision}}))
   return Object.freeze({
     view:()=>locked(view),
+    defer:revision=>locked(s=>{
+      check(s,revision)
+      if(s.queue.length){s.queue.shift();s.progress.deferred++}
+      return save(s)
+    }),
     preview(draft,items){
       requireThat(sameScope(scope,validate(draft).scope),'SCOPE_CHANGED')
       return classify(scope,draft,items).counts
@@ -82,7 +89,20 @@ export function chatsController(bound,store){
         requireThat(s.mode==='running'&&s.cycle===cycle&&!s.queue.length,'SCAN_BLOCKED')
         const result=classify(scope,s.policy,snapshot)
         s.counts=result.counts
-        s.queue=result.accepted
+        const pending=new Set(result.accepted)
+        s.progress={completed:0,unchanged:0,deferred:0,stable:0}
+        s.queue=[]
+        s.versions=Object.create(null)
+        s.confirmed=s.confirmed||{}
+        for(const x of snapshot){
+          if(!pending.has(x.id))continue
+          const key='id:'+x.id
+          const version=Number.isSafeInteger(x.stamp)?JSON.stringify([x.stamp,x.groups,x.archived]):null
+          if(version&&s.confirmed[key]===version&&s.cycle%12!==0){s.progress.stable++;continue}
+          s.versions[key]=version
+          s.queue.push(x.id)
+        }
+        s.lastScan=Date.now()
         s.cycle++
         return save(s)
       })
@@ -109,6 +129,9 @@ export function chatsController(bound,store){
               await guard()
               const result=await ports.publish(item,record,guard)
               requireThat(['completed','unchanged'].includes(result?.state),'UNCONFIRMED')
+              const key='id:'+job.ref.id
+              s.confirmed[key]=s.versions[key]
+              s.progress[result.state]++
               s.queue.shift()
               await save(s)
               return {state:result.state}

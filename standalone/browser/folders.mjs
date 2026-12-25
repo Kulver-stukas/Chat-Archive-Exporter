@@ -5,6 +5,7 @@ const put=(k,v)=>db.transact('readwrite',s=>s.put(v,k))
 const drop=k=>db.transact('readwrite',s=>s.delete(k))
 export const folderKey=c=>'standalone.folder.'+JSON.stringify([c.provider,c.account,c.workspace])
 export const candidateKey=id=>'standalone.candidate.'+id
+export async function staged(c){const slot=await get(pending(c));return slot?.automatic?slot.intent.identity.artifactId:null}
 const pending=c=>folderKey(c)+'.pending'
 const fail=code=>{throw Error(code)}
 function access(c,dir,check,rootId){
@@ -47,7 +48,7 @@ export async function publish(c,obs,ctx,expectedRoot){
  const key=pending(c)
  const row=await validate(c,await get(folderKey(c)))
  if(row.rootId!==expectedRoot)fail('V3_ROOT_CHANGED')
- const ac=access(c,row.dir,async()=>{},row.rootId)
+ const ac=access(c,row.dir,ctx.guard|| (async()=>{}),row.rootId)
  const rt=CAEVaultV3Runtime.create()
  let slot=await get(key)
  if(obs){
@@ -63,7 +64,7 @@ export async function publish(c,obs,ctx,expectedRoot){
   pending:slot.stage?.checksum??null,
   load:async()=> (await get(key))?.stage??null,
   capture:async()=>obs||fail('PENDING'),
-  stage:async stage=>{await ctx.check();await put(key,{intent:slot.intent,stage})},
+  stage:async stage=>{await ctx.check();await put(key,{intent:slot.intent,stage,automatic:ctx.automatic===true})},
   acknowledge:async(result,sum)=>{
     const saved=await get(key)
     if(saved?.stage?.checksum!==sum||saved.intent.checksum!==slot.intent.checksum)fail('STAGED_CHECKSUM')
@@ -76,4 +77,11 @@ export async function publish(c,obs,ctx,expectedRoot){
   }
  })
  return {state:r.status==='skipped'?'unchanged':'completed'}
+}
+export async function savedChats(c,rootId){
+ const row=await validate(c,await get(folderKey(c)))
+ if(row.rootId!==rootId)fail('V3_ROOT_CHANGED')
+ const io=await CAEVaultV3FSA.opened(owner(c),access(c,row.dir,async()=>{},rootId))
+ const rows=await io.enumerate('cae.conversation')
+ return rows.map(x=>x.identity.artifactId)
 }

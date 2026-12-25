@@ -45,3 +45,25 @@ output,#notice{order:3;padding:4px;color:var(--accent);font-weight:600}
 #selection{margin-top:5px}
 footer{margin-top:auto;padding:10px 14px;justify-content:space-between}
 @media(max-width:320px){nav{flex-wrap:wrap}main{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+.chats :is(#card,#storage,#controls>button,output){display:none}
+.chats nav button:first-child{color:inherit;background:none}
+.chats nav button:nth-child(2),#apply{color:white;background:#08776d}
+#archive{order:2;padding:10px;overflow-wrap:anywhere}
+#archive .line{display:flex;align-items:center;gap:6px;margin-top:8px}
+#archive :is(button,select,input){font-size:12px;min-width:0;padding:5px 7px}
+#archive strong,#search,#rules label select{flex:1}
+#archive details{margin-top:9px;border-block-start:1px solid var(--line);padding-top:7px}
+#archive summary{font-weight:600;cursor:pointer}
+#archive label{gap:7px}
+#apply{margin-top:8px;width:100%}
+#preview,#health,#result{color:var(--accent);font-weight:600}
+#archive .entry{display:flex;align-items:center;gap:5px;min-height:32px}
+.entry span{flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.entry button{flex:none}
+#archive .entry button{padding:3px 5px}
+#archive .entry .flag{color:var(--accent)}
+#catalog{max-height:45vh;overflow:auto}
+#archive .row-actions{display:flex;gap:4px;flex-wrap:wrap;padding:5px;background:var(--soft)}
+#notice:not(:empty){order:1}
+#destination{display:block}

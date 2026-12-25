@@ -1,7 +1,7 @@
 import {primary,requirePort} from '../contracts/modules.mjs'
 
 // The host owns panel navigation, browser APIs and scoped transport.
-export function mount(root,{bridge,scope,t,open,surface,settled}){
+export function mount(root,{bridge,scope,t,open,surface,settled,chats=false}){
   requirePort('bridge',bridge)
   if(!['popup','panel','tab'].includes(surface))throw Error('INVALID_SURFACE')
   const doc=root.ownerDocument,nav=doc.createElement('nav'),status=doc.createElement('output')
@@ -15,7 +15,7 @@ export function mount(root,{bridge,scope,t,open,surface,settled}){
     parent.append(b)
     return b
   }
-  for(const screen of primary)button(nav,screen,()=>open(screen),screen==='current')
+  for(const screen of primary)button(nav,screen,()=>open(screen),screen==='current'||screen==='chats'&&chats)
   let busy=false,active=true
   async function request(action){
     if(busy||!active)return

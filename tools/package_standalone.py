@@ -6,9 +6,9 @@ from check_standalone import inspect
 root=Path(__file__).resolve().parents[1]
 source=json.loads((root/'manifest.json').read_text())
 m={k:source[k] for k in ['manifest_version','name','action','icons','side_panel','minimum_chrome_version']}
-m.update(version='1.2.2.84',version_name='1.2.2.84 Standalone · Current test',
-         description='Save the current ChatGPT or Claude conversation to a local test Vault or download Markdown, HTML and JSON.',
-         permissions=['sidePanel','tabs','storage'],host_permissions=source['host_permissions'],
+m.update(version='1.2.2.85',version_name='1.2.2.85 Standalone · Chats test',
+         description='Archive ChatGPT and Claude conversations to a local test Vault with exclusions, or download the current chat.',
+         permissions=['alarms','sidePanel','tabs','storage'],host_permissions=source['host_permissions'],
          background={'service_worker':'standalone/browser/worker.mjs','type':'module'},content_scripts=[])
 files={'LICENSE','PRIVACY.md','standalone/ui/current.css',*m['icons'].values(),*m['action']['default_icon'].values(),
        'icons/provider-chatgpt.svg','icons/provider-claude.svg'}
@@ -18,7 +18,7 @@ for spec in source['content_scripts']:
     m['content_scripts'].append(dict(matches=spec['matches'],js=scripts,run_at='document_idle'))
     files.update(scripts)
 assert len(m['content_scripts'])==2
-for p in ['browser/worker','browser/panel','browser/folders','storage/writer','application/current','contracts/modules','contracts/archive-policy','ui/en','ui/shell']:
+for p in ['browser/monitor','browser/chats-panel','browser/chat-store','application/chats','application/background','browser/worker','browser/panel','browser/folders','storage/writer','application/current','contracts/modules','contracts/archive-policy','ui/en','ui/shell']:
     files.add('standalone/'+p+'.mjs')
 common=['lib/hash.js','lib/writer-coordinator.js','lib/export-selection.js','lib/csd-markup.js',
         'lib/structured-document.js','lib/csd-core.js','lib/csd-preview.js','contracts/artifact-observation.js',

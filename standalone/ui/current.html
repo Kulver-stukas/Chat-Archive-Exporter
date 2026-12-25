@@ -6,6 +6,27 @@
 <button id="expand" title="Open side panel" aria-label="Open side panel" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg></button></header>
 <main>
 <div id="controls"></div>
+<section id="archive" hidden>
+<div class="label" id="destination"></div>
+<div class="line"><strong>Monitor</strong><button id="toggle" hidden>Pause</button><button id="scan" hidden>Scan now</button></div>
+<p role="status" id="health">Reading status…</p>
+<p id="progress"></p>
+<details id="policy" open><summary>Archive policy</summary>
+<fieldset id="rules" disabled>
+<label>Scope <select id="mode"><option value="except">All except exclusions</option><option value="selected">Only selected</option></select></label>
+<label>History <select id="history"><option value="all">All dates</option><option value="now">From now</option></select></label>
+<p id="cutoff"></p>
+<p id="preview"></p>
+<button id="apply">Apply and enable</button>
+</fieldset>
+<p>Automatically save eligible chat paths to this folder. Keep a signed-in provider tab open. Checks run about every 5 minutes. No original files. Exclusions keep earlier saves.</p>
+</details>
+<p id="coverage">Loading chats…</p>
+<div class="line"><input id="search" type="search" placeholder="Search chats" aria-label="Search chats"><select id="filter" aria-label="Filter chats"><option value="all">All</option><option value="excluded">Excluded</option><option value="saved">Saved</option><option value="missing">Not saved</option></select></div>
+<div class="line"><button id="verify">Check Vault</button><button id="reloadChats">Reload list</button><span id="total"></span></div>
+<p id="result" role="status"></p>
+<div id="catalog"></div><button id="more" hidden>Show more</button>
+</section>
 <section id="card">
 <div class="label"><img id="logo" hidden width="17" height="17" alt=""><span id="provider">Current chat</span></div>
 <h1 id="title">Connecting…</h1>
@@ -22,5 +43,5 @@
 <p id="hint"></p></section>
 <div id="notice" role="status"></div>
 </main>
-<footer><span>Standalone · 1.2.2.84</span><span>Current only</span></footer>
+<footer><span>Standalone · 1.2.2.85</span><span>Current · Chats</span></footer>
 <script src="lib/writer-coordinator.js"></script><script type="module" src="standalone/browser/panel.mjs"></script></body></html>

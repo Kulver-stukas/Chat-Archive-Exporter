@@ -1,3 +1,4 @@
+import {showChats} from './chats-panel.mjs'
 import {mount} from '../ui/shell.mjs'
 import {translate} from '../ui/en.mjs'
 import {folderKey,candidateKey} from './folders.mjs'
@@ -6,6 +7,9 @@ const $=id=>document.getElementById(id)
 const popup=location.pathname==='/popup.html'
 if(popup){document.body.className='popup';$('expand').hidden=false}
 const errors={
+ STALE_POLICY:'Settings changed in another panel. Refresh before applying.',
+ PREVIEW_CHANGED:'The inventory changed. Refresh and review the new counts.',
+ INCOMPLETE_INVENTORY:'The provider returned an incomplete list. Retry later.',
  VAULT_BUSY:'Another save or folder operation is in progress. Wait for it to finish and try again.',
  V3_LIMIT:'This Vault exceeds a supported limit. Check the folder and file sizes, or choose an empty test folder.',
  NO_CHAT:'Open a signed-in ChatGPT or Claude conversation, then refresh.',
@@ -22,7 +26,7 @@ const errors={
  EMPTY_SELECTION:'Select at least one message.',
  RELOAD:'Reload the provider tab and refresh here.'
 }
-let context,folder,handle,list,shell,epoch=0
+let stopChats,context,folder,handle,list,shell,epoch=0
 function report(e){
  $('notice').textContent=e.name==='AbortError'?'Cancelled.':errors[e.message]||'Could not complete this action. Refresh and try again.'
 }
@@ -40,6 +44,13 @@ function state(){
  if(save)save.disabled=!context||!folder?.writable||folder.pending||partial
  return selected
 }
+function downloadFile(file){
+   const {name,text,mime}=file
+   const url=URL.createObjectURL(new Blob([text],{type:mime}))
+   const a=document.createElement('a')
+   a.href=url;a.download=name;a.click()
+   setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
 const bridge={async request(msg){
  const {action,requestId}=msg
  const reply=model=>({version:1,screen:'current',requestId,model})
@@ -52,11 +63,7 @@ const bridge={async request(msg){
   const model=await rpc(action,{format:$('format').value,selection},requestId)
   if(generation!==epoch)return reply({state:'retry'})
   if(model.file){
-   const {name,text,mime}=model.file
-   const url=URL.createObjectURL(new Blob([text],{type:mime}))
-   const a=document.createElement('a')
-   a.href=url;a.download=name;a.click()
-   setTimeout(()=>URL.revokeObjectURL(url),30000)
+   downloadFile(model.file)
    model.state='handed'
   }
   return reply(model)
@@ -72,6 +79,7 @@ function showFolder(){
 }
 async function refresh(){
  const n=++epoch
+ stopChats?.();stopChats=null;document.body.classList.remove('chats');
  shell?.dispose();context=folder=handle=list=null
  $('notice').textContent=$('workspace').textContent=$('rows').textContent=''
  $('provider').textContent='Current chat';$('title').textContent='Connecting…'
@@ -91,7 +99,14 @@ async function refresh(){
   handle=saved?.dir
  }catch(e){if(n!==epoch)return;$('title').textContent='No active conversation';report(e)}
  showFolder()
- shell=mount($('controls'),{bridge,settled:state,scope:context,t:translate,open:refresh,surface:popup?'popup':'panel'})
+ shell=mount($('controls'),{bridge,settled:state,scope:context,t:translate,chats:!popup&&!!context,open:screen=>{
+   if(screen==='current')return refresh()
+   if(stopChats||n!==epoch)return
+   if(!folder?.writable){$('notice').textContent='Connect a Working Vault below before opening Chats.';return}
+   document.body.classList.add('chats')
+   $('notice').textContent=''
+   stopChats=showChats({rpc,report,folder,context,downloadFile})
+ },surface:popup?'popup':'panel'})
  await shell.ready;state()
 }
 async function choose(action){

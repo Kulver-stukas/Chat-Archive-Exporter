@@ -15,6 +15,9 @@ g=dict(conversation_id=cid,title='Fixture',current_node=a,create_time=1797076800
        mapping={i:dict(id=i,parent=parent,children=[],message=dict(author=dict(role=role),status='finished_successfully',content=dict(content_type='text',parts=[text]))) for i,parent,role,text in nodes})
 l=dict(uuid=cid,is_temporary=False,is_archived=False,project_uuid=None,name='Fixture',created_at=time,updated_at=time,current_leaf_message_uuid=a,
        chat_messages=[dict(uuid=i,parent_message_uuid=parent,sender='human' if role=='user' else role,content=[dict(type='text',text=text)],stop_reason='end_turn' if role=='assistant' else None,created_at=time) for i,parent,role,text in nodes])
+extra=uid(6)
+denied=uid(7)
+captures=[]
 def mock(route):
     req=route.request
     path=urlsplit(req.url).path
@@ -25,6 +28,19 @@ def mock(route):
         body=dict(accessToken='fixture',account=dict(id=acct,structure='personal'),user=dict(name='Example'))
     elif path=='/api/account':
         body=dict(uuid=acct,is_verified=True,memberships=[dict(organization=dict(uuid=org,name='Example'))])
+    elif path=='/backend-api/gizmos/snorlax/sidebar':body={'items':[]}
+    elif path=='/backend-api/conversations':
+        rows=[] if 'is_archived=true' in req.url else [dict(id=i,title=title,gizmo_id=None,create_time=g['create_time'],update_time=g['update_time']) for i,title in [(cid,'Fixture'),(extra,'Other'),(denied,'Excluded')]]
+        body=dict(items=rows,total=len(rows))
+    elif path.endswith('/chat_conversations_v2'):
+        rows=[] if 'archived=true' in req.url else [dict(uuid=i,name=title,project_uuid=None,is_temporary=False,is_archived=False,updated_at=time,created_at=time) for i,title in [(cid,'Fixture'),(extra,'Other'),(denied,'Excluded')]]
+        body=dict(data=rows,has_more=False)
+    elif path.endswith('/projects_v2'):body=dict(data=[],pagination=dict(has_more=False))
+    elif path.endswith('/projects'):body=[]
+    elif path.endswith('/'+extra) or path.endswith('/'+denied):
+        target=path.split('/')[-1]
+        captures.append(target)
+        body=dict(g,conversation_id=target,title='Other') if 'backend-api' in path else dict(l,uuid=target,name='Other')
     elif path=='/backend-api/conversation/'+cid:body=g
     elif path.endswith('/chat_conversations/'+cid):body=l
     elif path.endswith('/wiggle/list-files'):body=dict(success=True,files_metadata=[])
@@ -39,7 +55,7 @@ with TemporaryDirectory() as profile,sync_playwright() as p:
     try:
         worker=ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker',timeout=15000)
         origin=worker.url.split('/standalone/')[0]
-        assert worker.evaluate('chrome.runtime.getManifest().version')=='1.2.2.84'
+        assert worker.evaluate('chrome.runtime.getManifest().version')=='1.2.2.85'
         assert worker.evaluate("typeof ChatArchiveVault==='undefined' && CAEVaultV3Runtime.create().storage.backends().length===1")
         panel=ctx.pages[0]
         panel.set_viewport_size(dict(width=360,height=650))
@@ -84,5 +100,30 @@ with TemporaryDirectory() as profile,sync_playwright() as p:
             click('#controls>button:last-of-type')
             wait("document.querySelector('output').textContent==='Already saved'")
             print('PASS installed',host,'message selection, download handoff, save, reconnect and unchanged save',flush=True)
+            captures.clear()
+            click('nav button:nth-child(2)')
+            wait("document.querySelectorAll('#catalog .entry').length>=4")
+            click('[aria-label="Exclude Excluded"]')
+            wait("document.querySelector('#preview').textContent.startsWith('2 eligible · 1 excluded')")
+            assert panel.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            click('#apply')
+            wait("document.querySelector('#result').textContent==='Policy applied'")
+            panel.goto('about:blank')
+            for _ in range(150):
+                if extra in captures:break
+                provider.wait_for_timeout(100)
+            assert extra in captures and denied not in captures, captures
+            panel.goto(origin+'/panel.html')
+            wait("document.querySelector('nav button:nth-child(2)')?.disabled===false")
+            click('nav button:nth-child(2)')
+            wait("document.querySelector('#health').textContent.includes('Idle') && !document.querySelector('#rules').disabled")
+            click('#verify')
+            wait("document.querySelector('#result').textContent.startsWith('2 verified')")
+            click('#scan')
+            wait("document.querySelector('#progress').textContent.includes('2 stable')")
+            click('#toggle')
+            wait("document.querySelector('#health').textContent==='Paused'")
+            assert denied not in captures
+            print('PASS Chats',host,'background after panel close, exclusions, two verified records, idle scan, pause',flush=True)
     finally:
         ctx.close()

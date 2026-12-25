@@ -1,7 +1,8 @@
 import './boot.mjs'
+import {monitorRequest,installMonitor} from './monitor.mjs'
 import {currentController} from '../application/current.mjs'
 import {createRouter} from '../contracts/modules.mjs'
-import {connect,describe,publish} from './folders.mjs'
+import {connect,describe,publish,savedChats} from './folders.mjs'
 const fail=code=>{throw Error(code)}
 async function active(){
  const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true})
@@ -40,6 +41,19 @@ async function handle(m){
  if(['initialize','open'].includes(m.action))return connect(c,m,check)
  const folder=await describe(c)
  const scope={provider:c.provider,workspace:c.workspace,account:c.account,vault:folder.rootId||'disconnected'}
+ if(m.action.startsWith('chats.')){
+  if(!folder.writable||m.rootId!==folder.rootId)fail('VAULT_PERMISSION_REQUIRED')
+  if(m.action==='chats.verify')return savedChats(c,m.rootId)
+  if(['chats.save','chats.download'].includes(m.action)){
+    const target={...c,id:m.chatId}
+    const obs=await rpc(tab,'capture',{provider:c.provider,account:c.account,workspace:c.workspace,id:m.chatId})
+    await check()
+    CAEConversationObservation.validate(obs,{providerId:c.provider,workspaceId:c.workspace,namespace:null,artifactId:m.chatId,kind:'cae.conversation'})
+    if(m.action==='chats.download')return {file:render(target,obs,{format:m.format})}
+    return publish(target,obs,{...m,check},m.rootId)
+  }
+  return monitorRequest(m,scope,tab,rpc,check)
+ }
  if(m.action==='recover')return publish(c,null,{...m,check},m.rootId)
  async function observe(kind){
   const obs=await rpc(tab,kind,c)
@@ -67,10 +81,12 @@ const origins=['panel.html','popup.html'].map(x=>chrome.runtime.getURL(x))
 chrome.runtime.onMessage.addListener((m,s,respond)=>{
  if(s.id!==chrome.runtime.id||!origins.includes(s.url)||m?.type!=='CURRENT_REQUEST')return
  const run=()=>handle(m)
- const op=['save','recover','initialize','open'].includes(m.action)?navigator.locks.request('cae.current.manual',{ifAvailable:true},lock=>lock?run():fail('VAULT_BUSY')):run()
+ const op=['save','chats.save','recover','initialize','open'].includes(m.action)?navigator.locks.request('cae.current.manual',{ifAvailable:true},lock=>lock?run():fail('VAULT_BUSY')):run()
  op.then(value=>respond({requestId:m.requestId,value}),e=>{
   const code=e.code||e.message
   respond({requestId:m.requestId,error:/^[A-Z][A-Z_0-9]{1,60}$/.test(code)?code:'RELOAD'})
  })
  return true
 })
+
+if(chrome.alarms)installMonitor(rpc)
