@@ -12,7 +12,7 @@ try{
  document.getElementById('folder').textContent=ticket.provider+' · '+row.dir.name
  const options={mode:'readwrite'}
  const permitted=await row.dir.queryPermission(options)==='granted'
- state.textContent=permitted?'Access is active now. This does not confirm access after closing.':'Chrome needs your permission to resume folder access.'
+ state.textContent=permitted?'Access is active now. Leave this tab open while archiving.':'Chrome needs your permission to resume folder access.'
  grant.disabled=permitted
  grant.onclick=async()=>{
    grant.disabled=true

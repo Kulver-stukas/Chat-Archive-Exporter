@@ -13,7 +13,7 @@
   },
   "standalone/browser/access-host.mjs": {
     "previous": null,
-    "candidate": "4063f382486023148e2c3a86ae57ddf56a7ebfe1ae419facc32b30d496a4ae54"
+    "candidate": "d51caa9b7e32cd133da6fcb85e5615459f065c208cf18a59801e1bf192b12b79"
   },
   "standalone/browser/access.html": {
     "previous": null,
@@ -21,7 +21,7 @@
   },
   "standalone/browser/access.mjs": {
     "previous": null,
-    "candidate": "4a0c32ac16593fc966bdd32c8da30bd404f3f180c2c2d67614069c5e8ece8f62"
+    "candidate": "a72c1fdedc83bde53941213d6ac210360d6fddc056372d71e1e25191904d4c3b"
   },
   "standalone/browser/chat-store.mjs": {
     "previous": null,
@@ -41,19 +41,19 @@
   },
   "standalone/browser/monitor.mjs": {
     "previous": null,
-    "candidate": "057a64685c2f4e1791a8c9efc49b31da5caedbaab8d6bb23a32160eba2ebc32a"
+    "candidate": "bcf4400b4c0c884e8a85374ae299798f681450428205035d39e756876d6fc67d"
   },
   "standalone/browser/panel.mjs": {
     "previous": null,
-    "candidate": "be9d0eb72681c5244885eb02cdce2a2a7bb74e71d1dd33bd152e9baa588b1f21"
+    "candidate": "1ed30266dcaf260c9dbe87804490568f12f94eefe9a254424a3c0829412f473a"
   },
   "standalone/browser/permission.html": {
     "previous": null,
-    "candidate": "6334ad5eb6338fa5ce9a195b30dfd90960f17b617eb8c9ccda27976d008bc886"
+    "candidate": "8411faf6aab8a57e927769fd8f97e47dc37ab9a0696ad25f436bed200d80e624"
   },
   "standalone/browser/permission.mjs": {
     "previous": null,
-    "candidate": "5b4c08da0bde80dcb4dbf0f0bd40f06b2db06fc7a2814e2cf6c994399aafa905"
+    "candidate": "137ae822e7e11338f796457ba15568a5b6b795ba3a4fe2db17c2528b0a12d5b2"
   },
   "standalone/browser/provider.js": {
     "previous": null,
@@ -81,7 +81,7 @@
   },
   "standalone/ui/current.html": {
     "previous": null,
-    "candidate": "17c99d5b470469eee33062cc9cac5afe0e18f9923eeebb940f299cd2ae20afd4"
+    "candidate": "99b83739a6e5463c9520faf547f1ee6e2a70b1f2211f94010d82fa63c71ac956"
   },
   "standalone/ui/en.mjs": {
     "previous": "4ca159eba731272faa896f8fc19d240ccdb52636d0b2463994560027e4af9060",

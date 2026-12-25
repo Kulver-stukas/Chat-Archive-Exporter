@@ -121,7 +121,7 @@ with TemporaryDirectory() as vault,TemporaryDirectory() as profile,sync_playwrig
             assert holders()==0
             click('#apply')
             wait("document.querySelector('#result').textContent==='Policy applied'")
-            assert holders()==1
+            assert holders()==0
             panel.goto('about:blank')
             for _ in range(150):
                 if extra in captures:break

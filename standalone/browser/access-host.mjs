@@ -35,16 +35,3 @@ export function holder(read){
    }
  }
 }
-
-if(typeof document!=='undefined'){
- const handle=holder(k=>globalThis.CAEWriterCoordinator.browser.transact('readonly',s=>s.get(k)))
- let tail=Promise.resolve()
- chrome.runtime.onMessage.addListener((m,s,reply)=>{
-   if(s.id!==chrome.runtime.id||s.tab||m?.target!=='cae.standalone.folder.v1'||
-     (s.url&&s.url!==chrome.runtime.getURL('standalone/browser/worker.mjs')))return
-   const op=tail.then(()=>handle(m))
-   tail=op.catch(()=>{})
-   op.then(reply,()=>reply({ok:false}))
-   return true
- })
-}

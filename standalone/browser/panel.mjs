@@ -16,7 +16,7 @@ const errors={
  V3_LIMIT:'This Vault exceeds a supported limit. Check the folder and file sizes, or choose an empty test folder.',
  NO_CHAT:'Open a signed-in ChatGPT or Claude conversation, then refresh.',
  SCOPE_CHANGED:'The conversation or workspace changed. Refresh to continue.',
- VAULT_PERMISSION_REQUIRED:'Allow access using Reconnect in the side panel.',
+ VAULT_PERMISSION_REQUIRED:'Use Reconnect. To continue with all CAE windows closed, choose Allow on every visit if offered.',
  V3_OWNER_MISMATCH:'This folder belongs to a different provider or workspace.',
  V3_UNSUPPORTED:'Choose an empty folder for a new Vault or open a compatible test Vault.',
  PENDING:'Resume the pending save before switching folders.',
@@ -78,7 +78,8 @@ function showFolder(){
  $('hint').textContent=popup?'Use the side panel to connect a folder.':folder?.pending?'An unfinished save needs recovery.':folder?.writable?'Save the full path. Message selection applies to downloads only.':errors[folder?.code]||'Use a separate empty test folder for each workspace.'
  $('folders').hidden=popup||!context
  $('recover').hidden=!folder?.pending
- $('reconnect').hidden=!handle||folder?.writable
+ $('reconnect').hidden=!handle||!folder?.rootId
+ $('reconnect').textContent=folder?.writable?'Background access':'Reconnect'
 }
 async function refresh(){
  const n=++epoch
@@ -118,8 +119,11 @@ async function choose(action){
  try{
   let dir
   if(action==='reconnect'){
-   if(await handle.requestPermission({mode:'readwrite'})!=='granted')throw Error('VAULT_PERMISSION_REQUIRED')
-   dir=handle;action='open'
+   if(!folder?.rootId||!handle)throw Error('VAULT_PERMISSION_REQUIRED')
+   const ticket={provider:context.provider,workspace:context.workspace,account:context.account,vault:folder.rootId,until:Date.now()+120000}
+   await chrome.storage.session.set({['folder-access.'+id]:ticket})
+   await chrome.tabs.create({url:chrome.runtime.getURL('standalone/browser/permission.html#'+id)})
+   return
   }else dir=await showDirectoryPicker({mode:'readwrite'})
   if(epoch!==n)return
   await db.transact('readwrite',s=>s.put(dir,candidateKey(id)))

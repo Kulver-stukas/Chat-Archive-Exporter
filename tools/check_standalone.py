@@ -11,7 +11,7 @@ EXCLUDED = {
     "providers/chatgpt/legacy-v1.js", "lib/vault-onboarding.js", "lib/vault-transfer.js",
     "lib/legacy-background-inventory.js", "lib/legacy-library-scan.js", "lib/vault-maintenance.js",
 }
-REQUIRED = {"standalone/browser/access.html", "standalone/browser/access-host.mjs", "standalone/browser/access.mjs", "lib/vault-v3-runtime.js", "lib/vault-v3-fsa.js", "standalone/storage/writer.mjs", "standalone/browser/worker.mjs",
+REQUIRED = {"standalone/browser/permission.html", "standalone/browser/permission.mjs", "standalone/browser/access-host.mjs", "standalone/browser/access.mjs", "lib/vault-v3-runtime.js", "lib/vault-v3-fsa.js", "standalone/storage/writer.mjs", "standalone/browser/worker.mjs",
             "lib/writer-coordinator.js", "manifest.json"}
 
 def inspect(archive):
@@ -30,7 +30,7 @@ def inspect(archive):
     if "manifest.json" not in files:
         return problems
     m = json.loads(archive.read("manifest.json"))
-    if "offscreen" not in m.get("permissions",[]): problems.append("missing offscreen permission")
+    if "offscreen" in m.get("permissions",[]): problems.append("unexpected offscreen permission")
     roots = {m["background"]["service_worker"], m["side_panel"]["default_path"],
              m["action"]["default_popup"]}
     for script in m.get("content_scripts", []):

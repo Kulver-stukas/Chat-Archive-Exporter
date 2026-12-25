@@ -8,9 +8,9 @@ source=json.loads((root/'manifest.json').read_text())
 m={k:source[k] for k in ['manifest_version','name','action','icons','side_panel','minimum_chrome_version']}
 m.update(version='1.2.2.85',version_name='1.2.2.85 Standalone rev.1 · Chats test',
          description='Archive ChatGPT and Claude conversations to a local test Vault with exclusions, or download the current chat.',
-         permissions=['offscreen','alarms','sidePanel','tabs','storage'],host_permissions=source['host_permissions'],
+         permissions=['alarms','sidePanel','tabs','storage'],host_permissions=source['host_permissions'],
          background={'service_worker':'standalone/browser/worker.mjs','type':'module'},content_scripts=[])
-files={'standalone/browser/permission.html','standalone/browser/permission.mjs','standalone/browser/access.html','LICENSE','PRIVACY.md','standalone/ui/current.css',*m['icons'].values(),*m['action']['default_icon'].values(),
+files={'standalone/browser/permission.html','standalone/browser/permission.mjs','LICENSE','PRIVACY.md','standalone/ui/current.css',*m['icons'].values(),*m['action']['default_icon'].values(),
        'icons/provider-chatgpt.svg','icons/provider-claude.svg'}
 for spec in source['content_scripts']:
     if not any(url in m['host_permissions'] for url in spec['matches']): continue

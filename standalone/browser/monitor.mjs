@@ -5,7 +5,7 @@ import {accessManager} from './access.mjs'
 import {connect,describe,publish,staged} from './folders.mjs'
 
 const db=globalThis.CAEWriterCoordinator.browser
-const access=accessManager(chrome,db.deadline)
+const access=accessManager(db)
 const read=k=>db.transact('readonly',s=>s.get(k))
 const put=(k,v)=>db.transact('readwrite',s=>s.put(v,k))
 const registry='standalone.enabled.v1',tick='standalone.chats.tick'
@@ -17,7 +17,7 @@ const fail=reason=>{throw Error(reason)}
 const cache=new Map()
 const status=async s=>(await read(key(s)))||{state:'idle'}
 const report=(s,state,wait=0)=>put(key(s),{state,retry:wait?Date.now()+wait:0})
-// Serialize the policy transition with the document acknowledgement, including
+// Serialize the policy transition with the access check, including
 // reattachment to an already running subscription after a user gesture.
 async function retain(scope,host){
  const folder=await describe(scope)

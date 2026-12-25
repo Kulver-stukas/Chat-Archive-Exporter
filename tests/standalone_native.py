@@ -111,17 +111,18 @@ def exercise(page,provider,origin,root,captures,extra,denied,followups):
            contexts:(await chrome.runtime.getContexts({})).map(c=>c.contextType)}
         }"""),'captures',len(captures),flush=True)
     inspect()
-    token=page.evaluate("""async()=>{
-      const [s]=await CAEWriterCoordinator.browser.transact('readonly',s=>s.get('standalone.enabled.v1'))
-      const id=crypto.randomUUID()
-      await chrome.storage.session.set({['folder-access.'+id]:{...s,until:Date.now()+120000}})
-      return id
-    }""")
     page.close()
     provider.wait_for_timeout(3000)
     inspect()
-    auth=provider.context.new_page()
-    auth.goto(origin+'/standalone/browser/permission.html#'+token)
+    page=provider.context.new_page()
+    provider.bring_to_front()
+    page.goto(origin+'/panel.html')
+    wait("!document.querySelector('#reconnect').hidden && !document.querySelector('#folders').hidden")
+    with provider.context.expect_page(timeout=10000) as popup:
+        click('#reconnect')
+    auth=popup.value
+    auth.wait_for_url('**/standalone/browser/permission.html#*')
+    page.close()
     auth.bring_to_front()
     auth.wait_for_timeout(900)
     print('Restore',auth.locator('#status').inner_text(),flush=True)
@@ -133,11 +134,13 @@ def exercise(page,provider,origin,root,captures,extra,denied,followups):
             words=screen()
             if turn in (0,3):print('Restore options',words[:90],flush=True)
             options=[(x,y) for t,x,y in words if t.lower()=='every' and y<400]
+            if not options and 'CAE-Test-' in ' '.join(w[0] for w in words):
+                options=[(x,y) for t,x,y in words if t.lower()=='allow' and 195<y<400]
             if options:
                 x,y=options[0]
                 command('xdotool','mousemove',str(x),str(y),'click','1')
         assert 'Access granted' in auth.locator('#status').inner_text(),auth.locator('#status').inner_text()
-    auth.close()
+    provider.bring_to_front()
     provider.wait_for_timeout(3500)
     inspect()
     for _ in range(155):
@@ -151,4 +154,6 @@ def exercise(page,provider,origin,root,captures,extra,denied,followups):
     else:raise AssertionError(('native folder did not drain',len(captures)))
     assert denied not in captures and extra in captures
     assert json.loads(proc.stdout)['generations']==[1]*8
-    print('PASS native folder, all extension tabs closed, second batch on alarm, cold verified 8 records, excluded B absent',flush=True)
+    auth.close()
+    provider.wait_for_timeout(3500)
+    print('PASS native folder, panel closed with explicit access tab, second batch on alarm, cold verified 8 records, excluded B absent',flush=True)
