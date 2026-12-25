@@ -47,6 +47,14 @@
     "previous": null,
     "candidate": "be9d0eb72681c5244885eb02cdce2a2a7bb74e71d1dd33bd152e9baa588b1f21"
   },
+  "standalone/browser/permission.html": {
+    "previous": null,
+    "candidate": "6334ad5eb6338fa5ce9a195b30dfd90960f17b617eb8c9ccda27976d008bc886"
+  },
+  "standalone/browser/permission.mjs": {
+    "previous": null,
+    "candidate": "5b4c08da0bde80dcb4dbf0f0bd40f06b2db06fc7a2814e2cf6c994399aafa905"
+  },
   "standalone/browser/provider.js": {
     "previous": null,
     "candidate": "305d54cf21971c13cbc16ca2b8ee4d8b0b53f42a25b695f30f18a2ad279e4f59"
