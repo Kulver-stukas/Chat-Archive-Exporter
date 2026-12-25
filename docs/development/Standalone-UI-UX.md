@@ -80,7 +80,7 @@
 | --- | --- | --- |
 | Chats | Исключить чат, проект или папку | Показывать источник унаследованного запрета |
 | Library | Исключить объект или все объекты типа | В меню разделять объект и тип, перед изменением показать известное количество и охват будущих объектов |
-| Configuration | Исключить закладку | Показать статус раздела независимо от наличия прежнего снимка |
+| Configuration | Исключить элемент через ⋮ или закладку целиком | Показывать прямые и унаследованные запреты, в том числе для новых элементов |
 
 Запрет действует на будущий фоновый сбор. История сохраняется. При повторном включении пропущенные объекты проверяются при следующем сканировании. Показывать все действующие правила и давать переход к их редактированию. Снятие одного запрета не отменяет другие. Ручное сохранение не меняет подписку. Кнопка ручной операции явно показывает состав выбранных данных.
 
@@ -220,6 +220,14 @@ interface StructuredMessage {
   severity: 'info' | 'warning' | 'error';
 }
 
+// Модель исключений по обновлённому ТЗ Gemini. reasons сохраняет пересечения.
+interface ExclusionState {
+  excluded: boolean;
+  source: 'none' | 'item' | 'group' | 'type' | 'section';
+  sourceLabel?: string;
+  reasons: Array<{ key: string; id: string; source: string }>;
+}
+
 // Унифицированная строка списка Chats
 interface ChatRowVM {
   id: string;
@@ -228,8 +236,7 @@ interface ChatRowVM {
   updatedAt: string;
   messageCount?: number;
   vaultState: 'saved' | 'outdated' | 'unsaved' | 'error';
-  excluded: boolean;
-  exclusionReasons: Array<{ruleId: string; labelKey: string}>;
+  exclusion: ExclusionState;
   actions: Array<'save' | 'export' | 'toggle_exclude' | 'remove'>;
 }
 
@@ -245,8 +252,7 @@ interface LibraryItemVM {
   sizeBytes?: number;
   thumbUrl?: string;
   vaultState: 'saved' | 'requestable' | 'unavailable' | 'error';
-  excluded: boolean;
-  exclusionReasons: Array<{ruleId: string; labelKey: string}>;
+  exclusion: ExclusionState;
   revisionsCount: number;
   placements: Array<{
     targetType: 'conversation' | 'project';
@@ -264,6 +270,7 @@ interface ConfigurationVM {
     id: string;
     category: 'account' | 'project' | 'agent' | 'schedule' | 'connector_skill';
     title: string;
+    exclusion: ExclusionState;
     copyableText: string;
     vaultState: 'saved' | 'outdated' | 'unsaved';
     diffAvailable: boolean;
@@ -272,6 +279,7 @@ interface ConfigurationVM {
     id: string;
     labelKey: string;
     value: string | boolean;
+    exclusion: ExclusionState;
     portability: 'portable' | 'provider_specific';
     providerTag?: string;
   }>;
@@ -345,6 +353,10 @@ interface StorageDescriptor {
 4. **1.2.2.90** — Widget, языки, плотность и доступность, итоговая приёмка.
 
 Контракты TypeScript выше описывают целевое представление данных. Реализованную часть проверяют исполняемые контракты ветки Standalone. Технические детали раскрываются по запросу. Ключевые действия и пояснения доступны также с клавиатуры. Для состояния ожидания не показывать ошибку, требующую вмешательства, пока действует автоматический повтор.
+
+### 6.1. Пределы первой тестовой сборки
+
+В 1.2.2.84 работают Popup и Side Panel для Current. При отключённом Vault доступно скачивание. Выбор отдельных сообщений относится к Download. Для сохранения в Working Vault выберите весь текущий путь. Отображать отсутствие переноса оригиналов явно. Во время проверки неподдерживаемые вкладки отключены. Макет Neon определяет плотность и принцип компоновки. Макетные данные, фиктивные проценты и демонстрационные переключатели в пакет не включаются.
 
 ## 7. Критерии приёмки (Acceptance Criteria)
 

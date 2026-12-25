@@ -25,11 +25,11 @@
   },
   "standalone/contracts/archive-policy.mjs": {
     "previous": "7ea6defcb4e5491cddf9f092cc0613fc25996796d20b16f5f083a72b18af746e",
-    "candidate": "7ea6defcb4e5491cddf9f092cc0613fc25996796d20b16f5f083a72b18af746e"
+    "candidate": "ad60591faeedd737bcb01eb3e1aadbd860f312d67a4bc322fd38f4f5cb4461f3"
   },
   "standalone/contracts/modules.mjs": {
     "previous": "795c8aeba3204c20cd46de547fc36dfd90e92276688853f789121ff07bbefa0b",
-    "candidate": "795c8aeba3204c20cd46de547fc36dfd90e92276688853f789121ff07bbefa0b"
+    "candidate": "8830c68b20ab5678e1cdca74aea7afb84da268bc67cb36b05e3e35971911cb7a"
   },
   "standalone/storage/writer.mjs": {
     "previous": "5d006dc771b1e0020d0cf033b3f591b729e25ae25dd46ec997950d47fda0794e",

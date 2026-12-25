@@ -1,7 +1,7 @@
 // Trusted adapters supply scoped canonical IDs, complete classifications and ancestry.
 // This module evaluates automatic collection only. It has no activation side effects.
 export const dimensions = Object.freeze(['vault','provider','account','workspace'])
-export const rules = Object.freeze(['chats','groups','objects','types','sections'])
+export const rules = Object.freeze(['chats','groups','objects','types','settings','sections'])
 const token = s => typeof s === 'string' && !!s.trim() && s.length <= 1024 && !/[\x00-\x1f]/.test(s)
 const ids = a => Array.isArray(a) && a.every(token) && new Set(a).size === a.length
 const scoped = s => s && dimensions.every(k => Object.hasOwn(s,k) && token(s[k]))
@@ -55,13 +55,16 @@ export function decide(policy,item,activation) {
       if (!token(item.section) || !ids(activation.safeSections) || !activation.safeSections.includes(item.section) ||
           ['memory','account_memory','project_memory','credentials','secrets'].includes(item.section))
         return deny('UNSAFE_SECTION')
-      targets={sections:[item.section]}
+      targets={settings:[item.id],sections:[item.section]}
       break
     default: return deny('UNKNOWN_DOMAIN')
   }
   const match = table => Object.entries(targets).find(([key,values]) => values.some(v=>table[key].includes(v)))
-  const exclusion=match(policy.excluded)
-  if (exclusion) return deny('EXCLUDED_'+exclusion[0].toUpperCase())
+  const source={chats:'item',groups:'group',objects:'item',types:'type',settings:'item',sections:'section'}
+  const reasons=Object.entries(targets).flatMap(([key,values])=>
+    [...new Set(values)].filter(id=>policy.excluded[key].includes(id)).map(id=>({key,id,source:source[key]})))
+  if (reasons.length) return {...deny('EXCLUDED_'+reasons[0].key.toUpperCase()),
+    exclusion:{excluded:true,source:reasons[0].source,reasons}}
   if (policy.mode==='selected' && !match(policy.included)) return deny('NOT_SELECTED')
   if (policy.from!==null && (!Number.isSafeInteger(item.createdMs) || item.createdMs<policy.from))
     return deny('OUTSIDE_WINDOW')

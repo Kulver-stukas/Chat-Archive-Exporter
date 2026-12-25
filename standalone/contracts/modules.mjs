@@ -3,7 +3,7 @@ export const primary=Object.freeze(['current','chats','library','configuration']
 export const health=Object.freeze(['healthy','working','waiting','paused','attention','failed'])
 export const commands=Object.freeze(Object.fromEntries(Object.entries({
   current:['view','download','save'], chats:['view','save','excludeChat','excludeGroup'],
-  library:['view','save','excludeObject','excludeType'], configuration:['view','save','excludeSection'],
+  library:['view','save','excludeObject','excludeType'], configuration:['view','save','excludeSetting','excludeSection'],
   monitor:['view','pause','resume'], settings:['view','apply','connect','reconnect'],
   maintenance:['view','inspect','report'],trash:['view']
 }).map(([k,v])=>[k,Object.freeze(v)])))

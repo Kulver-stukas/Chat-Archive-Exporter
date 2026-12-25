@@ -10,7 +10,7 @@ A fresh scope defaults to full eligible history plus future items. Local activat
 | --- | --- | --- |
 | Chats | chats, groups | Stable ID or project/folder ancestor. Evaluate current membership at execution. Keep manual export available. |
 | Library | objects, types | Use canonical ID plus proven aliases across provider Library, project, attachment and generated output. Match every stable type tag, including future items. One exclusion covers versions and representations. Never merge solely by filename or content hash. |
-| Configuration | sections | Stable provider-mapped tab ID, independent of translation and order. Exclude the section before fetching when possible. Split combined payloads in memory and discard disallowed fields before staging, logging, indexing or export. |
+| Configuration | settings, sections | Stable scoped item ID or provider-mapped tab ID, independent of translation and order. Exclude the section before fetching when possible. Split combined payloads in memory and discard disallowed fields before staging, logging, indexing or export. |
 
 An exclusion wins over selection. Removing a direct rule cannot defeat an inherited rule. Newly eligible items return to the next scan, subject to the creation window. Missing scope, capability, safety, classification or alias evidence defers processing. Never treat an omission as deletion. Saving once does not modify the policy. Exclusion leaves previously stored generations intact.
 
