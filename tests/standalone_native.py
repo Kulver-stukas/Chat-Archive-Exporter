@@ -143,11 +143,14 @@ def exercise(page,provider,origin,root,captures,extra,denied,followups):
     provider.bring_to_front()
     provider.wait_for_timeout(3500)
     inspect()
-    for _ in range(155):
+    for _ in range(235):
         provider.wait_for_timeout(1000)
         if _ in (1,8,18):
             inspect()
             if _==8 and not captures and await_permission(worker)!='granted':raise AssertionError('Permission expired')
+        if _ in (62,122,182):
+            checkpoint=subprocess.run(['node','tools/verify-current.cjs',str(root)],capture_output=True,text=True)
+            print('Cold checkpoint',_,checkpoint.stdout.strip()[:180],flush=True)
         if followups[-1] in captures:
             proc=subprocess.run(['node','tools/verify-current.cjs',str(root)],capture_output=True,text=True)
             if proc.returncode==0 and json.loads(proc.stdout)['verified']==8:break

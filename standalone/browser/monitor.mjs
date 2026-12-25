@@ -153,10 +153,16 @@ async function cycle(scope,rpc,force=false){
   }catch(e){
    if((await ctl.view()).policy.revision!==revision)return
    const reason=e.code||e.message
-   const state=({ACCESS_DOCUMENT:'access',NO_SESSION:'session',SCOPE_CHANGED:'session',WORKSPACE_CHANGED:'session',AUTH_REQUIRED:'session',
+   let state=({ACCESS_DOCUMENT:'access',NO_SESSION:'session',SCOPE_CHANGED:'session',WORKSPACE_CHANGED:'session',AUTH_REQUIRED:'session',
     VAULT_BUSY:'busy',PENDING:'pending',VAULT_PERMISSION_REQUIRED:'folder',INCOMPLETE_INVENTORY:'incomplete',
     API_COOLDOWN:'cooldown',RATE_LIMIT:'cooldown',RATE_LIMITED:'cooldown'})[reason]||'attention'
-   await report(scope,state,state==='cooldown'?300000:60000)
+   // A grant can expire between validation and a filesystem call.
+   if(state==='attention'||state==='access'){
+     const current=await describe(scope).catch(()=>null)
+     if(current?.code==='VAULT_PERMISSION_REQUIRED')state='folder'
+   }
+   if((await ctl.view()).policy.revision!==revision)return
+   await report(scope,state,state==='cooldown'?300000:state==='folder'?0:60000)
   }
  })
 }
