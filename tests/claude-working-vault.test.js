@@ -94,6 +94,7 @@ global.fetch=async(url,options)=>{
  assert.equal((await again()).carried,true);
  assert.equal((await again()).state,'skipped');
  assert.equal((await p.enumerate('cae.storage.binary')).length,3);
- assert.equal((await W.collection(p,id,ac,newDir(),async()=>{})).placements,1);
+ const projected=await W.collection(p,id,ac,newDir(),async()=>{});
+ assert.equal(projected.placements,4);assert.equal(projected.inherited,3);
  console.log('PASS Claude selected replay, original, extracted, output and exact Frame placements');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,3 +1,11 @@
+## 0.2.2.87 · rev.12.24 · Workspace ownership and attachment continuity
+
+QA-0053A on .86 (16 pass, 3 fail, 1 partial, 3 not tested) keeps #71 on hold. Edge Claude transport and monitor controls progressed. H4 accepted another workspace's root, without proof of data disclosure. B2 lost current links after a new generation. B3 reported replacement of an edited index on disk despite simulated refusal.
+
+- #75 Bind each new experimental root to one provider and workspace. The marker digest is an accidental-misrouting check, not authentication. Refuse unregistered roots in the extension. Keep .86 originals for offline inspection, with no automatic adoption or migration.
+- #76 Project unambiguous, verified historical uploads, extracted text and versioned Frames onto unchanged current message variants. Require the same conversation, provider resource and representation. Preserve historical receipts, skip unstable outputs, and share resolution between the collection and the offline reader. Explicit capture may publish a new placement without downloading the bytes.
+- #77 Check the exact index header and SHA-256 over raw body bytes before output, compare the index again before publication. RES-0030A isolates .86 destination selection. The original live cause remains open.
+
 ## 0.2.2.86 · rev.12.23 · Vault connectivity and monitored capture
 
 QA-0052 on .85 recorded 10 pass, 5 partial, 5 failed and 24 untested. Edge verified 11 Claude placements over 7 bodies and two ChatGPT uploads without changing conversation revisions. Configuration and offline output passed there. Hidden Chats controls, blocked Claude injection and an uncommitted ChatGPT background update prevent Standalone. The specific live pin and selection mismatches remain unconfirmed.

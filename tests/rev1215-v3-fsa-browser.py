@@ -45,7 +45,8 @@ try:
         window.fixtures=fixtures;window.topDir=await navigator.storage.getDirectory();
         window.canonical=await topDir.getDirectoryHandle('canonical',{create:true});window.readable=await topDir.getDirectoryHandle('readable',{create:true});
         window.html=await topDir.getDirectoryHandle('html',{create:true});window.runtime=CAEVaultV3Runtime.create();
-        window.access=(provider,dir=canonical)=>({development:true,dir,writer:provider==='chatgpt'?ChatArchiveVault:CAEProviderStorageProfiles.claude.writer(),check:async()=>{}});
+        window.claudeRoot=await topDir.getDirectoryHandle('canonical-claude',{create:true});
+        window.access=(provider,dir=provider==='claude'?claudeRoot:canonical)=>({development:true,dir,writer:provider==='chatgpt'?ChatArchiveVault:CAEProviderStorageProfiles.claude.writer(),check:async()=>{}});
         window.target=dir=>({dir,check:async()=>{}});window.assert=(p,m)=>{if(!p)throw Error(m||'Assertion failed');};
         window.overwrite=async(h,parts,text)=>{for(const n of parts.slice(0,-1))h=await h.getDirectoryHandle(n);const f=await h.getFileHandle(parts.at(-1)),w=await f.createWritable({mode:'exclusive'});await w.write(text);await w.close();};
         window.list=async(h,prefix='')=>{const result=[];for await(const [n,e] of h.entries()){const path=prefix+n;if(e.kind==='directory')result.push(...await list(e,path+'/'));else result.push(path);}return result;};
@@ -59,6 +60,8 @@ try:
       assert(rejected,'nonempty init refused');assert((await list(old)).length===0);
       rejected=false;try{await runtime.bind(g,access('chatgpt',old));}catch(e){rejected=true;}assert(rejected,'unknown root refused');
       await CAEVaultV3FSA.initialize(access('chatgpt'),g);
+      await CAEVaultV3FSA.initialize(access('claude'),fixtures.claude.artifact.identity);
+      let mismatch=false;try{await runtime.bind(fixtures.claude.artifact.identity,access('claude',canonical));}catch(e){mismatch=e.code==='V3_OWNER_MISMATCH';}assert(mismatch);
       for(const [provider,record] of Object.entries(fixtures)){
         const id=record.artifact.identity,ac=access(provider),port=await runtime.bind(id,ac);
         const first=await port.publish(record);assert(first.status==='saved','first publish');assert((await port.publish(record)).status==='skipped');
@@ -69,7 +72,7 @@ try:
         assert(md.parts.at(-1).startsWith('Fixture'),'placement must not change');
         const before=await md.read();assert(before.includes('Answer A')&&!before.includes('PRIVATE SIBLING'));
         await overwrite(readable,md.parts,before.replace('Answer A','Local browser edit'));
-        let forbidden=false;try{await CAEReadableVaultFSA.bind(port,id,ac,target(canonical),'md',{});}catch(e){forbidden=true;}assert(forbidden);
+        let forbidden=false;try{await CAEReadableVaultFSA.bind(port,id,ac,target(ac.dir),'md',{});}catch(e){forbidden=true;}assert(forbidden);
         const edit=await runtime.reconcileReadable(id,ac,target(readable),'md',{title:'Different'});assert(edit.state==='verified'&&edit.imported===1,JSON.stringify(edit));
         const after=await port.read(id);assert(after.record.artifact.revision.semanticSha256===record.artifact.revision.semanticSha256);
         assert((await port.read(id,first.revision)).record.integrity.recordSha256===record.integrity.recordSha256);
@@ -77,12 +80,12 @@ try:
         const out=await CAEReadableVaultFSA.bind(port,id,ac,target(html),'html',{});assert((await out.read()).includes('Local browser edit'));
         await overwrite(html,out.parts,'bad HTML');assert((await runtime.reconcileReadable(id,ac,target(html),'html',{})).state==='verified');
         assert((await out.read()).includes('Local browser edit'));assert((await port.read(id)).revision===after.revision);
-        const files=JSON.stringify((await list(canonical)).sort()),review=await runtime.reviewRetention(id,ac,'mirror');
+        const files=JSON.stringify((await list(ac.dir)).sort()),review=await runtime.reviewRetention(id,ac,'mirror');
         assert(review.state==='review_only'&&review.jobPinEvidence==='local_checkpoint_readback',JSON.stringify(review.gaps));
         assert(review.entries.some(x=>x.revision===first.revision&&x.reasons.includes('local_exact_base')));
         assert(review.entries.some(x=>x.identity.kind===CAEReadableVault.SNAPSHOT&&x.reasons.includes('active_projection_base')));
         assert(review.counts.candidates===0&&review.deletionAuthorized===false);
-        assert(JSON.stringify((await list(canonical)).sort())===files);
+        assert(JSON.stringify((await list(ac.dir)).sort())===files);
         const generation=await port.generationInventory({maxGenerations:1});
         assert(generation.state==='building'&&generation.progress.generations===1&&generation.deletionAuthorized===false);
         let denied=false;try{await port.generationInventoryPage(generation.run,0);}catch(e){denied=e.code==='V3_INDEX_CHANGED';}assert(denied);
@@ -177,6 +180,14 @@ try:
         const collection=await run('collection',{file});
         assert(collection.placements===1&&collection.written===4,JSON.stringify(collection));
         assert((await run('collection',{file})).skipped===4);
+        const folder=await topDir.getDirectoryHandle('collection-'+provider);
+        const readIndex=async()=>await (await (await folder.getFileHandle('main.html')).getFile()).text();
+        const initialIndex=await readIndex(),edit=initialIndex.replace('Current saved paths','Xurrent saved paths');
+        assert(initialIndex!==edit);
+        await overwrite(folder,['main.html'],edit);
+        await run('collection',{file}).then(()=>assert(false),e=>assert(e.message.includes('Edited or unrelated')));
+        assert(await readIndex()===edit);
+        await overwrite(folder,['main.html'],initialIndex);
         let inv=await run('inventory');
         for(let page=0;page<10&&['building','verifying'].includes(inv.state);page++)inv=await run('inventory');
         assert(inv.state==='complete',JSON.stringify(inv));
@@ -291,9 +302,9 @@ try:
     # Separate development root for the typed dialogue job. Test durable
     # intent/stage persistence across pages using a fixture-only job store.
     b.evaluate("""async()=>{
-      const dir=await topDir.getDirectoryHandle('typed-jobs',{create:true});
-      await CAEVaultV3FSA.initialize(access('chatgpt',dir),fixtures.chatgpt.artifact.identity);
       for(const [provider,record] of Object.entries(fixtures)){
+        const dir=await topDir.getDirectoryHandle('typed-jobs-'+provider,{create:true});
+        await CAEVaultV3FSA.initialize(access(provider,dir),record.artifact.identity);
         const ac=access(provider,dir),id=record.artifact.identity,selection={scope:'observed_graph',leaf:record.artifact.content.data.active};
         const intent=await runtime.pinDialogue('typed-'+provider,id,selection,ac),key='typed-job-'+provider;
         localStorage.setItem(key,JSON.stringify({intent,pending:null,stage:null,reads:0}));
@@ -309,8 +320,8 @@ try:
     }""")
     c=page()
     c.evaluate("""async()=>{
-      const dir=await topDir.getDirectoryHandle('typed-jobs');
       for(const provider of Object.keys(fixtures)){
+        const dir=await topDir.getDirectoryHandle('typed-jobs-'+provider);
         const key='typed-job-'+provider,read=()=>JSON.parse(localStorage.getItem(key)),row=read(),ac=access(provider,dir);
         const result=await runtime.executeDialogue(row.intent,ac,{pending:row.pending,load:async()=>read().stage,
           capture:async()=>{throw Error('unexpected provider read');},stage:async()=>{throw Error('unexpected restage');},
@@ -322,11 +333,11 @@ try:
     }""")
     c.close()
     # Quiescent byte copy, same independent cold reader as Node FSA reference.
-    rows=b.evaluate("""async()=>{const result=[];for(const path of await list(canonical)){let d=canonical;const parts=path.split('/');for(const n of parts.slice(0,-1))d=await d.getDirectoryHandle(n);const f=await (await d.getFileHandle(parts.at(-1))).getFile(),bytes=new Uint8Array(await f.arrayBuffer());let binary='';for(const v of bytes)binary+=String.fromCharCode(v);result.push([path,btoa(binary)]);}return result;}""")
-    with tempfile.TemporaryDirectory() as tmp:
-      for name,body in rows:
-        dest=Path(tmp)/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(base64.b64decode(body))
-      for record in fixtures.values():
+    for provider,record in fixtures.items():
+      rows=b.evaluate("""async provider=>{const canonical=access(provider).dir;const result=[];for(const path of await list(canonical)){let d=canonical;const parts=path.split('/');for(const n of parts.slice(0,-1))d=await d.getDirectoryHandle(n);const f=await (await d.getFileHandle(parts.at(-1))).getFile(),bytes=new Uint8Array(await f.arrayBuffer());let binary='';for(const v of bytes)binary+=String.fromCharCode(v);result.push([path,btoa(binary)]);}return result;}""",provider)
+      with tempfile.TemporaryDirectory() as tmp:
+        for name,body in rows:
+          dest=Path(tmp)/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(base64.b64decode(body))
         ident=record['artifact']['identity']
         rendered=subprocess.check_output(['node',str(root/'tools/vault-v3-reader.js'),'readable-md',tmp,json.dumps(ident)],text=True)
         assert 'Local browser edit' in rendered and 'PRIVATE SIBLING' not in rendered

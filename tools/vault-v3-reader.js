@@ -24,7 +24,7 @@ const supported=(type,v)=>v===1&&['cae.configuration','cae.conversation','cae.co
  if(command==='attachments'){
   if(identity.kind!=='cae.conversation')throw Error('A conversation identity is required.');
   const doc=require('../lib/conversation-observation').validate(r.record.artifact,identity);
-  const g=doc.content.data,results=[],gaps=[];
+  const g=doc.content.data,results=[],gaps=[],prior=[];
   for(const row of io.enumerate({scope:identity})){
    if(row.state!=='verified'){gaps.push({key:row.key,state:row.state});continue;}
    if(!['cae.storage.binary','cae.storage.placement'].includes(row.identity.kind))continue;
@@ -41,7 +41,9 @@ const supported=(type,v)=>v===1&&['cae.configuration','cae.conversation','cae.co
    }
    for(const link of d.relations.filter(x=>x.type==='cae.attachment.placement')){
     const {data,target}=link;
-    if(target.kind!=='artifact'||!A.sameIdentity(target.identity,identity)||target.revisionId!==r.revision)continue;
+    if(target.kind!=='artifact'||!A.sameIdentity(target.identity,identity))continue;
+    prior.push({row,target,data});
+    if(target.revisionId!==r.revision)continue;
     const {leaf,variantId,sourceId,resourceId,providerVersion,providerFile,representation}=data;
     const placement={leaf,variantId,sourceId,resourceId,providerVersion,providerFile};
     const expectedKey=resourceId&&representation!=='observed_output'?A.digest({target,placement,representation}):A.digest({target,data,sha256:b.sha256});
@@ -54,6 +56,16 @@ const supported=(type,v)=>v===1&&['cae.configuration','cae.conversation','cae.co
     }
     results.push({identity:row.identity,revision:row.revision,elementId:target.elementId,...data,bytes:b.bytes,sha256:b.sha256});
    }
+  }
+  // Explicit historical reads remain exact. An explicit head revision uses
+  // the same verified projection as the browser, including CLI audit tools.
+  if(prior.some(x=>x.target.revisionId!==r.revision)&&(await port.read(identity)).revision===r.revision){
+   require('../contracts/provider');require('../lib/working-vault');
+   const W=global.CAEWorkingVault,snap=await W.inspect(port,identity,r.revision);
+   const links=await W.inherited(port,identity,snap,prior);
+   for(const x of links.resolved.values())results.push({identity:x.row.identity,revision:x.row.revision,elementId:x.target.elementId,
+    ...x.data,bytes:x.bytes,sha256:x.sha256,inherited:true,sourceRevision:x.sourceRevision});
+   if(links.ambiguous.size)gaps.push({state:'ambiguous_history',count:links.ambiguous.size});
   }
   console.log(JSON.stringify({identity,revision:r.revision,results,gaps},null,2));
   if(gaps.length)process.exitCode=2;

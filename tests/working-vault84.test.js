@@ -19,6 +19,9 @@ require('../lib/working-vault');
   const run=(action,args={})=>global.CAEWorkingVault.run({...ctx,action,...args});
   ctx.rootId=(await run('initialize')).rootId;
   assert.equal((await run('open')).rootId,ctx.rootId);
+  const foreign=provider==='chatgpt'?'other-workspace':crypto.randomUUID()+'_'+crypto.randomUUID();
+  for(const rootId of [undefined,ctx.rootId])
+   await assert.rejects(run('open',{account:foreign,rootId}),/different provider or workspace/);
   const ids=[id.artifactId];
   await assert.rejects(run('selected',{ids:[...ids,...ids]}));
   assert.equal((await run('selected',{ids})).saved,1);

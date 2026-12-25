@@ -1,0 +1,18 @@
+{
+  "version": "0.2.2.87",
+  "versionName": "0.2.2 rev.12.24 — Workspace ownership and attachment continuity",
+  "changes": {
+    "lib/vault-v3-fsa.js": {
+      "rev86": "b54731301a79e0bfa3e2593e0021f79873db653c83cdcb1221d3546e5aa96217",
+      "candidate": "fd00e36f8f9a49f2819d6a42ff64de306229ecaac844f31a3b50d759911f668b"
+    },
+    "lib/working-vault.js": {
+      "rev86": "fafbbe2b4e33b8eab348e30c25faf9b18e0d2fe0020b30e404c4f71ae911f86b",
+      "candidate": "6549d66b2f3874e25952d5812d3e456451230de77992cca650acb2b5941fae74"
+    },
+    "manifest.json": {
+      "rev86": "6d80ab54127d203bb1ce4ca5037f340295190948195dc9c4123bfd0cbb349d2d",
+      "candidate": "048c5faf7180748a0c0b7e6627c7c8c3222a98b85d7d9d7b6ea78a297a647d44"
+    }
+  }
+}

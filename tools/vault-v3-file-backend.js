@@ -67,7 +67,11 @@ function opened(folder){
  if(!directory(meta))fail('No experimental v3 marker.','V3_UNSUPPORTED');
  const markerBytes=readBytes(markerPath,RECEIPT_LIMIT);if(!markerBytes)fail('No experimental v3 marker.','V3_UNSUPPORTED');
  const marker=parse(markerBytes);
- if(marker?.schema!==ROOT_SCHEMA||marker.schema_version!==3||marker.purpose!=='development-only'||!uuid(marker.root_id)||Object.keys(marker).length!==4)fail('Unsupported root; v2 and production roots are not writable here.','V3_UNSUPPORTED');
+ if(marker?.schema!==ROOT_SCHEMA||marker.schema_version!==3||marker.purpose!=='development-only'||!uuid(marker.root_id)||!(Object.keys(marker).length===4||Object.keys(marker).length===5&&hex(marker.owner)))fail('Unsupported root; v2 and production roots are not writable here.','V3_UNSUPPORTED');
+ const owner=id=>{
+  if(marker.owner&&A.digest(['cae.owner.v1',marker.root_id,id.providerId,id.workspaceId])!==marker.owner)
+   fail('Workspace does not own this root.','V3_OWNER_MISMATCH');
+ };
  const records=path.join(meta,'records');
  function assertBound(){
   const current=fs.statSync(p);
@@ -120,6 +124,7 @@ function opened(folder){
   return {revision:row.revision,text:text(bytes),receipt:row,record};
  }
  function read(id,revision=null){
+  owner(id);
   assertBound();A.identity(id);
   try{
    const loc=location(id),rows=chain(loc,id);
@@ -142,7 +147,7 @@ function opened(folder){
   }
  }
  async function commit({identity:id,text:body,expectedRevision,dependencies,check=()=>{}},fault=()=>{}){
-  A.identity(id);const bytes=Buffer.from(body,'utf8');
+  owner(id);A.identity(id);const bytes=Buffer.from(body,'utf8');
   if(bytes.length>BYTE_LIMIT)fail('Artifact exceeds byte budget.','V3_LIMIT');
   const record=C.parse(body);
   if(record.schema!==C.SCHEMA||!A.sameIdentity(id,record.artifact.identity))fail('Candidate identity mismatch.');
@@ -190,6 +195,7 @@ function opened(folder){
  // Explicit integrity recovery, not observation import. Exact committed
  // receipt is authority; backup bytes must reproduce it, including whitespace.
  async function repairExact(id,revision,backup,{check=()=>{}}={}){
+  owner(id);
   A.identity(id);if(!hex(revision)||!Buffer.isBuffer(backup)||backup.length>BYTE_LIMIT)fail('Exact revision backup required.');
   return guarded(async()=>{
    await check();assertBound();
@@ -220,6 +226,7 @@ function opened(folder){
   });
  }
  function enumerate({scope=null}={}){
+  if(scope)owner(scope);
   assertBound();const keys=fs.readdirSync(records).sort();if(keys.length>ARTIFACT_LIMIT)fail('Artifact review budget exceeded.','V3_LIMIT');
   const duplicates=copies(keys),result=[];let unknownScope=false;
   for(const k of keys){
@@ -230,7 +237,7 @@ function opened(folder){
     if(!directory(base)||!directory(receipts)||!directory(payloads)){if(!scope)result.push({key:k,state:'unresolved'});else unknownScope=true;continue;}
     const loc={base,receipts,payloads},rows=chain(loc);
     if(!rows.length){if(!scope)result.push({key:k,state:'uncommitted'});else unknownScope=true;continue;}
-    head=rows.at(-1);
+    head=rows.at(-1);owner(head.identity);
     if(scope&&!sameScope(scope,head.identity))continue;
     if(duplicates.has(k)){result.push({key:k,state:'replica_conflict'});continue;}
     const {receipt}=payload(loc,head);

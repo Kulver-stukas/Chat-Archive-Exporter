@@ -56,15 +56,19 @@ const {assert,V,A,C,R,F,RF,fixtures,capture,writer,access,target,runtime,newDir,
  await assert.rejects(runtime().bind(scope,access('chatgpt',old)),/Unsupported root/);
  assert.equal(await (await oldMarker.getFile()).text(),'{"schema":"cae.vault.v2","schema_version":2}');
  await F.initialize(access('chatgpt',canonical),scope);
+ const claudeRoot=newDir();
+ await F.initialize(access('claude',claudeRoot),capture('claude').artifact.identity);
+ await assert.rejects(runtime().bind(capture('claude').artifact.identity,access('claude',canonical)),e=>e.code==='V3_OWNER_MISMATCH');
  for(const provider of ['chatgpt','claude']){
-  const record=capture(provider),id=record.artifact.identity,ac=access(provider,canonical),rt=runtime(),port=await rt.bind(id,ac);
+  const ownRoot=provider==='claude'?claudeRoot:canonical;
+  const record=capture(provider),id=record.artifact.identity,ac=access(provider,ownRoot),rt=runtime(),port=await rt.bind(id,ac);
   const first=await port.publish(record);assert.equal(first.status,'saved');assert.equal((await port.publish(record)).status,'skipped');
   await assert.rejects(port.read({...id,namespace:'share'}),/outside bound/);
   const result=await rt.reconcileReadable(id,ac,target(readable),'md',{title:'Fixture'});assert.equal(result.state,'verified');
   const md=await RF.bind(port,id,ac,target(readable),'md',{title:'Changed title'}),before=await md.read();
   assert(md.parts.at(-1).startsWith('Fixture'));assert(before.includes('Answer A')&&!before.includes('PRIVATE SIBLING'));
-  await assert.rejects(RF.bind(port,id,ac,target(canonical),'md'),/disjoint/);
-  const nested=await canonical.getDirectoryHandle('nested',{create:true});await assert.rejects(RF.bind(port,id,ac,target(nested),'md'),/Mixed|disjoint/);await canonical.removeEntry('nested');
+  await assert.rejects(RF.bind(port,id,ac,target(ownRoot),'md'),/disjoint/);
+  const nested=await ownRoot.getDirectoryHandle('nested',{create:true});await assert.rejects(RF.bind(port,id,ac,target(nested),'md'),/Mixed|disjoint/);await ownRoot.removeEntry('nested');
   await overwrite(await entry(readable,md.parts),before.replace('Answer A','Local FSA edit'));
   const edit=await runtime().reconcileReadable(id,ac,target(readable),'md',{title:'Different'});assert.equal(edit.imported,1);
   const after=await port.read(id);assert.equal(after.record.artifact.revision.semanticSha256,record.artifact.revision.semanticSha256);
@@ -73,11 +77,11 @@ const {assert,V,A,C,R,F,RF,fixtures,capture,writer,access,target,runtime,newDir,
   const output=await RF.bind(port,id,ac,target(html),'html');assert((await output.read()).includes('Local FSA edit'));
   await overwrite(await entry(html,output.parts),'bad HTML');assert.equal((await rt.reconcileReadable(id,ac,target(html),'html')).state,'verified');
   assert((await output.read()).includes('Local FSA edit'));assert.equal((await port.read(id)).revision,after.revision);
-  const inventory=await list(canonical),review=await port.reviewRetention('mirror');
+  const inventory=await list(ownRoot),review=await port.reviewRetention('mirror');
   assert.equal(review.state,'review_only',JSON.stringify(review.gaps));assert.equal(review.counts.candidates,0);
   assert(review.entries.some(x=>x.revision===first.revision&&x.reasons.includes('local_exact_base')));
   assert(review.entries.some(x=>x.identity.kind===R.SNAPSHOT&&x.reasons.includes('active_projection_base')));
-  assert(review.entries.every(x=>x.identity.providerId===provider));assert.deepEqual(await list(canonical),inventory);
+  assert(review.entries.every(x=>x.identity.providerId===provider));assert.deepEqual(await list(ownRoot),inventory);
   // Permission loss and unmanaged output never trigger provider access.
   readable.permission='denied';await assert.rejects(rt.reconcileReadable(id,ac,target(readable),'md'),/permission/);readable.permission='granted';
   const altered=(await md.read()).replace('# Fixture','# Local structural edit');await overwrite(await entry(readable,md.parts),altered);
@@ -118,7 +122,7 @@ const {assert,V,A,C,R,F,RF,fixtures,capture,writer,access,target,runtime,newDir,
  assert((await list(canonical)).some(n=>n.startsWith('.cae/integrity-recovery/')&&n.endsWith('.suspect')));
  assert.equal((await port.recoverExact(id,latest.revision,exact)).status,'skipped');
  // A physical target changing during an open stream must not be overwritten.
- const out=await RF.bind(await runtime().bind(capture('claude').artifact.identity,access('claude',canonical)),capture('claude').artifact.identity,access('claude',canonical),target(html),'html');
+ const out=await RF.bind(await runtime().bind(capture('claude').artifact.identity,access('claude',claudeRoot)),capture('claude').artifact.identity,access('claude',claudeRoot),target(html),'html');
  const oldText=await out.read(),outFile=await entry(html,out.parts);
  setHook(async h=>{if(h===outFile)mutate(h,'external change');});
  assert.equal(await out.replace(A.textDigest(oldText),'replacement'),false);setHook(null);assert.equal(await out.read(),'external change');
@@ -339,7 +343,7 @@ const {assert,V,A,C,R,F,RF,fixtures,capture,writer,access,target,runtime,newDir,
  // canonical publication fence, stale/corrupt payload, exact repair.
  {const dir=newDir(),record=fixtures.captureArchive('chatgpt',{browserScope:true}),id=record.artifact.identity,ac=access('chatgpt',dir),rt=runtime();
   await F.initialize(ac,id);let port=await rt.bind(id,ac),first=await port.publish(record);
-  const other=fixtures.captureArchive('claude',{browserScope:true}),otherPort=await rt.bind(other.artifact.identity,access('claude',dir));await otherPort.publish(other);
+  const other=C.encode(A.make({...record.artifact,identity:{...id,namespace:'share'},providerUpdated:record.artifact.revision.providerUpdated})),otherPort=await rt.bind(other.artifact.identity,ac);await otherPort.publish(other);
   let index=await port.headIndex('cae.conversation',{maxEntries:1});
   assert.equal(index.state,'building');assert.equal(index.rows.length,0);assert.equal(index.progress.processed,1);assert.equal(index.progress.total,2);
   // New composition and binding resume the durable cursor, not a full scan.
