@@ -37,6 +37,24 @@ with sync_playwright() as p:
     }},runtime:{getManifest:()=>({version:'test'})}}}""")
     for name in modules:
         page.add_script_tag(url='/'+name)
+    page.evaluate("""async()=>{
+      const {chatsController}=await import('/standalone/application/chats.mjs')
+      const {chatStore}=await import('/standalone/browser/chat-store.mjs')
+      const scope={provider:'chatgpt',account:'a',workspace:'w',vault:'v'}
+      const open=()=>chatsController(scope,chatStore())
+      const first=open(),second=open()
+      const {policy}=await first.view()
+      const edits=await Promise.allSettled([first.apply(policy),second.apply(policy)])
+      if(edits.filter(x=>x.status==='fulfilled').length!==1||edits.find(x=>x.status==='rejected').reason.message!=='STALE_POLICY')throw Error('lost update')
+      await first.scan({revision:2,cycle:0,complete:true,items:[
+        {scope,id:'A',domain:'chat',groups:[],archiveSafe:true,supported:true}
+      ]})
+      if((await open().view()).queued!==1)throw Error('lost queue')
+      await second.pause(2)
+      const paused=await open().view()
+      if(paused.queued||paused.mode!=='paused')throw Error('unsafe restart')
+    }""")
+    print('PASS IndexedDB policy serialization, queue reopen and durable pause')
     page.evaluate("""async records=>{
       if(globalThis.ChatArchiveVault)throw Error('legacy writer loaded')
       const {createWriter}=await import('/standalone/storage/writer.mjs')

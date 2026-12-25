@@ -6,6 +6,8 @@ const $=id=>document.getElementById(id)
 const popup=location.pathname==='/popup.html'
 if(popup){document.body.className='popup';$('expand').hidden=false}
 const errors={
+ VAULT_BUSY:'Another save or folder operation is in progress. Wait for it to finish and try again.',
+ V3_LIMIT:'This Vault exceeds a supported limit. Check the folder and file sizes, or choose an empty test folder.',
  NO_CHAT:'Open a signed-in ChatGPT or Claude conversation, then refresh.',
  SCOPE_CHANGED:'The conversation or workspace changed. Refresh to continue.',
  VAULT_PERMISSION_REQUIRED:'Allow access using Reconnect in the side panel.',
@@ -22,7 +24,7 @@ const errors={
 }
 let context,folder,handle,list,shell,epoch=0
 function report(e){
- $('notice').textContent=e.name==='AbortError'?'Cancelled.':errors[e.message]||('Operation unavailable · '+(/^[A-Z0-9_]+$/.test(e.message)?e.message:e.name))
+ $('notice').textContent=e.name==='AbortError'?'Cancelled.':errors[e.message]||'Could not complete this action. Refresh and try again.'
 }
 async function rpc(action,extra={},requestId=crypto.randomUUID()){
  const reply=await chrome.runtime.sendMessage({type:'CURRENT_REQUEST',version:1,action,requestId,context,rootId:folder?.rootId,...extra})
@@ -43,10 +45,12 @@ const bridge={async request(msg){
  const reply=model=>({version:1,screen:'current',requestId,model})
  if(action==='view')return reply({download:!!context,save:!!folder?.writable&&!folder.pending})
  $('notice').textContent=''
+ const generation=epoch
  const selection=$('partial').checked?{digest:list?.digest,ids:state()}:null
  $('choices').disabled=true
  try{
   const model=await rpc(action,{format:$('format').value,selection},requestId)
+  if(generation!==epoch)return reply({state:'retry'})
   if(model.file){
    const {name,text,mime}=model.file
    const url=URL.createObjectURL(new Blob([text],{type:mime}))
@@ -56,8 +60,8 @@ const bridge={async request(msg){
    model.state='handed'
   }
   return reply(model)
- }catch(e){report(e);return reply({state:'retry'})}
- finally{$('choices').disabled=false;setTimeout(state,0)}
+ }catch(e){if(generation===epoch)report(e);return reply({state:'retry'})}
+ finally{if(generation===epoch)$('choices').disabled=false}
 }}
 function showFolder(){
  $('folder').textContent=folder?.writable?folder.name:'Disconnected'
@@ -87,7 +91,7 @@ async function refresh(){
   handle=saved?.dir
  }catch(e){if(n!==epoch)return;$('title').textContent='No active conversation';report(e)}
  showFolder()
- shell=mount($('controls'),{bridge,scope:context,t:translate,open:refresh,surface:popup?'popup':'panel'})
+ shell=mount($('controls'),{bridge,settled:state,scope:context,t:translate,open:refresh,surface:popup?'popup':'panel'})
  await shell.ready;state()
 }
 async function choose(action){
@@ -130,7 +134,7 @@ $('partial').onchange=async()=>{
   $('rows').replaceChildren(fragment);$('notice').textContent='';state()
  }catch(e){report(e);$('full').click()}
 }
-$('rows').onchange=state
+$('rows').oninput=state
 for(const id of ['all','none'])$(id).onclick=()=>{for(const x of $('rows').querySelectorAll('input'))x.checked=id==='all';state()}
 chrome.tabs.onActivated.addListener(()=>refresh())
 chrome.tabs.onUpdated.addListener((id,change)=>{if(context?.tab===id&&change.url)refresh()})

@@ -1,7 +1,7 @@
 import {primary,requirePort} from '../contracts/modules.mjs'
 
 // The host owns panel navigation, browser APIs and scoped transport.
-export function mount(root,{bridge,scope,t,open,surface}){
+export function mount(root,{bridge,scope,t,open,surface,settled}){
   requirePort('bridge',bridge)
   if(!['popup','panel','tab'].includes(surface))throw Error('INVALID_SURFACE')
   const doc=root.ownerDocument,nav=doc.createElement('nav'),status=doc.createElement('output')
@@ -37,7 +37,7 @@ export function mount(root,{bridge,scope,t,open,surface}){
         download.disabled=initial.download
       }
     }catch{if(active)status.textContent=t('attention')}
-    finally{busy=false}
+    finally{busy=false;if(active&&action!=='view')settled?.()}
   }
   const download=button(root,'download',()=>request('download'),false)
   const save=button(root,'save',()=>request('save'),false)

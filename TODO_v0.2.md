@@ -8,9 +8,11 @@
 - [x] #71 Separate root identity and guarded typed writer construction from legacy Vault. Exercise both provider fixtures without loading lib/vault.js.
 - [x] #79 Define first executable contracts, scoped router, Current controller and isolated shell. #53 Define pure decisions for three domains.
 - [x] #71 #79 Compose Current in the test ZIP from an explicit allowlist. Check dependencies, package the extension, load in Chromium and exercise both fixture providers before Actions upload.
-- [ ] Verify native picker, permission recovery, wrong roots, provider fidelity, physical isolation and layout. [QA-0056](docs/development/QA-0056-Current.md) · [RES-0032](docs/research/RES-0032-Isolation.md) · [HUM-0014](docs/development/HUM-0014-Current.md)
-- [ ] #79 Connect the shell to verified browser transport, real provider capture, download, durable save and reconnect. Verify disconnected output, scope switch and receipt recovery. Prepare QA-0056, RES-0032 and HUM-0014 before handoff.
-- [ ] #53 Integrate policy persistence, revision checks under lock, preview, Apply, enrollment and Monitor. Test both full and tracked subscriptions including a separate idle scan and Edge.
+- [x] Accept .84 Current cc4260b on Chrome. 18/18 functional, 11/11 isolation, 7/7 usability. [QA-0056](docs/development/QA-0056-Current.md) · [RES-0032](docs/research/RES-0032-Isolation.md) · [HUM-0014](docs/development/HUM-0014-Current.md)
+- [x] #79 Verify provider capture, download, physical save and reconnect on both providers. Refine Current selection state, download notice and error messages on the .85 branch.
+- [x] #53 Implement the first scoped Chats controller and local persistence. [Acceptance and next steps](docs/development/Standalone-85.md)
+- [ ] Exercise native permission loss, interrupted publication and independent idle scan with the background worker. Keep Edge and 125% zoom in the acceptance backlog.
+- [ ] #53 Wire the controller to provider inventories, scheduling, writer receipts, Chats, policy preview and Monitor. Test both full and tracked subscriptions including a separate idle scan and Edge.
 - [ ] #78 Apply alias-aware object/type rules to originals, derived resources and byte reuse. #54 Filter combined configuration responses by setting and section before storage.
 - [ ] #47 service and recovery, #72 removable rebuild, #46 localization, #52 widget. Complete full acceptance before 1.2.3.00 RC.
 

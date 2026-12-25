@@ -1,7 +1,7 @@
 name: Standalone contracts
 on:
   push:
-    branches: ['dev/v1.2.2.84-standalone']
+    branches: ['dev/v1.2.2.85-standalone']
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,8 +43,3 @@ jobs:
           python tests/standalone-installed.py "$RUNNER_TEMP/standalone"
       - name: Exercise OPFS recovery and compatibility
         run: python tests/rev1215-v3-fsa-browser.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: v1.2.2.84-Standalone-test
-          path: dist/CAE-1.2.2.84-Standalone.zip
-          if-no-files-found: error

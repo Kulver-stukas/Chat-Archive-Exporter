@@ -3,9 +3,17 @@
     "previous": "6eaa29d3ac8185bd59c156f615eb6d8a49f5c0772063704d11cdbbd17dcc1d74",
     "candidate": "6eaa29d3ac8185bd59c156f615eb6d8a49f5c0772063704d11cdbbd17dcc1d74"
   },
+  "standalone/application/chats.mjs": {
+    "previous": null,
+    "candidate": "8707d0332136343b151126ed57b879f7ec93ab243dd9fad0e07bfabdc3d676c9"
+  },
   "standalone/application/current.mjs": {
     "previous": "d1eff71026a39c4a7c22150f820d58cffd701243549bafebc628b7c3d7920c97",
     "candidate": "d1eff71026a39c4a7c22150f820d58cffd701243549bafebc628b7c3d7920c97"
+  },
+  "standalone/browser/chat-store.mjs": {
+    "previous": null,
+    "candidate": "3117755ef1bda780d15ad15450b47c231a2c21111852baba56df66c855924a26"
   },
   "standalone/browser/folders.mjs": {
     "previous": null,
@@ -13,7 +21,7 @@
   },
   "standalone/browser/panel.mjs": {
     "previous": null,
-    "candidate": "dd8f2eeaa6863e86bf39f9bf5f601c7af5be02a70346fb8fd1c96d1e9f36a0ea"
+    "candidate": "5dda6e53d07cae275eb4eae403e93a22f39f44439bcfbe0b617bc3027fbdbe11"
   },
   "standalone/browser/provider.js": {
     "previous": null,
@@ -45,10 +53,10 @@
   },
   "standalone/ui/en.mjs": {
     "previous": "4ca159eba731272faa896f8fc19d240ccdb52636d0b2463994560027e4af9060",
-    "candidate": "45318a3da3758a76991c8de68030e9a5521c16cd90b33efc106115dcb17f526a"
+    "candidate": "bee887d650762ce170fd0ec0332c98ed02732b6ecfa3e6f158d1a2026438de92"
   },
   "standalone/ui/shell.mjs": {
     "previous": "d7e8702f7f2018fc9c458071e0f696581b8a5d031ff2bde3c40ea752b83f27ee",
-    "candidate": "d7e8702f7f2018fc9c458071e0f696581b8a5d031ff2bde3c40ea752b83f27ee"
+    "candidate": "a35c5343f566c81adef4815161326ec51fa8373862d892f6277a1ba2210b7dbe"
   }
 }
