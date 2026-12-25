@@ -90,9 +90,25 @@ def exercise(page,provider,origin,root,captures,extra,denied,followups):
     click('[aria-label="Exclude Excluded"]')
     click('#apply')
     wait("document.querySelector('#result').textContent==='Policy applied'")
+    worker=page.context.service_workers[0]
+    def inspect():
+        print('Native state',worker.evaluate("""async()=>{
+          const get=k=>CAEWriterCoordinator.browser.transact('readonly',s=>s.get(k))
+          const [s]=await get('standalone.enabled.v1')
+          const f=await get('standalone.folder.'+JSON.stringify([s.provider,s.account,s.workspace]))
+          const mode=await f.dir.queryPermission({mode:'readwrite'})
+          const mon=await get('standalone.monitor.'+JSON.stringify([s.provider,s.account,s.workspace,s.vault]))
+          const q=await get('standalone.chats.v1.'+JSON.stringify([s.vault,s.provider,s.account,s.workspace]))
+          return {mode,mon:mon?.state,queued:q?.queue?.length,progress:q?.progress,
+           contexts:(await chrome.runtime.getContexts({})).map(c=>c.contextType)}
+        }"""),'captures',len(captures),flush=True)
+    inspect()
     page.close()
     for _ in range(155):
         provider.wait_for_timeout(1000)
+        if _ in (1,8,18):
+            inspect()
+            if _==18 and not captures:raise AssertionError('No progress after activation')
         if followups[-1] in captures:
             proc=subprocess.run(['node','tools/verify-current.cjs',str(root)],capture_output=True,text=True)
             if proc.returncode==0 and json.loads(proc.stdout)['verified']==8:break
