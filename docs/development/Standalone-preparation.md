@@ -1,0 +1,14 @@
+# Standalone preparation · #71
+
+This branch is internal. Keep the .88 test build and QA-0055 on the integration branch. Do not install this checkout over .88 or submit it to the Store. The numeric version stays at the base until the package qualifies for a distinct test build.
+
+The typed registry exposes only vault-v3-fsa. Explicit requests for the old backend fail. The shared coordinator owns withArtifactGuard. The old writer delegates to it while the legacy composition still exists. The two-provider test supplies a restricted writer interface with only storage, physicalRootIdentity, acquireLock and withArtifactGuard. It still uses a fixture based on the old writer.
+
+Run node tests/standalone-registry.test.js and node tests/monitor-revision88.test.js. Build an internal runtime archive with python tools/package_store.py dist/internal.zip then run python tools/check_standalone.py dist/internal.zip. Expect rejection at this stage. The first inventory has nine excluded files and 22 direct references across worker, popup, options, panel and offscreen. This check covers known paths, manifest entry points, script tags and literal importScripts dependencies. It cannot certify dynamic execution or detect copied legacy implementations.
+
+Remaining work before 1.2.2.84
+
+1. Supply physical root identity, access and the common coordinator directly without constructing the old writer. Keep the existing browser handle store and locking protocol. Test two provider scopes, same-named roots, denied access, interruption and replay.
+2. Remove compatibility factories and legacy subscriptions from the active composition. Isolate saved legacy jobs on upgrade. Never redirect a pending operation. Separate the v3 monitor from legacy alarms and deletion observers.
+3. Replace remaining manual, library, trash, recovery and configuration dependencies in all five entry points. Remove redundant Tools controls. Remove obsolete files from both install archives. Enforce the package check in CI before upload and extend it for dynamic registration.
+4. Require a fresh-root test, zero writes to v2, reconstruction after removal of derived indexes, a browser restart, and QA-0055 evidence before promotion. Retain the original branch. No migration in this step.

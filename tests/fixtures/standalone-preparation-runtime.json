@@ -1,0 +1,22 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "Standalone preparation — internal branch, not for installation",
+  "changes": {
+    "lib/vault.js": {
+      "rev88": "a53952491e4e7b041078d1383665765aba968b5a801225933e9410d4d57a6cf7",
+      "candidate": "2adc07bb28ca23b8a21669ae2c3f951171b89e6b680a05a5981617f137bba39c"
+    },
+    "lib/writer-coordinator.js": {
+      "rev88": "a8a49fb327131b502e164bf9b09099c69bef3b69db6468788540da0b3d42fb56",
+      "candidate": "38df78f70be64f606037ebc63b73e84898444e189d59b3471ba5a87add61d14f"
+    },
+    "lib/vault-v3-runtime.js": {
+      "rev88": "404f3555d93db4e15c84cc63e9fe3cd85c374d0de1520f5ddcc7d8e7c5febae6",
+      "candidate": "3449d52504d968276fa6194256a957d18b74b8af22f53957a595ce0413308127"
+    },
+    "manifest.json": {
+      "rev88": "85d43bb0a12772427ae3e3d168a157275e8964a0f96d7742fdaf272253832c38",
+      "candidate": "623fb23b1c5f331ba1b1afe58bb4df25b414d269b124ba78f528072688745409"
+    }
+  }
+}
