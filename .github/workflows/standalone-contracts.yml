@@ -1,0 +1,37 @@
+name: Standalone contracts
+on:
+  push:
+    branches: ['dev/v1.2.2.84-standalone']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check module contracts and reviewed runtime
+        run: |
+          set -euo pipefail
+          node tests/architecture-parity.test.js
+          for suite in tests/standalone-*.test.js tests/monitor-revision88.test.js; do node "$suite"; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare Chromium
+        run: |
+          python -m pip install playwright
+          chrome=$(command -v google-chrome || command -v chromium || true)
+          if [ -z "$chrome" ]; then
+            python -m playwright install --with-deps chromium
+            chrome=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
+          fi
+          echo "CAE_CHROMIUM_PATH=$chrome" >> "$GITHUB_ENV"
+      - name: Exercise independent writer and Current shell
+        run: python tests/standalone-browser.py
+      - name: Exercise OPFS recovery and compatibility
+        run: python tests/rev1215-v3-fsa-browser.py
