@@ -4,6 +4,12 @@ Accepted direction, 25 December 2026. Branch `dev/v1.2.2.84-standalone`. This sp
 
 [UI requirements](docs/development/Standalone-UI-UX.md) · [Release gates](docs/development/0.2.2-architecture-completion-roadmap.md) · [Policy and rebuild](docs/development/vault-rebuild-archive-policy-2026-12-22.md)
 
+## Current test composition
+
+The 1.2.2.84 test ZIP uses the MV3 module worker and the Current host in both popup and panel. Read the active provider through an isolated content bridge. Validate the tab, scope, intent and observation before use. Bind folder selection to the side panel gesture. The writer records the full active path, stages an intent for recovery and requires a verified receipt. Partial exports use a revision-bound selection and never change the Vault. The browser download handoff does not prove that a file was saved. No original binaries or background scheduling in this test.
+
+Policy decisions retain all matching exclusion reasons. Chats inherit group rules, Library objects inherit type rules across aliases and Configuration settings inherit section rules. Keep direct exclusions when a parent is re-enabled. New eligible items inherit current rules. This contract precedes activation in .85–.87.
+
 ## Boundaries
 
 | Component | Owns | Excludes |
