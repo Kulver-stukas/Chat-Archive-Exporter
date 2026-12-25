@@ -40,6 +40,8 @@ jobs:
           python tools/check_standalone.py dist/CAE-1.2.2.85-Standalone-rev1.zip
           unzip -q dist/CAE-1.2.2.85-Standalone-rev1.zip -d "$RUNNER_TEMP/standalone"
           python -m playwright install --with-deps chromium
+          sudo apt-get install -y xdotool xvfb xauth imagemagick tesseract-ocr
+          CAE_NATIVE_TEST=1 xvfb-run -a python tests/standalone-installed.py "$RUNNER_TEMP/standalone"
           python tests/standalone-installed.py "$RUNNER_TEMP/standalone"
       - name: Exercise OPFS recovery and compatibility
         run: python tests/rev1215-v3-fsa-browser.py

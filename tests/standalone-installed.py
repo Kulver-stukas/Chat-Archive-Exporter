@@ -3,7 +3,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
-import sys, json, subprocess
+import sys, json, subprocess, os
+native=os.getenv('CAE_NATIVE_TEST')=='1'
 
 ext=Path(sys.argv[1]).resolve()
 subprocess.run(['node','tests/standalone-package.cjs',str(ext)],check=True)
@@ -19,7 +20,7 @@ extra=uid(6)
 denied=uid(7)
 captures=[]
 followups=[uid(i) for i in range(11,17)]
-extended=False
+extended=native
 def mock(route):
     req=route.request
     path=urlsplit(req.url).path
@@ -53,8 +54,8 @@ def mock(route):
         return
     route.fulfill(json=body)
 
-with TemporaryDirectory() as profile,sync_playwright() as p:
-    ctx=p.chromium.launch_persistent_context(profile,channel='chromium',headless=True,
+with TemporaryDirectory() as vault,TemporaryDirectory() as profile,sync_playwright() as p:
+    ctx=p.chromium.launch_persistent_context(profile,channel='chromium',headless=not native,
         args=['--no-sandbox',f'--disable-extensions-except={ext}',f'--load-extension={ext}'])
     try:
         worker=ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker',timeout=15000)
@@ -76,6 +77,10 @@ with TemporaryDirectory() as profile,sync_playwright() as p:
             provider.bring_to_front()
             provider.wait_for_timeout(800)
             panel.goto(origin+'/panel.html')
+            if native:
+                from standalone_native import exercise
+                exercise(panel,provider,origin,Path(vault)/'CAE-Test-Vault',captures,extra,denied,followups)
+                break
             panel.evaluate("""()=>{window.showDirectoryPicker=async()=> (await navigator.storage.getDirectory()).getDirectoryHandle('test-'+document.querySelector('#provider').textContent,{create:true})}""")
             def wait(expr):
                 try:

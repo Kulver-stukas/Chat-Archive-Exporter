@@ -1,0 +1,91 @@
+"""Linux disposable CI display only. An OS directory and the browser's normal permission UI."""
+import csv, io, json, os, subprocess
+from pathlib import Path
+
+def command(*args):
+    return subprocess.check_output(args,stderr=subprocess.DEVNULL,text=True).strip()
+
+def screen():
+    png=subprocess.check_output(['import','-window','root','png:-'])
+    text=subprocess.run(['tesseract','stdin','stdout','--psm','11','tsv'],input=png,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=True).stdout.decode()
+    return [(r['text'],int(r['left'])+int(r['width'])//2,int(r['top'])+int(r['height'])//2)
+            for r in csv.DictReader(io.StringIO(text),delimiter='\t',quoting=csv.QUOTE_NONE) if r['text']]
+
+def choose(page,root):
+    assert os.getenv('GITHUB_ACTIONS')=='true' and os.getenv('CAE_NATIVE_TEST')=='1'
+    assert root.name=='CAE-Test-Vault' and not root.exists()
+    root.mkdir()
+    page.bring_to_front()
+    page.wait_for_timeout(500)
+    page.evaluate("""()=>{window.pickerState='selecting'
+      window.showDirectoryPicker({mode:'readwrite'}).then(async dir=>{
+        if(dir.name!=='CAE-Test-Vault')throw Error('WrongFolder')
+        window.testHandle=dir
+        window.pickerState=await dir.queryPermission({mode:'readwrite'})
+      }).catch(e=>window.pickerState=e.name)
+    }""")
+    for _ in range(35):
+        page.wait_for_timeout(250)
+        names=command('xdotool','search','--onlyvisible','--name','.*','getwindowname','%@')
+        if any(x in names.lower() for x in ['select folder','open folder','choose folder','select a folder']):break
+    else:
+        raise AssertionError((names,page.evaluate('window.pickerState'),screen()[:45]))
+    command('xdotool','key','--clearmodifiers','ctrl+l')
+    page.wait_for_timeout(400)
+    command('xdotool','type','--delay','25',str(root))
+    page.wait_for_timeout(600)
+    command('xdotool','key','Return')
+    for i in range(12):
+        page.wait_for_timeout(700)
+        state=page.evaluate('window.pickerState')
+        if state=='granted':
+            print('PASS native showDirectoryPicker returned writable temporary folder',flush=True)
+            return
+        words=screen()
+        label=' '.join(t.lower() for t,_,_ in words)
+        if i in (0,4):print('CI picker',state,label[:380],flush=True)
+        if state!='selecting':break
+        if 'vault' not in label:continue
+        if 'cancel' in label:
+            buttons=[(x,y) for t,x,y in words if t.lower().strip('.,') in ('allow','select','open','save')]
+            if buttons:
+                x,y=max(buttons,key=lambda p:p[1])
+                command('xdotool','mousemove',str(x),str(y),'click','1')
+    raise AssertionError((state,words[:50]))
+
+def exercise(page,provider,origin,root,captures,extra,denied,followups):
+    choose(page,root)
+    provider.bring_to_front()
+    page.wait_for_timeout(800)
+    page.evaluate("""async()=>{
+      const requestId=crypto.randomUUID()
+      const msg={version:1,type:'CURRENT_REQUEST',requestId}
+      const status=await chrome.runtime.sendMessage({...msg,action:'context'})
+      if(status.error)throw Error(status.error)
+      await CAEWriterCoordinator.browser.transact('readwrite',s=>s.put(window.testHandle,'standalone.candidate.'+requestId))
+      const result=await chrome.runtime.sendMessage({...msg,action:'initialize',context:status.value.context})
+      if(!result.value?.writable)throw Error(result.error||'init failed')
+    }""")
+    page.reload()
+    def wait(expr):
+        for _ in range(100):
+            if page.evaluate(expr):return
+            page.wait_for_timeout(150)
+        raise AssertionError((expr,page.locator('body').inner_text()))
+    def click(sel):page.eval_on_selector(sel,'e=>e.click()')
+    wait("document.querySelector('nav button:nth-child(2)')?.disabled===false")
+    click('nav button:nth-child(2)')
+    wait("document.querySelector('#rules').disabled===false")
+    click('[aria-label="Exclude Excluded"]')
+    click('#apply')
+    wait("document.querySelector('#result').textContent==='Policy applied'")
+    page.close()
+    for _ in range(155):
+        provider.wait_for_timeout(1000)
+        if followups[-1] in captures:
+            proc=subprocess.run(['node','tools/verify-current.cjs',str(root)],capture_output=True,text=True)
+            if proc.returncode==0 and json.loads(proc.stdout)['verified']==8:break
+    else:raise AssertionError(('native folder did not drain',len(captures)))
+    assert denied not in captures and extra in captures
+    assert json.loads(proc.stdout)['generations']==[1]*8
+    print('PASS native folder, all extension tabs closed, second batch on alarm, cold verified 8 records, excluded B absent',flush=True)
