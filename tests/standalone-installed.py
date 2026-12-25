@@ -18,6 +18,8 @@ l=dict(uuid=cid,is_temporary=False,is_archived=False,project_uuid=None,name='Fix
 extra=uid(6)
 denied=uid(7)
 captures=[]
+followups=[uid(i) for i in range(11,17)]
+extended=False
 def mock(route):
     req=route.request
     path=urlsplit(req.url).path
@@ -31,13 +33,15 @@ def mock(route):
     elif path=='/backend-api/gizmos/snorlax/sidebar':body={'items':[]}
     elif path=='/backend-api/conversations':
         rows=[] if 'is_archived=true' in req.url else [dict(id=i,title=title,gizmo_id=None,create_time=g['create_time'],update_time=g['update_time']) for i,title in [(cid,'Fixture'),(extra,'Other'),(denied,'Excluded')]]
+        if rows and extended:
+            rows.extend(dict(rows[0],id=i,title='Follow up') for i in followups)
         body=dict(items=rows,total=len(rows))
     elif path.endswith('/chat_conversations_v2'):
         rows=[] if 'archived=true' in req.url else [dict(uuid=i,name=title,project_uuid=None,is_temporary=False,is_archived=False,updated_at=time,created_at=time) for i,title in [(cid,'Fixture'),(extra,'Other'),(denied,'Excluded')]]
         body=dict(data=rows,has_more=False)
     elif path.endswith('/projects_v2'):body=dict(data=[],pagination=dict(has_more=False))
     elif path.endswith('/projects'):body=[]
-    elif path.endswith('/'+extra) or path.endswith('/'+denied):
+    elif path.split('/')[-1] in followups or path.endswith('/'+extra) or path.endswith('/'+denied):
         target=path.split('/')[-1]
         captures.append(target)
         body=dict(g,conversation_id=target,title='Other') if 'backend-api' in path else dict(l,uuid=target,name='Other')
@@ -124,6 +128,25 @@ with TemporaryDirectory() as profile,sync_playwright() as p:
             click('#toggle')
             wait("document.querySelector('#health').textContent==='Paused'")
             assert denied not in captures
+            if host=='chatgpt.com':
+                extended=True
+                captures.clear()
+                click('#toggle')
+                wait("document.querySelector('#health').textContent.includes('On')")
+                panel.goto('about:blank')
+                for _ in range(155):
+                    if followups[-1] in captures:break
+                    provider.wait_for_timeout(1000)
+                assert all(k in captures for k in followups) and denied not in captures,captures
+                panel.goto(origin+'/panel.html')
+                wait("document.querySelector('nav button:nth-child(2)')?.disabled===false")
+                click('nav button:nth-child(2)')
+                wait("document.querySelector('#health').textContent.includes('Idle') && !document.querySelector('#rules').disabled")
+                click('#verify')
+                wait("document.querySelector('#result').textContent.startsWith('8 verified')")
+                click('#toggle')
+                wait("document.querySelector('#health').textContent==='Paused'")
+                print('PASS resumed background queue completed via Chrome alarm without panel',flush=True)
             print('PASS Chats',host,'background after panel close, exclusions, two verified records, idle scan, pause',flush=True)
     finally:
         ctx.close()

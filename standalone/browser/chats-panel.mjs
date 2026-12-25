@@ -13,6 +13,8 @@ function button(label,action){
 export function showChats({rpc,report,context,folder,downloadFile}){
  let closed=false,draft,list,vault,state,limit=100,busy=false,serial=0
  const root=$('archive')
+ $('mode').value='except';$('history').value='all'
+ show('coverage','Loading chats…')
  root.hidden=false
  show('destination',(context.provider==='claude'?'Claude':'ChatGPT')+' · '+folder.name)
  $('filter').value='all';$('search').value='';$('policy').open=true
@@ -27,7 +29,8 @@ export function showChats({rpc,report,context,folder,downloadFile}){
    show('progress',v.lastScan?'Scan '+v.cycle+' · '+p.completed+' saved · '+p.unchanged+' unchanged · '+p.stable+' stable · '+p.deferred+' deferred':'')
    $('toggle').hidden=v.mode==='off'
    show('toggle',v.mode==='paused'?'Resume':'Pause')
-   $('scan').hidden=v.mode!=='running'
+   $('scan').hidden=v.mode!=='running'||!folder.writable
+   $('toggle').disabled=!folder.writable&&v.mode!=='running'
  }
  async function run(fn){
    if(busy||closed)return
@@ -49,7 +52,7 @@ export function showChats({rpc,report,context,folder,downloadFile}){
    draw()
  }
  function change(key,id,side){
-   if(busy)return
+   if(busy){draw();return}
    const items=new Set(draft[side][key])
    if(items.has(id))items.delete(id);else items.add(id)
    draft[side][key]=[...items]
@@ -140,14 +143,19 @@ export function showChats({rpc,report,context,folder,downloadFile}){
    return run(async()=>{
      const v=await rpc('chats.'+name,{revision:state.policy.revision})
      if(closed)return
-     if(draft&&v.policy.revision===draft.revision+1)draft.revision=v.policy.revision
+     if(name!=='scan'&&draft&&v.policy.revision===draft.revision+1)draft.revision=v.policy.revision
      monitor(v);draw()
    })
  }
  $('toggle').onclick=()=>command(state.mode==='paused'?'resume':'pause')
  $('scan').onclick=()=>command('scan')
  $('rules').disabled=true
- run(async()=>{const v=await rpc('chats.status');if(!closed){monitor(v);await load()}})
+ for(const id of ['reloadChats','verify','search','filter'])$(id).disabled=!folder.writable
+ run(async()=>{const v=await rpc('chats.status');if(!closed){
+   monitor(v)
+   if(folder.writable)await load()
+   else show('coverage','Folder unavailable. Pause here or use Reconnect in Current.')
+ }})
  const timer=setInterval(async()=>{
    if(closed||busy)return
    const ticket=serial

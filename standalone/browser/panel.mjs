@@ -102,7 +102,7 @@ async function refresh(){
  shell=mount($('controls'),{bridge,settled:state,scope:context,t:translate,chats:!popup&&!!context,open:screen=>{
    if(screen==='current')return refresh()
    if(stopChats||n!==epoch)return
-   if(!folder?.writable){$('notice').textContent='Connect a Working Vault below before opening Chats.';return}
+   if(!folder?.rootId){$('notice').textContent='Connect a Working Vault below before opening Chats.';return}
    document.body.classList.add('chats')
    $('notice').textContent=''
    stopChats=showChats({rpc,report,folder,context,downloadFile})

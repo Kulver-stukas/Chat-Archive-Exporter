@@ -28,7 +28,7 @@ export async function describe(c){
  try{
   const verified=await validate(c,row)
   return {name:row.dir.name,rootId:verified.rootId,writable:true,pending:!!await get(pending(c))}
- }catch(e){return {writable:false,code:e.code||e.message,name:row?.dir?.name}}
+ }catch(e){return {writable:false,code:e.code||e.message,name:row?.dir?.name,rootId:row?.rootId}}
 }
 export async function connect(c,m,check){
  const key=candidateKey(m.requestId)

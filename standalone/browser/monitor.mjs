@@ -44,7 +44,7 @@ async function cycle(scope,rpc,force=false){
   const ctl=controller(scope),v=await ctl.view(),revision=v.policy.revision
   if(v.mode!=='running')return
   const prior=await status(scope)
-  if(prior.retry>Date.now()||(!force&&!v.queued&&Date.now()-v.lastScan<300000))return
+  if(prior.retry>Date.now()||(!force&&!v.queued&&['idle','partial'].includes(prior.state)&&Date.now()-v.lastScan<300000))return
   try{
    const folder=await describe(scope)
    if(!folder.writable||folder.rootId!==scope.vault)return report(scope,'folder')
@@ -65,7 +65,7 @@ async function cycle(scope,rpc,force=false){
      await report(scope,'listing')
      const list=await inventory(scope,tab,rpc)
      if(!list.complete)fail('INCOMPLETE_INVENTORY')
-     data={at:Date.now(),rows:new Map(list.items.map(x=>[x.id,x]))}
+     data={at:Date.now(),rows:new Map(list.items.map(({title,...x})=>[x.id,x]))}
      cache.set(key(scope),data)
      if(!v.queued)await ctl.scan({revision,cycle:v.cycle,complete:true,items:list.items})
    }
@@ -82,7 +82,7 @@ async function cycle(scope,rpc,force=false){
            return detail||row
          },
          capture:async item=>{
-           const obs=await rpc(tab,'capture',{...session(scope),id:item.id,updated:item.updated})
+           const obs=await rpc(tab,'capture',{...session(scope),id:item.id,updated:item.stamp&&item.stamp<8640000000000000?new Date(item.stamp).toISOString():undefined})
            CAEConversationObservation.validate(obs,{providerId:scope.provider,workspaceId:scope.workspace,
              namespace:null,artifactId:item.id,kind:'cae.conversation'})
            const meta=obs.metadata
@@ -97,12 +97,13 @@ async function cycle(scope,rpc,force=false){
        })
      }catch(e){
        const reason=e.code||e.message
-       if(['MISSING_CHAT','UNKNOWN_GROUPS','INCOMPLETE_CONTENT','STILL_STREAMING','STALE_REVISION'].includes(reason)){
+       if(['MISSING_CHAT','UNKNOWN_GROUPS','INCOMPLETE_CONTENT','STILL_STREAMING','STALE_REVISION','OBSERVATION_STALE','PROVIDER_ERROR','INVALID_RESPONSE','UNSUPPORTED_CONTENT'].includes(reason)){
          await ctl.defer(revision)
        }else throw e
      }
    }
    const end=await ctl.view()
+   if(!end.queued)cache.delete(key(scope))
    if(end.policy.revision===revision)await report(scope,end.queued?'queued':end.progress.deferred?'partial':'idle')
   }catch(e){
    if((await ctl.view()).policy.revision!==revision)return
@@ -151,7 +152,7 @@ export async function monitorRequest(m,scope,tab,rpc,check){
    }
    default:fail('INVALID_INTENT')
  }
- if((await status(scope)).state!=='cooldown')await report(scope,'queued')
+ if(m.action!=='chats.scan'&&(await status(scope)).state!=='cooldown')await report(scope,'queued')
  cycle(scope,rpc,true).catch(()=>{})
  return snapshot()
 }

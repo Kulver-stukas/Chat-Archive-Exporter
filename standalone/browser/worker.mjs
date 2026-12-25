@@ -42,7 +42,7 @@ async function handle(m){
  const folder=await describe(c)
  const scope={provider:c.provider,workspace:c.workspace,account:c.account,vault:folder.rootId||'disconnected'}
  if(m.action.startsWith('chats.')){
-  if(!folder.writable||m.rootId!==folder.rootId)fail('VAULT_PERMISSION_REQUIRED')
+  if(!folder.rootId||m.rootId!==folder.rootId||(!folder.writable&&!['chats.status','chats.pause'].includes(m.action)))fail('VAULT_PERMISSION_REQUIRED')
   if(m.action==='chats.verify')return savedChats(c,m.rootId)
   if(['chats.save','chats.download'].includes(m.action)){
     const target={...c,id:m.chatId}

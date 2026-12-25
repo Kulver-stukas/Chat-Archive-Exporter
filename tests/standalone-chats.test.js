@@ -51,6 +51,18 @@ const assert=require('node:assert/strict')
   assert.equal((await open().view()).queued,0)
   assert.equal((await open().view()).policy.mode,'selected')
   assert.equal(c.preview({...tracked,from:11},items).eligible,0)
+  a.stamp=1000
+  await scan(7,3)
+  await c.runOne(ports)
+  const idle=await scan(7,4)
+  assert.equal(idle.queued,0)
+  assert.equal(idle.progress.stable,1)
+  a.stamp=1001
+  assert.equal((await scan(7,5)).queued,1)
+  await c.defer(7)
+  assert.equal((await scan(7,6)).queued,1)
+  await c.runOne(ports)
+  assert.equal((await open().view()).progress.completed,1)
   console.log('PASS',provider,'Chats preview, Apply, restrictions, pause, restart, move, enrollment, unchanged')
  }
 })().catch(e=>{console.error(e);process.exitCode=1})
