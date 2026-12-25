@@ -67,3 +67,5 @@ footer{margin-top:auto;padding:10px 14px;justify-content:space-between}
 #archive .row-actions{display:flex;gap:4px;flex-wrap:wrap;padding:5px;background:var(--soft)}
 #notice:not(:empty){order:1}
 #destination{display:block}
+
+#hint.folder-error{border-inline-start:3px solid #d97706;padding:7px 9px;color:var(--ink);background:var(--soft);font-weight:600}

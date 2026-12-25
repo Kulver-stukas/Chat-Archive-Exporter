@@ -7,6 +7,8 @@ const $=id=>document.getElementById(id)
 const popup=location.pathname==='/popup.html'
 if(popup){document.body.className='popup';$('expand').hidden=false}
 const errors={
+ PAUSE_FIRST:'Pause background archiving in Chats before switching folders.',
+ ACCESS_DOCUMENT:'Background access could not be verified. Reopen Current and reconnect the folder.',
  STALE_POLICY:'Settings changed in another panel. Refresh before applying.',
  PREVIEW_CHANGED:'The inventory changed. Refresh and review the new counts.',
  INCOMPLETE_INVENTORY:'The provider returned an incomplete list. Retry later.',
@@ -71,6 +73,7 @@ const bridge={async request(msg){
  finally{if(generation===epoch)$('choices').disabled=false}
 }}
 function showFolder(){
+ $('hint').classList.remove('folder-error')
  $('folder').textContent=folder?.writable?folder.name:'Disconnected'
  $('hint').textContent=popup?'Use the side panel to connect a folder.':folder?.pending?'An unfinished save needs recovery.':folder?.writable?'Save the full path. Message selection applies to downloads only.':errors[folder?.code]||'Use a separate empty test folder for each workspace.'
  $('folders').hidden=popup||!context
@@ -122,7 +125,7 @@ async function choose(action){
   await db.transact('readwrite',s=>s.put(dir,candidateKey(id)))
   await rpc(action,{},id)
   await refresh()
- }catch(e){report(e)}
+ }catch(e){report(e);$('hint').textContent=$('notice').textContent;$('hint').classList.add('folder-error');$('hint').scrollIntoView({block:'nearest'})}
  finally{await db.transact('readwrite',s=>s.delete(candidateKey(id)))}
 }
 for(const key of ['initialize','open','reconnect'])$(key).onclick=()=>choose(key)

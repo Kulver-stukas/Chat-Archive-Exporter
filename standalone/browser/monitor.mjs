@@ -1,9 +1,11 @@
 import {chatsController} from '../application/chats.mjs'
 import {chatStore} from './chat-store.mjs'
 import {sameScope} from '../contracts/archive-policy.mjs'
-import {describe,publish,staged} from './folders.mjs'
+import {accessManager} from './access.mjs'
+import {connect,describe,publish,staged} from './folders.mjs'
 
 const db=globalThis.CAEWriterCoordinator.browser
+const access=accessManager(chrome,db.deadline)
 const read=k=>db.transact('readonly',s=>s.get(k))
 const put=(k,v)=>db.transact('readwrite',s=>s.put(v,k))
 const registry='standalone.enabled.v1',tick='standalone.chats.tick'
@@ -15,6 +17,46 @@ const fail=reason=>{throw Error(reason)}
 const cache=new Map()
 const status=async s=>(await read(key(s)))||{state:'idle'}
 const report=(s,state,wait=0)=>put(key(s),{state,retry:wait?Date.now()+wait:0})
+// Serialize the policy transition with the document acknowledgement, including
+// reattachment to an already running subscription after a user gesture.
+async function retain(scope,host){
+ const folder=await describe(scope)
+ if(!folder.writable||folder.rootId!==scope.vault){
+   await host.release(scope)
+   fail('VAULT_PERMISSION_REQUIRED')
+ }
+ await host.retain(scope)
+ return folder
+}
+async function activate(scope,ctl,check,commit){
+ await access.run(async host=>{
+   await retain(scope,host)
+   try{
+     await check()
+     await register(scope)
+     await commit()
+   }catch(e){
+     if((await ctl.view()).mode!=='running')await host.release(scope)
+     throw e
+   }
+ })
+}
+export async function connectFolder(c,m,check,rpc){
+ return access.run(async host=>{
+   const folder=await connect(c,m,check,async rootId=>{
+     const old={...session(c),vault:rootId}
+     if((await controller(old).view()).mode==='running')fail('PAUSE_FIRST')
+   })
+   const scope={...session(c),vault:folder.rootId}
+   if(folder.writable&&(await controller(scope).view()).mode==='running'){
+     await retain(scope,host)
+     await ensureAlarm()
+     if((await status(scope)).state!=='cooldown')await report(scope,'queued')
+     cycle(scope,rpc,true).catch(()=>{})
+   }
+   return folder
+ })
+}
 async function register(scope){
  await navigator.locks.request(registry,async()=>{
    const list=await read(registry)||[]
@@ -43,11 +85,14 @@ async function cycle(scope,rpc,force=false){
   if(!lock)return
   const ctl=controller(scope),v=await ctl.view(),revision=v.policy.revision
   if(v.mode!=='running')return
-  const prior=await status(scope)
-  if(prior.retry>Date.now()||(!force&&!v.queued&&['idle','partial'].includes(prior.state)&&Date.now()-v.lastScan<300000))return
   try{
-   const folder=await describe(scope)
-   if(!folder.writable||folder.rootId!==scope.vault)return report(scope,'folder')
+   const folder=await access.run(async host=>{
+     if((await ctl.view()).mode!=='running')return null
+     return retain(scope,host)
+   })
+   if(!folder)return
+   const prior=await status(scope)
+   if(prior.retry>Date.now()||(!force&&!v.queued&&!folder.pending&&['idle','partial'].includes(prior.state)&&Date.now()-v.lastScan<300000))return
    const tab=await findTab(scope,rpc)
    const checkSession=async()=>{
      if(!matches(scope,await rpc(tab,'scope')))fail('NO_SESSION')
@@ -108,7 +153,7 @@ async function cycle(scope,rpc,force=false){
   }catch(e){
    if((await ctl.view()).policy.revision!==revision)return
    const reason=e.code||e.message
-   const state=({NO_SESSION:'session',SCOPE_CHANGED:'session',WORKSPACE_CHANGED:'session',AUTH_REQUIRED:'session',
+   const state=({ACCESS_DOCUMENT:'access',NO_SESSION:'session',SCOPE_CHANGED:'session',WORKSPACE_CHANGED:'session',AUTH_REQUIRED:'session',
     VAULT_BUSY:'busy',PENDING:'pending',VAULT_PERMISSION_REQUIRED:'folder',INCOMPLETE_INVENTORY:'incomplete',
     API_COOLDOWN:'cooldown',RATE_LIMIT:'cooldown',RATE_LIMITED:'cooldown'})[reason]||'attention'
    await report(scope,state,state==='cooldown'?300000:60000)
@@ -121,7 +166,9 @@ async function sweep(rpc){
 }
 export function installMonitor(rpc){
  chrome.alarms.onAlarm.addListener(a=>{if(a.name===tick)return sweep(rpc)})
- chrome.runtime.onStartup.addListener(async()=>{if((await read(registry))?.length){await ensureAlarm();await sweep(rpc)}})
+ const restore=async()=>{if((await read(registry))?.length){await ensureAlarm();await sweep(rpc)}}
+ chrome.runtime.onStartup.addListener(restore)
+ chrome.runtime.onInstalled.addListener(restore)
 }
 export async function monitorRequest(m,scope,tab,rpc,check){
  const ctl=controller(scope)
@@ -140,12 +187,17 @@ export async function monitorRequest(m,scope,tab,rpc,check){
      const counts=ctl.preview(m.policy,list.items)
      if(Object.keys(counts).some(k=>counts[k]!==m.counts?.[k]))fail('PREVIEW_CHANGED')
      await check()
-     await register(scope)
-     await ctl.apply(m.policy)
+     await activate(scope,ctl,check,()=>ctl.apply(m.policy))
      break
    }
-   case 'chats.pause':await ctl.pause(m.revision);return snapshot()
-   case 'chats.resume':await register(scope);await ctl.resume(m.revision);break
+   case 'chats.pause':
+     await access.run(async host=>{
+       await ctl.pause(m.revision)
+       cache.delete(key(scope))
+       await host.release(scope)
+     })
+     return snapshot()
+   case 'chats.resume':await activate(scope,ctl,check,()=>ctl.resume(m.revision));break
    case 'chats.scan':{
      if((await ctl.view()).mode!=='running')fail('NOT_RUNNING')
      break

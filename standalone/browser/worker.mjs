@@ -1,8 +1,8 @@
 import './boot.mjs'
-import {monitorRequest,installMonitor} from './monitor.mjs'
+import {monitorRequest,installMonitor,connectFolder} from './monitor.mjs'
 import {currentController} from '../application/current.mjs'
 import {createRouter} from '../contracts/modules.mjs'
-import {connect,describe,publish,savedChats} from './folders.mjs'
+import {describe,publish,savedChats} from './folders.mjs'
 // Read-only monitor refreshes must not force a provider session fetch every 3s.
 // Only reuse a recent verified binding for this tab, URL and exact scope.
 const bindings=new Map()
@@ -47,7 +47,7 @@ async function handle(m){
  await check()
  if(m.action==='context')return {context:{...c,tab:tab.id},folder:await describe(c)}
  if(tab.id!==m.context?.tab||!same(c,m.context))fail('SCOPE_CHANGED')
- if(['initialize','open'].includes(m.action))return connect(c,m,check)
+ if(['initialize','open'].includes(m.action))return connectFolder(c,m,check,rpc)
  const folder=await describe(c)
  const scope={provider:c.provider,workspace:c.workspace,account:c.account,vault:folder.rootId||'disconnected'}
  if(m.action.startsWith('chats.')){

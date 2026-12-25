@@ -36,17 +36,12 @@ jobs:
       - name: Package and verify Current and Chats in a loaded MV3 extension
         run: |
           set -euo pipefail
-          python tools/package_standalone.py dist/CAE-1.2.2.85-Standalone.zip
-          python tools/check_standalone.py dist/CAE-1.2.2.85-Standalone.zip
-          unzip -q dist/CAE-1.2.2.85-Standalone.zip -d "$RUNNER_TEMP/standalone"
+          python tools/package_standalone.py dist/CAE-1.2.2.85-Standalone-rev1.zip
+          python tools/check_standalone.py dist/CAE-1.2.2.85-Standalone-rev1.zip
+          unzip -q dist/CAE-1.2.2.85-Standalone-rev1.zip -d "$RUNNER_TEMP/standalone"
           python -m playwright install --with-deps chromium
           python tests/standalone-installed.py "$RUNNER_TEMP/standalone"
       - name: Exercise OPFS recovery and compatibility
         run: python tests/rev1215-v3-fsa-browser.py
       - name: Check package negative controls
-        run: python tools/negative.py dist/CAE-1.2.2.85-Standalone.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: v1.2.2.85-Standalone-test
-          path: dist/CAE-1.2.2.85-Standalone.zip
-          if-no-files-found: error
+        run: python tools/negative.py dist/CAE-1.2.2.85-Standalone-rev1.zip

@@ -1,7 +1,7 @@
 import {decide} from '../contracts/archive-policy.mjs'
 const $=id=>document.getElementById(id)
 const show=(id,value)=>{$(id).textContent=value}
-const labels={idle:'Idle',listing:'Reading inventory',saving:'Processing queue',queued:'Queued',
+const labels={access:'Background access unavailable. Reopen Current and reconnect.',idle:'Idle',listing:'Reading inventory',saving:'Processing queue',queued:'Queued',
  session:'Waiting for a signed-in provider tab',folder:'Reconnect the original folder',incomplete:'Incomplete inventory · retry scheduled',
  partial:'Some chats deferred',busy:'Vault busy · retry scheduled',pending:'Resume the pending save in Current',
  cooldown:'Provider cooldown',attention:'Check the provider session and folder · retry scheduled'}

@@ -11,25 +11,41 @@
     "previous": "d1eff71026a39c4a7c22150f820d58cffd701243549bafebc628b7c3d7920c97",
     "candidate": "d1eff71026a39c4a7c22150f820d58cffd701243549bafebc628b7c3d7920c97"
   },
+  "standalone/browser/access-host.mjs": {
+    "previous": null,
+    "candidate": "4063f382486023148e2c3a86ae57ddf56a7ebfe1ae419facc32b30d496a4ae54"
+  },
+  "standalone/browser/access.html": {
+    "previous": null,
+    "candidate": "679d322a424a892353f36eae310be38e80b889f2ec115563282bf40de6d6a60d"
+  },
+  "standalone/browser/access.mjs": {
+    "previous": null,
+    "candidate": "4a0c32ac16593fc966bdd32c8da30bd404f3f180c2c2d67614069c5e8ece8f62"
+  },
   "standalone/browser/chat-store.mjs": {
     "previous": null,
     "candidate": "3117755ef1bda780d15ad15450b47c231a2c21111852baba56df66c855924a26"
   },
   "standalone/browser/chats-panel.mjs": {
     "previous": null,
-    "candidate": "b1d9da0c68aaf6bf852f7b89ce53663884103aa9a98c85db5cae1f322dff4aea"
+    "candidate": "f3b52a2f913bdffa50d651009d51cb27aa308b271b4edba7b91dec3da0d7fa9d"
+  },
+  "standalone/browser/folder-key.mjs": {
+    "previous": null,
+    "candidate": "b22814862ef8ed1f8c0ae26a4bff58483d154cf7205cde7d204ab7ade1b908cd"
   },
   "standalone/browser/folders.mjs": {
     "previous": null,
-    "candidate": "a6b14b263f9acc1ca10ad33b6563dd20d840b11abcf2e61b6a8f05d50e4ecc00"
+    "candidate": "1d56d3a8cd3d4f235d429e028f45204d2d7b00150d0c7c79c35d6986c20b93dd"
   },
   "standalone/browser/monitor.mjs": {
     "previous": null,
-    "candidate": "82c60f62c62cdc84b1abed8e92f273a7726c7186c7688185f9cf570c0b17c44c"
+    "candidate": "057a64685c2f4e1791a8c9efc49b31da5caedbaab8d6bb23a32160eba2ebc32a"
   },
   "standalone/browser/panel.mjs": {
     "previous": null,
-    "candidate": "4c04ccdf173e224b5eb0a99823af3961bd25c6b022274b8a229c0b76cb5b95a5"
+    "candidate": "be9d0eb72681c5244885eb02cdce2a2a7bb74e71d1dd33bd152e9baa588b1f21"
   },
   "standalone/browser/provider.js": {
     "previous": null,
@@ -37,7 +53,7 @@
   },
   "standalone/browser/worker.mjs": {
     "previous": null,
-    "candidate": "7aa19b7ca29bd4268d29d2f95bd5d80aa3d3308839961b7ebbd7868a950646de"
+    "candidate": "4f72fe851e3b3e5ebbaba5e26d7764fb915bec84a4e2f813e0ecd77d9e3e2b57"
   },
   "standalone/contracts/archive-policy.mjs": {
     "previous": "7ea6defcb4e5491cddf9f092cc0613fc25996796d20b16f5f083a72b18af746e",
@@ -53,11 +69,11 @@
   },
   "standalone/ui/current.css": {
     "previous": null,
-    "candidate": "0c6ab4bba702b213cec451fc7090a73e4905ac858e92d8154cc64c6c57245da8"
+    "candidate": "31861b8160b923b42be15815116ef9c7544ab3ab4efe62d77311f701dd5c425a"
   },
   "standalone/ui/current.html": {
     "previous": null,
-    "candidate": "c635e086b3bb607934192213ab1f74e1cd04c19d39542d970e67ecac202bd324"
+    "candidate": "17c99d5b470469eee33062cc9cac5afe0e18f9923eeebb940f299cd2ae20afd4"
   },
   "standalone/ui/en.mjs": {
     "previous": "4ca159eba731272faa896f8fc19d240ccdb52636d0b2463994560027e4af9060",

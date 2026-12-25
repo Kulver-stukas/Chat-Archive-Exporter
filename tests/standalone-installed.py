@@ -59,6 +59,9 @@ with TemporaryDirectory() as profile,sync_playwright() as p:
     try:
         worker=ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker',timeout=15000)
         origin=worker.url.split('/standalone/')[0]
+        assert 'rev.1' in worker.evaluate('chrome.runtime.getManifest().version_name')
+        def holders():
+            return panel.evaluate("async()=> (await chrome.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT']})).length")
         assert worker.evaluate('chrome.runtime.getManifest().version')=='1.2.2.85'
         assert worker.evaluate("typeof ChatArchiveVault==='undefined' && CAEVaultV3Runtime.create().storage.backends().length===1")
         panel=ctx.pages[0]
@@ -110,8 +113,10 @@ with TemporaryDirectory() as profile,sync_playwright() as p:
             click('[aria-label="Exclude Excluded"]')
             wait("document.querySelector('#preview').textContent.startsWith('2 eligible · 1 excluded')")
             assert panel.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            assert holders()==0
             click('#apply')
             wait("document.querySelector('#result').textContent==='Policy applied'")
+            assert holders()==1
             panel.goto('about:blank')
             for _ in range(150):
                 if extra in captures:break
@@ -127,6 +132,7 @@ with TemporaryDirectory() as profile,sync_playwright() as p:
             wait("document.querySelector('#progress').textContent.includes('2 stable')")
             click('#toggle')
             wait("document.querySelector('#health').textContent==='Paused'")
+            assert holders()==0
             assert denied not in captures
             if host=='chatgpt.com':
                 extended=True
@@ -146,6 +152,7 @@ with TemporaryDirectory() as profile,sync_playwright() as p:
                 wait("document.querySelector('#result').textContent.startsWith('8 verified')")
                 click('#toggle')
                 wait("document.querySelector('#health').textContent==='Paused'")
+                assert holders()==0
                 print('PASS resumed background queue completed via Chrome alarm without panel',flush=True)
             print('PASS Chats',host,'background after panel close, exclusions, two verified records, idle scan, pause',flush=True)
     finally:

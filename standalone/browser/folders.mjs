@@ -3,7 +3,8 @@ const db=globalThis.CAEWriterCoordinator.browser
 const get=k=>db.transact('readonly',s=>s.get(k))
 const put=(k,v)=>db.transact('readwrite',s=>s.put(v,k))
 const drop=k=>db.transact('readwrite',s=>s.delete(k))
-export const folderKey=c=>'standalone.folder.'+JSON.stringify([c.provider,c.account,c.workspace])
+import {folderKey} from './folder-key.mjs'
+export {folderKey}
 export const candidateKey=id=>'standalone.candidate.'+id
 export async function staged(c){const slot=await get(pending(c));return slot?.automatic?slot.intent.identity.artifactId:null}
 const pending=c=>folderKey(c)+'.pending'
@@ -30,12 +31,13 @@ export async function describe(c){
   return {name:row.dir.name,rootId:verified.rootId,writable:true,pending:!!await get(pending(c))}
  }catch(e){return {writable:false,code:e.code||e.message,name:row?.dir?.name,rootId:row?.rootId}}
 }
-export async function connect(c,m,check){
+export async function connect(c,m,check,canReplace){
  const key=candidateKey(m.requestId)
  const dir=await get(key)
  await drop(key)
  if(!dir||dir.kind!=='directory')fail('INVALID_FOLDER')
  const old=await get(folderKey(c))
+ if(old&&!await dir.isSameEntry(old.dir))await canReplace(old.rootId)
  if(await get(pending(c))&&(!old||!await dir.isSameEntry(old.dir)))fail('PENDING')
  await check()
  if(m.action==='initialize')await CAEVaultV3FSA.initialize(access(c,dir,check),owner(c))
