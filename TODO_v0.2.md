@@ -2,6 +2,9 @@
 
 ## Active · Modular Standalone
 
+- [x] #53 Isolate scoped directory lifetime from the panel and keep the v3 writer as the only publisher in .85 rev.1. Improve folder refusal visibility.
+- [ ] Requalify real temporary grants on Chrome 159 before .86. [QA-0057A](docs/development/QA-0057A-Background.md) · [RES-0033A](docs/research/RES-0033A-Access.md) · [HUM-0015A](docs/development/HUM-0015A-Access.md)
+
 [Specification](ARCHITECTURE_Standalone.md) · [UI](docs/development/Standalone-UI-UX.md) · [Sequence](docs/development/0.2.2-architecture-completion-roadmap.md)
 
 - [x] QA-0055 on .88. Chrome 10/10. Freeze integration at 79b98a6.

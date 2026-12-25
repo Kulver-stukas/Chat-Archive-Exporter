@@ -1,21 +1,27 @@
-"""RES-0032. In-memory controls only."""
-import io,sys
+"""RES-0033A. Isolated package checks. Never change the supplied archive."""
+import io,json,sys
 from zipfile import ZipFile
 from check_standalone import inspect
+defects={'legacy':'legacy member lib/vault.js','missing':'standalone/browser/worker.mjs',
+         'host':'standalone/browser/access-host.mjs','permission':'missing offscreen permission'}
 with ZipFile(sys.argv[1]) as src:
     if inspect(src):
         sys.exit('Invalid baseline')
-    for defect in ('legacy','missing'):
+    for defect,reason in defects.items():
         buf=io.BytesIO()
         with ZipFile(buf,'w') as dest:
             for name in src.namelist():
-                if defect=='missing' and name=='standalone/browser/worker.mjs':
+                if defect in ('missing','host') and name==reason:
                     continue
-                dest.writestr(name,src.read(name))
+                data=src.read(name)
+                if defect=='permission' and name=='manifest.json':
+                    m=json.loads(data)
+                    m['permissions'].remove('offscreen')
+                    data=json.dumps(m)
+                dest.writestr(name,data)
             if defect=='legacy':
                 dest.writestr('lib/vault.js','')
         with ZipFile(buf) as test:
-            reason='legacy member lib/vault.js' if defect=='legacy' else 'standalone/browser/worker.mjs'
             if not any(reason in item for item in inspect(test)):
                 sys.exit('Missed '+defect)
             print('PASS rejected',defect)

@@ -12,7 +12,19 @@ The Chats controller projects counts before Apply. Fresh policy is full history,
 
 A scan requires a complete deduplicated inventory and matching cycle. Missing membership is unavailable. The reader resolves current membership before capture and the writer must call its supplied guard before committing. Publication serializes with policy edits. Do not re-enter the policy lock from the writer. Retain unconfirmed references. The writer owns recovery of accepted stages even after a policy change. Reconcile receipts before further work. A changed group can disqualify an unaccepted job while queued. A manual Current operation never edits background rules.
 
-## Integrated test candidate
+## Standalone rev.1 · native folder access
+
+The original .85 failed QA-0057 Q3, RES-0033 R4 and HUM-0015 H4 on Chrome 159. A local directory returned prompt once the last extension surface closed. The original OPFS run exercised queue scheduling but did not establish local permission continuity.
+
+Use CAE-1.2.2.85-Standalone-rev1.zip from the v1.2.2.85-Standalone-rev1-test artifact. Keep the same unpacked directory, extension identity and profile. Pause both workspaces and let current writes finish before replacing extension files. Reload the extension and provider tabs. Verify version_name and the rev.1 footer. No Vault move, DB reset or automatic activation is part of this patch.
+
+A browser access manager serializes startup, Apply, Resume, Pause and reattachment. The offscreen document reads only the enrolled handle and its bounded marker Blob. It holds one reference per scope with no permission request, writer, provider or migration path. The worker confirms identity, permission and root before committing activation. Pause releases the reference for this scope. The last release closes the document. A running workspace must pause before changing physical directories. Restore only running scopes on startup and installation. Browser revocation or session expiry can still require explicit Reconnect. A saved handle is not a persistent grant.
+
+Field acceptance on real local folders is required before the Library increment. Record the grant type, batch boundary, autonomous idle scan, new C, B and project exclusions, actual D readback on Claude, selected policy after restart, and cross-scope isolation. No claim about sustained temporary access follows from OPFS or a retained persistent grant.
+
+[QA-0057A](QA-0057A-Background.md) · [RES-0033A](../research/RES-0033A-Access.md) · [HUM-0015A](HUM-0015A-Access.md)
+
+## Original integrated test candidate · superseded
 
 Use the inner CAE-1.2.2.85-Standalone.zip in the Actions artifact v1.2.2.85-Standalone-test. The integration source manifest remains separate. Load unpacked in a dedicated test profile. Open a completed ChatGPT or Claude chat, expand the side panel and connect a fresh local folder under Current. Open Chats. An eligible test account must have an accessible signed-in provider tab during capture. The panel can close.
 

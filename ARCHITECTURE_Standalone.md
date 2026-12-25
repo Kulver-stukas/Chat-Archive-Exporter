@@ -14,6 +14,10 @@ Policy decisions retain all matching exclusion reasons. Chats inherit group rule
 
 The [Chats increment](docs/development/Standalone-85.md) connects provider inventory and capture through the isolated bridge, a scoped policy and queue controller, IndexedDB storage and Web Locks, alarm scheduling and Monitor. Policy edits serialize with writer admission. Pause invalidates unaccepted references. The worker reconciles a previously accepted automatic stage in its original physical folder before continuing. No UI lifetime owns the queue. The existing Current controller remains independent of enrollment. The existing integration branch and .84 package remain available.
 
+## Vault Access Manager · .85 rev.1
+
+The browser layer owns directory lifetime independently of visible surfaces. Bind only a verified directory for the exact provider, account, workspace and Vault. Establish the access document before acknowledging automatic enrollment. The document reads the enrolled handle via IndexedDB and checks a bounded metadata Blob. It has no authority to publish or request a grant. Check access independently in the worker and storage layer on each operation. Release one scope on Pause and close the shared document on the final release. On permission loss stop new work without dropping queue references and require a user gesture to request access. The same boundary applies to future Library and Configuration consumers.
+
 ## Boundaries
 
 | Component | Owns | Excludes |
