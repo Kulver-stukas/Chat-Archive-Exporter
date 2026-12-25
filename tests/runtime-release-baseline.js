@@ -9,12 +9,16 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
- const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),runtimePaths=scan().sort();
+ const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),runtimePaths=scan().filter(p=>!p.startsWith("standalone/")).sort();
+ const installed84=require('./fixtures/standalone-current-runtime.json');
+ const standalonePaths=fs.readdirSync(path.join(root,'standalone'),{recursive:true}).filter(x=>/\.(mjs|js|html|css)$/.test(x)).map(x=>'standalone/'+x.replaceAll('\\','/')).sort();
+ assert.deepEqual(standalonePaths,Object.keys(installed84).sort());
+ for(const p of standalonePaths)assert.equal(sha(p),installed84[p].candidate,'Standalone runtime '+p);
  const modular=require('./fixtures/standalone-modules-runtime.json');
  for(const [p,h] of Object.entries(modular.changes)){
-  assert.equal(sha(p),h.candidate,'Unreviewed modular change '+p);
+  assert.equal(installed84[p]?.previous??sha(p),h.candidate,'Unreviewed modular change '+p);
  }
- assert.deepEqual(fs.readdirSync(path.join(root,'standalone'),{recursive:true}).filter(x=>x.endsWith('.mjs')).map(x=>'standalone/'+x.replaceAll('\\','/')).sort(),Object.keys(modular.changes).filter(x=>x.startsWith('standalone/')).sort());
+ for(const p of Object.keys(installed84))assert.equal(installed84[p].previous,modular.changes[p]?.candidate??null);
  const beforeModules=p=>Object.hasOwn(modular.changes,p)?modular.changes[p].prep:sha(p);
  const prep=require('./fixtures/standalone-preparation-runtime.json');
  for(const [p,h] of Object.entries(prep.changes)){

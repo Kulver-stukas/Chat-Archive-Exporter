@@ -33,5 +33,18 @@ jobs:
           echo "CAE_CHROMIUM_PATH=$chrome" >> "$GITHUB_ENV"
       - name: Exercise independent writer and Current shell
         run: python tests/standalone-browser.py
+      - name: Package and verify Current in a loaded MV3 extension
+        run: |
+          set -euo pipefail
+          python tools/package_standalone.py dist/CAE-1.2.2.84-Standalone.zip
+          python tools/check_standalone.py dist/CAE-1.2.2.84-Standalone.zip
+          unzip -q dist/CAE-1.2.2.84-Standalone.zip -d "$RUNNER_TEMP/standalone"
+          python -m playwright install --with-deps chromium
+          python tests/standalone-installed.py "$RUNNER_TEMP/standalone"
       - name: Exercise OPFS recovery and compatibility
         run: python tests/rev1215-v3-fsa-browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v1.2.2.84-Standalone-test
+          path: dist/CAE-1.2.2.84-Standalone.zip
+          if-no-files-found: error

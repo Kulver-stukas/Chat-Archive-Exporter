@@ -1,5 +1,6 @@
 """Reject known legacy modules and dangling extension entry points in a runtime ZIP."""
 import json
+import posixpath
 import re
 import sys
 from pathlib import PurePosixPath
@@ -10,7 +11,7 @@ EXCLUDED = {
     "providers/chatgpt/legacy-v1.js", "lib/vault-onboarding.js", "lib/vault-transfer.js",
     "lib/legacy-background-inventory.js", "lib/legacy-library-scan.js", "lib/vault-maintenance.js",
 }
-REQUIRED = {"lib/vault-v3-runtime.js", "lib/vault-v3-fsa.js", "lib/working-vault.js",
+REQUIRED = {"lib/vault-v3-runtime.js", "lib/vault-v3-fsa.js", "standalone/storage/writer.mjs", "standalone/browser/worker.mjs",
             "lib/writer-coordinator.js", "manifest.json"}
 
 def inspect(archive):
@@ -30,7 +31,7 @@ def inspect(archive):
         return problems
     m = json.loads(archive.read("manifest.json"))
     roots = {m["background"]["service_worker"], m["side_panel"]["default_path"],
-             m["action"]["default_popup"], m["options_ui"]["page"]}
+             m["action"]["default_popup"]}
     for script in m.get("content_scripts", []):
         roots.update(script["js"])
     edges = [("manifest.json", name) for name in sorted(roots)]
@@ -38,13 +39,18 @@ def inspect(archive):
         if path.endswith(".html"):
             for name in re.findall(r"""<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']""", archive.read(path).decode(), re.I):
                 edges.append((path, name))
-        if path.endswith(".js"):
+        if path.endswith((".js",".mjs")):
             code = archive.read(path).decode()
+            for name in re.findall(r'''(?m)^import\s+(?:[^'"]+?from\s*)?['"]([^'"]+)['"]''',code):
+                edges.append((path,name))
+            for token in ['CAEVaultV2Dialogue','ChatArchiveVault.', 'indexed_v2']:
+                if token in code: problems.append(path+' contains '+token)
             for call in re.findall(r"\bimportScripts\s*\((.*?)\)", code, re.S):
                 for name in re.findall(r"""["']([^"']+\.js)["']""", call):
                     edges.append((path, name))
     for src, name in edges:
         target = str(PurePosixPath(src).parent / name) if not name.startswith("/") else name[1:]
+        target=posixpath.normpath(target)
         if target in EXCLUDED or target not in files:
             problems.append(src + " -> " + target)
     return problems

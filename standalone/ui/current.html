@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chat Archive Exporter</title><link rel="stylesheet" href="standalone/ui/current.css"></head>
+<body>
+<header><img src="icons/cae-base-32.png" alt="" width="27" height="27"><div><strong id="brand">Chat Archive Exporter</strong><small id="workspace"></small></div>
+<button id="refresh" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg></button>
+<button id="expand" title="Open side panel" aria-label="Open side panel" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg></button></header>
+<main>
+<div id="controls"></div>
+<section id="card">
+<div class="label"><img id="logo" hidden width="17" height="17" alt=""><span id="provider">Current chat</span></div>
+<h1 id="title">Connecting…</h1>
+<fieldset disabled id="choices">
+<label><input type="radio" name="mode" id="full" checked> Full conversation path</label>
+<label><input type="radio" name="mode" id="partial"> Select messages <small id="count"></small></label>
+<div id="selection" hidden><button id="all">Select all</button> <button id="none">Clear</button><div id="rows"></div></div>
+<label class="format">Download format<select id="format"><option value="markdown">Markdown</option><option value="html">HTML</option><option value="json">JSON / CSD</option></select></label>
+</fieldset>
+<p>Downloads and Vault saves include message text and attachment references. Original files are not copied.</p>
+</section>
+<section id="storage"><div class="label">Working Vault</div><strong id="folder">Disconnected</strong>
+<div id="folders" hidden><button id="initialize">New folder</button><button id="open">Open existing</button><button id="reconnect" hidden>Reconnect</button><button id="recover" hidden>Resume save</button></div>
+<p id="hint"></p></section>
+<div id="notice" role="status"></div>
+</main>
+<footer><span>Standalone · 1.2.2.84</span><span>Current only</span></footer>
+<script src="lib/writer-coordinator.js"></script><script type="module" src="standalone/browser/panel.mjs"></script></body></html>
