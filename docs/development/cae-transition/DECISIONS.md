@@ -67,3 +67,11 @@ D07 now uses the existing paths. STATUS holds the current state, the roadmap hol
 Test a changed boundary first with the intact .88 control and the integrated candidate under the same feature set. [QA-0058](QA-0058.md) isolates the command change while preserving real gestures, downloads and worker lifetimes. Use independent test profiles and roots. No disabled-feature build is needed to tell whether these two paths differ. If a specific difference remains unexplained, disable one suspected dependency on a disposable diagnostic copy and repeat the failing case, its adjacent control and the restored case. Do not substitute successful work for an omitted call.
 
 The ordinary Claude snapshot admission now verifies the original transient handle against the worker registration. Existing worker jobs retain their own pins. The .88 compatibility routes remain in scope for R03/R12. No change to the tested release number or the C1 retirement criteria.
+
+## B.2 · 26 December 2026 · D03 and D05 application
+
+Serialize mutations by provider and account. Compare the fields an intent owns. A distinct interval and exclusion can both survive. On stale overlap require a fresh view. A completed policy edit neither requests folder access nor starts monitoring. Keep the currently effective chat and metadata lanes visible when Apply only partly succeeds.
+
+Keep ordinary and tracked checkpoints and alarm identities separate under shared dispatch until C2 demonstrates matching discovery, revision confirmation, recovery and scope isolation. Missing access observations remain unknown. Only a verified write establishes delivery. Never request permission from an alarm.
+
+QA-0058 changed both machine and Chrome patch between A and B. Use the same machine and browser for [QA-0059](QA-0059.md). Compare the original document, new tab and explicit reconnect before assigning a cause. Preserve the original matrix and record repetitions separately. No permission widening, disabled branch, replacement of v2 or release bump.

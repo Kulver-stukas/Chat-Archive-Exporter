@@ -2,6 +2,47 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## B.2 · Monitoring, access and widget · 26 December 2026
+
+Runtime 59ef84c1277c5a308a8b8e1e23ccb7fe08f675a9 on a81f324. The [B2 delta](../../../tests/fixtures/v0.2.2-b2-runtime.json) pins 15 runtime files against B1. Reconstruct B1 and the .88 reference hashes in that order. Manifest, permissions, adapter acquisition, writer format, package version and feature set are unchanged.
+
+**Policy.** Settings and Chats send intents through the extension UI to the worker. The controller serializes mutations for a provider and account. Restriction edits also take a Web Lock, read the current rule, compare the relevant fields with the user's snapshot, reduce the intent on the current value and verify readback. Intervals and filter fields are independent groups. A stale change to the same group returns POLICY_CHANGED. Apply checks enabled lanes and saved desired values before committing. A partially applied chat and metadata change retains its per-lane outcome. This is no guarantee of atomic publication to disk.
+
+**Scheduling.** The host registers ordinary and development ports and dispatches startup and alarm events with isolated outcomes. Existing provider signals and polling keep their authority. A tracked command requires an explicit start. Reconnect checks eligibility. Working checkpoints and alarm identities stay separate because merging them here would require changing discovery and persistence. G04 has automated interleaving coverage. Keep [R04/R05](retirement.csv) until C2 demonstrates the replacement invariants. Retain existing metadata and original jobs and the v2 dependencies at their boundaries.
+
+| Group | Existing control | B2 result and test | Missing observation |
+|---|---|---|---|
+| UI-02 | activity-hub, ui-worker | Widget dismiss stays in the document. Open uses the sender tab and window. ui-worker rejects bad modes and subframes. A generation check drops late UI results. | M2 and M7 on real tabs, including navigation |
+| ACC-02 | offscreen-context, sync-access-lifecycle | b2-monitoring separates enabled, binding, worker, holder, retention, alarm and deadlines. Unknown facts stay unknown. | P1–P3 plus independent S1–S6 for #81 |
+| MON-01 | monitoring-unit, sync-access-lifecycle | b2-monitoring interleaves independent edits in both orders across two controllers. Stale filter, interval and Apply rejected. Different account unaffected. | M1, M3 on real windows |
+| MON-02 | sync-activity-signal, background-activity-scheduler | Retained hint validation and revision checks. background-contract and b2-monitoring exercise port routing. The ChatGPT alarm can be observed separately. | M4–M5 with live discovery and duplicate signals |
+| MON-03 | background-monitor, monitor-offline-policy | Polling keeps its access and retry checks. Status reports the configured period. background84 exercises registered ports. | M3–M5 on Claude with a transient refusal |
+| MON-04 | monitor-revision88 | background84 and b2-monitoring route tracked start, status and pause through the common host. Paused reconnect does not enable. | M4 tracked and full discovery, independent readback |
+| MON-05 | library-inventory, monitoring-unit | Retain distinct metadata, project source and body commands. Apply runs lane changes through internal dispatch. b2-monitoring rejects Claude configuration cadence. | M6 metadata-only traffic and project-only change |
+| MON-06 | durable-api-cooldown, background-monitor | b2-monitoring and ui-worker exercise scoped status, paused reconnect and access changes. Existing retry controls retained. | M5 and M7 passive observation, Check now and recovery |
+
+### Verification
+
+- Local Node 24.24.0 ran all 252 suites with a 240-second limit. 251 passed initially. The activity-hub worker fixture lacked the new working port factory. Adding an empty factory to that isolated test made the rerun pass without changing production behavior. All JavaScript syntax checks passed.
+- Local package verification checked the exact 218 development and 183 Store files, CRC and 152 runtime references in each. The Store package is a test input. No upload to the Store. Reproduction commands are in the B1 section below. The additional packaged check calls the real worker from the panel with synthetic provider scopes. It requires two disjoint edits to survive and a stale overlapping edit to be rejected.
+- CI 52003905183 passed 252 of 252 suites on the integrated revision, both package validations and both MV3 startups. Each package passed the B2 concurrency and stale edit check for both providers. The .57 to .58 upgrade check was inapplicable. Browser regression 52003905200 passed on Chromium with isolated test data.
+- [QA-0059](QA-0059.md) is ready for the native comparison. No field results on C-88 yet. Keep #81 distinct from command admission and simulated offscreen tests.
+
+## QA-0058 · Field results for B.1 · 26 December 2026
+
+Source records are the operator's matrix, events and report. Counts use 38 unique case/build/provider rows. The 31 events are supporting observations with uneven coverage. They cannot stand in for the matrix. The supplied review reported no private data leaks. Only the aggregate and anonymized observations are published.
+
+| Build and Chrome on Windows 11 | ChatGPT PASS / BLOCKED | Claude PASS / BLOCKED | PASS | FAIL | BLOCKED | NOT TESTED |
+|---|---|---|---:|---:|---:|---:|
+| A · 79b98a6 · 159.0.8154.112 | 7 / 2 | 8 / 2 | 15 | 0 | 4 | 0 |
+| B · c37410c · 159.0.8154.113 | 4 / 5 | 5 / 5 | 9 | 0 | 10 | 0 |
+| Total | 11 / 7 | 13 / 7 | 24 | 0 | 14 | 0 |
+
+- Nine of 19 pairs passed on both builds. Q01 covered popup, panel, Settings and provider changes. Q02 confirmed fresh Current data with monitoring off. ChatGPT needed Refresh on both builds. Claude on B needed a recheck after transient unavailability. Q04 delivered two Markdown entries and a report without a Vault, CRC valid. No paired byte comparison on identical live inputs. Q05 observed USER_CANCELED and a successful repeat. Save As cancellation remains unverified. Q10 on Claude rejected 31 and started 30 on both builds. The operator then stopped the job. The previous status text briefly remained visible on both builds.
+- Six pairs passed only on A. Q06 checked full save and partial selection. Q07 verified save, provider deletion, Tools reconciliation, Trash, local restore and mixed delivery with a live chat. ChatGPT delivered 3,803 bytes with four entries and two Markdown files. Claude delivered 4,555 bytes with two Markdown files and a separate 2,277-byte local ZIP. CRC checks passed. Q08 continued writing after panel closure and stopped a separate 12-chat batch in flight on both providers. Missing-item injection and selective retry remain unverified.
+- On B a new panel with temporary folder access reported “confirmation required here”. No bytes were written to either folder. This supports safe refusal. Six Q06–Q08 rows remain blocked. Machine, profile and browser patch differed. Reproduce with a matched control before attributing the cause.
+- Four pairs remained blocked on both builds. Q03 lacks file-only SHA-256 and changed-branch proof. Q09 lacks restart during an active job and an OS-level folder lock. The unused alternate folder stayed empty. The [follow-up](QA-0059.md) targets these eight rows and the six above. QA-0058 does not qualify unattended access or B2.
+
 ## B.1 · Current and Chats · 26 December 2026
 
 **Implementation** c37410c9d7795cd1f8c43679fed4832b4fc9ed4e on A.4 at 7a7251a. Frozen .88 runtime 79b98a6. The B1 fixture records eight changed runtime files and one addition. Manifest, permissions, provider adapters, worker entry, queue formats, writer and output formatter are unchanged. The old .88 hash chain is checked through the new delta. Earlier source line numbers in the inventory still refer to 79b98a6.
@@ -12,7 +53,7 @@
 
 ### Controls and remaining checks
 
-Rows refer to the [A.4 dispositions](dispositions.csv) and [source ledger](a3/evidence.csv). Names denote Node suites under tests unless otherwise stated. All named local controls passed. The last column remains **open**. No writer or recovery path was replaced.
+Rows refer to the [A.4 dispositions](dispositions.csv) and [source ledger](a3/evidence.csv). Names denote Node suites under tests unless otherwise stated. All named local controls passed. The last column identifies the original field plan. See the paired outcomes above. No writer or recovery path was replaced.
 
 | Group and earlier evidence | Existing control | B1 control or retained responsibility | QA-0058 |
 |---|---|---|---|
@@ -35,7 +76,7 @@ Rows refer to the [A.4 dispositions](dispositions.csv) and [source ledger](a3/ev
 - Local paired comparison called the actual ChatGPT and Claude batch UI functions from the .88 and B1 sources, with deterministic two-chat fixtures, the manual engine and offscreen ZIP formatter. No bound handle, root writes or live network. On each provider the two Markdown entries and export-report.json matched by path and SHA-256 across builds. Two prepared, zero failed per provider. Completeness remained unknown for both fixture chats. Browser status was download_pending. A separate simulated terminal event tested completion. Cross-provider negative control detected two changed entries. Same-file input was refused.
 - Reproduce with `python3 tools/run_regression.py --timeout 240`, then the two package scripts and `python3 tools/verify_package.py --smoke development.zip store.zip` with Playwright Chromium installed. The local handoff includes the two-checkout probe. For native exports, `python3 tools/compare_manual_zip.py A.zip B.zip` checks case 04 without printing names or content. Examine semantic differences locally.
 
-**Next.** #79 owns the live comparison. #53 and #52 own B2 policy and status. Keep the R03/R11 dependencies until C1 and verify typed publication, interruption recovery and original-folder identity under #26. No field PASS for #81 follows from B1.
+**Remaining B1 work.** #79 owns blocked field cases. Keep the R03/R11 dependencies until C1 and verify typed publication, interruption recovery and original-folder identity under #26. No field PASS for #81 follows from B1.
 
 ## A.4 · Review and reproducibility
 

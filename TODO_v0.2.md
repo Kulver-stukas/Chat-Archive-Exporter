@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-26 December 2026 · B.1 · .88 baseline · QA-0058 and B2 · #71
+26 December 2026 · B.2 · .88 baseline · QA-0059 and B3 · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -16,8 +16,10 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 ## B · Existing behavior through explicit boundaries
 
 - [x] **B1 · #79 · code** Shared admission for Current and Chats at c37410c. Verify provider and storage substitutions, source and destination, gesture, selected IDs, snapshot binding, cancel and retry. Retain existing preview and worker lifetimes. See [evidence](docs/development/cae-transition/EVIDENCE.md).
-- [ ] **B1 · #79 #26 · field** Run [QA-0058](docs/development/cae-transition/QA-0058.md) on Chrome with actual provider accounts and disposable native folders. Compare .88 versus B.1. Resolve new failures before retiring or extending the affected path. Keep #81 separate.
-- [ ] **B2 · #53 #52 #81** Isolate policy updates, alarms, view-independent status and widget commands. Interleave exclusion and timing changes. Keep scope, activation, permission, holder and cooldown independent. Keep ZIP operational during access failure.
+- [x] **B1 · QA-0058** Recorded 24 PASS, 0 FAIL and 14 BLOCKED across 38 rows. Nine matched PASS pairs. Native Vault parity remains open.
+- [ ] **#79 #26 · field** [QA-0059](docs/development/cae-transition/QA-0059.md) P1–P3 on one machine, then Q06–08 on B and the missing Q03/Q09 parts on A and B. Preserve refusal and independent ZIP. Do not change grants to make a test pass.
+- [x] **B2 · #53 #52 · code** Scoped conditional edits and Apply, common lifecycle routing, independent access facts and typed widget actions at 59ef84c. Retain R04/R05 and separate tracked checkpoints pending C2.
+- [ ] **B2 · #53 #52 #81 · field** QA-0059 M1–M7 on C. Compare failed cases with B. Check interleaving, widget scope, paused reconnect, signals, metadata, exclusions and cooldown. Qualify unattended access independently with S1–S6.
 - [ ] **B3 · #79 #54 #78** Isolate writer construction from provider observations. Preserve identity, per-item status, native representations, originals, aliases, project context and explicit unavailable fields. Keep Memory, credentials and private traces outside acquisition.
 - [ ] **B4 · #47 #46** Move direct maintenance and recovery decisions behind scoped commands. Isolate diagnostics. Keep explicit confirmation and ordinary error recovery. Verify locale-independent control flow. Document inseparable v2 calls at their source when touched.
 - [ ] For each substitution record old test, replacement test, actual result and residual gap. Keep .88 behavior usable until C. No feature additions in B.
