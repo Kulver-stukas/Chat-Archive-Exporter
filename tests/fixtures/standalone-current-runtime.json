@@ -53,7 +53,7 @@
   },
   "standalone/browser/panel.mjs": {
     "previous": null,
-    "candidate": "75a650c4c9305df4192c066fbd34b7ac1d214e57f46fa5d6ef8fc1330258b68f"
+    "candidate": "c61ead16a5399d5452596e5f50cfb13a0e0211b72dc92e645cf4f2aab47a1786"
   },
   "standalone/browser/provider.js": {
     "previous": null,

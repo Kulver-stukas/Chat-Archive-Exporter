@@ -29,7 +29,7 @@ const errors={
  EMPTY_SELECTION:'Select at least one message.',
  RELOAD:'Reload the provider tab and refresh here.'
 }
-let stopChats,context,folder,handle,list,shell,epoch=0
+let choosing=false,stopChats,context,folder,handle,list,shell,epoch=0
 function report(e){
  $('notice').textContent=e.name==='AbortError'?'Cancelled.':errors[e.message]||'Could not complete this action. Refresh and try again.'
 }
@@ -114,6 +114,8 @@ async function refresh(){
  await shell.ready;state()
 }
 async function choose(action){
+ if(choosing)return
+ choosing=true
  const n=epoch
  const id=crypto.randomUUID()
  try{
@@ -129,7 +131,7 @@ async function choose(action){
   if(epoch!==n)return
   await refresh()
  }catch(e){report(e);$('hint').textContent=$('notice').textContent;$('hint').classList.add('folder-error');$('hint').scrollIntoView({block:'nearest'})}
- finally{await db.transact('readwrite',s=>s.delete(candidateKey(id)))}
+ finally{choosing=false;await db.transact('readwrite',s=>s.delete(candidateKey(id)))}
 }
 for(const key of ['initialize','open','reconnect'])$(key).onclick=()=>choose(key)
 $('recover').onclick=async()=>{try{await rpc('recover');await refresh();$('notice').textContent='Save verified.'}catch(e){report(e)}}
@@ -159,7 +161,7 @@ $('rows').oninput=state
 for(const id of ['all','none'])$(id).onclick=()=>{for(const x of $('rows').querySelectorAll('input'))x.checked=id==='all';state()}
 window.addEventListener('focus',async()=>{
  const n=epoch
- if(!context||!handle||stopChats)return
+ if(!context||!handle||stopChats||choosing)return
  try{
    const data=await rpc('context')
    if(n!==epoch)return

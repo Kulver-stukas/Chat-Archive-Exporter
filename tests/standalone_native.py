@@ -76,7 +76,7 @@ def exercise(page,provider,origin,root,captures,extra,denied,followups):
     choose(page,root)
     provider.bring_to_front()
     page.wait_for_timeout(800)
-    page.evaluate("""async()=>{
+    scope=page.evaluate("""async()=>{
       const requestId=crypto.randomUUID()
       const msg={version:1,type:'CURRENT_REQUEST',requestId}
       const status=await chrome.runtime.sendMessage({...msg,action:'context'})
@@ -84,7 +84,42 @@ def exercise(page,provider,origin,root,captures,extra,denied,followups):
       await CAEWriterCoordinator.browser.transact('readwrite',s=>s.put(window.testHandle,'standalone.candidate.'+requestId))
       const result=await chrome.runtime.sendMessage({...msg,action:'initialize',context:status.value.context})
       if(!result.value?.writable)throw Error(result.error||'init failed')
+      return {...status.value.context,vault:result.value.rootId}
     }""")
+    def restore():
+        # Use the actual grant module in a foreground extension page.
+        # A panel simulated as a tab cannot be the active provider at once.
+        auth=provider.context.new_page()
+        auth.goto(origin+'/panel.html')
+        auth.bring_to_front()
+        auth.wait_for_timeout(750)
+        auth.evaluate("""async scope=>{
+           const {lookup,grant}=await import('./standalone/browser/directory-access.mjs')
+           const db=CAEWriterCoordinator.browser
+           const row=await lookup(db,scope)
+           if(row.dir.name!=='CAE-Test-Vault'||row.rootId!==scope.vault)throw Error('binding')
+           window.ask=()=>grant(row.dir).then(()=>window.ok=true,()=>window.ok=false)
+        }""",scope)
+        auth.evaluate('()=>{window.ask()}')
+        for turn in range(12):
+            auth.wait_for_timeout(850)
+            if auth.evaluate('window.ok===true'):break
+            words=screen()
+            label=' '.join(w[0].lower() for w in words)
+            if turn in (0,4):print('Restore options',label[:400],flush=True)
+            if 'vault' not in label and 'cae-test-' not in label:continue
+            options=[(x,y) for t,x,y in words if t.lower()=='every' and y<400]
+            if not options:
+                options=[(x,y) for t,x,y in words if t.lower()=='allow' and 195<y<400]
+            if options:
+                x,y=options[0]
+                command('xdotool','mousemove',str(x),str(y),'click','1')
+        assert auth.evaluate('window.ok===true')
+        provider.bring_to_front()
+        return auth
+    page.close()
+    provider.wait_for_timeout(4000)
+    page=restore()
     page.reload()
     def wait(expr):
         for _ in range(100):
@@ -114,41 +149,6 @@ def exercise(page,provider,origin,root,captures,extra,denied,followups):
     page.close()
     provider.wait_for_timeout(3000)
     inspect()
-    def restore():
-        # Use the actual grant module in a foreground extension page.
-        # A panel simulated as a tab cannot be the active provider at once.
-        auth=provider.context.new_page()
-        auth.goto(origin+'/panel.html')
-        auth.bring_to_front()
-        auth.wait_for_timeout(750)
-        auth.evaluate("""async()=>{
-           const {lookup,grant}=await import('./standalone/browser/directory-access.mjs')
-           const db=CAEWriterCoordinator.browser
-           const [scope]=await db.transact('readonly',s=>s.get('standalone.enabled.v1'))
-           const row=await lookup(db,scope)
-           if(row.dir.name!=='CAE-Test-Vault'||row.rootId!==scope.vault)throw Error('binding')
-           window.ask=()=>grant(row.dir).then(()=>window.ok=true,()=>window.ok=false)
-        }""")
-        auth.evaluate('()=>{window.ask()}')
-        for turn in range(12):
-            auth.wait_for_timeout(850)
-            if auth.evaluate('window.ok===true'):break
-            words=screen()
-            label=' '.join(w[0].lower() for w in words)
-            if turn in (0,4):print('Restore options',label[:400],flush=True)
-            if 'vault' not in label and 'cae-test-' not in label:continue
-            options=[(x,y) for t,x,y in words if t.lower()=='every' and y<400]
-            if not options:
-                options=[(x,y) for t,x,y in words if t.lower()=='allow' and 195<y<400]
-            if options:
-                x,y=options[0]
-                command('xdotool','mousemove',str(x),str(y),'click','1')
-        assert auth.evaluate('window.ok===true')
-        provider.bring_to_front()
-        return auth
-    if await_permission(worker)!='granted':
-        restore().close()
-        provider.wait_for_timeout(3500)
     independent=await_permission(worker)=='granted'
     print('Native grant after closing all CAE pages',independent,flush=True)
     if not independent:
