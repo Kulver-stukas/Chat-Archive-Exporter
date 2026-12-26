@@ -17,7 +17,7 @@
   },
   "standalone/browser/access.mjs": {
     "previous": null,
-    "candidate": "a72c1fdedc83bde53941213d6ac210360d6fddc056372d71e1e25191904d4c3b"
+    "candidate": "ab5a30f2fed7d3a435f72077aab3e977b140109ac8ab2fe658f2007649eb578c"
   },
   "standalone/browser/chat-store.mjs": {
     "previous": null,
@@ -27,37 +27,45 @@
     "previous": null,
     "candidate": "f3b52a2f913bdffa50d651009d51cb27aa308b271b4edba7b91dec3da0d7fa9d"
   },
+  "standalone/browser/directory-access.mjs": {
+    "previous": null,
+    "candidate": "9c9b5b7a21da42252ac1e46a6df06417267879f1f1f87bb1e2224e4ec83825d6"
+  },
   "standalone/browser/folder-key.mjs": {
     "previous": null,
     "candidate": "b22814862ef8ed1f8c0ae26a4bff58483d154cf7205cde7d204ab7ade1b908cd"
   },
   "standalone/browser/folders.mjs": {
     "previous": null,
-    "candidate": "1d56d3a8cd3d4f235d429e028f45204d2d7b00150d0c7c79c35d6986c20b93dd"
+    "candidate": "9a8850f81a45491611ef6ee271097fa27d5c2c633b354f97f84f8ea27c28eee5"
+  },
+  "standalone/browser/holder.html": {
+    "previous": null,
+    "candidate": "6138c1c891422095fc50d70b527b6f1631499259c9a5588d0298a739f7fd0779"
+  },
+  "standalone/browser/holder.mjs": {
+    "previous": null,
+    "candidate": "cdb307478a4e96f5650cb838516c9b7b0914263706aaac63c5520377a5d803b2"
   },
   "standalone/browser/monitor.mjs": {
     "previous": null,
-    "candidate": "1d2a9c102584d503f822510b045203a66e828d2cb9579d33b8f6317791423233"
+    "candidate": "b5f15e5ea1fd22946aeb479be4ad5b0f71e4c84abef41b94f3ca27ed68c129db"
   },
   "standalone/browser/panel.mjs": {
     "previous": null,
-    "candidate": "1ed30266dcaf260c9dbe87804490568f12f94eefe9a254424a3c0829412f473a"
-  },
-  "standalone/browser/permission.html": {
-    "previous": null,
-    "candidate": "8411faf6aab8a57e927769fd8f97e47dc37ab9a0696ad25f436bed200d80e624"
-  },
-  "standalone/browser/permission.mjs": {
-    "previous": null,
-    "candidate": "137ae822e7e11338f796457ba15568a5b6b795ba3a4fe2db17c2528b0a12d5b2"
+    "candidate": "75a650c4c9305df4192c066fbd34b7ac1d214e57f46fa5d6ef8fc1330258b68f"
   },
   "standalone/browser/provider.js": {
     "previous": null,
     "candidate": "305d54cf21971c13cbc16ca2b8ee4d8b0b53f42a25b695f30f18a2ad279e4f59"
   },
+  "standalone/browser/vault-context.mjs": {
+    "previous": null,
+    "candidate": "b12b79c14c2fec3477572610859b4ec1c606345e9270d1c2093290ac818bc1d2"
+  },
   "standalone/browser/worker.mjs": {
     "previous": null,
-    "candidate": "4f72fe851e3b3e5ebbaba5e26d7764fb915bec84a4e2f813e0ecd77d9e3e2b57"
+    "candidate": "72d716aecba223a339b2008b402b1b300f21219479d0fd6381b3d6821c851f24"
   },
   "standalone/contracts/archive-policy.mjs": {
     "previous": "7ea6defcb4e5491cddf9f092cc0613fc25996796d20b16f5f083a72b18af746e",
@@ -77,7 +85,7 @@
   },
   "standalone/ui/current.html": {
     "previous": null,
-    "candidate": "99b83739a6e5463c9520faf547f1ee6e2a70b1f2211f94010d82fa63c71ac956"
+    "candidate": "43cb35725469894bd9725781772c5a2d24d7f714081215427df6fdc3d1118a2d"
   },
   "standalone/ui/en.mjs": {
     "previous": "4ca159eba731272faa896f8fc19d240ccdb52636d0b2463994560027e4af9060",

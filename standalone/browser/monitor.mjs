@@ -175,6 +175,9 @@ export function installMonitor(rpc){
  const restore=async()=>{if((await read(registry))?.length){await ensureAlarm();await sweep(rpc)}}
  chrome.runtime.onStartup.addListener(restore)
  chrome.runtime.onInstalled.addListener(restore)
+ // .88 also repairs a missing alarm on every worker launch.
+ read(registry).then(list=>list?.length&&ensureAlarm()).catch(()=>{})
+
 }
 export async function monitorRequest(m,scope,tab,rpc,check){
  const ctl=controller(scope)

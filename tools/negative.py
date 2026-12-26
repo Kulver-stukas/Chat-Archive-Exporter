@@ -1,9 +1,9 @@
-"""RES-0033A. Isolated package checks. Never change the supplied archive."""
+"""QA-0057B. Isolated package checks. Never change the supplied archive."""
 import io,json,sys
 from zipfile import ZipFile
 from check_standalone import inspect
 defects={'legacy':'legacy member lib/vault.js','missing':'standalone/browser/worker.mjs',
-         'host':'standalone/browser/access-host.mjs','permission':'unexpected offscreen permission'}
+         'host':'standalone/browser/access-host.mjs','permission':'missing offscreen permission'}
 with ZipFile(sys.argv[1]) as src:
     if inspect(src):
         sys.exit('Invalid baseline')
@@ -16,7 +16,7 @@ with ZipFile(sys.argv[1]) as src:
                 data=src.read(name)
                 if defect=='permission' and name=='manifest.json':
                     m=json.loads(data)
-                    m['permissions'].append('offscreen')
+                    m['permissions'].remove('offscreen')
                     data=json.dumps(m)
                 dest.writestr(name,data)
             if defect=='legacy':

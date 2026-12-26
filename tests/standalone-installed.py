@@ -60,7 +60,7 @@ with TemporaryDirectory() as vault,TemporaryDirectory() as profile,sync_playwrig
     try:
         worker=ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker',timeout=15000)
         origin=worker.url.split('/standalone/')[0]
-        assert 'rev.1' in worker.evaluate('chrome.runtime.getManifest().version_name')
+        assert 'rev.2' in worker.evaluate('chrome.runtime.getManifest().version_name')
         def holders():
             return panel.evaluate("async()=> (await chrome.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT']})).length")
         assert worker.evaluate('chrome.runtime.getManifest().version')=='1.2.2.85'
@@ -121,7 +121,7 @@ with TemporaryDirectory() as vault,TemporaryDirectory() as profile,sync_playwrig
             assert holders()==0
             click('#apply')
             wait("document.querySelector('#result').textContent==='Policy applied'")
-            assert holders()==0
+            assert holders()==1
             panel.goto('about:blank')
             for _ in range(150):
                 if extra in captures:break

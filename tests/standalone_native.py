@@ -114,34 +114,46 @@ def exercise(page,provider,origin,root,captures,extra,denied,followups):
     page.close()
     provider.wait_for_timeout(3000)
     inspect()
-    page=provider.context.new_page()
-    provider.bring_to_front()
-    page.goto(origin+'/panel.html')
-    wait("!document.querySelector('#reconnect').hidden && !document.querySelector('#folders').hidden")
-    with provider.context.expect_page(timeout=10000) as popup:
-        click('#reconnect')
-    auth=popup.value
-    auth.wait_for_url('**/standalone/browser/permission.html#*')
-    page.close()
-    auth.bring_to_front()
-    auth.wait_for_timeout(900)
-    print('Restore',auth.locator('#status').inner_text(),flush=True)
-    if auth.locator('#grant').is_enabled():
-        auth.locator('#grant').click()
-        for turn in range(10):
-            auth.wait_for_timeout(800)
-            if 'Access granted' in auth.locator('#status').inner_text():break
+    def restore():
+        # Use the actual grant module in a foreground extension page.
+        # A panel simulated as a tab cannot be the active provider at once.
+        auth=provider.context.new_page()
+        auth.goto(origin+'/panel.html')
+        auth.bring_to_front()
+        auth.wait_for_timeout(750)
+        auth.evaluate("""async()=>{
+           const {lookup,grant}=await import('./standalone/browser/directory-access.mjs')
+           const db=CAEWriterCoordinator.browser
+           const [scope]=await db.transact('readonly',s=>s.get('standalone.enabled.v1'))
+           const row=await lookup(db,scope)
+           if(row.dir.name!=='CAE-Test-Vault'||row.rootId!==scope.vault)throw Error('binding')
+           window.ask=()=>grant(row.dir).then(()=>window.ok=true,()=>window.ok=false)
+        }""")
+        auth.evaluate('()=>{window.ask()}')
+        for turn in range(12):
+            auth.wait_for_timeout(850)
+            if auth.evaluate('window.ok===true'):break
             words=screen()
-            if turn in (0,3):print('Restore options',words[:90],flush=True)
+            label=' '.join(w[0].lower() for w in words)
+            if turn in (0,4):print('Restore options',label[:400],flush=True)
+            if 'vault' not in label and 'cae-test-' not in label:continue
             options=[(x,y) for t,x,y in words if t.lower()=='every' and y<400]
-            if not options and 'CAE-Test-' in ' '.join(w[0] for w in words):
+            if not options:
                 options=[(x,y) for t,x,y in words if t.lower()=='allow' and 195<y<400]
             if options:
                 x,y=options[0]
                 command('xdotool','mousemove',str(x),str(y),'click','1')
-        assert 'Access granted' in auth.locator('#status').inner_text(),auth.locator('#status').inner_text()
-    provider.bring_to_front()
-    provider.wait_for_timeout(3500)
+        assert auth.evaluate('window.ok===true')
+        provider.bring_to_front()
+        return auth
+    if await_permission(worker)!='granted':
+        restore().close()
+        provider.wait_for_timeout(3500)
+    independent=await_permission(worker)=='granted'
+    print('Native grant after closing all CAE pages',independent,flush=True)
+    if not independent:
+        # A session grant is a recovery test only, never a persistent PASS.
+        auth=restore()
     inspect()
     for _ in range(235):
         provider.wait_for_timeout(1000)
@@ -157,6 +169,6 @@ def exercise(page,provider,origin,root,captures,extra,denied,followups):
     else:raise AssertionError(('native folder did not drain',len(captures)))
     assert denied not in captures and extra in captures
     assert json.loads(proc.stdout)['generations']==[1]*8
-    auth.close()
+    if not independent:auth.close()
     provider.wait_for_timeout(3500)
-    print('PASS native folder, panel closed with explicit access tab, second batch on alarm, cold verified 8 records, excluded B absent',flush=True)
+    print('PASS native folder recovery, cold verified 8 records, excluded B absent. All CAE pages closed:',independent,flush=True)

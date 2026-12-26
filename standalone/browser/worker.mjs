@@ -47,7 +47,7 @@ async function handle(m){
  await check()
  if(m.action==='context')return {context:{...c,tab:tab.id},folder:await describe(c)}
  if(tab.id!==m.context?.tab||!same(c,m.context))fail('SCOPE_CHANGED')
- if(['initialize','open'].includes(m.action))return connectFolder(c,m,check,rpc)
+ if(['initialize','open','reconnect'].includes(m.action))return connectFolder(c,m,check,rpc)
  const folder=await describe(c)
  const scope={provider:c.provider,workspace:c.workspace,account:c.account,vault:folder.rootId||'disconnected'}
  if(m.action.startsWith('chats.')){
@@ -94,7 +94,7 @@ const origins=['panel.html','popup.html'].map(x=>chrome.runtime.getURL(x))
 chrome.runtime.onMessage.addListener((m,s,respond)=>{
  if(s.id!==chrome.runtime.id||!origins.includes(s.url)||m?.type!=='CURRENT_REQUEST')return
  const run=()=>handle(m)
- const op=['save','chats.save','recover','initialize','open'].includes(m.action)?navigator.locks.request('cae.current.manual',{ifAvailable:true},lock=>lock?run():fail('VAULT_BUSY')):run()
+ const op=['save','chats.save','recover','initialize','open','reconnect'].includes(m.action)?navigator.locks.request('cae.current.manual',{ifAvailable:true},lock=>lock?run():fail('VAULT_BUSY')):run()
  op.then(value=>respond({requestId:m.requestId,value}),e=>{
   const code=e.code||e.message
   respond({requestId:m.requestId,error:/^[A-Z][A-Z_0-9]{1,60}$/.test(code)?code:'RELOAD'})

@@ -1,7 +1,8 @@
+import {grant,lookup} from './directory-access.mjs'
 import {showChats} from './chats-panel.mjs'
 import {mount} from '../ui/shell.mjs'
 import {translate} from '../ui/en.mjs'
-import {folderKey,candidateKey} from './folders.mjs'
+import {candidateKey} from './folders.mjs'
 const db=CAEWriterCoordinator.browser
 const $=id=>document.getElementById(id)
 const popup=location.pathname==='/popup.html'
@@ -74,12 +75,11 @@ const bridge={async request(msg){
 }}
 function showFolder(){
  $('hint').classList.remove('folder-error')
- $('folder').textContent=folder?.writable?folder.name:'Disconnected'
+ $('folder').textContent=!context?'Select a conversation':folder?.writable?folder.name:folder?.name?folder.name+' · Check access':'Disconnected'
  $('hint').textContent=popup?'Use the side panel to connect a folder.':folder?.pending?'An unfinished save needs recovery.':folder?.writable?'Save the full path. Message selection applies to downloads only.':errors[folder?.code]||'Use a separate empty test folder for each workspace.'
  $('folders').hidden=popup||!context
  $('recover').hidden=!folder?.pending
- $('reconnect').hidden=!handle||!folder?.rootId
- $('reconnect').textContent=folder?.writable?'Background access':'Reconnect'
+ $('reconnect').hidden=!handle||folder?.code!=='VAULT_PERMISSION_REQUIRED'
 }
 async function refresh(){
  const n=++epoch
@@ -98,7 +98,7 @@ async function refresh(){
   $('provider').textContent=context.provider==='claude'?'Claude':'ChatGPT'
   $('logo').src='icons/provider-'+context.provider+'.svg';$('logo').hidden=false
   $('choices').disabled=false
-  const saved=await db.transact('readonly',s=>s.get(folderKey(context)))
+  const saved=await lookup(db,context)
   if(n!==epoch)return
   handle=saved?.dir
  }catch(e){if(n!==epoch)return;$('title').textContent='No active conversation';report(e)}
@@ -120,14 +120,13 @@ async function choose(action){
   let dir
   if(action==='reconnect'){
    if(!folder?.rootId||!handle)throw Error('VAULT_PERMISSION_REQUIRED')
-   const ticket={provider:context.provider,workspace:context.workspace,account:context.account,vault:folder.rootId,until:Date.now()+120000}
-   await chrome.storage.session.set({['folder-access.'+id]:ticket})
-   await chrome.tabs.create({url:chrome.runtime.getURL('standalone/browser/permission.html#'+id)})
-   return
+   dir=handle
+   await grant(dir)
   }else dir=await showDirectoryPicker({mode:'readwrite'})
   if(epoch!==n)return
   await db.transact('readwrite',s=>s.put(dir,candidateKey(id)))
   await rpc(action,{},id)
+  if(epoch!==n)return
   await refresh()
  }catch(e){report(e);$('hint').textContent=$('notice').textContent;$('hint').classList.add('folder-error');$('hint').scrollIntoView({block:'nearest'})}
  finally{await db.transact('readwrite',s=>s.delete(candidateKey(id)))}
@@ -158,6 +157,17 @@ $('partial').onchange=async()=>{
 }
 $('rows').oninput=state
 for(const id of ['all','none'])$(id).onclick=()=>{for(const x of $('rows').querySelectorAll('input'))x.checked=id==='all';state()}
+window.addEventListener('focus',async()=>{
+ const n=epoch
+ if(!context||!handle||stopChats)return
+ try{
+   const data=await rpc('context')
+   if(n!==epoch)return
+   if(data.folder?.writable!==folder?.writable||data.folder?.rootId!==folder?.rootId||
+      data.context.tab!==context.tab||data.context.id!==context.id||
+      data.context.workspace!==context.workspace||data.context.account!==context.account)await refresh()
+ }catch{}
+})
 chrome.tabs.onActivated.addListener(()=>refresh())
 chrome.tabs.onUpdated.addListener((id,change)=>{if(context?.tab===id&&change.url)refresh()})
 refresh()

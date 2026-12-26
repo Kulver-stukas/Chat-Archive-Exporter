@@ -1,3 +1,4 @@
+import {lookup,permission,original} from './directory-access.mjs'
 import {createWriter} from '../storage/writer.mjs'
 const db=globalThis.CAEWriterCoordinator.browser
 const get=k=>db.transact('readonly',s=>s.get(k))
@@ -16,7 +17,7 @@ function access(c,dir,check,rootId){
 const owner=c=>({providerId:c.provider,workspaceId:c.workspace,namespace:null,kind:'cae.conversation',artifactId:c.id})
 async function validate(c,row){
  if(!row)fail('DISCONNECTED')
- if(await row.dir.queryPermission({mode:'readwrite'})!=='granted')fail('VAULT_PERMISSION_REQUIRED')
+ if(await permission(row.dir)!=='granted')fail('VAULT_PERMISSION_REQUIRED')
  const ac=access(c,row.dir,async()=>{},row.rootId)
  const opened=await CAEVaultV3FSA.opened(owner(c),ac)
  await opened.assertBound()
@@ -25,7 +26,7 @@ async function validate(c,row){
  return {dir:row.dir,physical,rootId:opened.rootId}
 }
 export async function describe(c){
- const row=await get(folderKey(c))
+ const row=await lookup(db,c)
  try{
   const verified=await validate(c,row)
   return {name:row.dir.name,rootId:verified.rootId,writable:true,pending:!!await get(pending(c))}
@@ -36,7 +37,7 @@ export async function connect(c,m,check,canReplace){
  const dir=await get(key)
  await drop(key)
  if(!dir||dir.kind!=='directory')fail('INVALID_FOLDER')
- const old=await get(folderKey(c))
+ const old=m.action==='reconnect'?await original(db,c,m.rootId,dir):await lookup(db,c)
  if(old&&!await dir.isSameEntry(old.dir))await canReplace(old.rootId)
  if(await get(pending(c))&&(!old||!await dir.isSameEntry(old.dir)))fail('PENDING')
  await check()
