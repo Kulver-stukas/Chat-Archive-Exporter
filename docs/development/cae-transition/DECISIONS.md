@@ -8,7 +8,7 @@ Develop on `dev/v0.2.2-rev9-capability-contract` from **0.2.2.88** at `79b98a6d0
 
 The 24 December plan expected working integration before removal of v2. The 25 December plan made a small Current-only composition acceptable for the first experiment. Its test results stand within that scope. The product criterion is now preservation of complete user operations. This decision supersedes delivery sequences in both sets of documents, including separate Standalone acceptance and mandatory legacy import.
 
-## D02 · Stage A is active
+## D02 · Stage A inventory (completed at A.4)
 
 Inventory existing behavior, conditions, provider differences and dependencies. Include incomplete paths and resolved defects together with the tests that preserve the fix. Classify product capability, experimental path, regression and new request separately. Start with [the register](INVENTORY.md). A declaration, a button, a loaded script and a successful disk check establish different facts.
 
@@ -55,3 +55,9 @@ The [selective testing approach](a2/PROBES.md) is accepted. Start with the sourc
 Apply the [production relevance test](a3/review.md) before refactoring. Preserve needed behavior, isolate diagnostics, trace breakage for temporary entries and also transfer invariants and tests for obsolete production paths. Classify each shared destination separately. A.4 records the final disposition. B works on controller and transport boundaries without new features or cosmetic duplication.
 
 The consultation's proposed internal order for C is recorded for planning. D04 exit criteria and D07 publication at every step remain in effect. No automatic transport substitution, mandatory new release or premature closure of #81.
+
+## A.4 · 26 December 2026 · Inventory exit and document ownership
+
+The [dispositions](dispositions.csv) and [conditional retirements](retirement.csv) resolve the inventory assignments. The reference and D01–D07 still apply. B1 begins with the current download and save preconditions. B does not implement new provider features. Neither completing A nor a passing reference test certifies C. Keep #81 open pending native evidence.
+
+D07 now uses the existing paths. STATUS holds the current state, the roadmap holds stage order and exit tests, TODO holds active and explicitly deferred work, and [History](HISTORY.md) indexes closed periods by immutable version. Update each affected entry instead of appending complete previous plans. Keep prior evidence and issue provenance. Preserve A.1–A.3 paths as historical references. No new directory per increment. The A.3 planning supplement is superseded. A.4 keeps the existing roadmap heading used by earlier plans and the original TODO filename used by the development package.

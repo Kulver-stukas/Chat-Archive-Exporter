@@ -1,5 +1,21 @@
 # Stage A · Functional inventory of 0.2.2.88
 
+## A.4 · Reviewed dispositions
+
+Use [dispositions.csv](dispositions.csv) for the 37 decisions and [retirement.csv](retirement.csv) for the 12 conditional removals R01–R12 and four shared dependencies G01–G04. Join by operation ID to [A.2 paths](a2/operation-paths.csv) and by case ID to [A.3 evidence](a3/evidence.csv). The first-pass suggestions below are historical where they differ.
+
+- KEEP covers 32 groups. Preserve the user outcome or safety property. Individual v2 dependencies and duplicate entrances may still be retired.
+- TEMP covers MON-04 and V3-01. Replace the second subscriber and duplicate UI. Retain revision checks, grants, verified receipts and service implementations needed by ordinary commands.
+- DIAG covers DG-01. Isolate privileged trace collection while retaining ordinary status and safe error recovery.
+- LEGACY covers LEG-01. Retire inline migration and rebuild in C. Leave existing archives untouched.
+- TRIAL covers EXT-01. Keep Gemini and Grok isolated and outside the ChatGPT/Claude acceptance scope.
+
+B1 has 11 groups, B2 eight, B3 nine and B4 six. HOLD identifies three groups with no new B implementation, RD-01, LEG-01 and EXT-01. A HOLD still requires preservation or explicit retirement checks. There is no authorization to delete an implementation solely because its reference test passes.
+
+Each R row gives a caller, affected behavior, intended replacement, earliest review and test. A review date is not permission to remove. In B record why extraction is impractical where v2 layout, queued state or coupled user gestures prevent independent replacement. Add a source marker only at the actual call when touched. Reconfirm affected callers, package, tests and independent side effects on the replacement revision. Shared guards survive unrelated deletion.
+
+## Earlier passes
+
 [A.3 provider comparison](a3/README.md) · [A.4 review rule](a3/review.md) · [A.2 route mapping](a2/README.md) · [Probes](a2/PROBES.md) · A.1 record below
 
 First pass · 26 December 2026 · #80 · [Status](STATUS.md) · [Evidence](EVIDENCE.md)
@@ -63,4 +79,4 @@ The family column connects to the entry-point list. B denotes extraction without
 | Tools → archive owner | Parallel controls in attachWorkingVault | Route ordinary commands to the same services. Remove duplicate entry points only after V3-01/02 and MON-04 exercise them |
 | Migration UI → packaging owner | Old import and retirement helpers | Remove ordinary imports, jobs and controls. Inspect shipped ZIP, command registration, worker startup and alarms |
 
-Only LEG-01 and the named obsolete dependencies are slated for removal. Candidate extraction deferrals require a concrete reason in B. A.2 supplies the static tracing. A.3 records provider differences, supporting cases and open evidence gaps. A.4 must assign dispositions and identify where equivalent behavior is still unproven.
+Only LEG-01 and the named obsolete dependencies are slated for removal. Candidate extraction deferrals require a concrete reason in B. A.2 supplies the static tracing. A.3 records provider differences, supporting cases and open evidence gaps. The A.4 register above gives the current dispositions and missing proofs.

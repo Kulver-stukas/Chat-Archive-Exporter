@@ -1,6 +1,6 @@
 # Chat Archive Exporter (CAE)
 
-> **Development · 26 December 2026 · Stage A in progress.** [Current status](docs/development/cae-transition/STATUS.md) · [Accepted strategy](docs/development/cae-transition/DECISIONS.md) · [Inventory](docs/development/cae-transition/INVENTORY.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [TODO](TODO_v0.2.md). [A.2 traces](docs/development/cae-transition/a2/README.md) and [diagnostic results](docs/development/cae-transition/a2/PROBES.md) published. [A.3 provider evidence](docs/development/cae-transition/a3/README.md) published. [Roadmap and TODO update](docs/development/cae-transition/a3/PLAN.md). A.4 disposition review next under #80 and #71. Open dependencies #48 and #81. Continue from .88 at 79b98a6. The 1.2 experiments remain available for comparison. Older checkpoints and version plans below are historical.
+> **Development · 26 December 2026 · .88 inventory complete · B1 next.** [Current status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [TODO](TODO_v0.2.md) · [Disposition register](docs/development/cae-transition/dispositions.csv) · [Version history](docs/development/cae-transition/HISTORY.md). Runtime unchanged at 79b98a6. Older checkpoints below describe their own releases.
 
 **Persistent local archive of ChatGPT conversations, file libraries, projects and settings, with opt-in background monitoring.**
 

@@ -2,7 +2,9 @@
 
 26 December 2026 · #71 #80 · [Status](../STATUS.md) · [Evidence](README.md)
 
-This update supersedes the A.3 pending entries in the [roadmap](../../0.2.2-architecture-completion-roadmap.md) and [backlog](../../../../TODO_v0.2.md). Other entries retain their prior scope.
+> Historical A.3 supplement. A.4 incorporated this work into the [active backlog](../../../../TODO_v0.2.md) and [roadmap](../../0.2.2-architecture-completion-roadmap.md). See [current status](../STATUS.md).
+
+At A.3 this update superseded the A.3 pending entries in the [roadmap](../../0.2.2-architecture-completion-roadmap.md) and [backlog](../../../../TODO_v0.2.md). Other entries retain their prior scope.
 
 ## Stage A
 

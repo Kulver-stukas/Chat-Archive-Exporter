@@ -2,6 +2,18 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md)
 
+## A.4 · Review and reproducibility
+
+On 26 December 2026 [the verifier](verify-inventory.py) joined 37 groups, 16 dependency decisions, 503 HTML occurrences, 179 selector/family groups, 314 call expressions and 33 working registrations. The seven mirror groups request 38 placements of 21 distinct actions. A call can have several consumers. Nested expressions may share a location. This is a frozen source map, not a reachability count.
+
+On .88, 150 JavaScript files yielded 38 distinct old message names in the compatibility dispatcher. Of these, 21 had no other literal occurrence, 16 appeared elsewhere only in the worker and one also occurred in popup.js. The latter was CAE_MANUAL_QUICK. Worker admission lists do not establish that a message is sent. Computed names, older clients, alarms and pending work need separate checks before removal. Preserve the independent offscreen Blob commands, activity and access observations.
+
+The 48 selected suites passed locally with Node 24.24.0. These were the union of operation and retirement controls plus job, policy, access, configuration, capture and contract checks. The earlier 78 and 250 totals overlap. No new live provider, physical directory, browser or Drive acceptance is claimed. The checks in the proof columns remain required on replacement code.
+
+Run `python3 docs/development/cae-transition/verify-inventory.py --tests --output out-a4` on a full A.4 checkout with Python 3.11+ and Node 24, using a new output path. The CSVs expand the expression-to-operation, action-to-service and compatibility lookups. Use `--tables` instead of `--tests` for an offline documentation copy. Run the A.3 verifier separately to reproduce P2 and P4. Do not refresh historical expected results to accommodate future code changes.
+
+The two local package builders and tools/verify_package.py passed before and after consolidation. Each development ZIP had 217 entries. Each Store ZIP had 182. Both profiles resolved 151 runtime references per check. Comparing extracted entry bytes showed changes only to README.md and TODO_v0.2.md in the development ZIP and none in the Store ZIP. This comparison excludes ZIP timestamps. No hosted workflow, browser launch or release took place.
+
 ## A.3 addendum
 
 [Comparison and reproduction](a3/README.md) · [Claims](a3/claims.csv) · [Source and case register](a3/evidence.csv). The 78-suite subset and both probes ran locally on .88. P2 shows the limits of section-based configuration equality. P4 distinguishes settled and complete uploads. Neither changes earlier field verdicts. QA-0055 is carried forward from the summary below. [S1–S6](a3/access.md) are pending scenarios.

@@ -1,0 +1,57 @@
+# CAE · Version history and open work
+
+26 December 2026 · A.4 · History through .88 · [Current status](STATUS.md) · [Current TODO](../../../TODO_v0.2.md) · [Current roadmap](../0.2.2-architecture-completion-roadmap.md)
+
+Use this index to find a previous decision or a test. T identifies a backlog section and R a roadmap section. Ranges refer to the exact files at Git revision `309768836edef942b8c4cb657e490a522ba821a3` before consolidation. The two histories overlap and contain superseded schedules. An unchecked historical task is neither a current commitment nor evidence of failure. A summary describes its cited period. See [provider evidence](a3/evidence.csv) for scope and [retirement checks](retirement.csv) for protected behavior.
+
+## Latest milestones
+
+| Review | Recorded outcome | Remaining owner |
+|---|---|---|
+| A.1 · d2b31af | 37 groups, 46 declarations, 250 native suites passed on the reference | Field limits remain attached to each build |
+| A.2 · 21784f0 | Handler and dependency map, popup and holder controls | #48 packaging and #81 physical access |
+| A.3 · 3097688 | 31 evidence records, 78 local suites and configuration and batch probes | #54 typed field coverage and #78 partial originals |
+| A.4 · this revision | 37 dispositions, 12 retirement candidates, four shared dependencies and 48 selected suites | #79 B1 next. No runtime deletion or field approval |
+
+## Earlier records
+
+### TODO_v0.2.md
+
+| Part | Version or topic | Recorded result | Open, deferred or superseded |
+|---|---|---|---|
+| [T01 · 1–34](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L1-L34) | A.1–A.2 | Scope fixed on .88 and runtime freeze recorded. | A.3 and A.4 now complete. Use the current TODO for B onward. |
+| [T02 · 35–49](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L35-L49) | .88 · rev.12.25 | Tracked revision confirmation. QA-0055 Chrome outcome carried from A.1. | Edge, all pages closed, new discovery and unchanged cycle remain separate under #53 #81. |
+| [T03 · 50–70](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L50-L70) | .86–.87 | Connectivity, ownership, attachment continuity and edited-index checks. Chrome rejected foreign roots. | Retain H3 substitution and missing Edge cases, scope isolation and interruption checks #26 #77 #78. |
+| [T04 · 71–91](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L71-L91) | .84–.85 | Typed trial commands, HTML confirmations and scoped batch status. Later configuration retries passed. | Ordinary v3 parity, verified originals and access after closure remain open. Earlier Standalone sequence retired. |
+| [T05 · 92–130](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L92-L130) | .81–.83 | Mixed ZIP retest and sampled image-only and DIL cases passed. Deduplication observed with scoped placements. | Writable Canvas, aliases, generated images, mutable versions and complete inventories remain limited #54 #78. Model research deferred. |
+| [T06 · 131–186](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L131-L186) | .78–.80 | Separated provider trials and recorded Drive divergence. Subsequent controls addressed specific conflicts. | Keep real conflict refusal and unknown inventory handling. Four-provider dates superseded. |
+| [T07 · 187–226](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L187-L226) | .72–.77 | Working Vault trials, read-only projection and policy UI checks exist. | Retain incomplete failure coverage. Resume presentation after C. |
+| [T08 · 227–366](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L227-L366) | rev.12 through .72 | Registry, typed storage, UI lifecycle and capture checkpoints with distinct evidence levels. | Carry acceptance gaps by provider and variant. Old release numbers do not drive scheduling. |
+| [T09 · 367–415](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L367-L415) | rev.9–12 cross-cutting work | Historical writer, journal and diagnostics requirements recorded. | Reconcile maintenance and large-workspace budgets in #47. Settings redesign deferred. |
+| [T10 · 416–475](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L416-L475) | rev.9 and early roadmap | Capability query, scoped snapshots and earlier UAT milestones. | Do not treat old UAT as a current release gate. Recheck stale session handling. |
+| [T11 · 476–606](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L476-L606) | Claude and shared beta controllers | Current, activity, scoped polling and export controllers introduced. | Carry provider-specific limits, tab changes, file identity and private-data exclusions. |
+| [T12 · 607–696](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L607-L696) | 0.2.0.29 and provider transition | Release reference, registry and reversible local Trash work. | Retain workspace and lifecycle tests. Store and development versions remain independent. |
+| [T13 · 697–819](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L697-L819) | Storage, UI and rev.7 architecture | Prior command, maintenance and status controls documented. | Carry recovery, scoped progress and cancellation. Recheck controls after extraction. |
+| [T14 · 820–986](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L820-L986) | v2, Trash, downloads and editing | Local evidence and receipt protections implemented in parts of v2. | Preserve invariants, not layout. Edit propagation and independent legacy recovery deferred. |
+| [T15 · 987–1026](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/TODO_v0.2.md#L987-L1026) | rev.12 supplementary checkpoints | Restartable generation inventory and reference checks recorded out of sequence. | Retain cold verification, receipt and graph tests in #26. No completeness inference. |
+
+### docs/development/0.2.2-architecture-completion-roadmap.md
+
+| Part | Version or topic | Recorded result | Open, deferred or superseded |
+|---|---|---|---|
+| [R01 · 1–17](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/docs/development/0.2.2-architecture-completion-roadmap.md#L1-L17) | A.1–A.2 direction | .88 selected as reference. Standalone delivery schedule superseded. | A.3 plan folded into active TODO and roadmap by A.4. |
+| [R02 · 18–74](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/docs/development/0.2.2-architecture-completion-roadmap.md#L18-L74) | .84–.88 integration | Trial commands, connectivity, ownership and tracked revision handling implemented. | Carry physical access, full discovery and ordinary cutover to C. |
+| [R03 · 75–91](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/docs/development/0.2.2-architecture-completion-roadmap.md#L75-L91) | Standalone proposal | Current-only and queue experiments retained as bounded evidence. | Separate release sequence superseded. No rev.3 dependency. |
+| [R04 · 92–172](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/docs/development/0.2.2-architecture-completion-roadmap.md#L92-L172) | .78–.83 decisions | Provider evidence and restoration-first safeguards reviewed. Earlier migration assumptions changed. | No automatic legacy conversion. Retain incomplete artifact and Drive cases. |
+| [R05 · 173–234](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/docs/development/0.2.2-architecture-completion-roadmap.md#L173-L234) | rev.9 onward · boundaries | Controller, provider and writer ownership specified. | B must demonstrate substitution and equivalent outcomes. |
+| [R06 · 235–318](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/docs/development/0.2.2-architecture-completion-roadmap.md#L235-L318) | rev.12 integration sequence | Single branch and independent change trials documented. | Original target dates superseded. Carry substitution tests forward. |
+| [R07 · 319–366](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/docs/development/0.2.2-architecture-completion-roadmap.md#L319-L366) | Storage and graph contracts | Writer, portable documents, ordering and graph semantics specified. | Retain branch correctness, typed evidence and prior-generation protection through C. |
+| [R08 · 367–409](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/docs/development/0.2.2-architecture-completion-roadmap.md#L367-L409) | Qualification and ownership | QA responsibilities and test strategy recorded. | Evidence is version-specific. Apply the current selective testing rule. |
+| [R09 · 410–440](https://github.com/Kulver-stukas/Chat-Archive-Exporter/blob/309768836edef942b8c4cb657e490a522ba821a3/docs/development/0.2.2-architecture-completion-roadmap.md#L410-L440) | rev.12.5–12.15 checkpoints | Generation, journal, provider and Working Vault milestones recorded. | Later A.3 evidence governs remaining risks. Earlier delivery dates are historical. |
+
+
+## Updating the record
+
+Keep STATUS as the current pointer, the roadmap as the sequence and TODO as the actionable list. When an item changes, edit its active row, retain its ID and update the owning issue. At a milestone summarize only what changed, the proved scope and remaining owner. Pin superseded text to its previous Git commit. Reuse this index and the existing directory. Archive parts should follow version or topic boundaries. Do not copy earlier full documents into new milestone notes. The local handoff includes offline parts whose concatenation reproduces both originals byte for byte.
+
+For an exact checkout use `git show 309768836edef942b8c4cb657e490a522ba821a3:TODO_v0.2.md` or the same command with the roadmap path above. Preserve that revision when maintaining branch history.
