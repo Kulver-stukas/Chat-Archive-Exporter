@@ -2,6 +2,10 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md)
 
+## A.3 addendum
+
+[Comparison and reproduction](a3/README.md) · [Claims](a3/claims.csv) · [Source and case register](a3/evidence.csv). The 78-suite subset and both probes ran locally on .88. P2 shows the limits of section-based configuration equality. P4 distinguishes settled and complete uploads. Neither changes earlier field verdicts. QA-0055 is carried forward from the summary below. [S1–S6](a3/access.md) are pending scenarios.
+
 ## A.2 addendum
 
 [Isolated experiments](a2/PROBES.md) cover one holder failure and temporary exclusion of popup.js. Keep the 245/250 intentional fault result separate from the clean reference. Five tests hit the same source digest guard. Browser lifetime and live disk evidence are still open.

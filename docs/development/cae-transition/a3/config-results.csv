@@ -1,0 +1,12 @@
+provider,case,state,sections,history
+chatgpt,initial,saved,4,1
+chatgpt,repeat,unchanged,4,1
+chatgpt,source name only,unchanged,4,1
+chatgpt,instruction only,saved,4,2
+chatgpt,restore instruction,saved,4,3
+claude,initial,saved,4,1
+claude,repeat,unchanged,4,1
+claude,skill id only,unchanged,4,1
+claude,skill updated only,unchanged,4,1
+claude,instruction only,saved,4,2
+claude,restore instruction,saved,4,3

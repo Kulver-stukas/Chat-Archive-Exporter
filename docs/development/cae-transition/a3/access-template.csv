@@ -1,0 +1,7 @@
+scenario,run,build,platform,browser,provider,scopeAlias,rootAlias,grantType,policy,mode,interval,relativeMs,event,visiblePages,workerEpoch,wake,holderEpoch,offscreenExists,offscreenLifecycle,docPermission,workerPermission,binding,diskWriteResult,A,B,C,predecessor,pending,outcome
+S1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT RUN
+S2,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT RUN
+S3,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT RUN
+S4,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT RUN
+S5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT RUN
+S6,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT RUN

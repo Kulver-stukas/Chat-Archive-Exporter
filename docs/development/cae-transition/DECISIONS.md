@@ -47,3 +47,11 @@ Each increment includes a local deliverable and a repository update. Update STAT
 ## A.2 review note · 26 December 2026
 
 The accepted D01–D07 remain in effect. [Two controlled probes](a2/PROBES.md) used disposable copies. Their selective escalation rule is a recommendation for review. No general field-build schedule, removal or new release has been authorized by this note. Record the release workflow dependency #48 and the holder coverage gap #81 before any retirement.
+
+## A.3 · 26 December 2026 · D02, D03 and D05 clarification
+
+The [selective testing approach](a2/PROBES.md) is accepted. Start with the source, scoped QA/RES/HUM and a relevant test. For unresolved dependencies change one variable in an isolated copy, record the call and outcome, exercise an adjacent operation and restore the control. Never simulate successful completion of omitted work. Request a browser build only when the remaining native or provider condition affects a decision. For #81 use [the unmodified control first](a3/access.md).
+
+Apply the [production relevance test](a3/review.md) before refactoring. Preserve needed behavior, isolate diagnostics, trace breakage for temporary entries and also transfer invariants and tests for obsolete production paths. Classify each shared destination separately. A.4 records the final disposition. B works on controller and transport boundaries without new features or cosmetic duplication.
+
+The consultation's proposed internal order for C is recorded for planning. D04 exit criteria and D07 publication at every step remain in effect. No automatic transport substitution, mandatory new release or premature closure of #81.

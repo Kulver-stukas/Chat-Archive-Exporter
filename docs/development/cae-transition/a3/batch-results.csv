@@ -1,0 +1,7 @@
+fixture,pass,stage,state,saved,skipped,remaining,placements,cumulativeReads
+control,1,settled,partial,10,0,1,10,10
+control,2,settled,verified,1,10,0,11,11
+one-over-limit,1,settled,partial,10,0,1,10,10
+one-over-limit,2,settled,partial,0,10,1,10,10
+restored,1,settled,partial,10,0,1,10,10
+restored,2,settled,verified,1,10,0,11,11

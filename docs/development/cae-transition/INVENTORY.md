@@ -1,6 +1,6 @@
 # Stage A · Functional inventory of 0.2.2.88
 
-[A.2 route mapping](a2/README.md) · [Probes](a2/PROBES.md) · A.1 record below
+[A.3 provider comparison](a3/README.md) · [A.4 review rule](a3/review.md) · [A.2 route mapping](a2/README.md) · [Probes](a2/PROBES.md) · A.1 record below
 
 First pass · 26 December 2026 · #80 · [Status](STATUS.md) · [Evidence](EVIDENCE.md)
 
@@ -63,4 +63,4 @@ The family column connects to the entry-point list. B denotes extraction without
 | Tools → archive owner | Parallel controls in attachWorkingVault | Route ordinary commands to the same services. Remove duplicate entry points only after V3-01/02 and MON-04 exercise them |
 | Migration UI → packaging owner | Old import and retirement helpers | Remove ordinary imports, jobs and controls. Inspect shipped ZIP, command registration, worker startup and alarms |
 
-Only LEG-01 and the named obsolete dependencies are slated for removal. Candidate extraction deferrals require a concrete reason in B. A.2 supplies the static tracing. A.3 and A.4 still need to review feature equivalence, evidence gaps and proposed dispositions.
+Only LEG-01 and the named obsolete dependencies are slated for removal. Candidate extraction deferrals require a concrete reason in B. A.2 supplies the static tracing. A.3 records provider differences, supporting cases and open evidence gaps. A.4 must assign dispositions and identify where equivalent behavior is still unproven.
