@@ -1,0 +1,32 @@
+{
+  "tests": [
+    "ui-state",
+    "ui-worker",
+    "provider-current-ui",
+    "manual-worker-routes",
+    "worker-tab-recovery"
+  ],
+  "variants": [
+    "baseline",
+    "removed",
+    "restored"
+  ],
+  "packageVerification": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "testsPassed": [
+    5,
+    5,
+    5
+  ],
+  "missingFromWorkflowList": [
+    [],
+    [
+      "popup.js"
+    ],
+    []
+  ],
+  "restoredEqual": true
+}

@@ -1,0 +1,450 @@
+Registration,Kind,Receiver or helper argument,Event or action,Resolved IDs or group,Enclosing function,Callback or calls (sample)
+content.js:19:5,event,listener,port.onDisconnect,,connect,.abort closeSource .catch
+content.js:28:5,event,listener,port.onMessage,,connect,allowedTypes.has Number.isInteger globalThis.ChatArchiveProviderContracts.allowsWire send .operation finishes.set providerApi.status
+content.js:100:3,event,listener,runtime.onConnect,,top,connect
+content.js:102:5,event,listener,runtime.onMessage,,top,reply
+offscreen.js:104:3,event,listener,chrome.runtime.onMessage,,top,.includes serial.catch .then handle run.catch run.then sendResponse
+panel.js:264:3,DOM,window,pagehide,,startLegacyPanel,currentMessages.dispose
+panel.js:606:5,event,listener,activePort.onMessage,,connectActive,state.requests.has state.requests.get clearTimeout setTimeout state.requests.delete entry.reject Error
+panel.js:618:5,event,listener,activePort.onDisconnect,,connectActive,tabs.connect disconnect i.test U.ensureTab .then scheduleReconnect .catch
+panel.js:1025:9,event,listener,port.onDisconnect,,notifyPanelPermission,()=>{ const ignored=chrome.runtime.lastError?.message; if(lifecyclePort=
+panel.js:1126:3,DOM,$('disconnectVault'),click,disconnectVault,startLegacyPanel,disconnectVault .catch
+panel.js:1140:3,DOM,$('vaultFolderInfo'),click,vaultFolderInfo,startLegacyPanel,status
+panel.js:1478:3,DOM,$('modeConfiguration'),click,modeConfiguration,startLegacyPanel,openPanel route
+panel.js:1479:3,DOM,$('openConfiguration'),click,openConfiguration,startLegacyPanel,openPanel route
+panel.js:1481:5,DOM,$(id),click,"configurationAccount, configurationWorkspace, configurationProjects, configurationSchedules",startLegacyPanel,renderConfiguration
+panel.js:1482:3,DOM,$('configurationSearch'),input,configurationSearch,startLegacyPanel,renderConfiguration
+panel.js:1483:3,DOM,$('configurationProject'),change,configurationProject,startLegacyPanel,renderConfiguration
+panel.js:1484:3,DOM,$('configurationReload'),click,configurationReload,startLegacyPanel,requestConfigurationReload
+panel.js:1485:3,DOM,$('configurationOffline'),click,configurationOffline,startLegacyPanel,loadConfiguration .catch
+panel.js:1486:3,DOM,$('configurationRefresh'),click,configurationRefresh,startLegacyPanel,.classList.remove snapshotSettings Error configurationObserveJob configurationControls
+panel.js:1499:3,DOM,$('configurationDownload'),click,configurationDownload,startLegacyPanel,configurationCurrent Error globalThis.CAEConfigurationReader.single downloadBlob Blob status fail
+panel.js:1507:3,DOM,$('configurationDownloadAll'),click,configurationDownloadAll,startLegacyPanel,configurationCurrent fail Error configurationControls ChatArchiveZip.makeZip globalThis.CAEConfigurationReader.bundle downloadBlob
+panel.js:1719:3,DOM,$('writerTraceEnabled'),change,writerTraceEnabled,startLegacyPanel,chrome.storage.local.set status fail
+panel.js:1722:3,DOM,$('exportWriterClaimsDiagnostics'),click,exportWriterClaimsDiagnostics,startLegacyPanel,maintenanceBindingNow deadline ChatArchiveVault.writerDiagnostics maintenanceCheck exportDiagnosticJson fail
+panel.js:1725:3,DOM,$('reviewWriterClaims'),click,reviewWriterClaims,startLegacyPanel,resetClaimReview verifiedClaimDirectory deadline ChatArchiveVault.inspectWriterClaims Error claim ChatArchiveVault.writerClaimSummary
+panel.js:1736:3,DOM,$('writerClaimsConfirmed'),change,writerClaimsConfirmed,startLegacyPanel,()=>{$('clearWriterClaims').disabled=!reviewedClaims?.length||!$('writer
+panel.js:1737:3,DOM,$('clearWriterClaims'),click,clearWriterClaims,startLegacyPanel,resetClaimReview verifiedClaimDirectory Error ChatArchiveVault.clearWriterClaims claim archiveCommand .catch
+panel.js:1834:11,DOM,box,change,,reviewReconciliation,reconciliationControls
+panel.js:1842:3,DOM,$('reviewReconciliation'),click,reviewReconciliation,startLegacyPanel,reviewReconciliation
+panel.js:1858:3,DOM,$('refreshReviewedChats'),click,refreshReviewedChats,startLegacyPanel,refreshReviewedChats
+panel.js:1859:3,DOM,$('moveConfirmedChats'),click,moveConfirmedChats,startLegacyPanel,reconciliationControls bindReconciliation Error r.candidates.filter chat Date.now ensureListLoaded
+panel.js:1916:3,DOM,$('downloadReconciliation'),click,downloadReconciliation,startLegacyPanel,requireReviewedComparison exportDiagnosticJson reconciliationError
+panel.js:1924:3,DOM,$('downloadLibraryDiagnostics'),click,downloadLibraryDiagnostics,startLegacyPanel,maintenanceBindingNow refreshLibraryState maintenanceCheck Error exportDiagnosticJson fail
+panel.js:1934:3,DOM,$('reviewLegacyRetirement'),click,reviewLegacyRetirement,startLegacyPanel,.classList.remove maintenanceBindingNow onboardingBlocked Error globalThis.CAELegacyRetirement.review maintenanceCheck .toFixed
+panel.js:1951:3,DOM,$('downloadLegacyRetirement'),click,downloadLegacyRetirement,startLegacyPanel,integrityCurrent Error exportDiagnosticJson fail
+panel.js:1982:3,DOM,$('reviewMaintenance'),click,reviewMaintenance,startLegacyPanel,resetMaintenanceReview maintenanceActions maintenanceBindingNow ChatArchiveVaultMaintenance.build maintenanceCheck fail
+panel.js:2001:3,DOM,$('maintenanceConfirmed'),change,maintenanceConfirmed,startLegacyPanel,maintenanceActions
+panel.js:2002:3,DOM,$('downloadMaintenancePlan'),click,downloadMaintenancePlan,startLegacyPanel,integrityCurrent exportDiagnosticJson ChatArchiveVaultMaintenance.summary resetMaintenanceReview status
+panel.js:2007:3,DOM,$('applyMaintenance'),click,applyMaintenance,startLegacyPanel,maintenanceCurrent maintenanceActions maintenanceCheck ChatArchiveVaultMaintenance.run resetMaintenanceReview result.packs.reduce archiveCommand
+panel.js:2027:3,DOM,$('downloadMaintenanceReport'),click,downloadMaintenanceReport,startLegacyPanel,integrityCurrent exportDiagnosticJson status
+panel.js:2031:3,DOM,$('reviewMaintenanceClaims'),click,reviewMaintenanceClaims,startLegacyPanel,maintenanceActions maintenanceBindingNow ChatArchiveVault.inspectMaintenanceClaims maintenanceCheck lock fail
+panel.js:2042:3,DOM,$('maintenanceClaimsConfirmed'),change,maintenanceClaimsConfirmed,startLegacyPanel,maintenanceActions
+panel.js:2043:3,DOM,$('clearMaintenanceClaims'),click,clearMaintenanceClaims,startLegacyPanel,maintenanceActions maintenanceCheck ChatArchiveVault.clearMaintenanceClaims lock resetMaintenanceReview archiveCommand .catch
+panel.js:2056:3,DOM,$('scanVaultIntegrity'),click,scanVaultIntegrity,startLegacyPanel,cancel.classList.remove verifiedClaimDirectory integrityCurrent Error ChatArchiveVaultIntegrity.scan ChatArchivePaths.createLayout check
+panel.js:2077:3,DOM,$('cancelVaultIntegrity'),click,cancelVaultIntegrity,startLegacyPanel,()=>{if(integrityScan)integrityScan.cancelled=true;}
+panel.js:2078:3,DOM,$('downloadVaultIntegrity'),click,downloadVaultIntegrity,startLegacyPanel,integrityCurrent status exportDiagnosticJson
+panel.js:2087:3,DOM,$('reconcileWriterReceipts'),click,reconcileWriterReceipts,startLegacyPanel,verifiedClaimDirectory maintenanceCheck ChatArchiveVault.acquireLock Error ChatArchiveVault.acquireVaultGuard ChatArchiveVault.registeredWorkspace ChatArchiveVault.openStore
+panel.js:2099:3,DOM,$('exportWriterTransactions'),click,exportWriterTransactions,startLegacyPanel,verifiedClaimDirectory integrityCurrent Error check globalThis.CAEUIDiagnosticExport.writerTransactions Promise.allSettled archiveCommand
+panel.js:2241:3,DOM,$('reviewLegacyImport'),click,reviewLegacyImport,startLegacyPanel,startLegacyReview
+panel.js:2242:3,DOM,$('migrationReviewAgain'),click,migrationReviewAgain,startLegacyPanel,startLegacyReview
+panel.js:2243:3,DOM,$('cancelLegacyReview'),click,cancelLegacyReview,startLegacyPanel,()=>{if(legacyReview)legacyReview.cancelled=true;}
+panel.js:2244:3,DOM,$('migrationBack'),click,migrationBack,startLegacyPanel,route
+panel.js:2245:3,DOM,$('checkRetained'),click,checkRetained,startLegacyPanel,onboardingCurrent renderOnboarding integrityCurrent Error ChatArchiveLegacyV1.retainedSnapshot check ChatArchiveVaultOnboarding.recordSnapshot
+panel.js:2270:3,event,listener,globalThis.chrome?.storage?.onChanged,,startLegacyPanel,.trashCommitted refreshChatAfterCommit .catch readTrash refreshLibraryState
+panel.js:2276:3,DOM,$('openMigrationAssistant'),click,openMigrationAssistant,startLegacyPanel,openMigrationAssistant
+panel.js:2277:3,DOM,$('legacyImportConfirmed'),change,legacyImportConfirmed,startLegacyPanel,refreshLegacyButtons MF.eligible integrityCurrent Error check syncCommand onboardingOptions
+panel.js:2308:3,DOM,$('downloadLegacyPlan'),click,downloadLegacyPlan,startLegacyPanel,integrityCurrent exportDiagnosticJson status
+panel.js:2309:3,DOM,$('startLegacyImport'),click,startLegacyImport,startLegacyPanel,legacyReady crypto.randomUUID markBusy refreshLegacyButtons ChatArchiveVault.hasPermission Error importIdle
+panel.js:2326:3,DOM,$('migrationStop'),click,migrationStop,startLegacyPanel,migrationJob .click
+panel.js:2327:3,DOM,$('migrationRetry'),click,migrationRetry,startLegacyPanel,migrationJob .click
+panel.js:2328:3,DOM,$('migrationRestore'),click,migrationRestore,startLegacyPanel,.click
+panel.js:2329:3,DOM,$('migrationDone'),click,migrationDone,startLegacyPanel,route
+panel.js:2350:3,DOM,$('exportAccessDiagnostics'),click,exportAccessDiagnostics,startLegacyPanel,collectAccessDiagnostics chrome.downloads.download encodeURIComponent Date .toISOString .replace status
+panel.js:2368:3,DOM,$('copyAccessDiagnostics'),click,copyAccessDiagnostics,startLegacyPanel,collectAccessDiagnostics navigator.clipboard.writeText status showDiagnosticsText fail
+panel.js:2405:3,DOM,$('discardMonitoring'),click,discardMonitoring,startLegacyPanel,pendingRestore canEditSync form.discard syncSaved U.paintMonitorEnrollment enrollmentView refreshLibraryControls
+panel.js:2414:3,DOM,$('syncApply'),click,syncApply,startLegacyPanel,applyMonitoring .catch fail refreshSync refreshLibraryState
+panel.js:2415:3,DOM,$('pollingDiagnostics'),click,pollingDiagnostics,startLegacyPanel,canEditSync archiveCommand connectionCode Error exportDiagnosticJson U.monitorDiagnosticReport chrome.runtime.getManifest
+panel.js:2422:3,DOM,document,click,,startLegacyPanel,CAEUIVaultDialog.confirm Error archiveCommand refreshSync refreshVaultStatus fail
+panel.js:2433:3,DOM,$('syncPause'),click,syncPause,startLegacyPanel,canEditSync archiveCommand refreshSync fail updateSyncApply
+panel.js:2443:3,DOM,$('pollingCheckNow'),click,pollingCheckNow,startLegacyPanel,canEditSync syncCommand refreshSync status fail
+panel.js:2445:5,DOM,$(id),change,"syncEnabled, syncScope, syncEnrollment, syncSources",startLegacyPanel,updateSyncApply
+panel.js:2446:3,event,listener,chrome.storage.onChanged,,startLegacyPanel,refreshSync .catch refreshListForEvent refreshChatVault
+panel.js:2458:3,event,listener,chrome.storage.onChanged,,startLegacyPanel,providers.verified clearTimeout setTimeout refreshVaultStatus .then Promise.allSettled refreshSync
+panel.js:2464:3,DOM,document,visibilitychange,,startLegacyPanel,refreshVaultStatus .catch scheduleReconnect refreshSync refreshSharedActivity refreshLibraryState maybeAutoLoadMessages
+panel.js:2472:3,DOM,window,focus,,startLegacyPanel,refreshVaultStatus .catch providers.verified scheduleReconnect
+panel.js:2482:3,DOM,window,online,,startLegacyPanel,scheduleReconnect ensureExportPreferences .catch
+panel.js:2483:3,event,listener,chrome.tabs.onActivated,,startLegacyPanel,Number.isInteger CAEArchiveViews.bindDestinationTab .catch selectorActive invalidateMessageSelection clearMessageAutoTimer refreshButtons
+panel.js:2494:3,event,listener,chrome.tabs.onUpdated,,startLegacyPanel,Number.isInteger clearMessageAutoTimer selectorActive invalidateMessageSelection refreshButtons scheduleReconnect
+panel.js:2508:3,event,listener,chrome.windows?.onFocusChanged,,startLegacyPanel,scheduleReconnect
+panel.js:2538:3,event,listener,chrome.storage.onChanged,,startLegacyPanel,.includes mode
+panel.js:2543:3,DOM,$('modeCurrent'),click,modeCurrent,startLegacyPanel,mode
+panel.js:2544:3,DOM,$('modeAll'),click,modeAll,startLegacyPanel,mode
+panel.js:2545:3,DOM,$('modeLibrary'),click,modeLibrary,startLegacyPanel,mode
+panel.js:2546:3,DOM,$('refreshLibrary'),click,refreshLibrary,startLegacyPanel,startLibrary
+panel.js:2547:3,DOM,$('libraryPickVault'),click,libraryPickVault,startLegacyPanel,selectFolder .catch
+panel.js:2548:3,DOM,$('libraryGrantVault'),click,libraryGrantVault,startLegacyPanel,grantVaultAccess .catch
+panel.js:2549:3,DOM,$('libraryStop'),click,libraryStop,startLegacyPanel,archiveCommand libraryAccount refreshLibraryState fail
+panel.js:2552:3,DOM,$('libraryResume'),click,libraryResume,startLegacyPanel,archiveCommand libraryAccount refreshLibraryState fail
+panel.js:2555:3,DOM,$('libraryMonitor'),change,libraryMonitor,startLegacyPanel,pendingRestore updateSyncApply
+panel.js:2559:3,DOM,$('libraryArchive'),click,libraryArchive,startLegacyPanel,archiveLibrarySelection
+panel.js:2560:3,DOM,$('libraryClear'),click,libraryClear,startLegacyPanel,selectionReady state.librarySelected.clear saveSelection renderLibrary
+panel.js:2561:3,DOM,$('librarySelectAll'),change,librarySelectAll,startLegacyPanel,selectionReady libraryVisible.filter state.librarySelected.add state.librarySelected.delete saveSelection renderLibrary
+panel.js:2567:3,event,listener,chrome.storage.onChanged,,startLegacyPanel,libraryAccount clearTimeout setTimeout refreshLibraryState .catch refreshSharedActivity readTrash
+panel.js:2572:3,DOM,$('downloadLibraryCatalog'),click,downloadLibraryCatalog,startLegacyPanel,downloadLibrary
+panel.js:2573:3,DOM,$('librarySearch'),input,librarySearch,startLegacyPanel,renderLibrary
+panel.js:2574:3,DOM,$('libraryContextFilter'),change,libraryContextFilter,startLegacyPanel,renderLibrary
+panel.js:2575:3,DOM,$('pickFolder'),click,pickFolder,startLegacyPanel,selectFolder .catch
+panel.js:2576:3,DOM,$('authorizeVault'),click,authorizeVault,startLegacyPanel,grantVaultAccess .catch
+panel.js:2578:3,DOM,$('reconnect'),click,reconnect,startLegacyPanel,reconnect .catch
+panel.js:2579:3,DOM,$('loadAll'),click,loadAll,startLegacyPanel,openPanel mode ensureListLoaded
+panel.js:2580:3,DOM,$('exportCurrent'),click,exportCurrent,startLegacyPanel,currentChat .catch
+panel.js:2581:3,DOM,$('exportSelected'),click,exportSelected,startLegacyPanel,selectionReady Set U.verifiedSelection eligibleChatIds eligibleProjectIds visibleWorkspaceChats .filter
+panel.js:2589:3,DOM,$('snapshotSettings'),click,snapshotSettings,startLegacyPanel,snapshotSettings .catch
+panel.js:2592:3,DOM,$('snapshotFull'),click,snapshotFull,startLegacyPanel,.classList.remove
+panel.js:2593:3,DOM,$('snapshotFullCancel'),click,snapshotFullCancel,startLegacyPanel,hideFullSnapshot
+panel.js:2594:3,DOM,$('snapshotFullConfirm'),click,snapshotFullConfirm,startLegacyPanel,hideFullSnapshot Error check loadList visibleWorkspaceChats .filter snapshotSettings
+panel.js:2595:3,DOM,$('search'),input,search,startLegacyPanel,renderChats
+panel.js:2596:3,DOM,$('selectAll'),change,selectAll,startLegacyPanel,selectionReady filteredChats .filter chatDelivery state.selected.add state.selected.delete saveSelection
+panel.js:2601:3,DOM,$('clearSelection'),click,clearSelection,startLegacyPanel,selectionReady state.selected.clear state.selectedProjects.clear saveSelection renderChats
+panel.js:2602:3,DOM,$('cancel'),click,cancel,startLegacyPanel,showManual archiveCommand fail
+panel.js:2606:3,DOM,$('retryManual'),click,retryManual,startLegacyPanel,showManual archiveCommand fail
+panel.js:2610:3,event,listener,chrome.storage.onChanged,,startLegacyPanel,configurationLive requestConfigurationReload configurationObserveJob refreshManual .catch refreshSharedActivity refreshChatAfterCommit
+panel.js:2625:177,DOM,$(id),click,"navExport, navActivity, navSettings, openTools, openSettings, openTrash",startLegacyPanel,route .includes
+panel.js:2628:3,DOM,$('serviceBack'),click,serviceBack,startLegacyPanel,.click route
+panel.js:2634:48,DOM,$(id),click,"settingsBack, trashBack",startLegacyPanel,route
+panel.js:2635:174,DOM,$(id),click,"fullSettings, fullTools, fullTrash, openPanelConfiguration, openPanelMonitor",startLegacyPanel,openPanel
+panel.js:2636:3,DOM,$('toolsBack'),click,toolsBack,startLegacyPanel,globalThis.CAEUINavigation.closeOptions route
+panel.js:2641:3,DOM,$('quickVault'),click,quickVault,startLegacyPanel,currentChat .catch
+panel.js:2642:3,DOM,$('currentSelect'),change,currentSelect,startLegacyPanel,patchExportPreferences .catch
+panel.js:2643:3,DOM,$('exportMenuToggle'),click,exportMenuToggle,startLegacyPanel,setExportMenu .classList.contains
+panel.js:2644:3,DOM,$('exportMenuToggle'),keydown,exportMenuToggle,startLegacyPanel,event.preventDefault setExportMenu
+panel.js:2645:3,DOM,$('exportAll'),change,exportAll,startLegacyPanel,patchExportPreferences Object.fromEntries EXPORT_FIELDS.map .catch
+panel.js:2646:70,DOM,node,change,"exportAnswers, exportQuestions, exportGenerated, exportUploaded, exportThinking",startLegacyPanel,patchExportPreferences .catch
+panel.js:2647:3,DOM,document,click,,startLegacyPanel,event.target.closest setExportMenu
+panel.js:2648:3,DOM,document,keydown,,startLegacyPanel,.classList.contains setExportMenu .focus
+panel.js:2649:75,DOM,node,click,message-selection,startLegacyPanel,selectMessageRows
+panel.js:2650:3,DOM,$('reloadMessages'),click,reloadMessages,startLegacyPanel,loadMessageSelection .catch
+panel.js:2651:3,DOM,$('downloadMessages'),click,downloadMessages,startLegacyPanel,downloadMessageSelection .catch
+panel.js:2652:3,DOM,$('openChats'),click,openChats,startLegacyPanel,openPanel
+panel.js:2652:65,DOM,$('openFiles'),click,openFiles,startLegacyPanel,openPanel
+panel.js:2653:3,DOM,$('openMonitor'),click,openMonitor,startLegacyPanel,openPanel
+panel.js:2653:71,DOM,$('modeMonitor'),click,modeMonitor,startLegacyPanel,route
+panel.js:2654:3,DOM,$('openStableSettings'),click,openStableSettings,startLegacyPanel,openOptions
+panel.js:2655:61,DOM,$(id),click,"headerReconnect, toolsReconnectVault",startLegacyPanel,openPanel route grantVaultAccess .catch
+panel.js:2659:3,DOM,$('vaultOnboardingNotice'),click,vaultOnboardingNotice,startLegacyPanel,migrationHeld openMigrationAssistant openPanel route
+panel.js:2660:3,DOM,$('deferMigration'),click,deferMigration,startLegacyPanel,route
+panel.js:2661:3,DOM,$('reviewDetectedLegacy'),click,reviewDetectedLegacy,startLegacyPanel,openMigrationAssistant migrationJob
+panel.js:2662:3,DOM,$('freshVault'),click,freshVault,startLegacyPanel,openPanel CAEUIVaultDialog.ask syncCommand ...onboardingOptions refreshOnboarding refreshSync refreshLibraryState
+panel.js:2670:3,DOM,$('restoreMigrationMonitoring'),click,restoreMigrationMonitoring,startLegacyPanel,syncCommand onboardingOptions refreshOnboarding refreshSync refreshLibraryState fail
+panel.js:2674:3,event,listener,chrome.storage.onChanged,,startLegacyPanel,Object.keys .some ChatArchiveVaultOnboarding.key refreshOnboarding .then Promise.all refreshSync
+panel.js:2679:68,DOM,$(id),change,"themeSelect, autoClosePanel, widgetEnabled",startLegacyPanel,savePreferences .catch
+panel.js:2680:72,DOM,$(id),change,"chatContainer, chatArchived, chatProviderState",startLegacyPanel,renderChats
+panel.js:2681:75,DOM,$(id),change,"libraryOrigin, libraryMedia, libraryArchiveFilter",startLegacyPanel,renderLibrary
+panel.js:2682:3,DOM,$('keepPanelOpen'),change,keepPanelOpen,startLegacyPanel,uiRefresh
+panel.js:2683:3,DOM,$('refreshStatus'),click,refreshStatus,startLegacyPanel,Promise.all refreshManual refreshSync refreshVaultStatus refreshLibraryState refreshSharedActivity .then
+panel.js:2684:3,DOM,$('showWidget'),click,showWidget,startLegacyPanel,syncCommand .then status .catch
+panel.js:2687:3,event,listener,chrome.storage.onChanged,,startLegacyPanel,U.preferences applyPreferences acceptExportPreferences applyExportPreferences consumeIntent
+popup.js:2:1,DOM,document.getElementById('current'),click,current,top,document.getElementById chrome.runtime.sendMessage Error window.close
+popup.js:11:1,DOM,document.getElementById('all'),click,all,top,chrome.sidePanel.open chrome.storage.session.set .catch opened.then window.close
+worker.js:53:1,event,listener,chrome.runtime.onMessage,,top,caeMessageContext workingBatches .status .then sendResponse .includes .submit
+worker.js:150:1,event,listener,chrome.alarms.onAlarm,,top,workingMonitors.values port.tick .catch archiveJobs.alarm
+worker.js:154:1,event,listener,chrome.downloads.onChanged,,top,archiveJobs.downloadChanged .catch
+worker.js:168:1,event,listener,chrome.tabs.onActivated,,top,ensureAndArm .catch observeEnabledAccess
+worker.js:171:1,event,listener,chrome.tabs.onRemoved,,top,.remove .catch
+worker.js:172:1,event,listener,chrome.tabs.onUpdated,,top,setTimeout ensureAndArm .catch background.armTab
+worker.js:178:1,event,listener,chrome.windows.onFocusChanged,,top,observeEnabledAccess chrome.tabs.query .catch ensureAndArm
+worker.js:192:1,event,listener,chrome.runtime.onStartup,,top,startBackground .catch
+worker.js:193:1,event,listener,chrome.runtime.onInstalled,,top,startBackground .catch .includes .eligibleOpenTabs
+worker.js:203:1,event,listener,chrome.runtime.onConnect,,top,caeMessageContext port.onMessage.addListener .test Date.now background.port .probeAccess msg.errorName.slice
+worker.js:207:3,event,listener,port.onMessage,,top,.test Date.now background.port .probeAccess msg.errorName.slice .catch
+worker.js:216:3,event,listener,port.onDisconnect,,top,background.port .probeAccess .catch
+ui/archive-views.js:78:24,property,apply,click,,restrictions,change .catch
+ui/archive-views.js:81:5,property,b,click,,restrictions,change .catch
+ui/archive-views.js:124:24,DOM,n,change,format,bindDocumentFormat,apply .set .catch
+ui/archive-views.js:126:3,event,listener,root.chrome?.storage?.onChanged,,bindDocumentFormat,apply
+ui/archive-views.js:163:33,DOM,node,change,"outputDownload, outputFolder",bindDestination,destinationController.choose
+ui/archive-views.js:164:3,event,listener,root.chrome?.storage?.onChanged,,bindDestination,destinationController.observe
+ui/archive-views.js:170:412,DOM,copy,click,,configFields,isCurrent navigator.clipboard.writeText window.getSelection document.createRange range.selectNodeContents selection.removeAllRanges selection.addRange
+ui/archive-views.js:187:3,DOM,select,change,,localEditPolicyControl,context writer refresh W.setLocalEditPolicy status
+ui/archive-views.js:220:3,property,save,click,,backgroundSettings,navigator.locks.request chrome.storage.local.get JSON.stringify load Error P.restriction Object.entries
+ui/catalog-monitor.js:23:3,DOM,$('libraryMonitor'),change,libraryMonitor,attach,controls onChange
+ui/catalog-monitor.js:23:138,DOM,$('libraryStop'),click,libraryStop,attach,run command
+ui/catalog-monitor.js:23:211,DOM,$('libraryResume'),click,libraryResume,attach,run command
+ui/catalog-monitor.js:24:3,event,listener,chrome.storage.onChanged,,attach,context Object.hasOwn JSON.stringify clearTimeout setTimeout
+ui/journal-maintenance.js:12:131,DOM,$(id),click,"journalRefresh, journalEnable, journalPause, journalRun",attach,run
+ui/journal-maintenance.js:13:2,DOM,$('journalConfirmed'),change,journalConfirmed,attach,sync
+ui/journal-maintenance.js:13:56,DOM,$('journalReport'),click,journalReport,attach,sync root.CAEUIDiagnosticExport.downloadJSON chrome.runtime.getManifest
+ui/message-list.js:16:7,DOM,checkbox,change,,render,isCurrent onSelect
+ui/message-list.js:18:7,DOM,detail,toggle,,render,isCurrent expanded.add expanded.delete fillPreview
+ui/message-list.js:36:7,DOM,summary,click,,render,fillPreview
+ui/message-list.js:39:490,DOM,input,change,,render,isCurrent onFileSelect
+ui/polling-monitor.js:32:78,DOM,$(id),change,"syncEnabled, syncScope, syncEnrollment, syncSources",attach,controls
+ui/polling-monitor.js:33:3,DOM,$('discardMonitoring'),click,discardMonitoring,attach,valid form.discard discardFiles publish
+ui/polling-monitor.js:37:3,DOM,$('syncApply'),click,syncApply,attach,context filePolicy clearTimeout fileApplying controls ...settings dirty
+ui/polling-monitor.js:48:6,DOM,$('syncPause'),click,syncPause,attach,command
+ui/polling-monitor.js:48:94,DOM,check,click,pollingCheckNow,attach,command
+ui/polling-monitor.js:49:3,DOM,diagnostic,click,pollingDiagnostics,attach,context call safeCode current publish dirty root.CAEUIState.monitorDiagnosticReport
+ui/polling-monitor.js:52:3,event,listener,chrome.storage.onChanged,,attach,context Object.keys .includes JSON.stringify Object.hasOwn clearTimeout setTimeout
+ui/provider-shell.js:28:3,property,read,click,,startTrial,list.replaceChildren chrome.runtime.getManifest .includes chrome.permissions.request URL Error same
+ui/provider-shell.js:46:3,property,save,click,,startTrial,same data.messages.map m.images.map .join text.replaceAll .replaceAll JSON.stringify
+ui/provider-shell.js:61:4,event,listener,chrome.tabs.onActivated,,start,location.reload
+ui/provider-shell.js:62:4,event,listener,chrome.tabs.onUpdated,,start,location.reload
+ui/provider-shell.js:86:3,event,listener,chrome.tabs.onActivated,,watchBoundary,own check
+ui/provider-shell.js:87:3,event,listener,chrome.tabs.onUpdated,,watchBoundary,own check
+ui/provider-shell.js:88:3,event,listener,chrome.tabs.onRemoved,,watchBoundary,own check
+ui/provider-shell.js:89:3,DOM,window,focus,,watchBoundary,check
+ui/provider-shell.js:123:54,DOM,$(id),change,"themeSelect, autoClosePanel, widgetEnabled",startNeutral,writes.catch .then chrome.storage.local.get U.preferences chrome.storage.local.set paint .catch
+ui/provider-shell.js:134:3,event,listener,chrome.storage.onChanged,,startNeutral,paint
+ui/provider-shell.js:135:3,DOM,$('openSettings'),click,openSettings,startNeutral,view
+ui/provider-shell.js:136:3,DOM,$('serviceBack'),click,serviceBack,startNeutral,view
+ui/provider-shell.js:140:350,event,listener,port.onDisconnect,,rpc,finish Error
+ui/provider-shell.js:140:460,event,listener,port.onMessage,,rpc,finish Object.assign Error
+ui/provider-shell.js:147:24,DOM,$(id),click,,button,.then .catch status
+ui/provider-shell.js:184:3,event,listener,chrome.storage.onChanged,,startProviderPanel,.trashCommitted refreshSavedAfterCommit .catch
+ui/provider-shell.js:248:3,DOM,document,visibilitychange,,startProviderPanel,currentMessages.schedule
+ui/provider-shell.js:249:3,DOM,window,pagehide,,startProviderPanel,currentMessages.dispose
+ui/provider-shell.js:272:276,helper,id,click,"modeCurrent, modeAll, modeLibrary, modeConfiguration, modeMonitor, openSettings, openTools, openTrash, serviceBack, toolsBack, trashBack",startProviderPanel,.includes nav.closeOptions openPanel route
+ui/provider-shell.js:272:768,DOM,$(id),click,"openChats, openFiles, openPanelConfiguration, openPanelMonitor, fullSettings, fullTools, fullTrash, openMonitor",startProviderPanel,openPanel .catch status
+ui/provider-shell.js:273:3,helper,'exportCurrent',click,exportCurrent,startProviderPanel,downloadCurrent
+ui/provider-shell.js:273:43,helper,'downloadMessages',click,downloadMessages,startProviderPanel,downloadSelected
+ui/provider-shell.js:273:87,helper,'reloadMessages',click,reloadMessages,startProviderPanel,loadMessages
+ui/provider-shell.js:273:125,helper,'exportSelected',click,exportSelected,startProviderPanel,vault.submit selectedChats bulk
+ui/provider-shell.js:273:235,helper,'reconnect',click,reconnect,startProviderPanel,connect
+ui/provider-shell.js:273:263,helper,'refreshStatus',click,refreshStatus,startProviderPanel,connect
+ui/provider-shell.js:273:295,helper,'loadAll',click,loadAll,startProviderPanel,route loadInventory
+ui/provider-shell.js:273:385,helper,'openConfiguration',click,openConfiguration,startProviderPanel,route
+ui/provider-shell.js:273:440,helper,'refreshLibrary',click,refreshLibrary,startProviderPanel,.snapshot catalogMonitor.start .then route loadFiles
+ui/provider-shell.js:273:588,helper,'configurationRefresh',click,configurationRefresh,startProviderPanel,refreshConfig
+ui/provider-shell.js:273:633,helper,'configurationReload',click,configurationReload,startProviderPanel,loadConfig
+ui/provider-shell.js:273:684,helper,'configurationDownload',click,configurationDownload,startProviderPanel,exportConfig
+ui/provider-shell.js:273:740,helper,'configurationDownloadAll',click,configurationDownloadAll,startProviderPanel,exportConfig
+ui/provider-shell.js:273:867,DOM,n,click,message-selection,startProviderPanel,selectMessages
+ui/provider-shell.js:274:3,helper,'exportMenuToggle',click,exportMenuToggle,startProviderPanel,.classList.contains show .setAttribute
+ui/provider-shell.js:274:196,DOM,document,keydown,,startProviderPanel,.classList.contains show .setAttribute .focus
+ui/provider-shell.js:274:437,DOM,$('currentSelect'),change,currentSelect,startProviderPanel,patchPrefs .catch status
+ui/provider-shell.js:274:641,DOM,n,change,"exportAnswers, exportQuestions, exportGenerated, exportUploaded, exportThinking",startProviderPanel,patchPrefs .catch status
+ui/provider-shell.js:274:750,DOM,$('exportAll'),change,exportAll,startProviderPanel,patchPrefs Object.fromEntries Object.keys .filter .map .catch status
+ui/provider-shell.js:275:74,DOM,$('search'),input,search,startProviderPanel,renderChats
+ui/provider-shell.js:275:124,DOM,$('chatContainer'),change,chatContainer,startProviderPanel,renderChats
+ui/provider-shell.js:275:182,DOM,$('chatArchived'),change,chatArchived,startProviderPanel,renderChats
+ui/provider-shell.js:275:239,DOM,$('chatProviderState'),change,chatProviderState,startProviderPanel,renderChats
+ui/provider-shell.js:275:301,DOM,$('librarySearch'),input,librarySearch,startProviderPanel,renderFiles
+ui/provider-shell.js:275:475,DOM,$(id),change,"libraryOrigin, libraryMedia, libraryContextFilter, libraryArchiveFilter",startProviderPanel,renderFiles
+ui/provider-shell.js:275:521,DOM,$('librarySelectAll'),change,librarySelectAll,startProviderPanel,selectionReady visibleFiles .filter p.fileView selectedResources.add selectedResources.delete saveSelection
+ui/provider-shell.js:275:808,helper,'libraryClear',click,libraryClear,startProviderPanel,selectionReady selectedResources.clear saveSelection renderFiles
+ui/provider-shell.js:275:942,helper,'libraryArchive',click,libraryArchive,startProviderPanel,vault.submit
+ui/provider-shell.js:275:997,DOM,$('selectAll'),change,selectAll,startProviderPanel,selectionReady visible .filter chatDelivery selected.add selected.delete saveSelection
+ui/provider-shell.js:275:1236,helper,'clearSelection',click,clearSelection,startProviderPanel,selectionReady selected.clear saveSelection renderChats
+ui/provider-shell.js:275:1410,helper,'configuration'+l,click,"configurationAccount, configurationWorkspace, configurationProjects, configurationSchedules",startProviderPanel,renderConfig
+ui/provider-shell.js:275:1481,DOM,$('configurationSearch'),input,configurationSearch,startProviderPanel,renderConfig
+ui/provider-shell.js:275:1564,DOM,$('configurationProject'),change,configurationProject,startProviderPanel,renderConfig
+ui/provider-shell.js:276:198,event,listener,chrome.tabs.onActivated,,startProviderPanel,refresh
+ui/provider-shell.js:276:309,event,listener,chrome.tabs.onUpdated,,startProviderPanel,refresh
+ui/provider-shell.js:276:481,DOM,window,focus,,startProviderPanel,refresh
+ui/provider-shell.js:277:321,event,listener,chrome.storage.onChanged,,startProviderPanel,accept .catch
+ui/provider-shell.js:291:380,DOM,$('keepPanelOpen'),change,keepPanelOpen,startProviderPanel,txt
+ui/provider-shell.js:291:1042,helper,'showWidget',click,showWidget,startProviderPanel,chrome.runtime.sendMessage Error
+ui/provider-shell.js:291:1215,DOM,$('widgetEnabled'),change,widgetEnabled,startProviderPanel,.then root.CAEUIState.preferences chrome.storage.local.get chrome.storage.local.set chrome.runtime.sendMessage Error .catch
+ui/provider-shell.js:291:1792,DOM,$(id),change,"themeSelect, autoClosePanel",startProviderPanel,root.CAEUIState.preferences chrome.storage.local.set
+ui/provider-shell.js:291:2077,helper,'openStableSettings',click,openStableSettings,startProviderPanel,Error chrome.runtime.sendMessage
+ui/snapshot-vault.js:91:25,DOM,$(id),click,,button,.then .catch status
+ui/snapshot-vault.js:93:3,helper,'disconnectVault',click,disconnectVault,attach,context root.CAEUIVaultDialog.diagnostics assert pinned Error check root.CAEUIVaultDialog.confirm
+ui/snapshot-vault.js:101:3,helper,'vaultFolderInfo',click,vaultFolderInfo,attach,status
+ui/snapshot-vault.js:102:3,helper,'headerReconnect',click,headerReconnect,attach,reconnect
+ui/snapshot-vault.js:102:39,helper,'pickFolder',click,pickFolder,attach,choose
+ui/snapshot-vault.js:102:67,helper,'toolsReconnectVault',click,toolsReconnectVault,attach,reconnect
+ui/snapshot-vault.js:102:107,helper,'authorizeVault',click,authorizeVault,attach,reconnect
+ui/snapshot-vault.js:102:142,helper,'quickVault',click,quickVault,attach,submit
+ui/snapshot-vault.js:102:185,helper,'snapshotSettings',click,snapshotSettings,attach,submit
+ui/snapshot-vault.js:102:240,helper,'snapshotFull',click,snapshotFull,attach,context show
+ui/snapshot-vault.js:102:329,helper,'snapshotFullConfirm',click,snapshotFullConfirm,attach,submit
+ui/snapshot-vault.js:102:382,helper,'snapshotFullCancel',click,snapshotFullCancel,attach,show
+ui/snapshot-vault.js:102:467,helper,'cancel',click,cancel,attach,displayedJob exportCommand context command controls
+ui/snapshot-vault.js:102:724,helper,'retryManual',click,retryManual,attach,displayedJob exportCommand context command controls refresh
+ui/snapshot-vault.js:103:3,helper,'exportWriterClaimsDiagnostics',click,exportWriterClaimsDiagnostics,attach,download bound V.writerDiagnostics
+ui/snapshot-vault.js:103:123,helper,'exportWriterTransactions',click,exportWriterTransactions,attach,bound root.CAEUIDiagnosticExport.writerTransactions assert Error monitorState libraryState txt
+ui/snapshot-vault.js:104:3,helper,'downloadLibraryDiagnostics',click,downloadLibraryDiagnostics,attach,context verify assert Promise.allSettled read command chrome.runtime.sendMessage
+ui/snapshot-vault.js:110:768,helper,'downloadLibraryCatalog',click,downloadLibraryCatalog,attach,download readCatalog
+ui/snapshot-vault.js:112:3,helper,'exportAccessDiagnostics',click,exportAccessDiagnostics,attach,download accessReport
+ui/snapshot-vault.js:113:3,helper,'copyAccessDiagnostics',click,copyAccessDiagnostics,attach,JSON.stringify accessReport navigator.clipboard.writeText el.classList.remove el.select
+ui/snapshot-vault.js:114:3,helper,'scanVaultIntegrity',click,scanVaultIntegrity,attach,Error context bound root.ChatArchiveVaultIntegrity.createForWriter .scan assert txt
+ui/snapshot-vault.js:114:882,helper,'downloadVaultIntegrity',click,downloadVaultIntegrity,attach,download
+ui/snapshot-vault.js:115:3,helper,'reviewWriterClaims',click,reviewWriterClaims,attach,bound V.inspectWriterClaims txt claim show enable
+ui/snapshot-vault.js:115:331,DOM,$('writerClaimsConfirmed'),change,writerClaimsConfirmed,attach,enable
+ui/snapshot-vault.js:115:478,helper,'clearWriterClaims',click,clearWriterClaims,attach,Error bound V.clearWriterClaims show txt
+ui/snapshot-vault.js:118:297,DOM,box,change,,lifecycleRows,selectedFrom enable
+ui/snapshot-vault.js:121:3,helper,'reviewReconciliation',click,reviewReconciliation,attach,reviewLifecycle
+ui/snapshot-vault.js:121:50,helper,'downloadReconciliation',click,downloadReconciliation,attach,download
+ui/snapshot-vault.js:121:152,helper,'refreshReviewedChats',click,refreshReviewedChats,attach,Error submit
+ui/snapshot-vault.js:124:3,helper,'moveConfirmedChats',click,moveConfirmedChats,attach,applyLifecycle
+ui/snapshot-vault.js:124:47,helper,'reconcileWriterReceipts',click,reconcileWriterReceipts,attach,bound V.registeredWorkspace Error V.acquireLock V.acquireVaultGuard crypto.randomUUID verify
+ui/snapshot-vault.js:125:157,DOM,trace,change,writerTraceEnabled,attach,chrome.storage.local.set .catch
+ui/snapshot-vault.js:131:3,DOM,window,focus,,attach,refresh .catch
+ui/snapshot-vault.js:132:3,DOM,document,visibilitychange,,attach,refresh .catch
+ui/snapshot-vault.js:133:3,event,listener,chrome.storage.onChanged,,attach,context Object.hasOwn clearTimeout setTimeout refresh .catch
+ui/state.js:248:31,DOM,el(field),change,"sourceHours, libraryMinutes, libraryMonitorOnStart",monitoringForm,el Number Object.keys .every changed
+ui/tools-service.js:31:36,DOM,button,click,downloadManualAudit,bindArchiveJobDiagnostics,binding archiveJobDiagnostics check status fail
+ui/tools-service.js:53:3,DOM,box,toggle,,attachHistory,read
+ui/tools-service.js:53:60,DOM,refresh,click,,attachHistory,read
+ui/tools-service.js:53:105,DOM,download,click,,attachHistory,read
+ui/tools-service.js:54:3,event,listener,chrome.storage.onChanged,,attachHistory,sync Object.hasOwn JSON.stringify
+ui/tools-service.js:322:32,DOM,button,click,,control,invoke
+ui/tools-service.js:324:3,helper,'reconnect',control,reconnect,attachWorkingVault,
+ui/tools-service.js:325:3,helper,'changeOutput',control,changeOutput,attachWorkingVault,
+ui/tools-service.js:326:3,helper,'forget',control,forget,attachWorkingVault,
+ui/tools-service.js:327:3,helper,'batchStatus',control,batchStatus,attachWorkingVault,
+ui/tools-service.js:328:3,helper,'selected',control,selected,attachWorkingVault,
+ui/tools-service.js:329:3,helper,'liveConfig',control,liveConfig,attachWorkingVault,
+ui/tools-service.js:330:3,helper,'monitorStart',control,monitorStart,attachWorkingVault,
+ui/tools-service.js:331:3,helper,'monitorPause',control,monitorPause,attachWorkingVault,
+ui/tools-service.js:332:3,helper,'monitorStatus',control,monitorStatus,attachWorkingVault,
+ui/tools-service.js:333:3,helper,'initialize',control,initialize,attachWorkingVault,
+ui/tools-service.js:334:3,helper,'open',control,open,attachWorkingVault,
+ui/tools-service.js:335:3,helper,'save',control,save,attachWorkingVault,
+ui/tools-service.js:336:3,helper,'inspect',control,inspect,attachWorkingVault,
+ui/tools-service.js:337:3,helper,'versions',control,versions,attachWorkingVault,
+ui/tools-service.js:338:3,helper,'uploads',control,uploads,attachWorkingVault,
+ui/tools-service.js:339:3,helper,'append',control,append,attachWorkingVault,
+ui/tools-service.js:341:4,helper,'readable',control,readable,attachWorkingVault,
+ui/tools-service.js:344:3,helper,'saveConfiguration',control,saveConfiguration,attachWorkingVault,
+ui/tools-service.js:345:3,helper,'configHistory',control,configHistory,attachWorkingVault,
+ui/tools-service.js:346:3,helper,'collectionConfig',control,collectionConfig,attachWorkingVault,
+ui/tools-service.js:347:3,helper,'collection',control,collection,attachWorkingVault,
+ui/tools-service.js:348:3,helper,'previewRebuild',control,previewRebuild,attachWorkingVault,
+ui/tools-service.js:349:3,helper,'rebuild',control,rebuild,attachWorkingVault,
+ui/tools-service.js:350:3,helper,'policyExport',control,policyExport,attachWorkingVault,
+ui/tools-service.js:351:3,helper,'policyCompare',control,policyCompare,attachWorkingVault,
+ui/tools-service.js:352:3,helper,'resetPass',control,resetPass,attachWorkingVault,
+ui/tools-service.js:353:3,helper,'defer',control,defer,attachWorkingVault,
+ui/tools-service.js:354:3,helper,'reconcile',control,reconcile,attachWorkingVault,
+ui/tools-service.js:355:3,helper,'preserve',control,preserve,attachWorkingVault,
+ui/tools-service.js:356:3,helper,'replicaReview',control,replicaReview,attachWorkingVault,
+ui/tools-service.js:357:3,helper,'inventory',control,inventory,attachWorkingVault,
+ui/tools-service.js:358:3,helper,'review',control,review,attachWorkingVault,
+ui/tools-service.js:359:3,helper,'restore',control,restore,attachWorkingVault,
+ui/tools-service.js:371:34,DOM,view,click,,attachWorkingVault,handlers.get
+ui/tools-service.js:374:4,DOM,area,toggle,,attachWorkingVault,context area.querySelector handlers.get
+ui/tools-service.js:392:3,DOM,box,toggle,,attachWorkingVault,updateAvailability
+ui/tools-service.js:400:3,DOM,toggle,change,developerMode,attach,chrome.storage.local.set apply status
+ui/tools-service.js:401:3,event,listener,chrome.storage.onChanged,,attach,Object.hasOwn apply
+ui/tools-service.js:420:25,DOM,$(id),click,,button,fn status
+ui/tools-service.js:421:3,helper,'downloadSupportReport',click,downloadSupportReport,attach,download collect status
+ui/tools-service.js:422:3,helper,'downloadProviderDiagnostics',click,downloadProviderDiagnostics,attach,download collect status
+ui/tools-service.js:426:4,DOM,csd,click,downloadCurrentCSD,attach,status readCurrent Error root.CAECSDPreview.buildPackage Date .toISOString snapshot.verify
+ui/tools-service.js:437:3,helper,'copySupportReport',click,copySupportReport,attach,collect navigator.clipboard.writeText status area.classList.remove area.focus area.select
+ui/trash-controller.js:32:128,DOM,cancel,click,,renderJobs,current command refreshJobs fail
+ui/trash-controller.js:55:244,DOM,check,change,,renderList,selected.add selected.delete controls
+ui/trash-controller.js:58:34,DOM,details,toggle,,renderList,expanded.add expanded.delete
+ui/trash-controller.js:60:687,DOM,button,click,,renderList,moveRestored
+ui/trash-controller.js:100:33,DOM,d,close,"dialog/delete, dialog/cancel",confirm,resolve
+ui/trash-controller.js:130:49,DOM,dialog,close,"dialog/move, dialog/cancel",moveRestored,resolve
+ui/trash-controller.js:139:3,DOM,$('trashSelectAll'),change,trashSelectAll,attach,validReview Set selectableRows .map controls
+ui/trash-controller.js:140:3,DOM,$('restoreTrashSelected'),click,restoreTrashSelected,attach,act .catch
+ui/trash-controller.js:140:83,DOM,$('deleteTrashSelected'),click,deleteTrashSelected,attach,act .catch
+ui/trash-controller.js:140:161,DOM,$('reloadTrash'),click,reloadTrash,attach,read .catch
+ui/trash-controller.js:141:3,event,listener,chrome.storage.onChanged,,attach,view full read .catch
+ui/tree.js:14:7,DOM,toggle,click,,render,onToggle
+ui/tree.js:19:7,DOM,box,change,,render,onSelect
+ui/tree.js:24:9,DOM,action,click,,render,onGroupAction
+ui/tree.js:35:11,DOM,b,change,,render,onSelect
+ui/tree.js:38:501,DOM,button,click,,render,onLocalExport
+ui/tree.js:38:1021,DOM,button,click,,render,onItemAction
+ui/vault-dialog.js:39:4,DOM,cancel,click,,confirm,finish
+ui/vault-dialog.js:40:4,DOM,ok,click,,confirm,finish
+ui/vault-dialog.js:41:4,DOM,d,cancel,,confirm,e.preventDefault finish
+ui/vault-dialog.js:42:4,DOM,d,close,,confirm,finish
+ui/widget.js:128:23,DOM,get(id),click,,on,ev.preventDefault ev.stopPropagation fn .catch
+ui/widget.js:131:5,helper,'dismiss',click,dismiss,mount,closeWidget
+ui/widget.js:131:31,helper,'logsToggle',click,logsToggle,mount,toggleLogs
+ui/widget.js:132:66,helper,id,click,"chats, files",mount,send
+ui/widget.js:133:5,helper,'settings',click,settings,mount,send
+ui/widget.js:135:5,DOM,handle,pointerdown,,mount,host.getBoundingClientRect handle.setPointerCapture
+ui/widget.js:136:5,DOM,handle,pointermove,,mount,place
+ui/widget.js:137:5,DOM,handle,pointerup,,mount,handle.hasPointerCapture handle.releasePointerCapture savePosition
+ui/widget.js:138:5,DOM,handle,keydown,,mount,.includes e.preventDefault host.getBoundingClientRect place savePosition
+ui/widget.js:161:20,event,listener,chrome.runtime.onMessage,,top,incoming
+ui/widget.js:161:67,event,listener,chrome.storage.onChanged,,top,changes
+ui/widget.js:162:3,DOM,document,visibilitychange,,top,visible
+ui/widget.js:162:57,DOM,window,focus,,top,focus
+ui/widget.js:163:3,DOM,window,resize,,top,place
+ui/widget.js:163:43,DOM,window,popstate,,top,navigation
+ui/widget.js:164:3,DOM,window,online,,top,update
+ui/widget.js:165:24,DOM,window.navigation,navigatesuccess,,top,navigation
+ui/worker-ui.js:193:3,event,listener,chrome.storage.onChanged,,top,Object.keys .some .includes k.startsWith scheduleIcon chrome.tabs.query providers.list
+ui/worker-ui.js:201:3,event,listener,chrome.tabs.onActivated,,top,scheduleIcon
+ui/worker-ui.js:202:3,event,listener,chrome.windows?.onFocusChanged,,top,scheduleIcon
+ui/worker-ui.js:203:3,event,listener,chrome.tabs.onRemoved,,top,forgetBinding
+ui/worker-ui.js:204:3,event,listener,chrome.tabs.onUpdated,,top,forgetBinding
+ui/worker-ui.js:205:3,event,listener,chrome.runtime.onMessage,,top,.startsWith contextOf chrome.tabs.get .then providers.resolve bindTab providers.isLegacyUrl
+lib/current-conversation.js:90:5,event,listener,runtime?.onMessage,,create,onMessage
+lib/library-store.js:10:5,property,r,success,,db,r.result.close resolve
+lib/library-store.js:10:125,property,r,error,,db,reject
+lib/library-store.js:14:38,property,r,success,,tx,()=>{result=r.result;}
+lib/library-store.js:15:5,property,t,complete,,tx,resolve
+lib/library-store.js:15:38,property,t,error,,tx,reject
+lib/library-store.js:15:68,property,t,abort,,tx,reject Error
+lib/manual-output.js:50:3,event,listener,chrome.runtime.onMessage,,top,.includes S.validId Error hold prepare prepared.get URL.revokeObjectURL
+lib/manual-store.js:16:5,property,r,success,,open,resolve
+lib/manual-store.js:16:39,property,r,error,,open,reject Error
+lib/manual-store.js:21:5,property,t,complete,,tx,resolve
+lib/manual-store.js:21:37,property,t,abort,,tx,reject Error
+lib/manual-store.js:22:5,property,t,error,,tx,()=>{reason ||= t.error;}
+lib/manual-store.js:25:28,property,r,success,,request,done
+lib/manual-store.js:84:7,property,r,success,,acceptTyped,abort typedError jobs.put t.objectStore .put done
+lib/manual-store.js:97:7,property,r,success,,stageTyped,typedJob abort typedError entries.get typedKey entries.put jobs.put
+lib/manual-store.js:98:45,property,old,success,,r.onsuccess,abort typedError entries.put typedKey jobs.put done
+lib/manual-store.js:108:7,property,r,success,,acknowledgeTyped,typedJob root.CAEArtifactObservation.canonical abort typedError entries.get typedKey jobs.put
+lib/manual-store.js:112:43,property,e,success,,r.onsuccess,abort typedError jobs.put done
+lib/manual-store.js:121:7,property,r,success,,releaseTyped,typedJob abort typedError entries.get typedKey entries.delete done
+lib/manual-store.js:122:43,property,e,success,,r.onsuccess,abort typedError entries.delete typedKey done
+lib/manual-store.js:128:7,property,r,success,,resumeTyped,typedJob .includes abort typedError t.objectStore .delete jobs.put
+lib/manual-store.js:146:7,property,r,success,,acceptMonitorTyped,abort typedError entries.get monitorKey entries.put done
+lib/manual-store.js:146:120,property,old,success,,r.onsuccess,abort typedError monitorKey entries.put done
+lib/manual-store.js:177:9,property,req,success,,cursor,finish limit consume c.continue abort
+lib/manual-store.js:196:124,property,r,success,,stageMonitorTyped,monitorRow abort typedError entries.put done
+lib/manual-store.js:200:124,property,r,success,,acknowledgeMonitorTyped,monitorRow root.CAEArtifactObservation.canonical abort typedError done entries.put
+lib/manual-store.js:210:7,property,r,success,,discardEmptyMonitor,done monitorRow abort typedError entries.delete monitorKey
+lib/manual-store.js:219:124,property,r,success,,releaseMonitorTyped,done monitorRow abort typedError entries.delete monitorKey
+lib/manual-store.js:229:144,property,r,success,,stageObservation,e.entryId.startsWith t.abort entries.delete entries.put done
+lib/manual-store.js:236:5,property,r,success,,clearPayload,t.objectStore .delete done
+lib/network-activity.js:49:35,event,listener,source,,install,fn
+lib/provider-read-bridge.js:8:2,event,listener,runtime.onConnect,,top,port.onMessage.addListener Number.isInteger Object.hasOwn .operation globalThis.ChatArchiveProviderContracts.allowsWire Object.assign Error
+lib/provider-read-bridge.js:8:117,event,listener,port.onMessage,,top,Number.isInteger Object.hasOwn .operation globalThis.ChatArchiveProviderContracts.allowsWire Object.assign Error finish
+lib/provider-read-bridge.js:9:2,event,listener,runtime.onMessage,,top,reply
+lib/source-transfer.js:37:7,DOM,signal,abort,,open,transfer.abort
+lib/sync-rpc.js:6:5,event,listener,port.onMessage,,connect,pending.get pending.delete clearTimeout Error p.reject p.resolve
+lib/sync-rpc.js:15:5,event,listener,port.onDisconnect,,connect,tabs.connect close
+lib/sync-spool.js:30:7,property,req,success,,open,resolve
+lib/sync-spool.js:31:7,property,req,error,,open,reject Error
+lib/sync-spool.js:42:7,property,tx,complete,,transact,resolve
+lib/sync-spool.js:43:7,property,tx,abort,,transact,reject Error
+lib/sync-spool.js:44:7,property,tx,error,,transact,reject Error
+lib/sync-spool.js:89:7,property,req,success,,readMirror,done
+lib/sync-spool.js:118:7,property,req,success,,stage,all.find Object.assign Error done all.filter limitError workspace.reduce
+lib/sync-spool.js:141:7,property,req,success,,metadata,done
+lib/sync-spool.js:149:7,property,req,success,,pending,done tx.objectStore .get out.push out.sort a.captured_at.localeCompare
+lib/sync-spool.js:155:11,property,r,success,,req.onsuccess,out.push done out.sort a.captured_at.localeCompare
+lib/sync-spool.js:164:7,property,req,success,,stats,done list.filter list.reduce
+lib/sync-spool.js:176:7,property,r,success,,finish,done st.put .slice st.delete tx.objectStore .delete
+lib/tab-activity.js:115:9,event,listener,runtime.onMessage,,install,onMessage
+lib/tab-activity.js:116:9,DOM,document,visibilitychange,,install,onVisibility
+lib/tab-activity.js:117:9,DOM,window,pageshow,,install,hello
+lib/vault-v3-fsa.js:44:4,property,req,success,,intentStore,resolve
+lib/vault-v3-fsa.js:45:4,property,req,error,,intentStore,reject
+lib/vault-v3-fsa.js:51:4,property,tx,complete,,intentStore,resolve
+lib/vault-v3-fsa.js:52:4,property,tx,abort,,intentStore,reject
+lib/vault.js:1327:7,property,req,success,,openDB,clearTimeout req.result.close resolve
+lib/vault.js:1328:7,property,req,error,,openDB,clearTimeout reject Error
+lib/vault.js:1338:9,property,req,success,,transact,() => { value = req.result; }
+lib/vault.js:1339:9,property,req,error,,transact,reject Error
+lib/vault.js:1340:9,property,tx,complete,,transact,resolve
+lib/vault.js:1341:9,property,tx,error,,transact,reject Error
+lib/vault.js:1342:9,property,tx,abort,,transact,reject Error
+lib/vault.js:1413:7,property,tx,complete,,checkShards,resolve
+lib/vault.js:1413:38,property,tx,error,,checkShards,reject Error
+lib/vault.js:1413:119,property,tx,abort,,checkShards,reject Error
+lib/vault.js:1414:84,property,req,success,,checkShards,Object.assign Object.create Object.entries .sort .localeCompare .slice store.put
+providers/chatgpt/http.js:28:20,DOM,caller,abort,,bounded,forward
+providers/chatgpt/http.js:28:73,DOM,deadline,abort,,bounded,forward
+providers/chatgpt/http.js:40:7,DOM,signal,abort,,sleep,onAbort

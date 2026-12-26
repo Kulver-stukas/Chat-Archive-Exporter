@@ -7,9 +7,13 @@
 ### A · Inventory .88 · #80 active
 
 - [x] A.1 Establish 79b98a6 as the runtime baseline. Retain the two Standalone branches for evidence. Publish the decision log, initial functional register, control scan and provider declarations. Record 250/250 native suites and field limits.
-- [ ] A.2 Trace each family to its real handlers in panel, popup, options, widget, provider shell and worker. Include generated actions, alarms, passive events, failure and cancellation. Cover manual ZIP without a Vault and the independent native access regression #81.
+- [x] A.2 Trace each family to its real handlers in panel, popup, options, widget, provider shell and worker. Include generated actions, alarms, passive events, failure and cancellation. Cover manual ZIP without a Vault and the independent native access regression #81.
+  - [A.2 routes](docs/development/cae-transition/a2/README.md) and [isolated probes](docs/development/cae-transition/a2/PROBES.md). Live permission lifetime remains open. No runtime deletion.
 - [ ] A.3 Compare declared coverage with observed provider behavior. Confirm original bytes, configuration, late artifacts, access, exclusion and recovery cases. Preserve closed-defect evidence and list gaps without repeating unrelated QA.
+  - [ ] Compare restricted vs complete discovery, local-only vs remote ZIP, original recovery, provider scopes and real grant lifetime. Use existing evidence before requesting any live test.
 - [ ] A.4 Review every disposition, mark unresolved dependencies and publish a reviewed B extraction and C retirement plan. Update #80 before changing stages.
+
+- [ ] Before retiring popup.js reconcile the release workflow required list with actual popup startup (#48). Before splitting background services protect shared offscreen download preparation and explicit holder checks (#81).
 
 ### B · Existing behavior only · #79 #47 #46
 

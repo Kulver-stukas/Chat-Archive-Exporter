@@ -1,5 +1,7 @@
 # Stage A · Functional inventory of 0.2.2.88
 
+[A.2 route mapping](a2/README.md) · [Probes](a2/PROBES.md) · A.1 record below
+
 First pass · 26 December 2026 · #80 · [Status](STATUS.md) · [Evidence](EVIDENCE.md)
 
 The reference is commit 79b98a6. The target providers are ChatGPT and Claude. The table records implementation and proposed disposition. A named test protects a relevant invariant, not every UI path in that row. Evidence marked QA refers to the specific build and environment in the [evidence register](EVIDENCE.md). Never promote an older result to acceptance of the transition.
@@ -61,4 +63,4 @@ The family column connects to the entry-point list. B denotes extraction without
 | Tools → archive owner | Parallel controls in attachWorkingVault | Route ordinary commands to the same services. Remove duplicate entry points only after V3-01/02 and MON-04 exercise them |
 | Migration UI → packaging owner | Old import and retirement helpers | Remove ordinary imports, jobs and controls. Inspect shipped ZIP, command registration, worker startup and alarms |
 
-Only LEG-01 and the named obsolete dependencies are slated for removal. Candidate extraction deferrals require a concrete reason in B. Stage A still needs command-to-handler tracing for the outstanding dynamic and provider-dependent paths, plus review of feature equivalence and the remaining gaps.
+Only LEG-01 and the named obsolete dependencies are slated for removal. Candidate extraction deferrals require a concrete reason in B. A.2 supplies the static tracing. A.3 and A.4 still need to review feature equivalence, evidence gaps and proposed dispositions.

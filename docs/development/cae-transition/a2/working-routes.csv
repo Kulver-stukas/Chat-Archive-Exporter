@@ -1,0 +1,34 @@
+Family,Action,Tools registration line,Additional section hosts,Dispatch,Destination anchor
+ACC,reconnect,324,"currentSection, allSection, librarySection, configurationSection, vaultSettings, syncSection",CAE_WORKING_VAULT as open,lib/working-vault.js:651
+RD,changeOutput,325,vaultSettings,local shortcut only,ui/tools-service.js:155
+ACC,forget,326,vaultSettings,local shortcut only,ui/tools-service.js:137
+V3,batchStatus,327,"librarySection, manualActivity",CAE_WORKING_BATCH_STATUS,worker.js:56
+V3,selected,328,allSection,CAE_WORKING_VAULT,lib/working-vault.js:689
+CFG,liveConfig,329,configurationSection,CAE_WORKING_VAULT,lib/working-vault.js:681
+MON,monitorStart,330,syncSection,CAE_WORKING_VAULT,lib/working-vault.js:675
+MON,monitorPause,331,"syncSection, manualActivity",CAE_WORKING_VAULT,lib/working-vault.js:626
+MON,monitorStatus,332,"syncSection, manualActivity",CAE_WORKING_VAULT,lib/working-vault.js:626
+ACC,initialize,333,"currentSection, vaultSettings",CAE_WORKING_VAULT,lib/working-vault.js:642
+ACC,open,334,"currentSection, allSection, librarySection, configurationSection, vaultSettings, syncSection",CAE_WORKING_VAULT,lib/working-vault.js:651
+V3,save,335,currentSection,CAE_WORKING_VAULT,lib/working-vault.js:729
+V3,inspect,336,"currentSection, librarySection",CAE_WORKING_VAULT,lib/working-vault.js:738
+V3,versions,337,librarySection,CAE_WORKING_VAULT via workingBatches,lib/working-vault.js:778
+V3,uploads,338,librarySection,CAE_WORKING_VAULT via workingBatches,lib/working-vault.js:778
+V3,append,339,librarySection,CAE_WORKING_VAULT,lib/working-vault.js:803
+RD,readable,341,developer only,CAE_WORKING_VAULT (md and html),lib/working-vault.js:743
+LEG,saveConfiguration,344,developer only,CAE_WORKING_VAULT,lib/working-vault.js:709
+CFG,configHistory,345,configurationSection,CAE_WORKING_VAULT,lib/working-vault.js:708
+RD,collectionConfig,346,"configurationSection, vaultSettings",CAE_WORKING_VAULT,lib/working-vault.js:717
+RD,collection,347,"configurationSection, vaultSettings",CAE_WORKING_VAULT,lib/working-vault.js:717
+LEG,previewRebuild,348,developer only,CAE_WORKING_VAULT,lib/working-vault.js:715
+LEG,rebuild,349,developer only,CAE_WORKING_VAULT,lib/working-vault.js:715
+LEG,policyExport,350,developer only,CAE_WORKING_VAULT,lib/working-vault.js:715
+LEG,policyCompare,351,developer only,CAE_WORKING_VAULT,lib/working-vault.js:715
+LEG,resetPass,352,developer only,CAE_WORKING_VAULT,lib/working-vault.js:715
+LEG,defer,353,developer only,CAE_WORKING_VAULT,lib/working-vault.js:715
+LEG,reconcile,354,developer only,CAE_WORKING_VAULT,lib/working-vault.js:715
+LEG,preserve,355,developer only,CAE_WORKING_VAULT,lib/working-vault.js:715
+MT,replicaReview,356,currentSection,CAE_WORKING_VAULT,lib/working-vault.js:710
+MT,inventory,357,allSection,CAE_WORKING_VAULT,lib/working-vault.js:665
+MT,review,358,developer only,CAE_WORKING_VAULT,lib/working-vault.js:670
+MT,restore,359,developer only,CAE_WORKING_VAULT,lib/working-vault.js:718

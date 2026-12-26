@@ -2,6 +2,10 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md)
 
+## A.2 addendum
+
+[Isolated experiments](a2/PROBES.md) cover one holder failure and temporary exclusion of popup.js. Keep the 245/250 intentional fault result separate from the clean reference. Five tests hit the same source digest guard. Browser lifetime and live disk evidence are still open.
+
 ## Reproduction at the baseline
 
 Local copy of 0.2.2.88 (79b98a6), Node v24.24.0. On 26 December 2026, `python3 tools/run_regression.py` ran all 250 native suites. **250 passed, 0 failed, 0 timed out.** See [suite outcomes](native-results.csv). This is the reference run before documentation changes. No new live provider, Chrome, Edge or Drive run is claimed. Prior field results below are scoped to the indicated build. A suite name is an executable starting point for regression, not proof of browser behavior.

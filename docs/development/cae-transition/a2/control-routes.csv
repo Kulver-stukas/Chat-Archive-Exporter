@@ -1,0 +1,180 @@
+Family,Selector,Surface locations,Binding form,Candidate registrations or use sites,Callback sample
+DG,accessDiagnosticsText,panel.html:139 popup.html:126 options.html:138,output field,panel.js:2348 ui/snapshot-vault.js:113,
+MT,applyMaintenance,panel.html:130 options.html:129,listener or helper,panel.js:2007:3,maintenanceCurrent maintenanceActions maintenanceCheck ChatArchiv
+ACC,authorizeVault,panel.html:73 popup.html:73 options.html:73,listener or helper,panel.js:2576:3 ui/snapshot-vault.js:102:107,grantVaultAccess .catch; reconnect
+UI,autoClosePanel,panel.html:79 popup.html:79 options.html:79,listener or helper,panel.js:2679:68 ui/provider-shell.js:123:54 ui/provider-shell.js:291:1792,savePreferences .catch; writes.catch .then chrome.storage.local.get U.preferences chrome.; root.CAEUIState.preferences chrome.storage.local.set
+JOB,cancel,panel.html:66 popup.html:66 options.html:66,listener or helper,panel.js:2602:3 ui/snapshot-vault.js:102:467,showManual archiveCommand fail; displayedJob exportCommand context command controls
+LEG,cancelLegacyReview,panel.html:100 popup.html:100 options.html:100,listener or helper,panel.js:2243:3,
+MT,cancelVaultIntegrity,panel.html:136 options.html:135,listener or helper,panel.js:2077:3,
+BAT,chatArchived,panel.html:52 popup.html:52 options.html:52,listener or helper,panel.js:2680:72 ui/provider-shell.js:275:182,renderChats
+BAT,chatContainer,panel.html:52 popup.html:52 options.html:52,listener or helper,panel.js:2680:72 ui/provider-shell.js:275:124,renderChats
+BAT,chatProviderState,panel.html:52 popup.html:52 options.html:52,listener or helper,panel.js:2680:72 ui/provider-shell.js:275:239,renderChats
+LEG,checkRetained,panel.html:133 options.html:132,listener or helper,panel.js:2245:3,onboardingCurrent renderOnboarding integrityCurrent Error ChatArc
+MT,clearMaintenanceClaims,panel.html:130 options.html:129,listener or helper,panel.js:2043:3,maintenanceActions maintenanceCheck ChatArchiveVault.clearMainten
+BAT,clearSelection,panel.html:53 popup.html:53 options.html:53,listener or helper,panel.js:2601:3 ui/provider-shell.js:275:1236,selectionReady state.selected.clear state.selectedProjects.clear ; selectionReady selected.clear saveSelection renderChats
+MT,clearWriterClaims,panel.html:138 popup.html:125 options.html:137,listener or helper,panel.js:1737:3 ui/snapshot-vault.js:115:478,resetClaimReview verifiedClaimDirectory Error ChatArchiveVault.cl; Error bound V.clearWriterClaims show txt
+CFG,configurationAccount,panel.html:83 popup.html:83 options.html:83,listener or helper,panel.js:1481:5 ui/provider-shell.js:275:1410,renderConfiguration; renderConfig
+CFG,configurationDownload,panel.html:90 popup.html:90 options.html:90,listener or helper,panel.js:1499:3 ui/provider-shell.js:273:684,configurationCurrent Error globalThis.CAEConfigurationReader.sing; exportConfig
+CFG,configurationDownloadAll,panel.html:90 popup.html:90 options.html:90,listener or helper,panel.js:1507:3 ui/provider-shell.js:273:740,configurationCurrent fail Error configurationControls ChatArchive; exportConfig
+CFG,configurationOffline,panel.html:90 popup.html:90 options.html:90,listener or helper,panel.js:1485:3,loadConfiguration .catch
+CFG,configurationProject,panel.html:84 popup.html:84 options.html:84,listener or helper,panel.js:1483:3 ui/provider-shell.js:275:1564,renderConfiguration; renderConfig
+CFG,configurationProjects,panel.html:83 popup.html:83 options.html:83,listener or helper,panel.js:1481:5 ui/provider-shell.js:275:1410,renderConfiguration; renderConfig
+CFG,configurationRefresh,panel.html:90 popup.html:90 options.html:90,listener or helper,panel.js:1486:3 ui/provider-shell.js:273:588,.classList.remove snapshotSettings Error configurationObserveJob ; refreshConfig
+CFG,configurationReload,panel.html:90 popup.html:90 options.html:90,listener or helper,panel.js:1484:3 ui/provider-shell.js:273:633,requestConfigurationReload; loadConfig
+CFG,configurationSchedules,panel.html:83 popup.html:83 options.html:83,listener or helper,panel.js:1481:5 ui/provider-shell.js:275:1410,renderConfiguration; renderConfig
+CFG,configurationSearch,panel.html:84 popup.html:84 options.html:84,listener or helper,panel.js:1482:3 ui/provider-shell.js:275:1481,renderConfiguration; renderConfig
+CFG,configurationWorkspace,panel.html:83 popup.html:83 options.html:83,listener or helper,panel.js:1481:5 ui/provider-shell.js:275:1410,renderConfiguration; renderConfig
+DG,copyAccessDiagnostics,panel.html:139 popup.html:126 options.html:138,listener or helper,panel.js:2368:3 ui/snapshot-vault.js:113:3,collectAccessDiagnostics navigator.clipboard.writeText status sho; JSON.stringify accessReport navigator.clipboard.writeText el.clas
+DG,copySupportReport,panel.html:138 popup.html:125 options.html:137,listener or helper,ui/tools-service.js:437:3,collect navigator.clipboard.writeText status area.classList.remov
+CUR,currentSelect,panel.html:13 popup.html:13 options.html:13,listener or helper,panel.js:2642:3 ui/provider-shell.js:274:437,patchExportPreferences .catch; patchPrefs .catch status
+LEG,deferMigration,panel.html:73 popup.html:73 options.html:73,listener or helper,panel.js:2660:3,route
+TR,deleteTrashSelected,panel.html:140 popup.html:127 options.html:139,listener or helper,ui/trash-controller.js:140:83,act .catch
+UI,developerMode,panel.html:9 popup.html:9 options.html:9,listener or helper,ui/tools-service.js:400:3,chrome.storage.local.set apply status
+TR,dialog/cancel,panel.html:144 panel.html:145 popup.html:131 popup.html:132 options.html:143 options.html:144,form return value via close,ui/trash-controller.js:100:33 ui/trash-controller.js:130:49,resolve
+TR,dialog/delete,panel.html:145 popup.html:132 options.html:144,form return value via close,ui/trash-controller.js:100:33,resolve
+TR,dialog/move,panel.html:144 popup.html:131 options.html:143,form return value via close,ui/trash-controller.js:130:49,resolve
+MON,discardMonitoring,panel.html:78 popup.html:78 options.html:78,listener or helper,panel.js:2405:3 ui/polling-monitor.js:33:3,pendingRestore canEditSync form.discard syncSaved U.paintMonitorE; valid form.discard discardFiles publish
+ACC,disconnectVault,panel.html:73 popup.html:73 options.html:73,listener or helper,panel.js:1126:3 ui/snapshot-vault.js:93:3,disconnectVault .catch; context root.CAEUIVaultDialog.diagnostics assert pinned Error che
+DG,downloadCurrentCSD,panel.html:139 popup.html:126,listener or helper,ui/tools-service.js:426:4,status readCurrent Error root.CAECSDPreview.buildPackage Date .to
+LEG,downloadLegacyPlan,panel.html:118 popup.html:118 options.html:118,listener or helper,panel.js:2308:3,integrityCurrent exportDiagnosticJson status
+LEG,downloadLegacyRetirement,panel.html:132 options.html:131,listener or helper,panel.js:1951:3,integrityCurrent Error exportDiagnosticJson fail
+DG,downloadLibraryCatalog,panel.html:139 popup.html:126 options.html:138,listener or helper,panel.js:2572:3 ui/snapshot-vault.js:110:768,downloadLibrary; download readCatalog
+DG,downloadLibraryDiagnostics,panel.html:139 options.html:138,listener or helper,panel.js:1924:3 ui/snapshot-vault.js:104:3,maintenanceBindingNow refreshLibraryState maintenanceCheck Error ; context verify assert Promise.allSettled read command chrome.runt
+MT,downloadMaintenancePlan,panel.html:130 options.html:129,listener or helper,panel.js:2002:3,integrityCurrent exportDiagnosticJson ChatArchiveVaultMaintenance
+MT,downloadMaintenanceReport,panel.html:130 options.html:129,listener or helper,panel.js:2027:3,integrityCurrent exportDiagnosticJson status
+DG,downloadManualAudit,panel.html:139 options.html:138,listener or helper,ui/tools-service.js:31:36 panel.js:2084 ui/snapshot-vault.js:103,binding archiveJobDiagnostics check status fail
+CUR,downloadMessages,panel.html:38 popup.html:38 options.html:38,listener or helper,panel.js:2651:3 ui/provider-shell.js:273:43,downloadMessageSelection .catch; downloadSelected
+DG,downloadProviderDiagnostics,panel.html:139 popup.html:126 options.html:138,listener or helper,ui/tools-service.js:422:3,download collect status
+MT,downloadReconciliation,panel.html:128 options.html:128,listener or helper,panel.js:1916:3 ui/snapshot-vault.js:121:50,requireReviewedComparison exportDiagnosticJson reconciliationErro; download
+DG,downloadSupportReport,panel.html:138 popup.html:125 options.html:137,listener or helper,ui/tools-service.js:421:3,download collect status
+MT,downloadVaultIntegrity,panel.html:136 options.html:135,listener or helper,panel.js:2078:3 ui/snapshot-vault.js:114:882,integrityCurrent status exportDiagnosticJson; download
+DG,exportAccessDiagnostics,panel.html:139 popup.html:126 options.html:138,listener or helper,panel.js:2350:3 ui/snapshot-vault.js:112:3,collectAccessDiagnostics chrome.downloads.download encodeURICompo; download accessReport
+CUR,exportAll,panel.html:19 popup.html:19 options.html:19,listener or helper,panel.js:2645:3 ui/provider-shell.js:274:750,patchExportPreferences Object.fromEntries EXPORT_FIELDS.map .catc; patchPrefs Object.fromEntries Object.keys .filter .map .catch sta
+CUR,exportAnswers,panel.html:21 popup.html:21 options.html:21,group binding,panel.js:2646:70 ui/provider-shell.js:274:641,patchExportPreferences .catch; patchPrefs .catch status
+CUR,exportCurrent,panel.html:16 popup.html:16 options.html:16,listener or helper,panel.js:2580:3 ui/provider-shell.js:273:3,currentChat .catch; downloadCurrent
+CUR,exportGenerated,panel.html:25 popup.html:25 options.html:25,group binding,panel.js:2646:70 ui/provider-shell.js:274:641,patchExportPreferences .catch; patchPrefs .catch status
+CUR,exportMenuToggle,panel.html:16 popup.html:16 options.html:16,listener or helper,panel.js:2643:3 panel.js:2644:3 ui/provider-shell.js:274:3,setExportMenu .classList.contains; event.preventDefault setExportMenu; .classList.contains show .setAttribute
+CUR,exportQuestions,panel.html:20 popup.html:20 options.html:20,group binding,panel.js:2646:70 ui/provider-shell.js:274:641,patchExportPreferences .catch; patchPrefs .catch status
+BAT,exportSelected,panel.html:54 popup.html:54 options.html:54,listener or helper,panel.js:2581:3 ui/provider-shell.js:273:125,selectionReady Set U.verifiedSelection eligibleChatIds eligiblePr; vault.submit selectedChats bulk
+CUR,exportThinking,panel.html:22 popup.html:22 options.html:22,group binding,panel.js:2646:70 ui/provider-shell.js:274:641,patchExportPreferences .catch; patchPrefs .catch status
+CUR,exportUploaded,panel.html:24 popup.html:24 options.html:24,group binding,panel.js:2646:70 ui/provider-shell.js:274:641,patchExportPreferences .catch; patchPrefs .catch status
+DG,exportWriterClaimsDiagnostics,panel.html:139 popup.html:126 options.html:138,listener or helper,panel.js:1722:3 ui/snapshot-vault.js:103:3,maintenanceBindingNow deadline ChatArchiveVault.writerDiagnostics; download bound V.writerDiagnostics
+DG,exportWriterTransactions,panel.html:139 options.html:138,listener or helper,panel.js:2099:3 ui/snapshot-vault.js:103:123,verifiedClaimDirectory integrityCurrent Error check globalThis.CA; bound root.CAEUIDiagnosticExport.writerTransactions assert Error 
+BAT,format/Conversation download format,panel.html:48 popup.html:48 options.html:48,group binding,ui/archive-views.js:124:24,apply .set .catch
+CUR,format/Conversation download format,panel.html:18 popup.html:18 options.html:18,group binding,ui/archive-views.js:124:24,apply .set .catch
+ACC,freshVault,panel.html:73 popup.html:73 options.html:73,listener or helper,panel.js:2662:3,openPanel CAEUIVaultDialog.ask syncCommand ...onboardingOptions r
+UI,fullSettings,panel.html:72 popup.html:72 options.html:72,listener or helper,panel.js:2635:174 ui/provider-shell.js:272:768,openPanel; openPanel .catch status
+UI,fullTools,panel.html:122 popup.html:122 options.html:122,listener or helper,panel.js:2635:174 ui/provider-shell.js:272:768,openPanel; openPanel .catch status
+UI,fullTrash,panel.html:140 popup.html:127 options.html:139,listener or helper,panel.js:2635:174 ui/provider-shell.js:272:768,openPanel; openPanel .catch status
+ACC,headerReconnect,panel.html:5 popup.html:5 options.html:5,listener or helper,panel.js:2655:61 ui/snapshot-vault.js:102:3,openPanel route grantVaultAccess .catch; reconnect
+MT,integrityFull,panel.html:136 options.html:135,read on scan,panel.js:2065 ui/snapshot-vault.js:114,
+MT,journalConfirmed,panel.html:129,listener or helper,ui/journal-maintenance.js:13:2,sync
+MT,journalEnable,panel.html:129,listener or helper,ui/journal-maintenance.js:12:131,run
+MT,journalPause,panel.html:129,listener or helper,ui/journal-maintenance.js:12:131,run
+MT,journalRefresh,panel.html:129,listener or helper,ui/journal-maintenance.js:12:131,run
+MT,journalReport,panel.html:129,listener or helper,ui/journal-maintenance.js:13:56,sync root.CAEUIDiagnosticExport.downloadJSON chrome.runtime.getMa
+MT,journalRun,panel.html:129,listener or helper,ui/journal-maintenance.js:12:131,run
+UI,keepPanelOpen,panel.html:64 popup.html:64 options.html:64,listener or helper,panel.js:2682:3 ui/provider-shell.js:291:380,uiRefresh; txt
+LEG,legacyImportConfirmed,panel.html:104 popup.html:104 options.html:104,listener or helper,panel.js:2277:3,refreshLegacyButtons MF.eligible integrityCurrent Error check syn
+LIB,libraryArchive,panel.html:62 popup.html:62 options.html:62,listener or helper,panel.js:2559:3 ui/provider-shell.js:275:942,archiveLibrarySelection; vault.submit
+LIB,libraryArchiveFilter,panel.html:59 popup.html:59 options.html:59,listener or helper,panel.js:2681:75 ui/provider-shell.js:275:475,renderLibrary; renderFiles
+LIB,libraryClear,panel.html:60 popup.html:60 options.html:60,listener or helper,panel.js:2560:3 ui/provider-shell.js:275:808,selectionReady state.librarySelected.clear saveSelection renderLi; selectionReady selectedResources.clear saveSelection renderFiles
+LIB,libraryContextFilter,panel.html:59 popup.html:59 options.html:59,listener or helper,panel.js:2574:3 ui/provider-shell.js:275:475,renderLibrary; renderFiles
+LIB,libraryGrantVault,panel.html:77 popup.html:77 options.html:77,listener or helper,panel.js:2548:3,grantVaultAccess .catch
+LIB,libraryMedia,panel.html:59 popup.html:59 options.html:59,listener or helper,panel.js:2681:75 ui/provider-shell.js:275:475,renderLibrary; renderFiles
+LIB,libraryMinutes,panel.html:77 popup.html:77 options.html:77,group binding,ui/state.js:248:31,el Number Object.keys .every changed
+LIB,libraryMonitor,panel.html:77 popup.html:77 options.html:77,listener or helper,panel.js:2555:3 ui/catalog-monitor.js:23:3,pendingRestore updateSyncApply; controls onChange
+LIB,libraryMonitorOnStart,panel.html:77 popup.html:77 options.html:77,group binding,ui/state.js:248:31,el Number Object.keys .every changed
+LIB,libraryOrigin,panel.html:59 popup.html:59 options.html:59,listener or helper,panel.js:2681:75 ui/provider-shell.js:275:475,renderLibrary; renderFiles
+LIB,libraryPickVault,panel.html:77 popup.html:77 options.html:77,listener or helper,panel.js:2547:3,selectFolder .catch
+LIB,libraryResume,panel.html:68 popup.html:68 options.html:68,listener or helper,panel.js:2552:3 ui/catalog-monitor.js:23:211,archiveCommand libraryAccount refreshLibraryState fail; run command
+LIB,librarySearch,panel.html:58 popup.html:58 options.html:58,listener or helper,panel.js:2573:3 ui/provider-shell.js:275:301,renderLibrary; renderFiles
+LIB,librarySelectAll,panel.html:60 popup.html:60 options.html:60,listener or helper,panel.js:2561:3 ui/provider-shell.js:275:521,selectionReady libraryVisible.filter state.librarySelected.add st; selectionReady visibleFiles .filter p.fileView selectedResources.
+LIB,libraryStop,panel.html:68 popup.html:68 options.html:68,listener or helper,panel.js:2549:3 ui/catalog-monitor.js:23:138,archiveCommand libraryAccount refreshLibraryState fail; run command
+BAT,loadAll,panel.html:125 popup.html:124 options.html:125,listener or helper,panel.js:2579:3 ui/provider-shell.js:273:295,openPanel mode ensureListLoaded; route loadInventory
+MT,maintenanceClaimsConfirmed,panel.html:130 options.html:129,listener or helper,panel.js:2042:3,maintenanceActions
+MT,maintenanceConfirmed,panel.html:130 options.html:129,listener or helper,panel.js:2001:3,maintenanceActions
+CUR,message-selection/all,panel.html:36 popup.html:36 options.html:36,group binding,panel.js:2649:75 ui/provider-shell.js:273:867,selectMessageRows; selectMessages
+CUR,message-selection/answer,panel.html:36 popup.html:36 options.html:36,group binding,panel.js:2649:75 ui/provider-shell.js:273:867,selectMessageRows; selectMessages
+CUR,message-selection/files,panel.html:36 popup.html:36 options.html:36,group binding,panel.js:2649:75 ui/provider-shell.js:273:867,selectMessageRows; selectMessages
+CUR,message-selection/invert,panel.html:36 popup.html:36 options.html:36,group binding,panel.js:2649:75 ui/provider-shell.js:273:867,selectMessageRows; selectMessages
+CUR,message-selection/none,panel.html:36 popup.html:36 options.html:36,group binding,panel.js:2649:75 ui/provider-shell.js:273:867,selectMessageRows; selectMessages
+CUR,message-selection/question,panel.html:36 popup.html:36 options.html:36,group binding,panel.js:2649:75 ui/provider-shell.js:273:867,selectMessageRows; selectMessages
+LEG,migrationBack,panel.html:94 popup.html:94 options.html:94,listener or helper,panel.js:2244:3,route
+LEG,migrationDone,panel.html:116 popup.html:116 options.html:116,listener or helper,panel.js:2329:3,route
+LEG,migrationRestore,panel.html:115 popup.html:115 options.html:115,listener or helper,panel.js:2328:3,.click
+LEG,migrationRetry,panel.html:114 popup.html:114 options.html:114,listener or helper,panel.js:2327:3,migrationJob .click
+LEG,migrationReviewAgain,panel.html:118 popup.html:118 options.html:118,listener or helper,panel.js:2242:3,startLegacyReview
+LEG,migrationStop,panel.html:114 popup.html:114 options.html:114,listener or helper,panel.js:2326:3,migrationJob .click
+UI,modeAll,panel.html:8 popup.html:8 options.html:8,listener or helper,panel.js:2544:3 ui/provider-shell.js:272:276,mode; .includes nav.closeOptions openPanel route
+UI,modeConfiguration,panel.html:8 popup.html:8 options.html:8,listener or helper,panel.js:1478:3 ui/provider-shell.js:272:276,openPanel route; .includes nav.closeOptions openPanel route
+UI,modeCurrent,panel.html:8 popup.html:8 options.html:8,listener or helper,panel.js:2543:3 ui/provider-shell.js:272:276,mode; .includes nav.closeOptions openPanel route
+UI,modeLibrary,panel.html:8 popup.html:8 options.html:8,listener or helper,panel.js:2545:3 ui/provider-shell.js:272:276,mode; .includes nav.closeOptions openPanel route
+UI,modeMonitor,panel.html:8 popup.html:8 options.html:8,listener or helper,panel.js:2653:71 ui/provider-shell.js:272:276,route; .includes nav.closeOptions openPanel route
+TR,moveConfirmedChats,panel.html:128 options.html:128,listener or helper,panel.js:1859:3 ui/snapshot-vault.js:124:3,reconciliationControls bindReconciliation Error r.candidates.filt; applyLifecycle
+UI,navActivity,panel.html:7 popup.html:7 options.html:7,listener or helper,panel.js:2625:177,route .includes
+UI,navExport,panel.html:7 popup.html:7 options.html:7,listener or helper,panel.js:2625:177,route .includes
+UI,navSettings,panel.html:7 popup.html:7 options.html:7,listener or helper,panel.js:2625:177,route .includes
+UI,openChats,panel.html:42 popup.html:42 options.html:42,listener or helper,panel.js:2652:3 ui/provider-shell.js:272:768,openPanel; openPanel .catch status
+UI,openConfiguration,panel.html:124 popup.html:123 options.html:124,listener or helper,panel.js:1479:3 ui/provider-shell.js:273:385,openPanel route; route
+UI,openFiles,panel.html:42 popup.html:42 options.html:42,listener or helper,panel.js:2652:65 ui/provider-shell.js:272:768,openPanel; openPanel .catch status
+LEG,openMigrationAssistant,panel.html:133 options.html:132,listener or helper,panel.js:2276:3,openMigrationAssistant
+UI,openMonitor,panel.html:71 popup.html:71 options.html:71,listener or helper,panel.js:2653:3 ui/provider-shell.js:272:768,openPanel; openPanel .catch status
+UI,openPanelConfiguration,panel.html:42 popup.html:42 options.html:42,listener or helper,panel.js:2635:174 ui/provider-shell.js:272:768,openPanel; openPanel .catch status
+UI,openPanelMonitor,panel.html:42 popup.html:42 options.html:42,listener or helper,panel.js:2635:174 ui/provider-shell.js:272:768,openPanel; openPanel .catch status
+UI,openSettings,panel.html:4 popup.html:4 options.html:4,listener or helper,panel.js:2625:177 ui/provider-shell.js:135:3 ui/provider-shell.js:272:276,route .includes; view; .includes nav.closeOptions openPanel route
+UI,openStableSettings,panel.html:73 popup.html:73 options.html:73,listener or helper,panel.js:2654:3 ui/provider-shell.js:291:2077,openOptions; Error chrome.runtime.sendMessage
+UI,openTools,panel.html:4 popup.html:4 options.html:4,listener or helper,panel.js:2625:177 ui/provider-shell.js:272:276,route .includes; .includes nav.closeOptions openPanel route
+UI,openTrash,panel.html:4 popup.html:4 options.html:4,listener or helper,panel.js:2625:177 ui/provider-shell.js:272:276,route .includes; .includes nav.closeOptions openPanel route
+BAT,outputDownload,panel.html:48 popup.html:48 options.html:48,group binding,ui/archive-views.js:163:33,destinationController.choose
+BAT,outputFolder,panel.html:48 popup.html:48 options.html:48,group binding,ui/archive-views.js:163:33,destinationController.choose
+ACC,pickFolder,panel.html:73 popup.html:73 options.html:73,listener or helper,panel.js:2575:3 ui/snapshot-vault.js:102:39,selectFolder .catch; choose
+MON,pollingCheckNow,panel.html:70 popup.html:70 options.html:70,listener or helper,panel.js:2443:3 ui/polling-monitor.js:48:94,canEditSync syncCommand refreshSync status fail; command
+MON,pollingDiagnostics,panel.html:70 popup.html:70 options.html:70,listener or helper,panel.js:2415:3 ui/polling-monitor.js:49:3,canEditSync archiveCommand connectionCode Error exportDiagnosticJ; context call safeCode current publish dirty root.CAEUIState.monit
+CUR,quickVault,panel.html:29 popup.html:29 options.html:29,listener or helper,panel.js:2641:3 ui/snapshot-vault.js:102:142,currentChat .catch; submit
+MT,reconcileWriterReceipts,panel.html:137 options.html:136,listener or helper,panel.js:2087:3 ui/snapshot-vault.js:124:47,verifiedClaimDirectory maintenanceCheck ChatArchiveVault.acquireL; bound V.registeredWorkspace Error V.acquireLock V.acquireVaultGua
+ACC,reconnect,panel.html:124 popup.html:123 options.html:124,listener or helper,panel.js:2578:3 ui/provider-shell.js:273:235,reconnect .catch; connect
+LIB,refreshLibrary,panel.html:45 popup.html:45 options.html:45,listener or helper,panel.js:2546:3 ui/provider-shell.js:273:440,startLibrary; .snapshot catalogMonitor.start .then route loadFiles
+MT,refreshReviewedChats,panel.html:128 options.html:128,listener or helper,panel.js:1858:3 ui/snapshot-vault.js:121:152,refreshReviewedChats; Error submit
+ACC,refreshStatus,panel.html:124 popup.html:123 options.html:124,listener or helper,panel.js:2683:3 ui/provider-shell.js:273:263,Promise.all refreshManual refreshSync refreshVaultStatus refreshL; connect
+CUR,reloadMessages,panel.html:33 popup.html:33 options.html:33,listener or helper,panel.js:2650:3 ui/provider-shell.js:273:87,loadMessageSelection .catch; loadMessages
+TR,reloadTrash,panel.html:140 popup.html:127 options.html:139,listener or helper,ui/trash-controller.js:140:161,read .catch
+LEG,restoreMigrationMonitoring,panel.html:73 popup.html:73 options.html:73,listener or helper,panel.js:2670:3,syncCommand onboardingOptions refreshOnboarding refreshSync refre
+TR,restoreTrashSelected,panel.html:140 popup.html:127 options.html:139,listener or helper,ui/trash-controller.js:140:3,act .catch
+JOB,retryManual,panel.html:66 popup.html:66 options.html:66,listener or helper,panel.js:2606:3 ui/snapshot-vault.js:102:724,showManual archiveCommand fail; displayedJob exportCommand context command controls refresh
+LEG,reviewDetectedLegacy,panel.html:73 popup.html:73 options.html:73,listener or helper,panel.js:2661:3,openMigrationAssistant migrationJob
+LEG,reviewLegacyImport,panel.html:99 popup.html:99 options.html:99,listener or helper,panel.js:2241:3,startLegacyReview
+LEG,reviewLegacyRetirement,panel.html:132 options.html:131,listener or helper,panel.js:1934:3,.classList.remove maintenanceBindingNow onboardingBlocked Error g
+MT,reviewMaintenance,panel.html:130 options.html:129,listener or helper,panel.js:1982:3,resetMaintenanceReview maintenanceActions maintenanceBindingNow C
+MT,reviewMaintenanceClaims,panel.html:130 options.html:129,listener or helper,panel.js:2031:3,maintenanceActions maintenanceBindingNow ChatArchiveVault.inspect
+MT,reviewReconciliation,panel.html:128 options.html:128,listener or helper,panel.js:1842:3 ui/snapshot-vault.js:121:3,reviewReconciliation; reviewLifecycle
+MT,reviewWriterClaims,panel.html:138 popup.html:125 options.html:137,listener or helper,panel.js:1725:3 ui/snapshot-vault.js:115:3,resetClaimReview verifiedClaimDirectory deadline ChatArchiveVault; bound V.inspectWriterClaims txt claim show enable
+MT,scanVaultIntegrity,panel.html:136 options.html:135,listener or helper,panel.js:2056:3 ui/snapshot-vault.js:114:3,cancel.classList.remove verifiedClaimDirectory integrityCurrent E; Error context bound root.ChatArchiveVaultIntegrity.createForWrite
+BAT,search,panel.html:51 popup.html:51 options.html:51,listener or helper,panel.js:2595:3 ui/provider-shell.js:275:74,renderChats
+BAT,selectAll,panel.html:53 popup.html:53 options.html:53,listener or helper,panel.js:2596:3 ui/provider-shell.js:275:997,selectionReady filteredChats .filter chatDelivery state.selected.; selectionReady visible .filter chatDelivery selected.add selected
+UI,serviceBack,panel.html:9 popup.html:9 options.html:9,listener or helper,panel.js:2628:3 ui/provider-shell.js:136:3 ui/provider-shell.js:272:276,.click route; view; .includes nav.closeOptions openPanel route
+UI,settingsBack,panel.html:72 popup.html:72 options.html:72,listener or helper,panel.js:2634:48,route
+UI,showWidget,panel.html:71 popup.html:71 options.html:71,listener or helper,panel.js:2684:3 ui/provider-shell.js:291:1042,syncCommand .then status .catch; chrome.runtime.sendMessage Error
+CFG,snapshotFull,panel.html:124 popup.html:123 options.html:124,listener or helper,panel.js:2592:3 ui/snapshot-vault.js:102:240,.classList.remove; context show
+CFG,snapshotFullCancel,panel.html:124 popup.html:123 options.html:124,listener or helper,panel.js:2593:3 ui/snapshot-vault.js:102:382,hideFullSnapshot; show
+CFG,snapshotFullConfirm,panel.html:124 popup.html:123 options.html:124,listener or helper,panel.js:2594:3 ui/snapshot-vault.js:102:329,hideFullSnapshot Error check loadList visibleWorkspaceChats .filt; submit
+CFG,snapshotSettings,panel.html:124 popup.html:123 options.html:124,listener or helper,panel.js:2589:3 ui/snapshot-vault.js:102:185,snapshotSettings .catch; submit
+MON,sourceHours,panel.html:74 popup.html:74 options.html:74,group binding,ui/state.js:248:31,el Number Object.keys .every changed
+LEG,startLegacyImport,panel.html:109 popup.html:109 options.html:109,listener or helper,panel.js:2309:3,legacyReady crypto.randomUUID markBusy refreshLegacyButtons ChatA
+DG,supportReportText,panel.html:138 popup.html:125 options.html:137,output field,ui/tools-service.js:437,
+MON,syncApply,panel.html:78 popup.html:78 options.html:78,listener or helper,panel.js:2414:3 ui/polling-monitor.js:37:3,applyMonitoring .catch fail refreshSync refreshLibraryState; context filePolicy clearTimeout fileApplying controls ...settings
+MON,syncEnabled,panel.html:74 popup.html:74 options.html:74,listener or helper,panel.js:2445:5 ui/polling-monitor.js:32:78,updateSyncApply; controls
+MON,syncEnrollment,panel.html:74 popup.html:74 options.html:74,listener or helper,panel.js:2445:5 ui/polling-monitor.js:32:78,updateSyncApply; controls
+MON,syncPause,panel.html:70 popup.html:70 options.html:70,listener or helper,panel.js:2433:3 ui/polling-monitor.js:48:6,canEditSync archiveCommand refreshSync fail updateSyncApply; command
+MON,syncScope,panel.html:74 popup.html:74 options.html:74,listener or helper,panel.js:2445:5 ui/polling-monitor.js:32:78,updateSyncApply; controls
+MON,syncSources,panel.html:74 popup.html:74 options.html:74,listener or helper,panel.js:2445:5 ui/polling-monitor.js:32:78,updateSyncApply; controls
+UI,themeSelect,panel.html:79 popup.html:79 options.html:79,listener or helper,panel.js:2679:68 ui/provider-shell.js:123:54 ui/provider-shell.js:291:1792,savePreferences .catch; writes.catch .then chrome.storage.local.get U.preferences chrome.; root.CAEUIState.preferences chrome.storage.local.set
+UI,toolsBack,panel.html:120 popup.html:120 options.html:120,listener or helper,panel.js:2636:3 ui/provider-shell.js:272:276,globalThis.CAEUINavigation.closeOptions route; .includes nav.closeOptions openPanel route
+ACC,toolsReconnectVault,panel.html:124 popup.html:123 options.html:124,listener or helper,panel.js:2655:61 ui/snapshot-vault.js:102:67,openPanel route grantVaultAccess .catch; reconnect
+UI,trashBack,panel.html:140 popup.html:127 options.html:139,listener or helper,panel.js:2634:48 ui/provider-shell.js:272:276,route; .includes nav.closeOptions openPanel route
+TR,trashSelectAll,panel.html:140 popup.html:127 options.html:139,listener or helper,ui/trash-controller.js:139:3,validReview Set selectableRows .map controls
+ACC,vaultFolderInfo,panel.html:73 popup.html:73 options.html:73,listener or helper,panel.js:1140:3 ui/snapshot-vault.js:101:3,status
+ACC,vaultOnboardingNotice,panel.html:7 popup.html:7 options.html:7,listener or helper,panel.js:2659:3,migrationHeld openMigrationAssistant openPanel route
+UI,widgetEnabled,panel.html:79 popup.html:79 options.html:79,listener or helper,panel.js:2679:68 ui/provider-shell.js:123:54 ui/provider-shell.js:291:1215,savePreferences .catch; writes.catch .then chrome.storage.local.get U.preferences chrome.; .then root.CAEUIState.preferences chrome.storage.local.get chrome
+MT,writerClaimsConfirmed,panel.html:138 popup.html:125 options.html:137,listener or helper,panel.js:1736:3 ui/snapshot-vault.js:115:331,enable
+DG,writerTraceEnabled,panel.html:139 popup.html:126 options.html:138,listener or helper,panel.js:1719:3 ui/snapshot-vault.js:125:157,chrome.storage.local.set status fail; chrome.storage.local.set .catch

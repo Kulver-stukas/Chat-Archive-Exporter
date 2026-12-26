@@ -1,0 +1,87 @@
+{
+  "node": "v24.24.0",
+  "tests": [
+    "background84",
+    "offscreen-context",
+    "monitor-revision88",
+    "worker-access-messages",
+    "sync-access-lifecycle",
+    "manual-selection-jobs",
+    "library-job-recovery",
+    "common-vault-access"
+  ],
+  "results": [
+    {
+      "variant": "baseline",
+      "passed": 8,
+      "rows": [
+        {
+          "provider": "chatgpt",
+          "enabled": true,
+          "worker": "granted",
+          "holder": "granted",
+          "retained": true,
+          "delivered": 5,
+          "alarm": true
+        },
+        {
+          "provider": "claude",
+          "enabled": true,
+          "worker": "granted",
+          "holder": "granted",
+          "retained": true,
+          "delivered": 5,
+          "alarm": true
+        }
+      ]
+    },
+    {
+      "variant": "fault",
+      "passed": 8,
+      "rows": [
+        {
+          "provider": "chatgpt",
+          "enabled": true,
+          "worker": "granted",
+          "holder": "error",
+          "retained": false,
+          "delivered": 0,
+          "alarm": true
+        },
+        {
+          "provider": "claude",
+          "enabled": true,
+          "worker": "granted",
+          "holder": "error",
+          "retained": false,
+          "delivered": 0,
+          "alarm": true
+        }
+      ]
+    },
+    {
+      "variant": "restored",
+      "passed": 8,
+      "rows": [
+        {
+          "provider": "chatgpt",
+          "enabled": true,
+          "worker": "granted",
+          "holder": "granted",
+          "retained": true,
+          "delivered": 5,
+          "alarm": true
+        },
+        {
+          "provider": "claude",
+          "enabled": true,
+          "worker": "granted",
+          "holder": "granted",
+          "retained": true,
+          "delivered": 5,
+          "alarm": true
+        }
+      ]
+    }
+  ]
+}

@@ -43,3 +43,7 @@ Resume Readable Vault as a separately regenerable, optional read-only Markdown/H
 ## D07 · Publication at every step
 
 Each increment includes a local deliverable and a repository update. Update STATUS, the rolling decision log, roadmap, TODO, affected issues, evidence, open risks and the next action together. Record the source commit, test method, coverage limits and who owns each follow-up. Preserve earlier reasoning and explicitly mark superseded plans. The handoff includes a commit identifier, an issue snapshot and checksums. Do not advance stages merely because a branch, package or screen exists.
+
+## A.2 review note · 26 December 2026
+
+The accepted D01–D07 remain in effect. [Two controlled probes](a2/PROBES.md) used disposable copies. Their selective escalation rule is a recommendation for review. No general field-build schedule, removal or new release has been authorized by this note. Record the release workflow dependency #48 and the holder coverage gap #81 before any retirement.
