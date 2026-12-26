@@ -1640,7 +1640,7 @@ function startLegacyPanel() {
     const accountId=workspace.accountId,dir=state.directory,context=contextGeneration;
     let c;try{c=await archiveCommand('monitor','inspect',{accountId});
       if(!pendingRestore()&&contextGeneration===context&&syncWorkspace()?.accountId===accountId)
-        await form.load(accountId,prefs.monitorOnStart,()=>contextGeneration===context&&state.directory===dir&&!pendingRestore());
+        await form.load(accountId,prefs.monitorOnStart,()=>contextGeneration===context&&state.directory===dir&&!pendingRestore(),!force&&(isSyncDirty()||quickLibraryDirty()));
     }
     catch(e){if(syncWorkspace()?.accountId===accountId){state.syncLoaded=false;$('syncStatus').textContent='Monitoring status unavailable in this browser. Refresh connection status.';updateSyncApply();uiRefresh();}throw e;}
     if(syncWorkspace()?.accountId!==accountId||state.directory!==dir||contextGeneration!==context)return; // Ignore replies from previous tabs/workspaces or roots.
@@ -2384,7 +2384,8 @@ function startLegacyPanel() {
         await verifyMonitoringBinding(dir,account,current);
       }
       if(!current())throw Error('Workspace changed before applying monitoring.');
-      const result=await form.apply({provider:legacyDescriptor.id,account,tabId,display:state.scope.display,identity:state.scope.archiveIdentity||null,desired},current);
+      const result=await form.apply({provider:legacyDescriptor.id,account,tabId,display:state.scope.display,identity:state.scope.archiveIdentity||null,desired,
+        enabledBase:{chat:!!state.sync?.enabled,library:!!(state.libraryJob?.enabled||state.libraryJob?.enableAfter)}},current);
       if(!current())return;
       if(result?.schema!=='cae.monitoring-unit.v1')throw Error('Invalid monitoring acknowledgement.');
       await refreshSync(true);await refreshLibraryState();

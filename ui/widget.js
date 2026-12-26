@@ -68,8 +68,14 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
       if(!r?.ok)throw Error(r?.error||'Extension unavailable');return r.result;
     }finally{clearTimeout(timeout);}
   }
-  function remove(){host?.remove();host=null;shadow=null;shown=false;lastGood=null;suppressLegacy();}
-  async function closeWidget(){dismissed=true;manualShow=false;remove();
+  let generation=0;
+  function remove(){generation++;pending=false;host?.remove();host=null;shadow=null;shown=false;lastGood=null;suppressLegacy();}
+  function widgetEvent(action,mode){
+    if(action==='dismiss'){
+      dismissed=true;manualShow=false;remove();
+      return chrome.runtime.sendMessage({type:'CAE_UI_WIDGET_EVENT',action}).catch(()=>{});
+    }
+    if(action==='open')return send('CAE_UI_WIDGET_EVENT',{action,mode});
   }
   const showError=e=>put('error',e?.message||String(e));
   function place(){
@@ -101,8 +107,11 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
   async function update(verify=false){
     if(!shown||dead||document.visibilityState==='hidden'||pending)return;
     pending=true;
+    const token=generation,url=location.href;
+    const current=()=>token===generation&&shown&&!dead&&location.href===url;
     try{
       const result=await send(verify?'CAE_UI_WIDGET_BIND':'CAE_UI_WIDGET_STATUS');
+      if(!current())return;
       if(result?.verified){lastGood=result;render(result);put('error',result.warning||'');}
       else if(lastGood&&result?.reconnecting){
         render({verified:false,scope_stale:true,workspace:lastGood.workspace,label:'Reconnecting…',
@@ -110,11 +119,12 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
         put('error','Connection temporarily unavailable. Will retry.');
       }else{lastGood=null;render(result);put('error',result?.connectionCode||'');}
     }catch(e){
+      if(!current())return;
       if(lastGood)render({verified:false,scope_stale:true,workspace:lastGood.workspace,label:'Connection interrupted'});
       else render({verified:false,label:'Status unavailable'});
       showError(e);
     }
-    finally{pending=false;}
+    finally{if(token===generation)pending=false;}
   }
   function schedule(){clearTimeout(timer);timer=setTimeout(()=>update(false),250);}
   function mount(){
@@ -128,9 +138,9 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
     const on=(id,fn)=>get(id).addEventListener('click',ev=>{
       if(!ev.isTrusted)return;ev.preventDefault();ev.stopPropagation();Promise.resolve(fn()).catch(showError);
     });
-    on('dismiss',closeWidget);on('logsToggle',toggleLogs);
-    for(const [id,mode] of [['chats','all'],['files','library']])on(id,()=>send('CAE_UI_OPEN_PANEL',{mode}));
-    on('settings',()=>send('CAE_UI_OPEN_PANEL',{mode:'settings'}));
+    on('dismiss',()=>widgetEvent('dismiss'));on('logsToggle',toggleLogs);
+    for(const [id,mode] of [['chats','all'],['files','library']])on(id,()=>widgetEvent('open',mode));
+    on('settings',()=>widgetEvent('open','settings'));
     const handle=get('drag');
     handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;const r=host.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};handle.setPointerCapture(e.pointerId);});
     handle.addEventListener('pointermove',e=>{if(!drag)return;position={x:e.clientX-drag.dx,y:e.clientY-drag.dy};place();});
@@ -147,7 +157,7 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
   }catch{}}
   function incoming(m,sender,reply){
     if(sender.id!==chrome.runtime.id||!['CAE_UI_WIDGET_SHOW','CAE_UI_WIDGET_TOGGLE'].includes(m.type))return false;
-    if(m.type==='CAE_UI_WIDGET_TOGGLE'&&shown){closeWidget().catch(()=>{});reply({shown:false});return false;}
+    if(m.type==='CAE_UI_WIDGET_TOGGLE'&&shown){widgetEvent('dismiss').catch(()=>{});reply({shown:false});return false;}
     manualShow=true;dismissed=false;mount();reply({shown:true});return false;
   }
   function changes(c,area){
@@ -157,7 +167,7 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
   }
   function visible(){if(document.visibilityState==='visible'&&shown)update(true);}
   function focus(){if(shown)update(true);}
-  function navigation(){suppressLegacy();if(location.href!==lastPath){lastPath=location.href;if(shown){lastGood=null;render({verified:false,label:'Verifying workspace'});update(true);}}}
+  function navigation(){suppressLegacy();if(location.href!==lastPath){lastPath=location.href;generation++;pending=false;if(shown){lastGood=null;render({verified:false,label:'Verifying workspace'});update(true);}}}
   suppressLegacy();chrome.runtime.onMessage.addListener(incoming);chrome.storage.onChanged.addListener(changes);
   document.addEventListener('visibilitychange',visible);window.addEventListener('focus',focus);
   window.addEventListener('resize',place);window.addEventListener('popstate',navigation);

@@ -81,7 +81,9 @@
     return r?{account_id:accountId,manual:r.manual?{finished_at:r.manual.finished_at,summary:A.summary(r.manual)}:null,
       library:r.library?{finished_at:r.library.finished_at,summary:A.summary(r.library)}:null}:null;
   }
+  // RETIRE IN C (R11). No inventory or scan command on a badge read.
   async function pollingState(b){
+    if(root.CAEBackgroundHost?.cached)return bounded('Monitoring status',()=>root.CAEBackgroundHost.cached(b.providerId,b.accountId));
     const p=root.CAEBackgroundHost?.port(b.providerId);if(!p?.inspectCached)throw Error('Monitoring status unavailable.');
     return bounded('Monitoring status',()=>p.inspectCached(b.accountId));
   }
@@ -93,7 +95,7 @@
       bounded('Manual job status',async()=>{const [d,s]=await Promise.all([root.ChatArchiveManualJobs.inspect(b.accountId,identity.provider),root.CAEWorkspaceSnapshot.cachedInspect(identity.provider,b.accountId)]);return d?.active?d:['queued','running','waiting','paused'].includes(s?.status)?s:d&&(!s||String(d.updatedAt||'')>String(s.updated_at||''))?d:s;}),pollingState(b),librarySupported?bounded('Library status',()=>root.CAECatalogJobs.inspect({provider:identity.provider,account:b.accountId})):Promise.resolve(null),bounded('Trash status',trashStatus)
     ]:[bounded('Manual job status',()=>root.ChatArchiveManualJobs.inspect(b.accountId)),
       bounded('Library status',()=>root.ChatArchiveLibraryJobs.inspect(b.accountId,false)),
-      bounded('Monitoring status',()=>root.ChatArchiveSync.inspect(b.accountId)),
+      bounded('Monitoring status',()=>root.CAEBackgroundHost?.cached?root.CAEBackgroundHost.cached(identity.provider,b.accountId):root.ChatArchiveSync.inspect(b.accountId)),
       history?bounded('Saved workspace activity',()=>workspaceHistory(b.accountId,b.display)):Promise.resolve(null),bounded('Trash status',trashStatus)]);
     const values=settled.map(r=>r.status==='fulfilled'?r.value:null),known=settled.map(r=>r.status==='fulfilled');
     if(poll)return S.fromPolling(values[0],values[1],{identity,manualKnown:known[0],monitorKnown:known[1],librarySupported,library:values[2],libraryKnown:known[2],trashSupported:!!root.ChatArchiveTrashJobs,trash:values[3],trashKnown:known[3]});
@@ -118,6 +120,7 @@
           vault=String(dir.name||'Vault')+' - '+(label[p.state]||'Access unknown');if(p.state==='error')vaultError=p.errorName||'PermissionError';}
       }
     }catch(e){vault='Access status unavailable';vaultPermission='unknown';vaultError=e.code||'UNAVAILABLE';}
+    if(bindings.get(sender.tab.id)!==b)return {verified:false,label:'Workspace changed',busy:false};
     const a=S.withVaultAccess(model,vaultPermission).activity;
     const warning=vaultError?'Vault access check: '+vaultError:!model.monitorKnown||!model.manual.known?'One or more controller statuses unavailable.':'';
     return {verified:true,scope_stale:false,canExport:poll?!!b.currentId:/\/c\/[0-9a-f-]{36}/i.test(sender.tab.url||''),workspace:b.display,label:a.label,badge:a.code==='?'?null:a.code,symbol:a.symbol,badgeColor:a.color,icon:a.icon,busy:a.busy,monitoring:a.monitoring,vault,vaultPermission,task:S.task(model),warning,
@@ -165,6 +168,13 @@
       return {opened:true,reused:true};
     }
     await chrome.tabs.create({url:target});return {opened:true,reused:false};
+  }
+  function openWidgetPanel(sender,mode){
+    // The sender supplies the trusted tab. Never await an identity read before open.
+    const windowId=sender.tab.windowId,providerId=providers.resolve(sender.tab.url).id;
+    const saving=chrome.storage.session.set({['cae.ui.intent.'+windowId]:{mode,providerId,windowId,at:Date.now(),nonce:crypto.randomUUID()}});
+    const opening=chrome.sidePanel.open({windowId});
+    return Promise.all([saving,opening]).then(()=>({opened:true}));
   }
   async function icon(){
     if(iconBusy){iconAgain=true;return;}iconBusy=true;
@@ -216,6 +226,10 @@
             rememberBinding(t.id,{accountId:message.accountId,display:String(message.display||'Workspace').slice(0,150),url:t.url,at:Date.now()});
           return {ok:true};
         });
+      }else if(message.type==='CAE_UI_WIDGET_EVENT'&&fromPage){
+        if(message.action==='dismiss')return false; // Tab-local. No preference or policy write.
+        if(message.action!=='open'||!['all','library','monitor','settings'].includes(message.mode))return false;
+        work=openWidgetPanel(sender,message.mode);
       }else if(message.type==='CAE_UI_WIDGET_BIND'&&fromPage){work=widgetState(sender);}
       else if(message.type==='CAE_UI_WIDGET_STATUS'&&fromPage){work=widgetState(sender);}
       else if(message.type==='CAE_UI_CHAT_CACHE'&&!fromPage){work=vaultChatList(message.accountId,message.display);}
@@ -227,11 +241,7 @@
         const section=['settings','activity','tools'].includes(message.section)?message.section:'settings';
         work=openExtensionSettings(sender.tab.id,section);
       }else if(message.type==='CAE_UI_OPEN_PANEL'&&fromPage){
-        const mode=['all','library','monitor','settings'].includes(message.mode)?message.mode:'all',windowId=sender.tab.windowId;
-        // Opening remains directly tied to the user's click; no async provider call.
-        const providerId=providers.resolve(sender.tab.url)?.id;const saving=chrome.storage.session.set({['cae.ui.intent.'+windowId]:{mode,providerId,windowId,at:Date.now(),nonce:crypto.randomUUID()}});
-        const opening=chrome.sidePanel.open({windowId});
-        work=Promise.all([saving,opening]).then(()=>({opened:true}));
+        work=openWidgetPanel(sender,['all','library','monitor','settings'].includes(message.mode)?message.mode:'all');
       }else return false;
       Promise.resolve(work).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e)}));
     }catch(e){sendResponse({ok:false,error:String(e?.message||e)});}

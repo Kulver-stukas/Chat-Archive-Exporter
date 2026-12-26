@@ -1,0 +1,66 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 — Monitored revision confirmation",
+  "changes": {
+    "contracts/status.js": {
+      "b1": "68645945e1f5c768daf185da4976cc2a06a731a32448d17c0945651f380560da",
+      "candidate": "661d7e9eaeeb7e4a22f3c8afcd8f36a00b016cf7e6b1243e6e950be69504a1a4"
+    },
+    "lib/archive-job-runtime.js": {
+      "b1": "eca3a940f35909445d9c2c2f68d67c544dddb4e6bd527da1a38a04d516ef5d44",
+      "candidate": "3c9cd3a810e1171f60cd1a31b45e136a03da69a49447b9882a2337e4a0d71946"
+    },
+    "lib/archive-jobs.js": {
+      "b1": "18527be6d5fab0c0e979c9a493fea8537052f95174f99c6e1ab09652bf71ca93",
+      "candidate": "5a2cde2eba55fd17d22c0fa5415665b4c0b0beaf27dff368980015d231af64e5"
+    },
+    "lib/background-host.js": {
+      "b1": "d50496b65eb7bdd4dd96da5dc544a50a1586bf028072f0101ffd69facbf0b714",
+      "candidate": "f5d746fd51485964e8793a3bfa4d49bcee165dac40de63dc8e781d82177b4559"
+    },
+    "lib/background-services.js": {
+      "b1": "37439bf1bc5bacd50c8936d2c4fbe087f626e710eeb18238ce0f90c3e6448508",
+      "candidate": "ded0e651eda3e154f0d0c94c1e06222d68e6503d006c5cf522da12cdd41201f2"
+    },
+    "lib/background-monitor.js": {
+      "b1": "e5f32a445a2f41e882e5979b2b81195b484f6d88aa09c19a9c1f7ac25bf1f90a",
+      "candidate": "a5d15c3b07048356fd8bb530b55c58df50a1b80f4147d65382f7505a046e8c06"
+    },
+    "lib/sync-policy.js": {
+      "b1": "e6ad823e56f06f3a6f240639dcb06f21e15c5b33e6faa82e5dd5090cbd6dad6d",
+      "candidate": "033dcdb07b6d669a3ce95444192cf752ddc7c5db097587a8dc21bca118d253dd"
+    },
+    "lib/working-vault.js": {
+      "b1": "d12a6262f609957db6f994680425c341945667d40f6e212c213a9de0826fda3c",
+      "candidate": "638c49ab8905badb2a057f85ddeab7f62e1782d1998b362ebc52206c7295f3ba"
+    },
+    "panel.js": {
+      "b1": "d43caa31136f8dc76c41cb40b283fe4c2894132783807bce4b1169cd8b80318d",
+      "candidate": "2e7fc0892385e40cd3c14edeafcd2fc20f9a1ee626574771ebd35f4a8bba6fe8"
+    },
+    "ui/archive-views.js": {
+      "b1": "1df4f50a4f957d9eb1ce34c20059f18fbf54ef9e83bb552340121c2ab2ad1100",
+      "candidate": "33ab8bbbb57419a46088e94e1ccd14b105c8ec73f7f8ffeb5e82804eb4d81b8c"
+    },
+    "ui/polling-monitor.js": {
+      "b1": "93a248441c7b59025501bb66b1357a7a1dda1c9a10a1d7a318606cc846e15a89",
+      "candidate": "361575714708cb6c0f0ebf30c52bc92d69a44afc79eba9ddfa42626cf629945f"
+    },
+    "ui/state.js": {
+      "b1": "0b73382f2bd23210f028f2cd62a6f50e3aae05f4906a03cbf769dfd450608a41",
+      "candidate": "516e3305176dc855ceefd2ff13ed5d9cbad79ca1e476732fa02659acb06fd053"
+    },
+    "ui/widget.js": {
+      "b1": "a5fbabd43542c8baa5664a1796645fff30293ab5f7acfe7382c97553d23f6f74",
+      "candidate": "18b1087c068d1ac7ab32b7a192b4c706415742c3a59ef4dac5864a73d33a7bdd"
+    },
+    "ui/worker-ui.js": {
+      "b1": "ab7c037768ee762c961c2609a50905230994f93c9f5a26d338951f325bdc7ccf",
+      "candidate": "06458c632e7d1cf204ff35219aabc670f81bba7d9d6249c2f68b51dc47ce4d18"
+    },
+    "worker.js": {
+      "b1": "a3b7c76e2053927dde5b6fc58a964e20283ed82a071cec3873848c1a2800b323",
+      "candidate": "e551ca68cc0e898fb06ad15a724b54970fffcd363c505bd5c1413b80363c204e"
+    }
+  }
+}

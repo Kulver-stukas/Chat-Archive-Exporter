@@ -11,7 +11,10 @@ const data={},alarms=new Map(),dirs=new Map();
 chrome.storage.local={async get(k){return structuredClone(k===null?data:{[k]:data[k]});},async set(v){Object.assign(data,structuredClone(v));}};
 chrome.alarms={get:async k=>alarms.get(k),create:async(k,o)=>alarms.set(k,{scheduledTime:o.when}),clear:async k=>alarms.delete(k)};
 global.ChatArchiveManualStore={validId:()=>true,bind:async(k,v)=>dirs.set(k,v),directory:async k=>dirs.get(k)};
-global.CAEWorkingMonitors=new Map();
+const host=require('../lib/background-host');
+function mount(port){
+ global.CAEBackgroundHost=host.create({registry:{get:id=>id===port.id},ports:[],workingPorts:[port]});
+}
 global.CAEProviderJobProfiles={};
 global.CAEArchiveJobRuntime={...global.CAEArchiveJobRuntime,wakeTimer:()=>({wake(){},cancel(){}})};
 require('../lib/workspace-snapshot');
@@ -25,7 +28,7 @@ require('../lib/workspace-snapshot');
   global.ChatArchiveJobTransport={forProvider:()=>({verifyTab:async()=>({scope:{currentId:id.artifactId},rpc:{close(){}}}),
    readBound:async()=>({result:{items:[]},tabId:3})})};
   const create=()=>global.CAEBackgroundServices.createPollingPort({id:provider,workingVault:true});
-  const m=create();global.CAEWorkingMonitors.set(provider,m);
+  const m=create();mount(m);
   const run=action=>global.CAEWorkingVault.run({action,provider,account,tabId:3,handle:'test',rootId:marker.root_id});
   assert.equal((await run('monitorStart')).enabled,true);
   const checkpoint=Object.values(data).find(v=>v?.account===account&&v?.provider===provider&&v?.typed_binding);
@@ -42,8 +45,8 @@ require('../lib/workspace-snapshot');
   await m.tick();
   const s=await m.inspectCached(account);
   assert(['idle','V3_INDEX_BUILDING'].includes(s.lastCode||s.status),JSON.stringify(s));
-  const reload=create();global.CAEWorkingMonitors.set(provider,reload);
-  await reload.startup();assert.equal((await run('monitorStatus')).enabled,true);
+  const reload=create();mount(reload);
+  await global.CAEBackgroundHost.startup();assert.equal((await run('monitorStatus')).enabled,true);
   assert.equal((await run('monitorPause')).enabled,false);
   assert(!alarms.has(m.alarm));
   console.log('PASS v3 independent monitor',provider);

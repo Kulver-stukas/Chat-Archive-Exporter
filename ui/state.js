@@ -227,20 +227,21 @@
   const ensureTab=tabId=>root.chrome.runtime.sendMessage({type:'CAE_ENSURE_TAB',tabId});
   function monitoringForm(document,provider,changed){
     const el=id=>document.getElementById(id);
-    let scope=null,base=null,initial=null,draft=null,generation=0;
+    let scope=null,base=null,desiredBase=null,initial=null,draft=null,generation=0;
     const fields=['sourceHours','libraryMinutes','libraryMonitorOnStart'];
-    function reset(){generation++;scope=initial=base=draft=null;}
+    function reset(){generation++;scope=initial=base=desiredBase=draft=null;}
     function paint(){
       const p=draft||initial;if(!p)return;
       el('sourceHours').value=String(p.sourceHours);
       el('libraryMinutes').value=String(p.libraryMinutes);
       el('libraryMonitorOnStart').checked=p.monitorOnStart;
     }
-    async function load(account,fallback,current){
+    async function load(account,fallback,current,preserve=false){
       if(account!==scope){reset();scope=account;}
       const key='cae.monitoring-unit.v1.'+JSON.stringify([provider,account]),g=++generation;
       const row=(await root.chrome.storage.local.get(key))?.[key];
-      if(g!==generation||!current()||draft)return;
+      if(g!==generation||!current()||draft||preserve&&initial)return;
+      desiredBase=row?.provider===provider&&row.account===account?row.desired||null:null;
       base=row?.provider===provider&&row.account===account?row.appliedOptions||null:null;
       initial=base||{monitorOnStart:!!fallback,sourceHours:6,libraryMinutes:5};paint();
     }
@@ -271,11 +272,12 @@
       if(!current()||scope!==options.account||!initial)throw Error('Verify the monitoring workspace first.');
       const sent=draft;
       const r=await root.chrome.runtime.sendMessage(archiveRequest('monitoring','apply',
-        {...options,...(sent?{optionsDraft:sent,optionsBase:base}:{})}));
+        {...options,desiredBase,...(sent?{optionsDraft:sent,optionsBase:base}:{})}));
       if(!current())return null;
       const m=r?.result;
       if(!r?.ok||m?.schema!=='cae.monitoring-unit.v1'||!m.lanes?.chat||!m.lanes.library)
         throw Object.assign(Error(r?.error||'Monitoring acknowledgement unavailable.'),{code:r?.code});
+      desiredBase=m.desired||null;
       if(sent&&m.status!=='incomplete'){
         if(!Object.keys(sent).every(k=>sent[k]===m.appliedOptions?.[k]))throw Error('Monitoring options unverified.');
         generation++;initial=base=m.appliedOptions;draft=null;paint();

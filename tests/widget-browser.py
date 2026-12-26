@@ -29,13 +29,14 @@ with sync_playwright() as p:
  click('logsToggle');assert pg.evaluate("!testWidgetRoot.getElementById('long').hidden")
  assert pg.evaluate("(()=>{const box=testWidgetRoot.getElementById('box');return box.scrollHeight<=box.clientHeight+2})()"),'no outer widget scroll at 720px'
  assert pg.evaluate("!!testWidgetRoot.getElementById('manualLog').textContent")
- click('files');assert pg.evaluate("__ui.calls.some(m=>m.type==='CAE_UI_OPEN_PANEL'&&m.mode==='library')")
- click('settings');assert pg.evaluate("__ui.calls.some(m=>m.type==='CAE_UI_OPEN_PANEL'&&m.mode==='settings') && !__ui.calls.some(m=>m.type==='CAE_UI_OPEN_SETTINGS'||m.type==='CAE_MANUAL_QUICK')")
+ click('files');assert pg.evaluate("__ui.calls.some(m=>m.type==='CAE_UI_WIDGET_EVENT'&&m.action==='open'&&m.mode==='library')")
+ click('settings');assert pg.evaluate("__ui.calls.some(m=>m.type==='CAE_UI_WIDGET_EVENT'&&m.action==='open'&&m.mode==='settings') && !__ui.calls.some(m=>m.type==='CAE_UI_OPEN_SETTINGS'||m.type==='CAE_MANUAL_QUICK')")
  handle=pg.evaluate_handle("testWidgetRoot.getElementById('drag')").as_element();handle.focus();pg.keyboard.press('ArrowLeft')
  assert pg.locator('#cae-monitor-widget').evaluate('(e)=>e.style.left')
  pg.screenshot(path=str(qa/'widget-expanded.png'))
  click('logsToggle');assert pg.evaluate("testWidgetRoot.getElementById('long').hidden && !testWidgetRoot.getElementById('box').hidden")
  click('dismiss');assert pg.locator('#cae-monitor-widget').count()==0
+ assert pg.evaluate("__ui.calls.some(m=>m.type==='CAE_UI_WIDGET_EVENT'&&m.action==='dismiss')")
  assert pg.locator('#cae-inpage-button').is_hidden(),'Closing the widget must not restore the old floating MD button'
  pg.evaluate("chrome.storage.local.set({'cae.ui.preferences.v2':{widgetEnabled:true,theme:'dark'}})");pg.wait_for_function("!!document.getElementById('cae-monitor-widget')")
  assert pg.locator('#cae-monitor-widget').get_attribute('data-theme')=='dark'

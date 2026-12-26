@@ -26,7 +26,7 @@
   function publish(v,settings){state=v;if(settings){$('syncEnabled').checked=v.enabled;const enrollment=enrollmentView(v);root.CAEUIState.paintMonitorEnrollment(document,enrollment,{reset:true});$('syncScope').value=enrollment.scope||policy.scopes[0];}controls();onChange?.();}
   function reset(){form.reset();generation++;clearTimeout(timer);state=null;error=null;busy=false;fileApplying(false);$('syncEnabled').checked=false;root.CAEUIState.paintMonitorEnrollment(document,enrollmentView(null),{reset:true});controls();onChange?.();}
   function schedule(){clearTimeout(timer);if(['monitor','settings'].includes(context().mode))timer=setTimeout(refresh,60000);}
-  async function refresh(){clearTimeout(timer);const c=context();if(!c.scope){reset();return;}if(busy){schedule();return;}const g=++generation;try{const v=await call('inspect',c);if(g!==generation||!current(c))return;await form.load(c.scope.accountId,filePolicy().monitorOnStart,()=>g===generation&&current(c));if(g!==generation||!current(c))return;error=null;publish(v,!dirty());}catch(e){if(g===generation&&current(c)){error={message:String(e.message||e),code:safeCode(e),bridgeReason:e.bridgeReason||null};state=null;controls();onChange?.();}}finally{if(g===generation&&current(c))schedule();}}
+  async function refresh(){clearTimeout(timer);const c=context();if(!c.scope){reset();return;}if(busy){schedule();return;}const g=++generation;try{const v=await call('inspect',c);if(g!==generation||!current(c))return;await form.load(c.scope.accountId,filePolicy().monitorOnStart,()=>g===generation&&current(c),dirty()||fileDirty());if(g!==generation||!current(c))return;error=null;publish(v,!dirty());}catch(e){if(g===generation&&current(c)){error={message:String(e.message||e),code:safeCode(e),bridgeReason:e.bridgeReason||null};state=null;controls();onChange?.();}}finally{if(g===generation&&current(c))schedule();}}
   async function command(type,extra={}){const c=context();if(!c.scope||busy)return;generation++;clearTimeout(timer);busy=true;error=null;controls();try{const v=await call(type,c,extra);if(current(c)){publish(v,true);status(type==='scanNow'?'Inventory check requested.':v.enabled?'Monitoring enabled for verified Workspace.':'Monitoring paused.');return true;}}catch(e){if(current(c)){error={message:String(e.message||e),code:safeCode(e),bridgeReason:e.bridgeReason||null};status(error.message);}}finally{if(current(c)){busy=false;controls();schedule();}}}
   const settings=()=>({scope:enrollmentView().configurable?$('syncScope').value:state?.scope||policy.scopes[0],enrollment:enrollmentView().configurable?$('syncEnrollment').value:state?.enrollment||policy.enrollments[0],sources:$('syncEnabled').checked&&policy.projectSources&&$('syncSources').checked});
   for(const id of ['syncEnabled','syncScope','syncEnrollment','syncSources'])$(id)?.addEventListener('change',controls);
@@ -40,7 +40,8 @@
    try{
     if(dirty()&&desired.chat.enabled||fileDirty()&&desired.library.enabled)await verify();
     if(!current(c))throw Error('Workspace changed.');
-    const m=await form.apply({provider:descriptor.id,account:c.scope.accountId,tabId:c.tab.id,desired},()=>current(c));
+    const m=await form.apply({provider:descriptor.id,account:c.scope.accountId,tabId:c.tab.id,desired,
+     enabledBase:{chat:!!state?.enabled,library:!!(f.saved?.enabled||f.saved?.enableAfter)}},()=>current(c));
     if(!current(c)||!m)return;
     publish(m.effective.chat,m.lanes.chat.state==='effective');acceptFiles(m.effective.library,m.lanes.library);
     status(root.CAEUIState.monitoringResult(m));

@@ -203,6 +203,28 @@ def smoke(archive, prefix, manifest):
                     probe.close()
                 assert not errors, errors
                 print('PASS B1 packaged popup, options and panel command checks with synthetic ports', flush=True)
+                edits = page.evaluate("""async () => {
+                    const results=[];
+                    for(const provider of ['chatgpt','claude']){
+                        const account=provider==='chatgpt'?'test-monitoring-b2':
+                            'aaaaaaaa-1111-4222-8333-000000000001_aaaaaaaa-1111-4222-8333-000000000002';
+                        const key='cae.archive.restriction.v1.'+JSON.stringify([provider,account]);
+                        if(key in await chrome.storage.local.get(key))throw Error('Expected isolated test profile');
+                        const save=edit=>CAEUIState.archiveCommand('monitoring','edit',{provider,account,base:null,edit});
+                        try{
+                            const a={kind:'excluded',ids:['probe']};
+                            const b={kind:'intervals',minutes:30,...(provider==='chatgpt'?{configHours:48}:{})};
+                            await Promise.all((provider==='chatgpt'?[a,b]:[b,a]).map(save));
+                            let conflict;
+                            try{await save({kind:'included',ids:['probe']});}catch(e){conflict=e.code;}
+                            const row=(await chrome.storage.local.get(key))[key];
+                            results.push([row.minutes,row.excluded,conflict]);
+                        }finally{await chrome.storage.local.remove(key);}
+                    }
+                    return results;
+                }""")
+                assert edits == [[30, ['probe'], 'POLICY_CHANGED']]*2, edits
+                print('PASS B2 panel to worker policy concurrency and stale conflict for both providers', flush=True)
                 coverage = page.evaluate("""() => {
                     const S = globalThis.CAEStorageStatus, A = globalThis.CAEStatusContract;
                     const chat = {currency:'current', integrity:'verified', captureComplete:false,

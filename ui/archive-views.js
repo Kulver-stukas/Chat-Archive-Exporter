@@ -21,6 +21,11 @@
  }
  // Only explicit actions change the local capture filter. Never infer inclusion
  // from a manual save or the transient selection used by Export.
+ async function editPolicy(provider,account,value,edit){
+  const r=await root.CAEUIState.archiveCommand('monitoring','edit',{provider,account,base:value??null,edit});
+  if(r?.schema!=='cae.monitoring-edit.v1'||r.status!=='saved'||r.kind!==edit.kind)
+   throw Error('Monitoring change could not be verified.');
+ }
  let activeFilter=null;
  function restrictions(o){
   const P=root.ChatArchiveSyncPolicy,anchor=$('chatArchiveHint');
@@ -55,24 +60,18 @@
     if(view.options.disabled)throw Error('Wait for a verified list.');
     const ids=view.options.rows.filter(c=>(view.options.selection?.()||view.options.selected).has(c.id)).map(c=>c.id);
     if(action&&!ids.length)throw Error('Select chats first.');
-    const r=structuredClone(view.rule);
-    if(action){
-     const set=new Set(ids);
-     for(const field of ['included','excluded'])r[field]=r[field].filter(id=>!set.has(id));
-     if(action!=='reset')r[action].push(...set);
-    }else{
-     r.mode=mode.value;r.from=dates.value==='new'?r.from||Date.now():null;
-    }
+    const base=view.value,edit=action?{kind:action,ids}:{kind:'filter',mode:mode.value,from:dates.value==='new'?view.rule.from||Date.now():null};
+    const r=P.editRule(o.provider,base,edit);
     const count=view.options.rows.filter(c=>P.restriction(r,c)==='eligible').length;
     if(!await root.CAEUIVaultDialog.ask('Background archive policy',(action?ids.length+' checked chats (including hidden selections). ':'')+count+' of '+view.options.rows.length+' loaded chats pass this filter. Existing enrollment still applies. Save for this workspace?'))return;
+    if(activeFilter!==view||view.busy||view.options.disabled||!view.options.current())return;
     view.busy=true;
     try{
-     await navigator.locks.request(key,async()=>{
-      const saved=(await chrome.storage.local.get(key))[key];
-      if(activeFilter!==view||!view.options.current())return;
-      if(JSON.stringify(saved)!==JSON.stringify(view.value)){await load();throw Error('Changed in another window. Review again.');}
-      await chrome.storage.local.set({[key]:r});await load();
-     });
+     await editPolicy(o.provider,o.account,base,edit);
+     await load();
+    }catch(e){
+     if(e.code==='POLICY_CHANGED')await load();
+     throw e;
     }finally{view.busy=false;}
    }
    apply.type='button';apply.onclick=()=>change(null).catch(report);
@@ -221,16 +220,12 @@
    if(t!==timing||t.busy||t.disabled)return;
    t.busy=save.disabled=true;
    try{
-    await navigator.locks.request(key,async()=>{
-     const r=(await chrome.storage.local.get(key))[key];
-     if(t!==timing||t.disabled)return;
-     if(JSON.stringify(r)!==JSON.stringify(t.value)){await load();throw Error('Settings changed elsewhere. Review and retry.');}
-     if(P.restriction(r,{id:'probe'})==='invalid')throw Error('Invalid archive filter.');
-     const next=r||{version:1,mode:'except',included:[],excluded:[],from:null};
-     for(const [name,input] of Object.entries(fields))next[name]=Number(input.value);
-     await chrome.storage.local.set({[key]:next});await load();
-     info.textContent+=' · Intervals saved';
-    });
+    const edit={kind:'intervals'};
+    for(const [name,input] of Object.entries(fields))edit[name]=Number(input.value);
+    try{await editPolicy(provider,account,t.value,edit);}
+    catch(e){if(e.code==='POLICY_CHANGED')await load();throw e;}
+    await load();
+    info.textContent+=' · Intervals saved';
    }catch(e){info.textContent=e.message;}finally{t.busy=false;save.disabled=t.disabled;}
   };
   load().catch(e=>{info.textContent=e.message;});

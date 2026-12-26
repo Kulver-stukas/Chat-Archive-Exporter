@@ -101,6 +101,16 @@ const send=(m,sender)=>new Promise(resolve=>{const ret=chrome.runtime.onMessage.
  pollState={...pollState,enabled:false,status:'paused'};chrome.storage.onChanged.fire({'cae.background-monitor.v1.fixture':{}},'local');await wait();assert.equal(badges.at(-1),'MAN','Claude pause must not display ChatGPT enabled state');
  ctx.CAECatalogJobs={supports:p=>p==='claude',inspect:async o=>{assert.equal(o.account,pollAccount);return {enabled:true,job:{status:'complete',active:false,detail:'Partial catalog saved'},events:[{message:'Observed 4 metadata records'}]};}};chrome.storage.onChanged.fire({'cae.catalog-job.v1.fixture':{}},'local');await wait();assert.equal(badges.at(-1),'IDLE');const lib=(await send({type:'CAE_UI_WIDGET_STATUS'},claude)).result;assert(lib.librarySummary.includes('Partial catalog saved'));assert(lib.logs.inventory.some(x=>x.includes('Observed 4')));
  assert.equal(await send({type:'CAE_UI_CHAT_CACHE',accountId:'workspace'},claude),null);assert(pollReads>0);
+ const event={type:'CAE_UI_WIDGET_EVENT',action:'open',mode:'library',providerId:'chatgpt',windowId:99};
+ await send(event,claude);
+ assert.equal(lastIntent['cae.ui.intent.1'].providerId,'claude');
+ assert.equal(lastIntent['cae.ui.intent.1'].windowId,1);
+ assert.equal(lastIntent['cae.ui.intent.1'].mode,'library');
+ const openedCount=opens.length;
+ await send({...event,action:'dismiss'},claude);
+ await send({...event,mode:'invalid'},claude);
+ await send(event,{...claude,frameId:1});
+ assert.equal(opens.length,openedCount);
  await send({type:'CAE_UI_OPEN_PANEL',mode:'monitor'},claude);assert.equal(lastIntent['cae.ui.intent.1'].providerId,'claude');assert.equal(lastIntent['cae.ui.intent.1'].windowId,1);assert.equal(lastIntent['cae.ui.intent.1'].mode,'monitor');
  await send({type:'CAE_UI_SHOW_WIDGET',tabId:22},ui);assert(widgetMessages.includes('CAE_UI_WIDGET_SHOW'));
  console.log('PASS: UI worker rebinds after worker/cache loss, native REC/IDLE badges, canceled Save neutrality, scoped sanitized monitor status, widget toggle, no core writes');
