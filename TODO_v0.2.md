@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-26 December 2026 · A.4 · .88 baseline · Next B1 · #71
+26 December 2026 · B.1 · .88 baseline · QA-0058 and B2 · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -15,7 +15,8 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 
 ## B · Existing behavior through explicit boundaries
 
-- [ ] **B1 · #79** Separate remote input, local input, destination, consent and accepted-job lifetime for Current and Chats. Substitute provider and storage independently. Compare ZIP contents without a root, stale selection, bound local input, full save, cancellation and restart on both providers. Preserve existing limits.
+- [x] **B1 · #79 · code** Shared admission for Current and Chats at c37410c. Verify provider and storage substitutions, source and destination, gesture, selected IDs, snapshot binding, cancel and retry. Retain existing preview and worker lifetimes. See [evidence](docs/development/cae-transition/EVIDENCE.md).
+- [ ] **B1 · #79 #26 · field** Run [QA-0058](docs/development/cae-transition/QA-0058.md) on Chrome with actual provider accounts and disposable native folders. Compare .88 versus B.1. Resolve new failures before retiring or extending the affected path. Keep #81 separate.
 - [ ] **B2 · #53 #52 #81** Isolate policy updates, alarms, view-independent status and widget commands. Interleave exclusion and timing changes. Keep scope, activation, permission, holder and cooldown independent. Keep ZIP operational during access failure.
 - [ ] **B3 · #79 #54 #78** Isolate writer construction from provider observations. Preserve identity, per-item status, native representations, originals, aliases, project context and explicit unavailable fields. Keep Memory, credentials and private traces outside acquisition.
 - [ ] **B4 · #47 #46** Move direct maintenance and recovery decisions behind scoped commands. Isolate diagnostics. Keep explicit confirmation and ordinary error recovery. Verify locale-independent control flow. Document inseparable v2 calls at their source when touched.

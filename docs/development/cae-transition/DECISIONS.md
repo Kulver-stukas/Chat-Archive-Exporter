@@ -61,3 +61,9 @@ The consultation's proposed internal order for C is recorded for planning. D04 e
 The [dispositions](dispositions.csv) and [conditional retirements](retirement.csv) resolve the inventory assignments. The reference and D01–D07 still apply. B1 begins with the current download and save preconditions. B does not implement new provider features. Neither completing A nor a passing reference test certifies C. Keep #81 open pending native evidence.
 
 D07 now uses the existing paths. STATUS holds the current state, the roadmap holds stage order and exit tests, TODO holds active and explicitly deferred work, and [History](HISTORY.md) indexes closed periods by immutable version. Update each affected entry instead of appending complete previous plans. Keep prior evidence and issue provenance. Preserve A.1–A.3 paths as historical references. No new directory per increment. The A.3 planning supplement is superseded. A.4 keeps the existing roadmap heading used by earlier plans and the original TODO filename used by the development package.
+
+## B.1 · 26 December 2026 · D03 and D05 application
+
+Test a changed boundary first with the intact .88 control and the integrated candidate under the same feature set. [QA-0058](QA-0058.md) isolates the command change while preserving real gestures, downloads and worker lifetimes. Use independent test profiles and roots. No disabled-feature build is needed to tell whether these two paths differ. If a specific difference remains unexplained, disable one suspected dependency on a disposable diagnostic copy and repeat the failing case, its adjacent control and the restored case. Do not substitute successful work for an omitted call.
+
+The ordinary Claude snapshot admission now verifies the original transient handle against the worker registration. Existing worker jobs retain their own pins. The .88 compatibility routes remain in scope for R03/R12. No change to the tested release number or the C1 retirement criteria.

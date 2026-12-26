@@ -1,6 +1,6 @@
 # Chat Archive Exporter (CAE)
 
-> **Development · 26 December 2026 · .88 inventory complete · B1 next.** [Current status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [TODO](TODO_v0.2.md) · [Disposition register](docs/development/cae-transition/dispositions.csv) · [Version history](docs/development/cae-transition/HISTORY.md). Runtime unchanged at 79b98a6. Older checkpoints below describe their own releases.
+> **Development · 26 December 2026 · .88 · B1 command integration · field comparison pending.** [Current status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [TODO](TODO_v0.2.md) · [Disposition register](docs/development/cae-transition/dispositions.csv) · [Version history](docs/development/cae-transition/HISTORY.md). The .88 reference is 79b98a6. See [QA-0058](docs/development/cae-transition/QA-0058.md) for the paired test. Older checkpoints below describe their own releases.
 
 **Persistent local archive of ChatGPT conversations, file libraries, projects and settings, with opt-in background monitoring.**
 

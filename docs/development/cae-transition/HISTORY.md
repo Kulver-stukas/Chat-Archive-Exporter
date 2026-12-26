@@ -1,6 +1,6 @@
 # CAE · Version history and open work
 
-26 December 2026 · A.4 · History through .88 · [Current status](STATUS.md) · [Current TODO](../../../TODO_v0.2.md) · [Current roadmap](../0.2.2-architecture-completion-roadmap.md)
+26 December 2026 · B.1 · History through .88 and transition · [Current status](STATUS.md) · [Current TODO](../../../TODO_v0.2.md) · [Current roadmap](../0.2.2-architecture-completion-roadmap.md)
 
 Use this index to find a previous decision or a test. T identifies a backlog section and R a roadmap section. Ranges refer to the exact files at Git revision `309768836edef942b8c4cb657e490a522ba821a3` before consolidation. The two histories overlap and contain superseded schedules. An unchecked historical task is neither a current commitment nor evidence of failure. A summary describes its cited period. See [provider evidence](a3/evidence.csv) for scope and [retirement checks](retirement.csv) for protected behavior.
 
@@ -11,7 +11,8 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 | A.1 · d2b31af | 37 groups, 46 declarations, 250 native suites passed on the reference | Field limits remain attached to each build |
 | A.2 · 21784f0 | Handler and dependency map, popup and holder controls | #48 packaging and #81 physical access |
 | A.3 · 3097688 | 31 evidence records, 78 local suites and configuration and batch probes | #54 typed field coverage and #78 partial originals |
-| A.4 · this revision | 37 dispositions, 12 retirement candidates, four shared dependencies and 48 selected suites | #79 B1 next. No runtime deletion or field approval |
+| A.4 · 7a7251a | 37 dispositions, 12 retirement candidates, four shared dependencies and 48 selected suites | #79 implementation follows. No runtime deletion or field approval |
+| B.1 · c37410c | Shared manual admission and job control. Pinned Claude snapshot admission. Matched two synthetic ZIPs against .88. | #79 QA-0058 on native folders. B2 policy follows. #26 retains C1 writer replacement. |
 
 ## Earlier records
 

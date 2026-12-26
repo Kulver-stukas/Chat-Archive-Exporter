@@ -1,6 +1,41 @@
-# Stage A · Evidence and limits
+# CAE · Evidence and limits
 
-[Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md)
+[Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
+
+## B.1 · Current and Chats · 26 December 2026
+
+**Implementation** c37410c9d7795cd1f8c43679fed4832b4fc9ed4e on A.4 at 7a7251a. Frozen .88 runtime 79b98a6. The B1 fixture records eight changed runtime files and one addition. Manifest, permissions, provider adapters, worker entry, queue formats, writer and output formatter are unchanged. The old .88 hash chain is checked through the new delta. Earlier source line numbers in the inventory still refer to 79b98a6.
+
+**Mechanism.** ChatGPT `exportChats`, shared-shell `submitDownload` and snapshot `submit` for Current and selected chats call `CAEManualCommands.submit`. The caller takes a synchronous copy of the intent before provider or storage awaits. The controller checks scope and view generation after each step. Storage receives a verification and pin request only for saved input or Vault output. The view supplies the user-gesture function. A partial download keeps the selected projection. A full save ignores download filters and can carry the selected leaf. The worker owns the accepted job and terminal state. UI cancel and retry refer to the job ID. Snapshot retry maps to the existing resume command.
+
+**One difference under a race.** In .88 the shared snapshot view checked its folder before dispatch, then the worker independently looked up the registration. Between those steps an alternate root could become the accepted target. Ordinary Current and selected saves now stage an original handle under a random temporary key. The worker checks physical identity after provider verification and binds the verified directory under its own job ID. The view releases the temporary key after dispatch settles. A missing or foreign handle prevents admission. This is a code-level finding with an injected regression test. No production incident is inferred. A hard exit before cleanup may leave an unused transient entry. No job resumes from such an entry. Existing callers without the intent remain under R03 and R12. Do not remove the durable pins.
+
+### Controls and remaining checks
+
+Rows refer to the [A.4 dispositions](dispositions.csv) and [source ledger](a3/evidence.csv). Names denote Node suites under tests unless otherwise stated. All named local controls passed. The last column remains **open**. No writer or recovery path was replaced.
+
+| Group and earlier evidence | Existing control | B1 control or retained responsibility | QA-0058 |
+|---|---|---|---|
+| UI-01 · X1 | provider-navigation, rev121322-common-ui | Keep navigation intent and provider activation separate. All three packaged pages loaded the shared controller. | 01 real action and workspace switch |
+| UI-03 · B4 S7 | worker-tab-recovery | Existing sender, tab and reinjection checks plus b1-manual-commands late account, tab, provider and epoch refusal | 01, 09 delayed replies |
+| CUR-01 · X1 S6 | current-conversation, provider-current-ui | Preserve existing preview timer, lease and page disposal separately from accepted work | 02 live streaming and close |
+| CUR-02 · S6 G1 C4 | manual-selection-jobs, manual-selection-output | b1-manual-commands freezes message IDs before awaits and rejects a changed branch. Worker still validates the capture. | 03 changed selection and file-only |
+| CUR-03 · P1 X1 | manual-download, manual-user-canceled-save | Download admits without storage. Panel callback to worker restart keeps a single pending delivery until browser event. | 03–05 real handoff |
+| CUR-04 · S6 B5 | current-vault-guard | Full path drops download filters. Existing partial overwrite guard stays. | 06 read back complete path and repeat |
+| BAT-01 · C2 L2 S4 | selected-projects, rev105-local-export | Same eligibility function for both shells. Keep list and search views. Local evidence stays scoped, pending R11. | 04, 07 actual filters and unavailable copies |
+| BAT-02 · P1 C4 | manual-selection-output, rev105-local-export | b1-manual-commands requires a bound read for mixed input. Claude download 30 admitted, 31 rejected. Two paired ZIPs below. | 04, 07, 10 real accounts |
+| BAT-03 · B3 B4 | rev12124-writer-admission | Freeze selected order, ID and supplied revision. workspace-snapshot refuses a different physical folder and accepts the original. Worker retains per-item outcomes. | 08, 09 partial batch and retry |
+| JOB-01 · B3 S7 | manual-recovery, manual-cancel-safety | b1-manual-commands routes retry by accepted job type. Existing checkpoints and provider/account checks survive restart. | 05, 08, 09 interruption after accept |
+| ACC-01 · B4 B2 | common-vault-access | Gesture precedes asynchronous checks. Denial stops admission. Swapped handles fail. A detached download needs no grant. | 06, 07, 09 native grant and recovery |
+
+### Results and reproduction
+
+- GitHub Actions 51972069553 passed all 251 Node suites, syntax checks and package checks at c37410c. Development has 218 files and Store-format has 183. Each has 152 runtime references. Both ran in Chromium as unpacked MV3 extensions. The service worker and panel started. The packaged popup document, options and panel exercised both providers with synthetic ports. This checks the page script, not the toolbar gesture. The skipped .57-specific upgrade scenario is unrelated to .88.
+- Browser workflow 51972069610 passed. The existing browser tests use fixture provider data and isolated storage. The physical Windows folder and live provider results remain unqualified.
+- Local paired comparison called the actual ChatGPT and Claude batch UI functions from the .88 and B1 sources, with deterministic two-chat fixtures, the manual engine and offscreen ZIP formatter. No bound handle, root writes or live network. On each provider the two Markdown entries and export-report.json matched by path and SHA-256 across builds. Two prepared, zero failed per provider. Completeness remained unknown for both fixture chats. Browser status was download_pending. A separate simulated terminal event tested completion. Cross-provider negative control detected two changed entries. Same-file input was refused.
+- Reproduce with `python3 tools/run_regression.py --timeout 240`, then the two package scripts and `python3 tools/verify_package.py --smoke development.zip store.zip` with Playwright Chromium installed. The local handoff includes the two-checkout probe. For native exports, `python3 tools/compare_manual_zip.py A.zip B.zip` checks case 04 without printing names or content. Examine semantic differences locally.
+
+**Next.** #79 owns the live comparison. #53 and #52 own B2 policy and status. Keep the R03/R11 dependencies until C1 and verify typed publication, interruption recovery and original-folder identity under #26. No field PASS for #81 follows from B1.
 
 ## A.4 · Review and reproducibility
 
