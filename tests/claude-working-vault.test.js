@@ -56,6 +56,13 @@ global.fetch=async(url,options)=>{
  const put=x=>W.append(p,id,{revision:snap.revision,...x.item,resourceId:x.resource.id},r=>api.resourceRead(r,scope),async()=>{});
  versionMismatch=true;await assert.rejects(put(snap.resources[0]),/version/);assert.equal(sourceCalls,0);
  versionMismatch=false;
+ const versioned=snap.resources.find(x=>x.resource.representation==='compiled_html');
+ for(const change of [{version:'latest'},{observationId:'another'},{fileId:'another'},{version:null}]){
+  await assert.rejects(W.append(p,id,{revision:snap.revision,...versioned.item,resourceId:versioned.resource.id},
+   r=>({id:r.id,representation:r.representation,fileId:r.fileId,observationId:r.observationId,
+    version:r.version,mime:'text/html',base64:'YQ==',bytes:1,...change}),async()=>{}),/Exact publication/);
+ }
+ assert.equal((await p.enumerate('cae.storage.binary')).length,0);
  const interrupted={...p,publish:async(record,options)=>{
   if(record.artifact.identity.kind==='cae.storage.placement')throw Error('interrupted');
   return p.publish(record,options);

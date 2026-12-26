@@ -238,7 +238,16 @@ function liveModel(snapshot,account){
     if(p.workspace_id&&p.workspace_id!==account)throw Error('Project scope changed.');
     return {id:p.id,name:p.name,doc:projectModel(projectRecord(p,null),account)};
   });
-  return {projects,accountDoc:snapshot.personalization?accountModel(accountRecord(snapshot.personalization,null),account):null,
+  const identityEvidence=[];
+  for(const row of snapshot.projects||[]){
+    const p=meta.normalizeProject(row);
+    if(!p?.id)continue;
+    for(const x of p.files||[]){
+      if(x.project_save?.project_id&&x.project_save.project_id!==p.id)throw Error('Project source scope changed.');
+      identityEvidence.push(JSON.stringify(['source',p.id,x.file_id,x.id,x.name,x.size_bytes]));
+    }
+  }
+  return {projects,identityEvidence:identityEvidence.sort(),accountDoc:snapshot.personalization?accountModel(accountRecord(snapshot.personalization,null),account):null,
    workspaceDoc:workspaceModel(raw,account,projects),schedulesDoc:schedulesModel(raw,account)};
 }
 const api={providerId,liveModel,accountKeys,sanitizeAccount,accountRecord,parseAccount,mergeAccount,accountModel,renderAccount,projectRecord,parseProject,mergeProject,projectModel,renderProjectRecord,workspaceModel,schedulesModel,sourceSummary};

@@ -318,7 +318,7 @@ function target(row,item,ctx,registry){
 }
 function freshChat(item,chat,ctx,exportedAt){
   const j={mode:'current',display:ctx.display,prefix:ctx.prefix,projects:[...(ctx.projects||[])],projectIds:[],container_registry:ctx.registry||[]};
-  const projected=root.ChatArchiveJobProfile.manualChat(j,item,chat);
+  const projected=root.CAEArchiveStoragePort.manualProjection(root.ChatArchiveJobProfile,j,item,chat);
   const {out}=projected;
   const text=root.ChatArchiveNormalize.renderMarkdown({...chat,projectId:out.projectId,archived:out.archived},
     {workspace:ctx.display,project:out.project,gptId:out.gptId,gptName:out.gptName,...(exportedAt?{exportedAt}:{})});

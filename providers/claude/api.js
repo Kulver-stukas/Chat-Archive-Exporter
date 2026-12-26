@@ -201,7 +201,8 @@
     fail('Output placement changed.','ATTACHMENT_CHANGED');
    mime=match.mime;data=await binary(base+'/conversations/'+c.id+'/wiggle/download-file?path='+encodeURIComponent(path),match.size,mime);
   }
-  return {id:item.id,representation:item.representation,mime,bytes:data.length,base64:encode(data)};
+  return {id:item.id,representation:item.representation,mime,bytes:data.length,base64:encode(data),
+   ...(item.representation==='compiled_html'?{fileId:item.fileId,version:item.version,observationId:item.observationId}:{})};
  }
  async function resourceRead(item,expected){return checked(expected,async s=>{const base=pathFor(s.organizationId),fid=item?.fileId;if(['compiled_html','observed_output'].includes(item?.representation))return lateRead(item,s,base);if(!uuid(fid))fail('Invalid file identity.','INVALID_RESPONSE');let bytes,mime,representation;
   if(item.id==='file:'+fid||item.id==='attachment-text:'+fid){const place=item.placements?.find(x=>uuid(x.chatId)&&uuid(x.messageId)&&(!item.occurrence||x.chatId===item.occurrence.conversationId&&x.messageId===item.occurrence.messageId));if(!place)fail('Attachment placement unavailable.','INVALID_RESPONSE');const raw=await get(detailPath(base,place.chatId));if(raw?.uuid!==place.chatId||raw.is_temporary!==false)fail('Conversation identity changed.','INVALID_RESPONSE');const c=N.conversation(raw,place.chatId,s.organizationId);

@@ -225,6 +225,26 @@ def smoke(archive, prefix, manifest):
                 }""")
                 assert edits == [[30, ['probe'], 'POLICY_CHANGED']]*2, edits
                 print('PASS B2 panel to worker policy concurrency and stale conflict for both providers', flush=True)
+                observations = page.evaluate("""async () => {
+                    const history=[];
+                    for(const provider of ['chatgpt','claude']){
+                        const account=provider==='chatgpt'?'test-b3':
+                         'aaaaaaaa-1111-4222-8333-000000000001_aaaaaaaa-1111-4222-8333-000000000002';
+                        const row={id:'asset',fileId:'old',kind:'file',name:'same.pdf',
+                          representation:'original',requestable:true,archiveStatus:'indexed'};
+                        const [item]=CAEResourceCatalog.inventory(provider,account,[row],[{...row,fileId:'new'}],[],true);
+                        const {progress}=await chrome.runtime.sendMessage({type:'CAE_WORKING_BATCH_STATUS',provider,account});
+                        const writer=CAEProviderJobProfiles[provider].writer();
+                        history.push([item.identityConflict,item.requestable,item.archiveStatus,progress.state,
+                            writer.storage.providerId===provider,writer===CAEProviderJobProfiles[provider].writer()]);
+                    }
+                    let calls=0;
+                    await CAEConfigurationDocument.readChoice('saved',{saved:async()=>null,
+                        refresh:async()=>calls++,current:()=>true});
+                    return {history,calls};
+                }""")
+                assert observations == {'history': [[True, False, 'unverified', 'none', True, True]]*2, 'calls': 0}, observations
+                print('PASS B3 scoped writer, conflicting aliases, passive configuration and worker batch status', flush=True)
                 coverage = page.evaluate("""() => {
                     const S = globalThis.CAEStorageStatus, A = globalThis.CAEStatusContract;
                     const chat = {currency:'current', integrity:'verified', captureComplete:false,

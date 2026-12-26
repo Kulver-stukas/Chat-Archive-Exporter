@@ -19,31 +19,18 @@
   const containerSpecs=(...args)=>root.ChatArchiveStorageProfile.containerSpecs(...args);
   function addProject(j,id,name){if(!/^g-p-/.test(id||''))return;if(!j.projectIds.includes(id))j.projectIds.push(id);
     if(!j.projects.some(x=>x.id===id))j.projects.push({id,name:name||'Project_'+id.slice(-12)});}
-  async function planManualContext(j,{request,beforeRequest,note,register=async()=>{}}){
-    const P=root.ChatArchivePaths;
-    if(j.destination!=='vault')throw Error('Workspace snapshot is not part of conversation download.');
-    const fullConfiguration=j.mode==='configuration'||j.destination==='vault';
-    if(fullConfiguration||j.projectIds.length){
-      await beforeRequest('Reading current workspace configuration.');
-      j.context=await request('workspaceSnapshot',{projectIds:fullConfiguration?null:j.projectIds,
-        includePersonalization:fullConfiguration,includeConfiguration:fullConfiguration,
-        observedGpts:j.observedGpts});
-    }else j.context={captured_at:new Date().toISOString(),projects:[],projects_complete:true,personalization:null,
-      personalization_requested:false,selection:'selected_projects',gpts:j.observedGpts||[]};
-    j.context.gpts=[...new Map([...(j.observedGpts||[]),...(j.context.gpts||[])]
-      .filter(x=>P.isGPT(x?.id)).map(x=>[x.id,x])).values()];
-    for(const w of j.context.warnings||[])note(j,w,'warning');
-    const projects=(j.context.projects||[]).map(root.ChatArchiveMeta.normalizeProject);
-    const selectedProjects=new Set(j.projectIds);
-    for(const p of projects)addProject(j,p.id,p.name);
-    await register(projects,j.context.gpts);
-    if(j.mode==='configuration'){
-      // No conversation bodies or Source bytes: this is a metadata-only snapshot.
-      j.sourceJobs=[];return false;
+  function observeContext(snapshot,account,observedGpts){
+    const changed=()=>{throw Object.assign(Error('Workspace or project changed.'),{code:'WORKSPACE_CHANGED'});};
+    if(!snapshot||snapshot.active_scope?.account_id!=null&&snapshot.active_scope.account_id!==account)changed();
+    const projects=(snapshot.projects||[]).map(root.ChatArchiveMeta.normalizeProject),seen=new Set();
+    for(const p of projects){
+      if(!p.id||seen.has(p.id)||p.workspace_id&&p.workspace_id!==account)changed();
+      seen.add(p.id);
+      for(const file of p.files||[])if(file.project_save?.project_id&&file.project_save.project_id!==p.id)changed();
     }
-    j.sourceJobs=root.ChatArchiveSources.plan(projects.filter(p=>j.fullWorkspace||
-      selectedProjects.has(p.id)),layout(j));
-    return true;
+    const gpts=[...new Map([...(observedGpts||[]),...(snapshot.gpts||[])]
+      .filter(x=>root.ChatArchivePaths.isGPT(x?.id)).map(x=>[x.id,x])).values()];
+    return {context:{...snapshot,gpts},projects};
   }
   function captureManual(j,item,chat,exportedAt){
     const P=root.ChatArchivePaths;
@@ -57,18 +44,12 @@
       const info={workspace:j.display,project,gptId,gptName,exportedAt:record.core.document.exportedAt};
       return {out,record,info};
   }
-  // Only the v1 importer and previously accepted deliveries require ready text.
-  function manualChat(j,item,chat,exportedAt){
-    const {out,record,info}=captureManual(j,item,chat,exportedAt),path=layout(j).chatPath(out);
-    const text=root.CAECSDCore.projectArchive(record,root.ChatArchiveNormalize,'markdown',info).text;
-    return {out,path,text,record,info};
-  }
   const wire=Object.freeze({"status":"CAE_STATUS","list":"CAE_LIST","chat":"CAE_GET_CHAT","observation":"CAE_OBSERVE_CONVERSATION","workspaceSnapshot":"CAE_CONTEXT","backgroundPage":"CAE_BG_PAGE","conversationLifecycle":"CAE_CONVERSATION_LIFECYCLE","libraryInventory":"CAE_LIBRARY_INVENTORY","libraryPage":"CAE_LIBRARY_PAGE","sourceStart":"CAE_SOURCE_START","sourceRead":"CAE_SOURCE_READ","sourceClose":"CAE_SOURCE_CLOSE","attachmentStart":"CAE_ATTACHMENT_START","assetStart":"CAE_ASSET_START"});
   const descriptor=root.ChatArchiveProviders.legacy;
   function monitorItem(item){
     const iso=v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<8640000000000?new Date(v*1000).toISOString():v;
     return {...item,updated:iso(item.updated),created:iso(item.created),projectMembershipKnown:item.containerObserved===true};
   }
-  root.ChatArchiveJobProfile=Object.freeze({descriptor,monitorItem,exportResources:'stream',legacyVault:true,storage:()=>root.ChatArchiveStorageProfile,writer:()=>root.ChatArchiveVault,renderer:()=>root.ChatArchiveNormalize,networkState:()=>root.ChatArchiveSync?._state?.(),networkBusy:()=>root.ChatArchiveSync?.isRunning?.(),deferNetwork:t=>root.ChatArchiveSync?.deferNetwork?.(t),wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,containerSpecs,planManualContext,captureManual,manualChat});
+  root.ChatArchiveJobProfile=Object.freeze({descriptor,monitorItem,exportResources:'stream',legacyVault:true,storage:()=>root.ChatArchiveStorageProfile,writer:()=>root.ChatArchiveVault,renderer:()=>root.ChatArchiveNormalize,networkState:()=>root.ChatArchiveSync?._state?.(),networkBusy:()=>root.ChatArchiveSync?.isRunning?.(),deferNetwork:t=>root.ChatArchiveSync?.deferNetwork?.(t),wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,containerSpecs,observeContext,captureManual});
   root.CAEProviderJobProfiles ||= Object.create(null);root.CAEProviderJobProfiles[descriptor.id]=root.ChatArchiveJobProfile;
 })(globalThis);

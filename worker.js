@@ -11,7 +11,7 @@ const background=globalThis.CAEBackgroundHostFactory.create({registry:globalThis
  workingPorts:globalThis.CAEBackgroundServices.createWorkingPorts(),getTab:id=>chrome.tabs.get(id)});
 globalThis.CAEBackgroundHost=background;
 const journalMaintenance=globalThis.CAEJournalMaintenance.create({writers:()=>globalThis.ChatArchiveProviders.list().flatMap(d=>{const profile=globalThis.CAEProviderJobProfiles?.[d.id];if(typeof profile?.writer!=='function')return [];const writer=profile.writer();return writer&&typeof writer.journalAccounts==='function'&&typeof writer.compactJournal==='function'?[{provider:d.id,writer}]:[];}),storage:chrome.storage.local,alarms:chrome.alarms});
-const archiveJobs=globalThis.CAEArchiveJobs.create({registry:globalThis.ChatArchiveProviders,background,manual:globalThis.ChatArchiveManualJobs,library:globalThis.ChatArchiveLibraryJobs,snapshot:globalThis.CAEWorkspaceSnapshot,catalog:globalThis.CAECatalogJobs,trash:globalThis.ChatArchiveTrashJobs,store:globalThis.ChatArchiveManualStore,journal:journalMaintenance,onboarding:globalThis.ChatArchiveVaultOnboarding});
+const archiveJobs=globalThis.CAEArchiveJobs.create({provideWriter:(provider,account)=>globalThis.CAEVaultAccess.providerWriter(provider,account),registry:globalThis.ChatArchiveProviders,background,manual:globalThis.ChatArchiveManualJobs,library:globalThis.ChatArchiveLibraryJobs,snapshot:globalThis.CAEWorkspaceSnapshot,catalog:globalThis.CAECatalogJobs,trash:globalThis.ChatArchiveTrashJobs,store:globalThis.ChatArchiveManualStore,journal:journalMaintenance,onboarding:globalThis.ChatArchiveVaultOnboarding});
 globalThis.CAEArchiveJobHost=archiveJobs;
 const capabilityRuntime=globalThis.CAECapabilityRuntime.create({registry:globalThis.ChatArchiveProviders,background});
 const legacyBackground=globalThis.ChatArchiveProviders.legacy.id;
@@ -40,21 +40,23 @@ const admitVaultBinding=(fn)=>globalThis.CAEVaultAccess.bindingAdmission(fn);
 const bindingJobActions=new Set(['unpause','recoverCheckpoint','submit','enable','start','restore','hydrate','refreshOnce','submitArchive','monitor','resume','retry','apply']);
 const bindingWires=new Set(['CAE_TRASH_SUBMIT','CAE_SYNC_ENABLE','CAE_SYNC_RECOVER_CHECKPOINT','CAE_MANUAL_QUICK','CAE_MANUAL_SUBMIT','CAE_MANUAL_RETRY','CAE_MANUAL_WAKE','CAE_BACKGROUND_ENABLE','CAE_SNAPSHOT_SUBMIT','CAE_SNAPSHOT_RESUME','CAE_LIBRARY_JOB_START','CAE_LIBRARY_JOB_RESTORE','CAE_LIBRARY_JOB_LOAD_VAULT','CAE_LIBRARY_JOB_REFRESH_ONCE','CAE_LIBRARY_JOB_MONITOR','CAE_LIBRARY_JOB_RESUME','CAE_LIBRARY_JOB_ARCHIVE']);
 const rootBridgeReason=e=>globalThis.ChatArchiveJobTransport?.bridgeReason?.(e?.bridgeReason)??null;
-let batchService;
-const workingBatches=()=>batchService??=globalThis.CAEWorkingVault.createBatches(globalThis.CAEWorkingVault.run,chrome.storage.session,
- handle=>globalThis.ChatArchiveManualStore.clearPayload(handle));
+let workingService;
+const workingCommands=()=>workingService??=globalThis.CAEWorkingVault.createController({
+ execute:globalThis.CAEWorkingVault.run,session:chrome.storage.session,
+ clear:handle=>globalThis.ChatArchiveManualStore.clearPayload(handle)
+});
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const context=caeMessageContext(sender);
   if(!context||message?.target)return false;
   if(message?.type==='CAE_WORKING_BATCH_STATUS'){
     if(context!=='ui')return false;
-    workingBatches().status(message).then(progress=>sendResponse({progress}),()=>sendResponse({progress:{state:'unavailable'}}));
+    workingCommands().status(message).then(progress=>sendResponse({progress}),()=>sendResponse({progress:{state:'unavailable'}}));
     return true;
   }
   if(message?.type==='CAE_WORKING_VAULT'){
     if(context!=='ui')return false;
     const o=message.options;
-    const task=['uploads','versions'].includes(o?.action)?workingBatches().submit(o):globalThis.CAEWorkingVault.run(o);
+    const task=workingCommands().submit(o);
     task.then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:e.message,code:e.code}));
     return true;
   }

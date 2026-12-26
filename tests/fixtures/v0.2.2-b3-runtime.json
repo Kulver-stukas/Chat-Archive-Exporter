@@ -1,0 +1,78 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/archive-jobs.js": {
+      "b2": "5a2cde2eba55fd17d22c0fa5415665b4c0b0beaf27dff368980015d231af64e5",
+      "candidate": "eab112a4b47bf91e5d6c78fc74df9e2ffd5216db603db3b0d79ab72e6bc1947c"
+    },
+    "lib/archive-storage-port.js": {
+      "b2": "8e397275699d5516fe843effb9231e795744dff5e7f4bc5ede89d8797fd85711",
+      "candidate": "469206bec2d5aa9c0bd4adbb2ee3d8568cdc9a12c611f985d5a8e84a3c00a5cc"
+    },
+    "lib/configuration-document.js": {
+      "b2": "54bedfaab2b44bb9d8d65789ae7cd5ad2a4d6883a1fa2ead3d331a517bf40742",
+      "candidate": "ef7df7449a6e80f8e878995e1be22854edfadb2b8fb4c659a4827e0f2eb38fcd"
+    },
+    "lib/configuration-reader.js": {
+      "b2": "ca9ce079714e274ddd1dda39aa50d77494b8902e8533bbe4da9044b6445f160b",
+      "candidate": "f5ffd981ab1c81e6a387f854db112436eef73c00226c8c4fd3d0cc212e2dbf11"
+    },
+    "lib/manual-jobs.js": {
+      "b2": "24d3f3fee2f8ef38b2b39ece9f63dc635051afc726d2b256031e2d376c8fcaf1",
+      "candidate": "730cee7c9c05ffcdefb579e268e19b4e408e8963551d3c2f1081eebbd61b971f"
+    },
+    "lib/resource-catalog.js": {
+      "b2": "b5e29de0ff1efa581450fd4386f9d949ff72f7fe2a76cbe5bed99699068d1422",
+      "candidate": "c3535a243132494d4c37a0ec092bf4857555886cac65fd7b3753da0356201a0d"
+    },
+    "lib/vault-access.js": {
+      "b2": "38aec60b1370d21e7ce2177dcdd56b3c3fadd1d77ee9371f84e2e222b9d1906a",
+      "candidate": "81a7381cf2e938bbcb8c3321ec17e2caed56d786bd228c57b7695810a532556d"
+    },
+    "lib/vault.js": {
+      "b2": "a53952491e4e7b041078d1383665765aba968b5a801225933e9410d4d57a6cf7",
+      "candidate": "91c2c453513fd2a4018d60147996ecf6f211837879117d36776d3508a41ae8a9"
+    },
+    "lib/working-vault.js": {
+      "b2": "638c49ab8905badb2a057f85ddeab7f62e1782d1998b362ebc52206c7295f3ba",
+      "candidate": "7d662ae6dc751b9fac1747a232c48742813375ad2be0e7a520b177d0091efdab"
+    },
+    "lib/workspace-snapshot.js": {
+      "b2": "d20dca3797009834ef2643741fb66fff1b9b283bf25cff7b64fa3b8f14fb3916",
+      "candidate": "0bdaccec575b2df304427254b5abdf40c621addfbc5c69fc70933b75753bf2bb"
+    },
+    "providers/chatgpt/configuration-profile.js": {
+      "b2": "34be1475ebdf26d567cba59288d7a6af00937610fd424a2b29030ee8ee78fe83",
+      "candidate": "0e8b93a547b532c9ad38ff2e10f03a644e3c05082a1f348a1fdc70140c0dfd1d"
+    },
+    "providers/chatgpt/job-profile.js": {
+      "b2": "3312f4e6bfc563a7783f6a4f1847ad531708e2dc74711efc40bd8ac60e753533",
+      "candidate": "7e68141a46a52918e2b712548167cb46d4daa22df2172a5a778a51c81b556926"
+    },
+    "providers/chatgpt/legacy-v1.js": {
+      "b2": "0e8a082d3eb2a340e18f91e5253665fc045a94b40d0cd62dc847d822b32b9ae2",
+      "candidate": "378e35cd4852bb5df3794293fa84de54bbfbbd1c2e2a102163babb7495eb1ff8"
+    },
+    "providers/claude/api.js": {
+      "b2": "b85ed79f55858b1f90ade0993573b202aa7debfd54a88b6acc857e3a1b49f204",
+      "candidate": "91d284f1b95e8edcfc6c563242b3cbbb081f0212f8ba991545bc46f2543cad63"
+    },
+    "providers/claude/configuration-profile.js": {
+      "b2": "b0d237ddb72d1abb2ac88c0bf04dc07a2d2e5e26b2e3454902e36261745762b9",
+      "candidate": "ea1ca3983c720187eb997f2c93523265aca20e675973e7927afdd8e5334ae261"
+    },
+    "providers/claude/storage-profile.js": {
+      "b2": "c4bc57ec2b582424f169ecb659807af5b78f608e7136fdd73d6f8d306a551a56",
+      "candidate": "f15611aa08b5cf5b40887570812910211821752e5a76c5d886577c3b8c9f705e"
+    },
+    "ui/provider-shell.js": {
+      "b2": "235b8fbf1487830281798407ed6d43fe03b37985cc60bd1cf78eef0ec6e93d6b",
+      "candidate": "ef3b5954452a54cdd6cac58593172e80c08ac0c65382d9ec78d629026cddb334"
+    },
+    "worker.js": {
+      "b2": "e551ca68cc0e898fb06ad15a724b54970fffcd363c505bd5c1413b80363c204e",
+      "candidate": "f0acaf952e2114f2bb3210c224ecd9e5ca5d8d86fcd0395dbf9140de4a507287"
+    }
+  }
+}
