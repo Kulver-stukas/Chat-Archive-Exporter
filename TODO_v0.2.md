@@ -1,5 +1,37 @@
 # v0.2 engineering backlog
 
+## Active backlog · 26 December 2026 · #71
+
+[Current status](docs/development/cae-transition/STATUS.md) · [Decision log](docs/development/cae-transition/DECISIONS.md) · [Inventory](docs/development/cae-transition/INVENTORY.md) · [Evidence](docs/development/cae-transition/EVIDENCE.md) · [Plan](docs/development/0.2.2-architecture-completion-roadmap.md)
+
+### A · Inventory .88 · #80 active
+
+- [x] A.1 Establish 79b98a6 as the runtime baseline. Retain the two Standalone branches for evidence. Publish the decision log, initial functional register, control scan and provider declarations. Record 250/250 native suites and field limits.
+- [ ] A.2 Trace each family to its real handlers in panel, popup, options, widget, provider shell and worker. Include generated actions, alarms, passive events, failure and cancellation. Cover manual ZIP without a Vault and the independent native access regression #81.
+- [ ] A.3 Compare declared coverage with observed provider behavior. Confirm original bytes, configuration, late artifacts, access, exclusion and recovery cases. Preserve closed-defect evidence and list gaps without repeating unrelated QA.
+- [ ] A.4 Review every disposition, mark unresolved dependencies and publish a reviewed B extraction and C retirement plan. Update #80 before changing stages.
+
+### B · Existing behavior only · #79 #47 #46
+
+- [ ] Extract command and outcome contracts, browser gestures, provider observations and application control. Demonstrate substitutions and equivalent behavior.
+- [ ] Document every inseparable path with its callers, reason, owner, C replacement, regression and deletion check. Mark RETIRE IN C. Do not add functionality.
+
+### C · Full switch and final cleanup · #26 #53 #54 #71 #78 #81
+
+- [ ] Route normal manual and background operations to CSD/v3, including originals, links, project context, configuration, policy, recovery and maintenance. No parallel v3 UI.
+- [ ] Prove unattended native writes, independent download, permission recovery, eligible new discovery, fresh-root rebuild, cold restart and replica conflict handling in test environments.
+- [ ] Retire v2-specific runtime dependencies, jobs, dual indexes, fallback and redundant controls. Inspect actual package and registries. This completes C.
+
+### After C
+
+- [ ] Resume read-only projections #77 and UI improvements #41 #45 #46 #52. Keep #56 and #72 optional and outside the runtime. Do not schedule a release from this checklist alone.
+
+For every increment update the status, decisions, plan, backlog, issues, tests and local handoff.
+
+## Historical backlog
+
+The following entries retain evidence. Old build assignments, unchecked release gates and prior phase names do not override the active list. QA-0055 results are summarized in the evidence register.
+
 ## 0.2.2.88 · rev.12.25 · Monitored revision confirmation
 
 QA-0054A on .87, Chrome ChatGPT only. E0, A1 and A5 passed. A2–A4 failed to publish A. Unchanged B and absent C during a failed capture do not establish a successful policy check. The status samples do not measure the actual timestamp delta. Start worked after reconnect. No foreign-root write was observed.

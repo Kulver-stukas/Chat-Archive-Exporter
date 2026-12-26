@@ -1,0 +1,45 @@
+# CAE · Transition decisions
+
+Accepted 26 December 2026 · [Current work](STATUS.md) · [Plan](../0.2.2-architecture-completion-roadmap.md) · [Backlog](../../../TODO_v0.2.md)
+
+## D01 · Development line and scope
+
+Develop on `dev/v0.2.2-rev9-capability-contract` from **0.2.2.88** at `79b98a6d05369aed944b1f0388788536b626a3b1`. Keep that commit immutable for comparison. Retain the Standalone experiments on their branches at cc4260b and b5bf764. Reuse proven components and tests selectively. Neither experiment defines the minimum product. Pause the proposed rev.3 and the screen-based build schedule. No new build number, automatic downgrade, Store submission or extension replacement follows from this decision.
+
+The 24 December plan expected working integration before removal of v2. The 25 December plan made a small Current-only composition acceptable for the first experiment. Its test results stand within that scope. The product criterion is now preservation of complete user operations. This decision supersedes delivery sequences in both sets of documents, including separate Standalone acceptance and mandatory legacy import.
+
+## D02 · Stage A is active
+
+Inventory existing behavior, conditions, provider differences and dependencies. Include incomplete paths and resolved defects together with the tests that preserve the fix. Classify product capability, experimental path, regression and new request separately. Start with [the register](INVENTORY.md). A declaration, a button, a loaded script and a successful disk check establish different facts.
+
+## D03 · Stage B changes responsibility only
+
+No features, redesign, provider expansion, new storage modes or v2 improvements. Preserve .88 commands, output, selection and restrictions. UI components submit commands and render structured results. Browser adapters perform browser actions that require a gesture. Application controllers validate scope, policy and transitions and own job lifetimes. Provider adapters expose API observations and capabilities. They do not decide what to schedule, write or display. Local state and access remain scoped to the verified provider, account, workspace and root. Text and localization must not decide control flow.
+
+Use existing components through contracts. Demonstrate the same caller with a substituted provider or storage port. Download must work without a writable Vault. A partial export cannot silently replace a complete archive. Keep explicit manual action separate from future automatic eligibility.
+
+Where extracting a path would require reimplementing v2, mark it **RETIRE IN C** in the register and at its source when B touches it. Give the entry point, callers, dependency, failed or impractical extraction, responsible module, replacement, preserved behavior, regression test and deletion check. Leave the existing route usable until replaced. No second long-lived control path.
+
+## D04 · Stage C switches all archive operations to CSD/v3
+
+Switch ordinary operations to a fully functional CSD/Working Vault v3 runtime. Use the existing user commands for connection, Current, Chats, file operations, projects, configuration, background tasks, recovery and maintenance. No dual writing, parallel v3 controls, selectable v2 backend or fallback. Do not require indexed v2 for new capture. Share capture and publication semantics for equivalent selections. Browser download remains independent.
+
+Protect current capabilities including original bytes and relationships, exclusions, revision history, scoped claims, retry deadlines, change observation, cooldown and recovery. Reconcile accepted work against its original physical root. Never silently retarget it. Distinguish an accepted job, a verified receipt and a browser download handoff. Keep account/project Memory, credentials and private tool traces outside collection.
+
+Prove fresh-root population by background archiving from the providers. Use a known eligible inventory and compare independent readback of identities, revisions, relevant bytes and links. Verify exclusions and an unchanged cycle. Track unavailable or changed upstream objects separately. A new scan cannot reproduce provider-deleted data, unique local edits or all historic versions. For the test transition there is no dependency on retaining a working v2 or migrating its data. This decision does not authorize deletion of unrelated archives.
+
+The former D is the **exit of C**. Remove active v2 registrations, compatibility jobs, dual indexes, legacy-only commands, duplicate test controls and stale package dependencies. Check registered commands, import graph, startup, alarms and actual ZIP. Prove zero v2 writes, fresh installation and an existing test profile without automatic legacy attachment. Keep optional legacy research outside the normal build. No separate Standalone release gate.
+
+## D05 · Test authority and evidence
+
+Use dedicated test accounts, browser profiles and directories. Create and edit test chats, add and remove test attachments, archive, delete, restore, disconnect, interrupt writes and rebuild disposable test roots when the scenario requires it. Do not impose a blanket read-only rule or require repeated approval for routine fixture changes within that scope. Keep unrelated production accounts, real archives and unscoped deletion outside tests. Retain anonymized counts, operation outcomes and checksums where useful. Do not publish conversations, identifiers, absolute user paths, cookies or raw traces.
+
+Reuse earlier QA, RES, HUM and regression evidence. Request live work for a specific unresolved condition with an observable result. A simulated directory or OPFS cannot qualify native folder grants. Do not infer background readiness from worker status alone. Preserve evidence of failures and blocked cases.
+
+## D06 · After C
+
+Resume Readable Vault as a separately regenerable, optional read-only Markdown/HTML projection of canonical records. Preserve its present code, cases and requirements in A–C. Defer new projection and visual work until C passes. Apply the agreed UX direction to stable controllers, retaining selection and accessible actions. Review compact lists, Current, Chats, Library, Configuration, Monitor, Widget, Settings, Tools, Trash, languages, keyboard and scaling. No duplicate v3 workflow. Independent legacy recovery #72 is an optional later decision for demonstrated gaps.
+
+## D07 · Publication at every step
+
+Each increment includes a local deliverable and a repository update. Update STATUS, the rolling decision log, roadmap, TODO, affected issues, evidence, open risks and the next action together. Record the source commit, test method, coverage limits and who owns each follow-up. Preserve earlier reasoning and explicitly mark superseded plans. The handoff includes a commit identifier, an issue snapshot and checksums. Do not advance stages merely because a branch, package or screen exists.

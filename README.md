@@ -1,5 +1,7 @@
 # Chat Archive Exporter (CAE)
 
+> **Development · 26 December 2026 · Stage A in progress.** [Current status](docs/development/cae-transition/STATUS.md) · [Accepted strategy](docs/development/cae-transition/DECISIONS.md) · [Inventory](docs/development/cae-transition/INVENTORY.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [TODO](TODO_v0.2.md). Active work #80 under #71, regression #81. Continue from .88 at 79b98a6. The 1.2 experiments remain available for comparison. Older checkpoints and version plans below are historical.
+
 **Persistent local archive of ChatGPT conversations, file libraries, projects and settings, with opt-in background monitoring.**
 
 CAE is an independent, Markdown-first Chrome/Edge Manifest V3 extension. Keep your archive in a folder you choose (including an Obsidian Vault), rather than in a developer-operated cloud library. The published extension supports ChatGPT. This development branch includes Claude for engineering and QA; Gemini and Grok research prototypes are not public support claims.
