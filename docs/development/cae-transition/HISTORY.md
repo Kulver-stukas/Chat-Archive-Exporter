@@ -1,6 +1,6 @@
 # CAE · Version history and open work
 
-26 December 2026 · B.2 · History through .88 and transition · [Current status](STATUS.md) · [Current TODO](../../../TODO_v0.2.md) · [Current roadmap](../0.2.2-architecture-completion-roadmap.md)
+27 December 2026 · B.3 · History through .88 and transition · [Current status](STATUS.md) · [Current TODO](../../../TODO_v0.2.md) · [Current roadmap](../0.2.2-architecture-completion-roadmap.md)
 
 Use this index to find a previous decision or a test. T identifies a backlog section and R a roadmap section. Ranges refer to the exact files at Git revision `309768836edef942b8c4cb657e490a522ba821a3` before consolidation. The two histories overlap and contain superseded schedules. An unchecked historical task is neither a current commitment nor evidence of failure. A summary describes its cited period. See [provider evidence](a3/evidence.csv) for scope and [retirement checks](retirement.csv) for protected behavior.
 
@@ -14,6 +14,7 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 | A.4 · 7a7251a | 37 dispositions, 12 retirement candidates, four shared dependencies and 48 selected suites | #79 implementation follows. No runtime deletion or field approval |
 | B.1 · c37410c | Shared manual admission and job control. Pinned Claude snapshot admission. Matched two synthetic ZIPs against .88. | QA-0058 had 24 PASS, 14 BLOCKED. #79 and #26 retain access and recovery checks. |
 | B.2 · 59ef84c | Conditional policy edits, shared lifecycle dispatch, scoped status and widget actions. Eight groups reviewed. | QA-0059 on native folders. #81 remains open. B3 isolates provider observations. |
+| B.3 · f598608 · 27 Dec | Nine assignments. Three previously missed changes now save a revision. Six upload observations reproduced. Common writer factory and scoped placement controller. | #54 source contents and Skill reconstruction, #78 live originals, #47 B4. QA-0059 remains on B2. |
 
 ## Earlier records
 

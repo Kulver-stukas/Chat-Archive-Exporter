@@ -2,6 +2,49 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## B.3 · Provider observations and storage · 27 December 2026
+
+Runtime f598608cb9c733ae30c00c201f7c1435b2f61983 on 2989525. The [reviewed runtime delta](../../../tests/fixtures/v0.2.2-b3-runtime.json) covers 18 files. No manifest, permission, provider list, lock format or UI feature change. The [QA-0059 protocol](QA-0059.md) and the original three field builds remain unchanged. No field evidence for B3 is claimed.
+
+### Results against the inventory
+
+The first control in each row comes from the [frozen register](dispositions.csv). Test names below refer to Node suites. The field and retirement checks remain open.
+
+| Group | Prior control | B3 implementation and result | Remaining proof |
+|---|---|---|---|
+| CUR-05 | rev12112-capture-fidelity | Keep provider decoding and CSD observations. The shared archive port projects compatibility Markdown using the supplied renderer. Manual jobs and the v1 importer call it. Fidelity and manual-worker-routes passed. | C1 compare selected path, image-only content, DIL and summaries across live downloads and cold reads. Keep private context and siblings out. |
+| ACC-03 | writer-claim-recovery | Common Vault constructs and caches the registered Claude writer. UI job commands resolve an injected writer after scope checks. The B3 test also substitutes the writer for both providers. A foreign account fails before injection, a different writer identity fails before mutation, and a verified pause reaches only the intended writer. rev12124-writer-admission and b3-boundaries passed. | R03/R08. Keep root checks, physical exclusion, journal and stale claims through native recovery. Registration alone confers no grant. |
+| LIB-01 | library-links-provenance | Catalog separates local status from provider rows. Equal names with different IDs stay separate. Conflicting aliases are unverified and unavailable for transfer. b3-boundaries and shared-archive-ui passed. | R06. Provider, chat, project, Space and Library membership still need independent live and offline verification. |
+| LIB-02 | library-job-recovery | Snapshot admission checks all selected rows. The catalog checks response identity, size and representation. The short commit guard rechecks current inventory before placement. Existing transfer budget, local edit checks and receipt recovery remain. source-transfer and vault-source-recovery passed. | R06/R12. Preserve earlier originals through interruption. Verify generated images separately from uploads. No v2 layout replacement. |
+| LIB-03 | claude-working-vault | The provider checks the requested Frame in history and the fetched version. Before a new binary is published, append now verifies returned version, file ID, occurrence and type. The extended test rejected four mismatches with no orphan bytes and accepted direct and inherited reads. | C3. A missing exact publication stays unavailable. Verify live mutable outputs and two revisions across a rename. |
+| CFG-01 | configuration-inventory | Separate saved and live readers. The saved-only branch has no API fallback. Late responses are discarded. Model validation precedes UI replacement. b3-boundaries, configuration-reader-rc4 and configuration-scope-switch passed. | R07/R11. Compare ordinary offline view, history selection and copies across providers. A missing schedule remains unavailable. |
+| CFG-02 | configuration81 | Origin, structured identity digest and sections now participate in equality. b3-boundaries exercised clear, repeat, provider versus indexed input and wrong account. P2 replay below. | R07/R10. Preserve full typed configuration before removing the indexed import. No Memory collection. |
+| CFG-03 | library-source-dedup-integrity | ChatGPT context observation checks project ownership and duplicates. The manual job fixes selected IDs before registration and schedules source bytes only for that selection or the full workspace. Same-name projects and foreign source IDs exercised in b3-boundaries. | R06/R07. Verify pasted text and exact original hashes, missing sources and same-name projects on live inputs. |
+| V3-02 | vault-batch85 | The worker delegates batch admission and status to a scoped controller. Placement counts require a matching receipt. b3-boundaries covers limits, invalid receipts and partial settlement. P4 replay below. | C3. Preserve direct and inherited associations, interruption handling and independent readback before removing the status wire. |
+
+### Controlled comparisons
+
+**Configuration P2.** Replayed the [A3 inputs](a3/config-probe.cjs) through liveConfig with synthetic provider responses and isolated directories. The B3 probe reverses each changed field separately. It checks the verified revision, source, partial coverage, rendered sections and history. All 14 observations passed. Each model still has four sections.
+
+| Single change | A3 on .88 | B3 | B3 after reverting the field |
+|---|---|---|---|
+| ChatGPT source name | unchanged | saved | saved |
+| Claude Skill ID, same display name | unchanged | saved | saved |
+| Claude Skill update time | unchanged | saved | saved |
+| Project instructions, both providers | saved | saved | saved |
+| Identical repeat, both providers | unchanged | unchanged | — |
+
+Final history lengths were five on ChatGPT and seven on Claude. The comparison stores a digest of selected identity fields in metadata when present. The rendered text still omits some identity fields. A digest can detect a change but cannot recover the source, prove delivery or reproduce a Skill. A first comparison with an older record lacking the digest can save one additional generation. Previously committed records are untouched.
+
+**Uploads P4.** The six rows from the unchanged [batch probe](a3/batch-probe.cjs) matched the [A3 results](a3/batch-results.csv) byte for byte. With eleven eligible items, the first pass saved ten and retained one pending. The next pass skipped ten, saved one and verified eleven placements using eleven total reads. A file over 16 MiB remained pending on the second pass. The restored-size control used an independent fixture. A settled job with pending work remains partial.
+
+### Verification
+
+- Initial local run of the 252 existing suites passed. The final targeted run included 26 suites, the new B3 suite among them, plus the layered runtime hash check. All JavaScript syntax checks passed. The local handoff contains both probe outputs, the adapted P2 script and the patch against B2.
+- GitHub run 52011617540 passed 253 of 253 suites on the B3 runtime, verified both package lists and started both MV3 packages in Chromium. Both passed writer identity, conflicting aliases, passive configuration and panel-to-worker batch status checks. Browser workflow 52011617309 passed. These use test data and do not establish native Windows field parity.
+- Reproduce with Node 24 and Python 3 using the regression and packaging commands in B1 below. For the targeted checks run `node tests/b3-boundaries.test.js`, `node tests/claude-working-vault.test.js` and `node docs/development/cae-transition/a3/batch-probe.cjs`. The original A3 configuration script contains historical expectations. Use the B3 replay from the handoff for the changed outcomes.
+- Keep #47, #54, #78, #79 and #81 open. Review QA-0059 before selecting additional field work. B4 covers maintenance, restoration, diagnostics and command control.
+
 ## B.2 · Monitoring, access and widget · 26 December 2026
 
 Runtime 59ef84c1277c5a308a8b8e1e23ccb7fe08f675a9 on a81f324. The [B2 delta](../../../tests/fixtures/v0.2.2-b2-runtime.json) pins 15 runtime files against B1. Reconstruct B1 and the .88 reference hashes in that order. Manifest, permissions, adapter acquisition, writer format, package version and feature set are unchanged.

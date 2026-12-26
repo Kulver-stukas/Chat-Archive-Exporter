@@ -25,6 +25,36 @@ function inventory(){
  for(const bad of [{id:'two'},{representation:'extracted_text'},{mime:'text/plain'},{bytes:2},{base64:'bad'}])
   assert.throws(()=>catalog.payload(row,{...d,...bad},2),{code:'INVALID_RESPONSE'});
 }
+async function admission(){
+ const host=require('../lib/archive-jobs');
+ const calls=[],registry={legacy:{id:'chatgpt'},get:id=>({id}),resolve:url=>({id:url}),
+  bind:(_,scope)=>({ok:true,identity:scope})};
+ const providers=['chatgpt','claude'];
+ let actual,inject,closed;
+ global.chrome={tabs:{get:async id=>({url:providers[id]})}};
+ global.ChatArchiveJobTransport={forProvider:id=>({verifyTab:async()=>({
+   scope:{providerId:id,accountId:actual},rpc:{close(){closed=true;}}
+ })})};
+ const jobs=host.create({registry,background:{},journal:{startup:check},
+  provideWriter:(provider,account)=>{
+   assert(closed,'must finish live verification before writer injection');
+   calls.push('resolve '+provider);
+   return {storage:{providerId:inject||provider},setJournalPolicy:async(dir,a,enabled)=>{
+    assert.equal(a,account);assert.equal(dir,null);assert.equal(enabled,false);calls.push('pause '+provider);
+   }};
+  }});
+ for(const [tabId,provider] of providers.entries()){
+  const account=fixtures.captureArchive(provider,{browserScope:true}).artifact.identity.workspaceId;
+  const pause=()=>jobs.command('journal','pause',{provider,account,tabId});
+  actual='foreign';closed=false;calls.length=0;
+  await assert.rejects(pause(),/not verified/);assert.deepEqual(calls,[]);
+  actual=account;closed=false;inject='wrong';
+  await assert.rejects(pause(),/Writer provider mismatch/);assert.deepEqual(calls,['resolve '+provider]);
+  calls.length=0;closed=false;inject=null;
+  assert.equal((await pause()).enabled,false);
+  assert.deepEqual(calls,['resolve '+provider,'pause '+provider]);
+ }
+}
 function projects(){
  const context={legacy:{id:'chatgpt'}};
  global.ChatArchiveProviders=context;
@@ -94,6 +124,6 @@ async function batches(){
  const p=global.CAEProviderStorageProfiles.claude;
  assert.throws(()=>V.registeredWriter({...p.profile}),/Unregistered/);
  assert.equal(V.registeredWriter(p.profile),p.writer());
- inventory();await configuration();await batches();projects();
+ inventory();await configuration();await batches();await admission();projects();
  console.log('PASS B3 scoped inventory, transfer, configuration provenance and history, partial batches and common writer');
 })().catch(e=>{console.error(e);process.exitCode=1;});

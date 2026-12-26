@@ -75,3 +75,13 @@ Serialize mutations by provider and account. Compare the fields an intent owns. 
 Keep ordinary and tracked checkpoints and alarm identities separate under shared dispatch until C2 demonstrates matching discovery, revision confirmation, recovery and scope isolation. Missing access observations remain unknown. Only a verified write establishes delivery. Never request permission from an alarm.
 
 QA-0058 changed both machine and Chrome patch between A and B. Use the same machine and browser for [QA-0059](QA-0059.md). Compare the original document, new tab and explicit reconnect before assigning a cause. Preserve the original matrix and record repetitions separately. No permission widening, disabled branch, replacement of v2 or release bump.
+
+## B.3 · 27 December 2026 · D03 and D05 application
+
+The provider supplies normalized data and checks exact retrieval against its API. The manual controller fixes the selected project IDs before registering observed projects. The common storage layer constructs the writer. Existing registrations, locks, journal guards, selectors, version numbers and permissions remain in place.
+
+Treat inventory membership, identity, local availability, transfer and verified placement separately. A conflict prevents borrowing an indexed status. A versioned Frame requires the exact publication and occurrence. A finished batch may have pending items. Preserve retry and readback evidence through C3.
+
+Keep the display model separate from comparison keys. Configuration equality includes origin and a digest of allowed identity fields when available. This can create one new generation on first comparison with an older record lacking those fields. Earlier generations are immutable. This does not supply missing source bodies or full Skill definitions. Retain the indexed read path under R07.
+
+QA-0059 is the original A/B/C comparison through B2. Its third installation must remain unchanged. Review the returned observations before defining more field tests. Retain the existing #81 protocol and limits on attribution.
