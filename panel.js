@@ -24,6 +24,7 @@ function startLegacyPanel() {
   const selectionReady=()=>!!state.port&&!state.currentContextPending&&selections.matches(selectionIdentity());
   function assignSelections(s){state.selected=s.chats;state.selectedProjects=s.projects;state.librarySelected=s.resources;}
   function saveSelection(kind){const set={chats:state.selected,projects:state.selectedProjects,resources:state.librarySelected}[kind];return selectionReady()&&selections.save(kind,set);}
+  // RETIRE IN C (R11). Indexed local evidence remains scoped to this view.
   const localArchiveAvailable=c=>!!state.directory&&state.vaultPermission==='granted'&&state.chatVaultEvidence?.dir===state.directory&&state.chatVaultEvidence?.context===contextGeneration&&state.chatVaultEvidence?.value?.account_id===state.scope?.accountId&&!!state.chatVaultEvidence?.value?.records?.[c.id]&&!state.chatVaultEvidence.value.records[c.id].deleted&&!state.chatVaultEvidence.value.records[c.id].purge_pending&&!['missing','modified'].includes(chatIntegrity(c));
   const chatDelivery=c=>U.chatDelivery(c,{vault:$('outputFolder').checked,format:CAEArchiveViews.documentFormat(),localAvailable:localArchiveAvailable(c)});
   const eligibleChatIds=()=>state.listAccountId===state.scope?.accountId?visibleWorkspaceChats().filter(c=>chatDelivery(c)).map(c=>c.id):[];
@@ -405,11 +406,7 @@ function startLegacyPanel() {
     try{
       const selection=E.choiceProjection(bound.chat,exportPrefs,bound.selected,bound.selectedFiles).intent;if(!selection)throw Error('No verified content selected.');
       E.validate(bound.chat,selection);
-      const fresh=await call('CAE_STATUS',{force:true},null,25000);
-      const active=sourceTabId?await chrome.tabs.get(sourceTabId):(await chrome.tabs.query({active:true,currentWindow:true}))[0];
-      if(messageSelection!==bound||state.currentContextPending||active?.id!==bound.tabId||!sameSelectionBinding(bound)||fresh.accountId!==bound.accountId||fresh.currentId!==bound.conversationId)
-        throw Error('Conversation changed before export. Reload messages in the intended chat.');
-      await exportChats([bound.item],{mode:'current',destination:'download',exportSelection:selection});
+      await exportChats([bound.item],{mode:'current',destination:'download',exportSelection:selection,reviewed:bound});
     }catch(error){fail(error);}
     finally{messageExportFrozen=false;refreshButtons();}
   }
@@ -1268,33 +1265,39 @@ function startLegacyPanel() {
     if (!state.scope?.observed || !state.scope?.accountId) { status('Connect to a verified workspace first.'); return; }
     manualSubmitting=true;markBusy(true);
     const destination=options.destination||($('outputFolder').checked?'vault':'download'),exportMode=options.mode||state.mode,documentFormat=options.documentFormat||globalThis.CAEArchiveViews?.documentFormat?.()||'markdown';
-    const boundScope={...state.scope},boundTab=state.tab?.id,boundDirectory=state.directory,boundContext=contextGeneration;
+    const boundScope={...state.scope},boundTab=state.tab?.id,boundContext=contextGeneration;
     const isSelection=exportMode==='all'&&Number.isSafeInteger(options.selectionCount)&&!options.forceRefresh;
     const selectedProjects=exportMode==='all'&&!options.forceRefresh?(options.selectedProjects??[...state.selectedProjects]):[],projectSnapshot=state.projects.map(p=>({...p})),totalChats=visibleWorkspaceChats().filter(c=>!c.localOnly&&(!c.locallyRestored||c.providerVerified)).length;
     const requestId=crypto.randomUUID();
     try {
-      // Permission comes from this user action; never from a hidden controller.
-      if (destination==='vault') {
-        if (!boundDirectory) throw new Error('Choose a Vault first.');
-        if (!(await ChatArchiveVault.hasPermission(boundDirectory,true))) throw new Error('Vault write permission required.');
-        if(options.reviewBinding)maintenanceCheck(options.reviewBinding);
-        if(isSelection)await globalThis.CAEVaultAccess.verifyBound(legacyDescriptor.id,boundScope.accountId,boundDirectory);
-        await ChatArchiveManualStore.bind(requestId,boundDirectory);
-        if(options.reviewBinding)maintenanceCheck(options.reviewBinding);
-      }else if(items.some(c=>c.localArchive===true)){
-        await globalThis.CAEVaultAccess.verifyBound(legacyDescriptor.id,boundScope.accountId,boundDirectory,false);
-        await ChatArchiveManualStore.bind(requestId,boundDirectory);
-      }
-      if(isSelection&&(boundContext!==contextGeneration||!selectionReady()||(destination==='vault'||items.some(c=>c.localArchive===true))&&state.directory!==boundDirectory)||state.scope?.accountId!==boundScope.accountId||state.tab?.id!==boundTab||
-        exportMode==='current'&&state.scope?.currentId!==items[0]?.id)throw Error('Workspace or conversation changed before acceptance. Start again in the intended workspace.');
-      const j=await archiveCommand('manual','submit',{options:{requestId,
+      const M=globalThis.CAEManualCommands;
+      const {job:j}=await M.submit({requestId,provider:legacyDescriptor.id,account:boundScope.accountId,
         accountId:boundScope.accountId,display:boundScope.display,identity:boundScope.archiveIdentity||null,tabId:boundTab,
         destination,mode:exportMode,requireBoundVault:destination==='vault',...(options.branchNode?{branchNode:options.branchNode}:{}),...(destination==='download'&&documentFormat!=='markdown'?{documentFormat}:{}),items:items.map(x=>({...x})),projects:projectSnapshot,
         ...(options.exportSelection?{exportSelection:structuredClone(options.exportSelection)}:{}),
         ...(exportMode==='all'&&destination==='download'?{batchPreferences:{...exportPrefs,completeConversation:true}}:{}),
         selectedProjectIds:selectedProjects,forceRefresh:options.forceRefresh===true,
         ...(Number.isSafeInteger(options.selectionCount)?{selectionCount:options.selectionCount,listCount:totalChats}:{}),
-        fullWorkspace:!options.forceRefresh&&exportMode==='all'&&(options.explicitFullSnapshot===true||!options.selectionOmitted&&state.listComplete===true&&totalChats>0&&items.length===totalChats)}});
+        fullWorkspace:!options.forceRefresh&&exportMode==='all'&&(options.explicitFullSnapshot===true||!options.selectionOmitted&&state.listComplete===true&&totalChats>0&&items.length===totalChats)},{
+        context:()=>{
+          if(options.reviewBinding)maintenanceCheck(options.reviewBinding);
+          return {provider:legacyDescriptor.id,account:state.scope?.accountId,tabId:state.tab?.id,epoch:contextGeneration,
+            currentId:state.scope?.currentId,dir:state.directory,ready:boundContext===contextGeneration&&
+             (!isSelection||selectionReady())&&(exportMode!=='current'||!state.currentContextPending)&&
+             (!options.reviewed||options.reviewed===messageSelection&&sameSelectionBinding(options.reviewed))};
+        },
+        grant:dir=>ChatArchiveVault.hasPermission(dir,true),
+        observe:async o=>{
+          if(o.mode!=='current')return boundScope; // Worker verifies each remote read.
+          const fresh=await call('CAE_STATUS',{force:true},null,25000);
+          const active=sourceTabId?await chrome.tabs.get(sourceTabId):(await chrome.tabs.query({active:true,currentWindow:true}))[0];
+          return active?.id===boundTab?fresh:null;
+        },
+        validateSelection:intent=>E.validate(options.reviewed.chat,intent),
+        storage:M.boundStorage(globalThis.CAEVaultAccess,ChatArchiveManualStore),
+        dispatch:o=>archiveCommand('manual','submit',{options:o})
+      });
+      if(boundContext!==contextGeneration||state.scope?.accountId!==boundScope.accountId||state.tab?.id!==boundTab)return j;
       showManual(j);
       // Reconciliation is a multi-step Tools workflow. Keep its reviewed
       // snapshot on screen; the accepted worker job runs independently.
@@ -1531,14 +1534,6 @@ function startLegacyPanel() {
     }
     const item=state.chats.find(c=>c.id===state.scope.currentId)||{id:state.scope.currentId,title:'Current chat',project:'',projectId:''};
     const exportSelection=destination==='download'?{...exportPrefs,completeConversation:true,conversationId:item.id}:null;
-    if(destination==='download'){
-      const bound=selectionBinding();
-      const fresh=await call('CAE_STATUS',{force:true},null,25000);
-      const active=sourceTabId?await chrome.tabs.get(sourceTabId):(await chrome.tabs.query({active:true,currentWindow:true}))[0];
-      if(!sameSelectionBinding(bound)||state.currentContextPending||active?.id!==bound.tabId||
-        fresh.accountId!==bound.accountId||fresh.currentId!==bound.conversationId)
-        throw Error('Conversation changed before export. Click Download MD in the intended chat.');
-    }
     const branchNode=destination==='vault'&&sameSelectionBinding(messageSelection,selectionBinding())?messageSelection?.chat?.branchNode:null;
     await exportChats([item],{mode:'current',destination,branchNode,...(exportSelection?{exportSelection}:{})});
   }
@@ -2581,7 +2576,8 @@ function startLegacyPanel() {
   $('exportSelected').addEventListener('click', () => {
     if(!selectionReady()||state.busy)return;
     const ids=new Set(U.verifiedSelection(state.selected,eligibleChatIds())),selectedProjects=U.verifiedSelection(state.selectedProjects,eligibleProjectIds());
-    const items=visibleWorkspaceChats().filter(c=>ids.has(c.id)&&chatDelivery(c)).map(c=>({...c,localArchive:chatDelivery(c)==='local'}));
+    const rows=visibleWorkspaceChats();
+    const items=globalThis.CAEManualCommands.batch(rows,rows.filter(c=>ids.has(c.id)).map(c=>c.id),chatDelivery);
     const selectionOmitted=state.selected.size+state.selectedProjects.size-items.length-selectedProjects.length;
     if(!items.length&&!selectedProjects.length){status('No verified items selected.');return;}
     exportChats(items,{selectionCount:items.length,selectedProjects,selectionOmitted});
@@ -2599,14 +2595,17 @@ function startLegacyPanel() {
     saveSelection('chats');renderChats();
   });
   $('clearSelection').addEventListener('click', () => { if(!selectionReady()||state.busy)return;state.selected.clear();state.selectedProjects.clear();saveSelection('chats');saveSelection('projects');renderChats(); });
-  $('cancel').addEventListener('click', async () => {
+  async function controlManual(action){
     if(!manualJob?.active)return;
-    try { showManual(await archiveCommand('manual','cancel',{jobId:manualJob.id,accountId:manualJob.accountId})); } catch(e){fail(e);}
-  });
-  $('retryManual').addEventListener('click', async()=>{
-    if(!manualJob?.active)return;
-    try{showManual(await archiveCommand('manual','retry',{jobId:manualJob.id,accountId:manualJob.accountId}));}catch(e){fail(e);}
-  });
+    const accountId=state.scope?.accountId,epoch=contextGeneration;
+    try{
+      const cmd=globalThis.CAEManualCommands.control(manualJob,action,{account:accountId,provider:legacyDescriptor.id});
+      const job=await archiveCommand(cmd.kind,cmd.action,{jobId:cmd.jobId,accountId});
+      if(epoch===contextGeneration&&accountId===state.scope?.accountId&&manualJob?.id===cmd.jobId)showManual(job);
+    }catch(e){fail(e);}
+  }
+  $('cancel').addEventListener('click',()=>controlManual('cancel'));
+  $('retryManual').addEventListener('click',()=>controlManual('retry'));
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area==='local'&&changes['cae.background.v2']&&uiView==='configuration'&&configurationLive()){
       const account=state.scope.accountId,change=changes['cae.background.v2'];

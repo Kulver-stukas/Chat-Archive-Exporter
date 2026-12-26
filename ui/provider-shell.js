@@ -150,6 +150,7 @@
   const selectionReady=()=>!!scope&&selections.matches(selectionIdentity());
   function suspendSelections(){const s=selections.suspend();selected=s.chats;selectedResources=s.resources;}
   function saveSelection(kind){return selectionReady()&&selections.save(kind,kind==='chats'?selected:selectedResources);}
+  // RETIRE IN C (R11). Replace the snapshot catalog with scoped lookup.
   const localArchiveAvailable=c=>!!vault?.snapshot().dir&&vault.snapshot().permission==='granted'&&catalogAvailable&&!!archivedChats[c.id]&&!archivedChats[c.id].deleted&&!archivedChats[c.id].purgePending&&!['missing','modified'].includes(archivedChats[c.id].integrity);
   const chatDelivery=c=>root.CAEUIState.chatDelivery(c,{vault:$('outputFolder').checked,format:A.documentFormat(),localAvailable:localArchiveAvailable(c)});
   const chatIds=()=>rows().filter(c=>chatDelivery(c)).map(c=>c.id);
@@ -250,23 +251,31 @@
   function selectMessages(mode){if(!chat||selectionLoading||working)return;E.changeChoices(chat,prefs,selectedMessages,selectedMessageFiles,mode,selectionExclusions);acknowledgeReview();persistCurrentSelection();renderMessages();}
   async function submitDownload(mode,items,intent,options={}){
    if(working||!scope||!items.length)return;
-   const e=epoch,account=scope.accountId,tabId=tab.id,format=options.documentFormat||A.documentFormat(),boundDir=vault?.snapshot().dir;
-   const requestId=crypto.randomUUID();working=true;currentControls();count();
+   const e=epoch,account=scope.accountId,tabId=tab.id,format=options.documentFormat||A.documentFormat();
+   const M=root.CAEManualCommands,requestId=crypto.randomUUID();working=true;currentControls();count();
    try{
-    const fresh=await binding();if(!valid(e,account)||tab.id!==tabId||mode==='current'&&fresh.currentId!==items[0].id)throw Error('Conversation or workspace changed.');
-    if(mode==='current'&&intent?.completeConversation===false){
-     const latest=await readCurrentPreview({epoch:e,accountId:account,tabId,conversationId:items[0].id});
-     if(!valid(e,account)||messageReview.pending(reviewBinding()))throw Error('Selection changed. Review the current conversation.');
-     try{E.validate(latest,intent);}catch(error){await acceptMessages(latest);throw error;}
-    }
-    if(items.some(x=>x.localArchive)){if(!boundDir||vault?.snapshot().dir!==boundDir)throw Error('Original Vault changed.');await root.CAEVaultAccess.verifyBound(d.id,account,boundDir,false);await root.ChatArchiveManualStore.bind(requestId,boundDir);}
-    await root.CAEUIState.archiveCommand('export','submit',{provider:d.id,account,tabId,requestId,display:scope.display,mode,destination:'download',items,selectionCount:items.length,documentFormat:format,...(mode==='current'?{exportSelection:intent}:{batchPreferences:intent})});
+    await M.submit({provider:d.id,account,tabId,requestId,display:scope.display,mode,destination:'download',
+     items,selectionCount:items.length,documentFormat:format,...(mode==='current'?{exportSelection:intent}:{batchPreferences:intent})},{
+     context:()=>({provider:d.id,account:scope?.accountId,tabId:tab?.id,epoch,currentId:scope?.currentId,dir:vault?.snapshot().dir}),
+     observe:()=>binding(),
+     validateSelection:async selection=>{
+      const latest=await readCurrentPreview({epoch:e,accountId:account,tabId,conversationId:selection.conversationId});
+      if(!valid(e,account)||messageReview.pending(reviewBinding()))throw Error('Selection changed. Review the current conversation.');
+      try{E.validate(latest,selection);}catch(error){await acceptMessages(latest);throw error;}
+     },
+     storage:M.boundStorage(root.CAEVaultAccess,root.ChatArchiveManualStore),
+     dispatch:o=>root.CAEUIState.archiveCommand('export','submit',o)
+    });
     if(valid(e,account)){await vault?.refresh();if(mode!=='current'||!messageReview.pending(reviewBinding()))await accepted();}
    }finally{if(e===epoch){working=false;currentControls();count();}}
   }
   async function downloadCurrent(){if(!prefs.completeConversation){if(surface==='popup')return openPanel('current');await loadMessages();return;}if(!scope?.currentId)return;return submitDownload('current',[{id:scope.currentId,title:scope.currentTitle||'Current conversation'}],{...prefs,completeConversation:true,conversationId:scope.currentId});}
   async function downloadSelected(){if(!chat||chat.id!==scope?.currentId||!selectorOpen||prefs.completeConversation||selectionLoading||working||messageReview.pending(reviewBinding())||['pending','streaming'].includes(chat.current?.status))return;const bound=chat,ids=currentMessageProjection().ids;if(!ids.length)return;const intent=currentMessageProjection().intent;if(!intent)return;E.validate(bound,intent);return submitDownload('current',[{id:bound.id,title:bound.title}],intent);}
-  async function bulk(){const ids=selectedChats();if(!ids.length)return;if(ids.length>30)throw Error('Beta limit: select at most 30 chats per download.');const byId=new Map(rows().map(c=>[c.id,c]));const items=ids.map(id=>{const c=byId.get(id);if(!c||!chatDelivery(c))throw Error('Selected conversation unavailable.');return {id,title:c.title,localArchive:chatDelivery(c)==='local'};});return submitDownload('all',items,{...prefs,completeConversation:true});}
+  async function bulk(){
+   const ids=selectedChats();if(!ids.length)return;
+   const items=root.CAEManualCommands.batch(rows(),ids,chatDelivery).map(({id,title,localArchive})=>({id,title,localArchive}));
+   return submitDownload('all',items,{...prefs,completeConversation:true});
+  }
   async function openPanel(next){const win=tab?.windowId;if(!Number.isInteger(win))throw Error('Activate a provider tab.');const open=chrome.sidePanel.open({windowId:win});await chrome.storage.session.set({['cae.ui.intent.'+win]:nav?nav.intent(d.id,win,next):{mode:next,at:Date.now(),nonce:crypto.randomUUID()}});await open;if(surface==='popup')window.close();}
   applyPrefs();A.bindDocumentFormat?.(()=>{currentControls();if(mode==='all')renderChats();});disableWrites();A.prepareServiceUI(surface);A.mainLayout(surface,mode);$('chatProviderState').replaceChildren(...[['all','All provider states'],['active','Active'],['archived','Provider archive'],['unavailable','Not listed']].map(([v,l])=>{const n=node('option',l);n.value=v;return n;}));$('chatContainer').replaceChildren(...p.containerOptions.map(([v,l])=>{const n=node('option',l);n.value=v;return n;}));$('search').placeholder=p.chatSearch;const h=$('librarySection')?.querySelector('h2');if(h)h.textContent=p.fileTitle;$('librarySearch').placeholder=p.fileSearch;
   for(const [id,m]of Object.entries({modeCurrent:'current',modeAll:'all',modeLibrary:'library',modeConfiguration:'configuration',modeMonitor:'monitor',openSettings:'settings',openTools:'tools',openTrash:'trash',serviceBack:'current',toolsBack:'current',trashBack:'current'}))button(id,()=>surface==='options'&&mode==='tools'&&['serviceBack','toolsBack'].includes(id)?nav.closeOptions():surface==='popup'&&['all','library','configuration','monitor'].includes(m)?openPanel(m):route(['serviceBack','toolsBack','trashBack'].includes(id)?mainMode:m));for(const [id,m]of Object.entries({openChats:'all',openFiles:'library',openPanelConfiguration:'configuration',openPanelMonitor:'monitor',fullSettings:'settings',fullTools:'tools',fullTrash:'trash',openMonitor:'monitor'}))$(id)?.addEventListener('click',()=>openPanel(m).catch(e=>status(e.message)));

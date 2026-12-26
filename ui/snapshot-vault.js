@@ -86,7 +86,29 @@
   }
   async function choose(){return change(true);}
   async function reconnect(){if(surface==='popup'&&!dir)return openSettings?.();return root.CAEVaultAccess.reconnectAction({dir,candidate,permission})==='pick'?choose():change(false);}
-  async function submit(kind,idsOverride,{stay=false}={}){const c=context();if(!c.scope||repairing)throw Error('Verify Workspace and complete Vault connection first.');if(!dir||permission!=='granted'){route('settings');status('Choose or reconnect the Vault first.');return;}if(kind==='snapshot'&&fullReview!==c.epoch)throw Error('Review the full snapshot first.');if(kind==='snapshot'){fullReview=null;show('snapshotFullReview',false);}const chosenIds=kind==='selected'?[...(idsOverride||selected())]:undefined,chosenResources=kind==='resources'?structuredClone(resources?.()||[]):undefined,boundDir=dir;if(kind==='selected'&&!chosenIds.length||kind==='resources'&&!chosenResources.length)throw Error('Select verified items first.');await verify();assert(c);const current=await V.restoreWorkspaceDirectory(c.scope.accountId);if(!current)throw Error('Connect the Vault to this Workspace first.');await V.verifySameDirectory(current,boundDir);assert(c);if(dir!==boundDir)throw Error('Vault binding changed.');job=await command('submit',c,{kind,currentId:c.scope.currentId,...(kind==='current'&&c.branchNode?{branchNode:c.branchNode}:{}),ids:chosenIds,resourceItems:chosenResources});controls();status('Manual Vault job accepted.');if(!stay){if(accepted)await accepted();else if(surface==='panel')route('monitor',false);}clearTimeout(poll);poll=setTimeout(()=>refresh().catch(()=>{}),2000);return job;}
+  async function submit(kind,idsOverride,{stay=false}={}){const c=context();if(!c.scope||repairing)throw Error('Verify Workspace and complete Vault connection first.');if(!dir||permission!=='granted'){route('settings');status('Choose or reconnect the Vault first.');return;}if(kind==='snapshot'&&fullReview!==c.epoch)throw Error('Review the full snapshot first.');if(kind==='snapshot'){fullReview=null;show('snapshotFullReview',false);}const chosenIds=kind==='selected'?[...(idsOverride||selected())]:undefined,chosenResources=kind==='resources'?structuredClone(resources?.()||[]):undefined,boundDir=dir;if(kind==='selected'&&!chosenIds.length||kind==='resources'&&!chosenResources.length)throw Error('Select verified items first.');
+   if(kind==='current'||kind==='selected'){
+    const M=root.CAEManualCommands,requestId='intent-'+crypto.randomUUID();
+    const items=(kind==='current'?[c.scope.currentId]:chosenIds).map(id=>({id}));
+    const result=await M.submit({...options(c),requestId,destination:'vault',mode:kind==='current'?'current':'all',items,branchNode:c.branchNode},{
+     context:()=>{const now=context();return {provider:descriptor.id,epoch:now.epoch,account:now.scope?.accountId,
+      tabId:now.tab?.id,currentId:now.scope?.currentId,dir,ready:!repairing&&permission==='granted'};},
+     observe:()=>verify(),storage:M.boundStorage(root.CAEVaultAccess,root.ChatArchiveManualStore),
+     dispatch:async o=>{
+      // RETIRE IN C (R03). The worker makes its own persistent copy at admission.
+      try{return await command('submit',c,{kind,bindingIntent:o.requestId,currentId:c.scope.currentId,
+       ...(kind==='current'&&o.branchNode?{branchNode:o.branchNode}:{}),ids:kind==='selected'?o.items.map(x=>x.id):undefined});}
+      finally{await root.ChatArchiveManualStore.clearPayload(o.requestId).catch(()=>{});}
+     }
+    });
+    assert(c);job=result.job;
+   }else{
+    await verify();assert(c);const current=await V.restoreWorkspaceDirectory(c.scope.accountId);
+    if(!current)throw Error('Connect the Vault to this Workspace first.');
+    await V.verifySameDirectory(current,boundDir);assert(c);if(dir!==boundDir)throw Error('Vault binding changed.');
+    job=await command('submit',c,{kind,currentId:c.scope.currentId,resourceItems:chosenResources});
+   }
+   controls();status('Manual Vault job accepted.');if(!stay){if(accepted)await accepted();else if(surface==='panel')route('monitor',false);}clearTimeout(poll);poll=setTimeout(()=>refresh().catch(()=>{}),2000);return job;}
   const download=(x,n)=>root.CAEUIDiagnosticExport.downloadJSON(descriptor.id,n,x);
   const button=(id,fn)=>$(id)?.addEventListener('click',()=>Promise.resolve().then(fn).catch(e=>status(String(e.message||e))));
   async function bound(fn){const c=context(),h=dir;if(!h||permission!=='granted'||!c.scope||repairing)throw Error('Verified Vault access required.');await verify();assert(c);const result=await fn(h,c.scope.accountId,c);await verify();assert(c);if(dir!==h)throw Error('Vault changed.');return result;}
@@ -99,7 +121,15 @@
    try{await root.CAEVaultAccess.disconnect(V,c.scope.accountId,h,{check,assertIdle:()=>assertVaultIdle(c)});assert(c);dir=null;permission='no_handle';await root.CAEUIState.invalidateVault();onBindingChange?.();status(root.CAEUIStrings.t('vault_disconnected'));}finally{repairing=false;await refresh().catch(()=>{});controls();}
   });
   button('vaultFolderInfo',()=>{if(dir)status('Selected folder: '+dir.name+'. Open it in your file manager; Chromium does not expose its absolute path or a native Open Folder action.');});
-  button('headerReconnect',reconnect);button('pickFolder',choose);button('toolsReconnectVault',reconnect);button('authorizeVault',reconnect);button('quickVault',()=>submit('current'));button('snapshotSettings',()=>submit('configuration'));button('snapshotFull',()=>{fullReview=context().epoch;show('snapshotFullReview',true);});button('snapshotFullConfirm',()=>submit('snapshot'));button('snapshotFullCancel',()=>{fullReview=null;show('snapshotFullReview',false);});button('cancel',async()=>{const shown=displayedJob();if((shown?.destination==='download'||shown?.typedVault===true))downloadJob=await exportCommand('cancel',context(),{jobId:shown.id});else job=await command('cancel',context(),{jobId:job.id});controls();});button('retryManual',async()=>{const shown=displayedJob();if((shown?.destination==='download'||shown?.typedVault===true))downloadJob=await exportCommand('retry',context(),{jobId:shown.id});else job=await command('resume',context(),{jobId:job.id});controls();await refresh();});
+  button('headerReconnect',reconnect);button('pickFolder',choose);button('toolsReconnectVault',reconnect);button('authorizeVault',reconnect);button('quickVault',()=>submit('current'));button('snapshotSettings',()=>submit('configuration'));button('snapshotFull',()=>{fullReview=context().epoch;show('snapshotFullReview',true);});button('snapshotFullConfirm',()=>submit('snapshot'));button('snapshotFullCancel',()=>{fullReview=null;show('snapshotFullReview',false);});
+  async function controlManual(action){
+   const c=context(),cmd=root.CAEManualCommands.control(displayedJob(),action,{...options(c),snapshot:true});
+   const result=await command(cmd.action,c,{jobId:cmd.jobId},cmd.kind);
+   if(displayedJob()?.id!==cmd.jobId)return;
+   if(cmd.kind==='export')downloadJob=result;else job=result;
+   controls();if(action==='retry')await refresh();
+  }
+  button('cancel',()=>controlManual('cancel'));button('retryManual',()=>controlManual('retry'));
   button('exportWriterClaimsDiagnostics',async()=>download(await bound((h,a)=>V.writerDiagnostics(h,a)),'writer-claims'));button('exportWriterTransactions',async()=>{const report=await bound((h,a,c)=>root.CAEUIDiagnosticExport.writerTransactions(V,h,a,{check:()=>{assert(c);if(dir!==h)throw Error('Vault changed.');}}));const m=monitorState?.(),l=libraryState?.();report.monitoring={chat:m?{vaultRelation:m.vaultRelation||null,enabled:m.enabled,status:m.status,queue:m.queue||0,tracked:m.trackedChats??null,last_run:m.lastAttempt||null,next_attempt:m.retryAt||null}:{status:'unavailable'},library:l?{vaultRelation:l.vaultRelation||null,enabled:l.enabled,job_status:l.job?.status||null,job_finished_at:l.job?.finished_at||null}:{status:'unavailable'}};txt('writerTransactionsStatus',root.CAEUIState.receiptDiagnosticStatus(report));download(report,'writer-transactions');});root.CAEUIDiagnosticExport.bindArchiveJobDiagnostics($('downloadManualAudit'),{binding:()=>{const c=context();assert(c);return {...options(c),context:c};},check:b=>assert(b.context),fail:e=>status(String(e.message||e)),status});
   button('downloadLibraryDiagnostics',async()=>{const c=context(),read=root.CAEUIDiagnosticExport.diagnosticDeadline;
    await verify();assert(c);

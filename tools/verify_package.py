@@ -180,6 +180,29 @@ def smoke(archive, prefix, manifest):
                 page.wait_for_function('expected => document.querySelector(".version")?.textContent === expected', arg=expected, timeout=15000)
                 assert not errors, errors
                 print(f'PASS {archive.name}: actual MV3 service worker and panel version', flush=True)
+                # Load the actual action document, not the compatibility popup.js.
+                for surface in (manifest['action']['default_popup'], manifest['options_ui']['page'], manifest['side_panel']['default_path']):
+                    probe = context.new_page()
+                    probe.on('pageerror', lambda err: errors.append(str(err)))
+                    probe.goto(worker.url.rsplit('/', 1)[0] + '/' + surface)
+                    checks = probe.evaluate("""async () => {
+                        const M=globalThis.CAEManualCommands, out=[];
+                        for (const provider of ['chatgpt','claude']) {
+                            const s={provider,account:'fixture',tabId:1,epoch:1};
+                            const request={...s,requestId:'fixture-test',mode:'all',destination:'download',items:[{id:'live'}]};
+                            const ports={context:()=>s,observe:async()=>({accountId:s.account}),dispatch:async()=>({status:'queued'})};
+                            const r=await M.submit(request,ports);
+                            let blocked;
+                            try {await M.submit({...request,items:[...request.items,{id:'saved',localArchive:true}]},ports);}
+                            catch(e){blocked=e.code;}
+                            out.push([r.phase,r.access,r.job.status,blocked,CAEUIState.chatDelivery({id:'live'})]);
+                        }
+                        return out;
+                    }""")
+                    assert checks == [['accepted','none','queued','BINDING_CHANGED','provider']]*2, (surface, checks)
+                    probe.close()
+                assert not errors, errors
+                print('PASS B1 packaged popup, options and panel command checks with synthetic ports', flush=True)
                 coverage = page.evaluate("""() => {
                     const S = globalThis.CAEStorageStatus, A = globalThis.CAEStatusContract;
                     const chat = {currency:'current', integrity:'verified', captureComplete:false,

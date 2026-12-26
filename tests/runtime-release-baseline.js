@@ -10,12 +10,18 @@ const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
  const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),runtimePaths=scan().sort();
+ const b1=require('./fixtures/v0.2.2-b1-runtime.json');
+ for(const [p,h] of Object.entries(b1.changes)){
+  assert(runtimePaths.includes(p));assert.notEqual(h.rev88,h.candidate);
+  assert.equal(sha(p),h.candidate,'Unreviewed B1 delta: '+p);
+ }
+ const at88=p=>Object.hasOwn(b1.changes,p)?b1.changes[p].rev88:sha(p);
  const rev88=require('./fixtures/v0.2.2-rev12.25-runtime.json');
  for(const [p,h] of Object.entries(rev88.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev87,h.candidate);
-  assert.equal(sha(p),h.candidate,'Unreviewed .88 delta: '+p);
+  assert.equal(at88(p),h.candidate,'Unreviewed .88 delta: '+p);
  }
- const before88=p=>Object.hasOwn(rev88.changes,p)?rev88.changes[p].rev87:sha(p);
+ const before88=p=>Object.hasOwn(rev88.changes,p)?rev88.changes[p].rev87:at88(p);
  const rev87=require('./fixtures/v0.2.2-rev12.24-runtime.json');
  for(const [p,h] of Object.entries(rev87.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev86,h.candidate);
@@ -93,7 +99,7 @@ function verify(){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev74,h.candidate);
   assert.equal(before76(p),h.candidate,'Unreviewed .75 delta: '+p);
  }
- const devPaths=runtimePaths.filter(p=>rev81.changes[p]?.rev80!==null&&rev79.changes[p]?.rev78!==null&&rev75.changes[p]?.rev74!==null);
+ const devPaths=runtimePaths.filter(p=>b1.changes[p]?.rev88!==null&&rev81.changes[p]?.rev80!==null&&rev79.changes[p]?.rev78!==null&&rev75.changes[p]?.rev74!==null);
  const before75=p=>Object.hasOwn(rev75.changes,p)?rev75.changes[p].rev74:before76(p);
  const rev74=require('./fixtures/v0.2.2-rev12.15.2-runtime.json');
  for(const [p,h] of Object.entries(rev74.changes)){

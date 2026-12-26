@@ -1,0 +1,42 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 — Monitored revision confirmation",
+  "changes": {
+    "lib/manual-commands.js": {
+      "rev88": null,
+      "candidate": "df1a5c4804059f16e7af90becffe54fc3d7468c917c6da2690f1ae91df0fba3a"
+    },
+    "lib/workspace-snapshot.js": {
+      "rev88": "bc6acaf148dd9114925b8f88ae5845032cfbdb8ffcc7144f0a4a631e144b828a",
+      "candidate": "d20dca3797009834ef2643741fb66fff1b9b283bf25cff7b64fa3b8f14fb3916"
+    },
+    "ui/provider-shell.js": {
+      "rev88": "8a9d8637c828c27ce8315142282386a6ae37993b03efcdb2cfc148e8f8e4f86d",
+      "candidate": "235b8fbf1487830281798407ed6d43fe03b37985cc60bd1cf78eef0ec6e93d6b"
+    },
+    "ui/snapshot-vault.js": {
+      "rev88": "9b6d9702647322b9d8a79b7b3243e3ce288b1da868d662980777e05a36ae0ea4",
+      "candidate": "2a95e416f2590d43eca7177b78df2f036ea57a8bcd49326efc4a8078f9139a16"
+    },
+    "ui/state.js": {
+      "rev88": "ead1c405b76a7b5f7807b95915e9310733c25a93472df34f8705fa8f349609de",
+      "candidate": "0b73382f2bd23210f028f2cd62a6f50e3aae05f4906a03cbf769dfd450608a41"
+    },
+    "panel.js": {
+      "rev88": "cd073988f55b6816ae9d155fce383276e527a21d6a588b3f7aa323c85934609e",
+      "candidate": "d43caa31136f8dc76c41cb40b283fe4c2894132783807bce4b1169cd8b80318d"
+    },
+    "panel.html": {
+      "rev88": "3b86234bc57d5e20f82746f23327b6038387c50990f361307f07c5835bfbe240",
+      "candidate": "f87feac292c2789d3cadcfa2b05b75cd549f9ac781cc84351867e52a3f392196"
+    },
+    "popup.html": {
+      "rev88": "510828877b221fac6672fa9711def7427f84b99cb1f648bf463e8fb157285955",
+      "candidate": "5d0c228e2cc014de69a9e61b6e418b58aa86d803e8b65827d8c05d8f5635cd1a"
+    },
+    "options.html": {
+      "rev88": "82d43c0677e7190f0aaa6f9d22e431599098a7215157b8a8a9ac24d86924a1a5",
+      "candidate": "e3c985c2c17d2416fe9504d9edcecc921b22b30303762f6a5ee107c2236aab56"
+    }
+  }
+}

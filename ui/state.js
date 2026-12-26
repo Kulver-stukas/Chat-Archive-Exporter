@@ -109,10 +109,9 @@
   function paintVault(document,input){const v=vaultPresentation(input),badge=document.getElementById('vaultBadge'),button=document.getElementById('headerReconnect');if(badge)badge.textContent=v.label;if(button){button.classList.toggle('hidden',v.reconnectHidden);button.textContent=v.reconnectLabel;button.disabled=v.reconnectDisabled;button.title=v.reconnectTitle;}return v;}
   // Selection intent is persistent; eligibility is specific to the chosen
   // destination, format and verified local archive binding.
-  function chatDelivery(row,{vault=false,format='markdown',localAvailable=false}={}){
-    if(!row||row.deleted||row.purge_pending)return null;
-    if(row.localOnly||row.locallyRestored&&!row.providerVerified)return !vault&&format==='markdown'&&localAvailable?'local':null;
-    return 'provider';
+  function chatDelivery(...args){
+    const commands=root.CAEManualCommands||(typeof module!=='undefined'&&module.exports?require('../lib/manual-commands.js'):null);
+    return commands.chatDelivery(...args);
   }
   function canDownloadSavedMarkdown(row,localAvailable){
     return !!(row&&(row.localOnly||row.locallyRestored)&&!row.deleted&&!row.purge_pending&&localAvailable);
