@@ -2,6 +2,26 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## C.1 · G-88 · Selected original acquisition · 27 December 2026
+
+Code 2ef699e2f5640c23a0c1d1849d632d7d1ae966af on 41671cbab546e1c58b5e555c0b74b642dfba1789. [Reviewed runtime delta](../../../tests/fixtures/v0.2.2-c1-acquire-runtime.json) covers six files. The [field assignment](QA-0060B.md) is separate from the pending E-88 run. No E results have been inferred.
+
+### Admission and transfer
+
+The panel lists eligible original uploads of an already saved provider path or up to 30 selected saved chats. The checklist starts empty. The worker reconstructs the offer on submission. A checked occurrence must match the same provider, account, logical root, conversation revision, leaf, message, variant, resource, file and representation. The accepted job also pins the physical directory. Stored choices narrow the list. Disabled uploads, invalid or stale session scope, excluded chats, selection and date rules, ambiguous occurrences and items with unknown or excessive size do not grant access. An existing direct attachment command cannot fetch a rejected original.
+
+Each submission accepts up to ten checked originals of at most 16 MiB each and 64 MiB total declared content. Oversize or duplicate requests are rejected before acceptance. These limits exclude retry traffic and disk overhead. The queue verifies the existing conversation generation without republishing it. ChatGPT uses the attachment stream. Claude uses resourceRead. Both paths use adapter occurrence validation. No extracted text, generated preview or inherited alias substitutes for a newly verified direct original.
+
+The queue checks policy and head again before a new provider read and after transfer. An IndexedDB blob is bound to the intent and occurrence and checked by SHA-256. Reuse that blob after interruption. Verify the binary and message link before advancing. The receipt transaction retires the byte checkpoints for that path. Changes to policy, the saved head or a provider occurrence can leave unchecked files. Monitor exposes completed_with_warnings and the incomplete count. Previously committed links remain intact. A change while a request is in flight cannot retract bytes already sent. Corrupt checkpoints require review. This design does not provide a transaction spanning the remote provider, the filesystem and IndexedDB.
+
+### Results and next action
+
+- Local Node 24 regression passed 258 suites. [Acquisition cases](../../../tests/c1-acquire.test.js) cover duplicate names, choice and exclusion priority, stale offers, category disablement, direct-command refusal, rules changed during transfer, staged corruption, retry without a second transfer, a changed head, identical bytes on two paths and admission limits.
+- [Claude adapter fixture](../../../tests/claude-working-vault.test.js) checks changed-revision refusal, the real resourceRead path with synthetic API responses and independent byte readback. [Panel fixture](../../../tests/working-panel84.test.js) checks no initial selection, cancellation, one chosen occurrence and invalidation.
+- [Chromium test](../../../tests/rev1215-v3-fsa-browser.py) closes the page after staging a synthetic original. A fresh page resumes from native IDB, verifies OPFS bytes and releases the stage without another provider read. No real provider session, native directory picker, OS lock or persistent permission claim.
+- [QA reader](../../../tools/verify-qa0060b.js) checks committed generations, scoped placement references and SHA-256 locally on isolated test folders. It reports counters without paths or object identifiers. A single local hash does not prove that a provider preserved a file. Compare with the three supplied fixture bytes.
+- #78 and #26 need native B01–B12 evidence. #79 needs ordinary selection, metadata, progress and older-job parity. The current operation requires saved paths. Automatic background acquisition, complete Library and project inventory, historic aliases, generated files and the ordinary Save to Vault switch remain outside this increment.
+
 ## C.1 · F-88 · Direct originals and test identity · 27 December 2026
 
 Runtime 9203d34c0d0b7802bb55ae684b6293f654ad6e18 on 346a4261d561f730df46ce034fb6b0e6d042c9b1. Test packaging 89a84e2b1ca256397739c62f9143f8fe0802cdd3. The [reviewed delta](../../../tests/fixtures/v0.2.2-c1-originals-runtime.json) covers three runtime modules. The E-88 queue remains the reference for [QA-0060A](QA-0060A.md).

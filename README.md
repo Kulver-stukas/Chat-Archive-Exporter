@@ -1,8 +1,10 @@
 # Chat Archive Exporter (CAE)
 
-> **Development · 27 December 2026 · .88 · C1 · F-88 · direct original checks · QA-0060A on B–E.** [Current status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [TODO](TODO_v0.2.md) · [Disposition register](docs/development/cae-transition/dispositions.csv) · [Version history](docs/development/cae-transition/HISTORY.md). The .88 reference is 79b98a6. See [field protocol](docs/development/cae-transition/QA-0060A.md) for targeted follow-up and C1. Older checkpoints below describe their own releases.
+> **Development · 27 December 2026 · .88 · C1 · G-88 · selected originals · QA-0060B.** [Current status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [TODO](TODO_v0.2.md) · [Disposition register](docs/development/cae-transition/dispositions.csv) · [Version history](docs/development/cae-transition/HISTORY.md). The .88 reference is 79b98a6. See [QA-0060B](docs/development/cae-transition/QA-0060B.md) for G-88. Keep [QA-0060A](docs/development/cae-transition/QA-0060A.md) on its original installations. Older checkpoints below describe their own releases.
 
-Test ZIPs show the build in `version_name`, e.g. `0.2.2 rev.12.25 — F-88`. Use `python3 tools/package_extension.py test.zip` for the current build. A custom `--build-label` must match the numeric revision and the actual source snapshot. Pass the same label to `tools/verify_package.py`. Store packaging retains the source version name.
+In Working Vault v3 save the path first. Use **Review saved uploads** in Current or **Review selected chats’ uploads** in Chats. Check the files you want, choose **Fetch selected originals** and review the result in Monitor. The queue checks Current file choices and chat restrictions. A path save alone downloads no originals.
+
+Test ZIPs show the build in `version_name`, e.g. `0.2.2 rev.12.25 — G-88`. Use `python3 tools/package_extension.py test.zip` for the current build. A custom `--build-label` must match the numeric revision and the actual source snapshot. Pass the same label to `tools/verify_package.py`. Store packaging retains the source version name.
 
 **Persistent local archive of ChatGPT conversations, file libraries, projects and settings, with opt-in background monitoring.**
 

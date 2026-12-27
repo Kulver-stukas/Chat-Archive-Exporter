@@ -101,3 +101,11 @@ The [37-row review](b-exit.csv) closes B for architecture. Preliminary QA-0060 s
 Keep the two explicit Working Vault save actions scoped to dialogue paths. Check only existing direct placements at the receipt revision. Explicit attachment acquisition remains separate until selections, exclusions and retries can be bound to a stable occurrence. A missing placement leaves the path saved. Invalid existing evidence retains the checkpoint for review. Keep prior receipts readable without assigning them retroactive coverage.
 
 Use the test package version name for the build label. Numeric version, Store identity and per-profile permission policy remain fixed. For comparable field evidence, keep one package and installation throughout a series. Report the QA-0060 supplement separately from QA-0060A. The B structural exit stands. No broad deployment or background policy change follows from these observations.
+
+## C.1 · G-88 · 27 December 2026 · D03–D05 and D07
+
+Use the existing manual queue for a separate acquisition on saved selected paths. Current and Chats share the selection check with Library. Explicit file picks can narrow the available set. Do not override exclusions, infer permission from a file name or convert a missing review into select-all. Apply the current upload category, session choices and scoped chat restrictions to this operation. Preserve existing text saves and independent ZIP.
+
+A confirmed batch is bound to specific revisions and occurrences. Check the rule again before transfer and publication. If eligibility changes, preserve prior verified records and require fresh review for outstanding files. A pause retains the original checkpoint. Reuse verified bytes for the same direct placement. A prior-generation alias is insufficient for a new direct receipt.
+
+Run QA-0060B separately from QA-0060A. Keep the .88 numeric version and existing permission profiles. Continue C.1 until native behavior, ordinary command parity and accepted older jobs have been reconciled.

@@ -19,6 +19,7 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 | B exit and C.1 · 5c36174 | 34 boundaries, three holds and 16 dependencies reviewed. Ordered Working Vault batches now survive worker interruption. | QA-0060 preliminary. #81 access, #26 original bytes and #79 ordinary switch pending. |
 | C.1 · F-88 · 9203d34 and 89a84e2 | Path queue checks existing direct original placements. Test ZIPs carry build labels. QA-0060 updated through E043. | #78 scoped acquisition and retry, #79 ordinary commands, #53 tracked marker, #81 access. QA-0060A stays on B–E. |
 
+| C.1 · G-88 · 2ef699e | Explicitly selected original acquisition, scoped exclusions and recoverable byte staging. Tested on simulated transports and native Chromium OPFS. | QA-0060B, #78 field retrieval, #26 recovery and #79 ordinary parity remain open. |
 
 ## Earlier records
 

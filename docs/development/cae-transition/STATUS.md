@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**27 December 2026 · Stage B reviewed · C1 F-88 · original checks · QA-0060 through E043** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**27 December 2026 · Stage B reviewed · C1 G-88 · selected originals · QA-0060B pending** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -18,11 +18,14 @@ The [B exit review](b-exit.csv) accounts for 34 assigned boundaries and three ho
 
 F-88 at 9203d34 adds read-only verification of direct user originals to both explicit Working Vault path actions. Test packaging at 89a84e2 shows the build label. Use E-88 for QA-0060A. Do not replace an installation during a series. See [evidence](EVIDENCE.md) for per-revision limits.
 
+G-88 at 2ef699e2f5640c23a0c1d1849d632d7d1ae966af adds a separate file selection and acquisition command to the existing queue. It operates only on verified saved paths. No automatic download on path save. [QA-0060B](QA-0060B.md) covers this build, while [QA-0060A](QA-0060A.md) continues separately on E. Do not replace that installation.
+
 ## Where to start
 
 | Role | Current work | Evidence needed |
 |---|---|---|
 | Developer | C1 under #26 and #79 | Prove path, originals, relationship, progress and recovery parity before switching ordinary commands or retiring R02/R03. |
+| QA · G-88 | [QA-0060B](QA-0060B.md) | Separate profiles. Return B01–B05 on both providers first. Confirm bytes independently and check X. |
 | QA | [QA-0060A](QA-0060A.md) | Run sequential KEEP first, then isolate closure and test E on both providers. Keep [S1–S6](a3/access.md) separate. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
 | Auditor | [Dependency checks](retirement.csv), [operation map](a2/operation-paths.csv) and [checks](EVIDENCE.md) | Test the surviving caller and replacement invariant before deleting any dependency. Check the shipped package and old-profile startup. |
@@ -35,7 +38,7 @@ F-88 at 9203d34 adds read-only verification of direct user originals to both exp
 - #48. The release list requires popup.js. The popup actually loads panel.js. The compatibility mapping still includes a quick message. Verify both consumers before removal.
 - #81. Enabled monitoring, a worker grant and a scheduled alarm do not prove holder retention or successful disk publication. Unattended access remains unqualified.
 - #53. Tracked Working Vault remains opt-in with its own checkpoint and alarm. Verify full discovery, revision confirmation, cooldown and isolation before C2 retirement.
-- #54 and #78. New source and Skill identity evidence detects changes on controlled inputs. Original retrieval, alias provenance, offline replay and recovery require separate proof. A settled partial transfer still has pending items.
+- #54 and #78. New source and Skill identity evidence detects changes on controlled inputs. G-88 verifies selected upload retrieval on controlled inputs. Live retrieval, alias provenance, offline replay and recovery still require separate proof. A settled partial transfer still has pending items.
 - #26 and #47. Writer admission, stale claims, receipt reconciliation, cold recovery and conflicting replicas remain required even when the legacy layout is removed.
 
 The inventory closes with owners and explicit acceptance conditions. The [milestone record](HISTORY.md) preserves earlier outcomes and remaining work. Update this page in place at each step.
