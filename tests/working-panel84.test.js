@@ -13,7 +13,7 @@ for(const provider of ['chatgpt','claude']){
  let allow=true;
  const pins=new Map();
  const events={};
- const ctx={addEventListener:(k,f)=>events[k]=f,document,crypto,setTimeout,clearTimeout,confirm:()=>assert.fail('native dialog'),CAEUIVaultDialog:{ask:async(t,m,perform)=>allow?perform():null},
+ const ctx={CAEVaultAccess:require('../lib/vault-access.js'),addEventListener:(k,f)=>events[k]=f,document,crypto,setTimeout,clearTimeout,confirm:()=>assert.fail('native dialog'),CAEUIVaultDialog:{ask:async(t,m,perform)=>allow?perform():null},
   ChatArchiveManualStore:{workingFolders:async(p,a,v)=>v===undefined?pins.get(p+a):pins.set(p+a,v),bind:(id,h)=>handles.set(id,h),clearPayload:id=>handles.delete(id)},
   showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id,kind:"directory",queryPermission:async()=>"granted"};},
   chrome:{runtime:{sendMessage:async({options:o})=>{
@@ -26,7 +26,8 @@ for(const provider of ['chatgpt','claude']){
   }}}};
  vm.runInNewContext(src,ctx);
  const c={verified:true,accountId:'test',epoch:1,tabId:1};
- const update=ctx.CAEProviderTools.attachWorkingVault(provider,()=>({...c}),()=>['fixture-chat']);
+ let selection=['fixture-chat'];
+ const update=ctx.CAEProviderTools.attachWorkingVault(provider,()=>({...c}),()=>selection);
  const count=nodes.length;
  assert.equal(ctx.CAEProviderTools.attachWorkingVault(provider,()=>({...c}),()=>['fixture-chat']),update);
  assert.equal(nodes.length,count);
@@ -73,8 +74,11 @@ for(const provider of ['chatgpt','claude']){
  for(const o of requests.slice(-3)){assert.equal(o.folder,'cae-v2-source');assert.equal(o.token,'preview');assert.equal(o.cursor,0);}
  assert.equal(pickers.filter(x=>x==='cae-v2-source').length,1);
  c.epoch++;update();assert(nodes.find(e=>e.dataset.workingVault==='resetPass').disabled);
- const area=nodes.filter(e=>e.tag==='details')[1];
- area.open=false; // verified scope must restore without a toggle
+ assert.equal(nodes.filter(e=>e.tag==='details').length,0);
+ for(const action of ['initialize','open','reconnect','accessProbe','forget']){
+  const controls=nodes.filter(e=>e.dataset.v3Action===action);
+  assert.equal(controls.length,1);assert.equal(controls[0].dataset.uploadSection,'vaultSettings');
+ }
  c.tabId++;c.epoch++;update();
  await new Promise(r=>setImmediate(r));
  assert.equal(requests.at(-1).passive,true);assert.equal(requests.at(-1).action,'open');
@@ -105,6 +109,20 @@ for(const provider of ['chatgpt','claude']){
  chosen.checked=true;
  await focus();assert(chosen.checked);
  await press('uploads');assert.equal(requests.at(-1).action,'uploads');
+ const dispatched=requests.length;
+ ctx.CAEUIVaultDialog.ask=async(t,m,perform)=>{selection=['replacement'];return perform();};
+ await trigger('selected');
+ assert.equal(requests.length,dispatched,'selection changed during confirmation');
+ selection=['fixture-chat'];
+ ctx.CAEUIVaultDialog.ask=async(t,m,perform)=>{
+  pins.set(provider+c.accountId,{...saved,dir:{...saved.dir,isSameEntry:async()=>false}});
+  return perform();
+ };
+ await trigger('selected');
+ assert.equal(requests.length,dispatched,'same-name replacement cannot receive a job');
+ assert(nodes.find(e=>e.dataset.v3Action==='save').hidden);
+ pins.set(provider+c.accountId,saved);ctx.CAEUIVaultDialog.ask=ask;
+ await focus();assert(!nodes.find(e=>e.dataset.v3Action==='save').hidden);
  saved.dir.queryPermission=async()=>'denied';
  await focus();assert(nodes.find(e=>e.dataset.workingVault==='save').disabled);
  let answer;

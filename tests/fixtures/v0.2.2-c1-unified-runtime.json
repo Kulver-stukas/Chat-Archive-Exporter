@@ -1,0 +1,14 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/vault-access.js": {
+      "i88": "b5ecd838ba3bcc733f9791f9fdef774b5c665576be6a1a6aef0a6fff973910fd",
+      "candidate": "e7bb1e6c4414c781581271ef3bd420c3ce05f3330c5f1835861ca1e0af3e5112"
+    },
+    "ui/tools-service.js": {
+      "i88": "0996367d74310450a9440ddc362c7ba15d4dc00597a38a765347437b46ba77a5",
+      "candidate": "81c4c6383d5279a8655bbf60a1dbd063ccfb6cc32032955d5ca6ef921ed2b2fd"
+    }
+  }
+}

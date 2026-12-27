@@ -1,12 +1,12 @@
 # Chat Archive Exporter (CAE)
 
-> **Development · 27 December 2026 · .88 · C1 · I-88 · panel recovery · QA-0061A.** [Current status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [TODO](TODO_v0.2.md) · [Disposition register](docs/development/cae-transition/dispositions.csv) · [Version history](docs/development/cae-transition/HISTORY.md). The .88 reference is 79b98a6. See [QA-0060B](docs/development/cae-transition/QA-0060B.md) for G-88. Keep [QA-0060A](docs/development/cae-transition/QA-0060A.md) on its original installations. Older checkpoints below describe their own releases.
+> **Development · 27 December 2026 · .88 · C.1 · J-88** · [Current status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [TODO](TODO_v0.2.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [History](docs/development/cae-transition/HISTORY.md). QA-0061A passed five manual checks on I-88 with Claude. [Evidence and limits](docs/development/cae-transition/EVIDENCE.md).
 
-I-88 checks the saved Working v3 folder on verified startup and focus, including with sections collapsed. See [QA-0061A](docs/development/cae-transition/QA-0061A.md). H-88 added **Check v3 access** in Current and Chats. See [QA-0061](docs/development/cae-transition/QA-0061.md) for controlled comparisons.
+**J-88 is an intermediate test build.** In Settings → Vault v3 initialize a separate empty folder or open a verified existing one. Granted access is rechecked on startup and focus. If needed, use Reconnect v3 in the header. Ordinary Save to Vault and existing subscriptions still target v2.
 
-In Working Vault v3 save the path first. Use **Review saved uploads** in Current or **Review selected chats’ uploads** in Chats. Check the files you want, choose **Fetch selected originals** and review the result in Monitor. The queue checks Current file choices and chat restrictions. A path save alone downloads no originals.
+Use **Save current path to v3** in Current or **Save selected paths to v3** in Chats. For original files use **Review saved uploads** or **Review selected chats’ uploads**, then **Fetch selected originals**. Check Monitor for the result. The path command alone saves no original bytes. Standalone ZIP downloads remain independent.
 
-Test ZIPs show the build in `version_name`, e.g. `0.2.2 rev.12.25 — I-88`. Use `python3 tools/package_extension.py test.zip` for the current build. A custom `--build-label` must match the numeric revision and the actual source snapshot. Pass the same label to `tools/verify_package.py`. Store packaging retains the source version name.
+Test ZIPs show the build in `version_name`, e.g. `0.2.2 rev.12.25 — J-88`. Use `python3 tools/package_extension.py test.zip` for the current build. A custom `--build-label` must match the numeric revision and source snapshot. Pass the same label to `tools/verify_package.py`. Store packaging retains the source version name.
 
 **Persistent local archive of ChatGPT conversations, file libraries, projects and settings, with opt-in background monitoring.**
 

@@ -109,3 +109,11 @@ Use the existing manual queue for a separate acquisition on saved selected paths
 A confirmed batch is bound to specific revisions and occurrences. Check the rule again before transfer and publication. If eligibility changes, preserve prior verified records and require fresh review for outstanding files. A pause retains the original checkpoint. Reuse verified bytes for the same direct placement. A prior-generation alias is insufficient for a new direct receipt.
 
 Run QA-0060B separately from QA-0060A. Keep the .88 numeric version and existing permission profiles. Continue C.1 until native behavior, ordinary command parity and accepted older jobs have been reconciled.
+
+## D08 · C.1 onward · 27 December 2026 · #71
+
+The manual comparison on I-88 is sufficient to continue. D04 remains the target. Deliver three functional increments as specified in the [roadmap](../0.2.2-architecture-completion-roadmap.md). This supersedes plans to wait for broad historical retests, maintain a functional v2 implementation for compatibility or ship a parallel test UI. Preserve earlier negative results and carry unresolved conditions into integrated testing.
+
+J-88 removes repeated experimental menus now. Shared access means a common browser permission and identity contract. During replacement, retain distinct physical bindings and clearly identify the destination. A connected v2 root never authorizes v3. Do not silently retarget a checkpoint. The remaining temporary actions end with their replacement. No new product path may require v2.
+
+The next milestone combines ordinary manual commands, file acquisition, selection, exclusions, progress and recovery on both providers. Schedule QA-0062 then. The native idle and alarm proof belongs to C.2. Legacy archives remain untouched even after C.3 removes support from the build.

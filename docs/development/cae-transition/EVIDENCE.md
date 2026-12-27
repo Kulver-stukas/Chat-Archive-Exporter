@@ -2,6 +2,22 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## C.1 · QA-0061A complete and J-88 engineering checks · 27 December 2026
+
+Source is the operator's five-row matrix for I-88 at d9d7fb9. Isolated Claude profile, Chrome 159.0.8154.112, temporary access, package 221/221 checked. No automation, CDP, DevTools, other extension windows, auto-close, monitoring or widget. Five PASS. X delta zero in every row.
+
+| Check | Observation |
+|---|---|
+| P1 | Both folders connected during 60 seconds idle with the v3 controls collapsed. |
+| P2 | Two T → U → T cycles, both roots connected after verification, no manual recovery. |
+| P3 | OS focus return and Current → Chats → Current preserved the panel. No job started. |
+| P4 | One deliberate close. The operator observed a reset at about 25 seconds. After 30 seconds the popup and then the reopened panel showed v2 confirmation required and v3 prompt. Panel, worker and persisted v3 handle all reported prompt for the same entry. One CAE confirmation and zero Chrome dialogs restored W only. |
+| P5 | One verified Current path on W while R still required confirmation. Three files, zero blobs, zero original placements, two missing as expected for this command. No unlinked or uncommitted items. R and X empty. |
+
+No spontaneous closure was observed here. The timing is a measurement in this run. It does not establish a browser timeout, explain every earlier closure, qualify ChatGPT or establish unattended writes. P5 proves isolated path publication. Ordinary saves must still account for eligible originals. Retain the earlier failure observations below.
+
+J-88 starts from this I-88 revision. [Runtime changes](../../../tests/fixtures/v0.2.2-c1-unified-runtime.json) cover the shared access library and command dispatcher. The access and panel tests use simulated handles for both providers. They exercise prompt, denied, explicit grant, different roots with the same label, account and tab changes, stale selection and recovery. The browser regression uses the packaged layout with synthetic handles. J passed 260/260 Node suites and the table verifier. Both test and Store packages passed file, reference and CRC checks. No field result has been transferred to J. The full manual route and background subscriptions still use v2.
+
 ## C.1 · I-88 · Panel recovery · 27 December 2026
 
 QA-0061 through E61033 supersedes the first 29 events. 8 PASS, 2 FAIL, 0 BLOCKED, 14 NOT TESTED. Both failures are Claude S02 on E and G. H restored automatically on all six same-document transitions with granted access. After deliberate closure for S03, all three probes showed prompt for the same entry. Reconnect restored access with one CAE confirmation and no reported browser window. This is one observation with CDP. Neither causation nor parity with v2 was measured. H S05 completed the single B+C job after closure, two paths, three verified originals, no unlinked or unexpected data, no X changes. S06 requires a deliberate Stop before completion, independent of any pause in S05.

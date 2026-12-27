@@ -79,13 +79,14 @@
  const workingViews=new WeakMap();
  function attachWorkingVault(provider,context,selectedChats){
   const parent=$('toolsDiagnostics'),store=root.ChatArchiveManualStore;
-  if(!parent||!store||typeof root.showDirectoryPicker!=='function')return;
-  if(workingViews.has(parent))return workingViews.get(parent);
-  const box=document.createElement('details');
+  const anchor=$('vaultSettings')||parent;
+  if(!anchor||!store||typeof root.showDirectoryPicker!=='function')return;
+  if(workingViews.has(anchor))return workingViews.get(anchor);
+  const access=root.CAEVaultAccess.workingAccess(store,provider);
+  const box=document.createElement('section');
   const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;box.append(el);return el;};
-  add('summary','Working Vault v3 · test only');
-  add('p','Working Vault v3 is separate. Legacy Vault actions still target v2. Save paths first. Review saved uploads to fetch originals separately.');
-  const buttons=[],line=add('p','No test folder selected.');
+  add('h3','Archive diagnostics and recovery');
+  const buttons=[],line=add('p','No v3 folder selected.');
   line.setAttribute('role','status');line.style.overflowWrap='anywhere';
   let binding=null,snapshot=null,busy=false;
   const choices=add('select','');choices.setAttribute('aria-label','Saved message or available file');choices.style.maxWidth='100%';
@@ -118,22 +119,33 @@
      row.append(box,text);view.append(row);items.push({box,file,g});
     }
    }
+   submit.dataset.uploadSection=section;
+   view.append(submit);
    fileReview={section,groups,current,items};
   }
   function reset(){resetFiles();snapshot=null;choices.replaceChildren();choices.hidden=true;}
   reset();
   const same=(a,b)=>a?.verified&&b?.verified&&a.tabId===b.tabId&&a.accountId===b.accountId&&a.epoch===b.epoch;
+  // Each command has one owner. The file submit button travels with its review.
   const groups={
-   currentSection:['initialize','open','reconnect','accessProbe','save','inspect','reviewUploads','uploads','replicaReview'],
-   allSection:['open','reconnect','accessProbe','selected','reviewSelected','uploads','inventory'],
-   librarySection:['open','reconnect','batchStatus','inspect','reviewUploads','uploads','versions','append'],
-   configurationSection:['open','reconnect','liveConfig','configHistory','collection','collectionConfig'],
-   vaultSettings:['initialize','open','reconnect','forget','changeOutput','collection','collectionConfig'],
-   syncSection:['open','reconnect','monitorStart','monitorPause','monitorStatus'],
-   manualActivity:['monitorStatus','monitorPause','batchStatus']
+   vaultSettings:['initialize','open','reconnect','forget','accessProbe'],
+   currentSection:['save','reviewUploads'],
+   allSection:['selected','reviewSelected'],
+   librarySection:['inspect','versions','append'],
+   configurationSection:['liveConfig','configHistory','collection','collectionConfig','changeOutput'],
+   syncSection:['monitorStart','monitorPause'],
+   manualActivity:['monitorStatus','batchStatus'],
+   toolsConnection:['inventory','replicaReview']
   };
-  const standard=new Set(Object.values(groups).flat()),mirrors=[],messages=[],handlers=new Map();
-  function report(value){line.textContent=value;for(const el of messages)el.textContent=value;}
+  const standard=new Set([...Object.values(groups).flat(),'uploads']),messages=new Map(),handlers=new Map();
+  let owner='vaultSettings';
+  function report(value){
+   line.textContent=value;
+   for(const [section,el] of messages){
+    el.hidden=section!==owner||!value;
+    el.textContent=el.hidden?'':value;
+   }
+  }
   const timed=(promise,ms,reason)=>new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>reject(Error(reason)),ms);
    Promise.resolve(promise).then(resolve,reject).finally(()=>clearTimeout(timer));
@@ -142,10 +154,10 @@
    const key=format? action+':'+format : action;
    const button=add('button',label);button.type='button';button.title=hint;button.className='small wide';button.dataset.workingVault=action;buttons.push(button);
    const invoke=async(event)=>{
-    const section=event?.currentTarget?.dataset?.uploadSection||'tools';
+    const section=event?.currentTarget?.dataset?.uploadSection||button.dataset.uploadSection||'tools';
     const reviewing=action==='reviewUploads'||action==='reviewSelected';
     if(busy)return;
-    generation++;busy=true;updateAvailability(false);
+    owner=section;generation++;busy=true;updateAvailability(false);
     const c=context(),temp=[];
     const ask=async(message,perform)=>{
      const result=await root.CAEUIVaultDialog.ask(label,message,()=>{
@@ -160,9 +172,9 @@
      await store.workingFolders(provider,c.accountId,value);
     };
     const permit=async dir=>{
-     if(await dir.queryPermission({mode:'readwrite'})==='granted')return;
-     const answer=await ask('Allow access to the previously selected folder “'+dir.name+'”?',()=>dir.requestPermission({mode:'readwrite'}));
-     if(answer!=='granted')throw Error('Folder access unavailable. Choose the original folder again.');
+     if(await access.permission(dir)==='granted')return;
+     const answer=await ask('Allow access to the previously selected folder “'+dir.name+'”?',()=>access.grant(dir));
+     if(!answer)throw Error('Access request cancelled.');
     };
     const keep=async h=>{const id=crypto.randomUUID();temp.push(id);await store.bind(id,h);return id;};
     try{
@@ -173,7 +185,7 @@
       const saved=await store.workingFolders(provider,c.accountId);
       if(!saved?.dir||!saved.rootId)throw Error('No saved v3 binding.');
       const live=same(binding?.context,c)?binding.dir:null,dir=live||saved.dir;
-      const panel=await dir.queryPermission({mode:'readwrite'});
+      const panel=await access.permission(dir);
       const handle=await keep(dir);if(!same(c,context()))throw Error('Workspace changed.');
       const request=chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{
        action,provider,account:c.accountId,tabId:c.tabId,handle,rootId:saved.rootId}});
@@ -203,9 +215,10 @@
       report('v3 · '+JSON.stringify(response.result));return;
      }
      const fresh=['initialize','open','reconnect'].includes(action);
-     if(!fresh&&!same(binding?.context,c))throw Error('Open the test folder for this workspace.');
-     let dir=binding?.dir,file,placement,saved,destination;
+     if(!fresh&&!same(binding?.context,c))throw Error('Open the v3 folder in Settings first.');
+     let dir=binding?.dir,file,placement,saved,destination,checkChoices;
      if(action==='changeOutput'){
+      await access.verify(c.accountId,binding);
       await remember({dir,rootId:binding.rootId});binding.collection=null;
       report('Next collection will ask for a new folder. Existing files retained.');return;
      }
@@ -218,7 +231,7 @@
        throw Error('Saved v3 binding changed. Review the folder again.');
      }else if(fresh){
       dir=await root.showDirectoryPicker({mode:'readwrite',id:'cae-working-v3'});
-      if(action==='initialize'&&!await ask('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?')){report('Initialization cancelled.');return;}
+      if(action==='initialize'&&!await ask('Initialize the empty folder “'+dir.name+'” for Vault v3?')){report('Initialization cancelled.');return;}
      }
      if(reviewing||action==='uploads')await root.ChatArchiveExportSelection?.flushCurrentSelections();
      if(reviewing||action==='selected')resetFiles();
@@ -231,15 +244,20 @@
       if(!chosen.length||chosen.length>10||bytes>64*1024*1024)throw Error('Choose 1–10 files up to 64 MiB total.');
       const review=f.groups.map(g=>({chatId:g.chatId,token:g.token,keys:chosen.filter(x=>x.g===g).map(x=>x.file.key)})).filter(x=>x.keys.length);
       if(!await ask('Fetch '+chosen.length+' selected originals ('+bytes+' B) for '+review.length+' saved paths into '+dir.name+'?'))return;
-      if(f!==fileReview||f.items.some(x=>x.box.checked!==chosen.includes(x)))throw Error('File selection changed.');
-      if(!f.current&&JSON.stringify(Array.from(selectedChats()))!==JSON.stringify(f.groups.map(g=>g.chatId)))
-       throw Error('Chat selection changed. Review again.');
+      checkChoices=()=>{
+       if(f!==fileReview||f.items.some(x=>x.box.checked!==chosen.includes(x)))throw Error('File selection changed.');
+       if(!f.current&&JSON.stringify(Array.from(selectedChats()))!==JSON.stringify(f.groups.map(g=>g.chatId)))
+        throw Error('Chat selection changed. Review again.');
+      };
       placement={current:f.current,review};
      }
      if(action==='selected'){
       const ids=Array.from(selectedChats());
       if(!ids.length||ids.length>30)throw Error('Select 1–30 available chats.');
       if(!await ask('Save '+ids.length+' selected paths to v3 in '+dir.name+'? Attachments are acquired separately.')){report('Cancelled.');return;}
+      checkChoices=()=>{
+       if(JSON.stringify(ids)!==JSON.stringify(Array.from(selectedChats())))throw Error('Chat selection changed. Review again.');
+      };
       placement={ids};
      }
      if(action==='monitorStart'&&!await ask('Update chats already saved to '+dir.name+' in the background? Existing v2 subscriptions are separate.')){report('Cancelled.');return;}
@@ -318,8 +336,13 @@
      if(['save','restore','inspect'].includes(action))reset();
      if(['collection','collectionConfig','readable'].includes(action)&&binding.source)
       placement={...placement,source:await keep(binding.source)};
+     if(!fresh||saved){
+      try{await access.verify(c.accountId,saved||binding);}
+      catch(e){binding=null;reset();accessLabel('check saved folder',true);throw e;}
+     }
      const handle=await keep(dir);
      if(!same(c,context()))throw Error('Workspace changed.');
+     checkChoices?.();
      report(label+' · Working…');
      const batch=action==='versions',operationId=crypto.randomUUID();
      const request=chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{
@@ -373,7 +396,10 @@
       if(saved&&saved.rootId!==r.rootId){binding=null;throw Error('Saved root changed. Reconnect refused.');}
       binding={dir,context:c,rootId:r.rootId,collection:saved?.output||null};
       accessLabel(dir.name+' · connected');
-      if(!saved)try{await remember({dir,rootId:r.rootId});}catch{reminder=' · Folder not remembered.';}
+      if(!saved)try{await remember({dir,rootId:r.rootId});}catch{
+      binding=null;accessLabel('binding unavailable',false);
+      throw Error('Could not remember the verified folder. Open it again before saving.');
+     }
      }
      if(destination){
       binding.collection=destination;
@@ -386,8 +412,15 @@
       r.items.forEach((item,i)=>option('Local copy · '+(i+1)+' · '+item.role+' · '+item.sourceId.slice(-8),{item}));
       choices.hidden=!choices.length;
      }
+     if(r.job){
+      const count=action==='uploads'?r.originals+' originals':(r.total||1)+' chat(s)';
+      const hint=action==='uploads'?'':' · Originals are a separate step.';
+      report(dir.name+' · '+count+' · '+r.state+' · Check Monitor for verification.'+hint);
+      return;
+     }
+     if(fresh){report(dir.name+' · connected'+reminder);return;}
      const {items,resources,chatId,rootId,token,policyDigest,...info}=r;
-     line.textContent=dir.name+(destination?' → '+destination.name:'')+' · '+JSON.stringify(info)+reminder+(r.job?' · Check Monitor before inspection.':'')+
+     line.textContent=dir.name+(destination?' → '+destination.name:'')+' · '+JSON.stringify(info)+reminder+
       (items?' · '+items.length+' messages, '+resources.length+' available representations.':'');
     }catch(e){if(action==='rebuild'&&binding?.preview)binding.preview.needsRefresh=true;
      line.textContent=e.name==='AbortError'?'Cancelled.':e.message+(action==='rebuild'?' Preview again before continuing.':'');}
@@ -408,19 +441,18 @@
   control('changeOutput','Change collection folder','Forget the current output. Pick another folder on the next build.');
   control('forget','Forget v3 folders','Remove local shortcuts only. Pause monitoring separately.');
   control('batchStatus','Check batch status','Last resource batch in this workspace. Reinspect the original chat after interruption.');
-  control('selected','Save selected chats to v3','Queue up to 30 provider paths. Check progress and retry in Monitor. Attachments are acquired separately.');
+  control('selected','Save selected paths to v3','Queue up to 30 provider paths. Check progress and retry in Monitor. Attachments are acquired separately.');
   control('liveConfig','Save live configuration','Read the provider directly. No saved v2 configuration required.');
   control('monitorStart','Start v3 updates','Update only conversations already saved in the selected v3.');
   control('monitorPause','Pause v3 updates','Pause the v3 subscription for this account, retaining pending work.');
   control('monitorStatus','Check v3 updates','Inspect the independent v3 subscription for this account.');
-  control('initialize','Initialize empty folder','Create an isolated v3 marker in a new, empty test directory.');
-  control('open','Open existing v3','Verify a previously initialized test directory without changing the normal Vault.');
-  control('save','Save current path','Queue a verified capture of the open conversation in the test folder.');
+  control('initialize','Initialize empty folder','Create an isolated v3 marker in a new, empty directory.');
+  control('open','Open existing v3','Verify a previously initialized v3 directory without changing the normal Vault.');
+  control('save','Save current path to v3','Queue a verified capture of the open conversation in the v3 folder. Fetch originals separately.');
   control('inspect','Inspect saved path','Verify the saved revision and list message placements and supported files.');
   control('versions','Fetch Frame versions and extracted text','Fetch up to 10 eligible representations, 16 MiB each and 64 MiB total. Mutable outputs require individual selection.');
   control('reviewUploads','Review saved uploads','List eligible originals of the saved current path. No file downloads.');
   control('reviewSelected','Review selected chats’ uploads','List eligible originals from up to 30 selected saved paths.');
-  box.append(filePanel('tools'));
   control('uploads','Fetch selected originals','Queue only checked files. Maximum 10 originals, 16 MiB per file and 64 MiB total. Check Monitor for results.');
   control('append','Add selected representation','Fetch a verified file or select a local copy up to 16 MiB. The saved conversation stays unchanged.');
   for(const [format,title] of [['md','Obsidian Markdown'],['html','Offline HTML']]){
@@ -446,24 +478,24 @@
   // One workspace binding across all sections. No picker or permission
   // request may run on startup, tab activation, focus or page restoration.
   let attempted=null,generation=0,pending=false,timer;
-  const sameDir=(a,b)=>!!a&&!!b&&(a===b||a.isSameEntry(b));
+  const {sameDir}=access;
   const banner=document.createElement('div'),label=document.createElement('span'),restore=document.createElement('button');
   banner.className='connection-row';banner.hidden=true;
   label.style.overflowWrap='anywhere';label.setAttribute('role','status');
   restore.type='button';restore.className='small required-action';restore.textContent='Reconnect v3';
+  restore.dataset.uploadSection='vaultSettings';
   restore.addEventListener('click',handlers.get('reconnect'));
   banner.append(label,restore);
   document.querySelector?.('.panel-head')?.append(banner);
   function accessLabel(value,action=false){
-   label.textContent=value?'Working v3 · '+value:'';
+   label.textContent=value?'Vault v3 · '+value:'';
    banner.hidden=!value;banner.style.display=value?'':'none';
    restore.hidden=!action;restore.style.display=action?'':'none';
   }
   accessLabel('');
-  function schedule(missingOnly=false){
+  function schedule(){
    clearTimeout(timer);
    timer=setTimeout(()=>{
-    if(missingOnly===true&&(busy||binding))return;
     if(busy){pending=true;return;}
     const c=context();
     if(c?.verified&&document.visibilityState!=='hidden')void readback(c);
@@ -475,21 +507,20 @@
    const valid=()=>ticket===generation&&!busy&&same(c,context());
    const disconnect=(value,retry)=>{
     if(!valid())return;
-    binding=null;reset();accessLabel(value,retry);
-    report(value?'Working v3 · '+value:'Initialize an empty folder or open an existing v3 first.');
+    owner='vaultSettings';binding=null;reset();accessLabel(value,retry);
+    report(value?'Vault v3 · '+value:'Initialize an empty folder or open an existing v3 first.');
     updateAvailability(false);
    };
    try{
-    const saved=await store.workingFolders(provider,c.accountId);
+    const saved=await access.inspect(c.accountId,binding?.dir);
     if(!valid())return;
-    if(!saved?.dir||!saved.rootId){if(binding)disconnect('',false);return;}
+    if(!saved.dir||!saved.rootId){if(binding||!banner.hidden)disconnect('',false);return;}
     const {dir,rootId}=saved;
     if(binding&&(binding.rootId!==rootId||!await sameDir(dir,binding.dir))){
      disconnect('binding changed',true);return;
     }
     if(!valid())return;
-    const permission=await dir.queryPermission({mode:'readwrite'});
-    if(!valid())return;
+    const permission=saved.permission.state;
     if(permission!=='granted'){disconnect(dir.name+' · '+permission,true);return;}
     const handle=crypto.randomUUID();
     await store.bind(handle,dir);
@@ -511,7 +542,7 @@
     if(!valid())return;
     if(!unchanged){
      reset();binding={dir,rootId,context:{...c},collection:latest.output||null};
-     report(dir.name+' · connected');
+     owner='vaultSettings';report(dir.name+' · connected');
     }
     accessLabel(dir.name+' · connected');updateAvailability(false);
    }catch{disconnect('access check failed',true);}
@@ -526,31 +557,31 @@
    try{if(root.sessionStorage.getItem(key)==='yes')keep.checked=true;}catch{}
    keep.addEventListener('change',()=>{try{root.sessionStorage.setItem(key,keep.checked?'yes':'no');}catch{}});
   }
+  const submit=buttons.find(b=>b.dataset.workingVault==='uploads');
+  submit.dataset.v3Action='uploads';
+  submit.remove?.();
   for(const [section,actions] of Object.entries(groups)){
-   const host=$(section);if(!host?.append||!selectedChats)continue;
-   const area=document.createElement('details'),heading=document.createElement('summary'),message=document.createElement('p');
-   heading.textContent='Working Vault v3';message.className='hint';message.setAttribute('role','status');
-   area.append(heading,message);messages.push(message);
-   if(new Set(actions).size!==actions.length)throw Error('Duplicate Working Vault placement.');
-   for(const action of actions){
-    if(!handlers.has(action))throw Error('Unregistered Working Vault action.');
-    const original=buttons.find(b=>b.dataset.workingVault===action);
-    if(action==='append')area.append(choices);
-    const view=document.createElement('button');
-    view.type='button';view.className='small wide';view.title=original.title;view.textContent=original.textContent;
-    if(action==='uploads')area.append(filePanel(section));
-    view.dataset.uploadSection=section;
-    view.dataset.v3Action=action;view.addEventListener('click',handlers.get(action));
-    area.append(view);mirrors.push({view,original});
+   const host=$(section);if(!host?.append)continue;
+   const area=document.createElement('div'),message=document.createElement('p');
+   area.className='vault-commands';
+   if(section==='vaultSettings'){
+    const title=document.createElement('h3'),hint=document.createElement('p');
+    title.textContent='Vault v3';
+    hint.className='hint';
+    hint.textContent='Use a separate folder. Save to Vault and existing subscriptions still use v2. Save paths to v3, then choose originals.';
+    area.append(title,hint);
    }
-   area.addEventListener('toggle',()=>{
-    if(area.open&&!binding&&!busy&&actions.includes('reconnect'))schedule(true);
-   });
-   host.append(area);
-  }
-  if(choices.parentElement!==box){
-   const extra=buttons.find(b=>b.dataset.workingVault==='append');
-   if(extra)extra.hidden=true;
+   message.className='hint';message.style.overflowWrap='anywhere';message.setAttribute('role','status');
+   messages.set(section,message);
+   for(const action of actions){
+    const button=buttons.find(b=>b.dataset.workingVault===action);
+    if(!button||button.dataset.v3Action)throw Error('Missing or duplicate Vault command.');
+    if(action==='append')area.append(choices);
+    button.dataset.uploadSection=section;button.dataset.v3Action=action;
+    area.append(button);
+    if(action==='reviewUploads'||action==='reviewSelected')area.append(filePanel(section));
+   }
+   area.append(message);host.append(area);
   }
   function updateAvailability(auto=true){
    const c=context();
@@ -558,28 +589,31 @@
    if(attempted&&!same(attempted,c)){generation++;attempted=null;accessLabel('');}
    if(binding&&!same(binding.context,c))accessLabel('');
    const ready=binding&&same(binding.context,c);
-   if(binding&&!ready&&!busy){binding=null;reset();line.textContent='Workspace changed. Open the corresponding v3 folder.';}
-   for(const b of buttons)b.disabled=busy||(!ready&&!['initialize','open','reconnect','accessProbe','forget','batchStatus','monitorPause','monitorStatus'].includes(b.dataset.workingVault));
-   if(!ready&&!binding&&line.textContent==='No test folder selected.')line.textContent='Initialize an empty folder or open an existing v3 first.';
-   for(const {view,original} of mirrors)view.disabled=original.disabled;
+   if(binding&&!ready&&!busy){owner='vaultSettings';binding=null;reset();line.textContent='Workspace changed. Open the corresponding v3 folder.';}
+   for(const b of buttons){
+    const independent=['initialize','open','reconnect','accessProbe','forget','batchStatus','monitorPause','monitorStatus'].includes(b.dataset.workingVault);
+    b.disabled=busy||(!ready&&!independent);
+    if(b.dataset.v3Action&&!independent)b.hidden=!ready;
+   }
+   if(!ready&&!binding&&line.textContent==='No v3 folder selected.')line.textContent='Initialize an empty folder or open an existing v3 first.';
+
    report(line.textContent);
    if(auto===true&&!busy&&!binding&&c?.verified&&!same(attempted,c))void readback(c);
   }
-  box.addEventListener('toggle',updateAvailability);
   updateAvailability();
-  parent.append(box);workingViews.set(parent,updateAvailability);return updateAvailability;
+  parent?.append(box);workingViews.set(anchor,updateAvailability);return updateAvailability;
  }
  function attach({descriptor,context,read,status,selectedChats,readCurrent=null,capabilityServices={}}){
   const history=attachHistory({descriptor,context,status}),journal=root.CAEUIJournalMaintenance?.attach({descriptor,context,status});
-  const toggle=$('developerMode');if(!toggle)return;
+  const provider=descriptor.id;
+  const syncWorking=attachWorkingVault(provider,context,selectedChats);
+  const toggle=$('developerMode');if(!toggle)return {sync(){history?.sync();journal?.sync();syncWorking?.();}};
   $('toolsDiagnostics')?.addEventListener('click',event=>{
    if(document.body.dataset.developerMode!=='on'){event.preventDefault();event.stopImmediatePropagation();}
   },true);
   apply(false);let changing=false;chrome.storage.local.get(KEY).then(v=>{if(!changing)apply(v[KEY]===true);}).catch(()=>{});
   toggle.addEventListener('change',async()=>{changing=true;const value=toggle.checked;toggle.disabled=true;try{await chrome.storage.local.set({[KEY]:value});apply(value);}catch{apply(!value);status('Developer mode preference could not be saved.');}finally{toggle.disabled=false;changing=false;}});
   chrome.storage.onChanged?.addListener((changes,area)=>{if(area==='local'&&Object.hasOwn(changes,KEY))apply(changes[KEY].newValue===true);});
-  const provider=descriptor.id;
-  const syncWorking=attachWorkingVault(provider,context,selectedChats);
   async function collect(detail){const local=context();const report={schema:'cae.support-report.v1',extensionVersion:chrome.runtime.getManifest().version,provider,capabilities:descriptor.capabilities,exportedAt:new Date().toISOString(),workspaceVerified:local.verified===true,online:navigator.onLine!==false,connectionCode:safeCode(local.connectionCode),bridgeConnected:local.connected===true,vaultBound:local.vaultBound===true,vaultPermission:['granted','prompt','denied'].includes(local.permission)?local.permission:'N/A',monitoring:typeof local.monitoring==='boolean'?local.monitoring:null,diagnosticsAvailable:false};
    const current=()=>{const c=context();return c.accountId===local.accountId&&c.epoch===local.epoch&&c.tabId===local.tabId&&c.verified===local.verified;};
    report.capabilityContract={schema:'cae.capability-report.v1',provider,declaration:descriptor.capabilityDeclaration,effective:null,scope_verified:false,query_error:local.verified?'CAPABILITY_QUERY_UNAVAILABLE':'WORKSPACE_UNVERIFIED'};

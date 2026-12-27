@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-27 December 2026 · C.1 in progress · I-88 · QA-0061A · #71
+27 December 2026 · C.1 in progress · J-88 · QA-0061A complete · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -13,36 +13,21 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] A.3 Compare 46 declarations with scoped evidence. Keep P2 and P4 as regression controls.
 - [x] A.4 Assign [dispositions](docs/development/cae-transition/dispositions.csv) and [retirement checks](docs/development/cae-transition/retirement.csv). Carry unresolved behavior below.
 
-## B · Existing behavior through explicit boundaries
+## B · Reviewed
 
-- [x] **B1 · #79 · code** Shared admission for Current and Chats at c37410c. Verify provider and storage substitutions, source and destination, gesture, selected IDs, snapshot binding, cancel and retry. Retain existing preview and worker lifetimes. See [evidence](docs/development/cae-transition/EVIDENCE.md).
-- [x] **B1 · QA-0058** Recorded 24 PASS, 0 FAIL and 14 BLOCKED across 38 rows. Nine matched PASS pairs. Native Vault parity remains open.
-- [x] **#79 #26 · QA-0059 intake** 15 PASS, 0 FAIL, 17 BLOCKED, 14 NOT TESTED. B passed all six Q06–Q08 repeats. [QA-0060](docs/development/cae-transition/QA-0060.md) covers the remaining work.
-- [x] **B2 · #53 #52 · code** Scoped conditional edits and Apply, common lifecycle routing, independent access facts and typed widget actions at 59ef84c. Retain R04/R05 and separate tracked checkpoints pending C2.
-- [ ] **B2 · #53 #52 #81** Repeat ordered P1–P3 on matched KEEP and AUTO arms, then active M1–M7 on C and D. Preserve independent ZIP and fail closed. Complete Q03/Q09 separately on A/B. S1–S6 remain independent.
-- [x] **B3 · #79 #47 #54 #78 · code** At f598608, separated writer construction and context planning, scoped catalog evidence, transfer and receipt checks, exact versions, configuration origin and batch status. Nine assignments in [evidence](docs/development/cae-transition/EVIDENCE.md).
-- [ ] **B3 · remaining evidence** D F1–F2 for #54 recoverable source and Skill history, #78 late originals and aliases. Preserve partial results and exclusions.
-- [x] **B4 · #47 #46 #26 #79 · code** Six groups at 3d4f8cb. Scoped review, local lifecycle, journal policy, exact recovery, diagnostic projection and shared command dispatch.
-- [x] **QA-0060 supplement** 102 rows and 43 events reviewed. 10 PASS, 0 FAIL, 3 BLOCKED, 89 NOT TESTED as reported. Keep the [scope limits](docs/development/cae-transition/EVIDENCE.md) with the counts.
-- [ ] **#53 #81** D tracked update after the actual retry deadline without Pause. Check marker and queue separately. Retain the original concurrent-edit, paused-reconnect and metadata-only cases. Compare idle P2 on B/C/D under QA-0060A.
-
-- [ ] **Field follow-up** D T1, R1–R3, full M2, D1 and U1. [QA-0060A](docs/development/cae-transition/QA-0060A.md) prioritizes #81 and E queue behavior.
-- [x] [B exit](docs/development/cae-transition/b-exit.csv) at 36d0928. Reviewed all 34 assignments, three holds and 16 dependency decisions. Field limitations remain in force.
+- [x] [Exit review](docs/development/cae-transition/b-exit.csv) at 36d0928 covers all 34 assignments, three holds and 16 dependency decisions. Keep the [evidence and limits](docs/development/cae-transition/EVIDENCE.md) for QA-0058 through QA-0060A. Move outstanding behavior to the matching integrated checks. No blanket repeat on A–E.
 
 ## C · Ordinary commands and one CSD/v3 runtime
 
-- [x] **C1 · first increment** 5c36174 puts selected Working Vault paths and Current in the durable manual queue. Verify receipts before advancing and resume in order.
-- [x] **C1 · F-88** 9203d34 verifies direct user-original placements at the exact path receipt. 89a84e2 labels test manifests. E remains the QA-0060A queue comparator.
-- [x] **C1 · G-88** 2ef699e adds explicit selection of user originals on saved paths. Scope, policy, occurrence, size, local bytes and links are checked. Tested stage recovery on worker interruption and native OPFS page replacement.
-- [x] **C1 · H-88** Restore an expanded view on a verified context change, compare grants and allow a granted same-entry handle for a queued task when the pinned clone reports prompt.
-- [ ] **C1 · #81 #26** Run [QA-0061A](docs/development/cae-transition/QA-0061A.md) without automated panel control. H passed Claude S01–03 and S05. Preserve the remaining QA-0061 scope. Separate browser grant, document, binding, retained job, provider authorization and recovery. Reproduce the first Claude B03 pause before attributing a cause.
-- [ ] **C1 · #78 #26** Defer the historical G repeat during panel stabilization. Remaining [QA-0060B](docs/development/cae-transition/QA-0060B.md) ChatGPT B01, B05–09 and Claude single-batch B08 with panel closure on G. Qualify conditional recovery, branch changes and late files.
-
-- [ ] **C1 · #26 #79** Test E on native folders. Complete original-file and relationship preservation, selection and prior-generation protection, status and permission recovery. Switch ordinary Current and Chats only with a verified binding. Drain or quarantine old jobs, keep independent downloads and remove duplicate controls after parity.
-- [ ] **C2 · #53 #81** Start the [native comparison](docs/development/cae-transition/a3/access.md) with an unmodified control as soon as the physical setup is available. Prove idle and alarm wake, eligible disk delta, exclusion, pause, refusal and reconnect. Verify tracked, selected, cutoff and full discovery separately, including new and unchanged items. Test independent scopes, both providers and Chrome/Edge.
-- [ ] **C3 · #54 #78** Preserve exact project instructions and user personalization, distinguish absent from empty and compare source and Skill identity separately from section text. Verify real schedules where exposed. Check late and generated files, aliases, Frame versions, mutable paths, limits and partial batches by independent readback.
-- [ ] **C3 · #26 #47** Verify cold rebuild on a fresh root, validated originals and links, incomplete provider inventories, local Trash, stale review, receipt recovery, replica conflicts on two PCs and explicit recovery of the original target.
-- [ ] **Exit · #48 #71** Remove legacy-only startup, jobs, compatibility wires, indexes, imports, fallback and parallel surfaces after the corresponding checks. Verify old alarms and profiles, zero v2 writes, both ZIPs, actual popup startup and release requirements. No Store submission or version change is implied.
+- [x] **C.1 · E–H** Durable path queue, original receipt checks, explicit file selection and acquisition, exclusions, scoped recovery and permission comparison. See [history](docs/development/cae-transition/HISTORY.md).
+- [x] **C.1 · I-88** QA-0061A Claude P1–P5 passed. Temporary access behaved alike after deliberate closure. This resolves the manual comparison for this setup.
+- [x] **C.1 · J-88** Share passive lookup, same-entry checks and explicit grant. Keep v3 recovery independent of the developer panel. Centralize folder setup in Settings and remove repeated Working Vault menus.
+- [ ] **C.1 · next · #26 #78 #79** Replace ordinary Current and Chats in one increment. One connection and recovery action, durable path plus eligible original bytes and links, prior revision safety, exclusions, progress, cancellation and retry. Stop or isolate old jobs under their original identity. Remove direct test commands after integration. Preserve ZIP without a Vault. No relabeling a path-only capture as a full save.
+- [ ] **QA-0062 · integrated C.1** Both providers. Carry ChatGPT B01/B05–09, single-batch Claude B08, interrupted work, the conditional B03 pause, changed paths, selection changes, clean and existing profiles, idle and deliberate close, disk verification and wrong-root refusal. Retain H S05 separately. No need to rerun old builds unless a new discrepancy requires a control.
+- [ ] **C.2 · #53 #52 #81** One scheduler and policy per scope. Check marker after the actual deadline, access after all pages close, permission loss, holder, pause, exclusion, widget, concurrent edits, unchanged and full discovery on native Chrome/Edge. [S1–S6](docs/development/cae-transition/a3/access.md) remain independent.
+- [ ] **C.3 · #54 #78** Project and Skill reconstruction, instructions, user personalization, schedules, Library aliases, late files, generated and mutable versions, partial batches and verified links. Exclude Memory.
+- [ ] **C.3 · #26 #47** Cold rebuild from known inventory, local Trash and restore, writer claims, stale review, receipt repair, replica conflicts on two PCs, original-root verification.
+- [ ] **Exit · #48 #71** Verify [R01–R12 and G01–G04](docs/development/cae-transition/retirement.csv) across startup, storage, stale alarms, accepted jobs, imports, dispatch, UI and packages. Require no v2 dependency, fallback or writes. Protect existing folders. No submission or release bump.
 
 ## Deferred or conditional
 

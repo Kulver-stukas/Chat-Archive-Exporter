@@ -143,9 +143,10 @@ with sync_playwright() as p:
     # Exercise the real panel dispatcher with native confirmations disabled.
     # Only permission/picker, IndexedDB and worker responses are simulated.
     ui=browser.new_page(viewport={'width':360,'height':720})
-    ui.set_content('<section id="currentSection"></section><section id="configurationSection"></section><section id="allSection"></section><section id="syncSection"></section><div hidden id="toolsDiagnostics"></div>')
+    ui.set_content('<section id="vaultSettings"></section><section id="currentSection"></section><section id="configurationSection"></section><section id="allSection"></section><section id="syncSection"></section><div hidden id="toolsDiagnostics"></div>')
     ui.add_script_tag(content=(root/'contracts/ui-strings.js').read_text())
     ui.add_script_tag(content=source)
+    ui.add_script_tag(content=(root/'lib/vault-access.js').read_text())
     ui.add_script_tag(content=(root/'ui/tools-service.js').read_text().replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})'))
     ui.evaluate("""()=>{
       window.confirm=()=>{throw Error('Native confirm must not be called')};
@@ -172,15 +173,15 @@ with sync_playwright() as p:
         ui.locator('#'+area+' [data-v3-action="'+action+'"]').click(timeout=5000)
     def approve():
         ui.locator('#vaultActionConfirm [value=confirm]').click(timeout=5000)
-    act('currentSection','initialize')
+    act('vaultSettings','initialize')
     ui.keyboard.press('Escape')
     assert ui.evaluate('sent.length===0')
-    act('currentSection','initialize')
+    act('vaultSettings','initialize')
     approve()
     act('configurationSection','collectionConfig')
     approve()
-    ui.wait_for_function("document.querySelector('#currentSection p').textContent==='Configuration missing'", timeout=5000)
-    act('currentSection','initialize')
+    ui.wait_for_function("document.querySelector('#configurationSection p').textContent==='Configuration missing'", timeout=5000)
+    act('vaultSettings','initialize')
     approve()
     act('allSection','selected')
     approve()
@@ -190,7 +191,7 @@ with sync_playwright() as p:
     approve()
     act('configurationSection','collection')
     act('configurationSection','collection')
-    act('currentSection','reconnect')
+    act('vaultSettings','reconnect')
     assert ui.evaluate("sent.join(',')")== 'initialize,collectionConfig,initialize,selected,liveConfig,monitorStart,collection,collection,open'
     assert ui.evaluate('picks')==5
     act('allSection','selected')
@@ -206,17 +207,32 @@ with sync_playwright() as p:
         layout.set_content(html)
         layout.add_style_tag(content=(root/'styles.css').read_text())
         layout.add_script_tag(content=(root/'ui/archive-views.js').read_text())
+        layout.add_script_tag(content=(root/'lib/vault-access.js').read_text())
         layout.add_script_tag(content=(root/'ui/tools-service.js').read_text().replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})'))
         layout.evaluate('''provider=>{
-          window.ChatArchiveManualStore={workingFolders:async()=>null};
+          window.saved=null;
+          if(!crypto.randomUUID)crypto.randomUUID=()=>String(Math.random());
+          window.chrome=window.chrome||{};
+          chrome.runtime={sendMessage:async()=>({ok:true,result:{rootId:'root'}})};
+          window.ChatArchiveManualStore={workingFolders:async()=>saved,bind:async()=>{},clearPayload:async()=>{}};
           window.showDirectoryPicker=()=>{throw Error('Unexpected picker')};
           CAEProviderTools.attachWorkingVault(provider,()=>({verified:true,epoch:1,accountId:'qa',tabId:7}),()=>[]);
           CAEArchiveViews.mainView('panel','export','all');
         }''',provider)
         chosen=layout.locator('#allSection [data-v3-action=selected]')
         assert chosen.count()==1
-        chosen.locator('..').locator('summary').click(timeout=5000)
-        assert chosen.is_visible() and chosen.is_disabled()
+        assert layout.locator('details.vault-commands, details > summary:text-is("Working Vault v3")').count()==0
+        for action in ('initialize','open','forget','reconnect','accessProbe'):
+            assert layout.locator('[data-v3-action="'+action+'"]').count()==1
+            assert layout.locator('#vaultSettings [data-v3-action="'+action+'"]').count()==1
+        assert chosen.is_hidden() and chosen.is_disabled()
+        assert layout.locator('#vaultSettings [data-v3-action=open]').is_enabled()
+        layout.evaluate('''()=>{
+          window.saved={dir:{name:'QA',queryPermission:async()=>'granted'},rootId:'root'};
+          window.dispatchEvent(new Event('focus'));
+        }''')
+        chosen.wait_for(state='visible',timeout=5000)
+        assert chosen.is_enabled()
         layout.evaluate("CAEArchiveViews.mainView('panel','export','library')")
         assert chosen.is_hidden()
         layout.close()
@@ -228,6 +244,7 @@ with sync_playwright() as p:
             src=(root/(surface+'.html')).read_text()
             view.set_content(re.sub(r'<script\b.*?</script>|<link[^>]*>', '', src, flags=re.S))
             view.add_style_tag(content=(root/'styles.css').read_text())
+            view.add_script_tag(content=(root/'lib/vault-access.js').read_text())
             view.add_script_tag(content=(root/'ui/tools-service.js').read_text().replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})'))
             view.evaluate('''provider=>{
               window.sent=[];window.grant='granted';window.prompts=0;
@@ -245,11 +262,15 @@ with sync_playwright() as p:
               CAEProviderTools.attachWorkingVault(provider,()=>({verified:true,epoch:1,accountId:'workspace',tabId:7}),()=>[]);
             }''',provider)
             view.wait_for_function("document.querySelector('.panel-head').textContent.includes('QA · connected')",timeout=5000)
+            assert view.locator('#allSection [data-v3-action=selected]').is_enabled()
+            assert view.locator('#currentSection [data-v3-action=save]').get_attribute('hidden') is None
             assert view.evaluate("sent.length>0&&sent.every(o=>o.passive&&o.action==='open')&&prompts===0")
             view.evaluate("window.grant='prompt';window.dispatchEvent(new Event('focus'))")
             view.wait_for_function("document.querySelector('.panel-head').textContent.includes('QA · prompt')",timeout=5000)
             assert view.locator('.panel-head').get_by_text('Reconnect v3',exact=True).is_visible()
             assert view.evaluate("prompts===0&&sent.every(o=>o.passive)")
+            assert view.locator('#currentSection [data-v3-action=save]').is_disabled()
+            assert view.locator('#currentSection [data-v3-action=save]').get_attribute('hidden') is not None
             view.close()
     print('PASS passive v3 popup and panel startup and focus for both providers')
     ui.close()
