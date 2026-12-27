@@ -1,0 +1,54 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/export-selection.js": {
+      "j88": "67a83c784a9cd76898ca60ce9fe52ee2fbe83ad0fcaa10f26d642af676aa425d",
+      "candidate": "bc12b461cde8221faa5f624bf418e095b56b42da2c1293b39fffe61e6a537044"
+    },
+    "lib/manual-jobs.js": {
+      "j88": "0c1e47d0b8eb0cef39121769704a09c441b27bb94b82bbcdd3afddc95f739570",
+      "candidate": "a5f52af9cf237e93c210e3b70f97808881c64e5ac64f7e265c09080f5be00ed6"
+    },
+    "lib/manual-store.js": {
+      "j88": "5c814c1e59dbca1e76e3ce6139ed6e33f97e3cd8782ebae1d46845dab3fa9c6c",
+      "candidate": "529d12dae4ad06034d239e3e1dc603997cee5453eb5a26a9dc1b41d1fd48fd7f"
+    },
+    "lib/vault-v3-runtime.js": {
+      "j88": "40250b254ceb968fa66c6ccecd525804be2604c5f0027997a488099db297303a",
+      "candidate": "dc0b1769cfa8fa211793a6ffa107d8b375e6b1ba9b091780cc3be13778aa4305"
+    },
+    "lib/working-vault.js": {
+      "j88": "005e4f884e253a2d44ddb449d900741f68a5c2438099ccef96b1e3464003e969",
+      "candidate": "908a1760d58e0d71526e18c464d480251b9b4c454b7f2a4061e0c4c1e0a73cdc"
+    },
+    "options.html": {
+      "j88": "e3c985c2c17d2416fe9504d9edcecc921b22b30303762f6a5ee107c2236aab56",
+      "candidate": "63afcc1d550d94d7e6ce2ebfeec76d0ce3a6670ed7398c31747672a819c8ad64"
+    },
+    "panel.html": {
+      "j88": "9140b4c286409f134be2f5f92f523bf0023af523b9fe6c51cd9fc56c109672a1",
+      "candidate": "b50cf212e616b8a0da0a5ee8a0f0c7a43e8430bfd65e68195be9fabfb369dff3"
+    },
+    "panel.js": {
+      "j88": "a36d593e2fa23f4ace64e57d83d03174a9736ba417e3892863797e6698bcc720",
+      "candidate": "9e9419e69028e9588623b71b20b704a6dec4d68cc3886ca598ac835b8f341ab8"
+    },
+    "popup.html": {
+      "j88": "ca4a5ee8a85d9d7e2cb1951526700c5be37423997ee3f24c3ade2bbb7db552d8",
+      "candidate": "cdaf7033c768952e606b7141f403a5fed68028f046460ff0371b9ea2f7362664"
+    },
+    "ui/provider-shell.js": {
+      "j88": "156f706c219705c752f2e63f2c4b03827be16f466a586a69badc436f1301024c",
+      "candidate": "7ae97acf5d4fdbb89801b8da6ea7f4183a4cce4a22c696436ba2a4789b0ec9a0"
+    },
+    "ui/snapshot-vault.js": {
+      "j88": "2fb9c33c5a152f5cf1d0b9cb13ec6773087a26eb6ca1780415582ccdb6ca897a",
+      "candidate": "bb57256f2252cdde4f9ce6c2220d6c014556245dbce03bbd6b330e9566ac237f"
+    },
+    "ui/tools-service.js": {
+      "j88": "81c4c6383d5279a8655bbf60a1dbd063ccfb6cc32032955d5ca6ef921ed2b2fd",
+      "candidate": "11dba0f69be76e42261363c3925d06a8681c00558f585fe472bb13a34ed6b73d"
+    }
+  }
+}

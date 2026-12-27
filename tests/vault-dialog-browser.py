@@ -143,7 +143,7 @@ with sync_playwright() as p:
     # Exercise the real panel dispatcher with native confirmations disabled.
     # Only permission/picker, IndexedDB and worker responses are simulated.
     ui=browser.new_page(viewport={'width':360,'height':720})
-    ui.set_content('<section id="vaultSettings"></section><section id="currentSection"></section><section id="configurationSection"></section><section id="allSection"></section><section id="syncSection"></section><div hidden id="toolsDiagnostics"></div>')
+    ui.set_content('<input id="outputFolder" type="checkbox" checked><button id="exportSelected">Save selection</button><section id="vaultSettings"></section><section id="currentSection"></section><section id="configurationSection"></section><section id="allSection"></section><section id="syncSection"></section><div hidden id="toolsDiagnostics"></div>')
     ui.add_script_tag(content=(root/'contracts/ui-strings.js').read_text())
     ui.add_script_tag(content=source)
     ui.add_script_tag(content=(root/'lib/vault-access.js').read_text())
@@ -166,8 +166,9 @@ with sync_playwright() as p:
         sent.push(o.action);
         return o.action==='collectionConfig'?{ok:false,error:'Configuration missing'}:{ok:true,result:{state:'ok',rootId:'root'}};
       }};
-      CAEProviderTools.attachWorkingVault('claude',()=>({verified:true,epoch,accountId:'workspace',tabId:7}),()=>['qa-chat-1']);
-      document.querySelectorAll('details').forEach(e=>e.open=true);
+      window.ChatArchiveExportSelection={flushCurrentSelections:async()=>{},archivePolicy:async()=>({stamp:'a'.repeat(64)})};
+      const service=CAEProviderTools.attachWorkingVault('claude',()=>({verified:true,epoch,accountId:'workspace',tabId:7}),()=>['qa-chat-1']);
+      document.querySelector('#exportSelected').onclick=()=>service.save('all');
     }""")
     def act(area,action):
         ui.locator('#'+area+' [data-v3-action="'+action+'"]').click(timeout=5000)
@@ -183,7 +184,7 @@ with sync_playwright() as p:
     ui.wait_for_function("document.querySelector('#configurationSection p').textContent==='Configuration missing'", timeout=5000)
     act('vaultSettings','initialize')
     approve()
-    act('allSection','selected')
+    ui.locator('#exportSelected').click()
     approve()
     act('configurationSection','liveConfig')
     approve()
@@ -194,7 +195,7 @@ with sync_playwright() as p:
     act('vaultSettings','reconnect')
     assert ui.evaluate("sent.join(',')")== 'initialize,collectionConfig,initialize,selected,liveConfig,monitorStart,collection,collection,open'
     assert ui.evaluate('picks')==5
-    act('allSection','selected')
+    ui.locator('#exportSelected').click()
     ui.evaluate('epoch++')
     approve()
     assert ui.evaluate('sent.length')==9
@@ -216,10 +217,11 @@ with sync_playwright() as p:
           chrome.runtime={sendMessage:async()=>({ok:true,result:{rootId:'root'}})};
           window.ChatArchiveManualStore={workingFolders:async()=>saved,bind:async()=>{},clearPayload:async()=>{}};
           window.showDirectoryPicker=()=>{throw Error('Unexpected picker')};
-          CAEProviderTools.attachWorkingVault(provider,()=>({verified:true,epoch:1,accountId:'qa',tabId:7}),()=>[]);
+          window.service=CAEProviderTools.attachWorkingVault(provider,()=>({verified:true,epoch:1,accountId:'qa',tabId:7}),()=>[]);
           CAEArchiveViews.mainView('panel','export','all');
         }''',provider)
-        chosen=layout.locator('#allSection [data-v3-action=selected]')
+        assert layout.locator('[data-v3-action=selected], [data-v3-action=save]').count()==0
+        chosen=layout.locator('#allSection [data-v3-action=reviewSelected]')
         assert chosen.count()==1
         assert layout.locator('details.vault-commands, details > summary:text-is("Working Vault v3")').count()==0
         for action in ('initialize','open','forget','reconnect','accessProbe'):
@@ -259,18 +261,19 @@ with sync_playwright() as p:
                sent.push(o);
                return {ok:true,result:{rootId:'root',state:'connected'}};
               }};
-              CAEProviderTools.attachWorkingVault(provider,()=>({verified:true,epoch:1,accountId:'workspace',tabId:7}),()=>[]);
+              window.service=CAEProviderTools.attachWorkingVault(provider,()=>({verified:true,epoch:1,accountId:'workspace',tabId:7}),()=>[]);
             }''',provider)
             view.wait_for_function("document.querySelector('.panel-head').textContent.includes('QA · connected')",timeout=5000)
-            assert view.locator('#allSection [data-v3-action=selected]').is_enabled()
-            assert view.locator('#currentSection [data-v3-action=save]').get_attribute('hidden') is None
+            assert view.evaluate('window.service.ready()')
+            assert view.locator('#allSection [data-v3-action=reviewSelected]').is_enabled()
+            assert view.locator('#currentSection [data-v3-action=reviewUploads]').get_attribute('hidden') is None
             assert view.evaluate("sent.length>0&&sent.every(o=>o.passive&&o.action==='open')&&prompts===0")
             view.evaluate("window.grant='prompt';window.dispatchEvent(new Event('focus'))")
             view.wait_for_function("document.querySelector('.panel-head').textContent.includes('QA · prompt')",timeout=5000)
             assert view.locator('.panel-head').get_by_text('Reconnect v3',exact=True).is_visible()
             assert view.evaluate("prompts===0&&sent.every(o=>o.passive)")
-            assert view.locator('#currentSection [data-v3-action=save]').is_disabled()
-            assert view.locator('#currentSection [data-v3-action=save]').get_attribute('hidden') is not None
+            assert view.locator('#currentSection [data-v3-action=reviewUploads]').is_disabled()
+            assert view.locator('#currentSection [data-v3-action=reviewUploads]').get_attribute('hidden') is not None
             view.close()
     print('PASS passive v3 popup and panel startup and focus for both providers')
     ui.close()

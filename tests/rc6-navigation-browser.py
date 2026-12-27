@@ -18,7 +18,7 @@ with sync_playwright() as p:
         if f.suffix=='.html':content=re.sub(rb'<script\b[^>]*>.*?</script>|<link\b[^>]*>',b'',content,flags=re.S)
         return route.fulfill(body=content,content_type='image/png' if f.suffix=='.png' else 'text/html')
     context.route('https://cae.test/**',serve)
-    def page(surface,width):
+    def page(surface,width,integrated=False):
         pg=context.new_page();pg.set_viewport_size({'width':width,'height':840});pg.set_default_timeout(5000)
         errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
         pg.set_content(re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>', '', (root/(surface+'.html')).read_text(), flags=re.S))
@@ -51,6 +51,21 @@ with sync_playwright() as p:
           CAEConfigurationReader={...CAEConfigurationReader,load:async()=>({account:A,accountData:null,accountDoc:C.doc('Account',A,null,[]),workspaceAvailable:true,workspaceDoc:F.workspaceModel(raw,A),schedulesDoc:F.schedulesModel(raw,A),projects:[],warnings:[]})};
 
         ''')
+        if integrated:
+            pg.evaluate("""()=>{
+              window.sent=[];
+              const dir={name:'W',kind:'directory',queryPermission:async()=>'granted'};
+              window.showDirectoryPicker=()=>{throw Error('unexpected picker')};
+              ChatArchiveManualStore.workingFolders=async()=>({dir,rootId:'root'});
+              ChatArchiveManualStore.clearPayload=async()=>{};
+              const send=chrome.runtime.sendMessage;
+              chrome.runtime.sendMessage=async m=>{
+                if(m.type!=='CAE_WORKING_VAULT')return send(m);
+                if(m.options.passive)return {ok:true,result:{rootId:'root'}};
+                sent.push(m.options);
+                return {ok:true,result:{job:'job',state:'queued',total:m.options.ids?.length||1}};
+              };
+            }""")
         pg.add_script_tag(content=(root/'panel.js').read_text());pg.wait_for_function("document.querySelector('#scope').textContent.includes('Test workspace')")
         return pg,errors
     pg,err=page('popup',392)
@@ -148,4 +163,21 @@ with sync_playwright() as p:
     pa.locator('#developerMode').uncheck();pa.wait_for_function("document.body.dataset.developerMode==='off'");assert not pa.locator('#toolsDiagnostics').is_visible();assert pa.locator('#reviewWriterClaims').is_visible()
     assert not err,err
     assert pa.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    pa.close()
+    pa,err=page('panel',392,True)
+    pa.wait_for_function("!document.querySelector('#quickVault').disabled")
+    pa.locator('#quickVault').click()
+    pa.wait_for_function("sent.length===1")
+    assert pa.evaluate("sent[0].action==='save' && sent[0].currentId===__ui.scope.currentId && sent[0].archive.length===1")
+    pa.locator('#modeAll').click()
+    pa.wait_for_function("document.querySelector('#groupList').textContent.includes('Archived (OpenAI)')")
+    pa.locator('#outputFolder').check()
+    pa.locator('#selectAll').check()
+    pa.locator('#exportSelected').click()
+    pa.locator('#vaultActionConfirm [value=confirm]').click()
+    pa.wait_for_function("sent.length===2")
+    assert pa.evaluate("sent[1].action==='selected'&&sent[1].ids.length>0&&sent[1].ids.length===sent[1].archive.length")
+    assert pa.evaluate("!__ui.manual&&sent.every(o=>o.rootId==='root'&&o.archive.every(h=>h.length===64))")
+    assert not err,err
+    print('PASS K-88 ordinary Current and Chats clicks dispatched to v3 only')
     browser.close();print('PASS: actual Popup and Side Panel navigation, tooltips, scoped service views, archived group, narrow layout, Trash selections/cancel truncated title and monitoring diagnostic download')

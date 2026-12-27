@@ -13,7 +13,7 @@ for(const provider of ['chatgpt','claude']){
  let allow=true;
  const pins=new Map();
  const events={};
- const ctx={CAEVaultAccess:require('../lib/vault-access.js'),addEventListener:(k,f)=>events[k]=f,document,crypto,setTimeout,clearTimeout,confirm:()=>assert.fail('native dialog'),CAEUIVaultDialog:{ask:async(t,m,perform)=>allow?perform():null},
+ const ctx={ChatArchiveExportSelection:{flushCurrentSelections:async()=>{},archivePolicy:async()=>({stamp:'a'.repeat(64)})},CAEVaultAccess:require('../lib/vault-access.js'),addEventListener:(k,f)=>events[k]=f,document,crypto,setTimeout,clearTimeout,confirm:()=>assert.fail('native dialog'),CAEUIVaultDialog:{ask:async(t,m,perform)=>allow?perform():null},
   ChatArchiveManualStore:{workingFolders:async(p,a,v)=>v===undefined?pins.get(p+a):pins.set(p+a,v),bind:(id,h)=>handles.set(id,h),clearPayload:id=>handles.delete(id)},
   showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id,kind:"directory",queryPermission:async()=>"granted"};},
   chrome:{runtime:{sendMessage:async({options:o})=>{
@@ -25,10 +25,13 @@ for(const provider of ['chatgpt','claude']){
    return {ok:true,result:{rootId:'root',token:'preview',eligible:6,cursor:o.action==='previewRebuild'?2:3}};
   }}}};
  vm.runInNewContext(src,ctx);
- const c={verified:true,accountId:'test',epoch:1,tabId:1};
+ const c={currentId:'fixture-chat',verified:true,accountId:'test',epoch:1,tabId:1};
  let selection=['fixture-chat'];
  const update=ctx.CAEProviderTools.attachWorkingVault(provider,()=>({...c}),()=>selection);
+ document.getElementById('outputFolder').checked=true;
  const count=nodes.length;
+ assert(!nodes.some(e=>['save','selected'].includes(e.dataset.v3Action)));
+ assert.equal(update.ready(),false);
  assert.equal(ctx.CAEProviderTools.attachWorkingVault(provider,()=>({...c}),()=>['fixture-chat']),update);
  assert.equal(nodes.length,count);
  assert.deepEqual(nodes.filter(e=>e.dataset.workingVault==='readable').map(e=>e.dataset.format),['md','html']);
@@ -38,12 +41,15 @@ for(const provider of ['chatgpt','claude']){
  };
  document.body.dataset.developerMode='off';
  await trigger('open');
- const n=requests.length;allow=false;await trigger('selected');assert.equal(requests.length,n);
+ assert(update.ready());
+ await update.save('current');
+ assert.equal(requests.at(-1).currentId,c.currentId);assert.equal(requests.at(-1).archive[0],'a'.repeat(64));
+ const n=requests.length;allow=false;await update.save('all');assert.equal(requests.length,n);
  allow=true;await trigger('reconnect');assert.equal(requests.at(-1).action,'open');
  assert.equal(pickers.length,1);assert.equal(requests.at(-1).rootId,'root');
  await trigger('collection');await trigger('collection');
  assert.equal(pickers.filter(x=>x==='cae-collection').length,1);
- await trigger('selected');
+ await update.save('all');
  assert.equal(requests.at(-1).ids[0],'fixture-chat');
  const press=async action=>{
   const b=nodes.find(x=>x.dataset.v3Action===action&&x.dataset.uploadSection==='allSection');
@@ -87,7 +93,7 @@ for(const provider of ['chatgpt','claude']){
  update();update();assert.equal(requests.length,countOpen);
  const ask=ctx.CAEUIVaultDialog.ask;
  ctx.CAEUIVaultDialog.ask=async(t,m,perform)=>{c.epoch++;return perform();};
- await trigger('selected');
+ await update.save('all');
  await new Promise(r=>setImmediate(r));
  assert.equal(requests.length,countOpen,'stale confirmation cannot trigger passive open');
  ctx.CAEUIVaultDialog.ask=ask;
@@ -96,14 +102,14 @@ for(const provider of ['chatgpt','claude']){
  saved.dir.requestPermission=()=>assert.fail('unsolicited prompt');
  c.epoch++;update();await new Promise(r=>setImmediate(r));
  assert.equal(requests.length,countOpen);
- assert(nodes.find(e=>e.dataset.workingVault==='save').disabled);
+ assert(!update.ready());
  await trigger('accessProbe');
  assert(nodes.some(e=>e.textContent?.includes('saved only · panel prompt · worker prompt · stored granted · same entry true')));
  assert.equal(handles.size,0);
  const focus=async()=>{events.focus();events.focus();await new Promise(r=>setTimeout(r,250));};
  saved.dir.queryPermission=async()=>'granted';
  await focus();assert.equal(requests.length,countOpen+2);
- assert(!nodes.find(e=>e.dataset.workingVault==='save').disabled);
+ assert(!!update.ready());
  await press('reviewSelected');
  const chosen=nodes.filter(x=>x.dataset.originalChoice).at(-1);
  chosen.checked=true;
@@ -111,27 +117,27 @@ for(const provider of ['chatgpt','claude']){
  await press('uploads');assert.equal(requests.at(-1).action,'uploads');
  const dispatched=requests.length;
  ctx.CAEUIVaultDialog.ask=async(t,m,perform)=>{selection=['replacement'];return perform();};
- await trigger('selected');
+ await update.save('all');
  assert.equal(requests.length,dispatched,'selection changed during confirmation');
  selection=['fixture-chat'];
  ctx.CAEUIVaultDialog.ask=async(t,m,perform)=>{
   pins.set(provider+c.accountId,{...saved,dir:{...saved.dir,isSameEntry:async()=>false}});
   return perform();
  };
- await trigger('selected');
+ await update.save('all');
  assert.equal(requests.length,dispatched,'same-name replacement cannot receive a job');
- assert(nodes.find(e=>e.dataset.v3Action==='save').hidden);
+ assert(!update.ready());
  pins.set(provider+c.accountId,saved);ctx.CAEUIVaultDialog.ask=ask;
- await focus();assert(!nodes.find(e=>e.dataset.v3Action==='save').hidden);
+ await focus();assert(!!update.ready());
  saved.dir.queryPermission=async()=>'denied';
- await focus();assert(nodes.find(e=>e.dataset.workingVault==='save').disabled);
+ await focus();assert(!update.ready());
  let answer;
  saved.dir.queryPermission=()=>new Promise(r=>{answer=r;});
  c.epoch++;update();await new Promise(r=>setImmediate(r));
  const beforeSwitch=requests.length;
  c.accountId='other';c.epoch++;update();answer('granted');await new Promise(r=>setImmediate(r));
  assert.equal(requests.length,beforeSwitch);
- assert(nodes.find(e=>e.dataset.workingVault==='save').disabled);
+ assert(!update.ready());
  console.log('PASS simulated preview, failed rebuild, reset, preserve, epoch change',provider);
 }
 })().catch(e=>{console.error(e);process.exitCode=1;});

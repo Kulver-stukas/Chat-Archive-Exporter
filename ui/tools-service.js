@@ -77,7 +77,7 @@
  root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,downloadBlob,downloadStatus,writerTransactions,trashCommitted,diagnosticDeadline,archiveJobDiagnostics,bindArchiveJobDiagnostics});
 
  const workingViews=new WeakMap();
- function attachWorkingVault(provider,context,selectedChats){
+ function attachWorkingVault(provider,context,selectedChats,onReady=()=>{}){
   const parent=$('toolsDiagnostics'),store=root.ChatArchiveManualStore;
   const anchor=$('vaultSettings')||parent;
   if(!anchor||!store||typeof root.showDirectoryPicker!=='function')return;
@@ -129,15 +129,15 @@
   // Each command has one owner. The file submit button travels with its review.
   const groups={
    vaultSettings:['initialize','open','reconnect','forget','accessProbe'],
-   currentSection:['save','reviewUploads'],
-   allSection:['selected','reviewSelected'],
+   currentSection:['reviewUploads'],
+   allSection:['reviewSelected'],
    librarySection:['inspect','versions','append'],
    configurationSection:['liveConfig','configHistory','collection','collectionConfig','changeOutput'],
    syncSection:['monitorStart','monitorPause'],
    manualActivity:['monitorStatus','batchStatus'],
    toolsConnection:['inventory','replicaReview']
   };
-  const standard=new Set([...Object.values(groups).flat(),'uploads']),messages=new Map(),handlers=new Map();
+  const standard=new Set([...Object.values(groups).flat(),'uploads','save','selected']),messages=new Map(),handlers=new Map();
   let owner='vaultSettings';
   function report(value){
    line.textContent=value;
@@ -152,9 +152,11 @@
   });
   function control(action,label,hint,format=null){
    const key=format? action+':'+format : action;
-   const button=add('button',label);button.type='button';button.title=hint;button.className='small wide';button.dataset.workingVault=action;buttons.push(button);
+   const ordinary=action==='selected'||action==='save';
+   const button=ordinary?null:add('button',label);
+   if(button){button.type='button';button.title=hint;button.className='small wide';button.dataset.workingVault=action;buttons.push(button);}
    const invoke=async(event)=>{
-    const section=event?.currentTarget?.dataset?.uploadSection||button.dataset.uploadSection||'tools';
+    const section=ordinary?(action==='save'?'currentSection':'allSection'):(event?.currentTarget?.dataset?.uploadSection||button.dataset.uploadSection||'tools');
     const reviewing=action==='reviewUploads'||action==='reviewSelected';
     if(busy)return;
     owner=section;generation++;busy=true;updateAvailability(false);
@@ -251,14 +253,19 @@
       };
       placement={current:f.current,review};
      }
-     if(action==='selected'){
-      const ids=Array.from(selectedChats());
-      if(!ids.length||ids.length>30)throw Error('Select 1–30 available chats.');
-      if(!await ask('Save '+ids.length+' selected paths to v3 in '+dir.name+'? Attachments are acquired separately.')){report('Cancelled.');return;}
+     if(ordinary){
+      const single=action==='save',E=root.ChatArchiveExportSelection;
+      const ids=single?[c.currentId]:Array.from(selectedChats());
+      if(!ids.length||ids.length>30||ids.some(id=>!id))throw Error('Select 1–30 available provider chats.');
+      await E.flushCurrentSelections();
+      const archive=await Promise.all(ids.map(async id=>(await E.archivePolicy(provider,c.accountId,id)).stamp));
+      if(!same(c,context()))throw Error('Workspace changed.');
+      if(!single&&!await ask('Save '+ids.length+' complete paths and eligible user uploads to Vault v3 in '+dir.name+'? File choices and exclusions apply to uploads.'))return;
       checkChoices=()=>{
-       if(JSON.stringify(ids)!==JSON.stringify(Array.from(selectedChats())))throw Error('Chat selection changed. Review again.');
+       if(single?context()?.currentId!==c.currentId:!$('outputFolder').checked||JSON.stringify(ids)!==JSON.stringify(Array.from(selectedChats())))
+        throw Error('Chat selection or destination changed. Review again.');
       };
-      placement={ids};
+      placement=single?{currentId:c.currentId,branchNode:c.branchNode||null,archive}:{ids,archive};
      }
      if(action==='monitorStart'&&!await ask('Update chats already saved to '+dir.name+' in the background? Existing v2 subscriptions are separate.')){report('Cancelled.');return;}
      if(action==='liveConfig'&&!await ask('Read current settings and project instructions from this provider and save a partial snapshot to '+dir.name+'?')){report('Cancelled.');return;}
@@ -414,9 +421,9 @@
      }
      if(r.job){
       const count=action==='uploads'?r.originals+' originals':(r.total||1)+' chat(s)';
-      const hint=action==='uploads'?'':' · Originals are a separate step.';
+      const hint=ordinary?' · Includes eligible user uploads.':'';
       report(dir.name+' · '+count+' · '+r.state+' · Check Monitor for verification.'+hint);
-      return;
+      return r.job;
      }
      if(fresh){report(dir.name+' · connected'+reminder);return;}
      const {items,resources,chatId,rootId,token,policyDigest,...info}=r;
@@ -434,21 +441,21 @@
    };
    if(format)button.dataset.format=format;
    if(handlers.has(key))throw Error('Duplicate Working Vault command.');
-   handlers.set(key,invoke);button.addEventListener('click',invoke);
+   handlers.set(key,invoke);button?.addEventListener('click',invoke);
   }
   control('accessProbe','Check v3 access','Compare read/write permission in this panel and the worker without requesting access.');
   control('reconnect','Reconnect saved v3','Reuse the last verified workspace folder and its collection destination.');
   control('changeOutput','Change collection folder','Forget the current output. Pick another folder on the next build.');
   control('forget','Forget v3 folders','Remove local shortcuts only. Pause monitoring separately.');
   control('batchStatus','Check batch status','Last resource batch in this workspace. Reinspect the original chat after interruption.');
-  control('selected','Save selected paths to v3','Queue up to 30 provider paths. Check progress and retry in Monitor. Attachments are acquired separately.');
+  control('selected','Save selection to Vault v3','Save complete paths and eligible uploads.');
   control('liveConfig','Save live configuration','Read the provider directly. No saved v2 configuration required.');
   control('monitorStart','Start v3 updates','Update only conversations already saved in the selected v3.');
   control('monitorPause','Pause v3 updates','Pause the v3 subscription for this account, retaining pending work.');
   control('monitorStatus','Check v3 updates','Inspect the independent v3 subscription for this account.');
   control('initialize','Initialize empty folder','Create an isolated v3 marker in a new, empty directory.');
   control('open','Open existing v3','Verify a previously initialized v3 directory without changing the normal Vault.');
-  control('save','Save current path to v3','Queue a verified capture of the open conversation in the v3 folder. Fetch originals separately.');
+  control('save','Save to Vault v3','Save the active path and eligible uploads.');
   control('inspect','Inspect saved path','Verify the saved revision and list message placements and supported files.');
   control('versions','Fetch Frame versions and extracted text','Fetch up to 10 eligible representations, 16 MiB each and 64 MiB total. Mutable outputs require individual selection.');
   control('reviewUploads','Review saved uploads','List eligible originals of the saved current path. No file downloads.');
@@ -568,7 +575,7 @@
     const title=document.createElement('h3'),hint=document.createElement('p');
     title.textContent='Vault v3';
     hint.className='hint';
-    hint.textContent='Use a separate folder. Save to Vault and existing subscriptions still use v2. Save paths to v3, then choose originals.';
+    hint.textContent='Current and Chats save complete paths and eligible user uploads here. Files follow Current choices and exclusions. Legacy services still use a separate v2 folder.';
     area.append(title,hint);
    }
    message.className='hint';message.style.overflowWrap='anywhere';message.setAttribute('role','status');
@@ -583,6 +590,7 @@
    }
    area.append(message);host.append(area);
   }
+  let lastReady=false;
   function updateAvailability(auto=true){
    const c=context();
    restore.disabled=busy||!c?.verified;
@@ -598,16 +606,25 @@
    if(!ready&&!binding&&line.textContent==='No v3 folder selected.')line.textContent='Initialize an empty folder or open an existing v3 first.';
 
    report(line.textContent);
+   const enabled=!!ready&&!busy;
+   if(lastReady!==enabled){lastReady=enabled;Promise.resolve().then(onReady);}
    if(auto===true&&!busy&&!binding&&c?.verified&&!same(attempted,c))void readback(c);
   }
+  updateAvailability.ready=()=>!!binding&&!busy&&same(binding.context,context());
+  updateAvailability.save=mode=>handlers.get(mode==='current'?'save':'selected')();
   updateAvailability();
   parent?.append(box);workingViews.set(anchor,updateAvailability);return updateAvailability;
  }
- function attach({descriptor,context,read,status,selectedChats,readCurrent=null,capabilityServices={}}){
+ function attach({descriptor,context,read,status,selectedChats,onVaultReady,readCurrent=null,capabilityServices={}}){
   const history=attachHistory({descriptor,context,status}),journal=root.CAEUIJournalMaintenance?.attach({descriptor,context,status});
   const provider=descriptor.id;
-  const syncWorking=attachWorkingVault(provider,context,selectedChats);
-  const toggle=$('developerMode');if(!toggle)return {sync(){history?.sync();journal?.sync();syncWorking?.();}};
+  const syncWorking=attachWorkingVault(provider,context,selectedChats,onVaultReady);
+  const services={
+   sync(){history?.sync();journal?.sync();syncWorking?.();},
+   ready:()=>syncWorking?.ready()===true,
+   save:mode=>syncWorking?.save(mode)
+  };
+  const toggle=$('developerMode');if(!toggle)return services;
   $('toolsDiagnostics')?.addEventListener('click',event=>{
    if(document.body.dataset.developerMode!=='on'){event.preventDefault();event.stopImmediatePropagation();}
   },true);
@@ -654,7 +671,7 @@
    }catch(e){status('CSD preview not exported: '+String(e?.message||'Unavailable'));}finally{csd.disabled=false;}});
   }
   button('copySupportReport',async()=>{const text=await collect(false);try{await navigator.clipboard.writeText(text);status('Support report copied.');}catch{const area=$('supportReportText');area.value=text;area.classList.remove('hidden');area.focus();area.select();status('Select and copy the support report.');}});
-  return {sync(){history?.sync();journal?.sync();syncWorking?.();}};
+  return services;
  }
  root.CAEProviderTools=Object.freeze({attach,KEY});
 })(globalThis);
