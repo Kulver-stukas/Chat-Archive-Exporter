@@ -221,6 +221,7 @@ try:
           await CAEVaultV3Runtime.create().executeStoredDialogue(key,ac.writer,async()=>records[i].artifact);
           const row=await S.get(key);
           assert(row.chat_index===i+1&&row.typed_receipts.length===i+1&&row.status===(i?'completed':'queued'));
+          assert(row.typed_receipts[i].originals.verified===0&&row.typed_receipts[i].originals.missing===0);
           assert(await S.loadTyped(key)===null);
           const reopened=await runtime.bind(ids[i],ac);
           assert((await reopened.read(ids[i])).revision===row.typed_receipts[i].receipt.revision);

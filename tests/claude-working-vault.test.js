@@ -53,6 +53,8 @@ global.fetch=async(url,options)=>{
  const p=await runtime().bind(id,ac),base=await p.publish(record);
  const snap=await W.inspect(p,id);
  assert.deepEqual(snap.resources.map(x=>x.resource.representation).sort(),['compiled_html','compiled_html','extracted_text','observed_output','original']);
+ const review=()=>W.reviewOriginals(p,id,snap.revision,async()=>{});
+ assert.deepEqual(await review(),{verified:0,missing:1,unchecked:0});
  const put=x=>W.append(p,id,{revision:snap.revision,...x.item,resourceId:x.resource.id},r=>api.resourceRead(r,scope),async()=>{});
  versionMismatch=true;await assert.rejects(put(snap.resources[0]),/version/);assert.equal(sourceCalls,0);
  versionMismatch=false;
@@ -79,6 +81,7 @@ global.fetch=async(url,options)=>{
  }
  sourceCalls=0;
  for(const x of snap.resources)assert.equal((await put(x)).state,'saved');
+ assert.deepEqual(await review(),{verified:1,missing:0,unchecked:0});
  assert.equal(sourceCalls,2);
  const rows=await p.enumerate('cae.storage.binary');
  assert.equal(rows.length,3);assert.equal((await p.enumerate('cae.storage.placement')).length,5);assert(!JSON.stringify(rows).includes('mockToken'));

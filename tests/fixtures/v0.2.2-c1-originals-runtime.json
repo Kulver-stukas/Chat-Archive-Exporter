@@ -1,0 +1,18 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/manual-store.js": {
+      "c1": "d55226cd24fabc3d916d038933e8f7c5b2c9bbf8ef4f31b8658d9d1fa32f1aea",
+      "candidate": "a4c22218fb5d5f72f8950e6e4e2087ce53240fd6138d0e240392ebf5e187568c"
+    },
+    "lib/vault-v3-runtime.js": {
+      "c1": "86ff8d04cee5495dbd94547c00c5c30bef8f529990554903b450cc4c4605fd3b",
+      "candidate": "fa7553ba2940af4dadaba9a88bf56b49c37b485522821b25835ae49501d5183e"
+    },
+    "lib/working-vault.js": {
+      "c1": "a247c01110e9c26a4e44db1d00ea345b1eaadb38d64d1daa825d6406a5e8208e",
+      "candidate": "79e09ba30c1c9673c5cf997760129ef1ebf295447844fbf563c1fca0365b820b"
+    }
+  }
+}
