@@ -230,6 +230,62 @@ try:
       }
     }""",[archive_fixtures,batch_second])
     print('PASS C1 native IDB, two ordered paths, both providers and independent OPFS readback',flush=True)
+    # Actual native IDB and OPFS. Kill the page after persisting the first
+    # original and require a new page to recover without a second request.
+    upload=json.loads(subprocess.check_output(['node','-e',"""const {captureArchive}=require('./tests/readable-vault-fixtures');
+    console.log(JSON.stringify(captureArchive('chatgpt',{browserScope:true,upload:{id:'file-123456789012345678901234',name:'sample.csv',size:3,mime_type:'text/csv'}})));"""],cwd=root,text=True))
+    def original_page():
+        pg=page()
+        for script in ['contracts/provider.js','lib/sync-policy.js']:
+            pg.add_script_tag(content=(root/script).read_text())
+        pg.evaluate("""async record=>{
+          const id=record.artifact.identity;
+          window.testUpload={id,record,dir:await topDir.getDirectoryHandle('g88',{create:true})};
+          chrome.storage.session={get:async()=>({})};
+          chrome.storage.local.get=async k=>localStorage.getItem(k)===null?{}:{[k]:JSON.parse(localStorage.getItem(k))};
+        }""",upload)
+        return pg
+    g=original_page()
+    g.evaluate("""async()=>{
+      const S=ChatArchiveManualStore,W=CAEWorkingVault,{id,record,dir}=testUpload,provider='chatgpt',ac=access(provider,dir);
+      const rootId=(await CAEVaultV3FSA.initialize(ac,id)).root_id;
+      const port=await runtime.bind(id,ac);await port.publish(record);
+      const handle=crypto.randomUUID();await S.bind(handle,dir);
+      window.CAEProviderJobProfiles={chatgpt:{writer:()=>ac.writer,storage:()=>ac.writer.storage,wire:{}}};
+      window.ChatArchiveJobTransport={forProvider:()=>({verifyTab:async()=>({scope:{currentId:id.artifactId},rpc:{close(){}}})})};
+      window.ChatArchiveManualJobs={submitTyped:async job=>{
+        const key='g88-original',batch=await runtime.pinBatch(key,[id],{...ac,rootId},job.uploads);
+        await S.acceptTyped({schema:'cae.manual-job.v1',id:key,provider,account:id.workspaceId,destination:'vault',
+          dialogue_backend:'vault-v3-fsa',mode:'all',items:[{id:id.artifactId}],total_chats:1,typed_batch:batch,
+          typed_receipts:[],typed_intent:batch.intents[0],typed_pending:null,status:'queued',counts:{},chat_index:0,staged_bytes:0},dir);
+        return {status:'queued',id:key,totalChats:1};
+      }};
+      const run=(action,x={})=>W.run({handle,provider,account:id.workspaceId,tabId:1,action,rootId,...x});
+      const [choice]=(await run('reviewUploads')).groups;assert(choice.files.length===1);
+      const {job}=await run('uploads',{current:true,review:[{chatId:id.artifactId,token:choice.token,keys:[choice.files[0].key]}]});
+      const stage=S.stageOriginal;S.stageOriginal=async(...args)=>{await stage(...args);throw Error('stop after original');};
+      const readOriginal=r=>({id:r.id,bytes:3,mime:r.mime,representation:'original',base64:'YWJj'});
+      let stopped=false;
+      try{await runtime.executeStoredDialogue(job,ac.writer,()=>assert(false),{readOriginal});}
+      catch(e){if(e.message!=='stop after original')throw e;stopped=true;}
+      assert(stopped&&(await S.entries(job)).length===2);
+      await S.clearPayload(handle);
+    }""")
+    g.close()
+    g=original_page()
+    g.evaluate("""async()=>{
+      const S=ChatArchiveManualStore,{id,dir}=testUpload,ac=access('chatgpt',dir),job='g88-original';
+      const refuse=()=>{throw Error('unexpected network during original replay');};
+      await runtime.executeStoredDialogue(job,ac.writer,refuse,{readOriginal:refuse});
+      const row=await S.get(job),port=await runtime.bind(id,ac);
+      assert(row.status==='completed'&&row.typed_ack.originals.verified===1);
+      assert((await S.entries(job)).length===0);
+      const [blob]=await port.enumerate('cae.storage.binary');
+      assert((await port.read(blob.identity)).record.artifact.content.data.base64==='YWJj');
+      await S.clearPayload(job);
+    }""")
+    g.close()
+    print('PASS C1 original checkpoint replay after page close, native IDB and OPFS, no provider retry',flush=True)
     # Native IndexedDB structured-clones real directory handles. Stage and
     # receipt survive a fresh page; no provider read is permitted on replay.
     a.evaluate("""async()=>{

@@ -17,6 +17,8 @@ for(const provider of ['chatgpt','claude']){
   showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id,kind:"directory",queryPermission:async()=>"granted"};},
   chrome:{runtime:{sendMessage:async({options:o})=>{
    requests.push({...o,folder:handles.get(o.file)?.name});
+   if(o.action==='reviewSelected')return {ok:true,result:{groups:[{chatId:'fixture-chat',token:'proof',files:[
+    {name:'same.csv',size:3,message:1,key:'first'},{name:'same.csv',size:3,message:2,key:'second'}]}]}};
    if(o.action==='rebuild'||o.action==='collectionConfig')return {ok:false,error:'fixture failure'};
    return {ok:true,result:{rootId:'root',token:'preview',eligible:6,cursor:o.action==='previewRebuild'?2:3}};
   }}}};
@@ -40,6 +42,18 @@ for(const provider of ['chatgpt','claude']){
  assert.equal(pickers.filter(x=>x==='cae-collection').length,1);
  await trigger('selected');
  assert.equal(requests.at(-1).ids[0],'fixture-chat');
+ const press=async action=>{
+  const b=nodes.find(x=>x.dataset.v3Action===action&&x.dataset.uploadSection==='allSection');
+  await b.click({currentTarget:b});
+ };
+ await press('reviewSelected');
+ const boxes=nodes.filter(x=>x.dataset.originalChoice);
+ assert.equal(boxes.length,2);assert(boxes.every(x=>!x.checked));
+ const beforeFiles=requests.length;await press('uploads');assert.equal(requests.length,beforeFiles);
+ boxes[1].checked=true;allow=false;await press('uploads');assert.equal(requests.length,beforeFiles);
+ allow=true;await press('uploads');assert.equal(requests.length,beforeFiles+1);
+ assert.equal(requests.at(-1).review[0].keys.join(),'second');
+ await press('uploads');assert.equal(requests.length,beforeFiles+1);
  await trigger('liveConfig');assert.equal(requests.at(-1).action,'liveConfig');
  await trigger('monitorStatus');assert.equal(requests.at(-1).action,'monitorStatus');
  document.body.dataset.developerMode='on';

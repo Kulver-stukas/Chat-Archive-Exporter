@@ -1,0 +1,30 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/export-selection.js": {
+      "f88": "d51abd1f8faa20c6bf9f3545396ab54052692cf01857d24dfadae9fc857e6309",
+      "candidate": "67a83c784a9cd76898ca60ce9fe52ee2fbe83ad0fcaa10f26d642af676aa425d"
+    },
+    "lib/manual-jobs.js": {
+      "f88": "7a967016169f52f26d97d96336e3397207f7ee1b86ad8a7db7f1a04d111a8fb4",
+      "candidate": "0c1e47d0b8eb0cef39121769704a09c441b27bb94b82bbcdd3afddc95f739570"
+    },
+    "lib/manual-store.js": {
+      "f88": "a4c22218fb5d5f72f8950e6e4e2087ce53240fd6138d0e240392ebf5e187568c",
+      "candidate": "5c814c1e59dbca1e76e3ce6139ed6e33f97e3cd8782ebae1d46845dab3fa9c6c"
+    },
+    "lib/vault-v3-runtime.js": {
+      "f88": "fa7553ba2940af4dadaba9a88bf56b49c37b485522821b25835ae49501d5183e",
+      "candidate": "4a633734622ef70b1b4c896306e3e2047ff70493231e4a531c0af275e41c4d8a"
+    },
+    "lib/working-vault.js": {
+      "f88": "79e09ba30c1c9673c5cf997760129ef1ebf295447844fbf563c1fca0365b820b",
+      "candidate": "0863681411490aaaac778588f1be8e52ac477d716bb4ba39fde1b28ddf73bc87"
+    },
+    "ui/tools-service.js": {
+      "f88": "d3d1f0e8c65b65e898ab450075a98f692bb9d846dbcfd9049bf09534038c0c0d",
+      "candidate": "fecd357bd2a265750d40a27b56fd5d59d4b57f7d4bf4f339a5e31d78a579df7d"
+    }
+  }
+}

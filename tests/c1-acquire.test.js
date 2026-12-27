@@ -1,0 +1,130 @@
+'use strict';
+const {assert,F,C,access,newDir,runtime}=require('./fsa-v3-fixture');
+const G=require('../providers/chatgpt/normalize'),E=require('../lib/export-selection'),P=require('../lib/sync-policy');
+require('../contracts/provider');require('../lib/sources');require('../lib/manual-attachments');require('../lib/working-vault');
+const {fixture,store,reload}=require('./c1-queue-fixture');
+const W=global.CAEWorkingVault,provider='chatgpt',account='fixture-workspace';
+function record(cid){
+ const q=crypto.randomUUID(),a=crypto.randomUUID();
+ const node=(id,parent,role)=>({id,parent,children:[],message:{author:{role},status:'finished_successfully',content:{content_type:'text',parts:[role]}}});
+ const g={conversation_id:cid,gizmo_id:null,is_archived:false,title:'Fixture',current_node:a,create_time:1797076800,update_time:1797076800,
+  mapping:{[q]:node(q,null,'user'),[a]:node(a,q,'assistant')}};
+ g.mapping[q].message.metadata={attachments:[1,2,3].map(i=>({id:'file-'+String(i).padStart(24,'0'),size:3,name:'same.csv',mime_type:'text/csv'}))};
+ const chat=G.normalizeChat(g);chat.projectMembershipKnown=true;chat.archiveStateKnown=true;chat.normalizerVersion='fixture-capture-v1';
+ return C.encode(G.observeSelected(g,chat,cid,account,'archive'));
+}
+(async()=>{
+ const timer=global.setTimeout;
+ global.setTimeout=(f,t,...args)=>{if(t>500&&t<=1400)queueMicrotask(()=>f(...args));return 1;};
+ try{
+ const ids=[crypto.randomUUID(),crypto.randomUUID()],records=ids.map(record),id=records[0].artifact.identity;
+ const dir=newDir(),ac=access(provider,dir),handle=crypto.randomUUID();
+ const rootId=(await F.initialize(ac,id)).root_id,p=await runtime().bind(id,ac);
+ for(const r of records)await p.publish(r);
+ const {scope}=fixture(provider,ac.writer,records),session={};
+ chrome.storage.session={async get(k){return {[k]:session[k]};},async set(o){Object.assign(session,o);}};
+ const started=[];let part=0,onRead=null;
+ const rpc={close(){},async call(type,o){
+  if(type==='status')return scope;
+  if(type==='attachmentStart'){
+   assert.equal(o.expectedAccountId,account);assert(o.attachment.occurrence);
+   started.push(o.attachment);part=0;return {contentType:'text/csv'};
+  }
+  if(type==='sourceRead'){
+   if(onRead)await onRead();
+   return ++part===1?{base64:'YWJj',byteLength:3}:{done:true,totalBytes:3};
+  }
+  if(type==='sourceClose')return;
+  assert.fail('unexpected '+type);
+ }};
+ global.ChatArchiveJobTransport={forProvider:()=>({verifyTab:async()=>({rpc,scope}),findVerified:async()=>({rpc,scope,tabId:3})})};
+ let jobs=reload();
+ await store.bind(handle,dir);
+ const run=(action,args={})=>W.run({provider,account,tabId:3,handle,rootId,action,...args});
+ const review=async()=> (await run('reviewSelected',{ids})).groups;
+ const pick=(g,...i)=>({token:g.token,chatId:g.chatId,keys:i.map(k=>g.files[k].key)});
+ const queue=review=>run('uploads',{review});
+ const chat=global.CAEConversationObservation.project(records[0].artifact);
+ const b={accountId:account,conversationId:ids[0]},files=E.choices(chat,E.DEFAULTS).flatMap(r=>r.files.map(f=>f.id));
+ assert.equal(files.length,3);
+ const current=E.createCurrentSelectionState(chrome.storage.session,provider);
+ const rk=P.restrictionKey(provider,account),rule={version:1,mode:'except',excluded:[ids[1]],included:[],from:null};
+ const before=await review();assert.deepEqual(before.map(g=>g.files.length),[3,3]);
+ await current.save(b,chat,new Set(),new Set(files.slice(0,2)),{text:new Set(),files:new Set([files[1]])});
+ await chrome.storage.local.set({[rk]:rule});
+ let groups=await review();assert.deepEqual(groups.map(g=>g.files.length),[1,0]);assert.equal(groups[1].reason,'excluded');
+ await assert.rejects(queue([pick(before[0],0)]));
+ await assert.rejects(queue([pick(groups[0],0,0)]));
+ await assert.rejects(queue([{...pick(groups[0],0),keys:[before[0].files[2].key]}]));
+ await assert.rejects(run('uploads'));
+ const snap=await W.inspect(p,id),x=snap.resources[1];
+ await assert.rejects(run('append',{revision:snap.revision,chatId:ids[0],resourceId:x.resource.id,...x.item}),/Review/);
+ assert.equal(started.length,0);
+ const pref='cae.export.preferences.v1';
+ await chrome.storage.local.set({[pref]:{uploadedFiles:false}});
+ assert.equal((await review())[0].files.length,0);
+ await chrome.storage.local.set({[pref]:{uploadedFiles:true}});
+ const policyJob=await queue([pick(groups[0],0)]);
+ await chrome.storage.local.set({[rk]:{...rule,excluded:ids}});
+ await jobs.tick();
+ const blocked=await store.get(policyJob.job);
+ assert.equal(jobs.publicState(blocked).status,'completed_with_warnings');
+ assert.match(blocked.message,/Incomplete/);assert.equal(started.length,0);
+ await chrome.storage.local.set({[rk]:rule});
+ const currentReview=(await run('reviewUploads')).groups[0];
+ const job=await run('uploads',{current:true,review:[pick(currentReview,0)]});
+ const stage=store.stageOriginal;
+ store.stageOriginal=async(...args)=>{await stage(...args);throw Error('worker interrupted');};
+ await jobs.tick();store.stageOriginal=stage;
+ const paused=await store.get(job.job);
+ assert.equal(paused.status,'storage_error',paused.message);assert(paused.typed_pending);
+ assert.equal(started.length,1);assert.equal(started[0].fileId,snap.resources[0].resource.fileId);
+ assert.equal((await store.entries(job.job)).length,2);
+ const entry=store.entry;
+ store.entry=async(...args)=>{
+  const r=await entry(...args);
+  return r&&args[1].startsWith('original:')?{...r,blob:new Blob(['bad'])}:r;
+ };
+ jobs=reload();await jobs.retry(job.job,provider,account);await jobs.tick();
+ assert.match((await store.get(job.job)).message,/checksum mismatch/);
+ assert.equal((await p.enumerate('cae.storage.binary')).length,0);
+ store.entry=entry;
+ jobs=reload();await jobs.retry(job.job,provider,account);await jobs.tick();
+ const done=await store.get(job.job);
+ assert.equal(done.status,'completed',done.message);assert.equal(started.length,1);
+ assert.deepEqual(done.typed_ack.originals,{verified:1,missing:0,unchecked:0});
+ assert.equal((await store.entries(job.job)).length,0);
+ assert(!JSON.stringify(done).includes('same.csv'));
+ assert.equal((await p.enumerate('cae.storage.placement')).length,1);
+ assert.equal((await p.read(id)).revision,snap.revision);
+ await chrome.storage.local.set({[rk]:undefined});
+ groups=await review();
+ const batch=await queue([pick(groups[0],0),pick(groups[1],2)]);
+ await jobs.tick();assert.equal(started.length,1);await jobs.tick();
+ const settled=await store.get(batch.job);
+ assert.equal(settled.status,'completed',settled.message);
+ assert.equal(started.length,2);assert.equal(started[1].conversationId,ids[1]);
+ assert.equal((await p.enumerate('cae.storage.binary')).length,1);
+ assert.equal((await p.enumerate('cae.storage.placement')).length,2);
+ const race=await queue([pick(groups[1],0)]);
+ onRead=()=>chrome.storage.local.set({[rk]:rule});
+ await jobs.tick();
+ assert.match((await store.get(race.job)).message,/Incomplete/);
+ assert.equal((await p.enumerate('cae.storage.placement')).length,2);
+ onRead=null;await chrome.storage.local.set({[rk]:undefined});
+ const moved=await queue([pick(groups[1],1)]),requests=started.length;
+ const old=await p.read(records[1].artifact.identity);
+ await p.publish(record(ids[1]),{expectedRevision:old.revision});
+ await jobs.tick();
+ assert.equal(started.length,requests);
+ assert.match((await store.get(moved.job)).message,/Incomplete/);
+ const stamp='a'.repeat(64);
+ const plan={token:stamp,revision:stamp,files:Array.from({length:11},(_,i)=>({key:String(i).padStart(64,'0'),size:3}))};
+ const pin=()=>runtime().pinBatch('job-limit',[id],{...ac,rootId},[plan]);
+ await assert.rejects(pin());
+ plan.files=plan.files.slice(0,5).map(f=>({...f,size:16*1024*1024}));
+ await assert.rejects(pin());
+ plan.files.pop();assert((await pin()).checksum);
+ console.log('PASS C1 scoped picks, exclusions, policy revocation, staged replay, two paths, verified deduplication and no silent fetch');
+ }finally{global.setTimeout=timer;}
+})().catch(e=>{console.error(e);process.exitCode=1;});

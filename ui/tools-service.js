@@ -84,18 +84,49 @@
   const box=document.createElement('details');
   const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;box.append(el);return el;};
   add('summary','Working Vault v3 · test only');
-  add('p','Working Vault v3 is separate. Legacy Vault actions still target v2. Keep the panel open while saving a selection.');
+  add('p','Working Vault v3 is separate. Legacy Vault actions still target v2. Save paths first. Review saved uploads to fetch originals separately.');
   const buttons=[],line=add('p','No test folder selected.');
   line.setAttribute('role','status');line.style.overflowWrap='anywhere';
   let binding=null,snapshot=null,busy=false;
   const choices=add('select','');choices.setAttribute('aria-label','Saved message or available file');choices.style.maxWidth='100%';
-  function reset(){snapshot=null;choices.replaceChildren();choices.hidden=true;}
+  const filePanels=new Map();
+  let fileReview=null;
+  function resetFiles(){
+   fileReview=null;
+   for(const view of filePanels.values()){view.replaceChildren();view.hidden=true;}
+  }
+  function filePanel(section){
+   const view=document.createElement('fieldset');view.hidden=true;
+   view.style.maxHeight='18rem';view.style.overflow='auto';view.style.minWidth='0';
+   filePanels.set(section,view);return view;
+  }
+  function showFiles(section,groups,current){
+   resetFiles();
+   const view=filePanels.get(section),items=[];
+   const legend=document.createElement('legend');legend.textContent='Choose originals · up to 10 files / 64 MiB';
+   view.append(legend);view.hidden=false;
+   for(const [n,g] of groups.entries()){
+    const name=document.createElement('p');
+    name.textContent=(n+1)+'. '+(g.title||'Saved path')+' · '+(g.reason||g.files.length+' eligible')+
+     (g.omitted?' · '+g.omitted+' filtered':'');
+    view.append(name);
+    for(const file of g.files){
+     const row=document.createElement('label'),box=document.createElement('input'),text=document.createElement('span');
+     row.style.display='block';row.style.overflowWrap='anywhere';
+     box.type='checkbox';box.checked=false;box.dataset.originalChoice='true';
+     text.textContent=' Message '+file.message+' · '+file.name+' · '+file.size+' B';
+     row.append(box,text);view.append(row);items.push({box,file,g});
+    }
+   }
+   fileReview={section,groups,current,items};
+  }
+  function reset(){resetFiles();snapshot=null;choices.replaceChildren();choices.hidden=true;}
   reset();
   const same=(a,b)=>a?.verified&&b?.verified&&a.tabId===b.tabId&&a.accountId===b.accountId&&a.epoch===b.epoch;
   const groups={
-   currentSection:['initialize','open','reconnect','save','inspect','replicaReview'],
-   allSection:['open','reconnect','selected','inventory'],
-   librarySection:['open','reconnect','batchStatus','inspect','uploads','versions','append'],
+   currentSection:['initialize','open','reconnect','save','inspect','reviewUploads','uploads','replicaReview'],
+   allSection:['open','reconnect','selected','reviewSelected','uploads','inventory'],
+   librarySection:['open','reconnect','batchStatus','inspect','reviewUploads','uploads','versions','append'],
    configurationSection:['open','reconnect','liveConfig','configHistory','collection','collectionConfig'],
    vaultSettings:['initialize','open','reconnect','forget','changeOutput','collection','collectionConfig'],
    syncSection:['open','reconnect','monitorStart','monitorPause','monitorStatus'],
@@ -111,7 +142,8 @@
    const key=format? action+':'+format : action;
    const button=add('button',label);button.type='button';button.title=hint;button.className='small wide';button.dataset.workingVault=action;buttons.push(button);
    const invoke=async(event)=>{
-    const automatic=event==='restoreGranted';
+    const automatic=event==='restoreGranted',section=event?.currentTarget?.dataset?.uploadSection||'tools';
+    const reviewing=action==='reviewUploads'||action==='reviewSelected';
     if(busy)return;
     busy=true;updateAvailability();
     const c=context(),temp=[];
@@ -170,6 +202,22 @@
      }else if(fresh){
       dir=await root.showDirectoryPicker({mode:'readwrite',id:'cae-working-v3'});
       if(action==='initialize'&&!await ask('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?')){report('Initialization cancelled.');return;}
+     }
+     if(reviewing||action==='uploads')await root.ChatArchiveExportSelection?.flushCurrentSelections();
+     if(reviewing||action==='selected')resetFiles();
+     if(action==='reviewSelected')placement={ids:Array.from(selectedChats())};
+     if(action==='uploads'){
+      const f=fileReview;
+      if(!f||section!==f.section)throw Error('Review saved uploads here first.');
+      const chosen=f.items.filter(x=>x.box.checked);
+      const bytes=chosen.reduce((n,x)=>n+x.file.size,0);
+      if(!chosen.length||chosen.length>10||bytes>64*1024*1024)throw Error('Choose 1–10 files up to 64 MiB total.');
+      const review=f.groups.map(g=>({chatId:g.chatId,token:g.token,keys:chosen.filter(x=>x.g===g).map(x=>x.file.key)})).filter(x=>x.keys.length);
+      if(!await ask('Fetch '+chosen.length+' selected originals ('+bytes+' B) for '+review.length+' saved paths into '+dir.name+'?'))return;
+      if(f!==fileReview||f.items.some(x=>x.box.checked!==chosen.includes(x)))throw Error('File selection changed.');
+      if(!f.current&&JSON.stringify(Array.from(selectedChats()))!==JSON.stringify(f.groups.map(g=>g.chatId)))
+       throw Error('Chat selection changed. Review again.');
+      placement={current:f.current,review};
      }
      if(action==='selected'){
       const ids=Array.from(selectedChats());
@@ -233,7 +281,7 @@
       const destination=await root.showDirectoryPicker({mode:'readwrite',id:'cae-readable-v1'});
       file=await keep(destination);
      }
-     if(['uploads','versions'].includes(action)){
+     if(action==='versions'){
       if(!snapshot)throw Error('Inspect a saved path first.');
       placement={chatId:snapshot.chatId,revision:snapshot.revision};
      }
@@ -256,7 +304,7 @@
      const handle=await keep(dir);
      if(!same(c,context()))throw Error('Workspace changed.');
      report(label+' · Working…');
-     const batch=['uploads','versions'].includes(action),operationId=crypto.randomUUID();
+     const batch=action==='versions',operationId=crypto.randomUUID();
      const request=chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{
       provider,account:c.accountId,tabId:c.tabId,action:action==='reconnect'?'open':action,handle,file,
       rootId:fresh?saved?.rootId:binding?.rootId,operationId,...placement}});
@@ -287,6 +335,11 @@
      if(!same(c,context())){binding=null;reset();throw Error('Workspace changed. Check the original folder.');}
      if(!response?.ok)throw Error(response?.error||'Working Vault unavailable.');
      const r=response.result;
+     if(reviewing){
+      showFiles(section,r.groups,action==='reviewUploads');
+      report('Choose files below. Current file choices and chat restrictions apply. No originals fetched.');return;
+     }
+     if(action==='uploads')resetFiles();
      if(action==='policyExport'){
       const a=document.createElement('a');
       a.href=URL.createObjectURL(new Blob([JSON.stringify(r.document,null,2)],{type:'application/json'}));
@@ -311,7 +364,7 @@
      if(action==='inspect'&&r.state==='verified'){
       snapshot=r;
       const option=(text,entry)=>{const o=new Option(text);o.entry=entry;choices.add(o);};
-      for(const x of r.resources)option(x.representation+' · '+x.name,x);
+      for(const x of r.resources)if(x.representation!=='original')option(x.representation+' · '+x.name,x);
       r.items.forEach((item,i)=>option('Local copy · '+(i+1)+' · '+item.role+' · '+item.sourceId.slice(-8),{item}));
       choices.hidden=!choices.length;
      }
@@ -343,7 +396,10 @@
   control('save','Save current path','Queue a verified capture of the open conversation in the test folder.');
   control('inspect','Inspect saved path','Verify the saved revision and list message placements and supported files.');
   control('versions','Fetch Frame versions and extracted text','Fetch up to 10 eligible representations, 16 MiB each and 64 MiB total. Mutable outputs require individual selection.');
-  control('uploads','Fetch eligible uploads','Fetch up to 10 message-bound originals per pass, 16 MiB per file and 64 MiB total. Repeat for remaining files.');
+  control('reviewUploads','Review saved uploads','List eligible originals of the saved current path. No file downloads.');
+  control('reviewSelected','Review selected chats’ uploads','List eligible originals from up to 30 selected saved paths.');
+  box.append(filePanel('tools'));
+  control('uploads','Fetch selected originals','Queue only checked files. Maximum 10 originals, 16 MiB per file and 64 MiB total. Check Monitor for results.');
   control('append','Add selected representation','Fetch a verified file or select a local copy up to 16 MiB. The saved conversation stays unchanged.');
   for(const [format,title] of [['md','Obsidian Markdown'],['html','Offline HTML']]){
    control('readable',title,'Render the inspected revision to a separate folder. Existing edits require review.',format);
@@ -377,6 +433,8 @@
     if(action==='append')area.append(choices);
     const view=document.createElement('button');
     view.type='button';view.className='small wide';view.title=original.title;view.textContent=original.textContent;
+    if(action==='uploads')area.append(filePanel(section));
+    view.dataset.uploadSection=section;
     view.dataset.v3Action=action;view.addEventListener('click',handlers.get(action));
     area.append(view);mirrors.push({view,original});
    }

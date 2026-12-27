@@ -105,6 +105,40 @@ global.fetch=async(url,options)=>{
  assert.equal((await again()).state,'skipped');
  assert.equal((await p.enumerate('cae.storage.binary')).length,3);
  const projected=await W.collection(p,id,ac,newDir(),async()=>{});
+ // Separate empty root. The queue must use Claude resourceRead with fresh
+ // occurrence verification, never the ChatGPT stream or extracted fallback.
+ require('../lib/export-selection');require('../lib/sync-policy');
+ const {fixture,store,reload}=require('./c1-queue-fixture');
+ const isolated=access('claude',newDir()),rootId=(await F.initialize(isolated,id)).root_id;
+ const saved=await runtime().bind(id,isolated);await saved.publish(record);
+ const handle=crypto.randomUUID();await store.bind(handle,isolated.dir);
+ const assigned=fixture('claude',isolated.writer,[record]);
+ chrome.storage.session={get:async()=>({})};
+ global.CAEProviderJobProfiles.claude.wire.resourceRead='CAE_RESOURCE_READ';
+ let reads=0;
+ const rpc={close(){},async call(type,args){
+  if(type==='status')return assigned.scope;
+  assert.equal(type,'resourceRead');assert.equal(args.expectedAccountId,scope);
+  assert.equal(args.resource.representation,'original');reads++;
+  return api.resourceRead(args.resource,scope);
+ }};
+ global.ChatArchiveJobTransport={forProvider:()=>({verifyTab:async()=>({scope:assigned.scope,rpc}),findVerified:async()=>({tabId:3,rpc})})};
+ const run=(action,extra={})=>W.run({action,provider:'claude',tabId:3,account:scope,rootId,handle,...extra});
+ const group=(await run('reviewUploads')).groups[0];
+ assert.equal(group.files.length,1,JSON.stringify(group));
+ const submit=()=>run('uploads',{current:true,review:[{chatId:chat,token:group.token,keys:[group.files[0].key]}]});
+ const jobs=reload(),stale=await submit();await jobs.tick();
+ assert.match((await store.get(stale.job)).message,/Incomplete/);
+ assert.equal((await saved.enumerate('cae.storage.binary')).length,0);
+ raw.updated_at=updated;raw.name='fixture';body='a,b\n';
+ const good=await submit();await jobs.tick();
+ const final=await store.get(good.job);
+ assert.equal(final.status,'completed',final.message);assert.equal(reads,2);
+ assert.equal(final.typed_ack.originals.verified,1);
+ assert.equal((await saved.enumerate('cae.storage.placement')).length,1);
+ const [row]=await saved.enumerate('cae.storage.binary');
+ assert.equal((await saved.read(row.identity)).record.artifact.content.data.base64,btoa(body));
+ console.log('PASS C1 Claude original queue, stale provider refusal and independent binary readback');
  assert.equal(projected.placements,4);assert.equal(projected.inherited,3);
  console.log('PASS Claude selected replay, original, extracted, output and exact Frame placements');
 })().catch(e=>{console.error(e);process.exitCode=1;});
