@@ -1,6 +1,6 @@
 # CAE · Version history and open work
 
-27 December 2026 · B.4 · History through .88 and transition · [Current status](STATUS.md) · [Current TODO](../../../TODO_v0.2.md) · [Current roadmap](../0.2.2-architecture-completion-roadmap.md)
+27 December 2026 · C.1 · History through .88 and transition · [Current status](STATUS.md) · [Current TODO](../../../TODO_v0.2.md) · [Current roadmap](../0.2.2-architecture-completion-roadmap.md)
 
 Use this index to find a previous decision or a test. T identifies a backlog section and R a roadmap section. Ranges refer to the exact files at Git revision `309768836edef942b8c4cb657e490a522ba821a3` before consolidation. The two histories overlap and contain superseded schedules. An unchecked historical task is neither a current commitment nor evidence of failure. A summary describes its cited period. See [provider evidence](a3/evidence.csv) for scope and [retirement checks](retirement.csv) for protected behavior.
 
@@ -16,6 +16,7 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 | B.2 · 59ef84c | Conditional policy edits, shared lifecycle dispatch, scoped status and widget actions. Eight groups reviewed. | QA-0059 on native folders. #81 remains open. B3 isolates provider observations. |
 | B.3 · f598608 · 27 Dec | Nine assignments. Three previously missed changes now save a revision. Six upload observations reproduced. Common writer factory and scoped placement controller. | #54 source contents and Skill reconstruction, #78 live originals, #47 B4. QA-0059 remains on B2. |
 | B.4 · 3d4f8cb · 27 Dec | Six assignments, format-specific dispatch corrected. QA-0059 rechecked all six B repeats. | C post-write access unresolved. QA-0060 on A–D, then B exit review. |
+| B exit and C.1 · 5c36174 | 34 boundaries, three holds and 16 dependencies reviewed. Ordered Working Vault batches now survive worker interruption. | QA-0060 preliminary. #81 access, #26 original bytes and #79 ordinary switch pending. |
 
 ## Earlier records
 

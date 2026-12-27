@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**27 December 2026 · B4 integrated · QA-0059 reviewed · QA-0060 pending** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**27 December 2026 · Stage B reviewed · C1 queue integrated · QA-0060 preliminary** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -14,18 +14,20 @@ B3 separates provider observations from common manual job planning, writer const
 
 B4 scopes claim review, repair and receipt operations, protects generation recovery and checks diagnostic exports. The six assignments, tests and residual risks are recorded in [evidence](EVIDENCE.md). QA-0059 applies through B2 only.
 
+The [B exit review](b-exit.csv) accounts for 34 assigned boundaries and three holds. The first C1 increment at 5c36174e340a797dbd2e5b4646d491e8bfc18870 moves Working Vault selected paths into the durable Current queue. Ordinary saves keep their earlier route while parity is incomplete. No fallback, removal or new release.
+
 ## Where to start
 
 | Role | Current work | Evidence needed |
 |---|---|---|
-| Developer | Review B exit under #79 and #47 | 34 assignments across B1–B4. Retain RD-01, LEG-01 and EXT-01 on HOLD. Review [evidence](EVIDENCE.md) before C1. No deletion authorized. |
-| QA | [QA-0060](QA-0060.md) on A, B, C and D | Compare KEEP and AUTO, P3, active M1–M7, B3 content and B4 recovery. Keep [S1–S6](a3/access.md) separate. |
+| Developer | C1 under #26 and #79 | Prove path, originals, relationship, progress and recovery parity before switching ordinary commands or retiring R02/R03. |
+| QA | [QA-0060A](QA-0060A.md) | Run sequential KEEP first, then isolate closure and test E on both providers. Keep [S1–S6](a3/access.md) separate. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
 | Auditor | [Dependency checks](retirement.csv), [operation map](a2/operation-paths.csv) and [checks](EVIDENCE.md) | Test the surviving caller and replacement invariant before deleting any dependency. Check the shipped package and old-profile startup. |
 
 ## Current risks
 
-- #79. QA-0059 has 15 PASS, 0 FAIL, 17 BLOCKED and 14 NOT TESTED. All six B Q06–Q08 repeats passed. C required confirmation after ChatGPT P1 on both Chrome patches. Same-machine event ordering and panel lifetime require a controlled repeat. No causal attribution.
+- #79. Preliminary QA-0060 has 7 reported PASS, 0 FAIL, 6 BLOCKED and 89 NOT TESTED. Only C had an ordered P1 and successful P2 marker check. B and D overlapped P1. On D visible P0 requested confirmation after T1 closed. The cause remains open. M2, D1 and U1 have limited evidence.
 
 - #48. The release list requires popup.js. The popup actually loads panel.js. The compatibility mapping still includes a quick message. Verify both consumers before removal.
 - #81. Enabled monitoring, a worker grant and a scheduled alarm do not prove holder retention or successful disk publication. Unattended access remains unqualified.

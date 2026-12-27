@@ -2,6 +2,43 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## C.1 · First increment · Durable Working Vault queue · 27 December 2026
+
+Code 5c36174e340a797dbd2e5b4646d491e8bfc18870 on 36d09282d84a3f1509edc86300b49a5991b709ea. The [runtime delta](../../../tests/fixtures/v0.2.2-c1-queue-runtime.json) covers five files. Version .88 and source permissions are unchanged.
+
+### Stage B exit
+
+The [review register](b-exit.csv) joins all 37 [dispositions](dispositions.csv) to their previous controls, additional tests and [dependencies](retirement.csv). The B4 reference passed 254 local suites and both GitHub workflows. The B1–B4 tables below record the actual substitutions and remaining limitations. Eleven B1, eight B2, nine B3 and six B4 rows have a recorded boundary and a passing control. Each of R01–R12 and G01–G04 retains the reason for keeping the dependency, its replacement or invariant, an owner and a check before removal. RD-01 retains projection, LEG-01 retains legacy entry points pending replacement and EXT-01 leaves trial adapters isolated. Their baseline controls passed. They have no new Stage B implementation.
+
+This meets the structural exit criterion. The review does not qualify live access, active monitoring, content parity, recovery or removal. #81 still blocks unattended acceptance. R02/R03 require comparable ordinary actions and verified results before removing either controller. Preserve the old accepted-work lane until each job is drained or quarantined on its own binding.
+
+### QA-0060 · Preliminary field evidence
+
+Matched all 102 original keys to the returned matrix. Each of 31 references resolves exactly once to the same build, provider, arm and case. The report, matrix and events agree on the following figures. Every attempt used ChatGPT, Chrome 159.0.8154.113 and CDP. X had no recorded growth. These counts preserve the tester's classifications.
+
+| Installation | PASS | FAIL | BLOCKED | NOT TESTED |
+|---|---:|---:|---:|---:|
+| A | 0 | 0 | 0 | 14 |
+| B | 1 | 0 | 1 | 18 |
+| C | 2 | 0 | 0 | 24 |
+| D | 4 | 0 | 5 | 33 |
+| Total | 7 | 0 | 6 | 89 |
+
+- KEEP P1 wrote 33 files including nine Markdown files on B, C and D. E004 records completion with the alarm still present. At E005–E008 C had reached idle before P2. Its marker was read back before reconnect. The reported total changed from 57729 to 72238 bytes, a difference of 14509. The reported +2077 has no matching whole-root baseline. Keep the content result and leave the byte attribution unresolved.
+- At E012–E014 and E028–E030 P1 was running during the change and opening of T1. P2 acceptance on D and B is unknown. The combined final events establish no second marker. They do not establish the exact state at submission. A disabled or busy control, a refused request and a started task require different evidence.
+- E015–E016 on D bound the observed access change to an interval of 1.133 s across closure of T1 and inspection of visible P0. No matched control left T1 open. Worker and offscreen access were unknown. The default autoClosePanel is true. keepPanelOpen is a document checkbox. ui/state.js checks both at acceptance. All measured P1 cases had KEEP enabled. No AUTO or tab-switch control establishes the cause of QA-0059. The reported reset and double confirmation remain observations pending reproduction.
+- M2 only proves injection and removal. D1 checks visibility plus limited string checks on access diagnostics. U1 checks immediate disabling without a comparative dispatch count. These three recorded passes leave parts of the protocol open. M3 and M6 were blocked before their intended interventions. No P3, Claude, autonomous wake or full monitoring proof. [QA-0060A](QA-0060A.md) prioritizes sequential runs and an independent queue check. Keep the original matrix unchanged.
+
+### Queue implementation and proof
+
+Current already accepted a single typed task. Chats previously iterated in memory in lib/working-vault.js. Both Working Vault actions now submit to the same manual controller. The 1–30 ordered IDs, provider, workspace, root marker and physical identity are fixed at admission. Current requires the reviewed leaf. For Chats the active provider branch is observed on the first successful capture of each ID. Once staged, retries use those bytes. There is no promise that all chats are frozen at the same instant.
+
+The worker processes one path per turn. A verified receipt, completed count, retirement of the staged blob and the next intent share one IndexedDB transaction between items. Final cleanup follows durable acknowledgement. Stop pauses the typed job, Retry resumes on its original handle. Enumeration for retention includes unprocessed items. Missing or changed roots, stale stages and mismatched receipt identities fail closed. No new scheduler or v2 fallback was introduced.
+
+The local run passed 255 suites. tests/c1-queue.test.js covers both providers, duplicate and oversized selections, panel handle release, progress, pause, restart, interruption after publication, a wrong folder, local replay, three independent revision reads and unchanged Current. tests/working-vault84.test.js checks the real queued result before collection and recovery. tests/rev1215-v3-fsa-browser.py adds a two-item IndexedDB and OPFS readback per provider. Local fixtures and browser storage do not qualify native Windows grants.
+
+Only the existing Working Vault actions changed. Ordinary Save to Vault and the independent ZIP route remain at B4. Attachments and project metadata are separate from the typed path receipt. Before switching ordinary actions, #26 and #79 must prove original-file and relationship parity, partial-selection safeguards, cold recovery, honest progress, permission recovery and handling of earlier jobs. No destructive retirement or release in this increment.
+
 ## B.4 · Maintenance, recovery and diagnostics · 27 December 2026
 
 Runtime 3d4f8cb725e2f1e7f5d621b9d07dc9de08291e37 includes 1f20c5d on c60549a. [Reviewed changes](../../../tests/fixtures/v0.2.2-b4-runtime.json) cover 13 runtime files. Same .88 manifest and grants. No new storage mode, automatic repair, provider deletion or v2 retirement. See [QA-0060](QA-0060.md) for live checks.
