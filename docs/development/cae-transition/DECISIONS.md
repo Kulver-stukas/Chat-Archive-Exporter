@@ -95,3 +95,9 @@ B4 preserves existing command surfaces. A reviewed mutation belongs to the verif
 ## B exit and C.1 · 27 December 2026 · D03–D05 application
 
 The [37-row review](b-exit.csv) closes B for architecture. Preliminary QA-0060 supports continuing implementation within the existing typed root. It cannot establish equivalent field behavior. Keep #81 open and obtain controlled observations. The first C1 change replaces the in-memory selected loop with the existing durable controller. Preserve the current branch contract, ordered selections and the original accepted target. Defer ordinary activation until content and recovery parity can be demonstrated. No implicit migration or fallback. A typed path receipt does not claim delivery of original files.
+
+## C.1 · F-88 · 27 December 2026 · D03–D05 and D07
+
+Keep the two explicit Working Vault save actions scoped to dialogue paths. Check only existing direct placements at the receipt revision. Explicit attachment acquisition remains separate until selections, exclusions and retries can be bound to a stable occurrence. A missing placement leaves the path saved. Invalid existing evidence retains the checkpoint for review. Keep prior receipts readable without assigning them retroactive coverage.
+
+Use the test package version name for the build label. Numeric version, Store identity and per-profile permission policy remain fixed. For comparable field evidence, keep one package and installation throughout a series. Report the QA-0060 supplement separately from QA-0060A. The B structural exit stands. No broad deployment or background policy change follows from these observations.

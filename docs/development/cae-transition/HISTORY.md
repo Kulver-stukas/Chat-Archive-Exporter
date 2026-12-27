@@ -17,6 +17,8 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 | B.3 · f598608 · 27 Dec | Nine assignments. Three previously missed changes now save a revision. Six upload observations reproduced. Common writer factory and scoped placement controller. | #54 source contents and Skill reconstruction, #78 live originals, #47 B4. QA-0059 remains on B2. |
 | B.4 · 3d4f8cb · 27 Dec | Six assignments, format-specific dispatch corrected. QA-0059 rechecked all six B repeats. | C post-write access unresolved. QA-0060 on A–D, then B exit review. |
 | B exit and C.1 · 5c36174 | 34 boundaries, three holds and 16 dependencies reviewed. Ordered Working Vault batches now survive worker interruption. | QA-0060 preliminary. #81 access, #26 original bytes and #79 ordinary switch pending. |
+| C.1 · F-88 · 9203d34 and 89a84e2 | Path queue checks existing direct original placements. Test ZIPs carry build labels. QA-0060 updated through E043. | #78 scoped acquisition and retry, #79 ordinary commands, #53 tracked marker, #81 access. QA-0060A stays on B–E. |
+
 
 ## Earlier records
 

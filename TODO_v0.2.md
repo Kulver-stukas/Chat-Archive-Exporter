@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-27 December 2026 · C.1 in progress · .88 baseline · QA-0060A · #71
+27 December 2026 · C.1 in progress · F-88 · QA-0060A · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -23,12 +23,18 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **B3 · #79 #47 #54 #78 · code** At f598608, separated writer construction and context planning, scoped catalog evidence, transfer and receipt checks, exact versions, configuration origin and batch status. Nine assignments in [evidence](docs/development/cae-transition/EVIDENCE.md).
 - [ ] **B3 · remaining evidence** D F1–F2 for #54 recoverable source and Skill history, #78 late originals and aliases. Preserve partial results and exclusions.
 - [x] **B4 · #47 #46 #26 #79 · code** Six groups at 3d4f8cb. Scoped review, local lifecycle, journal policy, exact recovery, diagnostic projection and shared command dispatch.
+- [x] **QA-0060 supplement** 102 rows and 43 events reviewed. 10 PASS, 0 FAIL, 3 BLOCKED, 89 NOT TESTED as reported. Keep the [scope limits](docs/development/cae-transition/EVIDENCE.md) with the counts.
+- [ ] **#53 #81** D tracked update after the actual retry deadline without Pause. Check marker and queue separately. Retain the original concurrent-edit, paused-reconnect and metadata-only cases. Compare idle P2 on B/C/D under QA-0060A.
+
 - [ ] **Field follow-up** D T1, R1–R3, full M2, D1 and U1. [QA-0060A](docs/development/cae-transition/QA-0060A.md) prioritizes #81 and E queue behavior.
 - [x] [B exit](docs/development/cae-transition/b-exit.csv) at 36d0928. Reviewed all 34 assignments, three holds and 16 dependency decisions. Field limitations remain in force.
 
 ## C · Ordinary commands and one CSD/v3 runtime
 
 - [x] **C1 · first increment** 5c36174 puts selected Working Vault paths and Current in the durable manual queue. Verify receipts before advancing and resume in order.
+- [x] **C1 · F-88** 9203d34 verifies direct user-original placements at the exact path receipt. 89a84e2 labels test manifests. E remains the QA-0060A queue comparator.
+- [ ] **C1 · #78 #26** Pin eligible file choices and exclusions before acquisition. Prove exact original transfer and safe replay after account, branch, file or version changes and an interrupted placement. Keep missing, unchecked and inherited links separate.
+
 - [ ] **C1 · #26 #79** Test E on native folders. Complete original-file and relationship preservation, selection and prior-generation protection, status and permission recovery. Switch ordinary Current and Chats only with a verified binding. Drain or quarantine old jobs, keep independent downloads and remove duplicate controls after parity.
 - [ ] **C2 · #53 #81** Start the [native comparison](docs/development/cae-transition/a3/access.md) with an unmodified control as soon as the physical setup is available. Prove idle and alarm wake, eligible disk delta, exclusion, pause, refusal and reconnect. Verify tracked, selected, cutoff and full discovery separately, including new and unchanged items. Test independent scopes, both providers and Chrome/Edge.
 - [ ] **C3 · #54 #78** Preserve exact project instructions and user personalization, distinguish absent from empty and compare source and Skill identity separately from section text. Verify real schedules where exposed. Check late and generated files, aliases, Frame versions, mutable paths, limits and partial batches by independent readback.

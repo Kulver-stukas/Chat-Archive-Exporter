@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**27 December 2026 · Stage B reviewed · C1 queue integrated · QA-0060 preliminary** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**27 December 2026 · Stage B reviewed · C1 F-88 · original checks · QA-0060 through E043** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -16,6 +16,8 @@ B4 scopes claim review, repair and receipt operations, protects generation recov
 
 The [B exit review](b-exit.csv) accounts for 34 assigned boundaries and three holds. The first C1 increment at 5c36174e340a797dbd2e5b4646d491e8bfc18870 moves Working Vault selected paths into the durable Current queue. Ordinary saves keep their earlier route while parity is incomplete. No fallback, removal or new release.
 
+F-88 at 9203d34 adds read-only verification of direct user originals to both explicit Working Vault path actions. Test packaging at 89a84e2 shows the build label. Use E-88 for QA-0060A. Do not replace an installation during a series. See [evidence](EVIDENCE.md) for per-revision limits.
+
 ## Where to start
 
 | Role | Current work | Evidence needed |
@@ -27,7 +29,8 @@ The [B exit review](b-exit.csv) accounts for 34 assigned boundaries and three ho
 
 ## Current risks
 
-- #79. Preliminary QA-0060 has 7 reported PASS, 0 FAIL, 6 BLOCKED and 89 NOT TESTED. Only C had an ordered P1 and successful P2 marker check. B and D overlapped P1. On D visible P0 requested confirmation after T1 closed. The cause remains open. M2, D1 and U1 have limited evidence.
+- #79. QA-0060 through E043 has 10 reported PASS, 0 FAIL, 3 BLOCKED and 89 NOT TESTED. B refused P2 at idle, C saved the marker and D still needs an ordered repeat. D enabled monitoring, paused and resumed. Its marker did not arrive in the observed interval. M1, M2, M6, M7, D1 and U1 cover limited actions.
+- #53. Observe D after the actual retry deadline without intervening. Do not bypass the writer lock. Check queue and stored marker again before any Pause or Resume.
 
 - #48. The release list requires popup.js. The popup actually loads panel.js. The compatibility mapping still includes a quick message. Verify both consumers before removal.
 - #81. Enabled monitoring, a worker grant and a scheduled alarm do not prove holder retention or successful disk publication. Unattended access remains unqualified.

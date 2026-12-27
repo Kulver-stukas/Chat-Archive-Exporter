@@ -2,6 +2,40 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## C.1 · F-88 · Direct originals and test identity · 27 December 2026
+
+Runtime 9203d34c0d0b7802bb55ae684b6293f654ad6e18 on 346a4261d561f730df46ce034fb6b0e6d042c9b1. Test packaging 89a84e2b1ca256397739c62f9143f8fe0802cdd3. The [reviewed delta](../../../tests/fixtures/v0.2.2-c1-originals-runtime.json) covers three runtime modules. The E-88 queue remains the reference for [QA-0060A](QA-0060A.md).
+
+### QA-0060 supplement through E043
+
+This table supersedes the 31-event count below. The original matrix and [protocol](QA-0060.md) keep their identities. Checked 102 distinct rows, 43 sequential events, matching referenced providers and builds, and zero X change in every event. E038, E041 and E042 also support M7. All attempts used ChatGPT, Chrome 159.0.8154.113 and an attached debugger. No field inference for E, F, Claude or unattended use.
+
+| Build | PASS | FAIL | BLOCKED | NOT TESTED |
+|---|---:|---:|---:|---:|
+| A | 0 | 0 | 0 | 14 |
+| B | 1 | 0 | 1 | 18 |
+| C | 2 | 0 | 0 | 24 |
+| D | 7 | 0 | 2 | 33 |
+| Total | 10 | 0 | 3 | 89 |
+
+- B E032–E033. At idle with both alarms absent, P0 stayed connected. T1 required confirmation. No P2 submission or R growth. This removes overlapping P1 as a necessary explanation for B. C previously saved its marker before reconnect. D E034–E035 confirms P1 again with 33 files, 9 MD and 59,272 bytes at idle. It does not repeat the earlier overlapping P2. Keep the D closure observation open.
+- D E036–E038. Draft discard and Apply worked. The panel reported writer and holder grants. Offscreen access was recorded as unknown. E041–E043 confirm Pause, retained enrollment, Resume and re-enabled Check now. Cleanup left no alarm and five queued items. M7 confirms the panel transitions with these alarms. Widget parity and physical persistence after closure remain open.
+- Keep the tester's row labels. Under the [original M criteria](QA-0059.md), M1 concurrent edits, M3 permission loss and reconnect while paused and M6 metadata-only changes still need evidence. The reported M3 marker is a tracked change, closer to M4/M5. The partial M2, D1 and U1 limits from the previous review remain.
+- D E039–E040. The 30.438 s interval captured two metadata files (+1,169 bytes), no marker and a disabled Check now. E042 showed a queued state. No later marker readback was supplied. In lib/sync.js a busy writer or a stale claim can produce manual_export. lib/sync-policy.js takes the later of blocked_until and the writer retry time. panel.js also checks editability, enablement, activeWriter and the last complete scan's 60 s window. The status alone cannot identify the failing condition or prove a stuck job.
+- #53 follow-up after the current comparison. In an isolated D run with an eligible tracked chat, observe the next scheduled attempt and the end of any displayed wait without toggling Pause. Record elapsed time, writer state, next retry, last complete scan, queue, button state and disk marker. Use unknown for unavailable values. If enabled, invoke Check now once and verify the stored marker, predecessor and X. Keep the no-debugger series separate. No lock override or forced API traffic.
+
+### F-88 scope and verification
+
+Both explicit selected-path actions use the same direct placement check after publication, unchanged readback or receipt recovery, before the durable acknowledgement. Bind the check to the receipt revision even if the head advances. Reuse the address and verification rules of explicit attachment placement. Check scoped identity, revision, leaf, element and variant, source, provider file and version, representation, relationship resolution, MIME, length and recomputed SHA-256 against the saved bytes. The hash proves local consistency only.
+
+Store aggregate verified, missing and unchecked counts with each acknowledgement. Public progress includes counts without resource names. A missing direct link can coexist with an inherited view. Only requestable user originals exposed by the selected path inspector enter the count. Extracted text, generated output, local copies, aliases alone and unrelated paths cannot satisfy a direct original. Skip ambiguous or unsupported candidates. Review at most ten candidates, 16 MiB each and 64 MiB declared total per path. This bounds admitted content, not filesystem I/O. No inventory-wide scan, implicit acquisition or transfer to an ordinary root.
+
+Corrupt evidence or interrupted review retains the stage and stops advancement. Resume verifies the same revision without recapture. Pre-F acknowledgements remain readable with unmeasured coverage. Ordinary saves, ZIP, background scheduling and release status are unchanged. #78 needs explicit scoped acquisition and exclusions, #26 and #79 need real permission recovery, earlier-job disposition and ordinary parity.
+
+Local Node regression passed 257 suites. [Original checks](../../../tests/c1-originals.test.js) cover direct and missing evidence, invalid relationships and bytes, interrupted review, restart, old receipts, changed heads and oversize inputs. The Claude fixture distinguishes one upload from four other representations. The simulated 30-item run on each provider reloaded the controller between items and rejected 31. Browser coverage in [the OPFS test](../../../tests/rev1215-v3-fsa-browser.py) checks native queue acknowledgement with no eligible originals. Native user-picked folder and live attachment evidence remain outstanding.
+
+Development ZIPs default to `0.2.2 rev.12.25 — F-88`. For a custom build use the same `--build-label` with package_extension.py and verify_package.py. The label identifies a build, not its source hash. Check the commit and package hash as well. The relabeled B, B3, C, D and E fixtures retain every extension byte outside manifest.json and all manifest fields except version_name. Do not substitute F for E or switch packages mid-run. Store and source manifests keep their existing names.
+
 ## C.1 · First increment · Durable Working Vault queue · 27 December 2026
 
 Code 5c36174e340a797dbd2e5b4646d491e8bfc18870 on 36d09282d84a3f1509edc86300b49a5991b709ea. The [runtime delta](../../../tests/fixtures/v0.2.2-c1-queue-runtime.json) covers five files. Version .88 and source permissions are unchanged.
