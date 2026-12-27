@@ -220,6 +220,38 @@ with sync_playwright() as p:
         layout.evaluate("CAEArchiveViews.mainView('panel','export','library')")
         assert chosen.is_hidden()
         layout.close()
+    # A granted folder should be usable even with all details collapsed.
+    # Simulate the authority boundary, never use a real provider or OS picker.
+    for surface in ('popup','panel'):
+        for provider in ('chatgpt','claude'):
+            view=browser.new_page(viewport={'width':360,'height':650})
+            src=(root/(surface+'.html')).read_text()
+            view.set_content(re.sub(r'<script\b.*?</script>|<link[^>]*>', '', src, flags=re.S))
+            view.add_style_tag(content=(root/'styles.css').read_text())
+            view.add_script_tag(content=(root/'ui/tools-service.js').read_text().replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})'))
+            view.evaluate('''provider=>{
+              window.sent=[];window.grant='granted';window.prompts=0;
+              if(!crypto.randomUUID)crypto.randomUUID=()=>String(Math.random());
+              const dir={name:'QA',kind:'directory',queryPermission:async()=>grant,
+                requestPermission:async()=>{prompts++;return 'denied'}};
+              window.ChatArchiveManualStore={workingFolders:async()=>({dir,rootId:'root'}),
+               bind:async()=>{},clearPayload:async()=>{}};
+              window.showDirectoryPicker=()=>{prompts++;throw Error('unexpected picker')};
+              window.chrome=window.chrome||{};
+              chrome.runtime={sendMessage:async({options:o})=>{
+               sent.push(o);
+               return {ok:true,result:{rootId:'root',state:'connected'}};
+              }};
+              CAEProviderTools.attachWorkingVault(provider,()=>({verified:true,epoch:1,accountId:'workspace',tabId:7}),()=>[]);
+            }''',provider)
+            view.wait_for_function("document.querySelector('.panel-head').textContent.includes('QA · connected')",timeout=5000)
+            assert view.evaluate("sent.length>0&&sent.every(o=>o.passive&&o.action==='open')&&prompts===0")
+            view.evaluate("window.grant='prompt';window.dispatchEvent(new Event('focus'))")
+            view.wait_for_function("document.querySelector('.panel-head').textContent.includes('QA · prompt')",timeout=5000)
+            assert view.locator('.panel-head').get_by_text('Reconnect v3',exact=True).is_visible()
+            assert view.evaluate("prompts===0&&sent.every(o=>o.passive)")
+            view.close()
+    print('PASS passive v3 popup and panel startup and focus for both providers')
     ui.close()
     browser.close()
 print('Vault dialog: PASS (cancel, Escape, delayed confirmation/activation, abort, denied, stale, duplicate, disconnect, Enrollment projection)')

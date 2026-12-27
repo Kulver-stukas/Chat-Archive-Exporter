@@ -1,0 +1,18 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/working-vault.js": {
+      "h88": "9a611eb356eef79974b0c0eaa81e5f6f023be59bf5e2d1d1a439d0100289312b",
+      "candidate": "005e4f884e253a2d44ddb449d900741f68a5c2438099ccef96b1e3464003e969"
+    },
+    "ui/provider-shell.js": {
+      "h88": "ef3b5954452a54cdd6cac58593172e80c08ac0c65382d9ec78d629026cddb334",
+      "candidate": "156f706c219705c752f2e63f2c4b03827be16f466a586a69badc436f1301024c"
+    },
+    "ui/tools-service.js": {
+      "h88": "7dcabc5923fdb2a1d9b05820bcb69fc70c55aa08414221b46364b717304ac418",
+      "candidate": "0996367d74310450a9440ddc362c7ba15d4dc00597a38a765347437b46ba77a5"
+    }
+  }
+}

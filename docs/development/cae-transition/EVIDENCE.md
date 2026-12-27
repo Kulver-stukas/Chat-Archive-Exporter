@@ -2,6 +2,16 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## C.1 · I-88 · Panel recovery · 27 December 2026
+
+QA-0061 through E61033 supersedes the first 29 events. 8 PASS, 2 FAIL, 0 BLOCKED, 14 NOT TESTED. Both failures are Claude S02 on E and G. H restored automatically on all six same-document transitions with granted access. After deliberate closure for S03, all three probes showed prompt for the same entry. Reconnect restored access with one CAE confirmation and no reported browser window. This is one observation with CDP. Neither causation nor parity with v2 was measured. H S05 completed the single B+C job after closure, two paths, three verified originals, no unlinked or unexpected data, no X changes. S06 requires a deliberate Stop before completion, independent of any pause in S05.
+
+QA-0060B through EB035 still reports 12 PASS, 0 FAIL, 2 BLOCKED, 10 NOT TESTED. EB033 confirmed two eligible ChatGPT files, EB034 lost context, and EB035 selected C alone. Preserve G B08 as reported with a qualification gap. H S05 is independent evidence. The test dialogue records two script-initiated closures, one before confirmation, and reuse of a cleared test root. Preserve the marker refusal. Do not reuse cleared folders. Separate these events from unexplained closures.
+
+The ordinary export close preference, explicit Settings tab handoff, provider-bound document reload and collapse of a details element are distinct. No direct panel-close action exists in Working v3. The H restore hook required an expanded section. I checks the stored folder on verified context, focus, pageshow and visibility return. It requires worker read/write permission, matching saved entry, pinned marker and owner. The passive branch reads only local state. It neither requests permission nor reconnects a monitor. A stale response cannot enable a different context. A same-entry focus check preserves current selection. A denied or missing permission disables writes and offers explicit recovery. The keep-open checkbox survives a reload when the same sessionStorage survives. A new panel document may have a fresh session. The explicit Settings handoff and ordinary auto-close preference remain in force.
+
+See [reviewed runtime delta](../../../tests/fixtures/v0.2.2-c1-panel-runtime.json) and [manual comparison](QA-0061A.md). Automated permission fixtures do not prove native grant duration. No claim of autonomous recovery after browser exit.
+
 ## C.1 · H-88 · Access recovery · 27 December 2026
 
 Field reports supplied by QA. QA-0060A D A06 reconnected without an extra browser prompt. A10 preserved the same panel document for ChatGPT to ChatGPT, recreated it across providers and started disconnected. This does not prove grant continuity. E A11 and A12 completed path Stop/Retry at 12/12 and 15/15. These are separate from G originals.

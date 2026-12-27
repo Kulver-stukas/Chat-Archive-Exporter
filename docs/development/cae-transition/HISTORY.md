@@ -21,6 +21,7 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 
 | C.1 · G-88 · 2ef699e | Explicitly selected original acquisition, scoped exclusions and recoverable byte staging. Tested on simulated transports and native Chromium OPFS. | QA-0060B, #78 field retrieval, #26 recovery and #79 ordinary parity remain open. |
 | C.1 · H-88 | Expanded-section recovery, worker grant probe, same-entry retry. | QA-0061, #81 native access, #26 pending recovery, combined B08. |
+| C.1 · I-88 | Passive v3 header, focus and verified startup, same-session panel preference. | Compare v2 and v3 with QA-0061A before cutover. |
 
 ## Earlier records
 

@@ -142,10 +142,10 @@
    const key=format? action+':'+format : action;
    const button=add('button',label);button.type='button';button.title=hint;button.className='small wide';button.dataset.workingVault=action;buttons.push(button);
    const invoke=async(event)=>{
-    const automatic=event==='restoreGranted'||event==='restoreContext',section=event?.currentTarget?.dataset?.uploadSection||'tools';
+    const section=event?.currentTarget?.dataset?.uploadSection||'tools';
     const reviewing=action==='reviewUploads'||action==='reviewSelected';
     if(busy)return;
-    busy=true;updateAvailability();
+    generation++;busy=true;updateAvailability(false);
     const c=context(),temp=[];
     const ask=async(message,perform)=>{
      const result=await root.CAEUIVaultDialog.ask(label,message,()=>{
@@ -189,7 +189,7 @@
      }
      if(action==='forget'){
       if(!await ask('Forget the saved v3 and collection folders for this workspace? Files and background subscriptions are retained.'))return;
-      await remember(null);binding=null;reset();report('Folders forgotten. Background subscriptions unchanged.');return;
+      await remember(null);binding=null;accessLabel('');reset();report('Folders forgotten. Background subscriptions unchanged.');return;
      }
      if(action==='batchStatus'){
       const reply=await timed(chrome.runtime.sendMessage({type:'CAE_WORKING_BATCH_STATUS',provider,account:c.accountId}),5000,'Status unavailable. Inspect before retry.');
@@ -211,14 +211,11 @@
      }
      if(action==='reconnect'){
       saved=await store.workingFolders(provider,c.accountId);
-      if(automatic){
-       if(!saved?.dir||!saved.rootId){report('Initialize an empty folder or open an existing v3 first.');return;}
-       const state=await saved.dir.queryPermission({mode:'readwrite'});
-       if(!same(c,context()))throw Error('Workspace changed.');
-       if(state!=='granted'){report('Saved v3 · '+state+' · Use Reconnect saved v3.');return;}
-      }
       if(!saved?.dir||!saved.rootId)throw Error('No saved folder here. Use Open existing v3.');
-      dir=saved.dir;if(!automatic)await permit(dir);
+      dir=saved.dir;await permit(dir);
+      const latest=await store.workingFolders(provider,c.accountId);
+      if(!same(c,context())||latest?.rootId!==saved.rootId||!await sameDir(dir,latest.dir))
+       throw Error('Saved v3 binding changed. Review the folder again.');
      }else if(fresh){
       dir=await root.showDirectoryPicker({mode:'readwrite',id:'cae-working-v3'});
       if(action==='initialize'&&!await ask('Initialize the empty test folder “'+dir.name+'” for Working Vault v3?')){report('Initialization cancelled.');return;}
@@ -326,7 +323,7 @@
      report(label+' · Working…');
      const batch=action==='versions',operationId=crypto.randomUUID();
      const request=chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{
-      ...(event==='restoreContext'?{passive:true}:{}),provider,account:c.accountId,tabId:c.tabId,action:action==='reconnect'?'open':action,handle,file,
+      provider,account:c.accountId,tabId:c.tabId,action:action==='reconnect'?'open':action,handle,file,
       rootId:fresh?saved?.rootId:binding?.rootId,operationId,...placement}});
      let response;
      if(!batch){
@@ -375,6 +372,7 @@
       reset();
       if(saved&&saved.rootId!==r.rootId){binding=null;throw Error('Saved root changed. Reconnect refused.');}
       binding={dir,context:c,rootId:r.rootId,collection:saved?.output||null};
+      accessLabel(dir.name+' · connected');
       if(!saved)try{await remember({dir,rootId:r.rootId});}catch{reminder=' · Folder not remembered.';}
      }
      if(destination){
@@ -397,6 +395,7 @@
      // Never let a stale confirmation dispatch another command from finally.
      // A real tab change is restored by the next verified UI sync.
      busy=false;updateAvailability(false);
+     if(pending){pending=false;schedule();}
      void Promise.allSettled(temp.map(async id=>store.clearPayload(id)));
     }
    };
@@ -444,8 +443,89 @@
   control('review','Review retention','Read local job pins and dependencies. No deletion or compaction.');
   control('restore','Restore exact generation','Select a backup named with its revision and .csd.json. Only existing matching receipts authorize repair.');
   // One dispatcher and one binding for the whole panel, including Developer Tools.
-  const areas=[];
-  let attempted=null;
+  // One workspace binding across all sections. No picker or permission
+  // request may run on startup, tab activation, focus or page restoration.
+  let attempted=null,generation=0,pending=false,timer;
+  const sameDir=(a,b)=>!!a&&!!b&&(a===b||a.isSameEntry(b));
+  const banner=document.createElement('div'),label=document.createElement('span'),restore=document.createElement('button');
+  banner.className='connection-row';banner.hidden=true;
+  label.style.overflowWrap='anywhere';label.setAttribute('role','status');
+  restore.type='button';restore.className='small required-action';restore.textContent='Reconnect v3';
+  restore.addEventListener('click',handlers.get('reconnect'));
+  banner.append(label,restore);
+  document.querySelector?.('.panel-head')?.append(banner);
+  function accessLabel(value,action=false){
+   label.textContent=value?'Working v3 · '+value:'';
+   banner.hidden=!value;banner.style.display=value?'':'none';
+   restore.hidden=!action;restore.style.display=action?'':'none';
+  }
+  accessLabel('');
+  function schedule(missingOnly=false){
+   clearTimeout(timer);
+   timer=setTimeout(()=>{
+    if(missingOnly===true&&(busy||binding))return;
+    if(busy){pending=true;return;}
+    const c=context();
+    if(c?.verified&&document.visibilityState!=='hidden')void readback(c);
+   },160);
+  }
+  async function readback(c){
+   const ticket=++generation;
+   attempted={...c};
+   const valid=()=>ticket===generation&&!busy&&same(c,context());
+   const disconnect=(value,retry)=>{
+    if(!valid())return;
+    binding=null;reset();accessLabel(value,retry);
+    report(value?'Working v3 · '+value:'Initialize an empty folder or open an existing v3 first.');
+    updateAvailability(false);
+   };
+   try{
+    const saved=await store.workingFolders(provider,c.accountId);
+    if(!valid())return;
+    if(!saved?.dir||!saved.rootId){if(binding)disconnect('',false);return;}
+    const {dir,rootId}=saved;
+    if(binding&&(binding.rootId!==rootId||!await sameDir(dir,binding.dir))){
+     disconnect('binding changed',true);return;
+    }
+    if(!valid())return;
+    const permission=await dir.queryPermission({mode:'readwrite'});
+    if(!valid())return;
+    if(permission!=='granted'){disconnect(dir.name+' · '+permission,true);return;}
+    const handle=crypto.randomUUID();
+    await store.bind(handle,dir);
+    const clear=async()=>{try{await store.clearPayload(handle);}catch{}};
+    let request;
+    try{
+     if(!valid())return;
+     request=Promise.resolve(chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{
+      provider,account:c.accountId,tabId:c.tabId,action:'open',passive:true,handle,rootId}}));
+    }finally{if(request)request.then(clear,clear);else await clear();}
+    const reply=await timed(request,8000,'Access check timed out.');
+    if(!valid())return;
+    if(!reply?.ok||reply.result?.rootId!==rootId){
+     disconnect(reply?.code==='VAULT_PERMISSION_REQUIRED'?'permission required':'check saved folder',true);return;
+    }
+    const latest=await store.workingFolders(provider,c.accountId);
+    if(latest?.rootId!==rootId||!await sameDir(dir,latest.dir)){disconnect('binding changed',true);return;}
+    const unchanged=binding&&same(binding.context,c)&&binding.rootId===rootId&&await sameDir(dir,binding.dir);
+    if(!valid())return;
+    if(!unchanged){
+     reset();binding={dir,rootId,context:{...c},collection:latest.output||null};
+     report(dir.name+' · connected');
+    }
+    accessLabel(dir.name+' · connected');updateAvailability(false);
+   }catch{disconnect('access check failed',true);}
+  }
+  root.addEventListener?.('focus',schedule);
+  root.addEventListener?.('pageshow',schedule);
+  document.addEventListener?.('visibilitychange',()=>{if(document.visibilityState==='visible')schedule();});
+  // This preference belongs to the open panel, including provider reloads.
+  const keep=$('keepPanelOpen');
+  if(document.body.dataset.surface==='panel'&&keep?.addEventListener){
+   const key='cae.panel.keepOpen';
+   try{if(root.sessionStorage.getItem(key)==='yes')keep.checked=true;}catch{}
+   keep.addEventListener('change',()=>{try{root.sessionStorage.setItem(key,keep.checked?'yes':'no');}catch{}});
+  }
   for(const [section,actions] of Object.entries(groups)){
    const host=$(section);if(!host?.append||!selectedChats)continue;
    const area=document.createElement('details'),heading=document.createElement('summary'),message=document.createElement('p');
@@ -463,10 +543,8 @@
     view.dataset.v3Action=action;view.addEventListener('click',handlers.get(action));
     area.append(view);mirrors.push({view,original});
    }
-   if(actions.includes('reconnect'))areas.push(area);
    area.addEventListener('toggle',()=>{
-    if(area.open&&!busy&&!binding&&context()?.verified&&area.querySelector?.('[data-v3-action="reconnect"]'))
-     {attempted={...context()};void handlers.get('reconnect')('restoreGranted');}
+    if(area.open&&!binding&&!busy&&actions.includes('reconnect'))schedule(true);
    });
    host.append(area);
   }
@@ -474,20 +552,18 @@
    const extra=buttons.find(b=>b.dataset.workingVault==='append');
    if(extra)extra.hidden=true;
   }
-  function updateAvailability(restore=true){
-   const ready=binding&&same(binding.context,context());
+  function updateAvailability(auto=true){
+   const c=context();
+   restore.disabled=busy||!c?.verified;
+   if(attempted&&!same(attempted,c)){generation++;attempted=null;accessLabel('');}
+   if(binding&&!same(binding.context,c))accessLabel('');
+   const ready=binding&&same(binding.context,c);
    if(binding&&!ready&&!busy){binding=null;reset();line.textContent='Workspace changed. Open the corresponding v3 folder.';}
    for(const b of buttons)b.disabled=busy||(!ready&&!['initialize','open','reconnect','accessProbe','forget','batchStatus','monitorPause','monitorStatus'].includes(b.dataset.workingVault));
    if(!ready&&!binding&&line.textContent==='No test folder selected.')line.textContent='Initialize an empty folder or open an existing v3 first.';
    for(const {view,original} of mirrors)view.disabled=original.disabled;
    report(line.textContent);
-   // An already expanded section gets no toggle event after a tab switch.
-   // Restore only the new verified scope, once, without prompting or resuming monitoring.
-   const c=context();
-   if(restore===true&&!busy&&!binding&&c?.verified&&!same(attempted,c)&&areas.some(a=>a.open)){
-    attempted={...c};
-    void handlers.get('reconnect')('restoreContext');
-   }
+   if(auto===true&&!busy&&!binding&&c?.verified&&!same(attempted,c))void readback(c);
   }
   box.addEventListener('toggle',updateAvailability);
   updateAvailability();

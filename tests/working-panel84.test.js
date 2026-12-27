@@ -12,7 +12,8 @@ for(const provider of ['chatgpt','claude']){
  }};
  let allow=true;
  const pins=new Map();
- const ctx={document,crypto,setTimeout,clearTimeout,confirm:()=>assert.fail('native dialog'),CAEUIVaultDialog:{ask:async(t,m,perform)=>allow?perform():null},
+ const events={};
+ const ctx={addEventListener:(k,f)=>events[k]=f,document,crypto,setTimeout,clearTimeout,confirm:()=>assert.fail('native dialog'),CAEUIVaultDialog:{ask:async(t,m,perform)=>allow?perform():null},
   ChatArchiveManualStore:{workingFolders:async(p,a,v)=>v===undefined?pins.get(p+a):pins.set(p+a,v),bind:(id,h)=>handles.set(id,h),clearPayload:id=>handles.delete(id)},
   showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id,kind:"directory",queryPermission:async()=>"granted"};},
   chrome:{runtime:{sendMessage:async({options:o})=>{
@@ -73,7 +74,7 @@ for(const provider of ['chatgpt','claude']){
  assert.equal(pickers.filter(x=>x==='cae-v2-source').length,1);
  c.epoch++;update();assert(nodes.find(e=>e.dataset.workingVault==='resetPass').disabled);
  const area=nodes.filter(e=>e.tag==='details')[1];
- area.open=true;
+ area.open=false; // verified scope must restore without a toggle
  c.tabId++;c.epoch++;update();
  await new Promise(r=>setImmediate(r));
  assert.equal(requests.at(-1).passive,true);assert.equal(requests.at(-1).action,'open');
@@ -95,8 +96,23 @@ for(const provider of ['chatgpt','claude']){
  await trigger('accessProbe');
  assert(nodes.some(e=>e.textContent?.includes('saved only · panel prompt · worker prompt · stored granted · same entry true')));
  assert.equal(handles.size,0);
- c.accountId='other';c.epoch++;update();await new Promise(r=>setImmediate(r));
- assert.equal(requests.length,countOpen+1);
+ const focus=async()=>{events.focus();events.focus();await new Promise(r=>setTimeout(r,250));};
+ saved.dir.queryPermission=async()=>'granted';
+ await focus();assert.equal(requests.length,countOpen+2);
+ assert(!nodes.find(e=>e.dataset.workingVault==='save').disabled);
+ await press('reviewSelected');
+ const chosen=nodes.filter(x=>x.dataset.originalChoice).at(-1);
+ chosen.checked=true;
+ await focus();assert(chosen.checked);
+ await press('uploads');assert.equal(requests.at(-1).action,'uploads');
+ saved.dir.queryPermission=async()=>'denied';
+ await focus();assert(nodes.find(e=>e.dataset.workingVault==='save').disabled);
+ let answer;
+ saved.dir.queryPermission=()=>new Promise(r=>{answer=r;});
+ c.epoch++;update();await new Promise(r=>setImmediate(r));
+ const beforeSwitch=requests.length;
+ c.accountId='other';c.epoch++;update();answer('granted');await new Promise(r=>setImmediate(r));
+ assert.equal(requests.length,beforeSwitch);
  assert(nodes.find(e=>e.dataset.workingVault==='save').disabled);
  console.log('PASS simulated preview, failed rebuild, reset, preserve, epoch change',provider);
 }

@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-27 December 2026 · C.1 in progress · H-88 · QA-0061 · #71
+27 December 2026 · C.1 in progress · I-88 · QA-0061A · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -35,8 +35,8 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **C1 · F-88** 9203d34 verifies direct user-original placements at the exact path receipt. 89a84e2 labels test manifests. E remains the QA-0060A queue comparator.
 - [x] **C1 · G-88** 2ef699e adds explicit selection of user originals on saved paths. Scope, policy, occurrence, size, local bytes and links are checked. Tested stage recovery on worker interruption and native OPFS page replacement.
 - [x] **C1 · H-88** Restore an expanded view on a verified context change, compare grants and allow a granted same-entry handle for a queued task when the pinned clone reports prompt.
-- [ ] **C1 · #81 #26** Run [QA-0061](docs/development/cae-transition/QA-0061.md) E/G/H. Separate browser grant, document, binding, retained job, provider authorization and recovery. Reproduce the first Claude B03 pause before attributing a cause.
-- [ ] **C1 · #78 #26** Finish [QA-0060B](docs/development/cae-transition/QA-0060B.md) ChatGPT B01, B05–09 and Claude single-batch B08 with panel closure on G. Qualify conditional recovery, branch changes and late files.
+- [ ] **C1 · #81 #26** Run [QA-0061A](docs/development/cae-transition/QA-0061A.md) without automated panel control. H passed Claude S01–03 and S05. Preserve the remaining QA-0061 scope. Separate browser grant, document, binding, retained job, provider authorization and recovery. Reproduce the first Claude B03 pause before attributing a cause.
+- [ ] **C1 · #78 #26** Defer the historical G repeat during panel stabilization. Remaining [QA-0060B](docs/development/cae-transition/QA-0060B.md) ChatGPT B01, B05–09 and Claude single-batch B08 with panel closure on G. Qualify conditional recovery, branch changes and late files.
 
 - [ ] **C1 · #26 #79** Test E on native folders. Complete original-file and relationship preservation, selection and prior-generation protection, status and permission recovery. Switch ordinary Current and Chats only with a verified binding. Drain or quarantine old jobs, keep independent downloads and remove duplicate controls after parity.
 - [ ] **C2 · #53 #81** Start the [native comparison](docs/development/cae-transition/a3/access.md) with an unmodified control as soon as the physical setup is available. Prove idle and alarm wake, eligible disk delta, exclusion, pause, refusal and reconnect. Verify tracked, selected, cutoff and full discovery separately, including new and unchanged items. Test independent scopes, both providers and Chrome/Edge.
