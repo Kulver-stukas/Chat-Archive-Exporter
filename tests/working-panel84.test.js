@@ -17,6 +17,7 @@ for(const provider of ['chatgpt','claude']){
   showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id,kind:"directory",queryPermission:async()=>"granted"};},
   chrome:{runtime:{sendMessage:async({options:o})=>{
    requests.push({...o,folder:handles.get(o.file)?.name});
+   if(o.action==='accessProbe')return {ok:true,result:{worker:'prompt',stored:'granted',same:true}};
    if(o.action==='reviewSelected')return {ok:true,result:{groups:[{chatId:'fixture-chat',token:'proof',files:[
     {name:'same.csv',size:3,message:1,key:'first'},{name:'same.csv',size:3,message:2,key:'second'}]}]}};
    if(o.action==='rebuild'||o.action==='collectionConfig')return {ok:false,error:'fixture failure'};
@@ -71,6 +72,26 @@ for(const provider of ['chatgpt','claude']){
  for(const o of requests.slice(-3)){assert.equal(o.folder,'cae-v2-source');assert.equal(o.token,'preview');assert.equal(o.cursor,0);}
  assert.equal(pickers.filter(x=>x==='cae-v2-source').length,1);
  c.epoch++;update();assert(nodes.find(e=>e.dataset.workingVault==='resetPass').disabled);
+ const area=nodes.filter(e=>e.tag==='details')[1];
+ area.open=true;
+ c.tabId++;c.epoch++;update();
+ await new Promise(r=>setImmediate(r));
+ assert.equal(requests.at(-1).passive,true);assert.equal(requests.at(-1).action,'open');
+ assert.equal(requests.at(-1).tabId,c.tabId);
+ const countOpen=requests.length;
+ update();update();assert.equal(requests.length,countOpen);
+ const saved=pins.get(provider+c.accountId);
+ saved.dir.queryPermission=async()=>'prompt';
+ saved.dir.requestPermission=()=>assert.fail('unsolicited prompt');
+ c.epoch++;update();await new Promise(r=>setImmediate(r));
+ assert.equal(requests.length,countOpen);
+ assert(nodes.find(e=>e.dataset.workingVault==='save').disabled);
+ await trigger('accessProbe');
+ assert(nodes.some(e=>e.textContent?.includes('saved only · panel prompt · worker prompt · stored granted · same entry true')));
+ assert.equal(handles.size,0);
+ c.accountId='other';c.epoch++;update();await new Promise(r=>setImmediate(r));
+ assert.equal(requests.length,countOpen+1);
+ assert(nodes.find(e=>e.dataset.workingVault==='save').disabled);
  console.log('PASS simulated preview, failed rebuild, reset, preserve, epoch change',provider);
 }
 })().catch(e=>{console.error(e);process.exitCode=1;});

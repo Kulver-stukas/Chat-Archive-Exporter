@@ -124,8 +124,8 @@
   reset();
   const same=(a,b)=>a?.verified&&b?.verified&&a.tabId===b.tabId&&a.accountId===b.accountId&&a.epoch===b.epoch;
   const groups={
-   currentSection:['initialize','open','reconnect','save','inspect','reviewUploads','uploads','replicaReview'],
-   allSection:['open','reconnect','selected','reviewSelected','uploads','inventory'],
+   currentSection:['initialize','open','reconnect','accessProbe','save','inspect','reviewUploads','uploads','replicaReview'],
+   allSection:['open','reconnect','accessProbe','selected','reviewSelected','uploads','inventory'],
    librarySection:['open','reconnect','batchStatus','inspect','reviewUploads','uploads','versions','append'],
    configurationSection:['open','reconnect','liveConfig','configHistory','collection','collectionConfig'],
    vaultSettings:['initialize','open','reconnect','forget','changeOutput','collection','collectionConfig'],
@@ -142,7 +142,7 @@
    const key=format? action+':'+format : action;
    const button=add('button',label);button.type='button';button.title=hint;button.className='small wide';button.dataset.workingVault=action;buttons.push(button);
    const invoke=async(event)=>{
-    const automatic=event==='restoreGranted',section=event?.currentTarget?.dataset?.uploadSection||'tools';
+    const automatic=event==='restoreGranted'||event==='restoreContext',section=event?.currentTarget?.dataset?.uploadSection||'tools';
     const reviewing=action==='reviewUploads'||action==='reviewSelected';
     if(busy)return;
     busy=true;updateAvailability();
@@ -169,6 +169,24 @@
      report(label+'…');
      if(!c.verified)throw Error('Verify the workspace first.');
      if(!standard.has(action)&&document.body.dataset.developerMode!=='on')throw Error('Enable Developer mode.');
+     if(action==='accessProbe'){
+      const saved=await store.workingFolders(provider,c.accountId);
+      if(!saved?.dir||!saved.rootId)throw Error('No saved v3 binding.');
+      const live=same(binding?.context,c)?binding.dir:null,dir=live||saved.dir;
+      const panel=await dir.queryPermission({mode:'readwrite'});
+      const handle=await keep(dir);if(!same(c,context()))throw Error('Workspace changed.');
+      const request=chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{
+       action,provider,account:c.accountId,tabId:c.tabId,handle,rootId:saved.rootId}});
+      temp.pop();
+      const clear=()=>{void Promise.resolve(store.clearPayload(handle)).catch(()=>{});};
+      request.then(clear,clear);
+      const response=await timed(request,15000,'Access check timed out.');
+      if(!same(c,context()))throw Error('Workspace changed.');
+      if(!response?.ok)throw Error('Cannot verify access in this workspace.');
+      const {worker,stored,same:match}=response.result;
+      report('v3 · '+(live?'bound':'saved only')+' · panel '+panel+' · worker '+worker+' · stored '+stored+' · same entry '+match);
+      return;
+     }
      if(action==='forget'){
       if(!await ask('Forget the saved v3 and collection folders for this workspace? Files and background subscriptions are retained.'))return;
       await remember(null);binding=null;reset();report('Folders forgotten. Background subscriptions unchanged.');return;
@@ -195,7 +213,9 @@
       saved=await store.workingFolders(provider,c.accountId);
       if(automatic){
        if(!saved?.dir||!saved.rootId){report('Initialize an empty folder or open an existing v3 first.');return;}
-       if(await saved.dir.queryPermission({mode:'readwrite'})!=='granted'){report('Permission required. Use Reconnect saved v3.');return;}
+       const state=await saved.dir.queryPermission({mode:'readwrite'});
+       if(!same(c,context()))throw Error('Workspace changed.');
+       if(state!=='granted'){report('Saved v3 · '+state+' · Use Reconnect saved v3.');return;}
       }
       if(!saved?.dir||!saved.rootId)throw Error('No saved folder here. Use Open existing v3.');
       dir=saved.dir;if(!automatic)await permit(dir);
@@ -306,7 +326,7 @@
      report(label+' · Working…');
      const batch=action==='versions',operationId=crypto.randomUUID();
      const request=chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{
-      provider,account:c.accountId,tabId:c.tabId,action:action==='reconnect'?'open':action,handle,file,
+      ...(event==='restoreContext'?{passive:true}:{}),provider,account:c.accountId,tabId:c.tabId,action:action==='reconnect'?'open':action,handle,file,
       rootId:fresh?saved?.rootId:binding?.rootId,operationId,...placement}});
      let response;
      if(!batch){
@@ -382,6 +402,7 @@
    if(handlers.has(key))throw Error('Duplicate Working Vault command.');
    handlers.set(key,invoke);button.addEventListener('click',invoke);
   }
+  control('accessProbe','Check v3 access','Compare read/write permission in this panel and the worker without requesting access.');
   control('reconnect','Reconnect saved v3','Reuse the last verified workspace folder and its collection destination.');
   control('changeOutput','Change collection folder','Forget the current output. Pick another folder on the next build.');
   control('forget','Forget v3 folders','Remove local shortcuts only. Pause monitoring separately.');
@@ -421,6 +442,8 @@
   control('review','Review retention','Read local job pins and dependencies. No deletion or compaction.');
   control('restore','Restore exact generation','Select a backup named with its revision and .csd.json. Only existing matching receipts authorize repair.');
   // One dispatcher and one binding for the whole panel, including Developer Tools.
+  const areas=[];
+  let attempted=null;
   for(const [section,actions] of Object.entries(groups)){
    const host=$(section);if(!host?.append||!selectedChats)continue;
    const area=document.createElement('details'),heading=document.createElement('summary'),message=document.createElement('p');
@@ -438,9 +461,10 @@
     view.dataset.v3Action=action;view.addEventListener('click',handlers.get(action));
     area.append(view);mirrors.push({view,original});
    }
+   if(actions.includes('reconnect'))areas.push(area);
    area.addEventListener('toggle',()=>{
     if(area.open&&!busy&&!binding&&context()?.verified&&area.querySelector?.('[data-v3-action="reconnect"]'))
-     void handlers.get('reconnect')('restoreGranted');
+     {attempted={...context()};void handlers.get('reconnect')('restoreGranted');}
    });
    host.append(area);
   }
@@ -451,10 +475,17 @@
   function updateAvailability(){
    const ready=binding&&same(binding.context,context());
    if(binding&&!ready&&!busy){binding=null;reset();line.textContent='Workspace changed. Open the corresponding v3 folder.';}
-   for(const b of buttons)b.disabled=busy||(!ready&&!['initialize','open','reconnect','forget','batchStatus','monitorPause','monitorStatus'].includes(b.dataset.workingVault));
+   for(const b of buttons)b.disabled=busy||(!ready&&!['initialize','open','reconnect','accessProbe','forget','batchStatus','monitorPause','monitorStatus'].includes(b.dataset.workingVault));
    if(!ready&&!binding&&line.textContent==='No test folder selected.')line.textContent='Initialize an empty folder or open an existing v3 first.';
    for(const {view,original} of mirrors)view.disabled=original.disabled;
    report(line.textContent);
+   // An already expanded section gets no toggle event after a tab switch.
+   // Restore only the new verified scope, once, without prompting or resuming monitoring.
+   const c=context();
+   if(!busy&&!binding&&c?.verified&&!same(attempted,c)&&areas.some(a=>a.open)){
+    attempted={...c};
+    void handlers.get('reconnect')('restoreContext');
+   }
   }
   box.addEventListener('toggle',updateAvailability);
   updateAvailability();

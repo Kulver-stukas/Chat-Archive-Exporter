@@ -20,6 +20,7 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 | C.1 · F-88 · 9203d34 and 89a84e2 | Path queue checks existing direct original placements. Test ZIPs carry build labels. QA-0060 updated through E043. | #78 scoped acquisition and retry, #79 ordinary commands, #53 tracked marker, #81 access. QA-0060A stays on B–E. |
 
 | C.1 · G-88 · 2ef699e | Explicitly selected original acquisition, scoped exclusions and recoverable byte staging. Tested on simulated transports and native Chromium OPFS. | QA-0060B, #78 field retrieval, #26 recovery and #79 ordinary parity remain open. |
+| C.1 · H-88 | Expanded-section recovery, worker grant probe, same-entry retry. | QA-0061, #81 native access, #26 pending recovery, combined B08. |
 
 ## Earlier records
 

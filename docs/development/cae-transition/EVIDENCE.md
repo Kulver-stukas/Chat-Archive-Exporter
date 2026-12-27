@@ -2,6 +2,18 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## C.1 · H-88 · Access recovery · 27 December 2026
+
+Field reports supplied by QA. QA-0060A D A06 reconnected without an extra browser prompt. A10 preserved the same panel document for ChatGPT to ChatGPT, recreated it across providers and started disconnected. This does not prove grant continuity. E A11 and A12 completed path Stop/Retry at 12/12 and 15/15. These are separate from G originals.
+
+QA-0060B G EB001–032 reports 12 PASS, 0 FAIL, 2 BLOCKED, 10 NOT TESTED. X delta zero in all 32 events. Edge ChatGPT B02–04 passed. Quota blocked B01 and B05. Chrome Claude TXT gave extracted text only. PNG B01–09 reported passed. B07 rejected stale selection. B09 verified four placements, three blobs, A twice, B and C once, no other, unlinked or uncommitted data. EB029 and EB030 show two individual transfers with an intermediate result. Combined B08 with a single confirmation and closure remains unverified. Preserve the submitted matrix. Request the missing experiment separately.
+
+Claude EB021–023 recorded provider authorization, Stop, folder permission on Retry, then a warning with zero verified. EB027 verified a fresh job. A separate HTTP 200 cannot establish the original request's response or authorization. EB031 reports a reconnect after changing tabs. The G automatic permission message requires a non-granted query. G also invalidated the binding on tab or epoch change and restored only on section toggle. E already used this pattern. Neither older release regression nor browser revocation on every switch follows from these observations.
+
+H rechecks a saved binding once per verified context in an expanded section. This new passive path skips monitor reconnect. No permission request, picker, prior selection or automatic original acquisition. Check v3 access compares the panel handle, its worker clone and the worker's saved handle after scope verification. This operation uses a temporary handle and does not open files or resume jobs. It cannot measure a job handle or prove write access by itself.
+
+For queued v3 work a prompt on the accepted handle allows a granted workspace handle only with matching root ID and isSameEntry. The original job pin stays in place. Physical root, logical root, cancellation and checkpoint validation still run. A denied handle cannot take this route. No change to v2, scheduled capture, provider authentication, schema or host permissions. [Runtime delta](../../../tests/fixtures/v0.2.2-c1-access-runtime.json). Local fixtures exercise both providers with simulated handles, wrong folder, wrong ID, denial and recovery. [Native testing](QA-0061.md) remains outstanding.
+
 ## C.1 · G-88 · Selected original acquisition · 27 December 2026
 
 Code 2ef699e2f5640c23a0c1d1849d632d7d1ae966af on 41671cbab546e1c58b5e555c0b74b642dfba1789. [Reviewed runtime delta](../../../tests/fixtures/v0.2.2-c1-acquire-runtime.json) covers six files. The [field assignment](QA-0060B.md) is separate from the pending E-88 run. No E results have been inferred.

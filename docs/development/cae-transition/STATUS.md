@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**27 December 2026 · Stage B reviewed · C1 G-88 · selected originals · QA-0060B pending** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**27 December 2026 · Stage B reviewed · C1 H-88 · access recovery · QA-0061 pending** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -20,13 +20,16 @@ F-88 at 9203d34 adds read-only verification of direct user originals to both exp
 
 G-88 at 2ef699e2f5640c23a0c1d1849d632d7d1ae966af adds a separate file selection and acquisition command to the existing queue. It operates only on verified saved paths. No automatic download on path save. [QA-0060B](QA-0060B.md) covers this build, while [QA-0060A](QA-0060A.md) continues separately on E. Do not replace that installation.
 
+H-88 adds a passive refresh on verified tab changes, a permission comparison and scoped same-entry recovery for queued v3 saves. [QA-0061](QA-0061.md) compares E, G and H. The ordinary save switch and C2 remain pending. [Field review](EVIDENCE.md) distinguishes partial evidence from accepted paths.
+
 ## Where to start
 
 | Role | Current work | Evidence needed |
 |---|---|---|
 | Developer | C1 under #26 and #79 | Prove path, originals, relationship, progress and recovery parity before switching ordinary commands or retiring R02/R03. |
-| QA · G-88 | [QA-0060B](QA-0060B.md) | Separate profiles. Return B01–B05 on both providers first. Confirm bytes independently and check X. |
-| QA | [QA-0060A](QA-0060A.md) | Run sequential KEEP first, then isolate closure and test E on both providers. Keep [S1–S6](a3/access.md) separate. |
+| QA · G-88 | [QA-0060B](QA-0060B.md) | Finish ChatGPT B01, B05–B09 and Claude combined B08. |
+| QA · H-88 | [QA-0061](QA-0061.md) | Start with Claude S01–03, S05. Compare E/G/H, then ChatGPT. |
+| QA | [QA-0060A](QA-0060A.md) | E queues passed on both providers. Preserve A02/A05 limitations and untested A07/A09. Keep [S1–S6](a3/access.md) separate. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
 | Auditor | [Dependency checks](retirement.csv), [operation map](a2/operation-paths.csv) and [checks](EVIDENCE.md) | Test the surviving caller and replacement invariant before deleting any dependency. Check the shipped package and old-profile startup. |
 
