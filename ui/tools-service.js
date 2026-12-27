@@ -107,7 +107,8 @@
    const timer=setTimeout(()=>reject(Error(reason)),ms);
    Promise.resolve(promise).then(resolve,reject).finally(()=>clearTimeout(timer));
   });
-  function control(action,label,hint){
+  function control(action,label,hint,format=null){
+   const key=format? action+':'+format : action;
    const button=add('button',label);button.type='button';button.title=hint;button.className='small wide';button.dataset.workingVault=action;buttons.push(button);
    const invoke=async(event)=>{
     const automatic=event==='restoreGranted';
@@ -324,8 +325,9 @@
      void Promise.allSettled(temp.map(async id=>store.clearPayload(id)));
     }
    };
-   if(handlers.has(action))throw Error('Duplicate Working Vault command.');
-   handlers.set(action,invoke);button.addEventListener('click',invoke);
+   if(format)button.dataset.format=format;
+   if(handlers.has(key))throw Error('Duplicate Working Vault command.');
+   handlers.set(key,invoke);button.addEventListener('click',invoke);
   }
   control('reconnect','Reconnect saved v3','Reuse the last verified workspace folder and its collection destination.');
   control('changeOutput','Change collection folder','Forget the current output. Pick another folder on the next build.');
@@ -344,8 +346,7 @@
   control('uploads','Fetch eligible uploads','Fetch up to 10 message-bound originals per pass, 16 MiB per file and 64 MiB total. Repeat for remaining files.');
   control('append','Add selected representation','Fetch a verified file or select a local copy up to 16 MiB. The saved conversation stays unchanged.');
   for(const [format,title] of [['md','Obsidian Markdown'],['html','Offline HTML']]){
-   control('readable',title,'Render the inspected revision to a separate folder. Existing edits require review.');
-   buttons.at(-1).dataset.format=format;
+   control('readable',title,'Render the inspected revision to a separate folder. Existing edits require review.',format);
   }
   control('saveConfiguration','Copy indexed v2 configuration to v3','Copy verified saved settings, including private instructions. Unchanged content keeps its revision.');
   control('configHistory','Configuration history','Verify up to ten recent v3 configuration revisions and show their save times.');

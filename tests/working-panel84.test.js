@@ -5,7 +5,8 @@ const src=fs.readFileSync('ui/tools-service.js','utf8').replace('Object.freeze({
 (async()=>{
 for(const provider of ['chatgpt','claude']){
  const nodes=[],requests=[],pickers=[],handles=new Map();
- const document={getElementById:()=>({append(){}}),body:{dataset:{developerMode:'on'}},createElement:tag=>{
+ const hosts=new Map();
+ const document={getElementById:id=>{if(!hosts.has(id))hosts.set(id,{append(){}});return hosts.get(id);},body:{dataset:{developerMode:'on'}},createElement:tag=>{
   const e={tag,style:{},dataset:{},setAttribute(){},append(){},replaceChildren(){},addEventListener(k,v){this[k]=v;}};
   nodes.push(e);return e;
  }};
@@ -22,6 +23,10 @@ for(const provider of ['chatgpt','claude']){
  vm.runInNewContext(src,ctx);
  const c={verified:true,accountId:'test',epoch:1,tabId:1};
  const update=ctx.CAEProviderTools.attachWorkingVault(provider,()=>({...c}),()=>['fixture-chat']);
+ const count=nodes.length;
+ assert.equal(ctx.CAEProviderTools.attachWorkingVault(provider,()=>({...c}),()=>['fixture-chat']),update);
+ assert.equal(nodes.length,count);
+ assert.deepEqual(nodes.filter(e=>e.dataset.workingVault==='readable').map(e=>e.dataset.format),['md','html']);
  const trigger=async action=>{
   const b=nodes.find(e=>e.dataset.v3Action===action);
   assert(b&&!b.disabled,action);await b.click();
