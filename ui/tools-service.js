@@ -394,7 +394,9 @@
     }catch(e){if(action==='rebuild'&&binding?.preview)binding.preview.needsRefresh=true;
      line.textContent=e.name==='AbortError'?'Cancelled.':e.message+(action==='rebuild'?' Preview again before continuing.':'');}
     finally{
-     busy=false;updateAvailability();
+     // Never let a stale confirmation dispatch another command from finally.
+     // A real tab change is restored by the next verified UI sync.
+     busy=false;updateAvailability(false);
      void Promise.allSettled(temp.map(async id=>store.clearPayload(id)));
     }
    };
@@ -472,7 +474,7 @@
    const extra=buttons.find(b=>b.dataset.workingVault==='append');
    if(extra)extra.hidden=true;
   }
-  function updateAvailability(){
+  function updateAvailability(restore=true){
    const ready=binding&&same(binding.context,context());
    if(binding&&!ready&&!busy){binding=null;reset();line.textContent='Workspace changed. Open the corresponding v3 folder.';}
    for(const b of buttons)b.disabled=busy||(!ready&&!['initialize','open','reconnect','accessProbe','forget','batchStatus','monitorPause','monitorStatus'].includes(b.dataset.workingVault));
@@ -482,7 +484,7 @@
    // An already expanded section gets no toggle event after a tab switch.
    // Restore only the new verified scope, once, without prompting or resuming monitoring.
    const c=context();
-   if(!busy&&!binding&&c?.verified&&!same(attempted,c)&&areas.some(a=>a.open)){
+   if(restore===true&&!busy&&!binding&&c?.verified&&!same(attempted,c)&&areas.some(a=>a.open)){
     attempted={...c};
     void handlers.get('reconnect')('restoreContext');
    }

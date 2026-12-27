@@ -80,6 +80,12 @@ for(const provider of ['chatgpt','claude']){
  assert.equal(requests.at(-1).tabId,c.tabId);
  const countOpen=requests.length;
  update();update();assert.equal(requests.length,countOpen);
+ const ask=ctx.CAEUIVaultDialog.ask;
+ ctx.CAEUIVaultDialog.ask=async(t,m,perform)=>{c.epoch++;return perform();};
+ await trigger('selected');
+ await new Promise(r=>setImmediate(r));
+ assert.equal(requests.length,countOpen,'stale confirmation cannot trigger passive open');
+ ctx.CAEUIVaultDialog.ask=ask;
  const saved=pins.get(provider+c.accountId);
  saved.dir.queryPermission=async()=>'prompt';
  saved.dir.requestPermission=()=>assert.fail('unsolicited prompt');
