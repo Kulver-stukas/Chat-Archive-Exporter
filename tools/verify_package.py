@@ -10,7 +10,7 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def verify(archive, prefix):
+def verify(archive, prefix, label=None):
     with zipfile.ZipFile(archive) as z:
         entries = z.namelist()
         assert z.testzip() is None, archive
@@ -33,7 +33,10 @@ def verify(archive, prefix):
         expected=json.loads((ROOT / 'manifest.json').read_text())
         sites=expected.pop('optional_host_permissions')
         assert sites==['https://gemini.google.com/*','https://grok.com/*']
-        if prefix: expected['host_permissions'].extend(sites)
+        if prefix:
+            from build_label import build_version_name
+            expected['version_name']=build_version_name(expected,label)
+            expected['host_permissions'].extend(sites)
         else: expected['description']='Local ChatGPT and Claude chat export and archive management.'
         assert manifest==expected
         assert manifest['version_name']
@@ -311,8 +314,9 @@ if __name__ == '__main__':
     parser.add_argument('source', type=Path)
     parser.add_argument('store', type=Path)
     parser.add_argument('--smoke', action='store_true')
+    parser.add_argument('--build-label')
     args = parser.parse_args()
     for archive, prefix in ((args.source, 'chat-archive-exporter/'), (args.store, '')):
-        manifest = verify(archive, prefix)
+        manifest = verify(archive, prefix, args.build_label)
         if args.smoke:
             smoke(archive, prefix, manifest)
