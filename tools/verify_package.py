@@ -245,6 +245,26 @@ def smoke(archive, prefix, manifest):
                 }""")
                 assert observations == {'history': [[True, False, 'unverified', 'none', True, True]]*2, 'calls': 0}, observations
                 print('PASS B3 scoped writer, conflicting aliases, passive configuration and worker batch status', flush=True)
+                b4 = page.evaluate("""async () => {
+                    const dir={}, account='fixture', provider='chatgpt';
+                    let writes=0, current=dir;
+                    const writer={storage:{providerId:provider,validAccount:a=>a===account},
+                        restoreWorkspaceDirectory:()=>current,verifySameDirectory:(a,b)=>{if(a!==b)throw Error('changed')},
+                        inspectWriterClaims:()=>[{}],clearWriterClaims:()=>++writes};
+                    const ctx={writer,provider,binding:{account,dir,context:1},check:()=>{}};
+                    const review=await CAEVaultAccess.maintenance('reviewWriter',ctx);
+                    current={};
+                    const apply=()=>CAEVaultAccess.maintenance('clearWriter',{...ctx,review,confirmed:true})
+                        .then(()=>false,()=>true);
+                    const refused=await apply(); current=dir;
+                    const replay=await apply();
+                    const data=CAEProviderDiagnostics.report(provider,{provider,scopeVerified:true,
+                        schema:'cae.provider-diagnostics.v1',events:[{kind:'http',outcome:'ok',
+                        name:'/backend-api/conversation/PRIVATE',payload:'PRIVATE'}]});
+                    return [refused,replay,writes,data.events.length,JSON.stringify(data).includes('PRIVATE')];
+                }""")
+                assert b4 == [True, True, 0, 1, False], b4
+                print('PASS B4 stale root, consumed approval and scoped redaction', flush=True)
                 coverage = page.evaluate("""() => {
                     const S = globalThis.CAEStorageStatus, A = globalThis.CAEStatusContract;
                     const chat = {currency:'current', integrity:'verified', captureComplete:false,

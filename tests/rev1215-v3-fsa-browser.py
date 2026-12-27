@@ -196,7 +196,8 @@ try:
         await topDir.getFileHandle(name,{create:true});await overwrite(topDir,[name],CAECSDArtifact.serialize(record));
         await S.bind(file,await topDir.getFileHandle(name));
         await overwrite(dir,parts,'suspect');
-        assert((await run('restore',{file})).status==='recovered');
+        await run('restore',{file}).then(()=>assert(false),e=>assert(e.message.includes('Confirm the selected generation')));
+        assert((await run('restore',{file,confirmed:true})).status==='recovered');
         assert((await run('inspect')).revision===snap.revision);
         await S.clearPayload(handle);await S.clearPayload(file);
       }

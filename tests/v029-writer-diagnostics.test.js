@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),{createEnvironment}=require('./manual
 (async()=>{
  const e=createEnvironment();let V=e.box.ChatArchiveVault;const setting=V.TRACE_SETTING;
  const a=await e.guardedStore();assert(!(JSON.parse((await V.inspectWriterClaims(e.root))[0].raw).diagnostics));await a.release();
- e.storage[setting]=true;
+ e.storage[setting]=true;const off=await e.guardedStore();assert(!JSON.parse((await V.inspectWriterClaims(e.root))[0].raw).diagnostics);await off.release();e.storage['cae.tools.developerMode.v1']=true;
  const lock=await V.acquireLock(true),release=await V.acquireVaultGuard(e.root,lock,{workspaceId:e.account,operation:'background_update',trigger:'foreground',queued:7});
  const row=(await V.inspectWriterClaims(e.root))[0],meta=JSON.parse(row.raw);assert.equal(meta.diagnostics.source,'lib/sync.js:runWorkspace');assert.equal(meta.diagnostics.trigger,'foreground');
  await V.writerStage('task_begin',{task:'chats'});assert.equal((await V.inspectWriterClaims(e.root))[0].raw,row.raw,'claim remains immutable');

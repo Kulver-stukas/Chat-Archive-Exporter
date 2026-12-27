@@ -1699,6 +1699,8 @@ function startLegacyPanel() {
       await persistPortable({chat:syncSaved(),library:{enabled:!!state.libraryJob?.enabled,monitorOnStart:form.appliedStart()??prefs.monitorOnStart},export:exportPrefs}).catch(e=>log('WARNING: Could not save portable settings: '+e.message));
     }finally{applyingRestored=false;updateSyncApply();}
   }
+  const maintenanceCommand=(action,b,options={})=>globalThis.CAEVaultAccess.maintenance(action,{
+    writer:ChatArchiveVault,provider:'chatgpt',binding:b,check:()=>maintenanceCheck(b),...options});
   let reviewedClaims=null,reviewedBinding=null;
   function resetClaimReview(){
     reviewedClaims=null;reviewedBinding=null;$('writerClaimsConfirmed').checked=false;
@@ -1721,7 +1723,7 @@ function startLegacyPanel() {
     resetClaimReview();const button=$('reviewWriterClaims');button.disabled=true;
     try{
       const dir=verifiedClaimDirectory(),account=state.scope.accountId,context=contextGeneration;
-      const rows=await deadline(ChatArchiveVault.inspectWriterClaims(dir,account),'Writer claim review',10000);
+      const rows=await deadline(maintenanceCommand('reviewWriter',{dir,account,context}),'Writer claim review',10000);
       if(state.directory!==dir||state.scope?.accountId!==account||context!==contextGeneration)throw Error('Workspace changed; review again.');
       reviewedClaims=rows;reviewedBinding={dir,account,context};
       $('writerClaimsStatus').textContent=rows.length?rows.length+' writer claim(s): '+ChatArchiveVault.writerClaimSummary(rows,account).map(r=>r.owner+' / '+r.workspace+' workspace / '+r.operation+' / '+(r.ageSeconds==null?'age unknown':r.ageSeconds+' s old')).join('; ')+'. Age does not prove a writer has stopped.':'No writer claims found for this workspace.';
@@ -1735,7 +1737,7 @@ function startLegacyPanel() {
       const dir=verifiedClaimDirectory();
       if(!binding||dir!==binding.dir||state.scope.accountId!==binding.account||contextGeneration!==binding.context)throw Error('Workspace changed; review again.');
       // Do not race a timeout against deletion; wait for the actual result.
-      const count=await ChatArchiveVault.clearWriterClaims(dir,rows,confirmed,binding.account);
+      const count=await maintenanceCommand('clearWriter',binding,{review:rows,confirmed});
       $('writerClaimsStatus').textContent=count+' reviewed writer claim(s) removed. No archive indexes were deleted.';
       await archiveCommand('monitor','resume',{accountId:binding.account}).catch(()=>{});
       await archiveCommand('manual','resume',{accountId:binding.account}).catch(()=>{});
@@ -1853,7 +1855,7 @@ function startLegacyPanel() {
   $('refreshReviewedChats')?.addEventListener('click',refreshReviewedChats);
   $('moveConfirmedChats')?.addEventListener('click',async()=>{
     if(reconciliationBusy)return;
-    const r=reconciliation,line=$('trashStatus'),V=ChatArchiveVault,results=[];
+    const r=reconciliation,line=$('trashStatus'),results=[];
     let selected=[],error=null;
     reconciliationBusy=true;reconciliationControls();
     try{
@@ -1876,20 +1878,14 @@ function startLegacyPanel() {
         if(!['deleted','unavailable'].includes(response.state)){
           results.push({id:row.id,state:'provider_available',observation:response});resolveRow('Still available; retained');continue;
         }
-        const at=new Date().toISOString(),unlock=await V.acquireLock(true,{rootHandle:b.dir,workspaceId:b.account});
-        if(!unlock)throw Error('Vault busy; retry after writers release.');
-        let release;
-        try{
-          maintenanceCheck(b);release=await V.acquireVaultGuard(b.dir,unlock,{workspaceId:b.account,operation:'manual_export'});
-          maintenanceCheck(b);const reg=await V.registeredWorkspace(b.dir,b.account);
-          if(reg?.prefix!==r.report.workspace_prefix)throw Error('Vault registration changed; review again.');
-          const store=await V.openStore(b.dir,{requireGuard:true,guardToken:unlock});
-          await store.useWorkspace(reg.prefix,b.account);maintenanceCheck(b);
-          const outcome=await store.trashChat(row.id,row.record,{at,evidence:response.state==='deleted'?'provider_flag':'user_confirmed'});
+        {
+          const outcome=await maintenanceCommand('move',b,{confirmed:row.box.checked,
+            check:()=>{maintenanceCheck(b);requireReviewedComparison(r);if(!row.box.checked)throw Error('Selection changed.');},
+            move:{complete:state.listComplete,prefix:r.report.workspace_prefix,id:row.id,record:row.record,response}});
           results.push({id:row.id,observation:response,outcome});
           if(['saved','recovered'].includes(outcome?.status))resolveRow('Moved to Trash');
           else row.caption.textContent+=' — '+(outcome?.reason||'Not moved; review the comparison');
-        }finally{try{await release?.();}finally{await unlock();}}
+        }
       }
     }catch(e){error=e;fail(e);}
     finally{
@@ -1980,8 +1976,7 @@ function startLegacyPanel() {
     const line=$('maintenanceStatus');
     try{
       const b=maintenanceBindingNow();line.textContent='Reviewing v2 files and SHA-256 evidence…';
-      const plan=await ChatArchiveVaultMaintenance.build(b.dir,b.account,{
-        check:()=>maintenanceCheck(b),progress:m=>{line.textContent=m;}});
+      const plan=await maintenanceCommand('plan',b,{progress:m=>{line.textContent=m;}});
       maintenanceCheck(b);maintenancePlan=plan;maintenanceBinding=b;
       const c=plan.counts;
       line.textContent=c.files+' archive files; '+c.receipts+' transaction receipts ('+c.packed_receipts+' packed); '+
@@ -2005,8 +2000,7 @@ function startLegacyPanel() {
     maintenanceActions(true);$('maintenanceConfirmed').disabled=true;
     try{
       maintenanceCheck(b);line.textContent='Acquiring exclusive Vault maintenance barrier…';
-      const result=await ChatArchiveVaultMaintenance.run(b.dir,b.account,plan,{
-        check:()=>maintenanceCheck(b),progress:m=>{line.textContent=m;}});
+      const result=await maintenanceCommand('repair',b,{review:plan,confirmed:$('maintenanceConfirmed').checked,progress:m=>{line.textContent=m;}});
       resetMaintenanceReview();maintenanceReport=result;maintenanceBinding=b;
       $('downloadMaintenanceReport').disabled=false;
       line.textContent=(result.complete?'Maintenance verified.':'Maintenance incomplete; review remaining evidence.')+
@@ -2028,7 +2022,7 @@ function startLegacyPanel() {
     maintenanceClaimReview=null;$('maintenanceClaimsConfirmed').checked=false;$('maintenanceClaimsConfirmed').disabled=true;
     maintenanceActions(true);const line=$('maintenanceClaimsStatus');
     try{
-      const b=maintenanceBindingNow(),rows=await ChatArchiveVault.inspectMaintenanceClaims(b.dir);
+      const b=maintenanceBindingNow(),rows=await maintenanceCommand('reviewLocks',b);
       maintenanceCheck(b);
       if(rows.length){maintenanceClaimReview={b,rows};$('maintenanceClaimsConfirmed').disabled=false;}
       line.textContent=rows.length?rows.length+' maintenance lock(s). Age does not prove a process has stopped.':'No maintenance locks found.';
@@ -2041,7 +2035,7 @@ function startLegacyPanel() {
     maintenanceClaimReview=null;$('maintenanceClaimsConfirmed').checked=false;$('maintenanceClaimsConfirmed').disabled=true;
     maintenanceActions(true);
     try{
-      maintenanceCheck(b);const count=await ChatArchiveVault.clearMaintenanceClaims(b.dir,rows,true);
+      maintenanceCheck(b);const count=await maintenanceCommand('clearLocks',b,{review:rows,confirmed:true});
       line.textContent=count+' reviewed lock(s) cleared. Review maintenance again before any repair.';
       resetMaintenanceReview();
       await archiveCommand('monitor','resume',{accountId:b.account}).catch(()=>{});
@@ -2080,16 +2074,12 @@ function startLegacyPanel() {
     binding:()=>{const scope=state.scope;if(!providers.verified(scope)||state.currentContextPending)throw Error('Verify the current Workspace first.');return {provider:legacyDescriptor.id,account:scope.accountId,tabId:state.tab?.id??state.tabId,epoch:contextGeneration};},
     check:b=>{if(b.epoch!==contextGeneration||state.scope?.accountId!==b.account||(state.tab?.id??state.tabId)!==b.tabId||state.currentContextPending||!providers.verified(state.scope))throw Error('Workspace changed; export diagnostics again.');},fail,status});
   $('reconcileWriterReceipts')?.addEventListener('click',async()=>{
-    const button=$('reconcileWriterReceipts');button.disabled=true;let unlock,release;
+    const button=$('reconcileWriterReceipts');button.disabled=true;
     try{
-      const dir=verifiedClaimDirectory(),account=state.scope.accountId,b={dir,account,context:contextGeneration};
-      maintenanceCheck(b);unlock=await ChatArchiveVault.acquireLock(true,{rootHandle:dir,workspaceId:account});if(!unlock)throw Error('Writer busy; review receipts later.');
-      release=await ChatArchiveVault.acquireVaultGuard(dir,unlock,{workspaceId:account,operation:'manual_export',trigger:'recovery'});maintenanceCheck(b);
-      const reg=await ChatArchiveVault.registeredWorkspace(dir,account);if(!reg)throw Error('Registered Workspace required.');
-      const v=await ChatArchiveVault.openStore(dir,{requireGuard:true,guardToken:unlock});await v.useWorkspace(reg.prefix,account);maintenanceCheck(b);
-      const result=await U.reviewReceiptBatches(()=>v.reconcileVerifiedReceipts(),{check:()=>maintenanceCheck(b),notify:r=>status(U.receiptReviewStatus(r))});maintenanceCheck(b);
-      status(U.receiptReviewStatus(result));
-    }catch(e){fail(e);}finally{try{await release?.();}catch(e){fail(e);}finally{await unlock?.();button.disabled=false;}}
+      const b=maintenanceBindingNow();
+      const result=await maintenanceCommand('receipts',b,{notify:r=>status(U.receiptReviewStatus(r))});
+      maintenanceCheck(b);status(U.receiptReviewStatus(result));
+    }catch(e){fail(e);}finally{button.disabled=false;}
   });
   $('exportWriterTransactions')?.addEventListener('click',async()=>{
     const button=$('exportWriterTransactions'),line=$('writerTransactionsStatus');button.disabled=true;

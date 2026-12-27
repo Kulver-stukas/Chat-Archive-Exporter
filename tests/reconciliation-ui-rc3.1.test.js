@@ -1,7 +1,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const src=fs.readFileSync(path.join(__dirname,'..','panel.js'),'utf8');
-const code=src.slice(src.indexOf('  let reconciliation=null,reconciliationBusy=false;'),src.indexOf("  $('downloadLibraryDiagnostics')"));
+require('../lib/vault-access');
+const code=src.slice(src.indexOf('  const maintenanceCommand='),src.indexOf('  let reviewedClaims='))+src.slice(src.indexOf('  let reconciliation=null,reconciliationBusy=false;'),src.indexOf("  $('downloadLibraryDiagnostics')"));
 assert(code.includes('bindReconciliation'));
 async function run(code,assert){
   const A='account-a',prefix='ChatGPT/Workspace_A',missing='missing-chat-id',live='present-chat-id';
@@ -17,7 +18,7 @@ async function run(code,assert){
   const providers={verified:(s,a)=>!!s?.observed&&(!a||s.accountId===a)};
   const maintenanceBindingNow=()=>{if(!state.directory||state.currentContextPending||!providers.verified(state.scope))throw Error('Verify Workspace first.');return {dir:state.directory,account:state.scope.accountId,context};};
   const maintenanceCheck=b=>{if(b.dir!==state.directory||b.account!==state.scope.accountId||b.context!==context||state.currentContextPending)throw Error('Workspace or Vault changed. Review again.');};
-  const ChatArchiveVault={
+  const ChatArchiveVault={storage:{providerId:'chatgpt',validAccount:x=>x===A},restoreWorkspaceDirectory:async()=>state.directory,
     verifySameDirectory:async(a,b)=>{calls.push('sameEntry');if(!await b.isSameEntry(a))throw Error('Different physical Vault; review again.');},
     registeredWorkspace:async()=>({prefix}),
     acquireLock:async()=>{calls.push('lock');return async()=>calls.push('unlock');},

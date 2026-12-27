@@ -76,9 +76,11 @@
  }
  root.CAEUIDiagnosticExport=Object.freeze({filename,downloadJSON,downloadBlob,downloadStatus,writerTransactions,trashCommitted,diagnosticDeadline,archiveJobDiagnostics,bindArchiveJobDiagnostics});
 
+ const workingViews=new WeakMap();
  function attachWorkingVault(provider,context,selectedChats){
   const parent=$('toolsDiagnostics'),store=root.ChatArchiveManualStore;
   if(!parent||!store||typeof root.showDirectoryPicker!=='function')return;
+  if(workingViews.has(parent))return workingViews.get(parent);
   const box=document.createElement('details');
   const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;box.append(el);return el;};
   add('summary','Working Vault v3 · test only');
@@ -241,7 +243,10 @@
      }
      if(action==='restore'||action==='append'&&!placement.resourceId){
       const [selected]=await root.showOpenFilePicker({multiple:false});
-      if(action==='restore'&&!await ask('Restore the exact generation from '+selected.name+'? Damaged bytes will be retained.'))return;
+      if(action==='restore'){
+       if(!await ask('Restore the exact generation from '+selected.name+'? Damaged bytes will be retained.'))return;
+       placement={...placement,confirmed:true};
+      }
       file=await keep(selected);
      }
      if(['save','restore','inspect'].includes(action))reset();
@@ -319,6 +324,7 @@
      void Promise.allSettled(temp.map(async id=>store.clearPayload(id)));
     }
    };
+   if(handlers.has(action))throw Error('Duplicate Working Vault command.');
    handlers.set(action,invoke);button.addEventListener('click',invoke);
   }
   control('reconnect','Reconnect saved v3','Reuse the last verified workspace folder and its collection destination.');
@@ -363,7 +369,9 @@
    const area=document.createElement('details'),heading=document.createElement('summary'),message=document.createElement('p');
    heading.textContent='Working Vault v3';message.className='hint';message.setAttribute('role','status');
    area.append(heading,message);messages.push(message);
+   if(new Set(actions).size!==actions.length)throw Error('Duplicate Working Vault placement.');
    for(const action of actions){
+    if(!handlers.has(action))throw Error('Unregistered Working Vault action.');
     const original=buttons.find(b=>b.dataset.workingVault===action);
     if(action==='append')area.append(choices);
     const view=document.createElement('button');
@@ -391,11 +399,14 @@
   }
   box.addEventListener('toggle',updateAvailability);
   updateAvailability();
-  parent.append(box);return updateAvailability;
+  parent.append(box);workingViews.set(parent,updateAvailability);return updateAvailability;
  }
  function attach({descriptor,context,read,status,selectedChats,readCurrent=null,capabilityServices={}}){
   const history=attachHistory({descriptor,context,status}),journal=root.CAEUIJournalMaintenance?.attach({descriptor,context,status});
   const toggle=$('developerMode');if(!toggle)return;
+  $('toolsDiagnostics')?.addEventListener('click',event=>{
+   if(document.body.dataset.developerMode!=='on'){event.preventDefault();event.stopImmediatePropagation();}
+  },true);
   apply(false);let changing=false;chrome.storage.local.get(KEY).then(v=>{if(!changing)apply(v[KEY]===true);}).catch(()=>{});
   toggle.addEventListener('change',async()=>{changing=true;const value=toggle.checked;toggle.disabled=true;try{await chrome.storage.local.set({[KEY]:value});apply(value);}catch{apply(!value);status('Developer mode preference could not be saved.');}finally{toggle.disabled=false;changing=false;}});
   chrome.storage.onChanged?.addListener((changes,area)=>{if(area==='local'&&Object.hasOwn(changes,KEY))apply(changes[KEY].newValue===true);});
@@ -413,13 +424,19 @@
      report.capabilityContract=root.CAECapabilityRuntime.report(snapshot,descriptor,{bindings:capabilityServices});
     }catch{if(!current())throw Error('Capability context changed.');report.capabilityContract.query_error='CAPABILITY_QUERY_UNAVAILABLE';}
    }
-   if(local.verified){try{const data=await read(local);if(!current()||data?.schema!=='cae.provider-diagnostics.v1'||data.provider!==provider||data.scopeVerified!==true)throw Error('Diagnostic scope unavailable');report.diagnosticsAvailable=true;const events=Array.isArray(data.events)?data.events:[];report.summary={events:events.length,errors:events.filter(e=>e.outcome==='error').length,operations:events.filter(e=>e.kind==='operation').length,http:events.filter(e=>e.kind==='http').length};if(detail)report.providerDiagnostics=data;}catch{if(!current())throw Error('Diagnostic context changed.');report.reason='provider_diagnostics_unavailable';}}
+   if(local.verified){try{const data=await read(local);if(!current()||data?.schema!=='cae.provider-diagnostics.v1'||data.provider!==provider||data.scopeVerified!==true)throw Error('Diagnostic scope unavailable');report.diagnosticsAvailable=true;const events=Array.isArray(data.events)?data.events:[];report.summary={events:events.length,errors:events.filter(e=>e.outcome==='error').length,operations:events.filter(e=>e.kind==='operation').length,http:events.filter(e=>e.kind==='http').length};if(detail)report.providerDiagnostics=root.CAEProviderDiagnostics.report(provider,data);}catch{if(!current())throw Error('Diagnostic context changed.');report.reason='provider_diagnostics_unavailable';}}
    else report.reason='workspace_unverified';return JSON.stringify(report,null,2)+'\n';
   }
   const download=(text,name)=>downloadJSON(provider,name,text,{serialized:true});
   const button=(id,fn)=>$(id)?.addEventListener('click',async()=>{const b=$(id);b.disabled=true;try{await fn();}catch{status('Diagnostic report unavailable. Reconnect the provider and retry.');}finally{b.disabled=false;}});
   button('downloadSupportReport',async()=>{download(await collect(false),'support');status('Support report download started.');});
-  button('downloadProviderDiagnostics',async()=>{download(await collect(true),'provider-diagnostics');status('Provider diagnostics download started.');});
+  const developer=async()=>!changing&&(await chrome.storage.local.get(KEY))[KEY]===true&&document.body.dataset.developerMode==='on';
+  button('downloadProviderDiagnostics',async()=>{
+   if(!await developer())return;
+   const text=await collect(true);
+   if(!await developer())return;
+   download(text,'provider-diagnostics');status('Provider diagnostics download started.');
+  });
   const csd=$('downloadCurrentCSD');
   if(csd){
    csd.disabled=typeof readCurrent!=='function'||!root.CAECSDPreview;

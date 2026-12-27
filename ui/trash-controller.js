@@ -113,6 +113,8 @@
     const tokens=new Set((fresh?.items||[]).map(I.token));
     if(fresh?.provider!==provider||fresh.accountId!==b.account||fresh.prefix!==r.prefix||fresh.epoch!==r.epoch||!fresh.reviewId||items.some(x=>!tokens.has(I.token(x))))throw Error('Trash selection changed; refresh and review again.');
     await ensureBinding(b);
+    if(review!==r||!current(b)||!canWrite(b)||items.length!==selected.size||items.some(x=>!selected.has(I.token(x))))
+     throw Error('Trash selection changed; review again.');
     const accepted=await command('submit',b,{requestId:crypto.randomUUID(),prefix:r.prefix,epoch:r.epoch,reviewId:fresh.reviewId,action:purge?'purge':'restore',confirmed:purge,items:items.map(I.evidence)});
     if(!accepted?.id)throw Error('Trash job not accepted.');
     if(current(b)){for(const x of items)selected.delete(I.token(x));status('Trash job accepted: '+items.length+' item(s).');queued=true;await refreshJobs();}

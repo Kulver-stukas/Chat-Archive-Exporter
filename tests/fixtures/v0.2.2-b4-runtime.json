@@ -1,0 +1,58 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/archive-jobs.js": {
+      "b3": "eab112a4b47bf91e5d6c78fc74df9e2ffd5216db603db3b0d79ab72e6bc1947c",
+      "candidate": "490ff1786e0596d446e85551cdbcee65dff0ff9a42d995c66f0694f203e2c972"
+    },
+    "lib/provider-diagnostics.js": {
+      "b3": "fc91084801ffdad0cfb85201b0d0a57c46dc7c32e1e86ab1e9b017585cf16093",
+      "candidate": "647be95f4272b94ba4b3939e2d36316a6b3fdd18803a8647316c4dba339ee723"
+    },
+    "lib/vault-access.js": {
+      "b3": "81a7381cf2e938bbcb8c3321ec17e2caed56d786bd228c57b7695810a532556d",
+      "candidate": "b5ecd838ba3bcc733f9791f9fdef774b5c665576be6a1a6aef0a6fff973910fd"
+    },
+    "lib/working-vault.js": {
+      "b3": "7d662ae6dc751b9fac1747a232c48742813375ad2be0e7a520b177d0091efdab",
+      "candidate": "34206ee6e4dece444c6901449fad8f9695be7ea7071682e694baea3395dee924"
+    },
+    "lib/workspace-snapshot.js": {
+      "b3": "0bdaccec575b2df304427254b5abdf40c621addfbc5c69fc70933b75753bf2bb",
+      "candidate": "a0e82b4549e96242fce2a24d8a9c105bbaa5a24ec459d253d6389e78952ef1c5"
+    },
+    "lib/writer-coordinator.js": {
+      "b3": "a8a49fb327131b502e164bf9b09099c69bef3b69db6468788540da0b3d42fb56",
+      "candidate": "7f7def571a06e982ad8cde4950deeab26d50da28a9b517e80db5ecf685080de9"
+    },
+    "panel.html": {
+      "b3": "f87feac292c2789d3cadcfa2b05b75cd549f9ac781cc84351867e52a3f392196",
+      "candidate": "9140b4c286409f134be2f5f92f523bf0023af523b9fe6c51cd9fc56c109672a1"
+    },
+    "panel.js": {
+      "b3": "2e7fc0892385e40cd3c14edeafcd2fc20f9a1ee626574771ebd35f4a8bba6fe8",
+      "candidate": "a36d593e2fa23f4ace64e57d83d03174a9736ba417e3892863797e6698bcc720"
+    },
+    "popup.html": {
+      "b3": "5d0c228e2cc014de69a9e61b6e418b58aa86d803e8b65827d8c05d8f5635cd1a",
+      "candidate": "ca4a5ee8a85d9d7e2cb1951526700c5be37423997ee3f24c3ade2bbb7db552d8"
+    },
+    "ui/journal-maintenance.js": {
+      "b3": "e84139588f5f08ce04581b7f1334f7cbc6d0da5dcec31879b0731b9e0c011594",
+      "candidate": "af03b85b51fb4951deb0c5244cb550c6174c35986c4c308e83403d3a7a7c61fe"
+    },
+    "ui/snapshot-vault.js": {
+      "b3": "2a95e416f2590d43eca7177b78df2f036ea57a8bcd49326efc4a8078f9139a16",
+      "candidate": "2fb9c33c5a152f5cf1d0b9cb13ec6773087a26eb6ca1780415582ccdb6ca897a"
+    },
+    "ui/tools-service.js": {
+      "b3": "619fd7d546f8a82f1f18b32c196972f90f7056538dd1fdf95f65776d8ef803cb",
+      "candidate": "62a118c9ffef90fb01f095b873b4a13280201e356cb979aad9e8f3dd8406ec6c"
+    },
+    "ui/trash-controller.js": {
+      "b3": "19bb327dd163bca0908f33f735901371f18428ca7198a97300d475ccfb50aef2",
+      "candidate": "2c747d7f841d7cf2b3ba6066149be4d2dff9d23e01bf1ed96b424f500c2baec2"
+    }
+  }
+}
