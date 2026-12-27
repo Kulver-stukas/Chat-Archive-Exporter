@@ -21,6 +21,7 @@ console.log(JSON.stringify(result));
 """
 fixtures=json.loads(subprocess.check_output(['node','-e',generator],cwd=root,text=True))
 archive_fixtures=json.loads(subprocess.check_output(['node','-e',"const {captureArchive}=require('./tests/readable-vault-fixtures');console.log(JSON.stringify(Object.fromEntries(['chatgpt','claude'].map(p=>[p,captureArchive(p,{browserScope:true})]))));"],cwd=root,text=True))
+batch_second=json.loads(subprocess.check_output(['node','-e',"const {captureArchive}=require('./tests/readable-vault-fixtures');console.log(JSON.stringify(Object.fromEntries(['chatgpt','claude'].map(p=>[p,captureArchive(p,{browserScope:true,cid:crypto.randomUUID()})]))));"],cwd=root,text=True))
 modules=[
  'contracts/resources.js','contracts/vault-layout.js','providers/chatgpt/storage-profile.js',
  'providers/claude/storage-profile.js','lib/hash.js','lib/paths.js','lib/writer-coordinator.js','lib/vault.js',
@@ -204,6 +205,30 @@ try:
       delete window.ChatArchiveManualJobs;delete window.ChatArchiveJobTransport;delete window.CAEProviderJobProfiles;
     }""",archive_fixtures)
     print('PASS Working Vault Tools commands, OPFS late placement and exact repair on both providers',flush=True)
+    # C1 uses the same typed slot for the next chat only after verified acknowledgement.
+    a.evaluate("""async ([first,second])=>{
+      const S=ChatArchiveManualStore;
+      for(const provider of ['chatgpt','claude']){
+        const records=[first[provider],second[provider]],ids=records.map(r=>r.artifact.identity);
+        const key=crypto.randomUUID(),dir=await topDir.getDirectoryHandle(key,{create:true}),ac=access(provider,dir);
+        const marker=await CAEVaultV3FSA.initialize(ac,ids[0]);
+        const batch=await runtime.pinBatch(key,ids,{...ac,rootId:marker.root_id});
+        await S.acceptTyped({schema:'cae.manual-job.v1',id:key,provider,account:ids[0].workspaceId,destination:'vault',
+          dialogue_backend:'vault-v3-fsa',mode:'all',items:ids.map(i=>({id:i.artifactId})),total_chats:2,
+          typed_batch:batch,typed_receipts:[],typed_intent:batch.intents[0],typed_pending:null,
+          status:'queued',counts:{saved:0,skipped:0},chat_index:0,staged_bytes:0},dir);
+        for(let i=0;i<2;i++){
+          await CAEVaultV3Runtime.create().executeStoredDialogue(key,ac.writer,async()=>records[i].artifact);
+          const row=await S.get(key);
+          assert(row.chat_index===i+1&&row.typed_receipts.length===i+1&&row.status===(i?'completed':'queued'));
+          assert(await S.loadTyped(key)===null);
+          const reopened=await runtime.bind(ids[i],ac);
+          assert((await reopened.read(ids[i])).revision===row.typed_receipts[i].receipt.revision);
+        }
+        await S.clearPayload(key);
+      }
+    }""",[archive_fixtures,batch_second])
+    print('PASS C1 native IDB, two ordered paths, both providers and independent OPFS readback',flush=True)
     # Native IndexedDB structured-clones real directory handles. Stage and
     # receipt survive a fresh page; no provider read is permitted on replay.
     a.evaluate("""async()=>{

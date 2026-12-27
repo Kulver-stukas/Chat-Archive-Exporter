@@ -20,6 +20,18 @@ function createFakeIndexedDB(){
  class Store {
   constructor(tx,name){this.tx=tx;this.name=name;this.definition=tx.db.stores.get(name);}
   get(key){return requestAction(this.tx,()=>clone(this.tx.drafts.get(this.name).get(JSON.stringify(key))));}
+  openCursor(){
+   const rows=this.tx.drafts.get(this.name).values(),request={};
+   const next=()=>{
+    const pending=requestAction(this.tx,()=>rows.next());
+    pending.onsuccess=()=>{
+     const {done,value}=pending.result;
+     request.result=done?null:{value:clone(value),continue:next};
+     request.onsuccess?.({target:request});
+    };
+   };
+   next();return request;
+  }
   getAll(){return requestAction(this.tx,()=>[...this.tx.drafts.get(this.name).values()].map(clone));}
   put(value,explicitKey){if(this.tx.mode!=='readwrite')throw Error('Read only');
    return requestAction(this.tx,()=>{

@@ -1,0 +1,26 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/manual-jobs.js": {
+      "b4": "730cee7c9c05ffcdefb579e268e19b4e408e8963551d3c2f1081eebbd61b971f",
+      "candidate": "7a967016169f52f26d97d96336e3397207f7ee1b86ad8a7db7f1a04d111a8fb4"
+    },
+    "lib/manual-store.js": {
+      "b4": "7d5e4eec6098cc14ec587d759a6e032dd105850d30a2e3a292a576908f63ec57",
+      "candidate": "d55226cd24fabc3d916d038933e8f7c5b2c9bbf8ef4f31b8658d9d1fa32f1aea"
+    },
+    "lib/vault-v3-runtime.js": {
+      "b4": "404f3555d93db4e15c84cc63e9fe3cd85c374d0de1520f5ddcc7d8e7c5febae6",
+      "candidate": "86ff8d04cee5495dbd94547c00c5c30bef8f529990554903b450cc4c4605fd3b"
+    },
+    "lib/working-vault.js": {
+      "b4": "34206ee6e4dece444c6901449fad8f9695be7ea7071682e694baea3395dee924",
+      "candidate": "a247c01110e9c26a4e44db1d00ea345b1eaadb38d64d1daa825d6406a5e8208e"
+    },
+    "ui/tools-service.js": {
+      "b4": "8b0aa77bb3c08e35987ac2dddbdbe39591f39e6f740f05294cb5bc9fddb2bd07",
+      "candidate": "d3d1f0e8c65b65e898ab450075a98f692bb9d846dbcfd9049bf09534038c0c0d"
+    }
+  }
+}

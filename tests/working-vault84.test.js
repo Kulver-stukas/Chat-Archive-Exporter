@@ -5,18 +5,18 @@ require('../providers/claude/configuration-profile');
 require('../providers/chatgpt/configuration-profile');
 require('../providers/chatgpt/project-metadata');
 require('../lib/working-vault');
+const {fixture,store}=require('./c1-queue-fixture');
 (async()=>{
  for(const provider of ['chatgpt','claude']){
   const record=fixtures.captureArchive(provider,{browserScope:true});
   const {identity:id}=record.artifact,account=id.workspaceId,dir=newDir(),out=newDir(),ac=access(provider,dir);
   const writer={...ac.writer,restoreWorkspaceDirectory:()=>assert.fail('v2 directory accessed')};
-  global.CAEProviderJobProfiles={[provider]:{storage:()=>writer.storage,writer:()=>writer,wire:{}}};
   let backup;
-  global.ChatArchiveManualStore={validId:()=>true,retentionCheckpoints:async()=>[],directory:async name=>({dir,out,backup})[name]};
+  const directory=store.directory;
+  store.directory=async name=>({'fixture-dir':dir,out,backup})[name]||directory(name);
   const config=provider==='claude'?{account:[['Style','warm']],projects:[]}:{active_scope:{account_id:account},projects:[],personalization:{enabled:true}};
-  global.ChatArchiveJobTransport={forProvider:()=>({verifyTab:async()=>({scope:{currentId:id.artifactId},rpc:{close(){}}}),
-   readBound:async(auth,type)=>({result:type==='workspaceSnapshot'?config:record.artifact})})};
-  const ctx={provider,account,tabId:3,handle:'dir',file:'out'};
+  fixture(provider,writer,[record],config);
+  const ctx={provider,account,tabId:3,handle:'fixture-dir',file:'out'};
   const run=(action,args={})=>global.CAEWorkingVault.run({...ctx,action,...args});
   ctx.rootId=(await run('initialize')).rootId;
   assert.equal((await run('open')).rootId,ctx.rootId);
@@ -25,8 +25,13 @@ require('../lib/working-vault');
    await assert.rejects(run('open',{account:foreign,rootId}),/different provider or workspace/);
   const ids=[id.artifactId];
   await assert.rejects(run('selected',{ids:[...ids,...ids]}));
-  assert.equal((await run('selected',{ids})).saved,1);
-  assert.equal((await run('selected',{ids})).skipped,1);
+  for(const field of ['saved','skipped']){
+   const accepted=await run('selected',{ids});
+   assert.equal(accepted.state,'queued');assert.equal(accepted.total,1);
+   await global.ChatArchiveManualJobs.tick();
+   const result=await store.get(accepted.job);
+   assert.equal(result.status,'completed',result.message);assert.equal(result.counts[field],1);
+  }
   await assert.rejects(run('collectionConfig'),/configuration snapshot/);
   assert.equal(out.children.size,0);
   assert.equal((await run('liveConfig')).state,'saved');
@@ -53,6 +58,7 @@ require('../lib/working-vault');
   await assert.rejects(run('open'),{code:'VAULT_PERMISSION_REQUIRED'});
   dir.permission='granted';
   assert.equal((await run('inspect')).revision,before);
+  store.directory=directory;
   console.log('PASS',provider,'explicit v3 selection, configuration, collection preflight and permission recovery');
  }
 })().catch(e=>{console.error(e);process.exitCode=1;});

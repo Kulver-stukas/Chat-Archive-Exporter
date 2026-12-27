@@ -333,7 +333,7 @@
   control('changeOutput','Change collection folder','Forget the current output. Pick another folder on the next build.');
   control('forget','Forget v3 folders','Remove local shortcuts only. Pause monitoring separately.');
   control('batchStatus','Check batch status','Last resource batch in this workspace. Reinspect the original chat after interruption.');
-  control('selected','Save selected chats to v3','Save up to 30 provider paths. Keep this panel open. Repeat after interruption.');
+  control('selected','Save selected chats to v3','Queue up to 30 provider paths. Check progress and retry in Monitor. Attachments are acquired separately.');
   control('liveConfig','Save live configuration','Read the provider directly. No saved v2 configuration required.');
   control('monitorStart','Start v3 updates','Update only conversations already saved in the selected v3.');
   control('monitorPause','Pause v3 updates','Pause the v3 subscription for this account, retaining pending work.');
