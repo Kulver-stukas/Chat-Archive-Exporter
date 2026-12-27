@@ -42,7 +42,7 @@ async function exercise(A,makeHost,assert){
   CAEProviderStorageProfiles:{claude:{profile:{validAccount:()=>true},writer:()=>writerFor('claude')}},
   CAEArchiveJobRuntime:{...require('../lib/archive-job-runtime'),serial,host:()=>({})},ChatArchiveVaultDiagnostics:{appendFor:async(p,a,e,v)=>records.push(v.stage)},CAEUIState:{invalidateVault:async()=>{}},
   ChatArchiveJobTransport:{forProvider:p=>({verifyTab:async o=>{const t=tabs.find(t=>t.id===o.tabId),a=t?.url.split('/').at(-1);assert(o.ensure===false&&o.forceStatus===true);if(!t||resolve(t.url)?.id!==p||o.accountId!==undefined&&o.accountId!==a)throw Error('wrong account');return {scope:{providerId:p,accountId:a,observed:true},rpc:{close(){}}};}})}};
- const host=makeHost(root,chrome)({registry,background:{port},manual:{inspect:async()=>null},library:{accessReady:async()=>null},snapshot:{cachedInspect:async()=>null},catalog:{supports:()=>false},store:{}});
+ const host=makeHost(root,chrome)({registry,background:{port},manual:{inspect:async()=>({id:'pinned',typedVault:true,active:true,destination:'vault',status:'permission_required'}),isRunning:()=>{throw Error('v2 cannot repair a v3 grant');}},library:{accessReady:async()=>null},snapshot:{cachedInspect:async()=>null},catalog:{supports:()=>false},store:{}});
  const invoke=o=>host.compatibility({type:'CAE_VAULT_ACCESS_READY',options:{...o,recoverLinked:true}},{context:'ui'});
  assert(host.compatibility({type:'CAE_VAULT_ACCESS_READY',options:{...source,recoverLinked:true}},{context:'provider'})===null,'UI-only route');
  let r=await invoke(source)();assert(r.failures.length===0&&calls.join()==='chatgpt/a,claude/b','ChatGPT-first');

@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-27 December 2026 · C.1 in progress · J-88 · QA-0061A complete · #71
+27 December 2026 · C.1 in progress · K-88 · QA-0062 pending · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -22,8 +22,9 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **C.1 · E–H** Durable path queue, original receipt checks, explicit file selection and acquisition, exclusions, scoped recovery and permission comparison. See [history](docs/development/cae-transition/HISTORY.md).
 - [x] **C.1 · I-88** QA-0061A Claude P1–P5 passed. Temporary access behaved alike after deliberate closure. This resolves the manual comparison for this setup.
 - [x] **C.1 · J-88** Share passive lookup, same-entry checks and explicit grant. Keep v3 recovery independent of the developer panel. Centralize folder setup in Settings and remove repeated Working Vault menus.
-- [ ] **C.1 · next · #26 #78 #79** Replace ordinary Current and Chats in one increment. One connection and recovery action, durable path plus eligible original bytes and links, prior revision safety, exclusions, progress, cancellation and retry. Stop or isolate old jobs under their original identity. Remove direct test commands after integration. Preserve ZIP without a Vault. No relabeling a path-only capture as a full save.
-- [ ] **QA-0062 · integrated C.1** Both providers. Carry ChatGPT B01/B05–09, single-batch Claude B08, interrupted work, the conditional B03 pause, changed paths, selection changes, clean and existing profiles, idle and deliberate close, disk verification and wrong-root refusal. Retain H S05 separately. No need to rerun old builds unless a new discrepancy requires a control.
+- [x] **C.1 · K-88 · #26 #78 #79** Switch both ordinary saves to v3. Combine path, eligible uploads and verified links in the durable job. Separate recovery by backend, remove temporary path buttons and retain independent ZIP.
+- [ ] **C.1 · field acceptance and retirement** Confirm recovery, previous revisions and correct root on disk. Audit remaining R02/R03 and R11/R12 callers, including already accepted v2 jobs, before deleting code.
+- [ ] **[QA-0062](docs/development/cae-transition/QA-0062.md) · K-88** Both providers. Carry ChatGPT B01/B05–09, single-batch Claude B08, interrupted work, the conditional B03 pause, changed paths, selection changes, clean and existing profiles, idle and deliberate close, disk verification and wrong-root refusal. Retain H S05 separately. No need to rerun old builds unless a new discrepancy requires a control.
 - [ ] **C.2 · #53 #52 #81** One scheduler and policy per scope. Check marker after the actual deadline, access after all pages close, permission loss, holder, pause, exclusion, widget, concurrent edits, unchanged and full discovery on native Chrome/Edge. [S1–S6](docs/development/cae-transition/a3/access.md) remain independent.
 - [ ] **C.3 · #54 #78** Project and Skill reconstruction, instructions, user personalization, schedules, Library aliases, late files, generated and mutable versions, partial batches and verified links. Exclude Memory.
 - [ ] **C.3 · #26 #47** Cold rebuild from known inventory, local Trash and restore, writer claims, stale review, receipt repair, replica conflicts on two PCs, original-root verification.

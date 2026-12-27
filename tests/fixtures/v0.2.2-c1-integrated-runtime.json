@@ -2,13 +2,17 @@
   "version": "0.2.2.88",
   "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
   "changes": {
+    "lib/archive-jobs.js": {
+      "j88": "490ff1786e0596d446e85551cdbcee65dff0ff9a42d995c66f0694f203e2c972",
+      "candidate": "2d510d1ca5480fc12a2c5bd029cd80295c039c88be3f98ce8da742550577b978"
+    },
     "lib/export-selection.js": {
       "j88": "67a83c784a9cd76898ca60ce9fe52ee2fbe83ad0fcaa10f26d642af676aa425d",
       "candidate": "bc12b461cde8221faa5f624bf418e095b56b42da2c1293b39fffe61e6a537044"
     },
     "lib/manual-jobs.js": {
       "j88": "0c1e47d0b8eb0cef39121769704a09c441b27bb94b82bbcdd3afddc95f739570",
-      "candidate": "a5f52af9cf237e93c210e3b70f97808881c64e5ac64f7e265c09080f5be00ed6"
+      "candidate": "4edf9ed26cbfe3f7ab67b643b3b6a685a4e50b2c88f925eb6f98a87cfe709344"
     },
     "lib/manual-store.js": {
       "j88": "5c814c1e59dbca1e76e3ce6139ed6e33f97e3cd8782ebae1d46845dab3fa9c6c",
@@ -32,7 +36,7 @@
     },
     "panel.js": {
       "j88": "a36d593e2fa23f4ace64e57d83d03174a9736ba417e3892863797e6698bcc720",
-      "candidate": "9e9419e69028e9588623b71b20b704a6dec4d68cc3886ca598ac835b8f341ab8"
+      "candidate": "1cd3f84dedfa53ac25f7092ad72e4361552c512be7395c73c9502f009aefaa9a"
     },
     "popup.html": {
       "j88": "ca4a5ee8a85d9d7e2cb1951526700c5be37423997ee3f24c3ade2bbb7db552d8",

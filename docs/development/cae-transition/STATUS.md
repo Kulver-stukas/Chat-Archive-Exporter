@@ -1,21 +1,21 @@
 # CAE · Development status
 
-**27 December 2026 · Stage B reviewed · C1 J-88 · shared browser access · QA-0061A complete** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**27 December 2026 · Stage B reviewed · C1 K-88 · integrated manual archive · QA-0062 pending** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
 Development branch `dev/v0.2.2-rev9-capability-contract`. Frozen .88 at 79b98a6. See [history](HISTORY.md) for A, B and earlier C.1 builds.
 
-I-88 at d9d7fb9 passed all five [manual observations](EVIDENCE.md) for Claude. No panel-only repeat is required. Native unattended access stays open. J-88 consolidates v3 setup in Settings, reuses the common access primitives and removes repeated experimental menus. Root, worker and account checks remain mandatory. Monitoring and auto-close policies are unchanged.
+I-88 passed the five manual Claude observations in [QA-0061A](EVIDENCE.md). J-88 consolidated folder setup. K-88 at ce21201 plus the recovery isolation follow-up switches the ordinary Current and Chats commands to Vault v3 for ChatGPT and Claude. No v2 folder is required. ZIP is independent.
 
-**J-88 is transitional.** Ordinary Save to Vault still writes v2. Explicit v3 path saves still require a separate original-file step. The next change replaces both ordinary manual callers with one complete v3 operation and removes remaining duplicate actions. Do not extend v2, migrate data or enable a selectable backend. The three integrated milestones and exit criteria are in the [roadmap](../0.2.2-architecture-completion-roadmap.md).
+A verified path can have outstanding uploads. Inspect the job outcome and disk evidence before reporting full completion. Existing v2 tasks, subscriptions and Library operations remain distinct. Do not migrate user folders. See [D09](DECISIONS.md) for limits.
 
 ## Where to start
 
 | Role | Current work | Evidence needed |
 |---|---|---|
-| Developer | C1 under #26 and #79 | Prove path, originals, relationship, progress and recovery parity before switching ordinary commands or retiring R02/R03. |
-| QA · next | QA-0062 after integrated Current and Chats | Carry incomplete ChatGPT upload checks and interrupted batches. Compare actual hashes and links on both providers. No I or J retest now. |
+| Developer | C1 under #26, #78 and #79 | Evaluate QA-0062 before retiring R02/R03 and remaining shared dependencies. |
+| QA · now | [QA-0062 on K-88](QA-0062.md) | Start with K01–K04 on both providers. Compare hashes and links, then verify filters, interruption and recovery. |
 | QA · background | [S1–S6](a3/access.md) in C.2 | Native access, real idle and alarm wake, queue and marker after retry. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
 | Auditor | [Dependency checks](retirement.csv), [operation map](a2/operation-paths.csv) and [checks](EVIDENCE.md) | Test the surviving caller and replacement invariant before deleting any dependency. Check the shipped package and old-profile startup. |

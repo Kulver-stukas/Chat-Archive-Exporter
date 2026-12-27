@@ -2,6 +2,12 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## C.1 · K-88 · 27 December 2026
+
+The [runtime delta](../../../tests/fixtures/v0.2.2-c1-integrated-runtime.json) starts at J-88 c2c5e90. The initial implementation ce21201 passed both Actions jobs. The browser test uses a simulated ChatGPT account and handle to check ordinary button dispatch. The [integration suite](../../../tests/c1-integrated.test.js) uses controlled records for ChatGPT and Claude. Follow-up tests cover file deselection, stop and retry, permission recovery and isolation from the v2 repair path. See also [common recovery](../../../tests/common-vault-recovery.test.js).
+
+[QA-0062](QA-0062.md) requires live disk checks. No results transferred from I-88 or earlier upload probes. Native permission lifetime, provider availability, real interruption and unattended monitoring remain unqualified.
+
 ## C.1 · QA-0061A complete and J-88 engineering checks · 27 December 2026
 
 Source is the operator's five-row matrix for I-88 at d9d7fb9. Isolated Claude profile, Chrome 159.0.8154.112, temporary access, package 221/221 checked. No automation, CDP, DevTools, other extension windows, auto-close, monitoring or widget. Five PASS. X delta zero in every row.

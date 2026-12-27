@@ -1,12 +1,12 @@
 # Chat Archive Exporter (CAE)
 
-> **Development · 27 December 2026 · .88 · C.1 · J-88** · [Current status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [TODO](TODO_v0.2.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [History](docs/development/cae-transition/HISTORY.md). QA-0061A passed five manual checks on I-88 with Claude. [Evidence and limits](docs/development/cae-transition/EVIDENCE.md).
+> **Development · 27 December 2026 · .88 · C.1 · K-88** · [Current status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [TODO](TODO_v0.2.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [History](docs/development/cae-transition/HISTORY.md). QA-0061A passed five manual checks on I-88 with Claude. [Evidence and limits](docs/development/cae-transition/EVIDENCE.md).
 
-**J-88 is an intermediate test build.** In Settings → Vault v3 initialize a separate empty folder or open a verified existing one. Granted access is rechecked on startup and focus. If needed, use Reconnect v3 in the header. Ordinary Save to Vault and existing subscriptions still target v2.
+**K-88 · manual archive test for ChatGPT and Claude.** Set up a separate folder in Settings → Vault v3. Use **Save to Vault v3** in Current or choose **Vault v3** in Chats and use **Save selection to Vault v3** for 1–30 conversations. These operations work without a v2 folder. Check Monitor for completion or outstanding files. Use Reconnect v3 if requested.
 
-Use **Save current path to v3** in Current or **Save selected paths to v3** in Chats. For original files use **Review saved uploads** or **Review selected chats’ uploads**, then **Fetch selected originals**. Check Monitor for the result. The path command alone saves no original bytes. Standalone ZIP downloads remain independent.
+A save captures the active conversation path and eligible original user uploads together. Download message filters do not truncate the archive. File choices and exclusions apply. Direct uploads are limited to 10 per path, 16 MiB each and 64 MiB total per path. Review and Fetch remain available for later recovery. ZIP works independently. Legacy subscriptions and other v2 operations remain separate. See [QA-0062](docs/development/cae-transition/QA-0062.md) for field verification.
 
-Test ZIPs show the build in `version_name`, e.g. `0.2.2 rev.12.25 — J-88`. Use `python3 tools/package_extension.py test.zip` for the current build. A custom `--build-label` must match the numeric revision and source snapshot. Pass the same label to `tools/verify_package.py`. Store packaging retains the source version name.
+Test ZIPs show the build in `version_name`, e.g. `0.2.2 rev.12.25 — K-88`. Use `python3 tools/package_extension.py test.zip` for the current build. A custom `--build-label` must match the numeric revision and source snapshot. Pass the same label to `tools/verify_package.py`. Store packaging retains the source version name.
 
 **Persistent local archive of ChatGPT conversations, file libraries, projects and settings, with opt-in background monitoring.**
 

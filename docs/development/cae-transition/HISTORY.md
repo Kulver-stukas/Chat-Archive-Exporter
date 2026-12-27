@@ -23,6 +23,7 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 | C.1 · H-88 | Expanded-section recovery, worker grant probe, same-entry retry. | QA-0061, #81 native access, #26 pending recovery, combined B08. |
 | C.1 · I-88 | Passive v3 header, focus and verified startup, same-session panel preference. | QA-0061A 5/5 PASS on Claude, including an isolated path save. #81 unattended still open. |
 | C.1 · J-88 | Common browser access checks and one folder setup area. Removed repeated experimental menus. | #26 #78 #79 integrated manual workflow, then QA-0062. |
+| C.1 · K-88 | ce21201 and recovery isolation follow-up. Ordinary Current and Chats archive active paths plus eligible original uploads in v3. ZIP remains independent. | [QA-0062](QA-0062.md) pending on both providers. #81 remains open for C.2. |
 
 ## Earlier records
 

@@ -117,3 +117,9 @@ The manual comparison on I-88 is sufficient to continue. D04 remains the target.
 J-88 removes repeated experimental menus now. Shared access means a common browser permission and identity contract. During replacement, retain distinct physical bindings and clearly identify the destination. A connected v2 root never authorizes v3. Do not silently retarget a checkpoint. The remaining temporary actions end with their replacement. No new product path may require v2.
 
 The next milestone combines ordinary manual commands, file acquisition, selection, exclusions, progress and recovery on both providers. Schedule QA-0062 then. The native idle and alarm proof belongs to C.2. Legacy archives remain untouched even after C.3 removes support from the build.
+
+## D09 · K-88 integrated manual archive · 27 December 2026 · #26 #78 #79
+
+One ordinary submission captures the complete active path and retrieves eligible direct user uploads. Preserve the approved file selection, exclusions and identity on resume. Enforce the transfer limits per path (10 files, 16 MiB each, 64 MiB total). Keep excluded items distinct from missing or failed bytes. Extracted text, provider-generated content and local substitutes cannot establish an original upload. Retain Review and Fetch for recovery.
+
+Keep original pins on accepted jobs. A v2 repair cannot authorize or resume a v3 write. Unknown backends require review. ZIP stays independent. Empty project shells are outside Chats selection. Existing background, Library and configuration work has its own retirement criteria. The remaining v2 controls cannot be removed while those consumers exist.

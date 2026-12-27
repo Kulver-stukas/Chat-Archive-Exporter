@@ -84,7 +84,7 @@ function startLegacyPanel() {
     const bad=['error','unsupported','denied','no_handle','prompt'];
     const a=state.scope?.accountId;
     return bad.includes(state.vaultPermission)||!!state.sync?.enabled&&(bad.includes(state.sync?.access?.worker)||['permission_required','permission_denied','vault_missing','vault_error','vault_unsupported'].includes(state.sync?.status))||
-      manualJob?.active&&manualJob.accountId===a&&manualJob.destination==='vault'&&manualJob.status==='permission_required'||state.libraryJob?.account_id===a&&!U.status.historical(state.libraryJob)&&state.libraryJob?.job?.status==='permission_required';
+      manualJob?.active&&!manualJob.typedVault&&manualJob.accountId===a&&manualJob.destination==='vault'&&manualJob.status==='permission_required'||state.libraryJob?.account_id===a&&!U.status.historical(state.libraryJob)&&state.libraryJob?.job?.status==='permission_required';
   }
   let onboarding=null, onboardingDir=null, onboardingAccount=null, onboardingAt=0;
   const offeredVaults=new Map();
@@ -1104,7 +1104,7 @@ function startLegacyPanel() {
       $('folderStatus').title=dir.name;
       button.textContent=U.vaultPresentation({dir,candidate:state.vaultCandidate,permission:permission.state,verified:providers.verified(state.scope),repair:vaultRepairNeeded(),surface:SURFACE}).authorizeLabel;
       picker.textContent=vaultBindingActive()&&vaultRepairNeeded()?'Reselect original Vault…':'Change Vault…';
-      const manualNeedsAccess=manualJob?.active&&manualJob.destination==='vault'&&manualJob.accountId===account;
+      const manualNeedsAccess=manualJob?.active&&!manualJob.typedVault&&manualJob.destination==='vault'&&manualJob.accountId===account;
       button.classList.toggle('hidden',permission.state==='granted'&&!vaultRepairNeeded());
       button.disabled=!providers.verified(state.scope)||state.currentContextPending;
       if(manualNeedsAccess&&providers.verified(state.scope)&&!state.currentContextPending)button.disabled=false;
@@ -1164,8 +1164,8 @@ function startLegacyPanel() {
         const bound=await ChatArchiveVault.restoreWorkspaceDirectory(account);
         if(bound)await ChatArchiveVault.verifySameDirectory(bound,dir);
         else if(state.sync?.enabled)throw Error('Original monitoring Vault binding is missing. Pause monitoring before changing folders.');
-        const m=manualJob?.active&&manualJob.destination==='vault'&&manualJob.accountId===account?manualJob:null;
-        if(manualJob?.active&&manualJob.destination==='vault'&&!m)throw Error('Activate the workspace of the pending manual job first.');
+        const m=manualJob?.active&&!manualJob.typedVault&&manualJob.destination==='vault'&&manualJob.accountId===account?manualJob:null;
+        if(manualJob?.active&&!manualJob.typedVault&&manualJob.destination==='vault'&&!m)throw Error('Activate the workspace of the pending manual job first.');
         const library=state.libraryJob?.account_id===account&&(state.libraryJob.enabled||state.libraryJob.job?.active);
         if(m)await ChatArchiveVault.verifySameDirectory(await ChatArchiveManualStore.directory(m.id),dir);
         if(library)await ChatArchiveVault.verifySameDirectory(await ChatArchiveLibraryStore.directory(account),dir);
@@ -1237,7 +1237,7 @@ function startLegacyPanel() {
   function showManual(j) {
     manualJob = j;configurationObserveJob(j);
     if (!j||j.accountId!==libraryAccount()) {if(!state.listLoading)markBusy(!!j?.active);uiRefresh();return;}
-    if(j.active&&j.destination==='vault'&&j.accountId===state.scope?.accountId)refreshVaultStatus('manual_binding_readback').catch(e=>log('Could not read current Vault binding: '+e.message));
+    if(j.active&&!j.typedVault&&j.destination==='vault'&&j.accountId===state.scope?.accountId)refreshVaultStatus('manual_binding_readback').catch(e=>log('Could not read current Vault binding: '+e.message));
     const busy = !!j.active;
     if (state.busy !== busy && !state.listLoading) markBusy(busy);
     $('progress').classList.remove('hidden');
@@ -1250,8 +1250,11 @@ function startLegacyPanel() {
     U.paintManual(document,U.status.manual(j));
     $('cancel').classList.toggle('hidden', !busy);
     $('cancel').disabled = !!j.cancelRequested;
-    $('retryManual').classList.toggle('hidden', !['download_failed','delivery_uncertain','storage_error','error','typed_paused'].includes(j.status));
-    $('manualHint').textContent = unsaved
+    const retryAccess=j.typedVault&&['permission_required','waiting_for_tab','authorization_required'].includes(j.status);
+    $('retryManual').classList.toggle('hidden', !retryAccess&&!['download_failed','delivery_uncertain','storage_error','error','typed_paused'].includes(j.status));
+    $('manualHint').textContent = j.typedVault&&j.status==='permission_required'
+      ? 'Reconnect the original Vault v3 in Settings, then retry. The accepted folder stays pinned.'
+      : unsaved
       ? 'Selection processed; no browser file was saved. The job is closed and another export may start. Vault access was not changed.'
       : userCanceled
         ? 'You canceled the browser Save dialog. This does not affect Vault access. Use Retry delivery if you want the ZIP, or Stop export to discard the pending job.'
