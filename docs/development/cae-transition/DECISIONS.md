@@ -85,3 +85,9 @@ Treat inventory membership, identity, local availability, transfer and verified 
 Keep the display model separate from comparison keys. Configuration equality includes origin and a digest of allowed identity fields when available. This can create one new generation on first comparison with an older record lacking those fields. Earlier generations are immutable. This does not supply missing source bodies or full Skill definitions. Retain the indexed read path under R07.
 
 QA-0059 is the original A/B/C comparison through B2. Its third installation must remain unchanged. Review the returned observations before defining more field tests. Retain the existing #81 protocol and limits on attribution.
+
+## B.4 · 27 December 2026 · D03, D05 and D07 application
+
+QA-0059 supersedes the pending test state in the B3 note. B1 passed the six blocked repeats. C lost usable access after P1 on two systems. This blocks attributing a cause and accepting active monitoring or unattended operation. Scoped recovery work can proceed without changing prompts, panel closure or alarm ownership. [QA-0060](QA-0060.md) varies panel retention and records acceptance and completion separately.
+
+B4 preserves existing command surfaces. A reviewed mutation belongs to the verified provider, account, root and review context. Cleanup is single-use. Recovery of an exact generation requires confirmation. Retention review grants no deletion authority. The v2 barriers in R08 and legacy placement dependencies remain until their C replacements pass. Review the 34 assigned boundaries, three holds and residual field risks before C1. No .89, release, migration or removal is part of B4.

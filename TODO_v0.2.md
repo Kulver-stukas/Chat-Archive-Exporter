@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-27 December 2026 · B.3 · .88 baseline · QA-0059 and B4 · #71
+27 December 2026 · B.4 · .88 baseline · QA-0060 · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -17,12 +17,13 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 
 - [x] **B1 · #79 · code** Shared admission for Current and Chats at c37410c. Verify provider and storage substitutions, source and destination, gesture, selected IDs, snapshot binding, cancel and retry. Retain existing preview and worker lifetimes. See [evidence](docs/development/cae-transition/EVIDENCE.md).
 - [x] **B1 · QA-0058** Recorded 24 PASS, 0 FAIL and 14 BLOCKED across 38 rows. Nine matched PASS pairs. Native Vault parity remains open.
-- [ ] **#79 #26 · field** [QA-0059](docs/development/cae-transition/QA-0059.md) P1–P3 on one machine, then Q06–08 on B and the missing Q03/Q09 parts on A and B. Preserve refusal and independent ZIP. Do not change grants to make a test pass.
+- [x] **#79 #26 · QA-0059 intake** 15 PASS, 0 FAIL, 17 BLOCKED, 14 NOT TESTED. B passed all six Q06–Q08 repeats. [QA-0060](docs/development/cae-transition/QA-0060.md) covers the remaining work.
 - [x] **B2 · #53 #52 · code** Scoped conditional edits and Apply, common lifecycle routing, independent access facts and typed widget actions at 59ef84c. Retain R04/R05 and separate tracked checkpoints pending C2.
-- [ ] **B2 · #53 #52 #81 · field** QA-0059 M1–M7 on C. Compare failed cases with B. Check interleaving, widget scope, paused reconnect, signals, metadata, exclusions and cooldown. Qualify unattended access independently with S1–S6.
+- [ ] **B2 · #53 #52 #81** Repeat ordered P1–P3 on matched KEEP and AUTO arms, then active M1–M7 on C and D. Preserve independent ZIP and fail closed. Complete Q03/Q09 separately on A/B. S1–S6 remain independent.
 - [x] **B3 · #79 #47 #54 #78 · code** At f598608, separated writer construction and context planning, scoped catalog evidence, transfer and receipt checks, exact versions, configuration origin and batch status. Nine assignments in [evidence](docs/development/cae-transition/EVIDENCE.md).
-- [ ] **B3 · remaining evidence** Review QA-0059 on the original A/B/C builds before deciding which B3 field checks to add. Keep #54 recoverable source and Skill history, #78 late originals and cross-surface aliases, #47 native writer exclusion and #81 independent wake proof open.
-- [ ] **B4 · #47 #46** Move direct maintenance and recovery decisions behind scoped commands. Isolate diagnostics. Keep explicit confirmation and ordinary error recovery. Verify locale-independent control flow. Document inseparable v2 calls at their source when touched.
+- [ ] **B3 · remaining evidence** D F1–F2 for #54 recoverable source and Skill history, #78 late originals and aliases. Preserve partial results and exclusions.
+- [x] **B4 · #47 #46 #26 #79 · code** Six groups at 3d4f8cb. Scoped review, local lifecycle, journal policy, exact recovery, diagnostic projection and shared command dispatch.
+- [ ] **B4 · field** D T1, R1–R3, D1, U1. Review all 34 B assignments and three HOLD rows before C1.
 - [ ] For each substitution record old test, replacement test, actual result and residual gap. Keep .88 behavior usable until C. No feature additions in B.
 
 ## C · Ordinary commands and one CSD/v3 runtime

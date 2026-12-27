@@ -2,6 +2,41 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## B.4 · Maintenance, recovery and diagnostics · 27 December 2026
+
+Runtime 3d4f8cb725e2f1e7f5d621b9d07dc9de08291e37 includes 1f20c5d on c60549a. [Reviewed changes](../../../tests/fixtures/v0.2.2-b4-runtime.json) cover 13 runtime files. Same .88 manifest and grants. No new storage mode, automatic repair, provider deletion or v2 retirement. See [QA-0060](QA-0060.md) for live checks.
+
+### QA-0059 · returned evidence
+
+Source set is the final report, 46 unique case/build/provider rows and 25 events, including the C repeat. A is 79b98a6, B is c37410c, C is 59ef84c. There is no B3 or B4 field result in this set. R sizes may be totals, so derive additional writes from event deltas and verification. Record unknowns separately.
+
+| Build | PASS | FAIL | BLOCKED | NOT TESTED |
+|---|---:|---:|---:|---:|
+| A | 2 | 0 | 2 | 6 |
+| B | 10 | 0 | 0 | 6 |
+| C | 3 | 0 | 15 | 2 |
+| Total | 15 | 0 | 17 | 14 |
+
+- The six B repeats Q06–Q08 pass on both providers. Q07 mixed ZIP sizes are 3992 and 4661 bytes, with a separate Claude ZIP of 2381 bytes. The result rules out a universal B1 failure. A and B show ChatGPT access in a new panel on .113. The B P2 event at 21:40:40 UTC precedes the full P1 save at 21:47:20. The early P1 events record badges. The log does not establish a matched post-write sequence in all controls.
+- C saved ChatGPT on .112 (9204 bytes, 13 files, one Markdown) and .113 (63080 bytes, 37 files, nine Markdown). A matching size and file count alone cannot establish byte identity. P2 requested confirmation on both. On .112 a side panel and a manual alarm were reported. On .113 the panel target disappeared, the worker was active and no alarm was observed. An inactive Claude context on A and C also refused safely. X remained empty. No evidence establishes a deleted binding or an offscreen lifetime.
+- Code comparison B1 to B2 leaves the accepted-export close condition unchanged. In ui/state.js, acceptedExport depends on surface, keepOpen and autoClose. panel.js calls it on acceptance. Opening settings in ui/navigation.js can independently close the panel. A local prompt in vaultPresentation is insufficient to infer durable handle loss. Startup timing, permission lifetime and document changes remain possible. #81 requires ordered observations on matched KEEP and AUTO arms. Keep the access guard unchanged.
+- M7 passes for both providers in the observed inactive state. M2 shows mount and removal only. M1–M6 remain blocked for both, plus Claude P1–P2 on A/C and ChatGPT P2 on C. All six P3 and eight A/B Q03/Q09 rows are untested. QA-0058 remains a separate record. No active or unattended acceptance follows from this result.
+
+### Substitutions and residual work
+
+| Register and earlier control | B4 boundary and exercised result | Open proof and owner |
+|---|---|---|
+| TR-01 · v029-trash-queue | ChatGPT validates fresh inventory, selection, registration and exact response ID before guarded local move. Deleted and unavailable yield different evidence. Claude checks active and archived coverage at review and submission. Partial project coverage stays separate. Duplicate or superseded selections fail. Reconciliation UI and workspace-snapshot tests pass. | #47 T1. Preserve cancelled move and restore, separate local purge. Keep v2 records until typed lifecycle replay in C3. |
+| MT-01 · vault-maintenance-guard | CAEVaultAccess.maintenance accepts a writer, scope and epoch. Both UIs use it for claims and receipts. ChatGPT also submits plan, repair and lock cleanup. Recheck the stored root and consume a review before awaiting mutation. b4-maintenance exercises both writer substitutes, concurrent retry, root replacement and unlock on error. | #47 R1. Native cross-window replacement, writer exclusion and recovery. Keep R08 because the physical locks, registrations and packed receipts share the current writer. |
+| MT-02 · rev128-service-journal | The UI consumes enable confirmation. Dispatch restricts the action and rejects unconfirmed enable. The journal keeps its existing policy and scheduler. Writer cleanup checks the binding inside the lock. Receipt reconciliation runs under guard and rechecks each page. | #47 R2. Interrupt real writes and verify exactly one reconciliation after restart. Replace the receipt format with its reader in C3. |
+| MT-03 · replica-directory | Inventory, replica checks and retention review return deletionAuthorized=false. Exact restore needs a confirmed file and privileged worker admission. working-vault84 verifies both providers, denied and repeated restore, byte recovery and the reopened revision. | #26 R3. Real cold restart, wrong backup and conflicting physical replicas. Keep v3 inspection distinct from destructive commands. |
+| DG-01 · provider-diagnostics | Privileged writer tracing requires both settings. Developer controls reject hidden clicks. Recheck mode around detailed collection and project structural events again at download. Ordinary support remains aggregate. Redaction and opt-in tests pass. Technical job files and content ZIPs can still carry private data. | #46 #47 D1. Check mixed contexts, wording and delivery errors with Developer mode off. Never share raw diagnostic exports. |
+| V3-01 · working-vault84 | ui/tools-service.js keeps one dispatcher per host. Current, Chats, Library, Configuration, Vault settings, Sync and Activity mirror registered actions. The first guard incorrectly rejected the two readable formats. working-panel84 now checks distinct md and html registrations and repeat attachment. | #79 U1. Compare ordinary and mirrored clicks in real surfaces. Replace placements with ordinary commands individually in C1–C3. |
+
+### Reproduction
+
+Local rerun with Node 24.24.0 and four concurrent processes passed all 254 suites, zero failures and zero timeouts. Run the Node suites sequentially with python3 tools/run_regression.py --timeout 240. Build both packages with tools/package_extension.py and tools/package_store.py. Pass both paths to tools/verify_package.py and repeat with --smoke in Chromium. The package probe rejects a replaced root and approval replay and removes a synthetic private field. The initial reconciliation fixture omitted the extracted command and now uses the real module. Initial browser and Node failures in the readable dispatcher prompted the format correction above. See the handoff for run IDs, final counts and checksums. Mock, OPFS and package checks do not qualify Chrome temporary grants, live providers or idle wake.
+
 ## B.3 · Provider observations and storage · 27 December 2026
 
 Runtime f598608cb9c733ae30c00c201f7c1435b2f61983 on 2989525. The [reviewed runtime delta](../../../tests/fixtures/v0.2.2-b3-runtime.json) covers 18 files. No manifest, permission, provider list, lock format or UI feature change. The [QA-0059 protocol](QA-0059.md) and the original three field builds remain unchanged. No field evidence for B3 is claimed.
