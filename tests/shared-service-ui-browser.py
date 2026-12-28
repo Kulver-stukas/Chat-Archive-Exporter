@@ -13,7 +13,9 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CAE_CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  layouts={}
  for provider in ('chatgpt','claude'):
-  for surface in ('popup','panel','options'):
+  for variant in ('popup','panel','options','isolated'):
+   isolated=variant=='isolated'
+   surface='panel' if isolated else variant
    width=370 if surface=='popup' else 320 if surface=='panel' else 620
    page=b.new_page(viewport={'width':width,'height':900},color_scheme='dark');page.set_default_timeout(8000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    raw=(root/(surface+'.html')).read_text();scripts=re.findall(r'<script\s+src="([^"]+)"',raw)
@@ -65,9 +67,56 @@ with sync_playwright() as p:
       return send(m);
      };
     }""")
+   if isolated:
+    page.evaluate("""provider=>{
+     if(provider==='chatgpt'){
+      ChatArchiveVault.restoreWorkspaceDirectory=ChatArchiveVault.restoreDirectory=async()=>null;
+     }else{
+      const original=CAEProviderStorageProfiles.claude;
+      CAEProviderStorageProfiles.claude={...original,writer:()=>({...original.writer(),restoreWorkspaceDirectory:async()=>null,restoreDirectory:async()=>null})};
+     }
+     window.serviceCalls=[];
+     const send=chrome.runtime.sendMessage;
+     chrome.runtime.sendMessage=async m=>{
+      if(m.type!=='CAE_WORKING_VAULT'||m.options.passive)return send(m);
+      const o=m.options;
+      if(o.rootId!=='root'||o.provider!==provider)throw Error('bad service binding');
+      serviceCalls.push(o.action);
+      if(o.action==='catalogFiles')return {ok:true,result:{rows:[{key:'first',name:'One',library:true}],token:'t',eligible:1,excluded:0}};
+      if(o.action==='workspaceReview')return {ok:true,result:{rows:[{key:'saved',kind:'chat',name:'One',trashed:false}],token:'t',chats:1,files:0,trashed:0}};
+      if(o.action==='viewConfig')return {ok:true,result:{saved:'now',sections:[{title:'Settings',body:'<b>Text</b>'}]}};
+      throw Error('Unexpected service command');
+     };
+    }""",provider)
    page.add_script_tag(content=(root/'panel.js').read_text())
    try:page.wait_for_function("document.querySelector('#scope').textContent.includes('"+('Test workspace' if provider=='chatgpt' else 'Fixture User')+"')")
    except Exception as exc:raise AssertionError((provider,surface,page.locator('#scope').inner_text(),errors)) from exc
+   if isolated:
+    page.wait_for_function("document.body.dataset.workspaceServices==='v3' && !document.querySelector('[data-v3-action=trashReview]').disabled")
+    def service(action):
+     button=page.locator('[data-v3-action='+action+']')
+     button.click()
+    page.locator('#modeLibrary').click()
+    service('catalogFiles')
+    page.locator('[data-catalog-choice]').wait_for()
+    assert page.locator('#libraryArchive').is_hidden()
+    page.locator('#modeConfiguration').click()
+    service('viewConfig')
+    page.locator('[data-config-section] summary').click()
+    assert page.locator('[data-config-section] pre').inner_text()=='<b>Text</b>'
+    assert page.locator('#configurationReload').is_hidden()
+    page.locator('#openTools').click()
+    service('workspaceReview')
+    page.locator('#openTrash').click()
+    service('trashReview')
+    page.locator('[data-local-choice=move]').check()
+    service('trashMove')
+    page.locator('#vaultActionConfirm[open] [value=cancel]').click()
+    assert page.locator('#deleteTrashSelected').is_hidden()
+    assert page.evaluate("serviceCalls.join(',')==='catalogFiles,viewConfig,workspaceReview,workspaceReview'"),page.evaluate("serviceCalls")
+    assert not errors,errors
+    page.close();print('PASS',provider,'v3-only Library, Configuration, Tools and local Trash cancellation',flush=True)
+    continue
    if surface=="options":assert page.evaluate("document.body.dataset.uiView")=="settings",provider
    if page.evaluate("document.body.dataset.uiView")!='settings':page.locator('#openSettings').click()
    page.wait_for_function("document.body.dataset.uiView==='settings' && document.querySelector('.version').textContent.length>0")

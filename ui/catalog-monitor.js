@@ -8,7 +8,7 @@
   const wanted=()=>state?.enabled===true||state?.enableAfter===true;const dirty=()=>draft!==null&&draft!==wanted();
   const same=c=>{const n=context();return n.epoch===c.epoch&&n.scope?.accountId===c.scope?.accountId&&n.tab?.id===c.tab?.id&&n.dir===c.dir;};
   const enabled=(id,v)=>{if($(id))$(id).disabled=!v;};
-  async function call(action,c,extra={}){if(!c.scope||!same(c))throw Error('Workspace changed.');const r=await chrome.runtime.sendMessage(root.CAEUIState.archiveRequest('library',action,{provider:descriptor.id,account:c.scope.accountId,tabId:c.tab.id,...extra}));if(!same(c))throw Error('Workspace changed.');if(!r?.ok||typeof r.result?.enabled!=='boolean')throw Error(r?.error||'Library status unavailable.');return r.result;}
+  async function call(action,c,extra={}){if(!c.scope||!same(c))throw Error('Workspace changed.');const r=await chrome.runtime.sendMessage(root.CAEUIState.archiveRequest('library',action,{provider:descriptor.id,account:c.scope.accountId,tabId:c.tab?.id,...(!c.vault?.dir&&!c.dir&&action!=='start'?{catalogV3:true}:{}),...extra}));if(!same(c))throw Error('Workspace changed.');if(!r?.ok||typeof r.result?.enabled!=='boolean')throw Error(r?.error||'Library status unavailable.');return r.result;}
   function controls(){const c=context(),bound=!!c.scope&&!!c.v3Root,model=root.CAEUIState.status.library(state,{known});
    if(!c.externalJobView&&$('libraryJobStatus'))$('libraryJobStatus').textContent=root.CAEUIState.status.librarySummary(model);
    if(!c.externalJobView&&$('libraryWarnings')){$('libraryWarnings').textContent=root.CAEUIState.status.logLines(model.logs,40).join('\n');$('libraryWarnings').classList.toggle('hidden',!model.logs.length);}

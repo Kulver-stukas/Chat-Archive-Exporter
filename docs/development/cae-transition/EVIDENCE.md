@@ -2,6 +2,12 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## QA-0067 · S-88 · 29 December 2026
+
+Nine cases and 19 events, E01–E19. 6 PASS, 0 FAIL, 1 BLOCKED, 2 NOT TESTED. Structural audit passed. Edge 159.0.4402.78 completed S01, S02, S03 and S00. At 44 s of disk observation with an extension page open, two selected originals produced two verified placements and two blobs. The other 47 records were filtered. No B or unexpected bytes were reported. S04 and S05 were skipped because a persistent grant was not established. Initialization showed no browser permission chooser. This does not establish the grant lifetime.
+
+Chrome 159.0.8154.112 completed C01 and C00 with partial catalog coverage. C02 E16 confirmed a single Apply from catalog to chat. E17 confirmed Pause, zero alarms and a visible Resume button. No Resume transition was observed before shutdown. Keep C02 BLOCKED and follow up in U02. Both stands ended with no active subscriptions, no alarms and zero reserve delta.
+
 ## QA-0066B · R-88 · Edge · 28 December 2026
 
 Four rows, E01–E10. 2 PASS, 0 FAIL, 2 BLOCKED, 0 NOT TESTED. R01 confirms the Q01 correction with two of 49 records. Cancel left zero blobs. A second preview and confirmation enabled the saved list of two. R00 confirmed shutdown without further approval and zero alarms on reopening. The structural audit passed.

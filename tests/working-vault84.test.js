@@ -83,6 +83,26 @@ const {fixture,store}=require('./c1-queue-fixture');
   assert.equal((await run('liveConfig')).state,'unchanged');
   assert.equal((await run('collectionConfig')).configuration,1);
   assert(out.children.has('main.html'));
+  store.workingFolders=async()=>({dir,rootId:ctx.rootId});
+  const savedTransport=global.ChatArchiveJobTransport.forProvider;
+  global.ChatArchiveJobTransport.forProvider=()=>assert.fail('Local services contacted provider');
+  const scan=()=>run('workspaceReview');
+  const row=await scan();assert.equal(row.chats,1);
+  const change={intent:'move',token:row.token,keys:[row.rows[0].key],confirmed:true};
+  try{
+   assert.deepEqual((await run('viewConfig')).sections,snapshotConfig.sections);
+   await assert.rejects(run('trashChange',{...change,rootId:'foreign'}));
+   await assert.rejects(run('trashChange',{...change,keys:['no-such-key']}));
+   await assert.rejects(run('trashChange',{...change,intent:'purge'}));
+   assert.equal((await run('trashChange',change)).state,'moved');
+   await assert.rejects(run('trashChange',change));
+   assert.equal((await scan()).trashed,1);
+  }finally{global.ChatArchiveJobTransport.forProvider=savedTransport;}
+  assert.equal((await run('collectionConfig')).chats,0);
+  assert.equal((await run('trashChange',{...change,intent:'restore',token:(await scan()).token})).state,'restored');
+  assert.equal((await run('collectionConfig')).chats,1);
+  store.workingFolders=folders;
+  console.log('PASS',provider,'local configuration, reversible v3 Trash, collection filtering, no network');
   const before=(await run('inspect')).revision;
   for(const action of ['inventory','replicaReview'])assert.equal((await run(action)).deletionAuthorized,false);
   await chrome.storage.local.set({'cae.tools.developerMode.v1':true});

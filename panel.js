@@ -54,7 +54,7 @@ function startLegacyPanel() {
     if(view==='trash')readTrash(true).catch(fail);
     if(view==='migration'||view==='configuration')document.querySelector('main')?.scrollTo(0,0);
     if(view==='configuration'){if(configurationLive()&&state.directory)requestConfigurationReload();else configurationControls();}
-    if(view==='tools'||view==='migration')refreshOnboarding(state.directory,state.scope?.accountId,true).catch(fail);
+    if((view==='tools'&&state.directory)||view==='migration')refreshOnboarding(state.directory,state.scope?.accountId,true).catch(fail);
     if(view==='activity'||view==='tools'||view==='settings'||view==='migration'){
       refreshManual().catch(fail);refreshSync().catch(fail);refreshLibraryState(true).catch(fail);refreshSharedActivity(true).catch(()=>{});
     }
@@ -937,6 +937,7 @@ function startLegacyPanel() {
     refreshButtons();refreshLibraryControls();uiRefresh();
   }
   async function refreshLibraryState(includeCatalog=false,updateAPI=false){
+    if(!state.directory&&state.scope?.accountId)return catalogMonitor?.refresh();
     const account=libraryAccount();if(!account)return;
     if(state.libraryRefresh){await state.libraryRefresh;if(includeCatalog)return refreshLibraryState(true,updateAPI);return;}
     const revision=catalogMonitor?.revision();
@@ -1397,6 +1398,7 @@ function startLegacyPanel() {
     return loadConfiguration(false).catch(fail);
   }
   async function loadConfiguration(offline=false,projectId=null){
+    if(!state.directory&&configurationLive())return;
     if(configurationLoading)return;
     const scope=offline?state.lastVerifiedWorkspace:configurationLive()?state.scope:null;
     if(!scope?.accountId){
@@ -2199,7 +2201,7 @@ function startLegacyPanel() {
     beforeMutation:async b=>maintenanceCheck(b),
     command:(action,b,extra)=>syncCommand('CAE_ARCHIVE_JOB',{kind:'trash',action,options:{provider:legacyDescriptor.id,account:b.account,tabId:b.tabId,...extra}}),
     notice:()=>renderStatusNotice(),status,fail});
-  function readTrash(force=false){return trashController?.read(force)||Promise.resolve();}
+  function readTrash(force=false){return state.directory?trashController?.read(force)||Promise.resolve():Promise.resolve();}
   globalThis.chrome?.storage?.onChanged?.addListener((changes,area)=>{
     if(area==='local'&&globalThis.CAEUIDiagnosticExport?.trashCommitted(changes,'chatgpt',state.scope?.accountId)){
       refreshChatAfterCommit().catch(()=>{});readTrash(true).catch(()=>{});
@@ -2494,7 +2496,7 @@ function startLegacyPanel() {
       state.sync=v;state.syncLoaded=!!v;state.syncAccountId=v?syncWorkspace()?.accountId:null;
       uiRefresh();if(uiView==='export'&&state.mode==='all')renderChats();
     },
-    onFiles:v=>{if(v&&libraryAccount())applyLibraryState({...state.libraryJob,...v},libraryAccount());},
+    onFiles:v=>{if(v&&libraryAccount())applyLibraryState(state.directory?{...state.libraryJob,...v}:v,libraryAccount());},
     committed:monitoringCommitted
   }));
   refreshManual().catch(e=>log('Manual export controller unavailable: '+e.message));

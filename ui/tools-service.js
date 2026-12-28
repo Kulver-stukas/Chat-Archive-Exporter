@@ -161,7 +161,67 @@
    catalogView.append(legend,search,summary,list,more);catalogView.hidden=false;
    catalogReview={token,selected,rows};page();
   }
-  function reset(){clearCatalog();resetFiles();snapshot=null;choices.replaceChildren();choices.hidden=true;}
+  const localList=document.createElement('fieldset'),configView=document.createElement('div');
+  localList.hidden=configView.hidden=true;
+  let selection=null;
+  function clearLocal(){
+   selection=null;localList.replaceChildren();localList.hidden=true;
+  }
+  function clearConfig(){
+   configView.replaceChildren();configView.hidden=true;
+  }
+  function showConfig(result){
+   clearConfig();
+   const close=document.createElement('button');
+   close.type='button';close.textContent='Close saved preview';close.addEventListener('click',clearConfig);
+   const md=document.createElement('button');
+   md.type='button';md.textContent='Download verified Markdown';
+   md.addEventListener('click',async()=>{
+    if(configView.hidden||!updateAvailability.ready())return;
+    const block=text=>text.split(/\r?\n/).map(x=>'    '+x).join('\n');
+    const text=['# Partial configuration',block(result.saved),...result.sections.map(s=>block(s.title+'\n\n'+s.body))].join('\n\n');
+    try{
+     const receipt=await downloadBlob(new Blob([text],{type:'text/markdown;charset=utf-8'}),'cae-v3-configuration.md');
+     report(downloadStatus(receipt,'Verified configuration'));
+    }catch{report('Could not download the saved configuration.');}
+   });
+   configView.append(md,close);
+   for(const section of result.sections){
+    const details=document.createElement('details'),title=document.createElement('summary'),text=document.createElement('pre');
+    details.dataset.configSection='true';title.textContent=section.title;text.textContent=section.body;text.className='configuration-text';
+    details.append(title,text);configView.append(details);
+   }
+   configView.hidden=false;
+  }
+  function showLocal({rows,token}){
+   clearLocal();
+   const legend=document.createElement('legend'),search=document.createElement('input');
+   const list=document.createElement('div'),more=document.createElement('button');
+   search.type='search';search.placeholder='Filter by saved name';search.setAttribute('aria-label',search.placeholder);
+   more.type='button';more.textContent='Show more';
+   const selected=new Set();selection={selected,token,rows};
+   let filtered=rows,cursor=0;
+   const describe=()=>{legend.textContent=selected.size+' selected · '+filtered.length+' matches · filter clears selection';};
+   function page(){
+    const end=Math.min(cursor+50,filtered.length);
+    for(;cursor<end;cursor++){
+     const item=filtered[cursor],box=document.createElement('input'),label=document.createElement('label');
+     box.type='checkbox';box.dataset.localChoice=item.trashed?'restore':'move';
+     box.addEventListener('change',()=>{if(box.checked)selected.add(item.key);else selected.delete(item.key);describe();});
+     const text=document.createElement('span');
+     text.textContent=' '+(item.trashed?'Trash':'Saved')+' · '+item.kind+' · '+item.name;
+     label.append(box,text);list.append(label);
+    }
+    more.hidden=cursor>=filtered.length;describe();
+   }
+   search.addEventListener('input',()=>{
+    selected.clear();cursor=0;list.replaceChildren();
+    filtered=rows.filter(x=>x.name.toLowerCase().includes(search.value.toLowerCase()));page();
+   });
+   more.addEventListener('click',page);
+   localList.append(legend,search,list,more);localList.hidden=false;page();
+  }
+  function reset(){clearConfig();clearLocal();clearCatalog();resetFiles();snapshot=null;choices.replaceChildren();choices.hidden=true;}
   reset();
   const same=(a,b)=>a?.verified&&b?.verified&&a.tabId===b.tabId&&a.accountId===b.accountId&&a.epoch===b.epoch;
   // Each command has one owner. The file submit button travels with its review.
@@ -170,9 +230,10 @@
    currentSection:['reviewUploads'],
    allSection:['reviewSelected'],
    librarySection:['saveCatalog','inspectCatalog','catalogFiles','catalogFetch','catalogExclude','catalogInclude','catalogLimit','catalogAll','inspect','versions','append'],
-   configurationSection:['liveConfig','savedConfig','configHistory','collection','collectionConfig','changeOutput'],
+   configurationSection:['liveConfig','viewConfig','savedConfig','configHistory','collection','collectionConfig','changeOutput'],
    manualActivity:['batchStatus'],
-   toolsConnection:['reviewClaim','clearClaim','inventory','replicaReview']
+   trashSection:['trashReview','trashMove','trashRestore'],
+   toolsConnection:['workspaceReview','reviewClaim','clearClaim','inventory','replicaReview']
   };
   const standard=new Set([...Object.values(groups).flat(),'uploads','save','selected']),messages=new Map(),handlers=new Map();
   let owner='vaultSettings';
@@ -250,6 +311,21 @@
      const fresh=['initialize','open','reconnect'].includes(action);
      if(!fresh&&!same(binding?.context,c))throw Error('Open the v3 folder in Settings first.');
      let dir=binding?.dir,file,placement,saved,destination,checkChoices;
+     const changing=action==='trashMove'||action==='trashRestore';
+     if(action==='viewConfig'||action==='liveConfig')clearConfig();
+     if(action==='trashReview'||fresh)clearLocal();
+     if(fresh)clearConfig();
+     if(changing){
+      const review=selection,keys=review?[...review.selected]:[],move=action==='trashMove';
+      if(!keys.length||keys.length>20||review.rows.some(x=>review.selected.has(x.key)&&x.trashed===move))
+       throw Error('Select 1–20 saved items to move or 1–20 Trash items to restore.');
+      if(!await ask((move?'Move ':'Restore ')+keys.length+' local items in '+dir.name+'? Only local visibility changes. No provider changes or byte deletion.')){report('Cancelled.');return;}
+      checkChoices=()=>{
+       if(review!==selection||keys.length!==review.selected.size||keys.some(k=>!review.selected.has(k)))
+        throw Error('Local selection changed. Review again.');
+      };
+      placement={token:review.token,keys,confirmed:true,intent:move?'move':'restore'};
+     }
      if(action==='changeOutput'){
       await access.verify(c.accountId,binding);
       await remember({dir,rootId:binding.rootId});binding.collection=null;
@@ -328,6 +404,7 @@
       if(!await ask('Remove one reviewed empty claim from this installation in '+dir.name+'? Confirm that all writers on every device and profile have stopped. Do not proceed if unsure.'))return;
       placement={token,confirmed:true};
      }
+     if(action==='savedConfig')placement={localOnly:true};
      if(action==='savedConfig'&&!await ask('Download the last verified partial configuration from '+dir.name+'? It can contain private instructions.'))return;
      if(action==='liveConfig'&&!await ask('Read current settings and project instructions from this provider and save a partial snapshot to '+dir.name+'?')){report('Cancelled.');return;}
      if(action==='previewRebuild'){
@@ -414,7 +491,7 @@
      report(label+' · Working…');
      const batch=action==='versions',operationId=crypto.randomUUID();
      const request=chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{
-      provider,account:c.accountId,tabId:c.tabId,action:action==='reconnect'?'open':action,handle,file,
+      provider,account:c.accountId,tabId:c.tabId,action:action==='reconnect'?'open':changing?'trashChange':action==='trashReview'?'workspaceReview':action,handle,file,
       rootId:fresh?saved?.rootId:binding?.rootId,operationId,...placement}});
      let response;
      if(!batch){
@@ -441,8 +518,18 @@
       finally{alive=false;clearInterval(timer);}
      }
      if(!same(c,context())){binding=null;reset();throw Error('Workspace changed. Check the original folder.');}
-     if(!response?.ok)throw Error(response?.error||'Working Vault unavailable.');
+     if(!response?.ok){if(changing)clearLocal();throw Error(response?.error||'Working Vault unavailable.');}
      const r=response.result;
+     if(action==='workspaceReview'||action==='trashReview'){
+      if(action==='trashReview')showLocal(r);
+      report('Vault v3 · '+r.chats+' saved chats · '+r.files+' current catalog originals · '+r.trashed+' in local Trash');return;
+     }
+     if(changing){
+      clearCatalog();clearLocal();report('Local items '+r.state+' · '+r.count+'. Review again to refresh the list.');return;
+     }
+     if(action==='viewConfig'){
+      showConfig(r);report('Verified partial configuration · '+r.sections.length+' sections · '+r.saved);return;
+     }
      if(reviewing){
       showFiles(section,r.groups,action==='reviewUploads');
       report('Choose files below. Current file choices and chat restrictions apply. No originals fetched.');return;
@@ -535,7 +622,12 @@
    if(handlers.has(key))throw Error('Duplicate Working Vault command.');
    handlers.set(key,invoke);button?.addEventListener('click',invoke);
   }
-  control('catalogFiles','Review catalog originals','Show files from the saved v3 inventory. Selection is separate from legacy Library.');
+  control('viewConfig','View saved configuration','Read verified v3 sections locally. May contain private instructions.');
+  control('workspaceReview','Check saved workspace','Count saved chats, current original placements and local Trash. Does not scan the provider.');
+  control('trashReview','Review saved items and Trash','Read the saved v3 workspace. No provider requests.');
+  control('trashMove','Move selected to local Trash','Hide selected items locally without deleting their bytes.');
+  control('trashRestore','Restore selected locally','Make saved items visible again in this v3 workspace.');
+  control('catalogFiles','Review catalog originals','Show files from the saved v3 inventory. Filter by file or project. No original downloads until confirmed.');
   control('catalogFetch','Fetch checked catalog originals','Verify and save up to 10 selected files. Existing verified links are skipped.');
   control('catalogLimit','Limit background to checked files','Save only these eligible files for scheduled downloads. New files remain metadata only.');
   control('catalogAll','Reset background scope to all eligible','Restore existing and future files. Exclusions remain.');
@@ -675,7 +767,7 @@
     const title=document.createElement('h3'),hint=document.createElement('p');
     title.textContent='Vault v3';
     hint.className='hint';
-    hint.textContent='Current and Chats save complete paths and eligible user uploads here. Files follow Current choices and exclusions. Legacy services still use a separate v2 folder.';
+    hint.textContent='Current, Chats, Library, Configuration, Tools and local Trash share this folder. Older archives stay separate.';
     area.append(title,hint);
    }
    message.className='hint';message.style.overflowWrap='anywhere';message.setAttribute('role','status');
@@ -687,7 +779,17 @@
     button.dataset.uploadSection=section;button.dataset.v3Action=action;
     area.append(button);
     if(action==='catalogFiles')area.append(catalogView);
+    if(action==='viewConfig')area.append(configView);
+    if(action==='trashReview'){
+     const note=document.createElement('p');note.className='hint';
+     note.textContent='Vault v3 · Moved chats are omitted from new collections. Moved catalog files are blocked for retrieval. This retains all revisions, shared bytes and earlier exports. Chat monitoring and uploads are independent.';
+     area.append(note,localList);
+    }
     if(action==='reviewUploads'||action==='reviewSelected')area.append(filePanel(section));
+   }
+   if(['librarySection','configurationSection','toolsConnection','trashSection'].includes(section)){
+    const hint=document.createElement('p');hint.dataset.serviceHint='true';hint.className='hint';hint.hidden=true;
+    hint.textContent='Connect Vault v3 in Settings to use saved workspace data.';area.append(hint);
    }
    area.append(message);host.append(area);
   }
@@ -698,7 +800,16 @@
    if(attempted&&!same(attempted,c)){generation++;attempted=null;accessLabel('');}
    if(binding&&!same(binding.context,c))accessLabel('');
    const ready=binding&&same(binding.context,c);
-   catalogView.disabled=busy;
+   const isolated=c?.verified&&c.vaultBound===false;
+   document.body.dataset.workspaceServices=isolated?'v3':'compatible';
+   localList.disabled=catalogView.disabled=busy;
+   if(!ready){clearLocal();clearConfig();}
+   for(const [section,message] of messages){
+    if(['librarySection','configurationSection','toolsConnection','trashSection'].includes(section)){
+     const hint=message.parentElement?.querySelector?.('[data-service-hint]');
+     if(hint)hint.hidden=!!ready||!isolated;
+    }
+   }
    if(!ready&&catalogReview)clearCatalog();
    if(binding&&!ready&&!busy){owner='vaultSettings';binding=null;reset();line.textContent='Workspace changed. Open the corresponding v3 folder.';}
    for(const b of buttons){

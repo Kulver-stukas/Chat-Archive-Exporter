@@ -18,6 +18,8 @@ for(const provider of ['chatgpt','claude']){
   showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id,kind:"directory",queryPermission:async()=>"granted"};},
   chrome:{runtime:{sendMessage:async({options:o})=>{
    requests.push({...o,folder:handles.get(o.file)?.name});
+   if(o.action==='workspaceReview')return {ok:true,result:{token:'local',rows:[{key:'key',kind:'chat',name:'Example',trashed:false}],chats:1,files:0,trashed:0}};
+   if(o.action==='viewConfig')return {ok:true,result:{saved:'today',sections:[{title:'Style',body:'<b>text</b>'}]}};
    if(o.action==='catalogFiles')return {ok:true,result:{token:'catalog',rows:[{key:'proof',name:'file',project:'P',projects:1,library:true}]}};
    if(o.action==='accessProbe')return {ok:true,result:{worker:'prompt',stored:'granted',same:true}};
    if(o.action==='reviewSelected')return {ok:true,result:{groups:[{chatId:'fixture-chat',token:'proof',files:[
@@ -73,6 +75,14 @@ for(const provider of ['chatgpt','claude']){
  check.checked=true;check.change();allow=false;await trigger('catalogFetch');assert.equal(requests.length,prior);
  allow=true;await trigger('catalogFetch');assert.equal(requests.at(-1).token,'catalog');
  assert.deepEqual(Array.from(requests.at(-1).keys),['proof']);
+ await trigger('viewConfig');assert(nodes.some(e=>e.tag==='pre'&&e.textContent==='<b>text</b>'));
+ await trigger('trashReview');const local=nodes.find(e=>e.dataset.localChoice==='move');
+ local.checked=true;local.change();const start=requests.length;
+ await trigger('trashRestore');assert.equal(requests.length,start);
+ allow=false;await trigger('trashMove');assert.equal(requests.length,start);
+ allow=true;await trigger('trashMove');assert.equal(requests.at(-1).action,'trashChange');
+ assert.equal(requests.at(-1).token,'local');assert.equal(requests.at(-1).intent,'move');
+ await trigger('trashMove');assert.equal(requests.length,start+1);
  await trigger('liveConfig');assert.equal(requests.at(-1).action,'liveConfig');
  assert(!nodes.some(x=>['monitorStart','monitorPause','monitorStatus'].includes(x.dataset.workingVault)));
  document.body.dataset.developerMode='on';
@@ -90,7 +100,8 @@ for(const provider of ['chatgpt','claude']){
  for(const o of requests.slice(-3)){assert.equal(o.folder,'cae-v2-source');assert.equal(o.token,'preview');assert.equal(o.cursor,0);}
  assert.equal(pickers.filter(x=>x==='cae-v2-source').length,1);
  c.epoch++;update();assert(nodes.find(e=>e.dataset.workingVault==='resetPass').disabled);
- assert.equal(nodes.filter(e=>e.tag==='details').length,0);
+ assert.equal(nodes.filter(e=>e.tag==='details'&&!e.dataset.configSection).length,0);
+ assert.equal(nodes.filter(e=>e.dataset.configSection).length,1);
  for(const action of ['initialize','open','reconnect','accessProbe','forget']){
   const controls=nodes.filter(e=>e.dataset.v3Action===action);
   assert.equal(controls.length,1);assert.equal(controls[0].dataset.uploadSection,'vaultSettings');

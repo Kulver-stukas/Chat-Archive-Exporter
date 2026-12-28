@@ -1,0 +1,42 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/archive-jobs.js": {
+      "s88": "0eef6cd2201f1579a34b086f31ac13ae99e68e8de70ac8667173bfd38fcc8ee4",
+      "candidate": "6f77b9a28a0bc91b4e0541786c5158756f6c442b3997b3a8456a3f13f83be09d"
+    },
+    "lib/vault-v3-runtime.js": {
+      "s88": "03e884c8ca0f3b3b019ee4d89f818b06e67da4a5e99a0bb3d815ba08ce65e4d2",
+      "candidate": "4b9e2f28be033f6e9bcbb77c993a36da558768953924acda5388735f239d8577"
+    },
+    "lib/working-vault.js": {
+      "s88": "b71c793eaf74ac3a7ff246a63f9dcf58c02089984d89c9d34b9b8d735a6df5fc",
+      "candidate": "4bccf56bea14cb50e97c369e046d85ed6aefd8c63c301cbd6ffd88f2dae96fe7"
+    },
+    "panel.js": {
+      "s88": "225777c0790ebe50c0fc4221c0c6e99e58a414d05d1aab40d27b8f828aece625",
+      "candidate": "8281738ce3b4abf34c00e6aabf8a984acb109dded40edc51d80e62bf9f290af8"
+    },
+    "styles.css": {
+      "s88": "4e70aff8318973613c9428e848f5d71096dccb94bd51df947556c74ea7c687c7",
+      "candidate": "fe7db2706da1681ca0abd9a496603c974ec3f6fe1413e307a35b3f49eb03dcc4"
+    },
+    "ui/catalog-monitor.js": {
+      "s88": "1f709167a3394fac9d1f30c6f44843348d457c700673aa7631889f72327cb0d0",
+      "candidate": "2869fa22b1a2ce6c4660a43e0771be2d41b2b457e37d448f8ebb8abc8dd8b3fc"
+    },
+    "ui/provider-shell.js": {
+      "s88": "e43262dab940f238fb844dc8ec31d825fe023d21b0f9a099f4420e3c557ff518",
+      "candidate": "68f860bcc7e1feccc96fb1805ececcea9321be641c2b7a89b4ec0a80c00ffdcd"
+    },
+    "ui/tools-service.js": {
+      "s88": "a65110e35a07219e647d7dbb3d32b94a68f6221157f3466b4abf1024ab39e7fc",
+      "candidate": "e19ec7347625aa8015ca75f44343a4e4b32fd88abbb82e46ba31e1b9d8ea0811"
+    },
+    "ui/trash-controller.js": {
+      "s88": "2c747d7f841d7cf2b3ba6066149be4d2dff9d23e01bf1ed96b424f500c2baec2",
+      "candidate": "3e0824b3741e56c28e6d5e5a1064bd6c2761743d5863e696a45093d4e0369b5f"
+    }
+  }
+}

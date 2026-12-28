@@ -195,3 +195,14 @@ The host supplies verified context, enrollment defaults, job presentation and po
 - Library still has manual inventory, selection, hydration and historical job views in panel.js. The shared controller owns the subscription. Retire the manual paths only after readback and restart parity.
 - Configuration still has host-specific preview and export, with shared document formatting. Tools and Trash share services but retain legacy inspection, maintenance wake-up and commit observers. The three legacy resume calls after maintenance invoke scheduler startup, distinct from unpause.
 - No C.3 exit based on R01 alone. Check both hosts, scoped and quiet passes, interrupted work and concurrent scheduling. Track Edge session loss separately.
+
+<a id="d18"></a>
+## D18 · T-88 · 29 December 2026 · #47 #54 #71 #78 #79
+
+A verified workspace without a legacy destination uses the common service views. The shared catalog controller asks for the v3 subscription directly. A v3-only stop is scoped to that subscription. Manual catalog review reads the pinned inventory. Configuration opens verified sections on demand, renders text and offers an indented Markdown download. The Tools summary and Trash review read saved heads without a provider inventory call. Provider capture still requires live verification.
+
+Local visibility lives in one CSD artifact per physical root and workspace, kind `cae.local.trash`, id `workspace-trash`. Only conversation heads and current direct catalog placements enter the move list. The row retains the logical identity, original revision and label. Review tokens cover root, scope, ledger head, catalog revision and visible selection. Each mutation requires explicit confirmation, one direction, at most 20 distinct reviewed keys, a verified source and a fresh list. Publish with an expected revision and verify the new head. A stale view must be reopened. Unverified evidence halts the operation.
+
+Logical visibility follows the chat or catalog key across revisions. New collection indexes omit moved conversations. Catalog review flags moved files and both manual and scheduled catalog transfers filter them. Restore changes visibility without inventing a new placement. A missing source in a later provider inventory is not reconstructed. The operation neither changes remote data nor deletes working files or earlier exports. Shared bytes, history, chat uploads, chat monitoring and prior recovery evidence remain intact. This is not erasure or synchronization of provider deletions.
+
+R06–R10 remain open. Keep independently bound v2 services, historical job recovery, startup probes and migration tools isolated pending parity. Inspect hot and cold reads, partial catalog coverage, conflict and crash behavior, larger inventories and previously used profiles. Do not redirect old work or remove files. No v3 purge is introduced.

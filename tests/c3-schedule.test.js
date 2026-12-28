@@ -59,7 +59,7 @@ const profiles=global.CAEProviderJobProfiles;
   let service,host;
   const build=()=>{
    service=global.CAEWorkingCatalogFactory.create({now:()=>time});
-   host=global.CAEArchiveJobs.create({workingCatalog:service,registry,background,library:{inspect:inactive},catalog:{supports:()=>true,inspect:inactive}});
+   host=global.CAEArchiveJobs.create({workingCatalog:service,registry,background,library:{inspect:()=>assert.fail('unexpected v2 library')},catalog:{supports:()=>true,inspect:()=>assert.fail('unexpected v2 catalog')}});
   };
   build();
   const apply=(enabled,originals=false,opts={})=>host.command('monitoring','apply',{...o,desired:{chat:{enabled:false,sources:false},library:{enabled,originals}},...opts});

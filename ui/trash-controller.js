@@ -36,7 +36,7 @@
    }
   }
   async function refreshJobs(){
-   const b=scope(),seq=++jobSerial,g=generation;if(!b){jobs=[];known=false;renderJobs();return snapshot();}
+   const b=scope(),seq=++jobSerial,g=generation;if(!b?.dir){jobs=[];known=false;renderJobs();return snapshot();}
    try{const list=await command('inspect',b);if(g!==generation||seq!==jobSerial||!scopeSame(b,scope()))return snapshot();if(!Array.isArray(list))throw Error('Trash status unavailable.');const next=list.filter(j=>j.provider===provider&&j.accountId===b.account),finished=known&&next.some(j=>!j.active&&!jobs.some(old=>old.id===j.id&&!old.active&&old.status===j.status&&old.done===j.done));jobs=next;known=true;if(finished)Promise.resolve().then(onJobsChanged).catch(()=>{});}catch{if(g===generation&&seq===jobSerial&&scopeSame(b,scope()))known=false;}
    if(g===generation&&seq===jobSerial){renderJobs();onChange();}
    return snapshot();

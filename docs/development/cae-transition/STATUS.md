@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**28 December 2026 · C.3 S-88 · QA-0067** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**29 December 2026 · C.3 T-88 · QA-0068** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -18,7 +18,9 @@ QA-0063 final supersedes the preliminary totals. 13 PASS, 2 FAIL, 3 BLOCKED, 6 N
 
 O-88 implements explicit original acquisition against a verified inventory. Save a fresh inventory after N-88. Keep monitoring off during the O-88 manual tests. QA-0064 recorded 9 PASS, 1 FAIL, 2 BLOCKED and 12 NOT TESTED. Claude direct links and fresh-file controls passed. Edge M03 and interrupted operation continuity remain open. See [D13](DECISIONS.md).
 
-S-88 mounts one monitoring controller in both shells. See [D17](DECISIONS.md#d17) and [QA-0067](QA-0067.md). Native acceptance and the remaining legacy services are open. Browser access after closing all pages is an independent condition.
+T-88 provides Library, Configuration, Tools and Trash on the shared v3 binding without a legacy working directory. [D18](DECISIONS.md#d18) defines local visibility, preserved data and the remaining compatibility paths. [QA-0068](QA-0068.md) is pending. C.3 is open.
+
+S-88 mounts one monitoring controller in both shells. See [D17](DECISIONS.md#d17) and [QA-0067](QA-0067.md). QA-0067 confirmed scoped writes with an open page. Claude Resume and both unattended checks remain open. Browser access after closing all pages is an independent condition.
 
 R-88 corrects the missing ChatGPT confirmation in Q01. R01 and R00 passed on Edge. R02 and R03 are blocked. See [D16](DECISIONS.md#d16) and [QA-0066B](QA-0066B.md).
 
