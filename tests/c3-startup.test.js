@@ -22,7 +22,8 @@ const uuid=()=>crypto.randomUUID();
    const trap=()=>{retired++;throw Error('retired');},lane=name=>({ALARM:name,startup:trap,tick:trap,downloadChanged:trap});
    const background={startup:async()=>live++,alarm:async()=>{}};
    const workingCatalog={ALARM:'working',startup:async()=>live++,tick:async()=>live++,inspect:async()=>({enabled:false})};
-   const p={id:provider},registry={get:()=>p,legacy:{id:'chatgpt'}};
+   const p={id:provider},registry={get:()=>p,resolve:()=>p,
+    bind:(_,scope)=>({ok:true,identity:{providerId:provider,accountId:scope.accountId}}),legacy:{id:'chatgpt'}};
    const boot=()=>global.CAEArchiveJobs.create({workingOnly:true,workingCatalog,registry,background,manual:reload(),store,
     snapshot:lane('snapshot'),library:lane('library'),catalog:lane('catalog'),trash:lane('trash'),journal:lane('journal'),onboarding:{startup:trap}});
    let host=boot();
@@ -41,6 +42,10 @@ const uuid=()=>crypto.randomUUID();
    assert.equal((await ChatArchiveManualJobs.parkedSummary(account,provider)).manual,5);
    assert.equal((await ChatArchiveManualJobs.parkedSummary('elsewhere',provider)).manual,0);
    assert.equal(await ChatArchiveManualJobs.inspect(account,provider),null);
+   const summary=await host.command('recovery','inspect',options);
+   assert.deepEqual(summary,{state:'retained',manual:5,automaticReplay:false});
+   const foreign=provider==='chatgpt'?uuid():uuid()+'_'+uuid();
+   await assert.rejects(host.command('recovery','inspect',{...options,account:foreign}));
    for(const [kind,action] of [['access','ready'],['access','recover'],['trash','wake'],['library','resume'],['journal','run'],['manual','submit']])
     await assert.rejects(host.command(kind,action,options),{code:'LEGACY_REVIEW'});
    for(const j of old){

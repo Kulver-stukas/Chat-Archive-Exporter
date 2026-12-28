@@ -208,3 +208,20 @@ Logical visibility follows the chat or catalog key across revisions. New collect
 R06–R10 remain open. Keep independently bound v2 services, historical job recovery, startup probes and migration tools isolated pending parity. Inspect hot and cold reads, partial catalog coverage, conflict and crash behavior, larger inventories and previously used profiles. Do not redirect old work or remove files. No v3 purge is introduced.
 
 **Interrupted publication.** Local review reads the ledger independently. If absent, a receipt scan for a different kind can account for that exact scoped identity separately, after rechecking absence. The default scan remains strict. Retrying the same confirmed change deterministically reconstructs the staged payload. The writer still enforces generation, checksum and conflicting stage checks. A committed receipt makes an old review token stale. No automatic deletion of staging evidence. On v2 detach, the shared Trash renderer clears cached legacy rows even where that view is hidden.
+
+<a id="d19"></a>
+## D19 · U-88 · 29 December 2026 · #47 #71 #72 #79
+
+The worker chooses the working profile before registering listeners. Installation, worker load and browser startup share an in-flight pass. The only automatic owners are the v3 chat host, v3 resource catalog and shared manual queue. Older Library, snapshot, catalog, journal, Trash and migration controllers have no startup or alarm ownership. Clearing stale alarms is independent of dispatch. A late alarm cannot reopen its earlier job. Old subscription records can still contain enabled flags. Earlier builds can read those flags, so keep the old profile separate.
+
+| Record | Recovery in U-88 |
+|---|---|
+| Typed chat path or batch | Require the typed contract and original scope. Keep the accepted operation and existing checks for pin, staged bytes and receipt. Respect intentional pauses. |
+| Current provider-only download or batch | Preserve browser delivery reconciliation. Keep the existing manual database and alarm identifiers. |
+| Earlier Vault job, migration or local component of mixed ZIP | Leave the whole job and original payload in place. No rebinding, continuation, cleanup or partial delivery. |
+| Unrecognized manual contract | Retain outside admission and pruning. Report only a scoped count on explicit inspection. |
+| Prior monitor, Library, snapshot, Trash or journal job | Ignore stale worker events. No import or transfer to the current scheduler. |
+
+The source and Store layouts use the same generation selection. The toolbar reads current job and subscription state. Earlier bindings cannot automatically supply a folder on panel open, focus or storage readback. The job count is limited to pending manual records. It grants no resume authority. Current v3 records still require valid browser access and may wait for confirmation. Reconnection does not opt older jobs in.
+
+Compatibility implementations, shared IDB names, historical diagnostics and old layout fixtures remain for regression and review. Qualification on previously used profiles, explicit disposition of mixed archives and static removal of dormant code from distribution are open. No purge or background conversion is authorized.

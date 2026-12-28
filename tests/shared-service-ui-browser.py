@@ -84,6 +84,10 @@ with sync_playwright() as p:
      window.serviceCalls=[];
      const send=chrome.runtime.sendMessage;
      chrome.runtime.sendMessage=async m=>{
+      if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='recovery'){
+       if(m.options.provider!==provider||!m.options.account||m.action!=='inspect')throw Error('invalid review');
+       return {ok:true,result:{manual:2,automaticReplay:false}};
+      }
       if(m.type!=='CAE_WORKING_VAULT'||m.options.passive)return send(m);
       const o=m.options;
       if(o.rootId!=='root'||o.provider!==provider)throw Error('bad service binding');
@@ -112,6 +116,8 @@ with sync_playwright() as p:
     assert page.locator('[data-config-section] pre').inner_text()=='<b>Text</b>'
     assert page.locator('#configurationReload').is_hidden()
     page.locator('#openTools').click()
+    page.get_by_role('button',name='Check retained manual jobs').click()
+    page.wait_for_function("document.querySelector('[data-held]').textContent.startsWith('2 pending')")
     service('workspaceReview')
     page.locator('#openTrash').click()
     service('trashReview')

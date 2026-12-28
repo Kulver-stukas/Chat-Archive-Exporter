@@ -14,6 +14,10 @@
       "t88": "b8a59ad3b60968b5c50cca9b43e9b32d26441180ee3b8d91edd48e640d5e92d5",
       "candidate": "ad91bc544255398a52689e46dff3f30585582fb075b26098995179227a5414b4"
     },
+    "lib/common-activity.js": {
+      "t88": "9f67742c6cdae25af56a488aa16df95647499f8fe691b66ff05148196d017594",
+      "candidate": "cf941b296f78ef969217869061e8584707ded8069b7463e52a5f1ca48ab53659"
+    },
     "lib/manual-jobs.js": {
       "t88": "daca201c369326d3f64e7a9dff3b1c39a11e78c1c5f60f6ad70c62e7c33a18c4",
       "candidate": "73c14c3fa02ebf95e376e0258ab07e3dbe3b35c2216995f3edc8dbf4bee7778e"
@@ -44,7 +48,7 @@
     },
     "styles.css": {
       "t88": "fe7db2706da1681ca0abd9a496603c974ec3f6fe1413e307a35b3f49eb03dcc4",
-      "candidate": "1e2f3b65008d8413162f6927d5fe662e92ccc16e9fcab7993c4a8cf01088e6ff"
+      "candidate": "06f05fef7a555e68731e0997bac634fa35476bcdee7bc0009bb34cd8133993d2"
     },
     "ui/archive-views.js": {
       "t88": "a3210f3db08a9c06847b068f67e91d70bd7408b40bf749d7888c769ce45744e7",
@@ -60,7 +64,7 @@
     },
     "ui/worker-ui.js": {
       "t88": "2db6ffbfc4bbecb322c81cd2fee2d407d3a51d3813f98836a944051f08ec1472",
-      "candidate": "753bda8086b4ff37674fd4767c316acd5fbf2d13f5052993934a18a45b36cc1e"
+      "candidate": "e4bb622ee373209f8bd0d186b3da233e6e7aa93f8b52e9e196098ddfafdb913c"
     },
     "worker.js": {
       "t88": "8e13e7fde0aa42eb4971ae6297c25a153d7ec65fd3e7b7884e7e7a3ae61a4b2c",

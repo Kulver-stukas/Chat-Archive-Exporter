@@ -2,6 +2,12 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## U-88 · startup qualification · 29 December 2026
+
+[C.3 startup](../../../tests/c3-startup.test.js) seeds six earlier or malformed rows for each provider, including a completed row with a handle. It races alarms with startup, forces a failed clear, checks scoped retention and proves an independent typed save completes after restart. [Queue recovery](../../../tests/c1-queue.test.js) exercises interrupted publication and receipt replay with the new filter. [Chat scheduling](../../../tests/c2-monitor.test.js) retains a previous subscription and a running snapshot without letting them block v3. [Packaged startup](../../../tests/c3-startup-browser.js) runs inside the disposable Chromium profile used by package verification. These checks do not establish persistent browser grants on a user's profile.
+
+QA-0068 remains assigned to T-88. Do not substitute U-88 or infer any field result from the automated tests.
+
 ## QA-0067 · S-88 · 29 December 2026
 
 Nine cases and 19 events, E01–E19. 6 PASS, 0 FAIL, 1 BLOCKED, 2 NOT TESTED. Structural audit passed. Edge 159.0.4402.78 completed S01, S02, S03 and S00. At 44 s of disk observation with an extension page open, two selected originals produced two verified placements and two blobs. The other 47 records were filtered. No B or unexpected bytes were reported. S04 and S05 were skipped because a persistent grant was not established. Initialization showed no browser permission chooser. This does not establish the grant lifetime.

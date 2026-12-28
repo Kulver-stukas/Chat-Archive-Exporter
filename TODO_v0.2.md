@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-29 December 2026 · C.2 acceptance open · C.3 workspace services · T-88 · QA-0068 · #71
+29 December 2026 · C.2 acceptance open · C.3 startup · U-88 · QA-0068 on T-88 · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -39,7 +39,8 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **QA-0067** Record 6 PASS, 0 FAIL, 1 BLOCKED, 2 NOT TESTED. Scope proven with the UI open. Recheck Claude Resume and retain unattended checks separately.
 - [x] **T-88 · #47 #54 #78 #79** V3-only service views on profiles without a v2 destination. Introduce root-scoped logical Trash with verified move and restore for chats and linked catalog originals.
 - [ ] **QA-0068** Exercise isolated workspaces, local counts, unchanged bytes, stale confirmation, configuration and Claude Resume. Preserve older profiles for comparison.
-- [ ] **Service retirement** Replace remaining v2 initialization, job recovery and developer-only migration paths after qualification. Check simultaneous subscriptions, interrupted Trash publication and conflicting replicas. No purge authorization.
+- [x] **U-88 · #47 #71 #72 #79** Isolate worker and UI startup from prior bindings and migration. Filter manual recovery, controls and pruning. Ignore obsolete alarm deliveries. Retain previous data in place.
+- [ ] **Service retirement** Qualify a copy of a previously used profile with dormant jobs. Compare old checkpoint data before and after worker restart. Decide the separate recovery path for earlier mixed ZIPs before removing compatibility code. Check simultaneous subscriptions, interrupted Trash publication and conflicting replicas. No purge authorization.
 - [ ] **C.3 follow-up** Qualify v3 service parity on previously used profiles before removing the remaining compatibility readers and migration hooks. Verify concurrent chat and catalog saves, restart and native grants before retirement.
 - [ ] **C.2 exit** Qualify active and finishing conversations, concurrent edits, policy changes during capture, Retry and old checkpoints. Verify native conditions before retiring R04/R05. Reintegrate Project Sources checks with C.3 and verify the separate Library policy. Keep provider deletion handling outside chat capture.
 - [x] **C.3 N-88 · #54 #78** Manual v3 resource inventory, explicit scope, provider placements and coverage, idempotent repeat and verified readback. QA-0063 final 13 PASS, 2 FAIL, 3 BLOCKED, 6 NOT TESTED.

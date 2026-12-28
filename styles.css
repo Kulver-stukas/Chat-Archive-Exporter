@@ -170,4 +170,4 @@ body[data-workspace-services="v3"] :is(#librarySection,#configurationSection) > 
 .vault-commands [hidden] {display:none!important}
 
 /* The working profile never presents controls for an unowned v2 job. */
-body[data-vault-generation="3"] :is(#folderControls,#headerReconnect,#vaultOnboarding,#postMigrationHint,#toolsMigration,#toolsRetirement,#legacyMigration){display:none!important}
+body[data-vault-generation="3"] :is(#folderControls,#vaultBadge,#headerReconnect,#vaultOnboarding,#postMigrationHint,#toolsMigration,#toolsRetirement,#legacyMigration){display:none!important}

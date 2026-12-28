@@ -18,5 +18,23 @@ const assert=require('node:assert/strict'),A=require('../lib/common-activity.js'
  const many=Array.from({length:200},(_,i)=>({...h[0],at:new Date(Date.parse(at)+i*1000).toISOString()}));
  assert.equal(A.merge(p,a,many).length,A.LIMIT);
  db[A.key(p,b)]={schema:'future'};await assert.rejects(store.record(p,b,'manual',{...manual,accountId:b},'legacy'));assert.equal(db[A.key(p,b)].schema,'future');
+ global.CAEArchiveJobHost={workingOnly:true};
+ global.CAEStatusContract=require('../contracts/status');
+ global.ChatArchiveProviders={get:()=>true,legacy:{id:p},identityFor:()=>true};
+ global.ChatArchiveStorageProfile={validAccount:()=>true};
+ global.CAEProviderStorageProfiles={[q]:{profile:global.ChatArchiveStorageProfile}};
+ global.chrome={storage:{local:{get:async()=>({})}}};
+ global.ChatArchiveJobTransport={forProvider:()=>({verifyTab:async()=>({scope:{accountId:a},rpc:{close(){}}})})};
+ global.CAEBackgroundHost={port:()=>({inspectCached:async()=>({enabled:false,unified:true})})};
+ global.ChatArchiveManualJobs={inspect:async()=>manual};
+ global.CAEWorkingCatalog={inspect:async()=>({enabled:true,catalogV3:true,phase:'scanning'})};
+ for(const provider of [p,q]){
+  const report=await A.inspect({provider,account:a,tabId:1,context_epoch:1});
+  assert.equal(report.current.manual.active,false);
+  assert.equal(report.current.library.active,true);
+  assert.equal(report.source_coverage.trash.status,'not_applicable');
+  assert.equal(report.source_coverage.legacy_history.status,'not_applicable');
+ }
+ console.log('PASS working status without legacy snapshot, catalog or trash lookups');
  console.log('PASS: scope, historical/action separation, redaction, deduplication, concurrent append, bounded history, malformed store protection');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -91,7 +91,7 @@
   }
   async function readStatus(b,{history=false}={}){
     const identity={provider:b.providerId||providers.legacy.id,workspace:b.accountId};
-    const poll=identity.provider!==providers.legacy.id,librarySupported=!!root.CAECatalogJobs?.supports(identity.provider);
+    const poll=identity.provider!==providers.legacy.id,librarySupported=workingOnly?!!root.CAEWorkingCatalog:!!root.CAECatalogJobs?.supports(identity.provider);
     const fileStatus=()=>root.CAEWorkingCatalog&&root.CAEArchiveJobHost?
       root.CAEArchiveJobHost.command('library','inspect',{provider:identity.provider,account:b.accountId,withCatalog:false,catalogV3:workingOnly}):
       poll?root.CAECatalogJobs.inspect({provider:identity.provider,account:b.accountId}):root.ChatArchiveLibraryJobs.inspect(b.accountId,false);
@@ -205,7 +205,7 @@
           if(row?.provider!==provider||!row.account||account&&account!==row.account)continue;
           const scope=JSON.stringify([provider,row.account]);
           if(key==='cae.background-monitor.v1.working-v3.'+scope&&row.unified&&row.dialogue_backend==='vault-v3-fsa')chats.set(row.account,row);
-          if(key==='cae.v3.catalog.monitor.'+scope&&row.schema===1)files.set(row.account,row);
+          if(key==='cae.v3.catalog.monitor.'+scope&&row.schema===1)files.set(row.account,{...row,catalogV3:true});
         }
         const scopes=new Set([account||manual?.accountId,...chats.keys(),...files.keys()]);
         status=U.indicator([...scopes].map(a=>U.activity(a===manual?.accountId?manual:null,files.get(a),chats.get(a))));

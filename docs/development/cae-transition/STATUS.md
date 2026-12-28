@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**29 December 2026 · C.3 T-88 · QA-0068** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**29 December 2026 · C.3 U-88 · QA-0068 on T-88** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -17,6 +17,8 @@ M-88 at 757e7ec adds restart intent, bounded contention, Tools claim review and 
 QA-0063 final supersedes the preliminary totals. 13 PASS, 2 FAIL, 3 BLOCKED, 6 NOT TESTED. L05 and L09 remain open. The first C.3 metadata scan uses the same bound v3 folder without depending on a successful restart or a new file download. See [D12](DECISIONS.md).
 
 O-88 implements explicit original acquisition against a verified inventory. Save a fresh inventory after N-88. Keep monitoring off during the O-88 manual tests. QA-0064 recorded 9 PASS, 1 FAIL, 2 BLOCKED and 12 NOT TESTED. Claude direct links and fresh-file controls passed. Edge M03 and interrupted operation continuity remain open. See [D13](DECISIONS.md).
+
+U-88 starts with v3 chat and catalog scheduling and a filtered manual queue. Earlier Vault commands, stale alarms and migration sessions cannot select a v3 folder. [D19](DECISIONS.md#d19) records the admission rule. Preserve earlier profiles for upgrade qualification. The shared IndexedDB database retains its original name. No user data conversion or migration is part of this build.
 
 T-88 provides Library, Configuration, Tools and Trash on the shared v3 binding without a legacy working directory. [D18](DECISIONS.md#d18) defines local visibility, preserved data and the remaining compatibility paths. [QA-0068](QA-0068.md) is pending. C.3 is open.
 
