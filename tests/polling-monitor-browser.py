@@ -28,6 +28,7 @@ with sync_playwright() as p:
    if f!='panel.js':page.add_script_tag(content=(root/f).read_text())
   page.evaluate('''()=>{
     if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-4ccc-8ddd-"+String(Math.random()).slice(2,14);
+    window.showDirectoryPicker=()=>{throw Error('Unexpected picker')};
     const dir={name:'W',kind:'directory',queryPermission:async()=>'granted'};
     ChatArchiveManualStore.workingFolders=async()=>({dir,rootId:'root'});
     ChatArchiveManualStore.bind=async()=>{};ChatArchiveManualStore.clearPayload=async()=>{};

@@ -102,6 +102,12 @@
     const [manual,library,sync,receipts]=values;
     return S.withReceipts(S.fromLegacy(manual?.accountId===b.accountId?manual:null,library,sync,{identity,manualKnown:known[0],libraryKnown:known[1],monitorKnown:known[2],trash:values[4],trashKnown:known[4]}),receipts);
   }
+  async function chatDirectory(b,V){
+    const id=b.providerId||providers.legacy.id;
+    if(root.CAEBackgroundHost?.port?.(id)?.unified)
+      return (await root.ChatArchiveManualStore.workingFolders(id,b.accountId))?.dir;
+    return V.restoreWorkspaceDirectory(b.accountId);
+  }
   async function widgetState(sender){
     let b;
     try{b=await ensureBound(sender);}catch(e){return {verified:false,label:'Reconnecting',busy:false,monitoringSummary:'Workspace verification temporarily unavailable. Retrying automatically.',connectionCode:['AUTH_REQUIRED','SESSION_TIMEOUT','NETWORK_ERROR','SESSION_INVALID_RESPONSE','WORKSPACE_UNVERIFIED','BRIDGE_UNAVAILABLE'].includes(e?.code)?e.code:'CONNECTION_UNAVAILABLE',reconnecting:true};}
@@ -113,7 +119,7 @@
       if(sync.enabled&&sync.access?.checkedAt&&sync.access.worker==='error'){
         vaultPermission='error';vault=String(sync.vaultName||'Vault')+' - Permission check failed';vaultError=sync.access.workerErrorName||sync.access.errorName||'PermissionError';
       }else{
-        const dir=await bounded('Vault handle lookup',()=>V.restoreWorkspaceDirectory(b.accountId));
+        const dir=await bounded('Vault handle lookup',()=>chatDirectory(b,V));
         if(dir){const p=await bounded('Vault permission check',()=>V.permissionState(dir));vaultPermission=p.state;
           const bgGranted=sync.enabled&&sync.access?.worker==='granted'&&sync.access?.offscreen==='granted';
           const label={granted:'Connected',prompt:bgGranted?'Background connected (confirm here)':'Confirmation required',denied:'Access denied',error:'Permission check failed',unsupported:'Permission check unsupported'};
@@ -183,10 +189,15 @@
       let status,caption='All workspaces';
       if(d?.capabilities.pollingMonitoring){
         caption=d.displayName+' · Current workspace';
-        try{let b=bindings.get(focused.id);if(!b||b.url!==focused.url||Date.now()-b.at>=bindingLifetime){b=(await ensureBound({tab:focused}));}if(b.providerId!==d.id)throw Error('Provider changed.');const model=await readStatus(b);let permission='unknown';try{const V=root.CAEProviderStorageProfiles?.[b.providerId]?.writer();if(V){const dir=await bounded('Vault handle lookup',()=>V.restoreWorkspaceDirectory(b.accountId));permission=dir?(await bounded('Vault permission check',()=>V.permissionState(dir))).state:'no_handle';}}catch{}status=S.withVaultAccess(model,permission).activity;}catch{status=U.pollingActivity(null,null);}
+        try{let b=bindings.get(focused.id);if(!b||b.url!==focused.url||Date.now()-b.at>=bindingLifetime){b=(await ensureBound({tab:focused}));}if(b.providerId!==d.id)throw Error('Provider changed.');const model=await readStatus(b);let permission='unknown';try{const V=root.CAEProviderStorageProfiles?.[b.providerId]?.writer();if(V){const dir=await bounded('Vault handle lookup',()=>chatDirectory(b,V));permission=dir?(await bounded('Vault permission check',()=>V.permissionState(dir))).state:'no_handle';}}catch{}status=S.withVaultAccess(model,permission).activity;}catch{status=U.pollingActivity(null,null);}
       }else{
       const [m,records,local,account]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),chrome.storage.local.get('cae.background.v2'),focusedBadgeAccount()]);caption=account?'Current workspace':'All workspaces';
       const sync=local['cae.background.v2']?.workspaces||{};
+      if(root.CAEBackgroundHost?.port?.(providers.legacy.id)?.unified){
+       const states=await chrome.storage.local.get(null);
+       for(const [k,v] of Object.entries(states))if(k.startsWith('cae.background-monitor.v1.working-v3.')&&v?.provider===providers.legacy.id&&v.unified)
+        sync[v.account]=v;
+      }
       status=account
         ?U.activity(m?.accountId===account?m:null,records.find(c=>c.account_id===account),sync[account])
         :U.indicator([U.activity(m,null,null),...records.map(c=>U.activity(null,c,null)),...Object.values(sync).map(c=>U.activity(null,null,c))]);

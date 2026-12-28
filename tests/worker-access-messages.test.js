@@ -20,9 +20,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  assert.equal(message({type:'CAE_VAULT_READY',accountId:'account-one'},{id:'self',tab:{id:1}},()=>{}),false);
  assert.equal(message({type:'CAE_VAULT_READY',accountId:'account-one'},{id:'other'},()=>{}),false);
  const originalProbe=C.probeAccess;let liveProbeCalled=false;
- // Observe the actual port receiving lifecycle probes, after proving its identity.
- const host=s.CAEBackgroundHost,actual=host.port('chatgpt');
- const factory=s.CAEBackgroundServices;
  C.probeAccess=()=>{liveProbeCalled=true;return new Promise(()=>{});};
  let timeout;
  try {

@@ -36,6 +36,7 @@ with sync_playwright() as p:
    else:page.evaluate("""()=>{ChatArchiveVaultDiagnostics.appendFor=async()=>{};__ui.sync={enabled:true,status:'idle',scope:'active',enrollment:'tracked_and_new',sources:false};CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};ChatArchiveVaultOnboarding={...ChatArchiveVaultOnboarding,inspect:async()=>({state:'v2',legacy_state:'absent'})};}""")
    page.evaluate('''()=>{
     if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-4ccc-8ddd-"+String(Math.random()).slice(2,14);
+    window.showDirectoryPicker=()=>{throw Error('Unexpected picker')};
     const dir={name:'W',kind:'directory',queryPermission:async()=>'granted'};
     ChatArchiveManualStore.workingFolders=async()=>({dir,rootId:'root'});
     ChatArchiveManualStore.bind=async()=>{};ChatArchiveManualStore.clearPayload=async()=>{};

@@ -38,6 +38,10 @@
       "k88": "529d12dae4ad06034d239e3e1dc603997cee5453eb5a26a9dc1b41d1fd48fd7f",
       "candidate": "75fa187b5beba9a8be41cce6bbda5c3f9e2ec3647fbf0d01d2894f8959325905"
     },
+    "lib/vault-access.js": {
+      "k88": "e7bb1e6c4414c781581271ef3bd420c3ce05f3330c5f1835861ca1e0af3e5112",
+      "candidate": "05fb278940946f1988766ea3fe84278658cbb746a0174e277b0a2bb1cf449642"
+    },
     "lib/vault-v3-runtime.js": {
       "k88": "dc0b1769cfa8fa211793a6ffa107d8b375e6b1ba9b091780cc3be13778aa4305",
       "candidate": "09609556049f3fb0b34d53ed93c73a6261fd9ca525962096d846c01a1c19d744"
@@ -56,7 +60,7 @@
     },
     "panel.js": {
       "k88": "1cd3f84dedfa53ac25f7092ad72e4361552c512be7395c73c9502f009aefaa9a",
-      "candidate": "e829649d554e7f389b7905ef488e85ea8a58503bb2e924079e3c8a5dc4b1498e"
+      "candidate": "7ab4581cf987ca18beb823e7c5a421511f3ed7b9e32b97d49ccec9663614c650"
     },
     "popup.html": {
       "k88": "cdaf7033c768952e606b7141f403a5fed68028f046460ff0371b9ea2f7362664",
@@ -73,6 +77,10 @@
     "ui/tools-service.js": {
       "k88": "11dba0f69be76e42261363c3925d06a8681c00558f585fe472bb13a34ed6b73d",
       "candidate": "aee623811108e5c7166b9a4efa175422b6d7aa8aa6ff16bf4843a6593200e7b4"
+    },
+    "ui/worker-ui.js": {
+      "k88": "06458c632e7d1cf204ff35219aabc670f81bba7d9d6249c2f68b51dc47ce4d18",
+      "candidate": "88681f41a132c3cd59c72f8417af33bc098dd8fbb3fd9e2b7892f18041b9e3dd"
     },
     "worker.js": {
       "k88": "f0acaf952e2114f2bb3210c224ecd9e5ca5d8d86fcd0395dbf9140de4a507287",

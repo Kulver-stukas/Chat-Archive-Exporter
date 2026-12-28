@@ -2445,6 +2445,9 @@ function startLegacyPanel() {
   for(const id of ['syncEnabled','syncScope','syncEnrollment','syncSources'])
     $(id).addEventListener('change',updateSyncApply);
   chrome.storage.onChanged.addListener((changes,area)=>{
+    if(area==='local'&&state.scope?.accountId&&changes['cae.background-monitor.v1.working-v3.'+JSON.stringify([legacyDescriptor.id,state.scope.accountId])]){
+      if(!popupMonitoringApplying)refreshSync().catch(()=>{});
+    }
     if(area==='local'&&changes['cae.background.v2']){refreshSync().catch(()=>{});const a=state.scope?.accountId,change=changes['cae.background.v2'];
       // Confirmed Trash revisions are handled by the shared commit observer.
       if(state.mode==='all'&&uiView==='export'){

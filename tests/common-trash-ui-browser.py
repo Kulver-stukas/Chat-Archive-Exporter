@@ -150,7 +150,7 @@ with sync_playwright() as p:
     # QA-0041 BUG-04. Only the enabled monitor should request repair.
     page.evaluate("""()=>{window.probeMonitor=enabled=>{
       window.accessProbe={enabled,status:enabled?'waiting':'paused',alarmArmed:enabled,lastCode:'VAULT_PERMISSION_REQUIRED',access:{worker:'prompt',offscreen:'granted'}};
-      chrome.storage.onChanged.fire({['cae.background-monitor.v1.'+JSON.stringify(['claude',mock.scope.accountId])]:{}},'local');
+      chrome.storage.onChanged.fire({['cae.background-monitor.v1.working-v3.'+JSON.stringify(['claude',mock.scope.accountId])]:{}},'local');
     };probeMonitor(true)}""")
     page.wait_for_function("document.querySelector('#vaultBadge').textContent.includes('background access needs repair')")
     page.evaluate("probeMonitor(false)")
