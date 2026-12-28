@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-28 December 2026 · C.2 acceptance open · C.3 started · M-88 · QA-0064 · #71
+28 December 2026 · C.2 acceptance open · C.3 inventory · N-88 · QA-0064 stays on M-88 · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -28,8 +28,10 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **C.2 · L-88 · #53 #52 #81** Route chat Apply, pause, resume, activity and scheduled captures through one v3 subscription per account. Park old alarms. Checkpoint original bytes and verify placements. Share folder recovery with Current and Chats.
 - [x] **QA-0063 first wave** 8 PASS, 1 FAIL, 15 NOT TESTED. L01–04 both providers. See Evidence for partial Claude file coverage.
 - [x] **M-88 · #47 #53 #78** Add pre-create intent, bounded contention, reviewed release, verified direct links on path extension and partial configuration download.
-- [ ] **[QA-0064](docs/development/cae-transition/QA-0064.md)** Check M05, direct placement counters per original, idle, recovery and private configuration download. Carry forward L06–12 coverage. Retain independent [S1–S6](docs/development/cae-transition/a3/access.md) evidence.
+- [ ] **[QA-0064](docs/development/cae-transition/QA-0064.md)** Check M05, direct placement counters per original, idle, recovery and private configuration download. Prioritize M09 on a fresh F separately from M02–03 on T. Record the widget and old-profile upgrade independently of M11 Configuration. Retain independent [S1–S6](docs/development/cae-transition/a3/access.md) evidence.
 - [ ] **C.2 exit** Qualify active and finishing conversations, concurrent edits, policy changes during capture, Retry and old checkpoints. Verify native conditions before retiring R04/R05. Reintegrate Project Sources checks with C.3 and verify the separate Library policy. Keep provider deletion handling outside chat capture.
+- [x] **C.3 N-88 · #54 #78** Manual v3 resource inventory, explicit scope, provider placements and coverage, idempotent repeat and verified readback. QA-0063 final 13 PASS, 2 FAIL, 3 BLOCKED, 6 NOT TESTED.
+- [ ] **C.3 inventory acceptance** Compare controlled catalogs with the provider, then qualify direct originals, aliases, byte verification, exclusion changes, large catalogs and durable scheduling. Keep the legacy jobs pinned.
 - [ ] **C.3 · #54 #78** Project and Skill reconstruction, instructions, user personalization, schedules, Library aliases, late files, generated and mutable versions, partial batches and verified links. Exclude Memory.
 - [ ] **C.3 · #26 #47** Cold rebuild from known inventory, local Trash and restore, writer claims, stale review, receipt repair, replica conflicts on two PCs, original-root verification.
 - [ ] **Exit · #48 #71** Verify [R01–R12 and G01–G04](docs/development/cae-transition/retirement.csv) across startup, storage, stale alarms, accepted jobs, imports, dispatch, UI and packages. Require no v2 dependency, fallback or writes. Protect existing folders. No submission or release bump.

@@ -63,6 +63,9 @@ for(const provider of ['chatgpt','claude']){
  allow=true;await press('uploads');assert.equal(requests.length,beforeFiles+1);
  assert.equal(requests.at(-1).review[0].keys.join(),'second');
  await press('uploads');assert.equal(requests.length,beforeFiles+1);
+ allow=false;const initial=requests.length;await trigger('saveCatalog');assert.equal(requests.length,initial);
+ allow=true;await trigger('saveCatalog');assert.equal(requests.at(-1).action,'saveCatalog');assert.equal(requests.at(-1).confirmed,true);
+ await trigger('inspectCatalog');assert.equal(requests.at(-1).action,'inspectCatalog');
  await trigger('liveConfig');assert.equal(requests.at(-1).action,'liveConfig');
  assert(!nodes.some(x=>['monitorStart','monitorPause','monitorStatus'].includes(x.dataset.workingVault)));
  document.body.dataset.developerMode='on';

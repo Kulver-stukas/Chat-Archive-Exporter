@@ -46,10 +46,46 @@
   }
   const wire=Object.freeze({"status":"CAE_STATUS","list":"CAE_LIST","chat":"CAE_GET_CHAT","observation":"CAE_OBSERVE_CONVERSATION","workspaceSnapshot":"CAE_CONTEXT","backgroundPage":"CAE_BG_PAGE","conversationLifecycle":"CAE_CONVERSATION_LIFECYCLE","libraryInventory":"CAE_LIBRARY_INVENTORY","libraryPage":"CAE_LIBRARY_PAGE","sourceStart":"CAE_SOURCE_START","sourceRead":"CAE_SOURCE_READ","sourceClose":"CAE_SOURCE_CLOSE","attachmentStart":"CAE_ATTACHMENT_START","assetStart":"CAE_ASSET_START"});
   const descriptor=root.ChatArchiveProviders.legacy;
+  // Metadata only. Preserve the adapter's observed links, never infer
+  // equivalence from a name or turn an unlinked Source into a Library file.
+  function projectCatalog(result,account,scope){
+    if(result.schema!=='cae.library-inventory.v2'||result.active_scope?.account_id!==account||
+       !Array.isArray(result.unmatched_project_refs)||!Array.isArray(result.folders))
+      throw Error('Invalid Library inventory or account.');
+    const parts=[result.status,result.classification_status,result.links_status];
+    if(parts.some(x=>!['complete','partial'].includes(x)))throw Error('Missing Library coverage.');
+    const sources=[],records=[],folders=[];
+    for(const folder of result.folders){
+      scope(folder);
+      folders.push({id:folder.library_id,parent:folder.parent_directory_id,name:folder.name});
+    }
+    for(const item of result.items){
+      scope(item);
+      if(!Array.isArray(item.placements))throw Error('Missing Library placements.');
+      const locations=[],gallery=[];
+      for(const p of item.placements){
+        scope(p);
+        if(p.type==='library')locations.push({id:p.library_file_id,parent:p.directory_id});
+        else if(p.type==='generated_image_gallery')gallery.push(p.gallery_id);
+        else if(p.type==='project_source'){
+          if(p.file_id&&item.file_id&&p.file_id!==item.file_id)throw Error('Project file changed.');
+          sources.push({record:item.id,project:p.project_id,projectName:p.project_name,
+            source:p.source_record_id,library:p.library_file_id,file:p.file_id,kind:p.source_kind,
+            name:p.name,size:p.file_size_bytes,mime:p.mime_type,created:p.created_at});
+        }else if(p.type!=='conversation_message')throw Error('Unsupported Library placement.');
+      }
+      records.push({id:item.id,file:item.file_id,name:item.name,size:item.file_size_bytes,mime:item.mime_type,
+        created:item.created_at,updated:item.updated_at,origin:item.origin,kind:item.library_artifact_type||item.media_class,
+        representation:'metadata_only',locations,gallery});
+    }
+    let conflicts=0;
+    for(const p of result.unmatched_project_refs){scope(p);if(p.identityConflict)conflicts++;}
+    return {records,sources,folders,coverage:{library:parts[0],classification:parts[1],projects:parts[2],conflicts}};
+  }
   function monitorItem(item){
     const iso=v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<8640000000000?new Date(v*1000).toISOString():v;
     return {...item,updated:iso(item.updated),created:iso(item.created),projectMembershipKnown:item.containerObserved===true};
   }
-  root.ChatArchiveJobProfile=Object.freeze({descriptor,monitorItem,exportResources:'stream',legacyVault:true,storage:()=>root.ChatArchiveStorageProfile,writer:()=>root.ChatArchiveVault,renderer:()=>root.ChatArchiveNormalize,networkState:()=>root.ChatArchiveSync?._state?.(),networkBusy:()=>root.ChatArchiveSync?.isRunning?.(),deferNetwork:t=>root.ChatArchiveSync?.deferNetwork?.(t),wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,containerSpecs,observeContext,captureManual});
+  root.ChatArchiveJobProfile=Object.freeze({descriptor,projectCatalog,monitorItem,exportResources:'stream',legacyVault:true,storage:()=>root.ChatArchiveStorageProfile,writer:()=>root.ChatArchiveVault,renderer:()=>root.ChatArchiveNormalize,networkState:()=>root.ChatArchiveSync?._state?.(),networkBusy:()=>root.ChatArchiveSync?.isRunning?.(),deferNetwork:t=>root.ChatArchiveSync?.deferNetwork?.(t),wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,containerSpecs,observeContext,captureManual});
   root.CAEProviderJobProfiles ||= Object.create(null);root.CAEProviderJobProfiles[descriptor.id]=root.ChatArchiveJobProfile;
 })(globalThis);

@@ -13,10 +13,15 @@ function record(provider,cid){
   {uuid:a,parent_message_uuid:null,sender:'human',content:[{type:'text',text:'Question'}],files:[{file_uuid:file,file_name:'one.png',size_bytes:3,media_type:'image/png',
    original_asset:{url:'/api/organizations/'+org+'/files/'+file+'/contents'}}]},
   {uuid:b,parent_message_uuid:a,sender:'assistant',stop_reason:'end_turn',content:[{type:'text',text:'Answer'}]}]};
- continuations.set(cid,()=>{
+ continuations.set(cid,(add=false)=>{
   const c=uuid(),d=uuid();
   raw.chat_messages.push({uuid:c,parent_message_uuid:raw.current_leaf_message_uuid,sender:'human',content:[{type:'text',text:'More'}]},
    {uuid:d,parent_message_uuid:c,sender:'assistant',stop_reason:'end_turn',content:[{type:'text',text:'Continuation'}]});
+  if(add){
+   const fid=uuid();
+   raw.chat_messages.at(-2).files=[{file_uuid:fid,file_name:'one.png',size_bytes:3,media_type:'image/png',
+    original_asset:{url:'/api/organizations/'+org+'/files/'+fid+'/contents'}}];
+  }
   raw.current_leaf_message_uuid=d;raw.updated_at=new Date(Date.parse(raw.updated_at)+120000).toISOString();
   const chat=N.conversation(raw,cid,org);chat.normalizerVersion='fixture-capture-v1';
   return C.encode(N.observeSelected(raw,chat,cid,user+'_'+org,'archive'));
@@ -119,6 +124,25 @@ global.CAEArchiveJobRuntime={...global.CAEArchiveJobRuntime,wakeTimer:()=>({wake
    now+=900000;state=await advance();
    assert.equal((await port.enumerate('cae.storage.placement')).length,4);
    assert.equal(fetches,2);delete session[sk];
+   // M09. Compare the unfiltered chat to a chat with an earlier file selection.
+   const second=records[1].artifact.identity;
+   const upload=async i=>{
+    records[i]=continuations.get(ids[i])(true);items[i].updated=records[i].artifact.revision.providerUpdated;
+    now+=900000;return advance();
+   };
+   state=await upload(1);
+   assert.equal(state.originals.verified,2);assert.equal(fetches,3);
+   const fresh=await W.inspect(port,second);
+   assert.equal((await W.reviewOriginals(port,second,fresh.revision,async()=>{})).verified,2);
+   await chrome.storage.local.set({[pk]:{uploadedFiles:false}});
+   state=await upload(1);
+   assert.equal(state.originals.filtered,3);assert.equal(state.originals.verified,0);assert.equal(fetches,3);
+   await chrome.storage.local.set({[pk]:{uploadedFiles:true}});
+   session[sk]={schema:1,branch:currentPath.leaf,files:[[file,'a'.repeat(64)]],excludedFiles:[],review:0};
+   state=await upload(0);
+   assert.equal(state.originals.filtered,1);assert.equal(state.originals.unchecked,1);assert.equal(fetches,3);
+   delete session[sk];
+   console.log('PASS Claude M09 new upload, uploads off and stale explicit choice, no widening of access');
    console.log('PASS Claude continued path, two direct links, no repeated byte fetch and excluded upload');
   }
   now+=900000;current={dir:newDir(),rootId};state=await advance();assert.equal(state.lastCode,'V3_ROOT_CHANGED');

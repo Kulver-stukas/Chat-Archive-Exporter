@@ -137,3 +137,11 @@ Proceed with C.3 while keeping C.1 restart and C.2 file acceptance open. Under t
 After three busy admissions or an unresolved claim, retain the typed checkpoint and expose Retry. Carry uploads only on a verified path extension from the monitor stage’s immediate predecessor. Match a unique selected occurrence and verify original ownership, size, MIME and SHA-256. Publish a direct placement for the new revision. A changed leaf alone cannot authorize fetching new files under an old selection. Keep partial counts when evidence is missing.
 
 Tools review and the explicit plain-text download of verified partial Configuration sections use the existing v3 binding. Never add Memory or raw provider payloads. No v2 retirement or Store release is authorized by this milestone.
+
+## D12 · N-88 · 28 December 2026 · #53 #54 #78 #81
+
+Proceed with metadata inventory in parallel with QA-0064 on M-88. Do not infer original availability from a listing, a name, an extracted text representation or an existing blob. Store the workspace-scoped Library and Project Sources observation in one versioned cae.inventory.resources artifact. Preserve provider identifiers, source-only records, folders and observed memberships. Suppress chat content, Memory, provider envelopes, raw diagnostics, URL fields and retrieval tickets. Treat incomplete listings as partial. Never infer deletion from absence. A partial empty result leaves the previous generation intact.
+
+Start scans only on confirmation. Verify the saved directory before reading and again during publication. Return only aggregate counts to the panel. Existing v2 Library commands and alarms remain separate. Before retiring R06 qualify byte retrieval, exclusions, interrupted delivery, cache freshness and unchanged scans with native profiles. Keep M05 and M09 as separate acceptance gates.
+
+For QA-0064 prioritize M05 on Claude and a parallel M09 with a fresh F. Use a dedicated profile and empty local folder for M09 when possible, so existing B in T cannot satisfy F. Keep provider quota failures BLOCKED. M11 remains Configuration. Widget upgrade evidence belongs to a separate old-profile run.

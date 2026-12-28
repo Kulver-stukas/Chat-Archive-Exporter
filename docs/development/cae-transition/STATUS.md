@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**28 December 2026 · C.3 entry M-88 · C.2 acceptance open · QA-0064** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**28 December 2026 · C.3 N-88 · parallel QA-0064 on M-88** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -14,12 +14,14 @@ QA-0063 first wave on L-88 at bf870fb verified actual alarm wake and unattended 
 
 M-88 at 757e7ec adds restart intent, bounded contention, Tools claim review and private Configuration readback. Scheduled updates can establish fresh links from the verified immediate predecessor. No legacy retirement in this change. See [D11](DECISIONS.md).
 
+QA-0063 final supersedes the preliminary totals. 13 PASS, 2 FAIL, 3 BLOCKED, 6 NOT TESTED. L05 and L09 remain open. The first C.3 metadata scan uses the same bound v3 folder without depending on a successful restart or a new file download. Do not switch the QA-0064 profile to N-88. See [D12](DECISIONS.md).
+
 ## Where to start
 
 | Role | Current work | Evidence needed |
 |---|---|---|
 | Developer | #53 #52 #81 #78 | Investigate remaining restart defects and real unattended writes before retirement. |
-| QA · now | [QA-0064](QA-0064.md) · [M05](QA-0064A.md) | Claude restart first. Both providers M01–04 and M11. Preserve W10 and W10L. |
+| QA · now | [QA-0064](QA-0064.md) · [M05](QA-0064A.md) | Claude M05 and fresh F in M09 first. Keep M01–04 and M11. Preserve W10 and W10L. |
 | QA · background | [S1–S6](a3/access.md) in C.2 | Native access, real idle and alarm wake, queue and marker after retry. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
 | Auditor | [Dependency checks](retirement.csv), [operation map](a2/operation-paths.csv) and [checks](EVIDENCE.md) | Test the surviving caller and replacement invariant before deleting any dependency. Check the shipped package and old-profile startup. |

@@ -2,6 +2,21 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## QA-0063 final · L-88 · 28 December 2026
+
+Matched 24 rows and E01–E55. Final counts replace the preliminary counts. E19 has a revised note. Across the 55 events, unlinked, other, uncommitted, X and R deltas remained zero.
+
+| Provider | PASS | FAIL | BLOCKED | NOT TESTED |
+|---|---|---|---|---|
+| ChatGPT / Edge 159 | 6 · L01–04, L06–07 | 0 | 2 · L09, L11 | 4 · L05, L08, L10, L12 |
+| Claude / Chrome 159 | 7 · L01–04, L06–07, L10 | 2 · L05, L09 | 1 · L11 | 2 · L08, L12 |
+
+Both providers preserved pause across restart and admitted N2 after the enrollment cutoff without taking N1 or excluded U. Claude L10 blocked writes across three prompt retries, then one Reconnect allowed T4-PROMPT to reach disk. The history still showed pending originals. L11 confirmed widget display and Pause/Resume with a single subscription. Upgrade coverage is blocked. A refused scan while another scan runs does not establish a second scheduler failure.
+
+Claude E47 saved F1 with 3 unchecked and 0 verified or filtered. No direct link for the newly added B. E48 saved F2 and filtered all four uploads with uploads disabled. Historical blobs remained. L05 tests interrupted job recovery, M02–03 verify continuation of existing links, M09 tests acquisition of a new occurrence. No one result closes all three. A stale selection and an unavailable provider read require separate evidence. [Controlled monitor test](../../../tests/c2-monitor.test.js) covers a fresh upload, uploads off and a prior choice. No live cause inferred.
+
+[Catalog integration](../../../tests/c3-catalog.test.js) covers scope, aliases, equal names, empty partial responses, unknown payload fields, permission changes, binding changes, version preservation and verified readback. Live N-88 provider coverage remains untested.
+
 ## QA-0063 first wave · L-88 · 28 December 2026
 
 Matched the operator report, matrix of 24 rows and E01–E33. 8 PASS, 1 FAIL, 0 BLOCKED, 15 NOT TESTED. Zero unlinked, other, uncommitted, X and R deltas in every event. Counts are field observations. No raw provider or folder data is included.

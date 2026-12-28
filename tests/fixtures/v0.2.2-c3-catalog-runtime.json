@@ -1,0 +1,30 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/resource-catalog.js": {
+      "m88": "c3535a243132494d4c37a0ec092bf4857555886cac65fd7b3753da0356201a0d",
+      "candidate": "597599c2fe5cc0564aa03e4f93dbf73081791e3439dae67aa1640aff7559438a"
+    },
+    "lib/vault-v3-runtime.js": {
+      "m88": "672d93b8ba170567f02b05abddea7ecf21025727371b094af189b34d2b36512a",
+      "candidate": "c0c5924821c214c6a1ea91b20bfde3299034796f764112e75823954ca0a375bc"
+    },
+    "lib/working-vault.js": {
+      "m88": "7fc5e501b98fa75659c090fd9587adf5bd4c01462f79b1f771d6cd2594973813",
+      "candidate": "3a8e61ac8b616ef49753df046a2126c3c207cb32ce028c5b6efd9eea537481bf"
+    },
+    "providers/chatgpt/job-profile.js": {
+      "m88": "7e68141a46a52918e2b712548167cb46d4daa22df2172a5a778a51c81b556926",
+      "candidate": "f5f07ecc8435a6883d0d37319110ba700e78a4eb36dc44874a09d562161ffbb9"
+    },
+    "providers/claude/job-profile.js": {
+      "m88": "89495376dfab8889c7b91ac685ceb6290bded37b4b02a18fc8b36914ee185b4f",
+      "candidate": "e030b735631719560a2b2d3c3739a71ad1b690797df10e672f9c619f1bc5f263"
+    },
+    "ui/tools-service.js": {
+      "m88": "fcb8f5dbfd931318165e1dc5e4880194b9ffdb2e26b11b724cb9512553c02b28",
+      "candidate": "7ea79725ce134ef2f4cb0c20c9cdb0b45a55ab6b507fe580cb74fb2d485148ad"
+    }
+  }
+}

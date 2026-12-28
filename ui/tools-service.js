@@ -131,7 +131,7 @@
    vaultSettings:['initialize','open','reconnect','forget','accessProbe'],
    currentSection:['reviewUploads'],
    allSection:['reviewSelected'],
-   librarySection:['inspect','versions','append'],
+   librarySection:['saveCatalog','inspectCatalog','inspect','versions','append'],
    configurationSection:['liveConfig','savedConfig','configHistory','collection','collectionConfig','changeOutput'],
    manualActivity:['batchStatus'],
    toolsConnection:['reviewClaim','clearClaim','inventory','replicaReview']
@@ -260,6 +260,10 @@
       };
       placement=single?{currentId:c.currentId,branchNode:c.branchNode||null,archive}:{ids,archive};
      }
+     if(action==='saveCatalog'){
+      if(!await ask('Scan Library and Project Sources for this workspace and save metadata to '+dir.name+'? Includes file and project names across the workspace, independent of chat selection. No file downloads or monitoring.'))return;
+      placement={confirmed:true};
+     }
      if(action==='clearClaim'){
       const token=binding.claimToken;delete binding.claimToken;
       if(!token)throw Error('Check v3 writer claims first.');
@@ -385,6 +389,12 @@
       showFiles(section,r.groups,action==='reviewUploads');
       report('Choose files below. Current file choices and chat restrictions apply. No originals fetched.');return;
      }
+     if(action==='saveCatalog'||action==='inspectCatalog'){
+      report(r.state==='missing'?'No saved v3 inventory.':
+       'Vault v3 · '+r.state+' · '+r.coverage+' inventory · '+r.records+' records · '+r.folders+' folders · '+
+       r.sources+' sources in '+r.projects+' projects · '+r.conflicts+' conflicts · metadata only · '+r.saved);
+      return;
+     }
      if(action==='reviewClaim'){
       binding.claimToken=r.token;
       report(r.token?'One empty claim from this installation. Verify all writers have stopped before removal.':
@@ -454,6 +464,8 @@
    if(handlers.has(key))throw Error('Duplicate Working Vault command.');
    handlers.set(key,invoke);button?.addEventListener('click',invoke);
   }
+  control('saveCatalog','Save Library and Project Sources inventory to v3','Scan workspace metadata only. No original downloads.');
+  control('inspectCatalog','Check saved v3 inventory','Verify the saved inventory without scanning files at the provider.');
   control('accessProbe','Check v3 access','Compare read/write permission in this panel and the worker without requesting access.');
   control('reconnect','Reconnect saved v3','Reuse the last verified workspace folder and its collection destination.');
   control('changeOutput','Change collection folder','Forget the current output. Pick another folder on the next build.');
