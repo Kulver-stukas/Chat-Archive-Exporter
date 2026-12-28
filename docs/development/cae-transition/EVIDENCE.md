@@ -2,6 +2,15 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## QA-0063 first wave · L-88 · 28 December 2026
+
+Matched the operator report, matrix of 24 rows and E01–E33. 8 PASS, 1 FAIL, 0 BLOCKED, 15 NOT TESTED. Zero unlinked, other, uncommitted, X and R deltas in every event. Counts are field observations. No raw provider or folder data is included.
+
+- Both L01–L04 series passed the chat criteria. Tracked T advanced, excluded U and new N did not. With panel closed and debugger detached the worker slept, woke by alarm and wrote T2 before CAE reopened. Edge 159 ChatGPT interval 900 s, lag 887 ms. Chrome 159 Claude interval 120 s, lag 167 ms. Unchanged passes created no extra generation. The later ChatGPT WAIT_TAB occurred after these controls.
+- ChatGPT showed 2 current links and 2 then 4 prior links. Claude showed ORIGINALS_PENDING, 0 current, 2 prior and 2 blobs. The historical bytes survived. The report cannot distinguish a changed branch selection stamp from a failed transfer. M-88 checks an exact verified predecessor before reacquisition. M02 and M03 require direct current links per file.
+- Claude L05 failed after a rapid browser exit. Same operation, reconnect granted, 0/2 saved, queued busy without Retry and an empty maintenance claim. A crash between create and close is consistent with the file. The precise interruption instruction was not observed. This blocks the K10 conclusion. Preserve the original profiles.
+- [Coordinator tests](../../../tests/c3-claim.test.js) simulate process loss, content and binding drift, contention and reordered local storage fields. [Integration](../../../tests/working-vault84.test.js) checks both providers, review, cancellation by missing consent, changed proof, three busy attempts and explicit Retry. [Monitor](../../../tests/c2-monitor.test.js) checks two successive Claude continuations with no repeat download, then exclusion. These controlled tests do not establish Windows restart behavior.
+
 ## C.2 · L-88 and QA-0062 field intake · 28 December 2026
 
 Matched the K-88 report, 24 matrix rows, E62001–E62054 and operator notes. 16 PASS, 1 FAIL, 3 BLOCKED, 4 NOT TESTED. No reported X or R delta. Chrome and Edge observations are not interchangeable.

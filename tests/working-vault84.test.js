@@ -46,9 +46,25 @@ const {fixture,store}=require('./c1-queue-fixture');
   await claims.removeEntry(foreignName);
   confirm.token=(await run('reviewClaim')).token;
   assert.equal((await run('clearClaim',confirm)).removed,1);
+  const guard=writer.withArtifactGuard,clock=Date.now;
+  let now=clock();
+  Date.now=()=>now;
+  writer.withArtifactGuard=async()=>{throw Object.assign(Error('Held'),{code:'VAULT_BUSY'});};
+  try{
+   await global.ChatArchiveManualJobs.retry(interrupted.job,provider,account);
+   for(let n=1;n<=3;n++){
+    await global.ChatArchiveManualJobs.tick();
+    const job=await store.get(interrupted.job);
+    assert.equal(job.status,n===3?'storage_error':'queued');
+    assert.equal(job.typedBusy,n);now+=10000;
+   }
+  }finally{writer.withArtifactGuard=guard;Date.now=clock;}
   await global.ChatArchiveManualJobs.retry(interrupted.job,provider,account);
   await global.ChatArchiveManualJobs.tick();
-  assert.equal((await store.get(interrupted.job)).status,'completed');
+  const resumedJob=await store.get(interrupted.job);
+  assert.equal(resumedJob.status,'completed');assert.equal(resumedJob.counts.saved,1);
+  assert.equal(resumedJob.typedBusy,0);assert.equal(resumedJob.writerIssue,null);
+  console.log('PASS',provider,'claim review, stale confirmation, bounded contention and same-job Retry');
   store.workingFolders=folders;
   for(const field of ['skipped']){
    const accepted=await run('selected',{ids});

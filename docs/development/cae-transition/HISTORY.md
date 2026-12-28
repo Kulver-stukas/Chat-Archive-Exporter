@@ -1,6 +1,6 @@
 # CAE · Version history and open work
 
-28 December 2026 · C.2 · History through .88 and transition · [Current status](STATUS.md) · [Current TODO](../../../TODO_v0.2.md) · [Current roadmap](../0.2.2-architecture-completion-roadmap.md)
+28 December 2026 · C.3 entry · History through .88 and transition · [Current status](STATUS.md) · [Current TODO](../../../TODO_v0.2.md) · [Current roadmap](../0.2.2-architecture-completion-roadmap.md)
 
 Use this index to find a previous decision or a test. T identifies a backlog section and R a roadmap section. Ranges refer to the exact files at Git revision `309768836edef942b8c4cb657e490a522ba821a3` before consolidation. The two histories overlap and contain superseded schedules. An unchecked historical task is neither a current commitment nor evidence of failure. A summary describes its cited period. See [provider evidence](a3/evidence.csv) for scope and [retirement checks](retirement.csv) for protected behavior.
 
@@ -24,7 +24,8 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 | C.1 · I-88 | Passive v3 header, focus and verified startup, same-session panel preference. | QA-0061A 5/5 PASS on Claude, including an isolated path save. #81 unattended still open. |
 | C.1 · J-88 | Common browser access checks and one folder setup area. Removed repeated experimental menus. | #26 #78 #79 integrated manual workflow, then QA-0062. |
 | C.1 · K-88 | ce21201 and recovery isolation follow-up. Ordinary Current and Chats archive active paths plus eligible original uploads in v3. ZIP remains independent. | [QA-0062](QA-0062.md) 16 PASS, Claude K10 FAIL, 3 BLOCKED, 4 NOT TESTED. #81 remains open for C.2. |
-| C.2 · L-88 | Unified v3 chat monitoring, upload checkpoints, explicit opt-in and persistent file choices. | [QA-0063](QA-0063.md) pending. Keep R04/R05 and native #81 open. |
+| C.2 · L-88 | Unified v3 chat monitoring, upload checkpoints, explicit opt-in and persistent file choices. | [QA-0063](QA-0063.md) 8 PASS, Claude L05 FAIL, 15 NOT TESTED. Preserve #81 and R04/R05. |
+| C.2 follow-up and C.3 entry · M-88 · 757e7ec | Durable v3 writer intent, reviewed empty claim release, direct file links on verified continuation and scoped configuration download. | [QA-0064](QA-0064.md) with [restart subset](QA-0064A.md). R06–10 open. |
 
 ## Earlier records
 

@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**28 December 2026 · C2 L-88 · chat monitoring on v3 · QA-0063 pending** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**28 December 2026 · C.3 entry M-88 · C.2 acceptance open · QA-0064** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -10,12 +10,16 @@ K-88 at bb83171 passed 16/24 QA-0062 checks. Claude K10 lost two expected origin
 
 L-88 at a499271 with status integration at 4a211cd uses the same v3 root, revision checks and eligible upload publication for ordinary saves and chat monitoring. The folder alone does not activate monitoring. Old chat subscriptions pause. No v2 folder is needed for these chat operations. Library still requires its own folder. Project Sources scheduling is deferred. See [D10](DECISIONS.md).
 
+QA-0063 first wave on L-88 at bf870fb verified actual alarm wake and unattended text publication on both setups. Claude L05 stalled at a maintenance claim before original recovery. Claude updates retained historical uploads without direct current links.
+
+M-88 at 757e7ec adds restart intent, bounded contention, Tools claim review and private Configuration readback. Scheduled updates can establish fresh links from the verified immediate predecessor. No legacy retirement in this change. See [D11](DECISIONS.md).
+
 ## Where to start
 
 | Role | Current work | Evidence needed |
 |---|---|---|
 | Developer | #53 #52 #81 #78 | Investigate remaining restart defects and real unattended writes before retirement. |
-| QA · now | [QA-0063 on L-88](QA-0063.md) | L01–L04 on ChatGPT and Claude and L05 on Claude. Preserve W10. |
+| QA · now | [QA-0064](QA-0064.md) · [M05](QA-0064A.md) | Claude restart first. Both providers M01–04 and M11. Preserve W10 and W10L. |
 | QA · background | [S1–S6](a3/access.md) in C.2 | Native access, real idle and alarm wake, queue and marker after retry. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
 | Auditor | [Dependency checks](retirement.csv), [operation map](a2/operation-paths.csv) and [checks](EVIDENCE.md) | Test the surviving caller and replacement invariant before deleting any dependency. Check the shipped package and old-profile startup. |
@@ -26,7 +30,7 @@ L-88 at a499271 with status integration at 4a211cd uses the same v3 root, revisi
 - #53. Observe the integrated scheduler after the actual retry deadline without intervening. Do not bypass the writer lock. Check queue and stored marker again before any Pause or Resume.
 
 - #48. The release list requires popup.js. The popup actually loads panel.js. The compatibility mapping still includes a quick message. Verify both consumers before removal.
-- #81. Enabled monitoring, a worker grant and a scheduled alarm do not prove holder retention or successful disk publication. Unattended access remains unqualified.
+- #81. Enabled monitoring, a worker grant and a scheduled alarm do not prove holder retention or successful disk publication. QA-0063 qualifies only the tested L03 setups. Repeat for M-88 with direct placement evidence.
 - #53. Legacy and tracked-only profiles require review after upgrade. Verify full discovery, revision confirmation, cooldown and isolation before C2 retirement.
 - #54 and #78. New source and Skill identity evidence detects changes on controlled inputs. K-88 verifies selected user uploads in the cases listed in Evidence. Alias provenance, offline replay and complete restart recovery still need proof. A settled partial transfer still has pending items.
 - #26 and #47. Writer admission, stale claims, receipt reconciliation, cold recovery and conflicting replicas remain required even when the legacy layout is removed.
