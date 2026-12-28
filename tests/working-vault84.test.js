@@ -94,6 +94,13 @@ const {fixture,store}=require('./c1-queue-fixture');
    await assert.rejects(run('trashChange',{...change,rootId:'foreign'}));
    await assert.rejects(run('trashChange',{...change,keys:['no-such-key']}));
    await assert.rejects(run('trashChange',{...change,intent:'purge'}));
+   const runtimeBefore=global.CAEVaultV3Runtime;
+   global.CAEVaultV3Runtime={...runtimeBefore,create:()=>runtimeBefore.create({fault:step=>{
+    if(step==='after_payload')throw Error('INTERRUPTED');
+   }})};
+   try{await assert.rejects(run('trashChange',change),/INTERRUPTED/);}
+   finally{global.CAEVaultV3Runtime=runtimeBefore;}
+   assert.equal((await scan()).token,row.token);
    assert.equal((await run('trashChange',change)).state,'moved');
    await assert.rejects(run('trashChange',change));
    assert.equal((await scan()).trashed,1);

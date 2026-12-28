@@ -2201,7 +2201,7 @@ function startLegacyPanel() {
     beforeMutation:async b=>maintenanceCheck(b),
     command:(action,b,extra)=>syncCommand('CAE_ARCHIVE_JOB',{kind:'trash',action,options:{provider:legacyDescriptor.id,account:b.account,tabId:b.tabId,...extra}}),
     notice:()=>renderStatusNotice(),status,fail});
-  function readTrash(force=false){return state.directory?trashController?.read(force)||Promise.resolve():Promise.resolve();}
+  function readTrash(force=false){return trashController?.read(force)||Promise.resolve();}
   globalThis.chrome?.storage?.onChanged?.addListener((changes,area)=>{
     if(area==='local'&&globalThis.CAEUIDiagnosticExport?.trashCommitted(changes,'chatgpt',state.scope?.accountId)){
       refreshChatAfterCommit().catch(()=>{});readTrash(true).catch(()=>{});
