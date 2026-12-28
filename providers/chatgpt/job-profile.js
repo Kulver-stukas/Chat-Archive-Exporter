@@ -74,18 +74,69 @@
             name:p.name,size:p.file_size_bytes,mime:p.mime_type,created:p.created_at});
         }else if(p.type!=='conversation_message')throw Error('Unsupported Library placement.');
       }
-      records.push({id:item.id,file:item.file_id,name:item.name,size:item.file_size_bytes,mime:item.mime_type,
+      const external=(item.library_locations||[]).some(l=>/mounted|external|connector/i.test(l.access_kind||''));
+      const blocked=external||['page','site','space','slides','report','deep_research','deep_research_report'].includes(item.library_artifact_type);
+      records.push({blocked,id:item.id,file:item.file_id,name:item.name,size:item.file_size_bytes,mime:item.mime_type,
         created:item.created_at,updated:item.updated_at,origin:item.origin,kind:item.library_artifact_type||item.media_class,
         representation:'metadata_only',locations,gallery});
     }
     let conflicts=0;
-    for(const p of result.unmatched_project_refs){scope(p);if(p.identityConflict)conflicts++;}
+    const files=new Set(),nodes=new Set();
+    for(const p of result.unmatched_project_refs){
+      scope(p);if(!p.identityConflict)continue;
+      conflicts++;
+      if(p.file_id)files.add(p.file_id);
+      if(p.library_file_id)nodes.add(p.library_file_id);
+    }
+    for(const r of records)if(files.has(r.file)||r.locations.some(x=>nodes.has(x.id)))r.conflict=true;
     return {records,sources,folders,coverage:{library:parts[0],classification:parts[1],projects:parts[2],conflicts}};
+  }
+  function catalogRoute(row,refs){
+    if(row.blocked||!/^file_[a-zA-Z0-9_-]{8,140}$/.test(row.file||'')||row.id!=='file:'+row.file)return null;
+    const library=row.locations.length||row.gallery.length;
+    const source=row.file.length<=125&&refs.find(s=>s.file===row.file&&/^g-p-[a-zA-Z0-9-]{1,120}$/.test(s.project));
+    if(!library&&!source)return null;
+    return {operation:library?'assetStart':'sourceStart',projectId:source?.project||null,cap:16*1024*1024};
+  }
+  async function catalogBytes(row,route,transport,auth,guard){
+    const {rpc}=await transport.verifyTab(auth);
+    const start=(op,extra={})=>rpc.call(op,{fileId:row.file,expectedAccountId:auth.accountId,maxBytes:route.cap,...extra});
+    try{
+      await guard();
+      let info;
+      if(route.operation==='assetStart'){
+        try{info=await start('assetStart');}
+        catch(e){
+          if(!route.projectId||![400,403,404].includes(e.httpStatus)||e.code==='AUTH_REQUIRED')throw e;
+          await guard();info=await start('sourceStart',{projectId:route.projectId});
+        }
+      }else info=await start('sourceStart',{projectId:route.projectId});
+      const mime=x=>String(x||'').split(';')[0].trim().toLowerCase();
+      const actual=mime(info.contentType),expected=mime(route.mime);
+      if(info.representation||actual&&actual!==expected&&!['application/octet-stream','binary/octet-stream'].includes(actual)&&
+        (expected&&expected!=='application/octet-stream'||['text/html','application/json','application/problem+json'].includes(actual)))
+        throw Error('Unexpected file type.');
+      const chunks=[];let bytes=0;
+      for(let i=0;i<4096;i++){
+        const part=await rpc.call('sourceRead');
+        if(part.done){
+          if(part.totalBytes!==bytes||route.size!==null&&bytes!==route.size)throw Error('File length changed.');
+          const data=new Uint8Array(bytes);let offset=0;
+          for(const c of chunks){data.set(c,offset);offset+=c.length;}
+          return data;
+        }
+        const chunk=root.ChatArchiveSources.decode(part.base64,part.byteLength);
+        bytes+=chunk.length;
+        if(!chunk.length||bytes>route.cap||route.size!==null&&bytes>route.size)throw Error('Invalid file length.');
+        chunks.push(chunk);
+      }
+      throw Error('File transfer did not finish.');
+    }finally{try{await rpc.call('sourceClose');}catch{}rpc.close();}
   }
   function monitorItem(item){
     const iso=v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<8640000000000?new Date(v*1000).toISOString():v;
     return {...item,updated:iso(item.updated),created:iso(item.created),projectMembershipKnown:item.containerObserved===true};
   }
-  root.ChatArchiveJobProfile=Object.freeze({descriptor,projectCatalog,monitorItem,exportResources:'stream',legacyVault:true,storage:()=>root.ChatArchiveStorageProfile,writer:()=>root.ChatArchiveVault,renderer:()=>root.ChatArchiveNormalize,networkState:()=>root.ChatArchiveSync?._state?.(),networkBusy:()=>root.ChatArchiveSync?.isRunning?.(),deferNetwork:t=>root.ChatArchiveSync?.deferNetwork?.(t),wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,containerSpecs,observeContext,captureManual});
+  root.ChatArchiveJobProfile=Object.freeze({descriptor,projectCatalog,catalogRoute,catalogBytes,monitorItem,exportResources:'stream',legacyVault:true,storage:()=>root.ChatArchiveStorageProfile,writer:()=>root.ChatArchiveVault,renderer:()=>root.ChatArchiveNormalize,networkState:()=>root.ChatArchiveSync?._state?.(),networkBusy:()=>root.ChatArchiveSync?.isRunning?.(),deferNetwork:t=>root.ChatArchiveSync?.deferNetwork?.(t),wire,matches:root.ChatArchiveProviders.isLegacyUrl,verified:root.ChatArchiveProviders.verified,normalizedItem,layout,addProject,containerSpecs,observeContext,captureManual});
   root.CAEProviderJobProfiles ||= Object.create(null);root.CAEProviderJobProfiles[descriptor.id]=root.ChatArchiveJobProfile;
 })(globalThis);

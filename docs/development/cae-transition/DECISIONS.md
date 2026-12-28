@@ -145,3 +145,13 @@ Proceed with metadata inventory in parallel with QA-0064 on M-88. Do not infer o
 Start scans only on confirmation. Verify the saved directory before reading and again during publication. Return only aggregate counts to the panel. Existing v2 Library commands and alarms remain separate. Before retiring R06 qualify byte retrieval, exclusions, interrupted delivery, cache freshness and unchanged scans with native profiles. Keep M05 and M09 as separate acceptance gates.
 
 For QA-0064 prioritize M05 on Claude and a parallel M09 with a fresh F. Use a dedicated profile and empty local folder for M09 when possible, so existing B in T cannot satisfy F. Keep provider quota failures BLOCKED. M11 remains Configuration. Widget upgrade evidence belongs to a separate old-profile run.
+
+## D13 · O-88 · 28 December 2026 · #53 #54 #71 #78 #81
+
+Allow explicit acquisition from a bound, verified cae.inventory.resources revision. Select up to 10 file identities and 64 MiB per batch, charging the route cap for unknown sizes. ChatGPT uses the existing Library and project file streams up to 16 MiB each. An eligible project alias may supply the same file after a failed Library lookup. Claude accepts revalidated original project files up to 8 MiB. Keep derived text, native documents, ambiguous references and unsupported representations out of original receipts. A listing cannot prove availability.
+
+Persist catalog exclusions as local identity digests per provider and workspace. Scope them across catalog aliases and folder switches in this profile. Preserve already archived data. Chat upload policy, legacy jobs and remote content remain independent. Capture the root, inventory revision and policy at review. Recheck selected metadata before the first new transfer. Reject changed bindings or policies. Recheck each published receipt and both pinned targets before counting success.
+
+A cae.inventory.original links its exact revision and member signature through cae.inventory.member and the common workspace blob through cae.attachment.blob. Distinct equal-byte records have separate links. Identical names carry no equivalence. Repeating a verified direct link skips network bytes. A new inventory revision requires new evidence and may reuse the stored binary after byte comparison. A silent remote change with unchanged inventory cannot be detected by replay. A failed batch stops at the first unresolved file. Review and reselect after interruption. Do not retire v2, activate catalog scheduling or claim durable catalog restart from this test.
+
+Treat non-granted worker state as a read-only holder probe. Keep authorization in the writer. Preserve explicit release on pause. Leave R04–R08 open until native evidence and remaining callers are reviewed.

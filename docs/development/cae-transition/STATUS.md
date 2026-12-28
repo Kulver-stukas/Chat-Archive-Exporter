@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**28 December 2026 · C.3 N-88 · parallel QA-0064 on M-88** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**28 December 2026 · C.3 O-88 · QA-0065** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -14,14 +14,16 @@ QA-0063 first wave on L-88 at bf870fb verified actual alarm wake and unattended 
 
 M-88 at 757e7ec adds restart intent, bounded contention, Tools claim review and private Configuration readback. Scheduled updates can establish fresh links from the verified immediate predecessor. No legacy retirement in this change. See [D11](DECISIONS.md).
 
-QA-0063 final supersedes the preliminary totals. 13 PASS, 2 FAIL, 3 BLOCKED, 6 NOT TESTED. L05 and L09 remain open. The first C.3 metadata scan uses the same bound v3 folder without depending on a successful restart or a new file download. Do not switch the QA-0064 profile to N-88. See [D12](DECISIONS.md).
+QA-0063 final supersedes the preliminary totals. 13 PASS, 2 FAIL, 3 BLOCKED, 6 NOT TESTED. L05 and L09 remain open. The first C.3 metadata scan uses the same bound v3 folder without depending on a successful restart or a new file download. See [D12](DECISIONS.md).
+
+O-88 implements explicit original acquisition against a verified inventory. Save a fresh inventory after N-88. Keep catalog monitoring off. QA-0064 recorded 9 PASS, 1 FAIL, 2 BLOCKED and 12 NOT TESTED. Claude direct links and fresh-file controls passed. Edge M03 and interrupted operation continuity remain open. See [D13](DECISIONS.md).
 
 ## Where to start
 
 | Role | Current work | Evidence needed |
 |---|---|---|
 | Developer | #53 #52 #81 #78 | Investigate remaining restart defects and real unattended writes before retirement. |
-| QA · now | [QA-0064](QA-0064.md) · [M05](QA-0064A.md) | Claude M05 and fresh F in M09 first. Keep M01–04 and M11. Preserve W10 and W10L. |
+| QA · now | [QA-0065](QA-0065.md) · O-88 | Check Library and Project Sources on clean roots. Retest Edge M03–04, original restart identity and Claude TXT separately. |
 | QA · background | [S1–S6](a3/access.md) in C.2 | Native access, real idle and alarm wake, queue and marker after retry. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
 | Auditor | [Dependency checks](retirement.csv), [operation map](a2/operation-paths.csv) and [checks](EVIDENCE.md) | Test the surviving caller and replacement invariant before deleting any dependency. Check the shipped package and old-profile startup. |
@@ -32,7 +34,7 @@ QA-0063 final supersedes the preliminary totals. 13 PASS, 2 FAIL, 3 BLOCKED, 6 N
 - #53. Observe the integrated scheduler after the actual retry deadline without intervening. Do not bypass the writer lock. Check queue and stored marker again before any Pause or Resume.
 
 - #48. The release list requires popup.js. The popup actually loads panel.js. The compatibility mapping still includes a quick message. Verify both consumers before removal.
-- #81. Enabled monitoring, a worker grant and a scheduled alarm do not prove holder retention or successful disk publication. QA-0063 qualifies only the tested L03 setups. Repeat for M-88 with direct placement evidence.
+- #81. Enabled monitoring, a worker grant and a scheduled alarm do not prove holder retention or successful disk publication. M-88 confirmed Claude direct links. Repeat the Edge idle test under each available grant mode on O-88.
 - #53. Legacy and tracked-only profiles require review after upgrade. Verify full discovery, revision confirmation, cooldown and isolation before C2 retirement.
 - #54 and #78. New source and Skill identity evidence detects changes on controlled inputs. K-88 verifies selected user uploads in the cases listed in Evidence. Alias provenance, offline replay and complete restart recovery still need proof. A settled partial transfer still has pending items.
 - #26 and #47. Writer admission, stale claims, receipt reconciliation, cold recovery and conflicting replicas remain required even when the legacy layout is removed.

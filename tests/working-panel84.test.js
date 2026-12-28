@@ -18,6 +18,7 @@ for(const provider of ['chatgpt','claude']){
   showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id,kind:"directory",queryPermission:async()=>"granted"};},
   chrome:{runtime:{sendMessage:async({options:o})=>{
    requests.push({...o,folder:handles.get(o.file)?.name});
+   if(o.action==='catalogFiles')return {ok:true,result:{token:'catalog',rows:[{key:'proof',name:'file',project:'P',projects:1,library:true}]}};
    if(o.action==='accessProbe')return {ok:true,result:{worker:'prompt',stored:'granted',same:true}};
    if(o.action==='reviewSelected')return {ok:true,result:{groups:[{chatId:'fixture-chat',token:'proof',files:[
     {name:'same.csv',size:3,message:1,key:'first'},{name:'same.csv',size:3,message:2,key:'second'}]}]}};
@@ -66,6 +67,12 @@ for(const provider of ['chatgpt','claude']){
  allow=false;const initial=requests.length;await trigger('saveCatalog');assert.equal(requests.length,initial);
  allow=true;await trigger('saveCatalog');assert.equal(requests.at(-1).action,'saveCatalog');assert.equal(requests.at(-1).confirmed,true);
  await trigger('inspectCatalog');assert.equal(requests.at(-1).action,'inspectCatalog');
+ await trigger('catalogFiles');
+ const check=nodes.find(e=>e.dataset.catalogChoice);
+ assert(check);const prior=requests.length;await trigger('catalogFetch');assert.equal(requests.length,prior);
+ check.checked=true;check.change();allow=false;await trigger('catalogFetch');assert.equal(requests.length,prior);
+ allow=true;await trigger('catalogFetch');assert.equal(requests.at(-1).token,'catalog');
+ assert.deepEqual(Array.from(requests.at(-1).keys),['proof']);
  await trigger('liveConfig');assert.equal(requests.at(-1).action,'liveConfig');
  assert(!nodes.some(x=>['monitorStart','monitorPause','monitorStatus'].includes(x.dataset.workingVault)));
  document.body.dataset.developerMode='on';

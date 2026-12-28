@@ -5,6 +5,7 @@ require('../contracts/provider');require('../lib/resource-catalog');require('../
 const {fixture,store}=require('./c1-queue-fixture');
 global.ChatArchiveProviders.get=id=>({id});
 require('../providers/chatgpt/job-profile');require('../providers/claude/job-profile');
+require('../lib/sources');
 const profiles=global.CAEProviderJobProfiles;
 function sample(provider,account){
  if(provider==='chatgpt'){
@@ -18,7 +19,7 @@ function sample(provider,account){
  }
  const projectId=crypto.randomUUID(),items=['project-file:','project-doc:','native:'].map((prefix,n)=>{
   const fileId=crypto.randomUUID();
-  return {id:prefix+fileId,fileId,name:'same.png',kind:'File',representation:['original','extracted_text','metadata_only'][n],
+  return {id:prefix+fileId,fileId,name:'same.png',kind:'File',requestable:n===0,size:11,mime:'application/octet-stream',representation:['original','extracted_text','metadata_only'][n],
    ...(n<2?{projectId,placements:[{projectId}]}:{})};
  });
  return {items,complete:false,warnings:['PRIVATE'],coverage:{projectSources:'active',nativeArtifacts:'first_page'}};
@@ -29,6 +30,7 @@ function sample(provider,account){
   const dir=newDir(),ac=access(provider,dir),handle=crypto.randomUUID(),rootId=(await F.initialize(ac,id)).root_id;
   fixture(provider,{...ac.writer,restoreWorkspaceDirectory:()=>assert.fail('v2 access'),openStore:()=>assert.fail('v2 writer')},[rec]);
   const profile=global.CAEProviderJobProfiles[provider];
+  profile.catalogRoute=profiles[provider].catalogRoute;profile.catalogBytes=profiles[provider].catalogBytes;
   profile.projectCatalog=profiles[provider].projectCatalog;
   profile.wire.libraryInventory=profiles[provider].wire.libraryInventory;
   const api=global.ChatArchiveJobTransport.forProvider(provider),initial=sample(provider,account);
@@ -40,7 +42,7 @@ function sample(provider,account){
    return {result:response};
   };
   global.ChatArchiveJobTransport.forProvider=()=>api;
-  const run=(action='saveCatalog',confirmed=true)=>global.CAEWorkingVault.run({action,provider,account,tabId:3,rootId,handle,confirmed});
+  const run=(action='saveCatalog',confirmed=true,more={})=>global.CAEWorkingVault.run({action,provider,account,tabId:3,rootId,handle,confirmed,...more});
   const inspect=()=>run('inspectCatalog');
   assert.equal((await inspect()).state,'missing');
   await assert.rejects(run('saveCatalog',false));assert.equal(calls,0);
@@ -69,6 +71,69 @@ function sample(provider,account){
   assert.equal((await run()).coverage,'partial');
   assert.notEqual((await port.read(address)).revision,saved.revision);
   assert.deepEqual((await port.read(address,saved.revision)).record,saved.record);
+  if(provider==='claude'){
+   const fileId=crypto.randomUUID();
+   response.items.push({...response.items[0],id:'project-file:'+fileId,fileId});await run();
+  }
+  let bad=false,reads=0;
+  const operations=[],readBound=api.readBound,verifyTab=api.verifyTab,bytes=Buffer.from('hello world');
+  api.readBound=async(o,op,args)=>{
+   if(op!=='resourceRead')return readBound(o,op,args);
+   const r=args.resource;assert.equal(o.accountId,account);assert.equal(r.representation,'original');
+   reads++;return {result:{...r,bytes:bad?0:bytes.length,base64:bytes.toString('base64')}};
+  };
+  api.verifyTab=async o=>{
+   const v=await verifyTab(o),call=v.rpc.call;let sent=false;
+   v.rpc.call=async(op,x)=>{
+    if(['sourceStart','assetStart'].includes(op)){
+     assert.equal(x.expectedAccountId,account);if(op==='sourceStart')assert(x.projectId);
+     operations.push(op);reads++;return {contentType:'application/octet-stream'};
+    }
+    if(op==='sourceRead'){
+     if(sent)return {done:true,totalBytes:bad?0:bytes.length};
+     sent=true;return {base64:bytes.toString('base64'),byteLength:bytes.length};
+    }
+    if(op!=='sourceClose')return call(op,x);
+   };
+   return v;
+  };
+  if(provider==='chatgpt'){
+   const f=profile.catalogRoute;
+   const native=structuredClone(response);native.items[0].library_artifact_type='deep_research_report';
+   const d=global.CAEResourceCatalog.snapshot(profile,account,native);
+   assert.equal(f(d.records.find(x=>x.name==='changed'),[]),null);
+   const conflict=structuredClone(response);
+   conflict.unmatched_project_refs.push({identityConflict:true,file_id:response.items[0].file_id});
+   const c=global.CAEResourceCatalog.snapshot(profile,account,conflict);
+   assert.equal(c.records.filter(x=>x.conflict).length,1);
+  }
+  const review=()=>run('catalogFiles'),view=await review();
+  const keys=view.rows.filter(x=>!x.reason).map(x=>x.key);
+  assert.equal(keys.length,2,JSON.stringify(view.rows));
+  const pick={keys,token:view.token},fetch=(o=pick)=>run('catalogFetch',true,o);
+  await assert.rejects(run('catalogFetch',false,pick));
+  await assert.rejects(fetch({...pick,keys:[keys[0],keys[0]]}));
+  if(provider==='claude')await assert.rejects(fetch({...pick,keys:[view.rows.find(x=>x.reason).key]}));
+  const one={...pick,keys:keys.slice(0,1)};
+  await run('catalogExclude',true,one);await assert.rejects(fetch());
+  const denied=await review();assert.equal(denied.rows.filter(x=>x.excluded).length,1);
+  await assert.rejects(fetch({...pick,token:denied.token}),/excluded/);
+  await run('catalogInclude',true,{...one,token:denied.token});assert.equal(reads,0);
+  const beforeFiles=await list(dir);response.items[0].name='drift';
+  assert.equal((await fetch()).state,'partial');assert.equal(reads,0);response.items[0].name='changed';
+  bad=true;assert.equal((await fetch()).verified,0);assert.equal(reads,1);assert.deepEqual(await list(dir),beforeFiles);
+  bad=false;
+  assert.deepEqual(await fetch(),{state:'verified',verified:2,existing:0,newBlobs:1,reused:1,remaining:0});
+  if(provider==='chatgpt')assert.deepEqual(operations.slice(-2).sort(),['assetStart','sourceStart']);
+  assert.equal((await port.enumerate('cae.storage.binary')).length,1);
+  const originals=await port.enumerate('cae.inventory.original');assert.equal(originals.length,2);
+  const done=await list(dir);assert.equal((await fetch()).existing,2);assert.equal(reads,3);
+  assert.deepEqual(await list(dir),done);
+  response.items[0].name='next';await run();await assert.rejects(fetch());
+  const next=await review();assert.equal((await fetch({...pick,token:next.token})).reused,2);
+  assert.equal((await port.enumerate('cae.inventory.original')).length,4);
+  assert.equal((await port.enumerate('cae.storage.binary')).length,1);
+  console.log('PASS',provider,'consent, exclusions, drift, length, alias, SHA reuse, direct links and revision replay');
   const prior=calls;dir.permission='prompt';
   await assert.rejects(run());assert.equal(calls,prior);
   console.log('PASS',provider,'scoped v3 catalog, aliases, source-only, partial coverage, no bytes, replay, drift, permission, verified history');

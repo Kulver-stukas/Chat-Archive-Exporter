@@ -2,6 +2,23 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## QA-0064 · M-88 · 28 December 2026
+
+Reconciled 24 matrix rows and E01–E33 with the report. Preserve the submitted tally of 9 PASS, 1 FAIL, 2 BLOCKED and 12 NOT TESTED. X and protected roots unchanged. No private files, screenshots or provider transcripts in this checkout.
+
+| Setup | PASS | FAIL | BLOCKED | NOT TESTED |
+|---|---|---|---|---|
+| ChatGPT / Edge 159.0.4402.78 | M01–02, M11 | M03 | M04 | 7 |
+| Claude / Chrome 159.0.8154.112 | M01–05, M09 | — | M11 | 5 |
+
+Claude M01–04 confirmed a natural wake with the UI closed. Two current links, prior links 2 → 4 and two blobs survived the updates. M09 in isolation confirmed B with uploads enabled and excluded C with uploads off. Preserve the transient zero-byte uncommitted observation and monitor_unknown on root switching for follow-up. No automatic repair assumed.
+
+M05 (QA-0064A) passed for the reported final disk state. E10 recorded no claim. E11–12 recorded sameOperation=no and an explicit re-save. Two paths and three originals establish final recovery only. Neither original-job continuation nor stale claim removal has field proof. ChatGPT M11 verified the TXT. Claude M11 confirmed admission only. O-88 reports the browser download observation separately from file inspection.
+
+Edge M03 saw worker prompt, offscreen released, T2 absent. M-88 actively passed a null handle for a non-granted worker observation. That command releases the holder. The initial source of permission loss is unresolved. O-88 probes an existing holder in this case without rebinding or granting anything. Test temporary and persistent choices independently. Screenshots of the Chrome permission choices do not establish the Edge choice.
+
+O-88 [integration suite](../../../tests/c3-catalog.test.js) uses synthetic provider responses and an in-memory directory. It exercises metadata-only scans, explicit consent, policy invalidation, stale provider observations, length rejection, aliases, direct replay and cross-revision deduplication. [QA-0065](QA-0065.md) is pending.
+
 ## QA-0063 final · L-88 · 28 December 2026
 
 Matched 24 rows and E01–E55. Final counts replace the preliminary counts. E19 has a revised note. Across the 55 events, unlinked, other, uncommitted, X and R deltas remained zero.

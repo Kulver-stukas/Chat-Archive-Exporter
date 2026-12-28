@@ -123,7 +123,45 @@
    view.append(submit);
    fileReview={section,groups,current,items};
   }
-  function reset(){resetFiles();snapshot=null;choices.replaceChildren();choices.hidden=true;}
+  let catalogReview=null;
+  const catalogView=document.createElement('fieldset');
+  catalogView.hidden=true;catalogView.style.minWidth='0';
+  function clearCatalog(){
+   catalogReview=null;catalogView.replaceChildren();catalogView.hidden=true;
+  }
+  function showCatalog({token,rows}){
+   clearCatalog();
+   const search=document.createElement('input'),list=document.createElement('div'),summary=document.createElement('p');
+   const legend=document.createElement('legend');legend.textContent='Catalog originals · Vault v3';
+   search.type='search';search.placeholder='Filter by file or project';search.setAttribute('aria-label',search.placeholder);
+   list.style.maxHeight='18rem';list.style.overflow='auto';
+   const selected=new Set();
+   const more=document.createElement('button');more.type='button';more.textContent='Show more';
+   let cursor=0,filtered=rows;
+   const describe=()=>{summary.textContent=selected.size+' selected · '+filtered.length+' matches · filter changes clear selection';};
+   function page(){
+    const end=Math.min(filtered.length,cursor+60);
+    for(;cursor<end;cursor++){
+     const x=filtered[cursor],label=document.createElement('label'),box=document.createElement('input'),text=document.createElement('span');
+     box.type='checkbox';box.checked=false;box.dataset.catalogChoice='true';
+     box.addEventListener('change',()=>{if(box.checked)selected.add(x.key);else selected.delete(x.key);describe();});
+     label.style.display='block';label.style.overflowWrap='anywhere';
+     const area=[x.library?'Library':'',x.projects?'Sources ('+x.projects+') '+x.project:''].filter(Boolean).join(' + ');
+     text.textContent=' '+[x.name,area,x.size===null?'size unknown':x.size+' B',x.origin,x.reason,x.excluded?'excluded':''].filter(Boolean).join(' · ');
+     label.append(box,text);list.append(label);
+    }
+    more.hidden=cursor>=filtered.length;describe();
+   }
+   more.addEventListener('click',page);
+   search.addEventListener('input',()=>{
+    const q=search.value.trim().toLowerCase();
+    filtered=rows.filter(x=>(x.name+' '+x.project).toLowerCase().includes(q));
+    selected.clear();cursor=0;list.replaceChildren();page();
+   });
+   catalogView.append(legend,search,summary,list,more);catalogView.hidden=false;
+   catalogReview={token,selected,rows};page();
+  }
+  function reset(){clearCatalog();resetFiles();snapshot=null;choices.replaceChildren();choices.hidden=true;}
   reset();
   const same=(a,b)=>a?.verified&&b?.verified&&a.tabId===b.tabId&&a.accountId===b.accountId&&a.epoch===b.epoch;
   // Each command has one owner. The file submit button travels with its review.
@@ -131,7 +169,7 @@
    vaultSettings:['initialize','open','reconnect','forget','accessProbe'],
    currentSection:['reviewUploads'],
    allSection:['reviewSelected'],
-   librarySection:['saveCatalog','inspectCatalog','inspect','versions','append'],
+   librarySection:['saveCatalog','inspectCatalog','catalogFiles','catalogFetch','catalogExclude','catalogInclude','inspect','versions','append'],
    configurationSection:['liveConfig','savedConfig','configHistory','collection','collectionConfig','changeOutput'],
    manualActivity:['batchStatus'],
    toolsConnection:['reviewClaim','clearClaim','inventory','replicaReview']
@@ -259,6 +297,20 @@
         throw Error('Chat selection or destination changed. Review again.');
       };
       placement=single?{currentId:c.currentId,branchNode:c.branchNode||null,archive}:{ids,archive};
+     }
+     if(['catalogFetch','catalogExclude','catalogInclude'].includes(action)){
+      const review=catalogReview,keys=review?[...review.selected]:[],fetch=action==='catalogFetch';
+      if(!keys.length||keys.length>10)throw Error('Review catalog originals and choose 1–10 files.');
+      const picked=review.rows.filter(x=>review.selected.has(x.key));
+      if(fetch&&picked.some(x=>x.excluded||x.reason))throw Error('Uncheck excluded or unavailable files.');
+      const message=fetch?'Recheck the provider inventory and fetch '+keys.length+' selected originals to '+dir.name+'? Up to 64 MiB per batch.':
+       (action==='catalogExclude'?'Exclude ':'Allow ')+keys.length+' files across Library and Project Sources in this browser workspace? Existing copies remain. Chat settings are separate.';
+      if(!await ask(message))return;
+      checkChoices=()=>{
+       if(catalogReview!==review||JSON.stringify(keys)!==JSON.stringify([...review.selected]))
+        throw Error('File selection changed. Review again.');
+      };
+      placement={keys,token:review.token,confirmed:true};
      }
      if(action==='saveCatalog'){
       if(!await ask('Scan Library and Project Sources for this workspace and save metadata to '+dir.name+'? Includes file and project names across the workspace, independent of chat selection. No file downloads or monitoring.'))return;
@@ -389,6 +441,18 @@
       showFiles(section,r.groups,action==='reviewUploads');
       report('Choose files below. Current file choices and chat restrictions apply. No originals fetched.');return;
      }
+     if(action==='catalogFiles'){
+      showCatalog(r);report('Choose files in the v3 list. No files selected by default.');return;
+     }
+     if(action==='catalogFetch'){
+      clearCatalog();
+      report('Vault v3 · '+r.state+' · '+r.verified+' verified · '+r.newBlobs+' new blobs · '+r.reused+' reused · '+
+       r.existing+' already linked · '+r.remaining+' remaining'+(r.code?' · '+r.code+' · Review again before retry.':''));return;
+     }
+     if(action==='catalogExclude'||action==='catalogInclude'){
+      clearCatalog();report('Catalog selection '+r.state+'. Review again to see exclusions.');return;
+     }
+     if(action==='saveCatalog')clearCatalog();
      if(action==='saveCatalog'||action==='inspectCatalog'){
       report(r.state==='missing'?'No saved v3 inventory.':
        'Vault v3 · '+r.state+' · '+r.coverage+' inventory · '+r.records+' records · '+r.folders+' folders · '+
@@ -401,11 +465,9 @@
        r.count?'Protected claims found. Do not delete.':'No v3 writer claims.');return;
      }
      if(action==='savedConfig'){
-      const a=document.createElement('a');
       const body=['Partial configuration · '+r.source+' · '+r.saved,...r.sections.map(s=>s.title+'\n'+s.body)].join('\n\n');
-      a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));
-      a.download='cae-v3-configuration.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-      report('Verified partial configuration · '+r.sections.length+' sections · download requested.');return;
+      const receipt=await downloadBlob(new Blob([body],{type:'text/plain;charset=utf-8'}),'cae-v3-configuration.txt');
+      report(downloadStatus(receipt,'Verified partial configuration · '+r.sections.length+' sections'));return;
      }
      if(action==='uploads')resetFiles();
      if(action==='policyExport'){
@@ -464,6 +526,10 @@
    if(handlers.has(key))throw Error('Duplicate Working Vault command.');
    handlers.set(key,invoke);button?.addEventListener('click',invoke);
   }
+  control('catalogFiles','Review catalog originals','Show files from the saved v3 inventory. Selection is separate from legacy Library.');
+  control('catalogFetch','Fetch checked catalog originals','Verify and save up to 10 selected files. Existing verified links are skipped.');
+  control('catalogExclude','Exclude checked files','Block catalog transfers for these files and their project aliases.');
+  control('catalogInclude','Allow checked files','Remove catalog exclusions without downloading.');
   control('saveCatalog','Save Library and Project Sources inventory to v3','Scan workspace metadata only. No original downloads.');
   control('inspectCatalog','Check saved v3 inventory','Verify the saved inventory without scanning files at the provider.');
   control('accessProbe','Check v3 access','Compare read/write permission in this panel and the worker without requesting access.');
@@ -609,6 +675,7 @@
     if(action==='append')area.append(choices);
     button.dataset.uploadSection=section;button.dataset.v3Action=action;
     area.append(button);
+    if(action==='catalogFiles')area.append(catalogView);
     if(action==='reviewUploads'||action==='reviewSelected')area.append(filePanel(section));
    }
    area.append(message);host.append(area);
@@ -620,6 +687,8 @@
    if(attempted&&!same(attempted,c)){generation++;attempted=null;accessLabel('');}
    if(binding&&!same(binding.context,c))accessLabel('');
    const ready=binding&&same(binding.context,c);
+   catalogView.disabled=busy;
+   if(!ready&&catalogReview)clearCatalog();
    if(binding&&!ready&&!busy){owner='vaultSettings';binding=null;reset();line.textContent='Workspace changed. Open the corresponding v3 folder.';}
    for(const b of buttons){
     const independent=['initialize','open','reconnect','accessProbe','forget','batchStatus'].includes(b.dataset.workingVault);

@@ -74,14 +74,22 @@
     if(msg.type==='CAE_VAULT_CONTEXT_CHECK'&&Object.hasOwn(msg,'monitorHandle')){
       if(!validScope(provider,msg.accountId))throw new TypeError('Invalid workspace ID.');
       const scope=JSON.stringify([provider,msg.accountId,'working-v3']);
-      retained.delete(scope);
       const store=globalThis.ChatArchiveManualStore,h=msg.monitorHandle;
-      if(h===null)return {permission:'released',retained:false,retainedCount:retained.size};
-      if(!store.validId(h)||retained.size>=100)throw Error('Invalid monitor handle.');
+      if(h===null){retained.delete(scope);return {permission:'released',retained:false,retainedCount:retained.size};}
+      // A worker prompt is not a release command. Observe the existing
+      // holder without granting access, creating a holder or rebinding it.
+      const prior=retained.get(scope);
+      if(msg.probeOnly===true){
+        if(!prior||prior.handle!==h)return {permission:'no_handle',retained:false,holderInstance:instance};
+        const observed=await writer(provider).permissionState(prior.dir);
+        return {permission:observed.state,retained:true,holderInstance:instance,retainedCount:retained.size};
+      }
+      if(!store.validId(h)||(!prior&&retained.size>=100))throw Error('Invalid monitor handle.');
       const dir=await store.directory(h);
       if(dir?.kind!=='directory')return {permission:'no_handle',retained:false};
       const result=await writer(provider).permissionState(dir);
-      if(result.state==='granted')retained.set(scope,{dir});
+      if(result.state==='granted')retained.set(scope,{dir,handle:h});
+      else retained.delete(scope);
       return {permission:result.state,retained:retained.has(scope),holderInstance:instance,retainedCount:retained.size};
     }
     if (msg.type === 'CAE_VAULT_CONTEXT_CHECK') return check(msg.accountId, !!msg.refresh,provider);

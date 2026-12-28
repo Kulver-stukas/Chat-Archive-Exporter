@@ -1,0 +1,42 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/background-services.js": {
+      "n88": "0c60b9a07dfeea45f69e9f450ff44e825d52e91beaada5e56072cf9245a8d25e",
+      "candidate": "b8a59ad3b60968b5c50cca9b43e9b32d26441180ee3b8d91edd48e640d5e92d5"
+    },
+    "lib/resource-catalog.js": {
+      "n88": "597599c2fe5cc0564aa03e4f93dbf73081791e3439dae67aa1640aff7559438a",
+      "candidate": "7502f15ff9da9cee134e0e543595d32a9fa2a32eebc5be23b8e4a30f4ce21a04"
+    },
+    "lib/vault-context.js": {
+      "n88": "522fa2332eead5c3d313c2eb134fe7a3a60b0ecf5ac6f3c8851b94cfc742afe8",
+      "candidate": "0a2b3af02c0108a0ece77696bcf6236538481ecd436b06e7c44837c3dd060f7f"
+    },
+    "lib/vault-v3-runtime.js": {
+      "n88": "c0c5924821c214c6a1ea91b20bfde3299034796f764112e75823954ca0a375bc",
+      "candidate": "03e884c8ca0f3b3b019ee4d89f818b06e67da4a5e99a0bb3d815ba08ce65e4d2"
+    },
+    "lib/working-vault.js": {
+      "n88": "3a8e61ac8b616ef49753df046a2126c3c207cb32ce028c5b6efd9eea537481bf",
+      "candidate": "2d1376a66cc617df369d3a3fc860e2d24105ff108ec2d25a472a29fba618a03f"
+    },
+    "offscreen.js": {
+      "n88": "4c7ca91d0995b1107f72deb467eb33e4546caadb6053aaac1bb194dd40ba979f",
+      "candidate": "b6406e7c349761cd86ccf17f7ce8c3890af6b03e5d3714b79e42c8634438a4cf"
+    },
+    "providers/chatgpt/job-profile.js": {
+      "n88": "f5f07ecc8435a6883d0d37319110ba700e78a4eb36dc44874a09d562161ffbb9",
+      "candidate": "03c70ed3c339ddc537e0ee45e8fc6f80aeadc73d31e02f3d4f2b292ff0e95c9d"
+    },
+    "providers/claude/job-profile.js": {
+      "n88": "e030b735631719560a2b2d3c3739a71ad1b690797df10e672f9c619f1bc5f263",
+      "candidate": "d5e7fe3b854b2a0b73346c27fc0db6539b70981e2db117453cf337df85e6e7d1"
+    },
+    "ui/tools-service.js": {
+      "n88": "7ea79725ce134ef2f4cb0c20c9cdb0b45a55ab6b507fe580cb74fb2d485148ad",
+      "candidate": "ec2c3942af4ab1460f723558683fd6a1dece7da6e388fbc740582f2e78656e45"
+    }
+  }
+}
