@@ -181,7 +181,7 @@ with sync_playwright() as p:
     approve()
     act('configurationSection','collectionConfig')
     approve()
-    ui.wait_for_function("document.querySelector('#configurationSection p').textContent==='Configuration missing'", timeout=5000)
+    ui.wait_for_function("document.querySelector('#configurationSection .vault-commands [role=status]').textContent==='Configuration missing'", timeout=5000)
     act('vaultSettings','initialize')
     approve()
     ui.locator('#exportSelected').click()
