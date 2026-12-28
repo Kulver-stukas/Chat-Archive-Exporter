@@ -269,7 +269,8 @@
         const a=library?.counts;
         progress.textContent=!library?.catalogV3||!library.enabled?'':[
           'Vault v3',library.vaultRelation?.state==='unknown'?'folder changed · pause before switching':library.phase,
-          library.lastCode,library.alarmArmed===false?'alarm missing':'',
+          library.originals?(library.limited?'checked only · '+library.allowed:'all eligible'): 'metadata only',
+          library.lastCode==='SCOPE_REVIEW'?'Turn originals off, review the scope and re-enable.':library.lastCode,library.alarmArmed===false?'alarm missing':'',
           a?a.coverage+' · '+a.records+' records · '+a.sources+' sources':'',
           a?.eligible!=null?a.verified+'/'+a.eligible+(a.unchanged?' linked previously · ':' verified · ')+a.excluded+' excluded · '+a.failed+' failed · '+a.remaining+' pending':'',
           library.lastScan?new Date(library.lastScan).toLocaleTimeString():''

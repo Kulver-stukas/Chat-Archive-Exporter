@@ -129,7 +129,7 @@
   function clearCatalog(){
    catalogReview=null;catalogView.replaceChildren();catalogView.hidden=true;
   }
-  function showCatalog({token,rows}){
+  function showCatalog({token,rows,limited,allowed,eligible,excluded}){
    clearCatalog();
    const search=document.createElement('input'),list=document.createElement('div'),summary=document.createElement('p');
    const legend=document.createElement('legend');legend.textContent='Catalog originals · Vault v3';
@@ -138,7 +138,7 @@
    const selected=new Set();
    const more=document.createElement('button');more.type='button';more.textContent='Show more';
    let cursor=0,filtered=rows;
-   const describe=()=>{summary.textContent=selected.size+' selected · '+filtered.length+' matches · filter changes clear selection';};
+   const describe=()=>{summary.textContent=(limited?'Background list: '+allowed+' chosen':'Background scope: all eligible')+' · '+eligible+' eligible · '+excluded+' excluded. '+selected.size+' selected · '+filtered.length+' matches · filter changes clear selection';};
    function page(){
     const end=Math.min(filtered.length,cursor+60);
     for(;cursor<end;cursor++){
@@ -147,7 +147,7 @@
      box.addEventListener('change',()=>{if(box.checked)selected.add(x.key);else selected.delete(x.key);describe();});
      label.style.display='block';label.style.overflowWrap='anywhere';
      const area=[x.library?'Library':'',x.projects?'Sources ('+x.projects+') '+x.project:''].filter(Boolean).join(' + ');
-     text.textContent=' '+[x.name,area,x.size===null?'size unknown':x.size+' B',x.origin,x.reason,x.excluded?'excluded':''].filter(Boolean).join(' · ');
+     text.textContent=' '+[x.name,area,x.size===null?'size unknown':x.size+' B',x.origin,x.reason,limited&&x.background?'on background list':'',x.excluded?'excluded':''].filter(Boolean).join(' · ');
      label.append(box,text);list.append(label);
     }
     more.hidden=cursor>=filtered.length;describe();
@@ -169,7 +169,7 @@
    vaultSettings:['initialize','open','reconnect','forget','accessProbe'],
    currentSection:['reviewUploads'],
    allSection:['reviewSelected'],
-   librarySection:['saveCatalog','inspectCatalog','catalogFiles','catalogFetch','catalogExclude','catalogInclude','inspect','versions','append'],
+   librarySection:['saveCatalog','inspectCatalog','catalogFiles','catalogFetch','catalogExclude','catalogInclude','catalogLimit','catalogAll','inspect','versions','append'],
    configurationSection:['liveConfig','savedConfig','configHistory','collection','collectionConfig','changeOutput'],
    manualActivity:['batchStatus'],
    toolsConnection:['reviewClaim','clearClaim','inventory','replicaReview']
@@ -298,12 +298,18 @@
       };
       placement=single?{currentId:c.currentId,branchNode:c.branchNode||null,archive}:{ids,archive};
      }
-     if(['catalogFetch','catalogExclude','catalogInclude'].includes(action)){
+     if(['catalogFetch','catalogExclude','catalogInclude','catalogLimit','catalogAll'].includes(action)){
       const review=catalogReview,keys=review?[...review.selected]:[],fetch=action==='catalogFetch';
-      if(!keys.length||keys.length>10)throw Error('Review catalog originals and choose 1–10 files.');
+      const limit=action==='catalogLimit',all=action==='catalogAll';
+      if(!review)throw Error('Review catalog originals first.');
+      if(all&&keys.length)throw Error('Clear the selection before resetting the background scope.');
+      if(!all&&(!keys.length||keys.length>(fetch?10:10000)))
+       throw Error(fetch?'Choose 1–10 files to fetch.':'Choose 1–10,000 files to update the policy.');
       const picked=review.rows.filter(x=>review.selected.has(x.key));
-      if(fetch&&picked.some(x=>x.excluded||x.reason))throw Error('Uncheck excluded or unavailable files.');
-      const message=fetch?'Recheck the provider inventory and fetch '+keys.length+' selected originals to '+dir.name+'? Up to 64 MiB per batch.':
+      if((fetch||limit)&&picked.some(x=>x.excluded||x.reason))throw Error('Uncheck excluded or unavailable files.');
+      const message=limit?'Limit background originals to these '+keys.length+' files in this workspace? Other files, including new files, stay metadata only. Manual Fetch and chat settings are separate.':
+       all?'Reset the background scope to all eligible current and future originals? Exclusions remain. Apply in Settings to enable downloads.':
+       fetch?'Recheck the provider inventory and fetch '+keys.length+' selected originals to '+dir.name+'? Up to 64 MiB per batch.':
        (action==='catalogExclude'?'Exclude ':'Allow ')+keys.length+' files across Library and Project Sources in this browser workspace? Existing copies remain. Chat settings are separate.';
       if(!await ask(message))return;
       checkChoices=()=>{
@@ -449,8 +455,11 @@
       report('Vault v3 · '+r.state+' · '+r.verified+' verified · '+r.newBlobs+' new blobs · '+r.reused+' reused · '+
        r.existing+' already linked · '+r.remaining+' remaining'+(r.code?' · '+r.code+' · Review again before retry.':''));return;
      }
+     if(action==='catalogLimit'||action==='catalogAll'){
+      clearCatalog();report('Background scope saved · '+r.state+(r.count?' · '+r.count:'')+'. Enable originals in Settings and confirm the count.');return;
+     }
      if(action==='catalogExclude'||action==='catalogInclude'){
-      clearCatalog();report('Catalog selection '+r.state+'. Review again to see exclusions.');return;
+      clearCatalog();report('Catalog selection '+r.state+' · '+r.count+'. Review again to see exclusions.');return;
      }
      if(action==='saveCatalog')clearCatalog();
      if(action==='saveCatalog'||action==='inspectCatalog'){
@@ -528,6 +537,8 @@
   }
   control('catalogFiles','Review catalog originals','Show files from the saved v3 inventory. Selection is separate from legacy Library.');
   control('catalogFetch','Fetch checked catalog originals','Verify and save up to 10 selected files. Existing verified links are skipped.');
+  control('catalogLimit','Limit background to checked files','Save only these eligible files for scheduled downloads. New files remain metadata only.');
+  control('catalogAll','Reset background scope to all eligible','Restore existing and future files. Exclusions remain.');
   control('catalogExclude','Exclude checked files','Block catalog transfers for these files and their project aliases.');
   control('catalogInclude','Allow checked files','Remove catalog exclusions without downloading.');
   control('saveCatalog','Save Library and Project Sources inventory to v3','Scan workspace metadata only. No original downloads.');

@@ -1,0 +1,42 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/archive-jobs.js": {
+      "p88": "55c53895aa1619c3b4ed9d72f4acbba834cc914e4d359fe8636bf2471f1d0541",
+      "candidate": "0eef6cd2201f1579a34b086f31ac13ae99e68e8de70ac8667173bfd38fcc8ee4"
+    },
+    "lib/catalog-jobs.js": {
+      "p88": "8b1b86c897014c6691bbd84aac79fc07a1029cd4f4a9eeccc8850847a55d5729",
+      "candidate": "6429df00e39dd1b17eb6e57e38c166c219ff216fb513b13c7ff5fb7004875642"
+    },
+    "lib/working-vault.js": {
+      "p88": "0cdf3be0cab500a6158dea17db452f3cc3b8ce0f7b644561ae38f05491aa7e3b",
+      "candidate": "b71c793eaf74ac3a7ff246a63f9dcf58c02089984d89c9d34b9b8d735a6df5fc"
+    },
+    "options.html": {
+      "p88": "0d4369bab5db426d6a8718227609c5d789e4ed51cd5b5df0bc30d97f41762362",
+      "candidate": "a4b3ec854ed947d0e95aa86c0d541a736a7a080e5809ff3ac9e568444f7dc401"
+    },
+    "panel.html": {
+      "p88": "b09cd457e5e9435ed54ad94349b3a3a1420f037989295e6287d55ad10987bf64",
+      "candidate": "d85f5c6284707b33465490b5c8e7e168e957ed53df16a80e88ef6fd099b7935a"
+    },
+    "popup.html": {
+      "p88": "dcedaa216a7fb2ecdd4fef6d24f08db65007e297d81f7aefe8545f4e9d761f74",
+      "candidate": "d50180a52fa4b4ada48ae1a28b0b74188df6069d09e5ffbfcfeb42799425ca94"
+    },
+    "ui/polling-monitor.js": {
+      "p88": "02c1d1284f49d1402ae94c8eab62c7c2cd33e304723c044884ffe95989eded61",
+      "candidate": "d7d38596bc4caef2efa81db62f0ad7b693d0fb3beeddcb9e416e3ed46f8f0e40"
+    },
+    "ui/state.js": {
+      "p88": "b1d586665720f32acaed2a8c4ae796844e3441115e9494df5f7244e23c9ca633",
+      "candidate": "714907efa70ac518a0af041ce27570b2c7e57592b62f8a115c5690d35d66960a"
+    },
+    "ui/tools-service.js": {
+      "p88": "ec2c3942af4ab1460f723558683fd6a1dece7da6e388fbc740582f2e78656e45",
+      "candidate": "a65110e35a07219e647d7dbb3d32b94a68f6221157f3466b4abf1024ab39e7fc"
+    }
+  }
+}

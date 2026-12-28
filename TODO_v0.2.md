@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-28 December 2026 · C.2 acceptance open · C.3 scheduled catalog · P-88 · parallel QA-0065 on O-88 · #71
+28 December 2026 · C.2 acceptance open · C.3 catalog scope · Q-88 · QA-0066A · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -31,9 +31,9 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **QA-0064 intake** 9 PASS, 1 FAIL, 2 BLOCKED, 12 NOT TESTED. See [evidence](docs/development/cae-transition/EVIDENCE.md). Claude M09 verified acquisition and filtering. Keep M05 identity, Edge M03–04, Claude M11, transient uncommitted payloads, workspace rebinding and old-profile coverage open.
 - [x] **C.3 O-88 · #54 #78** Manual scoped originals, per-file catalog exclusions, immutable receipt for each inventory member, verified reuse of shared binary content.
 - [x] **C.3 P-88 · #53 #54 #78 #81** Apply separate catalog subscription to a verified v3 folder. Restore a durable cursor, sample one workspace per wake, honor exclusions and cooldown. Keep the optional original pass off until explicitly enabled.
-- [x] **QA-0065 priority intake** 11 PASS, 0 FAIL, 5 BLOCKED, 8 NOT TESTED. ChatGPT file bytes confirmed via Library only. See [scope](docs/development/cae-transition/EVIDENCE.md).
-- [ ] **P-88 qualification** Verify metadata with UI closed, opt-in bytes on isolated workspaces, pause mid-transfer, session expiry, long catalogs and simultaneous chat activity. No v2 retirement yet.
-- [ ] **[QA-0065](docs/development/cae-transition/QA-0065.md)** Keep O-88. Prioritize ChatGPT O08 with a project-only C, O10 on both and a single Claude PDF eligibility probe. Separate Edge temporary and persistent grants. Keep widget and old-profile acceptance separate.
+- [ ] **QA-0065** Final 12 PASS, 0 FAIL, 7 BLOCKED, 5 NOT TESTED. Direct project-only ChatGPT original verified. Claude project originals still need an eligible representation.
+- [x] **Q-88 · #53 #54 #78** Separate the 10-file transfer cap from bulk exclusion, add an optional background allow-list and require a scope review before activation.
+- [ ] **QA-0066A** Qualify a two-file scope against a populated test catalog, a quiet pass and persistence. Keep combined subscriptions, temporary Edge grants, the P-88 file failure, long lists and cold recovery open.
 - [ ] **C.2 exit** Qualify active and finishing conversations, concurrent edits, policy changes during capture, Retry and old checkpoints. Verify native conditions before retiring R04/R05. Reintegrate Project Sources checks with C.3 and verify the separate Library policy. Keep provider deletion handling outside chat capture.
 - [x] **C.3 N-88 · #54 #78** Manual v3 resource inventory, explicit scope, provider placements and coverage, idempotent repeat and verified readback. QA-0063 final 13 PASS, 2 FAIL, 3 BLOCKED, 6 NOT TESTED.
 - [ ] **C.3 inventory acceptance** Compare controlled catalogs with the provider, then qualify direct originals, aliases, byte verification, exclusion changes, large catalogs and durable scheduling. Keep the legacy jobs pinned.

@@ -2,6 +2,18 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## QA-0066 · P-88 · 28 December 2026
+
+20 rows, E01–E18. 5 PASS, 0 FAIL, 2 BLOCKED, 13 NOT TESTED. The structure and references passed audit. E06–E09 carry nonzero content warnings. Both setups reported a browser grant for every visit following CAE confirmation. Do not infer temporary permission continuity.
+
+Edge G01 verified 49 records, 8 sources, no bytes. E05 proceeded despite an unsuccessful attempt to exclude 46 entries. No exclusions were stored. This violated the test precondition. G02 remains BLOCKED. E06 before reopening verified 13 links, 12 blobs, C project-only, B present and 11 unknown links. E07 after reopening reported 15 verified, 14 blobs, 13 unknown, one reuse, one failed and 32 remaining. REVIEW_REQUIRED does not identify the failing file or cause. The event shows unattended writing, with no independent sleep or wake proof. G03 was never reached. No evidence of bypass of a committed exclusion. Keep the old W local and isolated. No further enrollment on P-88.
+
+Claude C01/C02 observed a partial catalog growing from 23 to 24 records and 12 to 13 sources at 114 s. Eligible count and blobs remained zero. Both shutdowns passed. No reserve writes reported.
+
+## QA-0065 final · O-88
+
+E01–E27 supersede the priority run below. 12 PASS, 0 FAIL, 7 BLOCKED and 5 NOT TESTED. E24 verified a ChatGPT project-only original. E25 reused a previous A blob. Claude converted PDF into extracted text. A metadata-only refusal does not prove stale-token rejection. ChatGPT rejected a stale choice across two pages. Root change and prompt branches remain open.
+
 ## QA-0065 priority run · O-88 · 28 December 2026
 
 Matched 24 unique rows and 21 events. Preserve reported totals of 11 PASS, 0 FAIL, 5 BLOCKED and 8 NOT TESTED. All events have zero X delta and zero unlinked, unknown, other and uncommitted counters. Monitoring was off.

@@ -76,7 +76,11 @@ const profiles=global.CAEProviderJobProfiles;
   const run=(action,more={})=>global.CAEWorkingVault.run({action,provider,account,tabId:5,handle,rootId,confirmed:true,...more});
   const view=await run('catalogFiles'),one=[view.rows[0].key];
   await run('catalogExclude',{token:view.token,keys:one});
-  assert.equal((await apply(true,true)).status,'complete');
+  const preview=()=>host.command('library','preview',o);
+  assert.equal((await apply(true,true)).status,'incomplete');
+  assert.equal((await status()).originals,false);
+  assert.equal((await apply(true,true,{catalogApproval:view.token})).status,'incomplete');
+  assert.equal((await apply(true,true,{catalogApproval:(await preview()).token})).status,'complete');
   assert.equal((await tick()).phase,'continuing');assert.equal(reads,3);
   assert.equal(await count('cae.storage.binary'),1);
   assert.equal(await count('cae.inventory.original'),3);
@@ -104,6 +108,41 @@ const profiles=global.CAEProviderJobProfiles;
   mode='';response.items[1].name='cancelled';intercept=async()=>{assert.equal((await apply(false)).status,'complete');};
   await tick(1);assert.equal((await status()).enabled,false);assert.deepEqual(await list(dir),after);
   assert(!await chrome.alarms.get(service.ALARM));assert(!JSON.stringify(db['cae.v3.catalog.monitor.'+key]).includes('fixture0'));
+  // QA-0066 G02: 46 exclusions must be atomic, and a two-file list must
+  // stay narrow across a cold worker, an Allow and a new catalog revision.
+  intercept=null;const first=response.items[0];
+  for(let i=5;i<48;i++){
+   const fileId=crypto.randomUUID();
+   if(provider==='chatgpt'){
+    const node=I.fromNode({kind:'file',file_id:'file_'+fileId,id:'extra'+i,name:'extra'+i,size_bytes:3});
+    response.items.push(I.linkCatalog(I.buildCatalog([node],[]),[]).items[0]);
+   }else response.items.push({...first,id:'project-file:'+fileId,fileId,name:'extra'+i});
+  }
+  await apply(true);await tick();
+  const all=await run('catalogFiles');assert.equal(all.rows.length,48);
+  const keys=all.rows.slice(2).map(x=>x.key),two=all.rows.slice(0,2).map(x=>x.key);
+  await assert.rejects(run('catalogFetch',{keys,token:all.token}));
+  await assert.rejects(run('catalogExclude',{keys:[...keys,keys[0]],token:all.token}));
+  assert.equal((await preview()).excluded,0);
+  assert.equal((await run('catalogExclude',{keys,token:all.token})).count,46);
+  const limited=await preview();assert.equal(limited.eligible,2);assert.equal(limited.excluded,46);
+  await assert.rejects(run('catalogLimit',{keys,token:limited.token}));
+  await run('catalogLimit',{keys:two,token:limited.token});
+  await run('catalogInclude',{keys,token:(await preview()).token});
+  const final=await preview();assert(final.limited);assert.equal(final.eligible,2);assert.equal(final.excluded,0);
+  assert.equal((await apply(true,true,{catalogApproval:limited.token})).status,'incomplete');
+  assert.equal((await apply(true,true,{catalogApproval:final.token})).status,'complete');
+  await assert.rejects(run('catalogAll',{keys:[],token:final.token}));
+  build();await host.startup();assert.equal((await tick()).counts.verified,2);
+  response.items[2].name='changed again';
+  assert.equal((await tick(300000)).counts.eligible,2);
+  const k=Object.keys(db).find(x=>x.startsWith('cae.catalog.allowed.v1.'));
+  const previous=db[k],n=reads;delete db[k];
+  assert.equal((await tick(300000)).phase,'waiting');assert.equal(reads,n);db[k]=previous;
+  await apply(false);
+  await run('catalogAll',{token:(await preview()).token,keys:[]});
+  assert.equal((await preview()).eligible,48);
+  console.log('PASS',provider,'46 exclusions, limited scope, stale approval, lost policy, restart');
   console.log('PASS',provider,'Apply, metadata, originals, exclusions, restart, replay, changed version, pin, prompt, offline, cooldown, in-flight pause');
  }
 })().catch(e=>{console.error(e);process.exitCode=1;});

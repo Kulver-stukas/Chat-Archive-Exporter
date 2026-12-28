@@ -41,7 +41,21 @@
    try{
     if(dirty()&&desired.chat.enabled||fileDirty()&&desired.library.enabled)await verify();
     if(!current(c))throw Error('Workspace changed.');
-    const m=await form.apply({provider:descriptor.id,account:c.scope.accountId,tabId:c.tab.id,v3Root:c.v3Root,desired,
+    const options={provider:descriptor.id,account:c.scope.accountId,tabId:c.tab.id,v3Root:c.v3Root};
+    if(desired.library.enabled&&$('catalogOriginals')?.checked&&(!f.saved?.originals||!f.saved?.enabled||f.saved?.alarmArmed===false)){
+     const reply=await chrome.runtime.sendMessage(root.CAEUIState.archiveRequest('library','preview',options));
+     const v=reply?.result;
+     if(!reply?.ok||!v?.token||!Number.isSafeInteger(v.eligible))throw Error(reply?.error||'Save the v3 inventory first, then review catalog originals.');
+     if(!current(c))throw Error('Workspace changed.');
+     const detail=v.limited?'Only the saved list of '+v.allowed+' files. New files stay metadata only.':
+      'All eligible files, including future files. To restrict downloads, cancel and choose Limit background to checked files in Library.';
+     const yes=await root.CAEUIVaultDialog.ask('Confirm background originals',
+      v.eligible+' eligible now out of '+v.total+' records · '+v.excluded+' excluded. '+detail,()=>true,'Enable originals');
+     if(!yes){status('Cancelled. No monitoring changes applied.');return;}
+     if(!current(c)||context().v3Root!==c.v3Root)throw Error('Workspace changed.');
+     options.catalogApproval=v.token;
+    }
+    const m=await form.apply({...options,desired,
      enabledBase:{chat:!!state?.enabled,library:!!(f.saved?.enabled||f.saved?.enableAfter)}},()=>current(c));
     if(!current(c)||!m)return;
     publish(m.effective.chat,m.lanes.chat.state==='effective');acceptFiles(m.effective.library,m.lanes.library);
