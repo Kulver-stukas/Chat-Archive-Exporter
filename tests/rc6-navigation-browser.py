@@ -67,6 +67,8 @@ with sync_playwright() as p:
                 return {ok:true,result:{job:'job',state:'queued',total:m.options.ids?.length||1}};
               };
             }""")
+        # Historical controls and journal fixtures require the legacy layout.
+        pg.evaluate("document.body.dataset.vaultGeneration='2'")
         pg.add_script_tag(content=(root/'panel.js').read_text());pg.wait_for_function("document.querySelector('#scope').textContent.includes('Test workspace')")
         return pg,errors
     pg,err=page('popup',392)

@@ -67,13 +67,19 @@ with sync_playwright() as p:
       return send(m);
      };
     }""")
+   if not isolated:
+    # Preserve the dual-binding layout tests alongside the packaged startup test.
+    page.evaluate("document.body.dataset.vaultGeneration='2'")
    if isolated:
     page.evaluate("""provider=>{
+     if(document.body.dataset.vaultGeneration!=='3')throw Error('Missing startup policy');
+     window.legacyProbes=0;
+     const oldHandle=async()=>{legacyProbes++;return {name:'Earlier',kind:'directory',queryPermission:async()=>'granted'};};
      if(provider==='chatgpt'){
-      ChatArchiveVault.restoreWorkspaceDirectory=ChatArchiveVault.restoreDirectory=async()=>null;
+      ChatArchiveVault.restoreWorkspaceDirectory=ChatArchiveVault.restoreDirectory=oldHandle;
      }else{
       const original=CAEProviderStorageProfiles.claude;
-      CAEProviderStorageProfiles.claude={...original,writer:()=>({...original.writer(),restoreWorkspaceDirectory:async()=>null,restoreDirectory:async()=>null})};
+      CAEProviderStorageProfiles.claude={...original,writer:()=>({...original.writer(),restoreWorkspaceDirectory:oldHandle,restoreDirectory:oldHandle})};
      }
      window.serviceCalls=[];
      const send=chrome.runtime.sendMessage;
@@ -115,6 +121,11 @@ with sync_playwright() as p:
     assert page.locator('#deleteTrashSelected').is_hidden()
     assert page.evaluate("serviceCalls.join(',')==='catalogFiles,viewConfig,workspaceReview,workspaceReview'"),page.evaluate("serviceCalls")
     assert not errors,errors
+    page.evaluate("window.dispatchEvent(new Event('focus'))")
+    page.wait_for_timeout(500)
+    assert page.evaluate("legacyProbes===0"),'a v2 handle was queried during startup or focus'
+    assert page.locator('#headerReconnect').is_hidden()
+    assert page.locator('[data-working-vault=previewRebuild]').count()==0
     page.close();print('PASS',provider,'v3-only Library, Configuration, Tools and local Trash cancellation',flush=True)
     continue
    if surface=="options":assert page.evaluate("document.body.dataset.uiView")=="settings",provider

@@ -168,3 +168,6 @@ body[data-workspace-services="v3"] :is(#librarySection,#configurationSection) > 
 #trashSection .vault-commands fieldset label {display:block;overflow-wrap:anywhere;padding:4px}
 #configurationSection .vault-commands pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:22rem;overflow:auto}
 .vault-commands [hidden] {display:none!important}
+
+/* The working profile never presents controls for an unowned v2 job. */
+body[data-vault-generation="3"] :is(#folderControls,#headerReconnect,#vaultOnboarding,#postMigrationHint,#toolsMigration,#toolsRetirement,#legacyMigration){display:none!important}

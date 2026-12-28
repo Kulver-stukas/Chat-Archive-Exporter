@@ -2,6 +2,7 @@
 (function(root){
   'use strict';
   const U=root.CAEUIState,S=U.status,providers=root.ChatArchiveProviders;
+  const workingOnly=root.CAEArchiveJobHost?.workingOnly===true;
   const bindings=new Map(),verification=new Map();let iconTimer=null,iconBusy=false,iconAgain=false;
   // Same strict message boundary as the main worker, using the registry.
   function contextOf(sender){
@@ -69,6 +70,7 @@
   }
   const historyRetries=new Map();
   async function workspaceHistory(accountId,display,force=false){
+    if(workingOnly)return null;
     const A=root.ChatArchiveWorkspaceActivity;if(!A||!root.ChatArchiveLibraryStore.validId(accountId))return null;
     // Backfill terminal local receipts from older versions as well as retries
     // after contention. Active jobs/queues are never published or imported.
@@ -91,11 +93,11 @@
     const identity={provider:b.providerId||providers.legacy.id,workspace:b.accountId};
     const poll=identity.provider!==providers.legacy.id,librarySupported=!!root.CAECatalogJobs?.supports(identity.provider);
     const fileStatus=()=>root.CAEWorkingCatalog&&root.CAEArchiveJobHost?
-      root.CAEArchiveJobHost.command('library','inspect',{provider:identity.provider,account:b.accountId,withCatalog:false}):
+      root.CAEArchiveJobHost.command('library','inspect',{provider:identity.provider,account:b.accountId,withCatalog:false,catalogV3:workingOnly}):
       poll?root.CAECatalogJobs.inspect({provider:identity.provider,account:b.accountId}):root.ChatArchiveLibraryJobs.inspect(b.accountId,false);
-    const trashStatus=()=>root.ChatArchiveTrashJobs?.inspect(b.accountId,identity.provider)??Promise.reject(Error('Trash status unavailable.'));
+    const trashStatus=()=>workingOnly?[]:root.ChatArchiveTrashJobs?.inspect(b.accountId,identity.provider)??Promise.reject(Error('Trash status unavailable.'));
     const settled=await Promise.allSettled(poll?[
-      bounded('Manual job status',async()=>{const [d,s]=await Promise.all([root.ChatArchiveManualJobs.inspect(b.accountId,identity.provider),root.CAEWorkspaceSnapshot.cachedInspect(identity.provider,b.accountId)]);return d?.active?d:['queued','running','waiting','paused'].includes(s?.status)?s:d&&(!s||String(d.updatedAt||'')>String(s.updated_at||''))?d:s;}),pollingState(b),librarySupported?bounded('Library status',fileStatus):Promise.resolve(null),bounded('Trash status',trashStatus)
+      bounded('Manual job status',async()=>{const [d,s]=await Promise.all([root.ChatArchiveManualJobs.inspect(b.accountId,identity.provider),workingOnly?null:root.CAEWorkspaceSnapshot.cachedInspect(identity.provider,b.accountId)]);return d?.active?d:['queued','running','waiting','paused'].includes(s?.status)?s:d&&(!s||String(d.updatedAt||'')>String(s.updated_at||''))?d:s;}),pollingState(b),librarySupported?bounded('Library status',fileStatus):Promise.resolve(null),bounded('Trash status',trashStatus)
     ]:[bounded('Manual job status',()=>root.ChatArchiveManualJobs.inspect(b.accountId)),
       bounded('Library status',fileStatus),
       bounded('Monitoring status',()=>root.CAEBackgroundHost?.cached?root.CAEBackgroundHost.cached(identity.provider,b.accountId):root.ChatArchiveSync.inspect(b.accountId)),
@@ -137,6 +139,7 @@
       logs:{manual:S.logLines(model.manual.logs,12),inventory:S.logLines(model.library.logs,12),monitoring:S.logLines(sync.logs,16),trash:S.logLines(model.trash.logs,8)}};
   }
   async function vaultChatList(accountId,display){
+    if(workingOnly)throw Error('Earlier Vault cache unavailable.');
     const C=root.CAEUIChatListCache;
     if(!C||!root.ChatArchiveLibraryStore.validId(accountId))throw Error('Invalid workspace.');
     const cfg=root.ChatArchiveSync._state?.()?.workspaces?.[accountId]||null;
@@ -193,6 +196,19 @@
       if(d?.capabilities.pollingMonitoring){
         caption=d.displayName+' · Current workspace';
         try{let b=bindings.get(focused.id);if(!b||b.url!==focused.url||Date.now()-b.at>=bindingLifetime){b=(await ensureBound({tab:focused}));}if(b.providerId!==d.id)throw Error('Provider changed.');const model=await readStatus(b);let permission='unknown';try{const V=root.CAEProviderStorageProfiles?.[b.providerId]?.writer();if(V){const dir=await bounded('Vault handle lookup',()=>chatDirectory(b,V));permission=dir?(await bounded('Vault permission check',()=>V.permissionState(dir))).state:'no_handle';}}catch{}status=S.withVaultAccess(model,permission).activity;}catch{status=U.pollingActivity(null,null);}
+      }else if(workingOnly){
+        const provider=providers.legacy.id,account=await focusedBadgeAccount();
+        caption=account?'Current workspace':'All workspaces';
+        const [manual,states]=await Promise.all([root.ChatArchiveManualJobs.inspect(account||undefined,provider),chrome.storage.local.get(null)]);
+        const chats=new Map(),files=new Map();
+        for(const [key,row] of Object.entries(states)){
+          if(row?.provider!==provider||!row.account||account&&account!==row.account)continue;
+          const scope=JSON.stringify([provider,row.account]);
+          if(key==='cae.background-monitor.v1.working-v3.'+scope&&row.unified&&row.dialogue_backend==='vault-v3-fsa')chats.set(row.account,row);
+          if(key==='cae.v3.catalog.monitor.'+scope&&row.schema===1)files.set(row.account,row);
+        }
+        const scopes=new Set([account||manual?.accountId,...chats.keys(),...files.keys()]);
+        status=U.indicator([...scopes].map(a=>U.activity(a===manual?.accountId?manual:null,files.get(a),chats.get(a))));
       }else{
       const [m,records,local,account]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),chrome.storage.local.get('cae.background.v2'),focusedBadgeAccount()]);caption=account?'Current workspace':'All workspaces';
       const sync=local['cae.background.v2']?.workspaces||{};
@@ -215,7 +231,7 @@
   }
   function scheduleIcon(){clearTimeout(iconTimer);iconTimer=setTimeout(icon,180);}
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&Object.keys(changes).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.manual-status.v2.')||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')||k.startsWith('cae.v3.catalog.monitor.')||k.startsWith('cae.catalog-job.v1.')))scheduleIcon();
+    if(area==='local'&&Object.keys(changes).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.v3.catalog.monitor.')||k.startsWith('cae.manual-status.v2.')||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')||k.startsWith('cae.v3.catalog.monitor.')||k.startsWith('cae.catalog-job.v1.')))scheduleIcon();
     if(area==='local'&&changes[U.KEY]?.newValue?.widgetEnabled){
       chrome.tabs.query({url:providers.list().filter(p=>p.id===providers.legacy.id||p.capabilities.pollingMonitoring).flatMap(p=>p.hostPatterns)}).then(async tabs=>{
         for(const tab of tabs)if(tab.id&&!tab.discarded)await ensureWidget(tab.id).catch(()=>{});

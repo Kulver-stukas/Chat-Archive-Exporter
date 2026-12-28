@@ -677,6 +677,10 @@
   // One workspace binding across all sections. No picker or permission
   // request may run on startup, tab activation, focus or page restoration.
   let attempted=null,generation=0,pending=false,timer;
+  if(document.body.dataset.vaultGeneration==='3'){
+   const retired=new Set(['saveConfiguration','previewRebuild','rebuild','resetPass','defer','reconcile','preserve']);
+   for(const b of buttons)if(retired.has(b.dataset.workingVault))b.remove();
+  }
   const {sameDir}=access;
   const banner=document.createElement('div'),label=document.createElement('span'),restore=document.createElement('button');
   banner.className='connection-row';banner.hidden=true;
@@ -766,6 +770,10 @@
    if(section==='vaultSettings'){
     const title=document.createElement('h3'),hint=document.createElement('p');
     title.textContent='Vault v3';
+    if(document.body.dataset.vaultGeneration==='3'){
+     const heading=host.querySelector('h2');
+     if(heading)heading.textContent='Working folder';
+    }
     hint.className='hint';
     hint.textContent='Current, Chats, Library, Configuration, Tools and local Trash share this folder. Older archives stay separate.';
     area.append(title,hint);
@@ -787,25 +795,49 @@
     }
     if(action==='reviewUploads'||action==='reviewSelected')area.append(filePanel(section));
    }
+   if(section==='toolsConnection'&&document.body.dataset.vaultGeneration==='3'){
+    const review=document.createElement('button'),summary=document.createElement('p');
+    summary.dataset.held='true';
+    review.textContent='Check retained manual jobs';review.className='small';review.type='button';
+    summary.className='hint';summary.setAttribute('role','status');
+    summary.textContent='Earlier Vault queues are retained. This build does not run migrations or resume v2 writes.';
+    review.addEventListener('click',async()=>{
+     const c=context();if(!c?.verified)return;
+     review.disabled=true;
+     try{
+      const r=await chrome.runtime.sendMessage({type:'CAE_ARCHIVE_JOB',kind:'recovery',action:'inspect',
+       options:{provider,account:c.accountId,tabId:c.tabId}});
+      if(!r?.ok||!Number.isSafeInteger(r.result?.manual)||r.result.manual<0||!same(c,context()))throw Error();
+      summary.textContent=r.result.manual+' pending manual jobs held outside this queue. No files opened.';
+     }catch{summary.textContent='Review unavailable. Check the current workspace.';}
+     finally{review.disabled=false;}
+    });
+    area.append(review,summary);
+   }
    if(['librarySection','configurationSection','toolsConnection','trashSection'].includes(section)){
     const hint=document.createElement('p');hint.dataset.serviceHint='true';hint.className='hint';hint.hidden=true;
     hint.textContent='Connect Vault v3 in Settings to use saved workspace data.';area.append(hint);
    }
    area.append(message);host.append(area);
   }
-  let lastReady=false;
+  let lastReady=false,heldScope;
   function updateAvailability(auto=true){
    const c=context();
    restore.disabled=busy||!c?.verified;
    if(attempted&&!same(attempted,c)){generation++;attempted=null;accessLabel('');}
    if(binding&&!same(binding.context,c))accessLabel('');
    const ready=binding&&same(binding.context,c);
-   const isolated=c?.verified&&c.vaultBound===false;
+   const isolated=document.body.dataset.vaultGeneration==='3'||c?.verified&&c.vaultBound===false;
    document.body.dataset.workspaceServices=isolated?'v3':'compatible';
    localList.disabled=catalogView.disabled=busy;
    if(!ready){clearLocal();clearConfig();}
+   if(heldScope!==c?.accountId){
+    const held=document.querySelector?.('[data-held]');
+    if(held)held.textContent='Earlier Vault queues are retained. This build does not run migrations or resume v2 writes.';
+    heldScope=c?.accountId;
+   }
    for(const [section,message] of messages){
-    if(['librarySection','configurationSection','toolsConnection','trashSection'].includes(section)){
+   if(['librarySection','configurationSection','toolsConnection','trashSection'].includes(section)){
      const hint=message.parentElement?.querySelector?.('[data-service-hint]');
      if(hint)hint.hidden=!!ready||!isolated;
     }

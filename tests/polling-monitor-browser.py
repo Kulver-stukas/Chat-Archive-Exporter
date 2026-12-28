@@ -24,6 +24,8 @@ with sync_playwright() as p:
      return previous(m);
     };
    }''')
+  # Retained snapshot retry controls belong to the earlier layout.
+  page.evaluate("document.body.dataset.vaultGeneration='2'")
   for f in scripts:
    if f!='panel.js':page.add_script_tag(content=(root/f).read_text())
   page.evaluate('''()=>{

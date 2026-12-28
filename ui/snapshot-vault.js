@@ -4,6 +4,7 @@
  const $=id=>document.getElementById(id),active=new Set(['queued','running','waiting','paused']);
  function attach({descriptor,context,verify,status,route,selected,resources,onChange,onCatalog,onBindingChange,accepted,monitorState,libraryState,openSettings,onAccessReady}){
   const p=root.CAEProviderStorageProfiles?.[descriptor.id];if(!p||!root.ChatArchiveVault)return null;
+  const workingOnly=document.body.dataset.vaultGeneration==='3';
   const V=root.CAEVaultAccess.providerWriter(descriptor.id),surface=document.body.dataset.surface;
   let dir=null,candidate=null,permission='unknown',accessError=null,jobKnown=false,repairing=false,scopeKey=null,job=null,downloadJob=null,downloadKnown=false,integrity=null,reviewed=null,generation=0,poll=null,lifecycleReview=null,fullReview=null;
   const txt=(id,t)=>{if($(id))$(id).textContent=t;},enable=(id,on)=>{if($(id))$(id).disabled=!on;},show=(id,on)=>$(id)?.classList.toggle('hidden',!on);
@@ -33,14 +34,14 @@
   async function refresh({readJob=true,reason='refresh'}={}){
    if(repairing)return;const c=context(),g=++generation;if(!c.scope){reset();return;}const a=c.scope.accountId,k=descriptor.id+'|'+a;
    if(scopeKey!==k){job=downloadJob=integrity=reviewed=null;jobKnown=downloadKnown=false;trash.reset();scopeKey=k;}
-   let v;try{v=await root.CAEVaultAccess.refreshLookup(V,a,dir);}catch(e){v={dir:null,candidate:null,permission:{state:'error',errorName:e?.name||'Error'}};}
+   let v;try{v=workingOnly?{dir:null,candidate:null,permission:{state:'no_handle'}}:await root.CAEVaultAccess.refreshLookup(V,a,dir);}catch(e){v={dir:null,candidate:null,permission:{state:'error',errorName:e?.name||'Error'}};}
    assert(c);if(g!==generation)return;
    const oldDir=dir,changed=scopeKey===k&&oldDir!==v.dir&&(!!oldDir!==!!v.dir||oldDir&&v.dir&&await root.CAEVaultAccess.compareRoot(V,oldDir,v.dir)!=='same');
    assert(c);if(g!==generation)return;dir=v.dir;candidate=v.candidate;permission=v.permission.state||'unknown';accessError=v.permission.errorName||null;
    if(changed&&reason==='storage'){integrity=reviewed=null;trash.reset();onBindingChange?.();return permission;}
 
    root.ChatArchiveVaultDiagnostics?.appendFor(descriptor.id,a,'ui_vault_readback_'+surface,{panel:permission,panelErrorName:accessError,stage:reason}).catch(()=>{});
-   const previous=job?.status;let next=job,known=jobKnown;let nextDownload=downloadJob,knownDownload=downloadKnown;if(readJob){const results=await Promise.allSettled([command('inspect',c),exportCommand('inspect',c)]);known=results[0].status==='fulfilled';if(known)next=results[0].value;knownDownload=results[1].status==='fulfilled';if(knownDownload)nextDownload=results[1].value;}
+   const previous=job?.status;let next=job,known=jobKnown;let nextDownload=downloadJob,knownDownload=downloadKnown;if(readJob){const results=await Promise.allSettled([workingOnly?null:command('inspect',c),exportCommand('inspect',c)]);known=results[0].status==='fulfilled';if(known)next=results[0].value;knownDownload=results[1].status==='fulfilled';if(knownDownload)nextDownload=results[1].value;}
    assert(c);if(g!==generation)return;job=next;jobKnown=known;downloadJob=nextDownload;downloadKnown=knownDownload;await trash.read();assert(c);if(g!==generation)return;controls();if(active.has(previous)&&known&&!active.has(job?.status))onCatalog?.().catch(()=>{});
    clearTimeout(poll);if(active.has(job?.status)||downloadJob?.active||trash.snapshot().jobs.some(j=>j.active)||!known||!knownDownload)poll=setTimeout(()=>refresh().catch(()=>{}),8000);
    return permission;

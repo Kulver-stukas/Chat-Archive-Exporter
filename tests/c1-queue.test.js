@@ -1,7 +1,8 @@
 'use strict';
 const {assert,fixtures,access,runtime,newDir,F,list}=require('./fsa-v3-fixture');
 require('../lib/working-vault');
-const {fixture,store,reload}=require('./c1-queue-fixture');
+const {fixture,store,reload:restart}=require('./c1-queue-fixture');
+function reload(){const manual=restart();manual.selectWorkingQueues();return manual;}
 const real=global.CAEVaultV3Runtime;
 (async()=>{
  const timer=global.setTimeout;

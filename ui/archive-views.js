@@ -177,7 +177,7 @@
  // cache can enrich evidence but never replace a newer live list.
  async function cacheFirst({read,refresh,valid,onSaved,onLive,onError}){let live=false,problem=null;const cached=Promise.resolve().then(read).then(v=>{if(valid()&&v)onSaved(v,live);}).catch(()=>{});const fresh=Promise.resolve().then(refresh).then(v=>{if(valid()){live=true;onLive(v);}}).catch(e=>{problem=e;});await Promise.all([cached,fresh]);if(problem&&valid())onError(problem);}
  function localEditPolicyControl(writer,context,status){
-  const section=$('vaultSettings');if(!section||typeof section.append!=='function')return ()=>{};
+  const section=$('vaultSettings');if(document.body?.dataset?.vaultGeneration==='3'||!section||typeof section.append!=='function')return ()=>{};
   const label=el('label','sync-field','Locally modified chat files'),select=el('select','');select.setAttribute('aria-label','Locally modified chat files');
   for(const [value,name] of [['preserve','Preserve and flag conflicts'],['replace','Restore verified provider revision']]){const option=el('option','',name);option.value=value;select.append(option);}label.append(select);
   const hint=el('p','hint','Vault v2 · this browser and ALL eligible chats in the connected workspace, not only selected chats. Restore first saves a verified copy of local edits in _Snapshots/LocalEdits; only exact indexed provider bytes can be restored automatically. Other conflicts are preserved.');section.append(label,hint);select.disabled=true;

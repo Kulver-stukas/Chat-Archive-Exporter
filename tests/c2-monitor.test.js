@@ -37,6 +37,7 @@ let now=Date.now();Date.now=()=>now;
 global.CAEArchiveJobRuntime={...global.CAEArchiveJobRuntime,wakeTimer:()=>({wake(){},cancel(){}})};
 (async()=>{
  for(const provider of ['chatgpt','claude']){
+  delete global.CAEArchiveJobHost;
   const db={},alarms=new Map();
   chrome.storage.local={async get(k){return structuredClone(k===null?db:{[k]:db[k]});},async set(v){Object.assign(db,structuredClone(v));}};
   chrome.alarms={get:async k=>alarms.get(k),create:async(k,o)=>alarms.set(k,{scheduledTime:o.when}),clear:async k=>alarms.delete(k)};
@@ -82,6 +83,17 @@ global.CAEArchiveJobRuntime={...global.CAEArchiveJobRuntime,wakeTimer:()=>({wake
   assert.equal(alarms.size,0);assert.equal((legacy?db[oldKey].workspaces[account]:db[oldKey]).enabled,false);
   await bg.alarm(oldAlarm);assert.equal(lists,0);
   await assert.rejects(m.enable({...opts,scope:'workspace',enrollment:'all',v3Root:uuid()}));
+  // Simulate an update with records that still claim to be active. A stale
+  // compatibility snapshot cannot block typed capture or a local drain.
+  global.CAEArchiveJobHost={workingOnly:true};
+  const snapshotKey='cae.workspace-snapshot.v1.'+provider+'.'+account;
+  db[snapshotKey]={schema:'cae.workspace-snapshot.v1',provider,account,status:'running'};
+  const stored=legacy?db[oldKey].workspaces[account]:db[oldKey];
+  stored.enabled=true;
+  const unchanged=structuredClone(db[oldKey]);
+  alarms.set(oldAlarm,{});
+  await bg.startup();await bg.alarm(oldAlarm);
+  assert.deepEqual(db[oldKey],unchanged);assert(!alarms.has(oldAlarm));
   const jobs=CAEArchiveJobs.create({registry,background:bg,store,manual:{},library:{inspect:async()=>({enabled:false})}});
   const desired={chat:{enabled:true,scope:'workspace',enrollment:'tracked',sources:false},library:{enabled:false}};
   const policy=await jobs.command('monitoring','apply',{...opts,desired});

@@ -17,6 +17,7 @@ function startLegacyPanel() {
   const U=globalThis.CAEUIState;
   const providers=globalThis.ChatArchiveProviders,legacyDescriptor=providers.legacy;
   let monitor=null,catalogMonitor=null;
+  const workingOnly=document.body.dataset.vaultGeneration==='3';
   const legacyVault=globalThis.CAEVaultAccess.providerWriter(legacyDescriptor.id);
   const E=globalThis.ChatArchiveExportSelection;
   const selections=U.createSelectionController(chrome.storage.session,message=>log('WARNING: '+message));
@@ -464,7 +465,7 @@ function startLegacyPanel() {
     state.lastVerifiedWorkspace={accountId:value.accountId,display:String(value.display||'ChatGPT workspace')};
     // Read-only restoration: no ChatGPT API request and no permission prompt.
     try {
-      const bound=await legacyVault.restoreWorkspaceDirectory(value.accountId);
+      const bound=workingOnly?null:await legacyVault.restoreWorkspaceDirectory(value.accountId);
       if(bound)state.directory=bound; // Workspace binding wins over global last-selected folder.
     }catch(_err){}
     if(!state.scope)await refreshSync().catch(error=>log('WARNING: Workspace status unavailable: '+error.message));
@@ -677,7 +678,7 @@ function startLegacyPanel() {
     // A workspace can have its own already-authorized Vault binding. It wins
     // over the globally last-chosen folder when returning to that workspace.
     try {
-      const bound = await deadline(ChatArchiveVault.restoreWorkspaceDirectory(scope.accountId),'Workspace Vault lookup',8000);
+      const bound = workingOnly?null:await deadline(ChatArchiveVault.restoreWorkspaceDirectory(scope.accountId),'Workspace Vault lookup',8000);
       if(context!==contextGeneration||state.port!==activePort)return null;
       state.directory=bound||null;
       await refreshVaultStatus();
@@ -1061,7 +1062,7 @@ function startLegacyPanel() {
     let dir=state.directory,observed=null,bindingChanged=false;const account=state.scope?.accountId,context=contextGeneration;
     const current=()=>dir===state.directory&&account===state.scope?.accountId&&context===contextGeneration;
     const operation=(async()=>{
-      if(readback&&providers.verified(state.scope,account)&&!state.currentContextPending&&!state.busy&&!manualSubmitting&&!state.librarySubmitting&&(!vaultRecoveryRunning||readback==='grant_readback')){
+      if(!workingOnly&&readback&&providers.verified(state.scope,account)&&!state.currentContextPending&&!state.busy&&!manualSubmitting&&!state.librarySubmitting&&(!vaultRecoveryRunning||readback==='grant_readback')){
         try{
           const v=await globalThis.CAEVaultAccess.refreshLookup(legacyVault,account,dir);
           if(!current()||state.currentContextPending||state.busy||manualSubmitting||state.librarySubmitting||vaultRecoveryRunning&&readback!=='grant_readback')return;
@@ -1121,6 +1122,7 @@ function startLegacyPanel() {
     vaultStatusRun=operation;return operation;
   }
   async function restoreFolder() {
+    if(workingOnly)return refreshVaultStatus();
     try { const restored=await deadline(legacyVault.restoreDirectory(),'Saved Vault lookup',8000);if(!state.vaultCandidate)state.vaultCandidate=restored; }
     catch (e) { log('Vault directory handle could not be restored: ' + (e.message || e)); }
     await refreshVaultStatus();

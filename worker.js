@@ -12,7 +12,7 @@ const background=globalThis.CAEBackgroundHostFactory.create({registry:globalThis
 globalThis.CAEBackgroundHost=background;
 const journalMaintenance=globalThis.CAEJournalMaintenance.create({writers:()=>globalThis.ChatArchiveProviders.list().flatMap(d=>{const profile=globalThis.CAEProviderJobProfiles?.[d.id];if(typeof profile?.writer!=='function')return [];const writer=profile.writer();return writer&&typeof writer.journalAccounts==='function'&&typeof writer.compactJournal==='function'?[{provider:d.id,writer}]:[];}),storage:chrome.storage.local,alarms:chrome.alarms});
 globalThis.CAEWorkingCatalog=globalThis.CAEWorkingCatalogFactory.create();
-const archiveJobs=globalThis.CAEArchiveJobs.create({workingCatalog:globalThis.CAEWorkingCatalog,provideWriter:(provider,account)=>globalThis.CAEVaultAccess.providerWriter(provider,account),registry:globalThis.ChatArchiveProviders,background,manual:globalThis.ChatArchiveManualJobs,library:globalThis.ChatArchiveLibraryJobs,snapshot:globalThis.CAEWorkspaceSnapshot,catalog:globalThis.CAECatalogJobs,trash:globalThis.ChatArchiveTrashJobs,store:globalThis.ChatArchiveManualStore,journal:journalMaintenance,onboarding:globalThis.ChatArchiveVaultOnboarding});
+const archiveJobs=globalThis.CAEArchiveJobs.create({workingOnly:true,workingCatalog:globalThis.CAEWorkingCatalog,provideWriter:(provider,account)=>globalThis.CAEVaultAccess.providerWriter(provider,account),registry:globalThis.ChatArchiveProviders,background,manual:globalThis.ChatArchiveManualJobs,library:globalThis.ChatArchiveLibraryJobs,snapshot:globalThis.CAEWorkspaceSnapshot,catalog:globalThis.CAECatalogJobs,trash:globalThis.ChatArchiveTrashJobs,store:globalThis.ChatArchiveManualStore,journal:journalMaintenance,onboarding:globalThis.ChatArchiveVaultOnboarding});
 globalThis.CAEArchiveJobHost=archiveJobs;
 const capabilityRuntime=globalThis.CAECapabilityRuntime.create({registry:globalThis.ChatArchiveProviders,background});
 const legacyBackground=globalThis.ChatArchiveProviders.legacy.id;
@@ -57,6 +57,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if(message?.type==='CAE_WORKING_VAULT'){
     if(context!=='ui')return false;
     const o=message.options;
+    if(['saveConfiguration','previewRebuild','rebuild','resetPass','defer','reconcile','preserve'].includes(o?.action)){
+      sendResponse({ok:false,code:'LEGACY_REVIEW',error:'Earlier Vault operations are unavailable.'});return true;
+    }
     const task=workingCommands().submit(o);
     task.then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:e.message,code:e.code}));
     return true;
@@ -96,13 +99,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if(context==='ui'||context==='chat'&&message.type==='CAE_MANUAL_QUICK'){
     const run=archiveJobs.compatibility(message,{context,sender,activeTab:async()=>(await chrome.tabs.query({active:true,lastFocusedWindow:true}))[0]?.id});
     if(run){Promise.resolve().then(()=>bindingWires.has(message.type)?admitVaultBinding(run):run()).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code,bridgeReason:rootBridgeReason(e)}));return true;}
-  }
-  if(message?.type?.startsWith('CAE_ONBOARDING_')){
-    if(context!=='ui')return false;
-    const O=globalThis.ChatArchiveVaultOnboarding,action={CAE_ONBOARDING_BEGIN:O.begin,CAE_ONBOARDING_FRESH:O.fresh,CAE_ONBOARDING_CANCEL:O.cancel}[message.type];
-    if(!action)return false;
-    Promise.resolve().then(()=>admitVaultBinding(()=>action(message.options||{}))).then(result=>sendResponse({ok:true,result}),
-      e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code}));return true;
   }
   if(message?.type?.startsWith('CAE_EXPORT_PREFS_')){
     if(context!=='ui')return false;
@@ -158,7 +154,7 @@ async function ensureAndArm(tabId) {
   // recovered by injection, not by reloading or navigating the user's page.
   await globalThis.ChatArchiveTabBootstrap?.ensure(tabId).catch(()=>{});
   await background.armTab(tabId).catch(()=>{});
-  await archiveJobs.resume().catch(()=>{});
+  await archiveJobs.resume().catch(console.warn);
 }
 chrome.tabs.onActivated.addListener(x=>{
   ensureAndArm(x.tabId).catch(()=>{});observeEnabledAccess('tab_activated');
@@ -176,13 +172,15 @@ chrome.windows.onFocusChanged.addListener(async id=>{
   const tabs=await chrome.tabs.query({active:true,windowId:id}).catch(()=>[]);
   for(const t of tabs)ensureAndArm(t.id).catch(()=>{});
 });
-const startBackground=async()=>{
-  // Never resume v1 jobs after this storage epoch change.
-  await Promise.allSettled(['cae-background-v1','cae-manual-exports-v1','cae-library-maintenance-v1'].map(name=>chrome.alarms.clear(name)));
-  // A failed controller must not suppress recovery of the other two.
-  await globalThis.ChatArchiveVaultOnboarding?.startup().catch(console.warn);
-  await archiveJobs.startup();
-};
+// Concurrent installation, startup and cold-load notifications share one pass.
+// Alarm admission is fixed when the host is constructed, before this promise.
+let boot;
+function startBackground(){
+  if(!boot)boot=archiveJobs.startup().then(results=>{
+    for(const r of results)if(r.status==='rejected')console.warn('Archive startup incomplete',r.reason?.code||'UNAVAILABLE');
+  }).finally(()=>{boot=null;});
+  return boot;
+}
 chrome.runtime.onStartup.addListener(()=>startBackground().catch(console.warn));
 chrome.runtime.onInstalled.addListener(info=>{
   startBackground().catch(console.warn);

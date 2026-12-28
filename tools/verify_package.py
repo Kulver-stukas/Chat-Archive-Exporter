@@ -299,6 +299,9 @@ def smoke(archive, prefix, manifest):
                 recovery = (ROOT / 'tests/stream-recovery-browser.js').read_text(encoding='utf-8')
                 assert worker.evaluate(recovery + '()') == 'verified'
                 print('PASS interrupted OPFS write and IndexedDB handle recovery', flush=True)
+                held = (ROOT / 'tests/c3-startup-browser.js').read_text(encoding='utf-8')
+                assert worker.evaluate(held + '()') == 'retained'
+                print('PASS U-88 MV3 queued legacy alarms suppressed, old IndexedDB jobs and OPFS handles retained', flush=True)
                 writer_receipt_smoke(worker)
                 service_journal_smoke(worker)
                 scenario = (ROOT / 'tests/dialogue-storage-browser.js').read_text(encoding='utf-8')

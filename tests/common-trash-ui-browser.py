@@ -51,6 +51,8 @@ with sync_playwright() as p:
     if f!='panel.js':page.add_script_tag(content=(root/f).read_text())
    if provider=='chatgpt':page.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text())
    page.evaluate("m=>{chrome.runtime.getManifest=()=>m;if(!crypto.randomUUID)crypto.randomUUID=()=> 'aaaaaaaa-bbbb-4ccc-8ddd-'+String(Math.random()).slice(2,14);}",json.loads((root/'manifest.json').read_text()))
+   # This fixture exercises the retained v2 renderer, including detach.
+   page.evaluate("document.body.dataset.vaultGeneration='2'")
    page.evaluate(fixture,provider)
    page.add_script_tag(content=(root/'panel.js').read_text())
    page.wait_for_function("document.querySelector('#scope').textContent.includes('"+('Test workspace' if provider=='chatgpt' else 'Fixture User')+"')")
