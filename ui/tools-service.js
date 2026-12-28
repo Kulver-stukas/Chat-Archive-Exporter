@@ -132,9 +132,9 @@
    currentSection:['reviewUploads'],
    allSection:['reviewSelected'],
    librarySection:['inspect','versions','append'],
-   configurationSection:['liveConfig','configHistory','collection','collectionConfig','changeOutput'],
+   configurationSection:['liveConfig','savedConfig','configHistory','collection','collectionConfig','changeOutput'],
    manualActivity:['batchStatus'],
-   toolsConnection:['inventory','replicaReview']
+   toolsConnection:['reviewClaim','clearClaim','inventory','replicaReview']
   };
   const standard=new Set([...Object.values(groups).flat(),'uploads','save','selected']),messages=new Map(),handlers=new Map();
   let owner='vaultSettings';
@@ -260,6 +260,13 @@
       };
       placement=single?{currentId:c.currentId,branchNode:c.branchNode||null,archive}:{ids,archive};
      }
+     if(action==='clearClaim'){
+      const token=binding.claimToken;delete binding.claimToken;
+      if(!token)throw Error('Check v3 writer claims first.');
+      if(!await ask('Remove one reviewed empty claim from this installation in '+dir.name+'? Confirm that all writers on every device and profile have stopped. Do not proceed if unsure.'))return;
+      placement={token,confirmed:true};
+     }
+     if(action==='savedConfig'&&!await ask('Download the last verified partial configuration from '+dir.name+'? It can contain private instructions.'))return;
      if(action==='liveConfig'&&!await ask('Read current settings and project instructions from this provider and save a partial snapshot to '+dir.name+'?')){report('Cancelled.');return;}
      if(action==='previewRebuild'){
       binding.preview=null;
@@ -378,6 +385,18 @@
       showFiles(section,r.groups,action==='reviewUploads');
       report('Choose files below. Current file choices and chat restrictions apply. No originals fetched.');return;
      }
+     if(action==='reviewClaim'){
+      binding.claimToken=r.token;
+      report(r.token?'One empty claim from this installation. Verify all writers have stopped before removal.':
+       r.count?'Protected claims found. Do not delete.':'No v3 writer claims.');return;
+     }
+     if(action==='savedConfig'){
+      const a=document.createElement('a');
+      const body=['Partial configuration · '+r.source+' · '+r.saved,...r.sections.map(s=>s.title+'\n'+s.body)].join('\n\n');
+      a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));
+      a.download='cae-v3-configuration.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      report('Verified partial configuration · '+r.sections.length+' sections · download requested.');return;
+     }
      if(action==='uploads')resetFiles();
      if(action==='policyExport'){
       const a=document.createElement('a');
@@ -441,6 +460,7 @@
   control('forget','Forget v3 folders','Remove local shortcuts only. Pause monitoring separately.');
   control('batchStatus','Check batch status','Last resource batch in this workspace. Reinspect the original chat after interruption.');
   control('selected','Save selection to Vault v3','Save complete paths and eligible uploads.');
+  control('savedConfig','Download saved configuration','Read verified v3 sections as plain text. May contain private instructions.');
   control('liveConfig','Save live configuration','Read the provider directly. No saved v2 configuration required.');
   control('initialize','Initialize empty folder','Create an isolated v3 marker in a new, empty directory.');
   control('open','Open existing v3','Verify a previously initialized v3 directory without changing the normal Vault.');
@@ -467,6 +487,8 @@
   control('reconcile','Reconcile next batch','Check three eligible indexed v2 files and current v3 records. Matching timestamps do not certify identical contents.');
   control('preserve','Copy missing to Legacy Archive','Separate pass. Choose a separate folder to keep verified missing Markdown copies. Edited files, Trash and attachments stay in v2.');
   control('replicaReview','Check current chat receipts','Read-only check of receipt copies and payload hashes. Never selects a winning replica.');
+  control('reviewClaim','Check v3 writer claims','Inspect without modifying files.');
+  control('clearClaim','Remove reviewed empty claim','Only for one interrupted writer from this installation. Confirm all writers stopped.');
   control('inventory','Check generations / continue','Verify a bounded batch of generations. Repeat until complete.');
   control('review','Review retention','Read local job pins and dependencies. No deletion or compaction.');
   control('restore','Restore exact generation','Select a backup named with its revision and .csd.json. Only existing matching receipts authorize repair.');

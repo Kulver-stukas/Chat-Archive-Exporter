@@ -4,6 +4,7 @@ const E=require('../lib/export-selection'),P=require('../lib/sync-policy'),N=req
 require('../contracts/provider');require('../lib/sources');require('../lib/manual-attachments');require('../lib/working-vault');
 const {fixture,store,reload}=require('./c1-queue-fixture');
 const W=global.CAEWorkingVault,uuid=()=>crypto.randomUUID(),org=uuid(),user=uuid();
+const continuations=new Map();
 function record(provider,cid){
  if(provider==='chatgpt')return fixtures.captureArchive(provider,{browserScope:true,cid,
   upload:{id:'file-123456789012345678901234',name:'one.csv',size:3,mime_type:'text/csv'}});
@@ -12,6 +13,14 @@ function record(provider,cid){
   {uuid:a,parent_message_uuid:null,sender:'human',content:[{type:'text',text:'Question'}],files:[{file_uuid:file,file_name:'one.png',size_bytes:3,media_type:'image/png',
    original_asset:{url:'/api/organizations/'+org+'/files/'+file+'/contents'}}]},
   {uuid:b,parent_message_uuid:a,sender:'assistant',stop_reason:'end_turn',content:[{type:'text',text:'Answer'}]}]};
+ continuations.set(cid,()=>{
+  const c=uuid(),d=uuid();
+  raw.chat_messages.push({uuid:c,parent_message_uuid:raw.current_leaf_message_uuid,sender:'human',content:[{type:'text',text:'More'}]},
+   {uuid:d,parent_message_uuid:c,sender:'assistant',stop_reason:'end_turn',content:[{type:'text',text:'Continuation'}]});
+  raw.current_leaf_message_uuid=d;raw.updated_at=new Date(Date.parse(raw.updated_at)+120000).toISOString();
+  const chat=N.conversation(raw,cid,org);chat.normalizerVersion='fixture-capture-v1';
+  return C.encode(N.observeSelected(raw,chat,cid,user+'_'+org,'archive'));
+ });
  const chat=N.conversation(raw,cid,org);chat.normalizerVersion='fixture-capture-v1';
  return C.encode(N.observeSelected(raw,chat,cid,user+'_'+org,'archive'));
 }
@@ -92,6 +101,26 @@ global.CAEArchiveJobRuntime={...global.CAEArchiveJobRuntime,wakeTimer:()=>({wake
   state=await advance();assert.equal(fetches,2,JSON.stringify(state));
   assert.equal((await port.enumerate('cae.storage.placement')).length,2);
   now+=900000;state=await advance();assert.equal(fetches,2);assert.equal(reads,2);assert.equal(state.scanStats.unchanged,2,JSON.stringify(state.scanStats));
+  if(!legacy){
+   const currentPath=await W.inspect(port,id),file=currentPath.resources[0].selectionId;
+   const sk=E.currentSelectionKey(provider,{accountId:account,conversationId:ids[0]});
+   session[sk]={schema:1,branch:currentPath.leaf,files:[[file,'a'.repeat(64)]],excludedFiles:[],review:0};
+   for(const n of [1,2]){
+    records[0]=continuations.get(ids[0])();items[0].updated=records[0].artifact.revision.providerUpdated;
+    now+=900000;state=await advance();
+    assert.equal(state.originals?.verified,1,JSON.stringify(state));
+    assert.equal(fetches,2);
+    assert.equal((await port.enumerate('cae.storage.placement')).length,2+n);
+    const path=await W.inspect(port,id);
+    assert.equal((await W.reviewOriginals(port,id,path.revision,async()=>{})).verified,1);
+   }
+   session[sk].files=[];session[sk].excludedFiles=[[file,'a'.repeat(64)]];
+   records[0]=continuations.get(ids[0])();items[0].updated=records[0].artifact.revision.providerUpdated;
+   now+=900000;state=await advance();
+   assert.equal((await port.enumerate('cae.storage.placement')).length,4);
+   assert.equal(fetches,2);delete session[sk];
+   console.log('PASS Claude continued path, two direct links, no repeated byte fetch and excluded upload');
+  }
   now+=900000;current={dir:newDir(),rootId};state=await advance();assert.equal(state.lastCode,'V3_ROOT_CHANGED');
   current={dir,rootId};await m.pause(opts);assert.equal(alarms.size,0);const prev=lists;await advance();assert.equal(lists,prev);
   store.monitorOriginals=original;
