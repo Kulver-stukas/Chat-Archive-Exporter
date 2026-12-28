@@ -2,6 +2,12 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## QA-0066A · Q-88 · Edge · 28 December 2026
+
+Six rows and nine events. 1 PASS, 1 FAIL, 2 BLOCKED, 2 NOT TESTED. E03 verified the metadata scan (49 records and 8 project sources). E04 showed two chosen, two eligible and zero excluded. E05 showed no confirmation on Apply. The draft remained checked while the subscription still had originals off and zero blobs. Q02 and Q03 were blocked. Q00 passed with no remaining alarms or reserve writes. No repeat of Q04/Q05 was attempted.
+
+Code review confirms the ChatGPT path omitted the preview and approval token. POLICY_CHANGED follows from the worker guard and was not separately logged in E05. The earlier browser test confirmed Apply only for Claude. The ChatGPT test stopped at Discard. R-88 adds cancel and retry on the ChatGPT panel and options page with synthetic provider and worker responses. This does not establish a live transfer.
+
 ## QA-0066 · P-88 · 28 December 2026
 
 20 rows, E01–E18. 5 PASS, 0 FAIL, 2 BLOCKED, 13 NOT TESTED. The structure and references passed audit. E06–E09 carry nonzero content warnings. Both setups reported a browser grant for every visit following CAE confirmation. Do not infer temporary permission continuity.

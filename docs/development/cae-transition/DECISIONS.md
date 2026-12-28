@@ -176,3 +176,9 @@ For native qualification use independent P-88 profiles and test-only catalogs. C
 Keep manual Fetch at 1–10 files and 64 MiB. Apply Exclude and Allow in a single verified policy write for up to 10,000 checked rows. Preserve the workspace exclusion key and alias semantics. Separate background scope from manual selection. A saved list of hashed record/file identities limits future downloads even after Allow, revision changes or worker restarts. New identities stay metadata-only. Same-identity replacements follow the selected record. Exclusions always win. Reset restores the all-eligible policy only with scheduled originals off. Metadata inventory still covers the entire accessible workspace.
 
 Preview the verified saved inventory and count using a temporary handle. Confirm on enrollment. Check the token again against the root, identity, revision, exclusions and scope before committing a subscription. Guard each scheduled pass against a changed or missing scope hash. Existing subscriptions with no approval hash require re-enrollment for bytes. Global mode permits new eligible files by design. A count describes the saved inventory at review time. No retroactive cleanup. Partial failure diagnostics retain only a bounded category.
+
+<a id="d16"></a>
+
+## D16 · R-88 · 28 December 2026 · #53 #71 #78
+
+The shared monitoring form handles the transition to scheduled originals. It requests a preview against the current workspace, source tab and bound root, validates counts, and asks for confirmation before sending Apply. Cancellation sends no monitoring command. Each retry requests a fresh preview. A stale workspace, changed folder, invalid preview or changed draft interrupts the action. A caller-supplied approval is never reused. The worker still validates the inventory token. Metadata-only operation and pausing require no additional approval. There is no change to provider permissions or the disk format.

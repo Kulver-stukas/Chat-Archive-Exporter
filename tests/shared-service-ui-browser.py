@@ -43,6 +43,28 @@ with sync_playwright() as p:
     const send=chrome.runtime.sendMessage;
     chrome.runtime.sendMessage=async m=>m.type==='CAE_WORKING_VAULT'&&m.options.passive?{ok:true,result:{rootId:'root'}}:send(m);
    }''')
+   if provider=='chatgpt' and surface in ('options','panel'):
+    # QA-0066A Q01 starts with an active metadata subscription and no byte grant.
+    page.evaluate("""()=>{
+     Object.assign(__ui.lib,{enabled:true,catalogV3:true,originals:false,alarmArmed:true,phase:'complete',job:null});
+     const send=chrome.runtime.sendMessage;
+     window.scopeCalls=[];
+     chrome.runtime.sendMessage=async m=>{
+      if(m.type!=='CAE_ARCHIVE_JOB')return send(m);
+      if(m.kind==='library'&&m.action==='preview'){
+       scopeCalls.push(m);
+       return {ok:true,result:{token:'scope-'+scopeCalls.length,limited:true,allowed:2,eligible:2,excluded:0,total:49}};
+      }
+      if(m.kind==='monitoring'&&m.action==='apply'){
+       scopeCalls.push(m);
+       if(m.options.catalogApproval!=='scope-2')return {ok:false,error:'POLICY_CHANGED'};
+       Object.assign(__ui.lib,{originals:true,limited:true,allowed:2,phase:'queued'});
+       return {ok:true,result:{schema:'cae.monitoring-unit.v1',status:'complete',desired:m.options.desired,
+        lanes:{chat:{state:'effective'},library:{state:'effective'}},effective:{chat:__ui.sync,library:__ui.lib}}};
+      }
+      return send(m);
+     };
+    }""")
    page.add_script_tag(content=(root/'panel.js').read_text())
    try:page.wait_for_function("document.querySelector('#scope').textContent.includes('"+('Test workspace' if provider=='chatgpt' else 'Fixture User')+"')")
    except Exception as exc:raise AssertionError((provider,surface,page.locator('#scope').inner_text(),errors)) from exc
@@ -82,6 +104,23 @@ with sync_playwright() as p:
     assert page.locator('#syncSection #sourceHours').input_value()=='6'
     assert page.locator('#syncApply').evaluate("b=>!!(b.compareDocumentPosition(document.querySelector('#libraryMinutes')) & Node.DOCUMENT_POSITION_PRECEDING)")
     assert page.locator('#fullSettings').is_hidden()
+    if provider=='chatgpt':
+     assert inventory.is_checked()
+     originals.check()
+     page.locator('#syncApply').click()
+     dialog=page.locator('#vaultActionConfirm[open]')
+     dialog.wait_for()
+     assert '2 eligible now out of 49' in dialog.inner_text() and 'Only the saved list of 2 files' in dialog.inner_text()
+     dialog.locator('[value=cancel]').click()
+     assert page.evaluate("scopeCalls.length===1 && !__ui.lib.originals")
+     page.locator('#syncApply').click()
+     dialog.locator('[value=confirm]').click()
+     page.wait_for_function("scopeCalls.length===3 && __ui.lib.originals && !document.querySelector('#catalogOriginals').disabled")
+     assert page.evaluate("""scopeCalls.map(x=>x.action).join(',')==='preview,preview,apply'
+       &&scopeCalls.every(x=>x.options.provider==='chatgpt'&&x.options.v3Root==='root'&&x.options.account===__ui.scope.accountId)
+       &&scopeCalls[2].options.catalogApproval==='scope-2'&&scopeCalls[2].options.desired.library.originals""")
+     assert originals.is_checked()
+     print('PASS ChatGPT',surface,'Q01 metadata to scoped originals, cancel and fresh approval')
    page.locator('#openTools').click();page.wait_for_function("document.body.dataset.uiView==='tools'")
    assert page.locator('#statusBar #developerMode[role=switch]').is_visible()
    assert page.locator('#serviceBack').is_visible() and page.locator('#toolsBack').is_hidden()

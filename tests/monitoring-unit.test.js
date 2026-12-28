@@ -65,14 +65,34 @@ const assert=require('node:assert/strict'),{monitoringApply}=require('../lib/arc
  blocked=false;await f.apply({account:'new'},current);assert(!f.dirty());
  elements.sourceHours.value='24';elements.sourceHours.change();
  await f.load('other',false,current);assert(!f.dirty());assert.equal(elements.sourceHours.value,'6');
- const options={account:'other',desired:{library:{enabled:true},chat:{enabled:false,sources:false}}};
+ const options={provider:'fixture',account:'other',tabId:11,v3Root:'W',desired:{library:{enabled:true},chat:{enabled:false,sources:false}}};
  document.getElementById('libraryMonitor').checked=true;f.controls(false,true,true,{enabled:false},{enabled:false});
  assert.equal(elements.catalogOriginals.checked,false);
  elements.catalogOriginals.checked=true;elements.catalogOriginals.change();assert(f.dirty());
  f.discard();f.controls(false,true,true,{enabled:false},{enabled:false});
  assert.equal(elements.catalogOriginals.checked,false);
  elements.catalogOriginals.checked=true;elements.catalogOriginals.change();
- await f.apply(options,current);assert.equal(requests.at(-1).options.catalogV3,true);
+ const send=chrome.runtime.sendMessage;
+ let preview=0,approve=false,valid=true,malformed=false;
+ chrome.runtime.sendMessage=async m=>{
+  if(m.action!=='preview')return send(m);
+  assert.equal(m.kind,'library');assert.deepEqual(m.options,{provider:'fixture',account:'other',tabId:11,v3Root:'W'});
+  return {ok:true,result:{token:'scope-'+(++preview),limited:true,allowed:2,eligible:malformed?3:2,total:49,excluded:0}};
+ };
+ global.CAEUIVaultDialog={ask:async(title,message)=>{
+  assert.equal(title,'Confirm background originals');assert(message.includes('2 eligible now out of 49'));
+  if(approve==='change')valid=false;
+  return approve;
+ }};
+ const n=requests.length,metadata={enabled:true,originals:false};
+ assert.equal(await f.apply(options,current,metadata),null);assert(f.dirty());
+ approve='change';await assert.rejects(f.apply(options,()=>valid,metadata),/changed/);
+ malformed=true;await assert.rejects(f.apply(options,current,metadata),/inventory/);
+ assert.equal(requests.length,n);valid=true;malformed=false;approve=true;
+ await f.apply(options,current,metadata);assert.equal(requests.at(-1).options.catalogV3,true);
+ assert.equal(requests.at(-1).options.catalogApproval,'scope-4');
+ await f.apply({...options,catalogApproval:'old'},current,{enabled:true,originals:true,alarmArmed:true});
+ assert.equal(preview,4);assert(!Object.hasOwn(requests.at(-1).options,'catalogApproval'));
  assert.equal(requests.at(-1).options.desired.library.originals,true);
  await f.load('another',false,current);assert.equal(elements.catalogOriginals.checked,false);
  console.log('PASS scoped settings draft, delayed read, failed Apply and retry');

@@ -1,0 +1,18 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "panel.js": {
+      "q88": "fda47c4bf46d8a2027cb155881ee3cff5437890b5c6d99e487a9b61dc8e7984d",
+      "candidate": "88ed7ff0ffb229aee530a029adb17e642fac3ac35fbe540ce78bb7fe4a16367b"
+    },
+    "ui/polling-monitor.js": {
+      "q88": "d7d38596bc4caef2efa81db62f0ad7b693d0fb3beeddcb9e416e3ed46f8f0e40",
+      "candidate": "0c5ee6e2c94c0182b2c3621067a318a42e281dbb1b66e59d7cb03638a459b9b9"
+    },
+    "ui/state.js": {
+      "q88": "714907efa70ac518a0af041ce27570b2c7e57592b62f8a115c5690d35d66960a",
+      "candidate": "52943da4fba6fc3fd29f07b99df55ec6234455a7fa5a67c22341a28cb135e4ff"
+    }
+  }
+}

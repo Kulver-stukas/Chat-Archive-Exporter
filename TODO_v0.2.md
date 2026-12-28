@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-28 December 2026 · C.2 acceptance open · C.3 catalog scope · Q-88 · QA-0066A · #71
+28 December 2026 · C.2 acceptance open · C.3 catalog scope · R-88 · QA-0066B · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -33,7 +33,8 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **C.3 P-88 · #53 #54 #78 #81** Apply separate catalog subscription to a verified v3 folder. Restore a durable cursor, sample one workspace per wake, honor exclusions and cooldown. Keep the optional original pass off until explicitly enabled.
 - [ ] **QA-0065** Final 12 PASS, 0 FAIL, 7 BLOCKED, 5 NOT TESTED. Direct project-only ChatGPT original verified. Claude project originals still need an eligible representation.
 - [x] **Q-88 · #53 #54 #78** Separate the 10-file transfer cap from bulk exclusion, add an optional background allow-list and require a scope review before activation.
-- [ ] **QA-0066A** Qualify a two-file scope against a populated test catalog, a quiet pass and persistence. Keep combined subscriptions, temporary Edge grants, the P-88 file failure, long lists and cold recovery open.
+- [x] **R-88 · #53 #71 #78** Share catalog preview, confirmation and token handoff across ChatGPT and Claude. QA-0066A Q01 failed on Q-88. See the field evidence.
+- [ ] **QA-0066B** Verify cancellation and retry in Edge. Qualify a two-file scope against a populated test catalog, a quiet pass and persistence. Keep combined subscriptions, temporary Edge grants, the P-88 file failure, long lists and cold recovery open.
 - [ ] **C.2 exit** Qualify active and finishing conversations, concurrent edits, policy changes during capture, Retry and old checkpoints. Verify native conditions before retiring R04/R05. Reintegrate Project Sources checks with C.3 and verify the separate Library policy. Keep provider deletion handling outside chat capture.
 - [x] **C.3 N-88 · #54 #78** Manual v3 resource inventory, explicit scope, provider placements and coverage, idempotent repeat and verified readback. QA-0063 final 13 PASS, 2 FAIL, 3 BLOCKED, 6 NOT TESTED.
 - [ ] **C.3 inventory acceptance** Compare controlled catalogs with the provider, then qualify direct originals, aliases, byte verification, exclusion changes, large catalogs and durable scheduling. Keep the legacy jobs pinned.

@@ -2387,9 +2387,11 @@ function startLegacyPanel() {
       if(desired.chat.enabled&&isSyncDirty()&&!historyUI?.ready?.())throw Error('Connect Vault v3 first.');
       if(desired.library.enabled&&quickLibraryDirty()&&!historyUI?.ready?.())throw Error('Connect Vault v3 first.');
       if(!current())throw Error('Workspace changed before applying monitoring.');
-      const result=await form.apply({provider:legacyDescriptor.id,account,tabId,v3Root:historyUI?.rootId?.(),display:state.scope.display,identity:state.scope.archiveIdentity||null,desired,
-        enabledBase:{chat:!!state.sync?.enabled,library:!!(state.libraryJob?.enabled||state.libraryJob?.enableAfter)}},current);
+      const v3Root=historyUI?.rootId?.();
+      const result=await form.apply({provider:legacyDescriptor.id,account,tabId,v3Root,display:state.scope.display,identity:state.scope.archiveIdentity||null,desired,
+        enabledBase:{chat:!!state.sync?.enabled,library:!!(state.libraryJob?.enabled||state.libraryJob?.enableAfter)}},()=>current()&&historyUI?.rootId?.()===v3Root,state.libraryJob);
       if(!current())return;
+      if(!result){status('Cancelled. No monitoring changes applied.');return;}
       if(result?.schema!=='cae.monitoring-unit.v1')throw Error('Invalid monitoring acknowledgement.');
       await refreshSync(true);await refreshLibraryState();
       if(!current())return;

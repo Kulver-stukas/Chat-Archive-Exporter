@@ -290,15 +290,44 @@
       el('libraryMonitorOnStart').disabled=locked;
       el('monitorDraftStatus').textContent=!busy&&(dirty||draft)?'Unsaved changes.':'';
     }
-    async function apply(options,current){
+    // All surfaces, including the ChatGPT panel, must use the same review
+    // and send only the approval from this particular Apply attempt.
+    async function apply(options,current,savedLibrary){
       if(!current()||scope!==options.account||!initial)throw Error('Verify the monitoring workspace first.');
       const sent=draft;
       if(originals&&options.desired?.library){
         options={...options,catalogV3:true,desired:{...options.desired,library:{
           enabled:options.desired.library.enabled,originals:options.desired.library.enabled&&originals.checked===true}}};
       }
+      const library=options.desired?.library;
+      const payload={...options,desiredBase,...(sent?{optionsDraft:sent,optionsBase:base}:{})};
+      delete payload.catalogApproval;
+      if(library?.enabled&&library.originals&&
+         (!savedLibrary?.enabled||!savedLibrary.originals||savedLibrary.alarmArmed===false)){
+        const {account,tabId,v3Root}=options;
+        if(!v3Root)throw Error('Connect Vault v3 first.');
+        const verify=()=>{
+          if(!current()||scope!==account||!initial||draft!==sent||!originals?.checked||!el('libraryMonitor').checked)
+            throw Error('Workspace or settings changed. Review again.');
+        };
+        verify();
+        const reply=await root.chrome.runtime.sendMessage(archiveRequest('library','preview',{provider,account,tabId,v3Root}));
+        verify();
+        const v=reply?.result;
+        if(!reply?.ok||typeof v?.token!=='string'||!v.token||typeof v.limited!=='boolean'||
+           ![v.eligible,v.excluded,v.total,v.allowed].every(n=>Number.isSafeInteger(n)&&n>=0)||
+           v.eligible+v.excluded>v.total||(v.limited&&(!v.allowed||v.eligible>v.allowed)))
+          throw Error(reply?.error||'Save the v3 inventory first, then review catalog originals.');
+        const detail=v.limited?'Only the saved list of '+v.allowed+' files. New files stay metadata only.':
+          'All eligible files, including future files. To restrict downloads, cancel and choose Limit background to checked files in Library.';
+        const yes=await root.CAEUIVaultDialog.ask('Confirm background originals',
+          v.eligible+' eligible now out of '+v.total+' records · '+v.excluded+' excluded. '+detail,()=>true,'Enable originals');
+        if(!yes)return null;
+        verify();
+        payload.catalogApproval=v.token;
+      }
       const r=await root.chrome.runtime.sendMessage(archiveRequest('monitoring','apply',
-        {...options,desiredBase,...(sent?{optionsDraft:sent,optionsBase:base}:{})}));
+        payload));
       if(!current())return null;
       const m=r?.result;
       if(!r?.ok||m?.schema!=='cae.monitoring-unit.v1'||!m.lanes?.chat||!m.lanes.library)
