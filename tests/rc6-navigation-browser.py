@@ -18,7 +18,7 @@ with sync_playwright() as p:
         if f.suffix=='.html':content=re.sub(rb'<script\b[^>]*>.*?</script>|<link\b[^>]*>',b'',content,flags=re.S)
         return route.fulfill(body=content,content_type='image/png' if f.suffix=='.png' else 'text/html')
     context.route('https://cae.test/**',serve)
-    def page(surface,width,integrated=False):
+    def page(surface,width,integrated=True):
         pg=context.new_page();pg.set_viewport_size({'width':width,'height':840});pg.set_default_timeout(5000)
         errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
         pg.set_content(re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>', '', (root/(surface+'.html')).read_text(), flags=re.S))
@@ -60,6 +60,7 @@ with sync_playwright() as p:
               ChatArchiveManualStore.clearPayload=async()=>{};
               const send=chrome.runtime.sendMessage;
               chrome.runtime.sendMessage=async m=>{
+                if(m.kind==='monitoring'&&m.action==='apply'&&m.options.desired.chat.enabled&&m.options.v3Root!=='root')throw Error('Missing v3 pin');
                 if(m.type!=='CAE_WORKING_VAULT')return send(m);
                 if(m.options.passive)return {ok:true,result:{rootId:'root'}};
                 sent.push(m.options);
@@ -179,5 +180,5 @@ with sync_playwright() as p:
     assert pa.evaluate("sent[1].action==='selected'&&sent[1].ids.length>0&&sent[1].ids.length===sent[1].archive.length")
     assert pa.evaluate("!__ui.manual&&sent.every(o=>o.rootId==='root'&&o.archive.every(h=>h.length===64))")
     assert not err,err
-    print('PASS K-88 ordinary Current and Chats clicks dispatched to v3 only')
+    print('PASS L-88 monitoring Apply and ordinary Current and Chats clicks dispatched to v3 only')
     browser.close();print('PASS: actual Popup and Side Panel navigation, tooltips, scoped service views, archived group, narrow layout, Trash selections/cancel truncated title and monitoring diagnostic download')

@@ -92,10 +92,16 @@ function record(provider,cid){
   const bound={accountId:account,conversationId:ids[1]};
   await choices.save(bound,chat,new Set(),new Set(),{text:new Set(),files:new Set(keys)});
   const excluded=await submit('selected',{archive:await archive()});
+  for(const k of Object.keys(session))delete session[k];
   await jobs.tick();await jobs.tick();assert.equal(fetches,1);
   assert.deepEqual((await store.get(excluded.job)).archive_counts,{saved:1,skipped:1,failed:0});
   await choices.save(bound,chat,new Set(),new Set(keys));
   const last=await submit('selected',{archive:await archive()});
+  // QA-0062 K10. Only the browser session is lost, local storage and IDB survive.
+  const beforeRestart=await archive();
+  for(const k of Object.keys(session))delete session[k];
+  assert.deepEqual(await archive(),beforeRestart);
+  jobs=reload();
   await jobs.cancel(last.job,provider,account);await jobs.tick();
   assert.equal((await store.get(last.job)).status,'typed_paused');
   assert.equal(fetches,1);

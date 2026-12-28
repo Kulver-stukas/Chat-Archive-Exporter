@@ -133,8 +133,7 @@
    allSection:['reviewSelected'],
    librarySection:['inspect','versions','append'],
    configurationSection:['liveConfig','configHistory','collection','collectionConfig','changeOutput'],
-   syncSection:['monitorStart','monitorPause'],
-   manualActivity:['monitorStatus','batchStatus'],
+   manualActivity:['batchStatus'],
    toolsConnection:['inventory','replicaReview']
   };
   const standard=new Set([...Object.values(groups).flat(),'uploads','save','selected']),messages=new Map(),handlers=new Map();
@@ -210,12 +209,6 @@
       if(!same(c,context()))throw Error('Workspace changed.');
       report('Last workspace batch · '+JSON.stringify(reply?.progress||{state:'unknown'}));return;
      }
-     if(['monitorStatus','monitorPause'].includes(action)){
-      const response=await timed(chrome.runtime.sendMessage({type:'CAE_WORKING_VAULT',options:{action,provider,account:c.accountId,tabId:c.tabId}}),45000,'Monitor reply delayed. Check status before retrying.');
-      if(!same(c,context()))throw Error('Workspace changed.');
-      if(!response?.ok)throw Error(response?.error||'Monitor unavailable.');
-      report('v3 · '+JSON.stringify(response.result));return;
-     }
      const fresh=['initialize','open','reconnect'].includes(action);
      if(!fresh&&!same(binding?.context,c))throw Error('Open the v3 folder in Settings first.');
      let dir=binding?.dir,file,placement,saved,destination,checkChoices;
@@ -267,7 +260,6 @@
       };
       placement=single?{currentId:c.currentId,branchNode:c.branchNode||null,archive}:{ids,archive};
      }
-     if(action==='monitorStart'&&!await ask('Update chats already saved to '+dir.name+' in the background? Existing v2 subscriptions are separate.')){report('Cancelled.');return;}
      if(action==='liveConfig'&&!await ask('Read current settings and project instructions from this provider and save a partial snapshot to '+dir.name+'?')){report('Cancelled.');return;}
      if(action==='previewRebuild'){
       binding.preview=null;
@@ -450,9 +442,6 @@
   control('batchStatus','Check batch status','Last resource batch in this workspace. Reinspect the original chat after interruption.');
   control('selected','Save selection to Vault v3','Save complete paths and eligible uploads.');
   control('liveConfig','Save live configuration','Read the provider directly. No saved v2 configuration required.');
-  control('monitorStart','Start v3 updates','Update only conversations already saved in the selected v3.');
-  control('monitorPause','Pause v3 updates','Pause the v3 subscription for this account, retaining pending work.');
-  control('monitorStatus','Check v3 updates','Inspect the independent v3 subscription for this account.');
   control('initialize','Initialize empty folder','Create an isolated v3 marker in a new, empty directory.');
   control('open','Open existing v3','Verify a previously initialized v3 directory without changing the normal Vault.');
   control('save','Save to Vault v3','Save the active path and eligible uploads.');
@@ -599,7 +588,7 @@
    const ready=binding&&same(binding.context,c);
    if(binding&&!ready&&!busy){owner='vaultSettings';binding=null;reset();line.textContent='Workspace changed. Open the corresponding v3 folder.';}
    for(const b of buttons){
-    const independent=['initialize','open','reconnect','accessProbe','forget','batchStatus','monitorPause','monitorStatus'].includes(b.dataset.workingVault);
+    const independent=['initialize','open','reconnect','accessProbe','forget','batchStatus'].includes(b.dataset.workingVault);
     b.disabled=busy||(!ready&&!independent);
     if(b.dataset.v3Action&&!independent)b.hidden=!ready;
    }
@@ -611,6 +600,7 @@
    if(auto===true&&!busy&&!binding&&c?.verified&&!same(attempted,c))void readback(c);
   }
   updateAvailability.ready=()=>!!binding&&!busy&&same(binding.context,context());
+  updateAvailability.rootId=()=>updateAvailability.ready()?binding.rootId:null;
   updateAvailability.save=mode=>handlers.get(mode==='current'?'save':'selected')();
   updateAvailability();
   parent?.append(box);workingViews.set(anchor,updateAvailability);return updateAvailability;
@@ -622,6 +612,7 @@
   const services={
    sync(){history?.sync();journal?.sync();syncWorking?.();},
    ready:()=>syncWorking?.ready()===true,
+   rootId:()=>syncWorking?.rootId?.()||null,
    save:mode=>syncWorking?.save(mode)
   };
   const toggle=$('developerMode');if(!toggle)return services;

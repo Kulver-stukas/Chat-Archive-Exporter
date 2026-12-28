@@ -1622,8 +1622,8 @@ function startLegacyPanel() {
     if(!desired.enabled)return false;
     return desired.scope!==saved.scope||desired.enrollment!==saved.enrollment||desired.sources!==saved.sources;
   }
-  function monitorPolicy(){return U.monitorSettingsPolicy(legacyDescriptor);}
-  function enrollmentView(c=state.sync){return U.monitorEnrollment(state.syncLoaded?c:null,monitorPolicy(),{bound:!!state.directory});}
+  function monitorPolicy(){return {...U.monitorSettingsPolicy(legacyDescriptor),projectSources:false};}
+  function enrollmentView(c=state.sync){return U.monitorEnrollment(state.syncLoaded?c:null,monitorPolicy(),{bound:!!historyUI?.ready?.()});}
   function updateSyncApply() {
     const enabled=!!state.sync?.enabled;
     const editable=state.syncLoaded&&canEditSync(state.syncAccountId)&&!onboardingBlocked();
@@ -1635,10 +1635,14 @@ function startLegacyPanel() {
     $('syncApply').disabled=popupMonitoringApplying||applyingRestored||state.busy||!editable||(!pending&&state.libraryStatusAccount!==state.scope?.accountId)||($('syncEnabled').checked&&!enabled&&!enrollment.configurable)||!(isSyncDirty()||quickLibraryDirty()||form.dirty())||(quickLibraryDirty()&&$('libraryMonitor').disabled);
     form.controls(popupMonitoringApplying||applyingRestored||state.busy,isSyncDirty()||quickLibraryDirty(),editable&&state.libraryStatusAccount===state.scope?.accountId,state.sync,state.libraryJob,!!pending);
     if(!pending)$('restoreHint').classList.add('hidden');
-    $('syncPause').disabled=!editable||(!enabled&&(!state.directory||state.vaultPermission!=='granted'||!state.sync?.startedAt||!enrollment.configurable||enrollment.kind!=='current'));$('syncPause').textContent=enabled?'Pause':'Resume';
-    if($('pollingCheckNow'))$('pollingCheckNow').disabled=!editable||!enabled||state.sync?.activeWriter===true||state.sync?.nextAttempt>Date.now()||(Date.now()-(Date.parse(state.sync?.monitoring?.last_complete_chat_scan||'')||0)<60000);
+    $('syncPause').disabled=!editable||(!enabled&&(!historyUI?.ready?.()||!state.sync?.startedAt||!enrollment.configurable||enrollment.kind!=='current'));$('syncPause').textContent=enabled?'Pause':'Resume';
+    if($('pollingCheckNow'))$('pollingCheckNow').disabled=!editable||!enabled||state.sync?.activeWriter===true||state.sync?.lastScan>Date.now()-60000||state.sync?.nextAttempt>Date.now()||(Date.now()-(Date.parse(state.sync?.monitoring?.last_complete_chat_scan||'')||0)<60000);
     if($('pollingDiagnostics'))$('pollingDiagnostics').disabled=!state.scope||!canEditSync(state.scope.accountId);
-    if(!$('syncEnabled').checked)$('syncSources').checked=false;
+    $('syncSources').checked=false;$('syncSources').disabled=true;
+    if(state.sync?.unified&&state.sync.originals){
+     const x=state.sync.originals;
+     $('effectiveMonitoring').textContent+=' · Last v3 capture: '+x.verified+' verified, '+x.filtered+' filtered, '+(x.missing+x.unchecked)+' unresolved';
+    }
   }
   async function refreshSync(force=false) {
     const workspace=syncWorkspace();
@@ -2380,11 +2384,12 @@ function startLegacyPanel() {
     const current=()=>g===contextGeneration&&canEditSync(account)&&state.directory===dir&&state.tab?.id===tabId;
     popupMonitoringApplying=true;updateSyncApply();$('libraryMonitor').disabled=true;
     try{
-      if(desired.chat.enabled&&isSyncDirty()||desired.library.enabled&&quickLibraryDirty()){
+      if(desired.chat.enabled&&isSyncDirty()&&!historyUI?.ready?.())throw Error('Connect Vault v3 first.');
+      if(desired.library.enabled&&quickLibraryDirty()){
         await verifyMonitoringBinding(dir,account,current);
       }
       if(!current())throw Error('Workspace changed before applying monitoring.');
-      const result=await form.apply({provider:legacyDescriptor.id,account,tabId,display:state.scope.display,identity:state.scope.archiveIdentity||null,desired,
+      const result=await form.apply({provider:legacyDescriptor.id,account,tabId,v3Root:historyUI?.rootId?.(),display:state.scope.display,identity:state.scope.archiveIdentity||null,desired,
         enabledBase:{chat:!!state.sync?.enabled,library:!!(state.libraryJob?.enabled||state.libraryJob?.enableAfter)}},current);
       if(!current())return;
       if(result?.schema!=='cae.monitoring-unit.v1')throw Error('Invalid monitoring acknowledgement.');
@@ -2713,7 +2718,7 @@ function startLegacyPanel() {
     const chat=await globalThis.CAEConversationPackage.readVerified({id:bound.conversationId,verify,read:async()=>(await globalThis.CAEConversationObservation.readProjection({providerId:providers.resolve(state.tab?.url)?.id,workspaceId:bound.accountId,conversationId:item.id,purpose:'download',read:()=>call('CAE_OBSERVE_CONVERSATION',{chat:item,expectedAccountId:bound.accountId,scope:'selected_path',purpose:'download',requireCurrent:true})})).chat});
     return {chat,workspace:state.scope.display,workspaceId:bound.accountId,verify};
   }
-  historyUI=globalThis.CAEProviderTools?.attach({descriptor:legacyDescriptor,status,onVaultReady:refreshButtons,readCurrent:readCurrentCSD,
+  historyUI=globalThis.CAEProviderTools?.attach({descriptor:legacyDescriptor,status,onVaultReady:()=>{refreshButtons();updateSyncApply();},readCurrent:readCurrentCSD,
     selectedChats:()=>{if(!selectionReady()||state.busy||state.selectedProjects.size)throw Error('Select available chats only.');return U.verifiedSelection(state.selected,eligibleChatIds());},
     capabilityServices:{reconciliation:{review:reviewReconciliation,refresh:refreshReviewedChats}},
     context:()=>({currentId:state.scope?.currentId,branchNode:messageSelection&&sameSelectionBinding(messageSelection)?messageSelection.chat?.branchNode:null,verified:providers.verified(state.scope)&&!state.currentContextPending,connected:!!state.port,vaultBound:!!state.directory,permission:state.vaultPermission,connectionCode:state.lastConnectionCode,monitoring:state.syncLoaded?!!state.sync?.enabled:null,accountId:state.scope?.accountId,tabId:state.tab?.id,epoch:contextGeneration}),

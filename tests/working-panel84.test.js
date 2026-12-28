@@ -64,7 +64,7 @@ for(const provider of ['chatgpt','claude']){
  assert.equal(requests.at(-1).review[0].keys.join(),'second');
  await press('uploads');assert.equal(requests.length,beforeFiles+1);
  await trigger('liveConfig');assert.equal(requests.at(-1).action,'liveConfig');
- await trigger('monitorStatus');assert.equal(requests.at(-1).action,'monitorStatus');
+ assert(!nodes.some(x=>['monitorStart','monitorPause','monitorStatus'].includes(x.dataset.workingVault)));
  document.body.dataset.developerMode='on';
  const click=async(action,sends=true)=>{
   const button=nodes.find(e=>e.dataset.workingVault===action);

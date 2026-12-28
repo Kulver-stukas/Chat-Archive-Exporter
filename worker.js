@@ -7,8 +7,8 @@ importScripts('lib/readable-vault.js','lib/vault-v3-fsa.js','lib/readable-vault-
 importScripts('contracts/background.js','lib/background-host.js','lib/background-monitor.js','lib/background-activity.js','providers/chatgpt/background-profile.js','providers/claude/background-profile.js','lib/background-services.js');
 importScripts('providers/chatgpt/activity-profile.js','providers/claude/activity-profile.js','lib/activity-hub.js','lib/network-activity.js','lib/catalog-jobs.js','lib/archive-jobs.js','lib/journal-maintenance.js','lib/capability-runtime.js','contracts/ui-strings.js','contracts/status.js','lib/common-activity.js');
 importScripts('ui/navigation.js');
-const background=globalThis.CAEBackgroundHostFactory.create({registry:globalThis.ChatArchiveProviders,ports:globalThis.CAEBackgroundServices.createPorts(),
- workingPorts:globalThis.CAEBackgroundServices.createWorkingPorts(),getTab:id=>chrome.tabs.get(id)});
+const background=globalThis.CAEBackgroundHostFactory.create({registry:globalThis.ChatArchiveProviders,ports:globalThis.CAEBackgroundServices.createPorts({unified:true}),
+ getTab:id=>chrome.tabs.get(id)});
 globalThis.CAEBackgroundHost=background;
 const journalMaintenance=globalThis.CAEJournalMaintenance.create({writers:()=>globalThis.ChatArchiveProviders.list().flatMap(d=>{const profile=globalThis.CAEProviderJobProfiles?.[d.id];if(typeof profile?.writer!=='function')return [];const writer=profile.writer();return writer&&typeof writer.journalAccounts==='function'&&typeof writer.compactJournal==='function'?[{provider:d.id,writer}]:[];}),storage:chrome.storage.local,alarms:chrome.alarms});
 const archiveJobs=globalThis.CAEArchiveJobs.create({provideWriter:(provider,account)=>globalThis.CAEVaultAccess.providerWriter(provider,account),registry:globalThis.ChatArchiveProviders,background,manual:globalThis.ChatArchiveManualJobs,library:globalThis.ChatArchiveLibraryJobs,snapshot:globalThis.CAEWorkspaceSnapshot,catalog:globalThis.CAECatalogJobs,trash:globalThis.ChatArchiveTrashJobs,store:globalThis.ChatArchiveManualStore,journal:journalMaintenance,onboarding:globalThis.ChatArchiveVaultOnboarding});

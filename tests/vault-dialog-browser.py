@@ -188,17 +188,16 @@ with sync_playwright() as p:
     approve()
     act('configurationSection','liveConfig')
     approve()
-    act('syncSection','monitorStart')
-    approve()
+    assert ui.locator('[data-working-vault^="monitor"]').count()==0
     act('configurationSection','collection')
     act('configurationSection','collection')
     act('vaultSettings','reconnect')
-    assert ui.evaluate("sent.join(',')")== 'initialize,collectionConfig,initialize,selected,liveConfig,monitorStart,collection,collection,open'
+    assert ui.evaluate("sent.join(',')")== 'initialize,collectionConfig,initialize,selected,liveConfig,collection,collection,open'
     assert ui.evaluate('picks')==5
     ui.locator('#exportSelected').click()
     ui.evaluate('epoch++')
     approve()
-    assert ui.evaluate('sent.length')==9
+    assert ui.evaluate('sent.length')==8
     # Render the shipping layout, CSS and navigation instead of relying on
     # synthetic sections alone. Test both provider mounts at panel size.
     import re

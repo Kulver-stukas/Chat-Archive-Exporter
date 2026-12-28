@@ -26,6 +26,14 @@ with sync_playwright() as p:
    }''')
   for f in scripts:
    if f!='panel.js':page.add_script_tag(content=(root/f).read_text())
+  page.evaluate('''()=>{
+    if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-4ccc-8ddd-"+String(Math.random()).slice(2,14);
+    const dir={name:'W',kind:'directory',queryPermission:async()=>'granted'};
+    ChatArchiveManualStore.workingFolders=async()=>({dir,rootId:'root'});
+    ChatArchiveManualStore.bind=async()=>{};ChatArchiveManualStore.clearPayload=async()=>{};
+    const send=chrome.runtime.sendMessage;
+    chrome.runtime.sendMessage=async m=>m.type==='CAE_WORKING_VAULT'&&m.options.passive?{ok:true,result:{rootId:'root'}}:send(m);
+   }''')
   page.evaluate("""()=>{const original=CAEProviderStorageProfiles.claude,h={name:'Fixture Vault'};CAEProviderStorageProfiles.claude={...original,writer:()=>({restoreWorkspaceDirectory:async()=>h,restoreDirectory:async()=>h,permissionState:async()=>({state:'granted'})})};ChatArchiveVaultDiagnostics.appendFor=async()=>{};CAEProviderShell.start(()=>{throw Error('Unexpected legacy controller')});}""")
   page.wait_for_function("document.querySelector('#scope').textContent.includes('Fixture User')")
   page.locator('#openSettings').click();page.wait_for_function("!document.querySelector('#syncEnabled').disabled");assert page.locator('#syncApply').is_disabled()
@@ -36,7 +44,7 @@ with sync_playwright() as p:
   else:assert not page.locator('#syncEnrollment').is_visible()
   page.locator('#syncEnabled').check();assert page.locator('#syncApply').is_enabled();page.locator('#syncApply').click()
   page.wait_for_function("document.querySelector('#syncStatus').textContent.includes('active')");assert page.locator('#syncApply').is_disabled();assert page.locator('#pollingSettingsStatus').is_visible()==(surface=='panel');assert 'Monitoring enabled' in page.locator('#pollingSettingsStatus').text_content();assert page.locator('#syncApply').inner_text()=='Apply changes';assert 'every 2 min' in page.locator('#syncSection > .hint:not([id])').first.inner_text();assert 'response completion is detected by polling' in page.locator('#syncSection > .hint:not([id])').first.inner_text();assert page.locator('#widgetEnabled').is_enabled()
-  assert page.evaluate("mock.calls.some(m=>m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitoring'&&m.action==='apply'&&m.options.desired.chat.enabled&&m.options.provider==='claude'&&m.options.account===mock.scope.accountId&&m.options.tabId===1&&m.options.desired.chat.enrollment==='"+enrollment+"')")
+  assert page.evaluate("mock.calls.some(m=>m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitoring'&&m.action==='apply'&&m.options.desired.chat.enabled&&m.options.v3Root==='root'&&m.options.provider==='claude'&&m.options.account===mock.scope.accountId&&m.options.tabId===1&&m.options.desired.chat.enrollment==='"+enrollment+"')")
   if surface=='panel':
    page.locator('#modeMonitor').click();assert page.locator('#monitorDetails').is_visible();assert 'armed' in page.locator('#monitorDetails').inner_text();assert '2.10 s' in page.locator('#monitorDetails').inner_text();assert '4 received' in page.locator('#monitorDetails').inner_text();assert 'Last hint:' in page.locator('#monitorDetails').inner_text();assert page.locator('#pollingDiagnostics').is_enabled();page.locator('#syncPause').click()
   else:

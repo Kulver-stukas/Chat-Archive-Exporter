@@ -61,7 +61,7 @@
  }
  function monitor(raw,{known=true,format='legacy'}={}){
   if(!known||!raw)return {...unavailable('monitor'),facts:monitorFacts(null),enabled:null,status:'unknown',counts:{},details:{},access:null};
-  const s=raw,poll=format==='polling',m=s.monitoring||{},enabled=s.enabled===true;
+  const s=raw,poll=s.unified===true||format==='polling',m=s.monitoring||{},enabled=s.enabled===true;
   if(historical(s)){const v=unavailable('monitor',CAP.AVAILABLE);return {...v,facts:monitorFacts(s),known:true,enabled,status:enabled||s.activeWriter?'waiting':'disabled',started:false,counts:{},details:{},access:null,vaultRelation:s.vaultRelation,parkedCheckpoints:s.parkedCheckpoints||0,flags:{...v.flags,monitoring:enabled,blocked:enabled||s.activeWriter===true}};}
   const pending=s.pendingWrites??(s.buffer?.pending>0||(Array.isArray(s.queue)&&s.queue.some(t=>['chat','source'].includes(t.kind))));
   // Legacy hint-only status is not a pending write. A recorded writer retry

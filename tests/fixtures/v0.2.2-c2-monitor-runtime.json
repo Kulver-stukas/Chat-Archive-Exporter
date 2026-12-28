@@ -1,0 +1,82 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "contracts/status.js": {
+      "k88": "661d7e9eaeeb7e4a22f3c8afcd8f36a00b016cf7e6b1243e6e950be69504a1a4",
+      "candidate": "1acfa0b6f52a45944df736d931c51efe612dcedb8f79c0db13e5bec19be6a263"
+    },
+    "lib/archive-job-runtime.js": {
+      "k88": "3c9cd3a810e1171f60cd1a31b45e136a03da69a49447b9882a2337e4a0d71946",
+      "candidate": "07637c33af1847fc1a578dcbe65287c43fee1cd0c7d0b90cfb6004f3178782ff"
+    },
+    "lib/archive-jobs.js": {
+      "k88": "2d510d1ca5480fc12a2c5bd029cd80295c039c88be3f98ce8da742550577b978",
+      "candidate": "58d8c917b37fca71119ed30b1b55807a5da4857374f51c913dffc1104e3e8d33"
+    },
+    "lib/background-host.js": {
+      "k88": "f5d746fd51485964e8793a3bfa4d49bcee165dac40de63dc8e781d82177b4559",
+      "candidate": "8da395e646df3ad02325a1eca0f80bc8bd30a689bee0527b35f69aa5d1aacdb9"
+    },
+    "lib/background-monitor.js": {
+      "k88": "a5d15c3b07048356fd8bb530b55c58df50a1b80f4147d65382f7505a046e8c06",
+      "candidate": "5fd85b85a8efcc2c7a3e4c13e49c005158433435d2c2d2c4507051d6e13a0322"
+    },
+    "lib/background-services.js": {
+      "k88": "ded0e651eda3e154f0d0c94c1e06222d68e6503d006c5cf522da12cdd41201f2",
+      "candidate": "0c60b9a07dfeea45f69e9f450ff44e825d52e91beaada5e56072cf9245a8d25e"
+    },
+    "lib/common-activity.js": {
+      "k88": "bb80caf978affac4acb0cdd2b88481b6a5fa333a3fb5bda6d0b78e695c2a0951",
+      "candidate": "9f67742c6cdae25af56a488aa16df95647499f8fe691b66ff05148196d017594"
+    },
+    "lib/export-selection.js": {
+      "k88": "bc12b461cde8221faa5f624bf418e095b56b42da2c1293b39fffe61e6a537044",
+      "candidate": "0ef57124d05a3ec5fdd5908c28b1308ec89adb48a89845551a76a84fcc45994d"
+    },
+    "lib/manual-store.js": {
+      "k88": "529d12dae4ad06034d239e3e1dc603997cee5453eb5a26a9dc1b41d1fd48fd7f",
+      "candidate": "75fa187b5beba9a8be41cce6bbda5c3f9e2ec3647fbf0d01d2894f8959325905"
+    },
+    "lib/vault-v3-runtime.js": {
+      "k88": "dc0b1769cfa8fa211793a6ffa107d8b375e6b1ba9b091780cc3be13778aa4305",
+      "candidate": "09609556049f3fb0b34d53ed93c73a6261fd9ca525962096d846c01a1c19d744"
+    },
+    "lib/working-vault.js": {
+      "k88": "908a1760d58e0d71526e18c464d480251b9b4c454b7f2a4061e0c4c1e0a73cdc",
+      "candidate": "8d3efbf16bea485d9cfe949389b52390e85668ca3720fd40750e9226379b3b73"
+    },
+    "options.html": {
+      "k88": "63afcc1d550d94d7e6ce2ebfeec76d0ce3a6670ed7398c31747672a819c8ad64",
+      "candidate": "d40802d239a095d47143f30009743ecc264ab4ed89e78624423e330788413d0d"
+    },
+    "panel.html": {
+      "k88": "b50cf212e616b8a0da0a5ee8a0f0c7a43e8430bfd65e68195be9fabfb369dff3",
+      "candidate": "86b80c4a1e2a55bccde8d07d829b0a5b1fe2b5756739acf2dc27136890a7fe59"
+    },
+    "panel.js": {
+      "k88": "1cd3f84dedfa53ac25f7092ad72e4361552c512be7395c73c9502f009aefaa9a",
+      "candidate": "e829649d554e7f389b7905ef488e85ea8a58503bb2e924079e3c8a5dc4b1498e"
+    },
+    "popup.html": {
+      "k88": "cdaf7033c768952e606b7141f403a5fed68028f046460ff0371b9ea2f7362664",
+      "candidate": "c066f4c24313b3f40ac22f2aa1887b27e9af06200b21a404863a4850d7393832"
+    },
+    "ui/polling-monitor.js": {
+      "k88": "361575714708cb6c0f0ebf30c52bc92d69a44afc79eba9ddfa42626cf629945f",
+      "candidate": "e108c5c065099b08f75a6a72790a24d5db2cd323c734088a741653cb00d24415"
+    },
+    "ui/provider-shell.js": {
+      "k88": "7ae97acf5d4fdbb89801b8da6ea7f4183a4cce4a22c696436ba2a4789b0ec9a0",
+      "candidate": "cd238b190907de51d8bbf115f5f202baa8722811c15a2bc81a971bcc10a12c92"
+    },
+    "ui/tools-service.js": {
+      "k88": "11dba0f69be76e42261363c3925d06a8681c00558f585fe472bb13a34ed6b73d",
+      "candidate": "aee623811108e5c7166b9a4efa175422b6d7aa8aa6ff16bf4843a6593200e7b4"
+    },
+    "worker.js": {
+      "k88": "f0acaf952e2114f2bb3210c224ecd9e5ca5d8d86fcd0395dbf9140de4a507287",
+      "candidate": "36e7e3c02acd994ec8a3207b5b4768ae8ac06b7bda0a833b9667061c9cb9a20f"
+    }
+  }
+}

@@ -34,6 +34,14 @@ with sync_playwright() as p:
     page.add_script_tag(content=(root/f).read_text())
    if provider=='claude':page.evaluate("""()=>{const original=CAEProviderStorageProfiles.claude,h={name:'Fixture Vault'};CAEProviderStorageProfiles.claude={...original,writer:()=>({restoreWorkspaceDirectory:async()=>h,restoreDirectory:async()=>h,permissionState:async()=>({state:'granted'})})};ChatArchiveVaultDiagnostics.appendFor=async()=>{};}""")
    else:page.evaluate("""()=>{ChatArchiveVaultDiagnostics.appendFor=async()=>{};__ui.sync={enabled:true,status:'idle',scope:'active',enrollment:'tracked_and_new',sources:false};CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};ChatArchiveVaultOnboarding={...ChatArchiveVaultOnboarding,inspect:async()=>({state:'v2',legacy_state:'absent'})};}""")
+   page.evaluate('''()=>{
+    if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-4ccc-8ddd-"+String(Math.random()).slice(2,14);
+    const dir={name:'W',kind:'directory',queryPermission:async()=>'granted'};
+    ChatArchiveManualStore.workingFolders=async()=>({dir,rootId:'root'});
+    ChatArchiveManualStore.bind=async()=>{};ChatArchiveManualStore.clearPayload=async()=>{};
+    const send=chrome.runtime.sendMessage;
+    chrome.runtime.sendMessage=async m=>m.type==='CAE_WORKING_VAULT'&&m.options.passive?{ok:true,result:{rootId:'root'}}:send(m);
+   }''')
    page.add_script_tag(content=(root/'panel.js').read_text())
    try:page.wait_for_function("document.querySelector('#scope').textContent.includes('"+('Test workspace' if provider=='chatgpt' else 'Fixture User')+"')")
    except Exception as exc:raise AssertionError((provider,surface,page.locator('#scope').inner_text(),errors)) from exc

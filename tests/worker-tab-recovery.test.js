@@ -5,7 +5,12 @@ const calls=[];
 const C={startup:async()=>{},armTab:async id=>{calls.push('arm:'+id);},probeAccess:async()=>{},_state:()=>({workspaces:{}}),tick:async()=>{},ALARM:'alarm'};
 const B={ensure:async id=>{calls.push('ensure:'+id);return {ok:true,injected:true};},eligibleOpenTabs:async()=>{calls.push('scan-on-update');return {restored:1};}};
 const chrome={storage:{local:{get:async()=>({}),set:async()=>{}}},runtime:{id:'self',getURL:p=>'chrome-extension://self/'+p,onMessage:event(),onConnect:event(),onStartup:event(),onInstalled:event()},downloads:{onChanged:event()},alarms:{onAlarm:event(),clear:async()=>true},tabs:{onActivated:event(),onUpdated:event(),get:async id=>({id,url:"https://chatgpt.com/"}),query:async()=>[]},windows:{onFocusChanged:event(),WINDOW_ID_NONE:-1}};
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../worker.js'),'utf8'),require('./provider-bootstrap').boot({chrome,ChatArchiveManualJobs:{startup:async()=>{},resume:async()=>{},downloadChanged:async()=>{},ALARM:'manual'},ChatArchiveSync:C,ChatArchiveTabBootstrap:B,console,importScripts(){},setTimeout}), {filename:'worker.js'});
+const context=require('./provider-bootstrap').boot({chrome,ChatArchiveManualJobs:{startup:async()=>{},resume:async()=>{},downloadChanged:async()=>{},ALARM:'manual'},ChatArchiveSync:C,ChatArchiveTabBootstrap:B,console,importScripts(){},setTimeout});
+const create=context.CAEBackgroundServices.createPorts;
+context.CAEBackgroundServices={...context.CAEBackgroundServices,createPorts:options=>create(options).map(p=>{
+ assert(p.unified);return {...p,armTab:async id=>{calls.push('arm:'+id);return p.armTab(id);}};
+})};
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../worker.js'),'utf8'),context,{filename:'worker.js'});
 async function flush(){await new Promise(r=>setTimeout(r,25));}
 (async()=>{
  chrome.runtime.onInstalled.callbacks[0]({reason:'update'});
