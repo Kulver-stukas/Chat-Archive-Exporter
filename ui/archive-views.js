@@ -104,7 +104,7 @@
   if(surface!=='popup'||$('serviceFooter-settings'))return;
   const heading=$('syncSection')?.querySelector('h2'),library=$('libraryMonitor')?.closest('label');
   if(heading)heading.textContent='Background archiving';
-  if(library){library.lastChild.textContent='Monitor new file metadata';$('syncApply')?.before(library);}
+  if(library){library.lastChild.textContent='Vault v3 · Library + Project Sources';$('syncApply')?.before(library);for(const k of ['catalogOriginalsRow','catalogProgress'])if($(k))$('syncApply')?.before($(k));}
   $('librarySettings')?.classList.add('popup-monitor-moved');
   for(const [id,view]of [['fullSettings','settings'],['fullTools','tools'],['fullTrash','trash']]){
    const b=$(id);if(!b)continue;

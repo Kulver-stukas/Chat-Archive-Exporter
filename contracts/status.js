@@ -39,7 +39,12 @@
  function library(raw,{known=true,availability=CAP.AVAILABLE}={}){
   if(availability!==CAP.AVAILABLE)return unavailable('library',availability);if(!known)return unavailable('library');
   if(historical(raw)){const active=!!(raw.enabled||raw.job?.active||raw.bindingPinned),v=unavailable('library',availability);return {...v,known:true,vaultRelation:raw.vaultRelation,flags:{...v.flags,blocked:active,monitoring:!!raw.enabled}};}
-  const j=raw?.migration_hold?null:raw?.job;
+  const v3=raw?.catalogV3&&raw.enabled&&!raw.job?.active;
+  const j=v3?{kind:'inventory',status:raw.phase==='partial'?'review_required':raw.phase==='scanning'?'running':raw.phase,
+   detail:['Vault v3',raw.counts?.coverage,raw.counts?.records!=null?count(raw.counts.records)+' records':'',
+    raw.counts?.eligible!=null?count(raw.counts.verified)+'/'+count(raw.counts.eligible)+' originals':'',raw.lastCode].filter(Boolean).join(' · '),
+   checked:raw.counts?.verified,total_details:raw.counts?.eligible,lastCode:raw.lastCode,active:raw.phase!=='complete'}:
+   raw?.migration_hold?null:raw?.job;
   return {kind:'library',availability,known:true,job:j?{kind:j.kind,status:j.status,active:j.active!==false,detail:safeLine(j.detail),finishedAt:j.finished_at||null,progress:{done:count(j.kind==='archive'?j.files_done:j.checked),total:count(j.kind==='archive'?j.total_files:j.total_details)}}:null,logs:logEntries(raw?.events),flags:flags(j,{monitoring:!!raw?.enabled}),receipt:null};
  }
  function recentTrashJobs(rows){const jobs=Array.isArray(rows)?rows:[],time=j=>Date.parse(j.finishedAt||j.createdAt)||0;return jobs.filter(j=>j.active).concat(jobs.filter(j=>!j.active).sort((a,b)=>time(b)-time(a)||(b.finishOrder||0)-(a.finishOrder||0)||String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,1));}

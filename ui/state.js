@@ -57,7 +57,7 @@
     const sources=get('syncSources');if(sources&&!policy.projectSources)sources.checked=false;set('syncSources',configurable&&policy.projectSources&&!!get('syncEnabled')?.checked,policy.projectSources?'Enable chat monitoring first.':'Project Sources monitoring not implemented.');
   }
   function fileMonitorSettings(policy,{known=true,bound=false,busy=false,enabled=false,blocked=false}={}){
-    return {editable:policy.files&&known&&!busy&&!blocked&&(bound||enabled),onStartEditable:policy.files&&!busy&&!blocked,description:policy.files?'Monitor available file metadata. Missing or unsupported originals remain separate; automatic original downloads are off.':'File metadata monitoring not implemented.'};
+    return {editable:policy.files&&known&&!busy&&!blocked&&(bound||enabled),onStartEditable:policy.files&&!busy&&!blocked,description:policy.files?'Save the Library and Project Sources inventory to Vault v3. Include originals only when explicitly selected.':'File metadata monitoring not implemented.'};
   }
   function paintFileMonitorSettings(document,policy,options){const m=fileMonitorSettings(policy,options);for(const [id,enabled] of [['libraryMonitor',m.editable],['libraryMonitorOnStart',m.onStartEditable]]){const e=document.getElementById(id);if(e){e.disabled=!enabled;e.title=m.description;if(e.closest?.('label'))e.closest('label').title=m.description;}}return m;}
   function paintMonitor(document,m,notice=''){
@@ -228,8 +228,11 @@
   function monitoringForm(document,provider,changed){
     const el=id=>document.getElementById(id);
     let scope=null,base=null,desiredBase=null,initial=null,draft=null,generation=0;
+    const originals=el('catalogOriginals');
+    let fileDraft=null;
+    originals?.addEventListener('change',()=>{fileDraft=originals.checked;changed();});
     const fields=['sourceHours','libraryMinutes','libraryMonitorOnStart'];
-    function reset(){generation++;scope=initial=base=desiredBase=draft=null;}
+    function reset(){generation++;fileDraft=null;if(originals)originals.checked=false;scope=initial=base=desiredBase=draft=null;}
     function paint(){
       const p=draft||initial;if(!p)return;
       el('sourceHours').value=String(p.sourceHours);
@@ -240,7 +243,7 @@
       if(account!==scope){reset();scope=account;}
       const key='cae.monitoring-unit.v1.'+JSON.stringify([provider,account]),g=++generation;
       const row=(await root.chrome.storage.local.get(key))?.[key];
-      if(g!==generation||!current()||draft||preserve&&initial)return;
+      if(g!==generation||!current()||draft||fileDraft!==null||preserve&&initial)return;
       desiredBase=row?.provider===provider&&row.account===account?row.desired||null:null;
       base=row?.provider===provider&&row.account===account?row.appliedOptions||null:null;
       initial=base||{monitorOnStart:!!fallback,sourceHours:6,libraryMinutes:5};paint();
@@ -254,6 +257,24 @@
     });
     function controls(busy,dirty,available,chat,library,restoring=false){
       const discard=el('discardMonitoring'),effective=el('effectiveMonitoring');
+      if(originals){
+        const wanted=!!el('libraryMonitor')?.checked;
+        originals.disabled=busy||!available||!initial||!wanted||restoring;
+        if(fileDraft===!!library?.originals)fileDraft=null;
+        originals.checked=wanted&&(fileDraft??!!library?.originals);
+        dirty=dirty||fileDraft!==null;
+      }
+      const progress=el('catalogProgress');
+      if(progress){
+        const a=library?.counts;
+        progress.textContent=!library?.catalogV3||!library.enabled?'':[
+          'Vault v3',library.vaultRelation?.state==='unknown'?'folder changed · pause before switching':library.phase,
+          library.lastCode,library.alarmArmed===false?'alarm missing':'',
+          a?a.coverage+' · '+a.records+' records · '+a.sources+' sources':'',
+          a?.eligible!=null?a.verified+'/'+a.eligible+(a.unchanged?' linked previously · ':' verified · ')+a.excluded+' excluded · '+a.failed+' failed · '+a.remaining+' pending':'',
+          library.lastScan?new Date(library.lastScan).toLocaleTimeString():''
+        ].filter(Boolean).join(' · ');
+      }
       if(discard){
         discard.hidden=restoring||!(dirty||draft);
         discard.disabled=busy||!available;
@@ -271,20 +292,24 @@
     async function apply(options,current){
       if(!current()||scope!==options.account||!initial)throw Error('Verify the monitoring workspace first.');
       const sent=draft;
+      if(originals&&options.desired?.library){
+        options={...options,catalogV3:true,desired:{...options.desired,library:{
+          enabled:options.desired.library.enabled,originals:options.desired.library.enabled&&originals.checked===true}}};
+      }
       const r=await root.chrome.runtime.sendMessage(archiveRequest('monitoring','apply',
         {...options,desiredBase,...(sent?{optionsDraft:sent,optionsBase:base}:{})}));
       if(!current())return null;
       const m=r?.result;
       if(!r?.ok||m?.schema!=='cae.monitoring-unit.v1'||!m.lanes?.chat||!m.lanes.library)
         throw Object.assign(Error(r?.error||'Monitoring acknowledgement unavailable.'),{code:r?.code});
-      desiredBase=m.desired||null;
+      desiredBase=m.desired||null;if(m.lanes.library.state==='effective')fileDraft=null;
       if(sent&&m.status!=='incomplete'){
         if(!Object.keys(sent).every(k=>sent[k]===m.appliedOptions?.[k]))throw Error('Monitoring options unverified.');
         generation++;initial=base=m.appliedOptions;draft=null;paint();
       }
       return m;
     }
-    return {load,reset,controls,apply,discard(){generation++;draft=null;paint();},dirty:()=>!!draft,appliedStart:()=>initial?.monitorOnStart};
+    return {load,reset,controls,apply,discard(){generation++;draft=fileDraft=null;paint();},dirty:()=>!!draft||fileDraft!==null,appliedStart:()=>initial?.monitorOnStart};
   }
   function monitoringResult(m){
     const lane=v=>v.state+(v.code?' ('+v.code+')':'');

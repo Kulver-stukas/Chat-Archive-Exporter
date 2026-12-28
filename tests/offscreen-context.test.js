@@ -34,6 +34,10 @@ const base=path.resolve(__dirname,'..'),source=p=>fs.readFileSync(path.join(base
   const probe=async monitorHandle=>(await call({type:'CAE_VAULT_CONTEXT_CHECK',accountId:'account-one',monitorHandle,probeOnly:true})).result;
   assert.equal((await probe('wrong')).retained,false);
   assert.equal((await probe('test-handle')).permission,'granted');
+  const catalog=h=>call({type:'CAE_VAULT_CONTEXT_CHECK',accountId:'account-one',lane:'catalog',monitorHandle:h});
+  assert.equal((await catalog('test-handle')).result.retainedCount,2);
+  assert.equal((await catalog(null)).result.retainedCount,1);
+  assert.equal((await probe('test-handle')).permission,'granted');
   assert.equal((await hold(null)).result.retainedCount,0);
   assert.equal((await probe('test-handle')).permission,'no_handle');
   assert.equal(restores+reads,0);

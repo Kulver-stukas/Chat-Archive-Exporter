@@ -73,7 +73,7 @@
     // A v3 holder only samples the enrolled handle. It cannot open a v2 index.
     if(msg.type==='CAE_VAULT_CONTEXT_CHECK'&&Object.hasOwn(msg,'monitorHandle')){
       if(!validScope(provider,msg.accountId))throw new TypeError('Invalid workspace ID.');
-      const scope=JSON.stringify([provider,msg.accountId,'working-v3']);
+      const scope=JSON.stringify([provider,msg.accountId,msg.lane==='catalog'?'working-catalog-v3':'working-v3']);
       const store=globalThis.ChatArchiveManualStore,h=msg.monitorHandle;
       if(h===null){retained.delete(scope);return {permission:'released',retained:false,retainedCount:retained.size};}
       // A worker prompt is not a release command. Observe the existing

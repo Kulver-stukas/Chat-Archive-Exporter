@@ -10,12 +10,18 @@ const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
  const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),runtimePaths=scan().sort();
+ const p88=require('./fixtures/v0.2.2-c3-schedule-runtime.json');
+ for(const [p,h] of Object.entries(p88.changes)){
+  assert(runtimePaths.includes(p));assert.notEqual(h.o88,h.candidate);
+  assert.equal(sha(p),h.candidate,'Unreviewed P88 delta: '+p);
+ }
+ const atO88=p=>Object.hasOwn(p88.changes,p)?p88.changes[p].o88:sha(p);
  const o88=require('./fixtures/v0.2.2-c3-originals-runtime.json');
  for(const [p,h] of Object.entries(o88.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.n88,h.candidate);
-  assert.equal(sha(p),h.candidate,'Unreviewed O88 delta: '+p);
+  assert.equal(atO88(p),h.candidate,'Unreviewed O88 delta: '+p);
  }
- const atN88=p=>Object.hasOwn(o88.changes,p)?o88.changes[p].n88:sha(p);
+ const atN88=p=>Object.hasOwn(o88.changes,p)?o88.changes[p].n88:atO88(p);
  const n88=require('./fixtures/v0.2.2-c3-catalog-runtime.json');
  for(const [p,h] of Object.entries(n88.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.m88,h.candidate);

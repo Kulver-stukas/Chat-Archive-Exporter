@@ -9,7 +9,7 @@
   const same=c=>{const n=context();return n.epoch===c.epoch&&n.scope?.accountId===c.scope?.accountId&&n.tab?.id===c.tab?.id;};
   const enabled=(id,v)=>{if($(id))$(id).disabled=!v;};
   async function call(action,c,extra={}){if(!c.scope||!same(c))throw Error('Workspace changed.');const r=await chrome.runtime.sendMessage(root.CAEUIState.archiveRequest('library',action,{provider:descriptor.id,account:c.scope.accountId,tabId:c.tab.id,...extra}));if(!same(c))throw Error('Workspace changed.');if(!r?.ok||typeof r.result?.enabled!=='boolean')throw Error(r?.error||'Library status unavailable.');return r.result;}
-  function controls(){const c=context(),bound=!!c.scope&&c.vault?.permission==='granted'&&!c.vault?.repairing,model=root.CAEUIState.status.library(state,{known});
+  function controls(){const c=context(),bound=!!c.scope&&!!c.v3Root,model=root.CAEUIState.status.library(state,{known});
    if($('libraryJobStatus'))$('libraryJobStatus').textContent=root.CAEUIState.status.librarySummary(model);
    if($('libraryWarnings')){$('libraryWarnings').textContent=root.CAEUIState.status.logLines(model.logs,40).join('\n');$('libraryWarnings').classList.toggle('hidden',!model.logs.length);}
    root.CAEUIState.paintFileMonitorSettings(document,policy,{known,bound,busy:busy||applying,enabled:state?.enabled||state?.enableAfter,blocked:false});enabled('libraryStop',known&&!busy&&!applying&&(active(state)||!!state?.enabled));enabled('libraryResume',known&&!busy&&!applying&&bound&&['paused','waiting'].includes(state?.job?.status));$('libraryResume')?.classList.toggle('hidden',!['paused','waiting'].includes(state?.job?.status));
@@ -21,7 +21,7 @@
   async function command(action,extra={}){const c=context();if(!c.scope||busy||applying)return;generation++;busy=true;controls();try{const v=await call(action,c,extra);if(same(c)){publish(v);status(action==='start'?'Metadata inventory accepted.':action==='stop'?'Library monitoring paused.':'Library settings applied.');}return v;}finally{if(same(c)){busy=false;controls();refresh().catch(()=>{});}}}
   const run=(fn)=>Promise.resolve().then(fn).catch(e=>status(String(e.message||e)));
   $('libraryMonitor')?.addEventListener('change',()=>{const desired=$('libraryMonitor').checked;draft=desired;controls();onChange?.();});$('libraryStop')?.addEventListener('click',()=>run(()=>command('stop')));$('libraryResume')?.addEventListener('click',()=>run(()=>command('resume')));
-  chrome.storage.onChanged?.addListener((changes,area)=>{const c=context();if(area==='local'&&c.scope&&Object.hasOwn(changes,'cae.catalog-job.v1.'+JSON.stringify([descriptor.id,c.scope.accountId]))){clearTimeout(timer);timer=setTimeout(refresh,500);}});
+  chrome.storage.onChanged?.addListener((changes,area)=>{const c=context();if(area==='local'&&c.scope&&['cae.v3.catalog.monitor.','cae.catalog-job.v1.'].some(k=>Object.hasOwn(changes,k+JSON.stringify([descriptor.id,c.scope.accountId])))){clearTimeout(timer);timer=setTimeout(refresh,500);}});
   return {refresh,reset,controls,dirty,discard(){draft=null;controls();},setApplying:value=>{applying=value;controls();},desired:()=>dirty()?draft:wanted(),accept:(v,lane)=>{if(!v)return;if(['effective','pending'].includes(lane?.state))draft=null;publish(v);},start:()=>command('start'),state:()=>state,known:()=>known};
  }
  root.CAEUICatalogMonitor={attach};

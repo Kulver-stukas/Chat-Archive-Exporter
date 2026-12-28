@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**28 December 2026 · C.3 O-88 · QA-0065** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**28 December 2026 · C.3 P-88 · QA-0065 continues on O-88** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -16,14 +16,16 @@ M-88 at 757e7ec adds restart intent, bounded contention, Tools claim review and 
 
 QA-0063 final supersedes the preliminary totals. 13 PASS, 2 FAIL, 3 BLOCKED, 6 NOT TESTED. L05 and L09 remain open. The first C.3 metadata scan uses the same bound v3 folder without depending on a successful restart or a new file download. See [D12](DECISIONS.md).
 
-O-88 implements explicit original acquisition against a verified inventory. Save a fresh inventory after N-88. Keep catalog monitoring off. QA-0064 recorded 9 PASS, 1 FAIL, 2 BLOCKED and 12 NOT TESTED. Claude direct links and fresh-file controls passed. Edge M03 and interrupted operation continuity remain open. See [D13](DECISIONS.md).
+O-88 implements explicit original acquisition against a verified inventory. Save a fresh inventory after N-88. Keep monitoring off during the O-88 manual tests. QA-0064 recorded 9 PASS, 1 FAIL, 2 BLOCKED and 12 NOT TESTED. Claude direct links and fresh-file controls passed. Edge M03 and interrupted operation continuity remain open. See [D13](DECISIONS.md).
+
+P-88 moves scheduled catalog observations and explicitly enabled original acquisition to the shared v3 writer. Chat monitoring is independent. No legacy schedule auto-enrolls. QA-0065 priority totals are 11 PASS, 0 FAIL, 5 BLOCKED and 8 NOT TESTED. File evidence covers ChatGPT Library only. See [D14](DECISIONS.md#d14).
 
 ## Where to start
 
 | Role | Current work | Evidence needed |
 |---|---|---|
 | Developer | #53 #52 #81 #78 | Investigate remaining restart defects and real unattended writes before retirement. |
-| QA · now | [QA-0065](QA-0065.md) · O-88 | Check Library and Project Sources on clean roots. Retest Edge M03–04, original restart identity and Claude TXT separately. |
+| QA · now | [QA-0065](QA-0065.md) · O-88 | O08 source-only and O10 first. Limit Claude to one PDF unless an original is exposed. Keep Edge and Claude regressions separate. |
 | QA · background | [S1–S6](a3/access.md) in C.2 | Native access, real idle and alarm wake, queue and marker after retry. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
 | Auditor | [Dependency checks](retirement.csv), [operation map](a2/operation-paths.csv) and [checks](EVIDENCE.md) | Test the surviving caller and replacement invariant before deleting any dependency. Check the shipped package and old-profile startup. |

@@ -28,6 +28,7 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 | C.2 follow-up and C.3 entry · M-88 · 757e7ec | Durable v3 writer intent, reviewed empty claim release, direct file links on verified continuation and scoped configuration download. | [QA-0064](QA-0064.md) with [restart subset](QA-0064A.md). R06–10 open. |
 | C.3 · N-88 | v3 Library and Project Sources metadata snapshots for ChatGPT and Claude. QA-0063 final supersedes the first wave. | M-88 field acceptance continues. R06 and R07 remain open. |
 | C.3 · O-88 | Selected Library and Project Sources originals, file exclusions, binary reuse and revision-specific links. QA-0064 recorded. | QA-0065 pending. Edge access, same-job retry and scheduled catalog migration remain open. |
+| C.3 · P-88 | Combined Library and Project Sources schedule in v3. Independent of conversation enrollment. Explicit byte opt-in and persistent continuation. | QA-0065 on O-88 remains open. Native P-88 qualification pending. |
 
 ## Earlier records
 

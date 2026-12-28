@@ -2,6 +2,16 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## QA-0065 priority run · O-88 · 28 December 2026
+
+Matched 24 unique rows and 21 events. Preserve reported totals of 11 PASS, 0 FAIL, 5 BLOCKED and 8 NOT TESTED. All events have zero X delta and zero unlinked, unknown, other and uncommitted counters. Monitoring was off.
+
+- ChatGPT / Edge 159.0.4402.78. O01–07 passed, O08–12 untested. 48 records, 7 project-only sources and zero observed Library/project aliases. E09 fetched B first, E13 fetched A. E14 verified a second A reference sharing bytes. Three current links, two blobs. All transfers used Library. Neither Project Sources transfer nor cross-surface exclusion is proven.
+- Claude / Chrome 159.0.8154.112. O01–03 and O09 passed, O04–08 blocked, O10–12 untested. Partial inventory of 22 records and 11 sources. The test uploader refused PNG. The TXT control had no original. Restrict the next attempt to a single synthetic PDF until its representation is known.
+- Neither O03 involved an extension restart. Exclusion persistence after restart is still open. [O-88 follow-up](QA-0065.md#follow-up) keeps this separate from the reported score.
+
+P-88 [scheduler integration](../../../tests/c3-schedule.test.js) covers both provider profiles with simulated tabs, alarms, bindings and a shared v3 writer. Browser startup and field acceptance are independent.
+
 ## QA-0064 · M-88 · 28 December 2026
 
 Reconciled 24 matrix rows and E01–E33 with the report. Preserve the submitted tally of 9 PASS, 1 FAIL, 2 BLOCKED and 12 NOT TESTED. X and protected roots unchanged. No private files, screenshots or provider transcripts in this checkout.

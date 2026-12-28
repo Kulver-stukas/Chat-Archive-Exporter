@@ -903,7 +903,7 @@ function startLegacyPanel() {
     $('libraryStop').disabled=!(active||j?.enabled);
     $('libraryResume').classList.toggle('hidden',!j?.job||!['waiting_for_tab','permission_required','error','retry_wait','cooldown'].includes(j.job.status));
     const pending=pendingRestore();
-    U.paintFileMonitorSettings(document,U.monitorSettingsPolicy(legacyDescriptor),{known:!!verified,bound:!!state.directory&&state.vaultPermission==='granted',busy:popupMonitoringApplying||state.librarySubmitting,enabled:j?.enabled||j?.enableAfter,blocked:onboardingBlocked()});
+    U.paintFileMonitorSettings(document,U.monitorSettingsPolicy(legacyDescriptor),{known:!!verified,bound:!!historyUI?.ready?.(),busy:popupMonitoringApplying||state.librarySubmitting,enabled:j?.enabled||j?.enableAfter,blocked:onboardingBlocked()});
     if(popupLibraryDraft&&(popupLibraryDraft.account!==state.scope?.accountId||popupLibraryDraft.dir!==state.directory||migrationHeld()))popupLibraryDraft=null;
     if(!pending||migrationHeld())$('libraryMonitor').checked=quickLibraryDirty()?popupLibraryDraft.enabled:!migrationHeld()&&!!(j?.enabled||j?.enableAfter);
     updateSyncApply();
@@ -922,8 +922,8 @@ function startLegacyPanel() {
     $('librarySelectedCount').textContent=`${state.librarySelected.size} selected`+(hiddenCount?` (${hiddenCount} hidden by filters)`:'')+(coverage.unresolved.length?` (${coverage.unresolved.length} not currently verified or eligible; excluded from this export)`:'');
     const job=j?.job,saved=state.sharedActivity?.account_id===libraryAccount()?state.sharedActivity.library:null;
     $('refreshLibrary').textContent=state.libraryAccountId===libraryAccount()&&state.library?'Refresh inventory':'Start inventory';
-    const useSaved=saved&&!job?.active&&(!job||!job.finished_at||Date.parse(saved.finished_at)>Date.parse(job.finished_at));
-    $('libraryJobStatus').textContent=U.status.historical(raw)&&!j?U.status.librarySummary(U.status.library(raw)):useSaved?saved.summary:job?U.status.librarySummary(U.status.library(j)):state.library?'Saved inventory loaded.':'No inventory yet. Enable file monitoring or start an inventory.';
+    const useSaved=saved&&!j?.enabled&&!job?.active&&(!job||!job.finished_at||Date.parse(saved.finished_at)>Date.parse(job.finished_at));
+    $('libraryJobStatus').textContent=U.status.historical(raw)&&!j?U.status.librarySummary(U.status.library(raw)):useSaved?saved.summary:job||j?.enabled?U.status.librarySummary(U.status.library(j)):state.library?'Saved inventory loaded.':'No inventory yet. Enable file monitoring or start an inventory.';
   }
   function applyLibraryState(j,account){
     if(libraryAccount()!==account)return;
@@ -2385,9 +2385,7 @@ function startLegacyPanel() {
     popupMonitoringApplying=true;updateSyncApply();$('libraryMonitor').disabled=true;
     try{
       if(desired.chat.enabled&&isSyncDirty()&&!historyUI?.ready?.())throw Error('Connect Vault v3 first.');
-      if(desired.library.enabled&&quickLibraryDirty()){
-        await verifyMonitoringBinding(dir,account,current);
-      }
+      if(desired.library.enabled&&quickLibraryDirty()&&!historyUI?.ready?.())throw Error('Connect Vault v3 first.');
       if(!current())throw Error('Workspace changed before applying monitoring.');
       const result=await form.apply({provider:legacyDescriptor.id,account,tabId,v3Root:historyUI?.rootId?.(),display:state.scope.display,identity:state.scope.archiveIdentity||null,desired,
         enabledBase:{chat:!!state.sync?.enabled,library:!!(state.libraryJob?.enabled||state.libraryJob?.enableAfter)}},current);
@@ -2569,6 +2567,9 @@ function startLegacyPanel() {
   });
   let libraryStatusTimer=null;
   chrome.storage.onChanged.addListener((changes,area)=>{
+    if(area==='local'&&changes['cae.v3.catalog.monitor.'+JSON.stringify(['chatgpt',libraryAccount()])]){
+      clearTimeout(libraryStatusTimer);libraryStatusTimer=setTimeout(()=>refreshLibraryState().catch(fail),300);
+    }
     if(area==='local'&&changes['cae.library-status.v2']?.newValue?.account_id===libraryAccount()){
       clearTimeout(libraryStatusTimer);libraryStatusTimer=setTimeout(()=>{refreshLibraryState().catch(fail);refreshSharedActivity(true).catch(()=>{});readTrash().catch(()=>{});},200);
     }
@@ -2721,7 +2722,7 @@ function startLegacyPanel() {
     const chat=await globalThis.CAEConversationPackage.readVerified({id:bound.conversationId,verify,read:async()=>(await globalThis.CAEConversationObservation.readProjection({providerId:providers.resolve(state.tab?.url)?.id,workspaceId:bound.accountId,conversationId:item.id,purpose:'download',read:()=>call('CAE_OBSERVE_CONVERSATION',{chat:item,expectedAccountId:bound.accountId,scope:'selected_path',purpose:'download',requireCurrent:true})})).chat});
     return {chat,workspace:state.scope.display,workspaceId:bound.accountId,verify};
   }
-  historyUI=globalThis.CAEProviderTools?.attach({descriptor:legacyDescriptor,status,onVaultReady:()=>{refreshButtons();updateSyncApply();},readCurrent:readCurrentCSD,
+  historyUI=globalThis.CAEProviderTools?.attach({descriptor:legacyDescriptor,status,onVaultReady:()=>{refreshButtons();refreshLibraryControls();},readCurrent:readCurrentCSD,
     selectedChats:()=>{if(!selectionReady()||state.busy||state.selectedProjects.size)throw Error('Select available chats only.');return U.verifiedSelection(state.selected,eligibleChatIds());},
     capabilityServices:{reconciliation:{review:reviewReconciliation,refresh:refreshReviewedChats}},
     context:()=>({currentId:state.scope?.currentId,branchNode:messageSelection&&sameSelectionBinding(messageSelection)?messageSelection.chat?.branchNode:null,verified:providers.verified(state.scope)&&!state.currentContextPending,connected:!!state.port,vaultBound:!!state.directory,permission:state.vaultPermission,connectionCode:state.lastConnectionCode,monitoring:state.syncLoaded?!!state.sync?.enabled:null,accountId:state.scope?.accountId,tabId:state.tab?.id,epoch:contextGeneration}),

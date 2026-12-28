@@ -1,0 +1,86 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "contracts/status.js": {
+      "o88": "1acfa0b6f52a45944df736d931c51efe612dcedb8f79c0db13e5bec19be6a263",
+      "candidate": "f1be3a1b5ae70f70a6f0fb7ce6ffdb43f41d876142340ceae44e8ec144af7c6f"
+    },
+    "lib/archive-job-runtime.js": {
+      "o88": "07637c33af1847fc1a578dcbe65287c43fee1cd0c7d0b90cfb6004f3178782ff",
+      "candidate": "6fc2980f0a327dc6d9ec3baf880edafd695a29404e3851ee3788264f73a54088"
+    },
+    "lib/archive-jobs.js": {
+      "o88": "58d8c917b37fca71119ed30b1b55807a5da4857374f51c913dffc1104e3e8d33",
+      "candidate": "55c53895aa1619c3b4ed9d72f4acbba834cc914e4d359fe8636bf2471f1d0541"
+    },
+    "lib/catalog-jobs.js": {
+      "o88": "b118c918a4be7f9cef79fdcfe260964d7ff13973ee8003d5b3f40c74a3bf6005",
+      "candidate": "8b1b86c897014c6691bbd84aac79fc07a1029cd4f4a9eeccc8850847a55d5729"
+    },
+    "lib/library-jobs.js": {
+      "o88": "5cc6a5c13b62571ddd9029404fef2ece8341951f8088ff0a942325da247a8521",
+      "candidate": "dd457a3c09c00c176e02e58c5bdcead65c5c36ac5b4515d3669a3e602d9430b1"
+    },
+    "lib/vault-context.js": {
+      "o88": "0a2b3af02c0108a0ece77696bcf6236538481ecd436b06e7c44837c3dd060f7f",
+      "candidate": "d7a52bada7afd06cdc6f2e5a2c8f64eb0e29fe57746f3f0ce25f5b69ffffd0e6"
+    },
+    "lib/working-vault.js": {
+      "o88": "2d1376a66cc617df369d3a3fc860e2d24105ff108ec2d25a472a29fba618a03f",
+      "candidate": "0cdf3be0cab500a6158dea17db452f3cc3b8ce0f7b644561ae38f05491aa7e3b"
+    },
+    "offscreen.js": {
+      "o88": "b6406e7c349761cd86ccf17f7ce8c3890af6b03e5d3714b79e42c8634438a4cf",
+      "candidate": "365716acfe9ea76271273c2de865fd9a6570ff5dc8379cf9d3da8f92d3c560b9"
+    },
+    "options.html": {
+      "o88": "d40802d239a095d47143f30009743ecc264ab4ed89e78624423e330788413d0d",
+      "candidate": "0d4369bab5db426d6a8718227609c5d789e4ed51cd5b5df0bc30d97f41762362"
+    },
+    "panel.html": {
+      "o88": "86b80c4a1e2a55bccde8d07d829b0a5b1fe2b5756739acf2dc27136890a7fe59",
+      "candidate": "b09cd457e5e9435ed54ad94349b3a3a1420f037989295e6287d55ad10987bf64"
+    },
+    "panel.js": {
+      "o88": "7ab4581cf987ca18beb823e7c5a421511f3ed7b9e32b97d49ccec9663614c650",
+      "candidate": "fda47c4bf46d8a2027cb155881ee3cff5437890b5c6d99e487a9b61dc8e7984d"
+    },
+    "popup.html": {
+      "o88": "c066f4c24313b3f40ac22f2aa1887b27e9af06200b21a404863a4850d7393832",
+      "candidate": "dcedaa216a7fb2ecdd4fef6d24f08db65007e297d81f7aefe8545f4e9d761f74"
+    },
+    "ui/archive-views.js": {
+      "o88": "33ab8bbbb57419a46088e94e1ccd14b105c8ec73f7f8ffeb5e82804eb4d81b8c",
+      "candidate": "a3210f3db08a9c06847b068f67e91d70bd7408b40bf749d7888c769ce45744e7"
+    },
+    "ui/catalog-monitor.js": {
+      "o88": "286cc58e926b3695d46ff1d43a35309949ee19423b7da6c33aa96899e2574e55",
+      "candidate": "2031181a20856f03f332df7f8d96960dbb9a6a959ff36005534b70adbe0a2e5b"
+    },
+    "ui/polling-monitor.js": {
+      "o88": "e108c5c065099b08f75a6a72790a24d5db2cd323c734088a741653cb00d24415",
+      "candidate": "02c1d1284f49d1402ae94c8eab62c7c2cd33e304723c044884ffe95989eded61"
+    },
+    "ui/provider-shell.js": {
+      "o88": "cd238b190907de51d8bbf115f5f202baa8722811c15a2bc81a971bcc10a12c92",
+      "candidate": "bfc40fc54fb4451435816eecdf269a5a7b9d328002cd93e878675418d0608092"
+    },
+    "ui/state.js": {
+      "o88": "516e3305176dc855ceefd2ff13ed5d9cbad79ca1e476732fa02659acb06fd053",
+      "candidate": "b1d586665720f32acaed2a8c4ae796844e3441115e9494df5f7244e23c9ca633"
+    },
+    "ui/widget.js": {
+      "o88": "18b1087c068d1ac7ab32b7a192b4c706415742c3a59ef4dac5864a73d33a7bdd",
+      "candidate": "3adc799c31e80e140dfaf339a859c212971477cf65c18a71ec7d20f875e38e89"
+    },
+    "ui/worker-ui.js": {
+      "o88": "88681f41a132c3cd59c72f8417af33bc098dd8fbb3fd9e2b7892f18041b9e3dd",
+      "candidate": "2db6ffbfc4bbecb322c81cd2fee2d407d3a51d3813f98836a944051f08ec1472"
+    },
+    "worker.js": {
+      "o88": "36e7e3c02acd994ec8a3207b5b4768ae8ac06b7bda0a833b9667061c9cb9a20f",
+      "candidate": "8e13e7fde0aa42eb4971ae6297c25a153d7ec65fd3e7b7884e7e7a3ae61a4b2c"
+    }
+  }
+}
