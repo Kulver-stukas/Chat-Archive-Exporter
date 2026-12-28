@@ -2,6 +2,15 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## C.2 · L-88 and QA-0062 field intake · 28 December 2026
+
+Matched the K-88 report, 24 matrix rows, E62001–E62054 and operator notes. 16 PASS, 1 FAIL, 3 BLOCKED, 4 NOT TESTED. No reported X or R delta. Chrome and Edge observations are not interchangeable.
+
+- ChatGPT on Edge passed K01–03 and K05–06. Upload quota prevented K04/K07/K08. K09–12 were not tested.
+- Claude passed K01–09 in Chrome. K10 failed. The same operation resumed after reconnect and verified both paths. Only C was linked (1 verified, 2 unresolved). T failed again in that Chrome session and authorization was requested. Edge K11 preserved both generations with two current and two prior links. K12 preserved all 20 v2 files across the upgrade.
+- The session selection participates in the archive policy stamp. Losing that selection can invalidate the pending work for T only. No proof establishes this as the sole field cause. L-88 persists the file projection. [Restart simulation](../../../tests/c1-integrated.test.js) preserves both selection and deselection across session loss. Repeat K10 in an independent folder.
+- [Background integration](../../../tests/c2-monitor.test.js) uses controlled provider records, clocks, storage and handles. It checks both providers, disabled legacy alarms, Apply, tracked versus full, interrupted byte staging, re-entry, grant loss, retry, unchanged inventory, wrong folder and pause. [QA-0063](QA-0063.md) remains necessary. A verified disk update alone cannot establish natural worker idle, alarm origin or holder lifetime.
+
 ## C.1 · K-88 · 27 December 2026
 
 The [runtime delta](../../../tests/fixtures/v0.2.2-c1-integrated-runtime.json) starts at J-88 c2c5e90. The initial implementation ce21201 passed both Actions jobs. The browser test uses a simulated ChatGPT account and handle to check ordinary button dispatch. The [integration suite](../../../tests/c1-integrated.test.js) uses controlled records for ChatGPT and Claude. Follow-up tests cover file deselection, stop and retry, permission recovery and isolation from the v2 repair path. See also [common recovery](../../../tests/common-vault-recovery.test.js).

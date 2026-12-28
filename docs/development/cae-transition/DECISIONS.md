@@ -123,3 +123,9 @@ The next milestone combines ordinary manual commands, file acquisition, selectio
 One ordinary submission captures the complete active path and retrieves eligible direct user uploads. Preserve the approved file selection, exclusions and identity on resume. Enforce the transfer limits per path (10 files, 16 MiB each, 64 MiB total). Keep excluded items distinct from missing or failed bytes. Extracted text, provider-generated content and local substitutes cannot establish an original upload. Retain Review and Fetch for recovery.
 
 Keep original pins on accepted jobs. A v2 repair cannot authorize or resume a v3 write. Unknown backends require review. ZIP stays independent. Empty project shells are outside Chats selection. Existing background, Library and configuration work has its own retirement criteria. The remaining v2 controls cannot be removed while those consumers exist.
+
+## D10 · L-88 · 28 December 2026 · #53 #52 #81
+
+Run only the v3 chat scheduler per provider, with account-scoped enrollment, cooldown and checkpoints. Do not reuse v2 grants. Park v2 chat subscriptions and earlier tracked-only settings for review, without deleting their data or converting accepted work. Connection, focus and widget visibility do not constitute consent. Require explicit settings and a verified root. Retain pause even when the original entry is unavailable.
+
+Use the C.1 limits for direct user uploads. A browser session may end before the job. Persist the scoped file choices and validation data locally without message content. Stop on changed choices rather than selecting additional files. Keep the original checkpoint with the capture until acknowledgement. Keep partial counts visible. Library monitoring remains separately bound. Project Sources monitoring is unavailable in L-88. Confirm support before re-enabling it with the C.3 storage work. Old code is retained for regression and recovery review.
