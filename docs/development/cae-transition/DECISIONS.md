@@ -182,3 +182,16 @@ Preview the verified saved inventory and count using a temporary handle. Confirm
 ## D16 · R-88 · 28 December 2026 · #53 #71 #78
 
 The shared monitoring form handles the transition to scheduled originals. It requests a preview against the current workspace, source tab and bound root, validates counts, and asks for confirmation before sending Apply. Cancellation sends no monitoring command. Each retry requests a fresh preview. A stale workspace, changed folder, invalid preview or changed draft interrupts the action. A caller-supplied approval is never reused. The worker still validates the inventory token. Metadata-only operation and pausing require no additional approval. There is no change to provider permissions or the disk format.
+
+<a id="d17"></a>
+## D17 · S-88 · 28 December 2026 · #53 #71 #79 #81
+
+The Q01 defect was a second UI implementation of subscription changes. R-88 centralized preview and submission. S-88 gives both shells one mount in ui/polling-monitor.js. It composes ui/catalog-monitor.js and the existing form in ui/state.js. The shared controls own draft, discard, Apply, pause, resume, check, diagnostics and subscription listeners. The worker retains scope validation and partial lane acknowledgements. A changed root invalidates an outstanding approval. No changes to adapters, browser permissions, scheduler or writer.
+
+The host supplies verified context, enrollment defaults, job presentation and portable export persistence. Restored choices enter the shared draft. The legacy inventory restore uses enabled=false after acknowledgment. Neither a v2 subscription nor a saved list grants new original access. Preserve separate tests for activation and file-system permission.
+
+### Remaining boundaries
+
+- Library still has manual inventory, selection, hydration and historical job views in panel.js. The shared controller owns the subscription. Retire the manual paths only after readback and restart parity.
+- Configuration still has host-specific preview and export, with shared document formatting. Tools and Trash share services but retain legacy inspection, maintenance wake-up and commit observers. The three legacy resume calls after maintenance invoke scheduler startup, distinct from unpause.
+- No C.3 exit based on R01 alone. Check both hosts, scoped and quiet passes, interrupted work and concurrent scheduling. Track Edge session loss separately.

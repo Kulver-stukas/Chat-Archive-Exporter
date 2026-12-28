@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**28 December 2026 · C.3 R-88 · QA-0066B** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**28 December 2026 · C.3 S-88 · QA-0067** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -18,7 +18,9 @@ QA-0063 final supersedes the preliminary totals. 13 PASS, 2 FAIL, 3 BLOCKED, 6 N
 
 O-88 implements explicit original acquisition against a verified inventory. Save a fresh inventory after N-88. Keep monitoring off during the O-88 manual tests. QA-0064 recorded 9 PASS, 1 FAIL, 2 BLOCKED and 12 NOT TESTED. Claude direct links and fresh-file controls passed. Edge M03 and interrupted operation continuity remain open. See [D13](DECISIONS.md).
 
-R-88 corrects the missing ChatGPT confirmation in Q01. Both controllers use the shared form. See [D16](DECISIONS.md#d16) and [QA-0066B](QA-0066B.md). Live acceptance is pending.
+S-88 mounts one monitoring controller in both shells. See [D17](DECISIONS.md#d17) and [QA-0067](QA-0067.md). Native acceptance and the remaining legacy services are open. Browser access after closing all pages is an independent condition.
+
+R-88 corrects the missing ChatGPT confirmation in Q01. R01 and R00 passed on Edge. R02 and R03 are blocked. See [D16](DECISIONS.md#d16) and [QA-0066B](QA-0066B.md).
 
 Q-88 adds a reviewed scope for scheduled originals. See [D15](DECISIONS.md#d15), [QA-0066A](QA-0066A.md) and [field results](EVIDENCE.md). Acceptance remains open.
 

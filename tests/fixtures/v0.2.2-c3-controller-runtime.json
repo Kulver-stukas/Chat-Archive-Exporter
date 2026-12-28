@@ -1,0 +1,22 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "panel.js": {
+      "r88": "88ed7ff0ffb229aee530a029adb17e642fac3ac35fbe540ce78bb7fe4a16367b",
+      "candidate": "225777c0790ebe50c0fc4221c0c6e99e58a414d05d1aab40d27b8f828aece625"
+    },
+    "ui/catalog-monitor.js": {
+      "r88": "2031181a20856f03f332df7f8d96960dbb9a6a959ff36005534b70adbe0a2e5b",
+      "candidate": "1f709167a3394fac9d1f30c6f44843348d457c700673aa7631889f72327cb0d0"
+    },
+    "ui/polling-monitor.js": {
+      "r88": "0c5ee6e2c94c0182b2c3621067a318a42e281dbb1b66e59d7cb03638a459b9b9",
+      "candidate": "cd85c74b1e6697b6a5f84ca91215972e3b18c9f1fedae180dc3a877f6b15d1e2"
+    },
+    "ui/provider-shell.js": {
+      "r88": "bfc40fc54fb4451435816eecdf269a5a7b9d328002cd93e878675418d0608092",
+      "candidate": "e43262dab940f238fb844dc8ec31d825fe023d21b0f9a099f4420e3c557ff518"
+    }
+  }
+}

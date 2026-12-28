@@ -2,6 +2,12 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+## QA-0066B · R-88 · Edge · 28 December 2026
+
+Four rows, E01–E10. 2 PASS, 0 FAIL, 2 BLOCKED, 0 NOT TESTED. R01 confirms the Q01 correction with two of 49 records. Cancel left zero blobs. A second preview and confirmation enabled the saved list of two. R00 confirmed shutdown without further approval and zero alarms on reopening. The structural audit passed.
+
+R02/R03 remain blocked. With only Allow reported, the closed-page observation recorded zero blobs over 480 s and no reserve change. Reopening showed VAULT_PERMISSION_REQUIRED. This is consistent with loss of session access. The exact time of loss, worker idle, wake and a second completed scan are unverified. [QA-0067](QA-0067.md) separates those observations from the scope test.
+
 ## QA-0066A · Q-88 · Edge · 28 December 2026
 
 Six rows and nine events. 1 PASS, 1 FAIL, 2 BLOCKED, 2 NOT TESTED. E03 verified the metadata scan (49 records and 8 project sources). E04 showed two chosen, two eligible and zero excluded. E05 showed no confirmation on Apply. The draft remained checked while the subscription still had originals off and zero blobs. Q02 and Q03 were blocked. Q00 passed with no remaining alarms or reserve writes. No repeat of Q04/Q05 was attempted.
