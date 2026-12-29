@@ -107,6 +107,7 @@ function startLegacyPanel() {
 // @historical-end
   function uiRefresh(){
     const account=libraryAccount();const j=manualJob?.accountId===account?manualJob:null;
+    if(!j)manualPicker?.clear();
     const a=U.status.fromLegacy(j,state.libraryJob,state.sync,{libraryKnown:state.libraryStatusAccount===account,monitorKnown:state.syncLoaded===true}).activity;
     const saved=state.sharedActivity?.account_id===account?state.sharedActivity.manual:null;
     if(saved&&!j?.active&&(!j||!j.finishedAt||Date.parse(saved.finished_at)>Date.parse(j.finishedAt))){
@@ -680,9 +681,9 @@ renderLibrary();
     refreshButtons();
     if(manualJob?.active)showManual(manualJob);else status('Provider session connected.');
     await refreshSync().catch(error => log('WARNING: Background status unavailable: ' + error.message));
-    if (SURFACE==='panel'&&uiView==='export'&&state.mode === 'all'&&!manualJob?.active) ensureListLoaded().catch(error => log('WARNING: Could not load conversations: ' + error.message));
+    if (SURFACE==='panel'&&uiView==='export'&&state.mode === 'all') ensureListLoaded().catch(error => log('WARNING: Could not load conversations: ' + error.message));
     refreshLibraryState(true,SURFACE==='panel'&&uiView==='export'&&state.mode==='library').catch(error => log('WARNING: Could not read saved Library state: ' + error.message));
-    refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});
+    refreshManual(true).catch(()=>{});refreshSharedActivity(true).catch(()=>{});
     if (!scope.observed) log('WARNING: Active workspace ID was not confirmed by the session API. Do not bulk export until the workspace is verified.');
     return scope;
   }
@@ -1250,20 +1251,21 @@ onLocalExport:id=>{if(renderedContext!==contextGeneration||!selectionReady()||st
   // Manual tasks are accepted by the worker after their selection and folder
   // binding have been persisted. No chat/source execution remains in this UI.
   let manualJob = null, manualSubmitting = false, manualRefresh = null;
+  const manualPicker=globalThis.CAEUIWorkingJobs?.picker(()=>refreshManual(true).catch(fail),controlManual);
   function showManual(j) {
     manualJob = j;
 // @historical-begin
 configurationObserveJob(j);
 // @historical-end
 
-    if (!j||j.accountId!==libraryAccount()) {if(!state.listLoading)markBusy(!!j?.active);uiRefresh();return;}
+    if (!j||j.accountId!==libraryAccount()) {manualPicker?.clear();uiRefresh();return;}
 // @historical-begin
     if(j.active&&!j.typedVault&&j.destination==='vault'&&j.accountId===state.scope?.accountId)refreshVaultStatus('manual_binding_readback').catch(e=>log('Could not read current Vault binding: '+e.message));
 // @historical-end
     const busy = !!j.active;
-    if (state.busy !== busy && !state.listLoading) markBusy(busy);
+    // A durable job cannot own the local form's transient busy flag.
     $('progress').classList.remove('hidden');
-    const sourcePhase = j.phase === 'sources';
+    const sourcePhase = ['sources','attachments'].includes(j.phase);
     $('progress').max = Math.max(1, sourcePhase ? j.totalSources : j.totalChats);
     $('progress').value = sourcePhase ? j.sourcesDone : j.chatsDone;
 // @historical-begin
@@ -1285,11 +1287,16 @@ configurationObserveJob(j);
       : busy
         ? 'Accepted job runs independently. You may close this panel. A live ChatGPT tab in the original workspace is needed for pending downloads from ChatGPT.'
         : (j.destination === 'download' && j.status.startsWith('completed') ? 'Browser download completed.' : 'No manual job is running.');
+    manualPicker?.render(j);
     uiRefresh();
   }
-  function refreshManual() {
-    if (manualRefresh) return manualRefresh;
-    const p = archiveCommand('manual','inspect').then(j => { if (!manualSubmitting) showManual(j); }).finally(()=>{if(manualRefresh===p)manualRefresh=null;});
+  let manualSequence=0;
+  function refreshManual(force=false) {
+    if(manualRefresh&&!force)return manualRefresh;
+    const epoch=contextGeneration,account=state.scope?.accountId,n=++manualSequence;
+    const p=(account?U.archiveCommand('export','inspect',{provider:legacyDescriptor.id,account,jobId:manualPicker?.id()}):Promise.resolve(null))
+      .then(j=>{if(n===manualSequence&&epoch===contextGeneration&&account===state.scope?.accountId&&!manualSubmitting)showManual(j);})
+      .finally(()=>{if(manualRefresh===p)manualRefresh=null;});
     manualRefresh=p;return p;
   }
   async function exportChats(items,options={}) {
@@ -1333,16 +1340,16 @@ configurationObserveJob(j);
         },
         validateSelection:intent=>E.validate(options.reviewed.chat,intent),
         storage:M.boundStorage(globalThis.CAEVaultAccess,ChatArchiveManualStore),
-        dispatch:o=>archiveCommand('manual','submit',{options:o})
+        dispatch:o=>archiveCommand(o.destination==='download'?'export':'manual','submit',{options:o})
       });
       if(boundContext!==contextGeneration||state.scope?.accountId!==boundScope.accountId||state.tab?.id!==boundTab)return j;
-      showManual(j);
+      manualPicker?.select(j.id);showManual(j);
       // Reconciliation is a multi-step Tools workflow. Keep its reviewed
       // snapshot on screen; the accepted worker job runs independently.
       if(exportMode!=='configuration'&&!options.reviewBinding)await acceptedExport();
       return j;
     }catch(e){fail(e);markBusy(false);if(options.reviewBinding)throw e;}
-    finally{manualSubmitting=false;refreshManual().catch(()=>{});}
+    finally{manualSubmitting=false;markBusy(false);refreshManual(true).catch(()=>{});}
   }
 
 
@@ -1365,7 +1372,7 @@ configurationObserveJob(j);
         destination:'vault',mode:'configuration',items:[],projects:[],fullWorkspace:true}});
       showManual(j);status('Workspace snapshot accepted. See Activity for progress.');return j;
     }catch(e){fail(e);markBusy(false);}
-    finally{manualSubmitting=false;refreshManual().catch(()=>{});}
+    finally{manualSubmitting=false;markBusy(false);refreshManual(true).catch(()=>{});}
   }
 
   // Configuration is an archive reader, not the extension Settings form.
@@ -2332,9 +2339,10 @@ configurationObserveJob(j);
     if(!manualJob?.active)return;
     const accountId=state.scope?.accountId,epoch=contextGeneration;
     try{
-      const cmd=globalThis.CAEManualCommands.control(manualJob,action,{account:accountId,provider:legacyDescriptor.id});
-      const job=await archiveCommand(cmd.kind,cmd.action,{jobId:cmd.jobId,accountId});
-      if(epoch===contextGeneration&&accountId===state.scope?.accountId&&manualJob?.id===cmd.jobId)showManual(job);
+      const job=manualJob;
+      await globalThis.CAEUIWorkingJobs.control(job,action,{account:accountId,provider:legacyDescriptor.id},
+        ()=>epoch===contextGeneration&&accountId===state.scope?.accountId&&manualJob?.id===job.id&&(!manualPicker?.id()||manualPicker.id()===job.id));
+      await refreshManual(true);
     }catch(e){fail(e);}
   }
   $('cancel').addEventListener('click',()=>controlManual('cancel'));
@@ -2351,7 +2359,7 @@ configurationObserveJob(j);
 // @historical-begin
 configurationObserveJob(changes['cae.manual-status.v2'].newValue);
 // @historical-end
-refreshManual().catch(()=>{});refreshSharedActivity(true).catch(()=>{});const j=changes['cae.manual-status.v2'].newValue;if(state.mode==='all'&&uiView==='export'){if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')refreshChatAfterCommit().catch(()=>{});else refreshChatVault().catch(()=>{});}
+refreshManual(true).catch(()=>{});refreshSharedActivity(true).catch(()=>{});const j=changes['cae.manual-status.v2'].newValue;if(state.mode==='all'&&uiView==='export'){if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')refreshChatAfterCommit().catch(()=>{});else refreshChatVault().catch(()=>{});}
 // @historical-begin
 if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')readTrash(true).catch(()=>{})
 // @historical-end

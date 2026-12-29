@@ -1,0 +1,46 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "contracts/status.js": {
+      "w88": "f1be3a1b5ae70f70a6f0fb7ce6ffdb43f41d876142340ceae44e8ec144af7c6f",
+      "candidate": "4e1935de1d04384a9af7acd6dd81d9aab420659fd176ed89117ad402d01da34e"
+    },
+    "lib/job-transport.js": {
+      "w88": "cc634992e6d651e57712d055f09d4869f7db8ecbd887ebcd026b233be9afd7bf",
+      "candidate": "6384ceb9a44bad4afdc8099b6b37a4ae2c53b7e6a880c1af17c336cca2f849a0"
+    },
+    "lib/manual-commands.js": {
+      "w88": "df1a5c4804059f16e7af90becffe54fc3d7468c917c6da2690f1ae91df0fba3a",
+      "candidate": "68ba16d1520451c52df915d3a5c0f949b5db21630ecdd98b20de67caf5da36f3"
+    },
+    "lib/manual-jobs.js": {
+      "w88": "3c5317e1681635ee9fa8b9c05246560e447fcd3430818173b6481749a6d3eec0",
+      "candidate": "b7f00a764dbf5b2af37415a00cdf31da83e58885eb5c0e8861011e2ccfb2d599"
+    },
+    "lib/manual-queue.js": {
+      "w88": null,
+      "candidate": "6a01684d3a18f327921776a343ecbf1663a40e086964e6fc9e5fa6fd39ec953f"
+    },
+    "lib/working-host.js": {
+      "w88": "ddb3ed345c4c7b5b7c092a178405a824a8175c891d3b174fff474e04b7a6461c",
+      "candidate": "62ba846727ba934f428b7b2d91f71e963d2e03473257d26afaa38b22c9526c20"
+    },
+    "panel.js": {
+      "w88": "446f22129e2b9924fe6b346e5c27023ab30c965e34f1f56079c3fb19c5c796aa",
+      "candidate": "c28414a41dc5782c9a1f8a36543cf0a160822a86adcc686c0cca553dd824179f"
+    },
+    "ui/provider-shell.js": {
+      "w88": "bbea36b14b3cedfedef32375a53247a03a0a04a04e2231f5eeb9ee25df0e3932",
+      "candidate": "cadeb48dd422c763e4fc453bab67a447f0b7091d828de9e7d3b88000c56cc19b"
+    },
+    "ui/working-jobs.js": {
+      "w88": "f1589ef463c1aa1099404b2fed492c3ec65beb9b7a67a8e833807228b5eaa5a5",
+      "candidate": "7d1ae2abaeb72f4fd3463d08a9f29cea014d6f633627c8ce541f9fe0f2e0a6b8"
+    },
+    "worker.js": {
+      "w88": "b80458f46a824f3e220320d6352ebc93ff49cec3229936db7fc1c408073b033b",
+      "candidate": "d215d3fff0b40274bcdadb8a9636e67c1592303a0ec2f9fba0086cfa5e272167"
+    }
+  }
+}

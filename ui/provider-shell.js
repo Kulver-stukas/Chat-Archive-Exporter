@@ -358,7 +358,7 @@ if(config)renderConfig();
      storage:M.boundStorage(root.CAEVaultAccess,root.ChatArchiveManualStore),
      dispatch:o=>root.CAEUIState.archiveCommand('export','submit',o)
     });
-    if(valid(e,account)){await vault?.refresh();if(mode!=='current'||!messageReview.pending(reviewBinding()))await accepted();}
+    if(valid(e,account)){if(vault?.focusJob)await vault.focusJob(requestId);else await vault?.refresh();if(mode!=='current'||!messageReview.pending(reviewBinding()))await accepted();}
    }finally{if(e===epoch){working=false;currentControls();count();}}
   }
   async function downloadCurrent(){if(!prefs.completeConversation){if(surface==='popup')return openPanel('current');await loadMessages();return;}if(!scope?.currentId)return;return submitDownload('current',[{id:scope.currentId,title:scope.currentTitle||'Current conversation'}],{...prefs,completeConversation:true,conversationId:scope.currentId});}

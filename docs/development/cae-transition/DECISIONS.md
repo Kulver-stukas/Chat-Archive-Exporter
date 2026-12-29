@@ -260,3 +260,11 @@ R09 still needs paired evidence with a stable baseline. R11 still needs field ve
 The [incident and reproduction](EVIDENCE.md#manual88) establish a shared admission problem. They leave the reason for individual failures open. Preserve QA-0070 and its original evidence requirements. Prioritize #82 within C.3. Keep the retirement criteria of D04 and D21. The four increments of the [manual export contract](../../specifications/manual-export.md) are independent of decision numbers and release labels.
 
 Use working-host and both installed shells. Preserve durable boundaries, the legacy filter, provider cooldown and writer isolation. Adopt #83 with explicit offline selection, a reviewed network budget and evidence per occurrence. A granted folder alone cannot authorize #84. The existing chat scheduler already interleaves recent and older candidates. Extend it only where scale or recovery tests expose a gap. Add bounded catalog fairness under #53 and #78. Reject a heartbeat dependency, blanket tab-policy changes and broadcast signed locators. Keep #69 research conditional, with no changes to provider permissions, privacy behavior or distribution in this revision.
+
+<a id="d23"></a>
+
+## D23 · 29 December 2026 · X-88 · C.3 correction and exit audit
+
+Accept the required W-88 field cases. Transfer W04 to conditional X07 under #81. Keep D22 queue policy in the shared manual controller and its pure scheduler. Adapters supply content. Installed shells select an operation by ID. No provider-specific admission or alternate writer. A disjoint download can progress while a failed job retains its selection. Keep the first three manual follow-ups (#83, #84 and conditional research) outside X-88.
+
+Start the technical D checks as the [exit review](c-exit.md) under D04. Require [QA-0071](QA-0071.md) for X-88. Report the results of the installed package audit and outstanding operation evidence separately. No change to the frozen baseline, Store manifest, recovery scope or Readable Vault.

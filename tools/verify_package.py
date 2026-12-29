@@ -299,12 +299,16 @@ def smoke(archive, prefix, manifest):
                 }""")
                 assert local_action == {'calls':['restore'],'count':1,'selected':['other'],'rowCheckbox':False}, local_action
                 print('PASS independent local Markdown ZIP action in MV3 panel', flush=True)
+                queue_probe = (ROOT / 'tests/c3-queue-browser.js').read_text(encoding='utf-8')
+                assert page.evaluate(queue_probe + '()')
+                assert not errors, errors
+                print('PASS X-88 real queue IPC, Monitor selection and guarded dismissal for both providers', flush=True)
                 recovery = (ROOT / 'tests/stream-recovery-browser.js').read_text(encoding='utf-8')
                 assert worker.evaluate(recovery + '()') == 'verified'
                 print('PASS interrupted OPFS write and IndexedDB handle recovery', flush=True)
                 held = (ROOT / 'tests/c3-startup-browser.js').read_text(encoding='utf-8')
                 assert worker.evaluate(held + '()') == 'retained'
-                print('PASS W-88 MV3 queued legacy alarms suppressed, old IndexedDB jobs and OPFS handles retained', flush=True)
+                print('PASS X-88 MV3 queued legacy alarms suppressed, old IndexedDB jobs and OPFS handles retained', flush=True)
                 writer_receipt_smoke(worker)
                 service_journal_smoke(worker)
                 scenario = (ROOT / 'tests/working-dialogue-browser.js').read_text(encoding='utf-8')

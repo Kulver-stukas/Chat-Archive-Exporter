@@ -475,3 +475,17 @@ The reported matrix and 16 events pass the supplied structural audit. Preserve t
 - E05–E06 show safe waiting under prompt followed by one reconnect and an unchanged cycle. V06 was conditional and untested. E07–E09 reject an obsolete second Trash move, then restore once. E10 confirms shutdown.
 - E11–E13 are Chrome upgrade observations despite the fixed Edge column in the original template. One old job stayed pending, no prior folder changes were observed and old alarms stopped. The local digest differed across E11 and E12. A cached earlier worker was observed, but attribution is unproven. E12 and E13 match, demonstrating stability after reload only. No second account or staged payload was exercised. Require a stable pre-update sample for the next transition.
 - Claude E14–E16 show partial metadata, one chat, unchanged repeat and shutdown. Neither browser demonstrates persistent access after all extension pages close in this run.
+
+<a id="qa0070"></a>
+
+## QA-0070 · W-88 · 29 December 2026
+
+Supplied matrix, report and twelve events passed the kit audit. Seven PASS, zero FAIL or BLOCKED, one NOT TESTED. All required cases passed.
+
+- Edge ChatGPT W02 E03–E04. First joint Apply complete, both effective, neither busy. One selected chat, two approved files. T1=1, U1=0, chatPaths=1, current=blobs=2, A_library=C_projectOnly=1, B_all=0. W03 passive check unchanged. W00 off. W04 had no persistent grant after restart. No inference about unattended publication.
+- Chrome Claude C01/C00 E07–E09. Replacement test account, partial inventory, chatPaths=chatGenerations=T1=2, no originals. No cross-account comparison or inference about duplicate content.
+- Chrome P01 E10–E12. V-88 → W-88 → restart matched the original local comparison and held=2, pending=1, handles=1, staged=sessions=alarms=0 throughout. R unchanged. No evidence of redirected legacy work in this profile. X_delta=0 throughout the run.
+
+## X-88 · Developer verification
+
+Use tests/c3-manual-queue.test.js for parked admission, overlap, recovery, fairness, scoped actions, owned read interruption and late completion. Test selection and output suites exercise cancellation after durable preparation. tests/c3-queue-browser.js exercises scoped IPC and the picker on synthetic records in installed packages. These controls cannot prove the cause of failed originals or live download latency. Field results pending.

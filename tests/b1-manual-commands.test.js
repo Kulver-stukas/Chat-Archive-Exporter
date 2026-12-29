@@ -58,7 +58,7 @@ async function panel(){
  const e=createEnvironment();e.downloadState='in_progress';
  const s=fs.readFileSync(path.join(root,'panel.js'),'utf8');
  const code=s.slice(s.indexOf('  async function exportChats('),s.indexOf('  async function snapshotSettings('));
- const env={manualSubmitting:false,contextGeneration:1,legacyDescriptor:{id:'chatgpt'},selectionReady:()=>true,
+ const env={manualPicker:{select:id=>assert.ok(id)},manualSubmitting:false,contextGeneration:1,legacyDescriptor:{id:'chatgpt'},selectionReady:()=>true,
   state:{scope:{accountId:e.account,observed:true},projects:[],selectedProjects:new Set(),mode:'all',tab:{id:1},directory:null},
   ChatArchiveManualStore:e.S,exportPrefs:E.DEFAULTS,visibleWorkspaceChats:()=>[e.chat(1),e.chat(2)],markBusy:()=>{},
   acceptedExport:async()=>{},showManual:()=>{},refreshManual:async()=>{},fail:error=>{throw error;},

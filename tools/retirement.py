@@ -34,7 +34,7 @@ def distribution(root, files):
 
 # Source retains historical regression paths for direct Node fixtures.
 # Only these reviewed files may contain conditional sections.
-SECTIONS = {'offscreen.js': 2, 'lib/manual-jobs.js': 16, 'lib/working-vault.js': 5}
+SECTIONS = {'offscreen.js': 2, 'lib/manual-jobs.js': 23, 'lib/working-vault.js': 5}
 
 SECTIONS.update({'panel.js': 65, 'ui/provider-shell.js': 23, 'panel.html': 19, 'options.html': 17, 'popup.html': 11, 'ui/worker-ui.js': 8})
 
@@ -104,5 +104,13 @@ def audit(files):
     for old in ('ChatArchiveLibraryStore','ChatArchiveTrashJobs','ChatArchiveSyncSpool','CAEWorkspaceSnapshot',
                 'restoreWorkspaceDirectory','CAE_UI_WORKSPACE_HISTORY','CAE_UI_CHAT_CACHE'):
         need(old not in code['ui/worker-ui.js'],old)
-    print('PASS W-88 single service controls on three surfaces')
+    policy = code['lib/manual-queue.js']
+    need(worker.count("'lib/manual-queue.js'") == 1 and
+         worker.index("'lib/manual-queue.js'") < worker.index("'lib/manual-jobs.js'"), 'manual policy binding')
+    need(all(t not in policy for t in ['chrome.', 'document.', 'indexedDB', 'fetch(', 'chatgpt', 'claude']), 'manual policy dependencies')
+    need(all(t not in code['lib/manual-jobs.js'] for t in ['root.ChatArchiveVault,', 'root.ChatArchiveVault;', 'V.writerStage', 'ChatArchiveSync?.wake', 'shareLatest']), 'old manual writer')
+    need('manual.list(' in code['lib/working-host.js'] and 'manualJobPicker' in code['ui/working-jobs.js'], 'manual queue controls')
+    for page in ('popup.html', 'panel.html', 'options.html'):
+        need(code[page].count('src="ui/working-jobs.js"') == 1, 'shared queue UI ' + page)
+    print('PASS X-88 shared manual queue policy and single service controls on three surfaces')
     print('PASS R01-R12 static distribution checks (not field acceptance)')

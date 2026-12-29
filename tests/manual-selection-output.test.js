@@ -182,7 +182,12 @@ function unpack(bytes,crc){
 
   // Stop after a captured snapshot gives a marked partial bundle without fetching originals.
   e=createEnvironment();o=fixture(e,'job-selected-output-partial-12345');await e.submit(o);
-  e.onCall=async type=>{if(type==='CAE_GET_CHAT')await e.C.cancel(o.requestId);};
+  const stageSnapshot=e.S.stage;
+  e.S.stage=async(...args)=>{
+    const value=await stageSnapshot(...args);
+    if(args[1]==='selection-snapshot')await e.C.cancel(o.requestId);
+    return value;
+  };
   j=await e.drain();assert.equal(j.status,'download_pending');
   runtime=offscreen(e);reply=await runtime.command('CAE_MANUAL_PREPARE',o.requestId);assert.equal(reply.ok,true);assert(reply.result.filename.endsWith('-partial.zip'));
   files=unpack(new Uint8Array(await(await fetch(reply.result.url)).arrayBuffer()),runtime.world.ChatArchiveZip.crc32);

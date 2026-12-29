@@ -1,8 +1,12 @@
 # Manual export, local reuse and scheduled acquisition
 
-Revision 1 · 29 December 2026 · Decision [D22](../development/cae-transition/DECISIONS.md#d22) · Parent #71
+Revision 2 · 29 December 2026 · Decision [D22](../development/cae-transition/DECISIONS.md#d22) · Parent #71
 
-This is a development contract. W-88 at 7859622 is the reference under QA-0070. None of the proposed commands or policies below is enabled by this decision. The four steps concern manual export. They do not renumber the CAE transition. The [resource rules](working-vault-v3-resources.md) apply at every step.
+W-88 at 7859622 is the reference. X-88 implements the first queue correction in C.3. The remaining steps are planned. The [resource rules](working-vault-v3-resources.md) apply throughout.
+
+**Implemented boundary.** CAEManualQueue owns eligibility by lifecycle, overlap, admission and step selection. The worker still filters installed records before admission. Eight live and 32 open records including parked work bound the queue. Existing per-job limits still apply. Monitor lists pending work plus five recent outcomes per account. Both shells select a job by ID. Discard only applies to eligible failed downloads before browser handoff. An uncertain retry requires explicit confirmation. No automatic migration or second writer.
+
+One executor yields between durable steps. A due regular step follows three short turns if ready, subject to cancellation and browser reconciliation. Read deadlines are 40 s per call and 150 s per attachment, with separate cleanup. Stop interrupts the owned read. A prepared subset may still be delivered. An explicit Stop during delivery targets the browser download. These bounds do not guarantee five-second latency during storage, provider backoff or an earlier running step. Combined storage accounting, phase timing, live interruption and restart qualification remain open. See [QA-0071](../development/cae-transition/QA-0071.md).
 
 ## 1. Stop one job from obstructing unrelated work · #82 #38 #34
 
@@ -94,4 +98,4 @@ Platform references reviewed 29 December 2026
 | #53 #78 | 1,000 historical chats plus five new changes and a large catalog. Inject a failing old item and a late new edit. Bound time to first recent save, prove progress of both cursors and no writes outside approved scope. |
 | #69 | Compare stream and candidate on identical fixtures. Test invalid host, redirect, expired signature, denied access, 206, truncation, oversize, cancellation, late response, 429 and leak audit. No enablement on an ambiguous result. |
 
-Use synthetic fixtures first. Do not spend remote QA quota on a 315-file live replay. The next field assignment follows an actual corrective build and QA-0070 review.
+Use synthetic fixtures first. Do not spend remote QA quota on a 315-file live replay. QA-0071 follows the QA-0070 review.

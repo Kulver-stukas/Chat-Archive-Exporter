@@ -89,15 +89,20 @@ const mdEntry=async(e,id)=>(await e.S.entries(id)).find(r=>r.entryId.startsWith(
   const acceptedCalls=e.wireCalls.length;assert(e.wireCalls.every(c=>c.type==='CAE_STATUS'),'acceptance performs only scope verification');
    await e.C.cancel(o.requestId);e.reload();j=await e.drain();assert.equal(j.status,'cancelled');assert.equal(e.wireCalls.length,acceptedCalls,'stop before capture must not add provider requests');assert.equal(e.downloads.length,0);
 
-  // Stop while GET_CHAT is in flight may retain that snapshot, but reads no originals.
+  // Stop after the durable snapshot retains that snapshot and reads no originals.
   e=createEnvironment();e.downloadState='in_progress';chat=snapshot(e);o=options(e,'job-selection-stop-snapshot-12345',chat);await e.submit(o);
-  e.onCall=async type=>{if(type==='CAE_GET_CHAT')await e.C.cancel(o.requestId);};
+  const stageSnapshot=e.S.stage;
+  e.S.stage=async(...args)=>{
+    const value=await stageSnapshot(...args);
+    if(args[1]==='selection-snapshot')await e.C.cancel(o.requestId);
+    return value;
+  };
   j=await e.drain();assert.equal(j.status,'download_pending');assert.equal(starts(e).length,0);
   stored=await e.S.get(o.requestId);assert.equal(stored.selection_partial,true);
   const report=JSON.parse(await(await e.S.entry(o.requestId,'selection-report')).blob.text());
   assert.equal(report.partial,true);assert.equal(report.files.length,3);assert(report.files.every(f=>f.status==='cancelled'));
   assert(!(await(await mdEntry(e,o.requestId)).blob.text()).includes('](<attachments/'));
-  e.downloads[0].state='complete';await e.C.tick();j=await e.C.inspect();assert.equal(j.status,'cancelled');
+  e.downloads[0].state='complete';await e.C.downloadChanged({id:e.downloads[0].id,state:{current:'complete'}});j=await e.C.inspect();assert.equal(j.status,'cancelled');
   assert.equal((await e.S.entries(o.requestId)).length,0);
 
   // Known oversized and unresolved originals are reported without fetching them.
