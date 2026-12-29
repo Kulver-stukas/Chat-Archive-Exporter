@@ -1,6 +1,6 @@
 'use strict';
 const {assert,F,fixtures,access,newDir}=require('./fsa-v3-fixture');
-require('../contracts/provider');require('../lib/working-vault');require('../lib/archive-jobs');
+require('../contracts/provider');require('../lib/working-vault');require('../lib/working-host');
 const {fixture,store,reload}=require('./c1-queue-fixture');
 const uuid=()=>crypto.randomUUID();
 (async()=>{
@@ -28,15 +28,15 @@ const uuid=()=>crypto.randomUUID();
     snapshot:lane('snapshot'),library:lane('library'),catalog:lane('catalog'),trash:lane('trash'),journal:lane('journal'),onboarding:{startup:trap}});
    let host=boot();
    const options={provider,account,tabId:3};
-   const names=['library','catalog','trash','journal','snapshot'];
+   const names=['cae-library-maintenance-v2','cae-resource-catalog-v1','cae-trash-jobs-v1','cae-service-journal-v1','cae-workspace-snapshot-v1'];
    for(const n of names)await chrome.alarms.create(n,{});
    const clear=chrome.alarms.clear;
-   chrome.alarms.clear=async n=>{if(n==='library')throw Error('clear refused');return clear(n);};
+   chrome.alarms.clear=async n=>{if(n===names[0])throw Error('clear refused');return clear(n);};
    const starting=host.startup();
    await Promise.all([...names.map(n=>host.alarm(n)),host.resume(),host.downloadChanged({id:4,state:{current:'complete'}})]);
    assert.equal((await starting).filter(x=>x.status==='rejected').length,1);
    chrome.alarms.clear=clear;
-   await host.alarm('library');await host.alarm('working');assert.equal(live,3);
+   await host.alarm(names[0]);await host.alarm('working');assert.equal(live,3);
    assert.equal(retired,0);assert.equal(reads.length,0);
    assert.equal(await ChatArchiveManualJobs.hasActive(),false);
    assert.equal((await ChatArchiveManualJobs.parkedSummary(account,provider)).manual,5);

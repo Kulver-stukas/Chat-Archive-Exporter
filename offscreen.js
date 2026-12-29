@@ -16,6 +16,7 @@
     const profile=globalThis.CAEProviderStorageProfiles?.[provider];if(!profile)throw new TypeError('Unknown Vault provider.');return profile.writer();
   }
   function validScope(provider,account){return validId(account)&&(writer(provider).storage?.validAccount?.(account)??true);}
+// @historical-begin
   const key=(p,a)=>JSON.stringify([p,a]);
   async function check(accountId, refresh = false, provider='chatgpt') {
     if (!validScope(provider,accountId)) throw new TypeError('Invalid workspace ID.');
@@ -67,6 +68,7 @@
     if (out.indexError) out.available = false;
     return out;
   }
+// @historical-end
 
   async function handle(msg) {
     const provider=msg.provider??'chatgpt';writer(provider);
@@ -92,6 +94,7 @@
       else retained.delete(scope);
       return {permission:result.state,retained:retained.has(scope),holderInstance:instance,retainedCount:retained.size};
     }
+// @historical-begin
     if (msg.type === 'CAE_VAULT_CONTEXT_CHECK') return check(msg.accountId, !!msg.refresh,provider);
     if (msg.type === 'CAE_VAULT_CONTEXT_RELEASE') {
       if (!validScope(provider,msg.accountId)) throw new TypeError('Invalid workspace ID.');
@@ -107,6 +110,7 @@
       for (const id of ids) results.push(await check(id,false,provider));
       return {results, holderInstance:instance, retainedCount:retained.size};
     }
+// @historical-end
     throw new TypeError('Unknown Vault context message.');
   }
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {

@@ -30,12 +30,14 @@ with sync_playwright() as p:
    page.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text() if provider=='chatgpt' else claude)
    if provider=='claude':page.add_script_tag(content=patch)
    page.evaluate('(m)=>{chrome.runtime.getManifest=()=>m;if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-4ccc-8ddd-"+String(Math.random()).slice(2,14);}',manifest)
+   if not isolated: scripts.extend(['lib/vault-onboarding.js','lib/trash-index.js','lib/library-store.js'])
    for f in scripts:
     if f=='panel.js':continue
+    if not isolated and f=='lib/working-access.js':f='lib/vault.js'
     if provider=='chatgpt' and f in ('lib/vault.js','lib/manual-store.js','lib/library-store.js'):continue
     page.add_script_tag(content=(root/f).read_text())
    if provider=='claude':page.evaluate("""()=>{const original=CAEProviderStorageProfiles.claude,h={name:'Fixture Vault'};CAEProviderStorageProfiles.claude={...original,writer:()=>({restoreWorkspaceDirectory:async()=>h,restoreDirectory:async()=>h,permissionState:async()=>({state:'granted'})})};ChatArchiveVaultDiagnostics.appendFor=async()=>{};}""")
-   else:page.evaluate("""()=>{ChatArchiveVaultDiagnostics.appendFor=async()=>{};__ui.sync={enabled:true,status:'idle',scope:'active',enrollment:'tracked_and_new',sources:false};CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};ChatArchiveVaultOnboarding={...ChatArchiveVaultOnboarding,inspect:async()=>({state:'v2',legacy_state:'absent'})};}""")
+   else:page.evaluate("""()=>{ChatArchiveVaultDiagnostics.appendFor=async()=>{};__ui.sync={enabled:true,status:'idle',scope:'active',enrollment:'tracked_and_new',sources:false};CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};window.ChatArchiveVaultOnboarding={...window.ChatArchiveVaultOnboarding,inspect:async()=>({state:'v2',legacy_state:'absent'})};}""")
    page.evaluate('''()=>{
     if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-4ccc-8ddd-"+String(Math.random()).slice(2,14);
     window.showDirectoryPicker=()=>{throw Error('Unexpected picker')};

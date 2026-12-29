@@ -1,0 +1,214 @@
+  const MF=globalThis.CAEMigrationFlow;
+  let legacyPlan=null,legacyBinding=null,legacyReview=null,legacyPreparing=false,legacyPrepared=false,
+      legacyProgressId=null,legacyIntent=null,legacyReviewLive=true;
+  function migrationJob(){
+    const j=manualJob,o=onboardingCurrent();
+    if(!j||j.mode!=='migration'||j.accountId!==state.scope?.accountId)return null;
+    return j.active||j.id===legacyProgressId||j.id===o?.jobId&&['completed','completed_with_warnings'].includes(j.status)?j:null;
+  }
+  function legacyStage(){
+    const o=onboardingCurrent(),bound=!!legacyPlan&&integrityCurrent(legacyBinding)&&state.tab?.id===legacyBinding.tabId;
+    return MF.stage({verified:!!o,reviewAllowed:!!onboardingUI().review,
+      otherJob:!!manualJob?.active&&!migrationJob(),submitting:manualSubmitting,reviewing:!!legacyReview,
+      preparing:legacyPreparing,plan:legacyPlan,bound,confirmed:!!$('legacyImportConfirmed')?.checked,
+      prepared:legacyPrepared,sessionReady:!!o?.session&&o.phase==='review',job:migrationJob()});
+  }
+  function legacyReady(){return legacyStage()==='ready'&&!manualSubmitting;}
+  function setLegacyVisible(id,visible){$(id)?.classList.toggle('hidden',!visible);}
+  function resetLegacyPlan(){
+    legacyPlan=null;legacyBinding=null;legacyPrepared=false;legacyReviewLive=true;
+    $('legacyImportConfirmed').checked=false;$('migrationPrepareStatus').textContent='';
+    $('migrationTechnical').textContent='';$('legacyImportStatus').textContent='Review the existing archive. No archive files will be written or removed.';
+  }
+  function refreshLegacyButtons(){
+    if(!$('migrationWizard'))return;
+    const o=onboardingCurrent(),bound=!!legacyPlan&&integrityCurrent(legacyBinding)&&state.tab?.id===legacyBinding.tabId,stage=legacyStage(),j=migrationJob();
+    const previousStage=$('migrationWizard').dataset.stage;
+    $('migrationWizard').dataset.stage=stage;
+    if(j?.active)legacyProgressId=j.id;
+    const review=!['importing','complete'].includes(stage);
+    const confirmation=['confirm','preparing','ready','submitting'].includes(stage);
+    const job=['importing','complete','interrupted'].includes(stage)&&!!j;
+    $('migrationStepTitle').textContent=({
+      waiting:'1 of 3 · Verify Workspace and Vault',review:'1 of 3 · Review legacy archive',reviewing:'1 of 3 · Reviewing legacy archive',
+      blocked:'1 of 3 · Review needs attention',confirm:'2 of 3 · Confirm and pause writers',preparing:'2 of 3 · Pausing local writers',
+      ready:'3 of 3 · Import reviewed records',submitting:'3 of 3 · Accepting import',importing:'3 of 3 · Import in progress',
+      complete:'Migration finished',interrupted:'Import stopped · review again'
+    })[stage];
+    $('migrationContext').textContent=o?((state.scope?.display||'Verified Workspace')+' · Vault: '+state.directory.name):'Verify the current Workspace and reconnect its Vault first.';
+    setLegacyVisible('migrationReviewStep',review);
+    setLegacyVisible('reviewLegacyImport',['review','reviewing','blocked','interrupted','waiting'].includes(stage));
+    $('reviewLegacyImport').disabled=!o||!onboardingUI().review||stage==='reviewing'||stage==='waiting'||!!manualJob?.active||manualSubmitting||legacyPreparing;
+    $('reviewLegacyImport').textContent=stage==='reviewing'?'Reviewing…':stage==='blocked'||stage==='interrupted'?'Review again':'Review legacy archive';
+    setLegacyVisible('cancelLegacyReview',stage==='reviewing');
+    setLegacyVisible('migrationConfirmStep',confirmation);
+    $('legacyImportConfirmed').disabled=!bound||stage!=='confirm';
+    $('legacyConfirmLabel').classList.toggle('awaiting',stage==='confirm');
+    setLegacyVisible('migrationImportStep',['ready','submitting'].includes(stage));
+    $('startLegacyImport').disabled=!legacyReady();
+    $('startLegacyImport').textContent=stage==='submitting'?'Accepting import…':'Import reviewed records';
+    setLegacyVisible('migrationDetails',bound&&!job);
+    $('downloadLegacyPlan').disabled=!bound;
+    $('migrationReviewAgain').disabled=!!legacyReview||legacyPreparing||manualSubmitting||!!manualJob?.active;
+    setLegacyVisible('migrationJobStep',job);
+    if(stage==='waiting'&&!legacyReview&&!legacyPreparing){
+      $('legacyImportStatus').textContent=manualJob?.active?'Finish the active export first.':o&&!onboardingUI().review?'No verified legacy archive for this Workspace.':'Reconnect the original Vault and verify the Workspace.';
+    }else if(stage==='review'&&!legacyReview&&!legacyPreparing){
+      if(legacyPlan&&!bound)$('legacyImportStatus').textContent='Workspace or Vault changed. Review again.';
+      else if(previousStage==='waiting')$('legacyImportStatus').textContent='Review the existing archive. No archive files will be written or removed.';
+    }
+    if(job){
+      const m=j.migration||{},complete=stage==='complete',restored=!!o&&!o.session&&['completed','fresh'].includes(o.state);
+      $('migrationJobStatus').textContent=(j.message||j.status)+
+        ' Records: '+(m.done||0)+'/'+(m.total||0)+'. Originals copied: '+(m.counts?.copied_original||0)+'.'+
+        (m.reportPath?' Report: '+m.reportPath:'');
+      $('migrationProgress').max=Math.max(1,m.total||0);$('migrationProgress').value=m.done||0;
+      $('migrationJobHint').textContent=complete?(!restored?'Import finished. Checking previous monitoring settings; restore them if they remain paused.':
+        j.status==='completed_with_warnings'?'Import finished with warnings. All v1 files remain. Review the report; create a Library inventory if no verified catalog was imported.':'Import finished. Previous monitoring settings restored; all v1 files remain.'):
+        stage==='interrupted'?'All v1 files remain. Review again to resume the migration safely.':
+        'You may close this panel. Pending chat refreshes need a ChatGPT tab in the same Workspace.';
+      setLegacyVisible('migrationStop',!!j.active);$('migrationStop').disabled=!!j.cancelRequested;
+      setLegacyVisible('migrationRetry',!!j.active&&['storage_error','error'].includes(j.status));
+      setLegacyVisible('migrationRestore',complete&&!!o?.session);
+      $('migrationRestore').disabled=!!j.active||legacyPreparing;
+      setLegacyVisible('migrationDone',complete&&restored);
+    }
+    maybeStartLegacyIntent();
+  }
+  function maybeStartLegacyIntent(){
+    if(!legacyIntent||uiView!=='migration')return;
+    if(Date.now()-legacyIntent.at>5*60_000){legacyIntent=null;return;}
+    const o=onboardingCurrent();if(!o)return;
+    const intent=legacyIntent;legacyIntent=null;
+    if(intent.account!==state.scope?.accountId){$('legacyImportStatus').textContent='Workspace changed. Review this Workspace explicitly.';return;}
+    const job=migrationJob();
+    if(intent.review&&onboardingUI().review&&!job&&!manualJob?.active&&!legacyReview&&!legacyPreparing&&!(legacyPlan&&integrityCurrent(legacyBinding)))
+      Promise.resolve().then(()=>startLegacyReview()).catch(fail);
+  }
+  function openMigrationAssistant(autoReview=false){
+    if(SURFACE==='popup'){
+      openPanel('migration',false,{migrationReview:autoReview,accountId:state.scope?.accountId});return;
+    }
+    const active=migrationJob();
+    if(!active?.active&&(!active||!onboardingCurrent()?.session))legacyProgressId=null;
+    route('migration');
+    if(autoReview&&!migrationJob()&&!legacyReview&&!legacyPreparing&&!(legacyPlan&&integrityCurrent(legacyBinding))){
+      legacyIntent={account:state.scope?.accountId,at:Date.now(),review:true};maybeStartLegacyIntent();
+    }
+  }
+  async function importIdle(account){
+    const [manual,sync,library]=await Promise.all([archiveCommand('manual','inspect'),archiveCommand('monitor','inspect',{accountId:account}),archiveCommand('library','inspect',{accountId:account,withCatalog:false})]);
+    if(typeof sync?.enabled!=='boolean'||manual?.active||sync.enabled||sync.pendingWrites||library?.enabled||library?.job?.active||library?.bindingPinned)throw Error('Local writers have not paused yet. Retry preparation after the active job stops.');
+  }
+  function describeLegacyPlan(plan,live){
+    const c=plan.counts;
+    $('legacyImportStatus').textContent=MF.summary(plan,live);
+    $('migrationTechnical').textContent='Target: '+plan.target_prefix+'. '+c.reuse_originals+' verified originals; '+c.refresh_chats+' chats to refresh; '+c.copy_chats+' historical chats to copy; '+c.already_v2+' already in v2; '+c.retained+' retained records; '+c.unindexed+' unindexed files. '+plan.issues.length+' findings. Library catalog: '+(plan.library?.status||'not_found')+'. '+(plan.writer_claims?.length||0)+' writer claims observed. No legacy deletion.';
+  }
+  async function startLegacyReview(){
+    if(legacyReview||legacyPreparing||!onboardingUI().review||manualJob?.active||manualSubmitting)return;
+    const token={cancelled:false},line=$('legacyImportStatus');
+    legacyProgressId=null;resetLegacyPlan();legacyReview=token;refreshLegacyButtons();
+    try{
+      const dir=verifiedClaimDirectory(),account=state.scope.accountId,b={dir,account,context:contextGeneration,tabId:state.tab?.id};
+      const check=()=>{if(token.cancelled)throw Error('Review cancelled. No archive files modified.');if(!integrityCurrent(b)||state.tab?.id!==b.tabId)throw Error('Workspace changed; review again.');};
+      check();const started=Date.now();line.textContent='Refreshing the current Workspace chat list…';
+      await ensureListLoaded(true);check();
+      const live=state.listAccountId===account&&state.listSource==='live_api'&&state.listLoadedAt>=started;
+      b.options={accountId:account,display:state.scope.display,identity:structuredClone(state.scope.archiveIdentity||null),
+        liveChats:live?structuredClone(state.chats):[],projects:live?structuredClone(state.projects):[]};
+      line.textContent='Verifying legacy index records and local checksums…';
+      const plan=await ChatArchiveVaultImport.plan(dir,{...b.options,check,progress:s=>{line.textContent=s;}});
+      check();legacyPlan=plan;legacyBinding=b;legacyReviewLive=live;describeLegacyPlan(plan,live);
+    }catch(e){line.textContent=e.message;if(!token.cancelled)fail(e);}
+    finally{legacyReview=null;refreshLegacyButtons();}
+  }
+  $('reviewLegacyImport')?.addEventListener('click',()=>startLegacyReview());
+  $('migrationReviewAgain')?.addEventListener('click',()=>startLegacyReview());
+  $('cancelLegacyReview')?.addEventListener('click',()=>{if(legacyReview)legacyReview.cancelled=true;});
+  $('migrationBack')?.addEventListener('click',()=>route('settings'));
+  $('checkRetained')?.addEventListener('click',async()=>{
+    const o=onboardingCurrent();
+    if(o?.state!=='completed'||o.session||retainedCheck?.running)return;
+    const b={dir:state.directory,account:state.scope.accountId,context:contextGeneration,running:true,message:'Reading retained v1 files…'};
+    retainedCheck=b;renderOnboarding();
+    const check=()=>{if(retainedCheck!==b||!integrityCurrent(b)||state.vaultPermission!=='granted')throw Error('Vault binding changed.');};
+    try{
+      const current=await ChatArchiveLegacyV1.retainedSnapshot(b.dir,b.account,{check,progress:message=>{check();b.message=message;renderOnboarding();}});
+      check();
+      const baseline=await ChatArchiveVaultOnboarding.recordSnapshot(b.dir,b.account,o.prefix,current,o.snapshot?.digest);
+      check();b.changed=baseline.digest!==current.digest;
+      b.message=b.changed?'Retained v1 content changed. Open the assistant to review.':o.snapshot?'Retained v1 content matches the recorded baseline.':'First baseline recorded. Earlier v1 changes cannot be determined.';
+      await refreshOnboarding(b.dir,b.account,true);
+    }catch(e){b.message='Comparison incomplete. '+e.message;}
+    finally{b.running=false;renderOnboarding();}
+  });
+  // Common Trash UI. The legacy shell supplies only its verified binding,
+  // onboarding/maintenance gate and the existing chat/Library refresh hooks.
+  trashController=globalThis.CAEUITrashController.attach({provider:legacyDescriptor.id,legacyProvider:legacyDescriptor.id,writer:()=>ChatArchiveVault,profile:globalThis.ChatArchiveStorageProfile,surface:SURFACE,
+    binding:()=>providers.verified(state.scope)&&!state.currentContextPending?{account:state.scope.accountId,context:contextGeneration,tabId:state.tab?.id,dir:state.directory,permission:state.vaultPermission}:null,
+    canWrite:b=>integrityCurrent(b)&&state.vaultPermission==='granted'&&!onboardingBlocked()&&!maintenanceBusy,
+    beforeMutation:async b=>maintenanceCheck(b),
+    command:(action,b,extra)=>syncCommand('CAE_ARCHIVE_JOB',{kind:'trash',action,options:{provider:legacyDescriptor.id,account:b.account,tabId:b.tabId,...extra}}),
+    notice:()=>renderStatusNotice(),status,fail});
+  function readTrash(force=false){return trashController?.read(force)||Promise.resolve();}
+  globalThis.chrome?.storage?.onChanged?.addListener((changes,area)=>{
+    if(area==='local'&&globalThis.CAEUIDiagnosticExport?.trashCommitted(changes,'chatgpt',state.scope?.accountId)){
+      refreshChatAfterCommit().catch(()=>{});readTrash(true).catch(()=>{});
+      if(changes['cae.trash-jobs.v1'])refreshLibraryState(true).catch(()=>{});
+    }
+  });
+  $('openMigrationAssistant')?.addEventListener('click',()=>openMigrationAssistant(false));
+  $('legacyImportConfirmed')?.addEventListener('change',async()=>{
+    if(!$('legacyImportConfirmed').checked){legacyPrepared=false;refreshLegacyButtons();return;}
+    if(legacyPreparing||!legacyPlan||!MF.eligible(legacyPlan)||!integrityCurrent(legacyBinding)||manualJob?.active||manualSubmitting){
+      $('legacyImportConfirmed').checked=false;refreshLegacyButtons();return;
+    }
+    const plan=legacyPlan,b=legacyBinding,line=$('migrationPrepareStatus');
+    const check=()=>{if(!integrityCurrent(b)||state.tab?.id!==b.tabId)throw Error('Workspace changed; review again.');};
+    legacyPrepared=false;legacyPreparing=true;refreshLegacyButtons();
+    try{
+      check();line.textContent='Pausing local chat, Source and Library operations; saving previous settings…';
+      await syncCommand('CAE_ONBOARDING_BEGIN',{options:onboardingOptions()});
+      check();restored=null;restoreChecked=null;
+      await refreshOnboarding(b.dir,b.account,true);await refreshSync(true);await refreshLibraryState(true);
+      check();await importIdle(b.account);check();
+      if((await ChatArchiveVault.inspectMaintenanceClaims(b.dir)).length)
+        throw Error('Vault maintenance is active or a maintenance lock remains. Finish maintenance before confirming.');
+      check();line.textContent='Local operations paused. Rechecking the exact reviewed records…';
+      const current=await ChatArchiveVaultImport.plan(b.dir,{...b.options,check,progress:s=>{line.textContent=s;}});
+      check();await importIdle(b.account);check();
+      const changed=MF.fingerprint(current)!==MF.fingerprint(plan);
+      legacyPlan=current;describeLegacyPlan(current,legacyReviewLive);
+      if(changed||!current.execution_enabled){
+        $('legacyImportConfirmed').checked=false;
+        line.textContent=changed?'The archive changed after review. Read the updated summary and confirm again. Local monitoring remains paused.':'A writer or unresolved condition still blocks import. Local monitoring remains paused; stop other writers and confirm again.';
+      }else{
+        legacyPrepared=true;
+        line.textContent='Local monitoring and Library jobs paused. Previous settings retained. Reviewed records verified again.';
+      }
+    }catch(e){$('legacyImportConfirmed').checked=false;line.textContent=e.message+' Review or confirm again when ready.';fail(e);}
+    finally{legacyPreparing=false;refreshLegacyButtons();}
+  });
+  $('downloadLegacyPlan')?.addEventListener('click',()=>{if(legacyPlan&&integrityCurrent(legacyBinding))exportDiagnosticJson(legacyPlan,'CAE-legacy-import-plan');else status('Workspace changed; review the archive again.');});
+  $('startLegacyImport')?.addEventListener('click',async()=>{
+    if(!legacyReady())return;
+    const plan=legacyPlan,b=legacyBinding,tabId=state.tab?.id,scope={...state.scope},requestId=crypto.randomUUID();
+    manualSubmitting=true;markBusy(true);refreshLegacyButtons();
+    try{
+      if(!(await ChatArchiveVault.hasPermission(b.dir,true)))throw Error('Vault write permission required.');
+      await importIdle(b.account);
+      if((await ChatArchiveVault.inspectMaintenanceClaims(b.dir)).length)throw Error('Vault maintenance is active or a maintenance lock remains. Confirm again after maintenance.');
+      if(!integrityCurrent(b)||state.tab?.id!==tabId||b.tabId!==tabId||!$('legacyImportConfirmed').checked||!legacyPrepared)
+        throw Error('Workspace or confirmation changed. Review again.');
+      await ChatArchiveManualStore.bind(requestId,b.dir);
+      const j=await archiveCommand('manual','submit',{options:{requestId,accountId:b.account,display:scope.display,identity:scope.archiveIdentity||null,
+        tabId,mode:'migration',destination:'vault',items:[],projects:plan.projects,confirmLegacy:true,migrationPlan:plan}});
+      resetLegacyPlan();legacyProgressId=j.id;showManual(j);
+    }catch(e){legacyPrepared=false;$('legacyImportConfirmed').checked=false;$('migrationPrepareStatus').textContent=e.message;fail(e);markBusy(false);}
+    finally{manualSubmitting=false;refreshLegacyButtons();refreshManual().catch(()=>{});}
+  });
+  $('migrationStop')?.addEventListener('click',()=>{if(migrationJob()?.active)$('cancel').click();});
+  $('migrationRetry')?.addEventListener('click',()=>{if(migrationJob()?.active)$('retryManual').click();});
+  $('migrationRestore')?.addEventListener('click',()=>$('restoreMigrationMonitoring').click());
+  $('migrationDone')?.addEventListener('click',()=>{legacyProgressId=null;route('export');});

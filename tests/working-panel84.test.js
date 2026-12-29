@@ -94,12 +94,11 @@ for(const provider of ['chatgpt','claude']){
  };
  await trigger('collectionConfig');await trigger('initialize');
  assert.equal(requests.at(-1).action,'initialize');
- await click('open');await click('previewRebuild');await click('rebuild');await click('rebuild',false);await click('defer',false);
- await click('reconcile');await click('preserve');await click('resetPass');await click('reconcile');await click('preserve');await click('rebuild');
- assert.equal(requests.at(-1).cursor,0);
- for(const o of requests.slice(-3)){assert.equal(o.folder,'cae-v2-source');assert.equal(o.token,'preview');assert.equal(o.cursor,0);}
- assert.equal(pickers.filter(x=>x==='cae-v2-source').length,1);
- c.epoch++;update();assert(nodes.find(e=>e.dataset.workingVault==='resetPass').disabled);
+ await click('open');
+ for(const retired of ['previewRebuild','rebuild','defer','reconcile','preserve','resetPass','saveConfiguration'])
+  assert(!nodes.some(e=>e.dataset.workingVault===retired),'retired control '+retired);
+ assert(!pickers.includes('cae-v2-source'));
+ c.epoch++;update();
  assert.equal(nodes.filter(e=>e.tag==='details'&&!e.dataset.configSection).length,0);
  assert.equal(nodes.filter(e=>e.dataset.configSection).length,1);
  for(const action of ['initialize','open','reconnect','accessProbe','forget']){
@@ -159,6 +158,6 @@ for(const provider of ['chatgpt','claude']){
  c.accountId='other';c.epoch++;update();answer('granted');await new Promise(r=>setImmediate(r));
  assert.equal(requests.length,beforeSwitch);
  assert(!update.ready());
- console.log('PASS simulated preview, failed rebuild, reset, preserve, epoch change',provider);
+ console.log('PASS retired controls absent, identity and epoch changes',provider);
 }
 })().catch(e=>{console.error(e);process.exitCode=1;});

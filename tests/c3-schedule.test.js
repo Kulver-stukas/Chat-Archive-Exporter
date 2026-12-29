@@ -5,7 +5,7 @@ require('../contracts/provider');require('../lib/resource-catalog');require('../
 const {fixture,store}=require('./c1-queue-fixture');
 global.ChatArchiveProviders.get=id=>({id});
 require('../providers/chatgpt/job-profile');require('../providers/claude/job-profile');
-require('../lib/catalog-jobs');require('../lib/archive-jobs');
+require('../lib/working-catalog');require('../lib/working-host');
 const profiles=global.CAEProviderJobProfiles;
 (async()=>{
  for(const provider of ['chatgpt','claude']){
@@ -59,7 +59,7 @@ const profiles=global.CAEProviderJobProfiles;
   let service,host;
   const build=()=>{
    service=global.CAEWorkingCatalogFactory.create({now:()=>time});
-   host=global.CAEArchiveJobs.create({workingCatalog:service,registry,background,library:{inspect:()=>assert.fail('unexpected v2 library')},catalog:{supports:()=>true,inspect:()=>assert.fail('unexpected v2 catalog')}});
+   host=global.CAEArchiveJobs.create({manual:{selectWorkingQueues(){},ALARM:"manual"},workingCatalog:service,registry,background,library:{inspect:()=>assert.fail('unexpected v2 library')},catalog:{supports:()=>true,inspect:()=>assert.fail('unexpected v2 catalog')}});
   };
   build();
   const apply=(enabled,originals=false,opts={})=>host.command('monitoring','apply',{...o,desired:{chat:{enabled:false,sources:false},library:{enabled,originals}},...opts});

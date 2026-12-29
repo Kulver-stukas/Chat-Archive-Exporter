@@ -2,9 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const base=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(base,p),'utf8');
 const MF=require('../ui/migration-flow.js');
-const panel=read('panel.js'),start=panel.indexOf('  const MF=globalThis.CAEMigrationFlow;'),end=panel.indexOf('  let diagnosticsText=null;',start);
-assert(start>=0&&end>start,'migration controller region exists');
-const code=panel.slice(start,end);
+const code=read('tests/fixtures/u88-migration-controller.txt');
+assert(!read('panel.js').includes('CAEMigrationFlow'));
 const exercise=async function exercise(MF,code,read){
   const account='609edac4-example-workspace',dir={name:'AI_Vault'};
   const sample=()=>{
@@ -120,11 +119,8 @@ const exercise=async function exercise(MF,code,read){
     const html=read(name);
     const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
     assert.equal(new Set(ids).size,ids.length,name+' duplicate ID');
-    assert.match(html,/<section id="migrationWizard"[^>]*data-view="migration"/);
-    assert.match(html,/<button id="reviewLegacyImport" class="primary wide"/);
-    assert.match(html,/<button id="startLegacyImport" class="primary wide" disabled/);
-    assert(html.includes('ui/migration-flow.js'));
+    assert.doesNotMatch(html,/migrationWizard|reviewLegacyImport|startLegacyImport|migration-flow\.js/);
   }
-  return 'PASS: guided migration controller: review, pause, retained findings, claims, reconfirmation, scope, progress, completion, popup route and DOM';
+  return 'PASS: historical migration fixture and absence from current DOM: review, pause, retained findings, claims, reconfirmation, scope, progress, completion, popup route and DOM';
 };
 exercise(MF,code,read).then(console.log).catch(e=>{console.error(e);process.exitCode=1;});

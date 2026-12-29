@@ -1,0 +1,85 @@
+"""Single policy for the test and Store distributions."""
+RETIRED = frozenset("""
+lib/archive-jobs.js
+lib/catalog-jobs.js
+lib/dialogue-storage.js
+lib/journal-maintenance.js
+lib/legacy-background-inventory.js
+lib/legacy-library-scan.js
+lib/legacy-retirement-review.js
+lib/library-jobs.js
+lib/library-store.js
+lib/library-vault.js
+lib/sync-spool.js
+lib/sync.js
+lib/trash-index.js
+lib/trash-jobs.js
+lib/vault-import-v1.js
+lib/vault-integrity.js
+lib/vault-maintenance.js
+lib/vault-onboarding.js
+lib/vault-transfer.js
+lib/vault-v2-dialogue.js
+lib/vault.js
+lib/workspace-snapshot.js
+providers/chatgpt/legacy-v1.js
+ui/migration-flow.js
+""".split())
+
+def distribution(root, files):
+    return [p for p in files if p.relative_to(root).as_posix() not in RETIRED]
+
+# Source retains historical regression paths for direct Node fixtures.
+# Only these reviewed files may contain conditional sections.
+SECTIONS = {'offscreen.js': 2, 'lib/manual-jobs.js': 16, 'lib/working-vault.js': 5}
+
+def runtime_bytes(path, data):
+    if path not in SECTIONS:
+        return data
+    keep, inside, count = [], False, 0
+    for row in data.splitlines(keepends=True):
+        if row.strip() == b'// @historical-begin':
+            if inside:
+                raise ValueError('Nested historical section ' + path)
+            inside = True
+        elif row.strip() == b'// @historical-end':
+            if not inside:
+                raise ValueError('Unmatched historical section ' + path)
+            inside = False
+            count += 1
+        elif not inside:
+            keep.append(row)
+    if inside or count != SECTIONS[path]:
+        raise ValueError('Unexpected historical sections ' + path)
+    return b''.join(keep)
+
+# Check the expanded artifacts, independently of directory discovery.
+def audit(files):
+    def need(value, detail):
+        if not value:
+            raise ValueError('Retirement check: ' + detail)
+
+    need(not RETIRED.intersection(files), 'retired module present')
+    code = {p: data.decode() for p, data in files.items() if p.endswith(('.js','.html'))}
+    worker = code['worker.js']
+    checks = {
+        'R01': all(page in code for page in ('popup.html','panel.html','options.html')),
+        'R02': 'CAE_WORKING_VAULT' in worker and 'lib/working-access.js' in worker,
+        'R03': 'vault-v2' not in code['lib/vault-v3-runtime.js'] and
+               all(k not in code['lib/manual-jobs.js'] for k in ['.openStore(', 'stepMigration(', 'CAEDialogueStorage','acquireVaultGuard(']),
+        'R04': 'lib/working-monitor.js' in worker and 'lib/workspace-snapshot.js' not in worker,
+        'R05': 'lib/sync.js' not in worker and 'restoreWorkspaceDirectory' not in code['offscreen.js'],
+        'R06': 'lib/working-catalog.js' in worker and 'lib/library-jobs.js' not in worker,
+        'R07': 'liveConfig' in code['lib/working-vault.js'] and 'captureConfig(' not in code['lib/working-vault.js'],
+        'R08': 'trashChange' in code['lib/working-vault.js'] and 'CAE_TRASH_SUBMIT' not in worker,
+        'R09': all('migrationWizard' not in t and 'vaultOnboardingNotice' not in t for k,t in code.items() if k.endswith('.html')),
+        'R10': 'readWorkspaceIndex' not in code['lib/working-vault.js'] and 'cae-v2-source' not in code['ui/tools-service.js'],
+        'R11': all('data-vault-generation="3"' in code[p] and 'lib/working-access.js' in code[p] for p in ('panel.html','options.html','popup.html')),
+        'R12': 'lib/working-host.js' in worker and not any(x in code['lib/working-host.js'] for x in ['CAE_TRASH_SUBMIT','CAE_SNAPSHOT_SUBMIT','CAE_VAULT_READY','CAE_LIBRARY_JOB_ARCHIVE'])
+    }
+    for key, ok in checks.items():
+        need(ok, key)
+    need(not any('@historical-' in s for s in code.values()), 'historical section')
+    for path in RETIRED:
+        need(not any(path in text for text in [worker]+[s for k,s in code.items() if k.endswith('.html')]),path)
+    print('PASS R01-R12 static distribution checks (not field acceptance)')

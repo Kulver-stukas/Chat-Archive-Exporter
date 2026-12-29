@@ -30,7 +30,7 @@ function record(provider,cid){
  return C.encode(N.observeSelected(raw,chat,cid,user+'_'+org,'archive'));
 }
 require('../contracts/background');require('../lib/vault-access');require('../lib/background-monitor');
-require('../lib/background-activity');require('../lib/background-services');require('../lib/workspace-snapshot');
+require('../lib/background-activity');require('../lib/background-services');require('../lib/working-monitor');
 require('../lib/archive-jobs');
 const host=require('../lib/background-host');
 let now=Date.now();Date.now=()=>now;

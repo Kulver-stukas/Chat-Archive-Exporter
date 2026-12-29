@@ -8,6 +8,8 @@ args = p.parse_args()
 files = [f for f in root.iterdir() if f.is_file() and (f.suffix in {'.js', '.html', '.css'} or f.name in {'manifest.json', 'LICENSE', 'PRIVACY.md'})]
 for directory in ('lib', 'ui', 'icons', 'contracts', 'providers'):
     files.extend(f for f in (root / directory).rglob('*') if f.is_file() and f.suffix in {'.js', '.css', '.html', '.png', '.svg'})
+from retirement import distribution, runtime_bytes
+files = distribution(root, files)
 names = {f.relative_to(root).as_posix() for f in files}
 m = json.loads((root / 'manifest.json').read_text())
 assert m['manifest_version'] == 3 and len(m['description']) <= 132
@@ -29,7 +31,8 @@ with zipfile.ZipFile(args.output, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as
             m['description']='Local ChatGPT and Claude chat export and archive management.'
             z.writestr('manifest.json',json.dumps(m,indent=2,ensure_ascii=False)+'\n')
         else:
-            z.write(f, f.relative_to(root).as_posix())
+            rel=f.relative_to(root).as_posix()
+            z.writestr(rel,runtime_bytes(rel,f.read_bytes()))
 with zipfile.ZipFile(args.output) as z:
     assert z.testzip() is None
     assert 'manifest.json' in z.namelist() and not any(n.startswith(('tests/', 'chat-archive-exporter/')) for n in z.namelist())

@@ -26,8 +26,8 @@ with sync_playwright() as p:
    }''')
   # Retained snapshot retry controls belong to the earlier layout.
   page.evaluate("document.body.dataset.vaultGeneration='2'")
-  for f in scripts:
-   if f!='panel.js':page.add_script_tag(content=(root/f).read_text())
+  for f in scripts+['lib/vault-onboarding.js','lib/trash-index.js','lib/library-store.js']:
+   if f!='panel.js':page.add_script_tag(content=(root/('lib/vault.js' if f=='lib/working-access.js' else f)).read_text())
   page.evaluate('''()=>{
     if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-4ccc-8ddd-"+String(Math.random()).slice(2,14);
     window.showDirectoryPicker=()=>{throw Error('Unexpected picker')};

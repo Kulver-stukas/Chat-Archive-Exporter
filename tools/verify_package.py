@@ -1,7 +1,9 @@
 """Verify actual CI ZIPs; optionally start each as an unpacked MV3 extension."""
 import argparse
+from retirement import runtime_bytes, audit
 import json
 import os
+import subprocess
 import re
 import tempfile
 import zipfile
@@ -26,9 +28,10 @@ def verify(archive, prefix, label=None):
             assert rel and rel not in files and (ROOT / rel).is_file(), name
             data = z.read(name)
             if rel == "manifest.json": files[rel]=data; continue
-            assert data == (ROOT / rel).read_bytes(), ('Byte mismatch', name)
+            assert data == runtime_bytes(rel,(ROOT / rel).read_bytes()), ('Byte mismatch', name)
             files[rel] = data
         assert len(files) == len({name.casefold() for name in files}), 'Case collision'
+        audit(files)
         manifest = json.loads(files['manifest.json'])
         expected=json.loads((ROOT / 'manifest.json').read_text())
         sites=expected.pop('optional_host_permissions')
@@ -126,7 +129,7 @@ def service_journal_smoke(worker):
     # real Workspace binding/Writer admission is a separate QA-0023 gate.
     result = worker.evaluate("""async () => {
       const J=globalThis.CAEServiceJournal;
-      if(!J||!globalThis.CAEJournalMaintenance)throw Error('Service journal modules unavailable');
+      if(!J||globalThis.CAEJournalMaintenance)throw Error('Service journal modules unavailable');
       const opfs=await navigator.storage.getDirectory(), folder='cae-ci-journal-'+crypto.randomUUID();
       const dir=await opfs.getDirectoryHandle(folder,{create:true});
       const providers=[];
@@ -173,7 +176,7 @@ def smoke(archive, prefix, manifest):
                     name: chrome.runtime.getManifest().version_name,
                     ready: !!(globalThis.ChatArchiveProviders && globalThis.CAEBackgroundHost &&
                         globalThis.CAEArchiveJobHost && globalThis.CAEArchiveJobDiagnostics &&
-                        globalThis.CAEArchiveStoragePort && globalThis.CAEDialogueStorage && chrome.runtime.onMessage.hasListeners())})''')
+                        globalThis.CAEArchiveStoragePort && globalThis.CAEVaultV3Runtime && !globalThis.CAEDialogueStorage && chrome.runtime.onMessage.hasListeners())})''')
                 assert result == {'version': manifest['version'], 'name': manifest['version_name'], 'ready': True}, result
                 page = context.new_page()
                 errors = []
@@ -301,11 +304,15 @@ def smoke(archive, prefix, manifest):
                 print('PASS interrupted OPFS write and IndexedDB handle recovery', flush=True)
                 held = (ROOT / 'tests/c3-startup-browser.js').read_text(encoding='utf-8')
                 assert worker.evaluate(held + '()') == 'retained'
-                print('PASS U-88 MV3 queued legacy alarms suppressed, old IndexedDB jobs and OPFS handles retained', flush=True)
+                print('PASS V-88 MV3 queued legacy alarms suppressed, old IndexedDB jobs and OPFS handles retained', flush=True)
                 writer_receipt_smoke(worker)
                 service_journal_smoke(worker)
-                scenario = (ROOT / 'tests/dialogue-storage-browser.js').read_text(encoding='utf-8')
-                providers = worker.evaluate(scenario + '()')
+                scenario = (ROOT / 'tests/working-dialogue-browser.js').read_text(encoding='utf-8')
+                records=json.loads(subprocess.check_output(['node','-e', '''
+                  const f=require('./tests/fsa-v3-fixture').fixtures;
+                  console.log(JSON.stringify(['chatgpt','claude'].map(p=>f.captureArchive(p,{browserScope:true}))));
+                '''],cwd=ROOT))
+                providers = worker.evaluate(scenario,records)
                 assert providers == ['chatgpt', 'claude'], providers
                 print('PASS guarded dialogue publication and replay in MV3 (IndexedDB and OPFS)', flush=True)
             finally:

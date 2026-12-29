@@ -1,0 +1,70 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/background-services.js": {
+      "u88": "ad91bc544255398a52689e46dff3f30585582fb075b26098995179227a5414b4",
+      "candidate": "bd52d30c970e9c7c6a8201c57d15061ae78dfbef51a8ef2d47bea5274abbf8ff"
+    },
+    "lib/manual-jobs.js": {
+      "u88": "73c14c3fa02ebf95e376e0258ab07e3dbe3b35c2216995f3edc8dbf4bee7778e",
+      "candidate": "3c5317e1681635ee9fa8b9c05246560e447fcd3430818173b6481749a6d3eec0"
+    },
+    "lib/vault-v3-runtime.js": {
+      "u88": "4b9e2f28be033f6e9bcbb77c993a36da558768953924acda5388735f239d8577",
+      "candidate": "fff1f4490984b31c043612318979c05f422ad9c804645b8bebc750d358d548c8"
+    },
+    "lib/working-access.js": {
+      "u88": null,
+      "candidate": "e38c61960ee7b7c520a4eccc96117a6b4fcb156c979d19e04a8bc26e3c3e6f98"
+    },
+    "lib/working-catalog.js": {
+      "u88": null,
+      "candidate": "58d454f16267afcd8eff4f96f170285a2dc915e316ddef3363d687c408ffb098"
+    },
+    "lib/working-host.js": {
+      "u88": null,
+      "candidate": "ddb3ed345c4c7b5b7c092a178405a824a8175c891d3b174fff474e04b7a6461c"
+    },
+    "lib/working-monitor.js": {
+      "u88": null,
+      "candidate": "9d24cf26f2692d4f90d5564ea7082542ea86f6d4cd72af7b78c4562579400935"
+    },
+    "lib/working-vault.js": {
+      "u88": "6b9be876264f18f5d441d9b8de77a77cea2c1d0f4343c53e34901b9152b718c9",
+      "candidate": "aa7ecc16b1747a89e96840c18670547c8df296b8d7f5261165208841d21bc36b"
+    },
+    "offscreen.html": {
+      "u88": "6186b2b6f55d4dcdff7c0043ff18c1a9c5da0b7d5db5764c19c8c80e305d40e5",
+      "candidate": "a6873cf949f62a729584c99eb826ea9a86d8ecf3f407288df8c92a13f0689eea"
+    },
+    "offscreen.js": {
+      "u88": "365716acfe9ea76271273c2de865fd9a6570ff5dc8379cf9d3da8f92d3c560b9",
+      "candidate": "739a1ed8d3a5cf3092f3047c0a34e72d25f7613bf9223b33790c9cb4f70c29d0"
+    },
+    "options.html": {
+      "u88": "fcca2e4ab874d0a9c5f0c8c013ce212e014e430f387d85bffde48aa711712ffc",
+      "candidate": "63aef02b490933b45599b62fe09bc28c410747841ad46b98986405f664add582"
+    },
+    "panel.html": {
+      "u88": "db8c851a790205f1eb16073d18189e3e407eb8d7dffd6631ae6e419576d485b4",
+      "candidate": "f569d75072587de3348e0f25b5b5a3c5251949dc5ca12c2bc0604e590e13987f"
+    },
+    "panel.js": {
+      "u88": "00f45638144084b0173e6b4ac728f2948ec52dddcda05b67b3f03767ec23dceb",
+      "candidate": "d1fa68dbf566e0dcf39d2bb5eed150a055b5250515fff405d7d6684d16af40ef"
+    },
+    "popup.html": {
+      "u88": "329d3b7797273d304590626cb30deca94012a0da1b4143d0ee36105325067b7f",
+      "candidate": "8044068334e991c6a42944c60cb9eda1dda218b90363a225a5c4976bfbd4e8aa"
+    },
+    "ui/tools-service.js": {
+      "u88": "2a785eaa1bc7872da33e691433fa60bbeaea159834e36a0134890f21c64edd44",
+      "candidate": "64ca7371cbf2b92ab490aa0d2b3a2697fe10cf817846bc985efd18a5e8203007"
+    },
+    "worker.js": {
+      "u88": "39be1d935fdb2d5dc17eeff75b697d35e0b32600502e786f070cafba3805c427",
+      "candidate": "b80458f46a824f3e220320d6352ebc93ff49cec3229936db7fc1c408073b033b"
+    }
+  }
+}

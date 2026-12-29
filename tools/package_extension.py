@@ -8,6 +8,8 @@ p.add_argument('--build-label')
 args=p.parse_args()
 files=[f for f in root.iterdir() if f.is_file() and (f.suffix in {'.js','.html','.css'} or f.name in {'manifest.json','PRIVACY.md','README.md','ARCHITECTURE_v0.2.0.md','RELEASE_NOTES_v0.2.0-rev1.md','TEST_REPORT_v0.2.0-rev1.md','RELEASE_NOTES_v0.2.0-rev2.md','TEST_REPORT_v0.2.0-rev2.md','UAT_v0.2.0-rev2.md','RELEASE_NOTES_v0.2.0-rev3.md','TEST_REPORT_v0.2.0-rev3.md','UAT_v0.2.0-rev3.md','RELEASE_NOTES_v0.2.0-rev3-hotfix.md','TEST_REPORT_v0.2.0-rev3-hotfix.md','UAT_v0.2.0-rev3-hotfix.md','RELEASE_NOTES_v0.2.0-rev3-hotfix2.md','TEST_REPORT_v0.2.0-rev3-hotfix2.md','UAT_v0.2.0-rev3-hotfix2.md','CHANGELOG.md','LICENSE','RELEASE_NOTES_v0.1.8-rev1.md','RELEASE_NOTES_v0.1.9-rev1.md','RELEASE_NOTES_v0.1.9-rev2.md','RELEASE_NOTES_v0.1.9-rev3.md','RELEASE_NOTES_v0.1.9-rev4.md','UAT_v0.1.9-rev1.md','TEST_REPORT_v0.1.9-rev1.md','TEST_REPORT_v0.1.9-rev2.md','TEST_REPORT_v0.1.9-rev3.md','TEST_REPORT_v0.1.9-rev4.md','RELEASE_NOTES_v0.1.9-rev5.md','TEST_REPORT_v0.1.9-rev5.md','TODO_v0.1.9.md','TODO_v0.2.md','RELEASE_NOTES_v0.2.0-rev4.md','TEST_REPORT_v0.2.0-rev4.md','UAT_v0.2.0-rev4.md','RELEASE_NOTES_v0.2.0-rev7.2.2.md'})]
 for folder in ('lib','ui','icons','contracts','providers'):files.extend(f for f in (root/folder).rglob('*') if f.is_file())
+from retirement import distribution, runtime_bytes
+files = distribution(root, files)
 names={str(f.relative_to(root)) for f in files};manifest=json.loads((root/'manifest.json').read_text())
 manifest['version_name']=build_version_name(manifest,args.build_label)
 for cs in manifest['content_scripts']:
@@ -25,5 +27,5 @@ with zipfile.ZipFile(args.output,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for f in sorted(files):
   name='chat-archive-exporter/'+str(f.relative_to(root))
   if f==root/'manifest.json':z.writestr(name,json.dumps(manifest,indent=2,ensure_ascii=False)+'\n')
-  else:z.write(f,name)
+  else:z.writestr(name,runtime_bytes(f.relative_to(root).as_posix(),f.read_bytes()))
 print(f'{args.output.name}: {len(files)} files, {args.output.stat().st_size} bytes')

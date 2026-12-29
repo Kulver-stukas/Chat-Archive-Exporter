@@ -407,47 +407,6 @@
      if(action==='savedConfig')placement={localOnly:true};
      if(action==='savedConfig'&&!await ask('Download the last verified partial configuration from '+dir.name+'? It can contain private instructions.'))return;
      if(action==='liveConfig'&&!await ask('Read current settings and project instructions from this provider and save a partial snapshot to '+dir.name+'?')){report('Cancelled.');return;}
-     if(action==='previewRebuild'){
-      binding.preview=null;
-      binding.source=await root.showDirectoryPicker({mode:'read',id:'cae-v2-source'});
-      file=await keep(binding.source);
-     }
-     if(['policyCompare','policyExport','resetPass'].includes(action)){
-      if(!binding.preview)throw Error('Preview the v2 index first.');
-      placement={token:binding.preview.token};
-      if(action==='resetPass'&&!await ask('Forget local progress? Keep all files in both Vaults.')){line.textContent='Cancelled. No files or progress changed.';return;}
-      if(action==='policyCompare'){
-       const [picked]=await root.showOpenFilePicker({multiple:false});
-       const input=await picked.getFile();
-       if(input.size>1024*1024)throw Error('Preview too large.');
-       placement.document=JSON.parse(await input.text());
-      }
-      file=await keep(binding.source);
-     }
-     if(['defer','reconcile','preserve'].includes(action)){
-      const p=binding.preview;
-      if(!p||!p.eligible||(action==='defer'&&p.needsRefresh))throw Error('Preview the v2 index first.');
-      const cursor=action==='defer'?p.cursor:(p[action]||0);
-      if(cursor>=p.eligible)throw Error('Pass finished. Preview again to restart.');
-      if(action==='defer'&&!await ask('Defer index item '+(cursor+1)+'? This will not capture or delete it. Use reconciliation to find gaps.'))return;
-      placement={token:p.token,cursor};
-      if(action==='preserve'){
-       const output=await ask('Copy verified missing v2 Markdown to Legacy Archive? The source stays unchanged.',
-        ()=>binding.output||root.showDirectoryPicker({mode:'readwrite',id:'cae-legacy-archive'}));
-       if(!output)return;
-       binding.output=output;
-       placement.output=await keep(binding.output);
-      }
-      file=await keep(binding.source);
-     }
-     if(action==='rebuild'){
-      const p=binding.preview;
-      if(!p||p.needsRefresh||p.cursor>=p.eligible)throw Error('Preview an eligible v2 index first.');
-      if(!await ask('Read up to 3 indexed conversations from the provider, including past history, into '+dir.name+'? Existing v3 entries will be skipped. No activation or file downloads.'))return;
-      file=await keep(binding.source);
-      placement={token:p.token,cursor:p.cursor};
-     }
-     if(action==='saveConfiguration'&&!await ask('Save a partial copy of indexed configuration, including personal and project instructions, to this test v3?'))return;
      if(['collection','collectionConfig'].includes(action)){
       const pick=()=>binding.collection||root.showDirectoryPicker({mode:'readwrite',id:'cae-collection'});
       destination=action==='collectionConfig'?await ask('Include private instructions in '+(binding.collection?.name||'the chosen collection')+'? Existing copies remain.',pick):await pick();
@@ -566,16 +525,6 @@
       report(downloadStatus(receipt,'Verified partial configuration · '+r.sections.length+' sections'));return;
      }
      if(action==='uploads')resetFiles();
-     if(action==='policyExport'){
-      const a=document.createElement('a');
-      a.href=URL.createObjectURL(new Blob([JSON.stringify(r.document,null,2)],{type:'application/json'}));
-      a.download='cae-policy-preview.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-      delete r.document;
-     }
-     if(action==='resetPass'){binding.preview={...binding.preview,cursor:0,preserve:0,reconcile:0,needsRefresh:false};binding.output=null;}
-     if(action==='previewRebuild'){binding.preview=r;binding.output=null;}
-     if(['reconcile','preserve'].includes(action))binding.preview[action]=r.cursor;
-     if(['rebuild','defer'].includes(action))binding.preview.cursor=r.cursor;
      let reminder='';
      if(fresh){
       reset();
@@ -608,8 +557,8 @@
      const {items,resources,chatId,rootId,token,policyDigest,...info}=r;
      line.textContent=dir.name+(destination?' → '+destination.name:'')+' · '+JSON.stringify(info)+reminder+
       (items?' · '+items.length+' messages, '+resources.length+' available representations.':'');
-    }catch(e){if(action==='rebuild'&&binding?.preview)binding.preview.needsRefresh=true;
-     line.textContent=e.name==='AbortError'?'Cancelled.':e.message+(action==='rebuild'?' Preview again before continuing.':'');}
+    }catch(e){
+     line.textContent=e.name==='AbortError'?'Cancelled.':e.message;}
     finally{
      // Never let a stale confirmation dispatch another command from finally.
      // A real tab change is restored by the next verified UI sync.
@@ -655,18 +604,9 @@
   for(const [format,title] of [['md','Obsidian Markdown'],['html','Offline HTML']]){
    control('readable',title,'Render the inspected revision to a separate folder. Existing edits require review.',format);
   }
-  control('saveConfiguration','Copy indexed v2 configuration to v3','Copy verified saved settings, including private instructions. Unchanged content keeps its revision.');
   control('configHistory','Configuration history','Verify up to ten recent v3 configuration revisions and show their save times.');
   control('collectionConfig','Build collection with configuration','Include the latest saved v3 configuration in offline HTML and Markdown. Earlier files remain.');
   control('collection','Build collection','Choose a separate folder for main.html, Markdown, HTML and verified attachments of current saved paths. Older outputs remain.');
-  control('previewRebuild','Preview v2 rebuild','Select a separate read-only v2 source. Only indexed chats within current local restrictions are eligible.');
-  control('rebuild','Rebuild next batch','Capture up to three selected paths. Repeat preview after interruption. Existing entries stay unchanged.');
-  control('policyExport','Export restriction preview','Local JSON includes chat IDs. Keep private. No monitoring credentials or activation.');
-  control('policyCompare','Compare restriction preview','Compare inclusion changes for this workspace and root. Never applies the file.');
-  control('resetPass','Reset rebuild progress','Forget this local cursor only. No files removed. Normal saves stay on v2.');
-  control('defer','Defer next indexed chat','After an error, preview again to locate the first unfinished item. Defer only that item.');
-  control('reconcile','Reconcile next batch','Check three eligible indexed v2 files and current v3 records. Matching timestamps do not certify identical contents.');
-  control('preserve','Copy missing to Legacy Archive','Separate pass. Choose a separate folder to keep verified missing Markdown copies. Edited files, Trash and attachments stay in v2.');
   control('replicaReview','Check current chat receipts','Read-only check of receipt copies and payload hashes. Never selects a winning replica.');
   control('reviewClaim','Check v3 writer claims','Inspect without modifying files.');
   control('clearClaim','Remove reviewed empty claim','Only for one interrupted writer from this installation. Confirm all writers stopped.');
@@ -677,10 +617,6 @@
   // One workspace binding across all sections. No picker or permission
   // request may run on startup, tab activation, focus or page restoration.
   let attempted=null,generation=0,pending=false,timer;
-  if(document.body.dataset.vaultGeneration==='3'){
-   const retired=new Set(['saveConfiguration','previewRebuild','rebuild','resetPass','defer','reconcile','preserve']);
-   for(const b of buttons)if(retired.has(b.dataset.workingVault))b.remove();
-  }
   const {sameDir}=access;
   const banner=document.createElement('div'),label=document.createElement('span'),restore=document.createElement('button');
   banner.className='connection-row';banner.hidden=true;
