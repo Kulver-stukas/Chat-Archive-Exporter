@@ -10,6 +10,10 @@
 
 Approved design direction, 23 December 2026. Target .82–.85, issues #26, #29, #40, #43, #51, #55, #60–63. [Evidence](../research/RES-0022/results-A-D.md). Requirements below describe future behavior. Names are conceptual. No change to current wire schema, release permissions or storage authority.
 
+## Manual download integration · D22 · 29 December 2026
+
+The [manual export contract](manual-export.md) applies these rules to proposed #83 and #84. Only a verified occurrence with matching version evidence qualifies for network-free current reuse. A dated observation remains dated even when its bytes match a current blob. Reject ambiguous aliases. A handoff needs independent archival authority and durable byte ownership. Publishing a supplement never converts a partial manual selection into full dialogue coverage. Negative observations are scoped retry hints. They confer no deletion, replacement or exclusion authority.
+
 ## Identity and evidence
 
 | Record | Required distinction |

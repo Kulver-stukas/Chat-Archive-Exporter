@@ -6,6 +6,8 @@
 
 Development branch `dev/v0.2.2-rev9-capability-contract`. Frozen .88 at 79b98a6. See [history](HISTORY.md) for A, B and earlier C.1 builds.
 
+**Current decision.** W-88 remains under QA-0070. The [manual queue probe](EVIDENCE.md#manual88) found a separate admission defect. Prioritize #82 after safety findings. [The plan](../../specifications/manual-export.md) keeps offline reuse, authorized background publication and the conditional transport experiment distinct. No change to the tested build.
+
 K-88 at bb83171 passed 16/24 QA-0062 checks. Claude K10 lost two expected original placements after restart. [Results](EVIDENCE.md) distinguish the observed symptom from a possible cause. C.1 acceptance remains open.
 
 L-88 at a499271 with status integration at 4a211cd uses the same v3 root, revision checks and eligible upload publication for ordinary saves and chat monitoring. The folder alone does not activate monitoring. Old chat subscriptions pause. No v2 folder is needed for these chat operations. Library still requires its own folder. Project Sources scheduling is deferred. See [D10](DECISIONS.md).
@@ -39,7 +41,8 @@ P-88 moves scheduled catalog observations and explicitly enabled original acquis
 | Role | Current work | Evidence needed |
 |---|---|---|
 | Developer | #53 #52 #81 #78 | Investigate remaining restart defects and real unattended writes before retirement. |
-| QA · now | [QA-0065](QA-0065.md) · O-88 | O08 source-only and O10 first. Limit Claude to one PDF unless an original is exposed. Keep Edge and Claude regressions separate. |
+| QA · now | [QA-0070](QA-0070.md) · W-88 | Keep both packaged builds fixed. Check first Apply, widget scope and before/after retention. No live bulk replay. |
+| Manual export | [D22](DECISIONS.md#d22) · #82 first | Use the installed controller reproduction. Prove independent admission, scoped Stop, restart and delivery before adding #83 and #84. |
 | QA · background | [S1–S6](a3/access.md) in C.2 | Native access, real idle and alarm wake, queue and marker after retry. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
 | Auditor | [Dependency checks](retirement.csv), [operation map](a2/operation-paths.csv) and [checks](EVIDENCE.md) | Test the surviving caller and replacement invariant before deleting any dependency. Check the shipped package and old-profile startup. |
@@ -50,7 +53,7 @@ P-88 moves scheduled catalog observations and explicitly enabled original acquis
 - #53. Observe the integrated scheduler after the actual retry deadline without intervening. Do not bypass the writer lock. Check queue and stored marker again before any Pause or Resume.
 
 - #48. The release list requires popup.js. The popup actually loads panel.js. The compatibility mapping still includes a quick message. Verify both consumers before removal.
-- #81. Enabled monitoring, a worker grant and a scheduled alarm do not prove holder retention or successful disk publication. M-88 confirmed Claude direct links. Repeat the Edge idle test under each available grant mode on O-88.
+- #81. Enabled monitoring, a worker grant and a scheduled alarm do not prove holder retention or successful disk publication. M-88 confirmed Claude direct links. Use the conditional W-88 access check when the corresponding browser grant is available.
 - #53. Legacy and tracked-only profiles require review after upgrade. Verify full discovery, revision confirmation, cooldown and isolation before C2 retirement.
 - #54 and #78. New source and Skill identity evidence detects changes on controlled inputs. K-88 verifies selected user uploads in the cases listed in Evidence. Alias provenance, offline replay and complete restart recovery still need proof. A settled partial transfer still has pending items.
 - #26 and #47. Writer admission, stale claims, receipt reconciliation, cold recovery and conflicting replicas remain required even when the legacy layout is removed.

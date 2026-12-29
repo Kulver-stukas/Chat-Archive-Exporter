@@ -2,6 +2,25 @@
 
 [Current work](STATUS.md) · [Inventory](INVENTORY.md) · [Decisions](DECISIONS.md) · [QA-0058 field protocol](QA-0058.md)
 
+<a id="manual88"></a>
+
+## Manual queue · 29 December 2026 · #82
+
+Reported .88 snapshot, build suffix unknown. Attachment 47 of 315 was current, 46 processed, 14 prepared and 32 failed. This does not establish a hang, 32 consecutive failures, rate limiting or a common cause. No authenticated replay. Collect only counts by outcome, time since checkpoint, retry phase and scoped wait reason in a future controlled run.
+
+**Synthetic controller check on W-88 at 7859622.** Load the packaged lib/manual-jobs.js into the [manual fixture](../../../tests/manual-fixtures.js) and select working queues. Submit one synthetic download, set its saved status, reload the fixture and controller, select working queues again and submit a different conversation with a fresh request ID in the same workspace. Use a fresh store per row. For the retained control remove the required capture contract. Verify the original status remains unchanged.
+
+| First record | Second request observed | Interpretation |
+|---|---|---|
+| error, storage_error, download_failed, delivery_uncertain | Rejected in all four cases | Shared admission includes nonterminal work even when automatic progression is blocked. |
+| queued | Rejected | Current admission serializes the entire workspace. |
+| completed, cancelled | Accepted in both cases | Terminal history does not obstruct admission. |
+| Earlier shape without capture contract | Accepted | Working-only filtering is effective in this control. |
+
+Eight fixture cases. These are seeded states and a simulated controller restart, not natural browser suspension, a provider test or QA-0070 results. The fixture exercises submit directly. Separate tests must cover worker dispatch and live UI. The [design](../../specifications/manual-export.md) specifies the changed expectations.
+
+**Static checks on the same package.** Manual attachment recovery reads the job entry and verifies its digest. It does not resolve the Working Vault index. Local catalog-only rejection can occur before transport. The normal download path already searches verified background tabs. The typed Current observation check belongs to a different phase. Chat selection already interleaves recent and maintenance items. Catalog continuation already keeps a token and cursor. External ChatGPT reads already use credential omission and redirect rejection. None of these observations proves live latency, unattended access or remote file availability.
+
 ## U-88 · startup qualification · 29 December 2026
 
 [C.3 startup](../../../tests/c3-startup.test.js) seeds six earlier or malformed rows for each provider, including a completed row with a handle. It races alarms with startup, forces a failed clear, checks scoped retention and proves an independent typed save completes after restart. [Queue recovery](../../../tests/c1-queue.test.js) exercises interrupted publication and receipt replay with the new filter. [Chat scheduling](../../../tests/c2-monitor.test.js) retains a previous subscription and a running snapshot without letting them block v3. [Packaged startup](../../../tests/c3-startup-browser.js) runs inside the disposable Chromium profile used by package verification. These checks do not establish persistent browser grants on a user's profile.

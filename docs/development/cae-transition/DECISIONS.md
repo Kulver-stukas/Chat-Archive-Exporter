@@ -252,3 +252,11 @@ W-88 omits old connection, inventory, configuration, snapshot, claims, journal, 
 For a joint enable, revalidate the reviewed catalog before the immediate chat capture can acquire its writer. Keep disables first, real contention visible, independent outcomes and root checks. This is ordered execution, not an atomic multi-service commit. No silent retry of an old approval. Recheck E03 in the field.
 
 R09 still needs paired evidence with a stable baseline. R11 still needs field verification of widget state and account switches. The install audit does not qualify all R01–R12 operations. Compare the working list with the independent saved inventory, verify interrupted operations, permissions, exclusions and replica protection. Keep the unavailable legacy workflows out of normal use. Readable Vault, the optional Rebuild Assistant and broad UX changes remain subsequent work.
+
+<a id="d22"></a>
+
+## D22 · 29 December 2026 · Manual queue and Vault-first planning
+
+The [incident and reproduction](EVIDENCE.md#manual88) establish a shared admission problem. They leave the reason for individual failures open. Preserve QA-0070 and its original evidence requirements. Prioritize #82 within C.3. Keep the retirement criteria of D04 and D21. The four increments of the [manual export contract](../../specifications/manual-export.md) are independent of decision numbers and release labels.
+
+Use working-host and both installed shells. Preserve durable boundaries, the legacy filter, provider cooldown and writer isolation. Adopt #83 with explicit offline selection, a reviewed network budget and evidence per occurrence. A granted folder alone cannot authorize #84. The existing chat scheduler already interleaves recent and older candidates. Extend it only where scale or recovery tests expose a gap. Add bounded catalog fairness under #53 and #78. Reject a heartbeat dependency, blanket tab-policy changes and broadcast signed locators. Keep #69 research conditional, with no changes to provider permissions, privacy behavior or distribution in this revision.
