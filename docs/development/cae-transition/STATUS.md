@@ -2,7 +2,7 @@
 
 **29 December 2026 · C.3 correction and D audit · X-88 · QA-0071** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
-[Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
+[Architecture and regression register](REGISTRY.csv) · [Change procedure](../../../AGENTS.md) · [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
 Development branch `dev/v0.2.2-rev9-capability-contract`. Frozen .88 at 79b98a6. See [history](HISTORY.md) for A, B and earlier C.1 builds.
 
@@ -59,3 +59,7 @@ P-88 moves scheduled catalog observations and explicitly enabled original acquis
 - #26 and #47. Writer admission, stale claims, receipt reconciliation, cold recovery and conflicting replicas remain required even when the legacy layout is removed.
 
 The inventory closes with owners and explicit acceptance conditions. The [milestone record](HISTORY.md) preserves earlier outcomes and remaining work. Update this page in place at each step.
+
+## Registry history
+
+29 December 2026 · #71 #80 #79 #82. Consolidated all 37 A.4 operations using A.2 routes, A.3 evidence, the B exit review and C decisions through D23. Baseline X-88 at 3ebb358. Review basis includes the 26 December Standalone Strategy in project Sources. QA-0071 is assigned. Its scenarios in the register are pending field evidence. This administrative change does not alter either package or require a replacement test build.
