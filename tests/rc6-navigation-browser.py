@@ -27,7 +27,7 @@ with sync_playwright() as p:
         for f in re.findall(r'<script src="([^"]+)"', (root/(surface+'.html')).read_text()):
             if f=='panel.js':continue
             pg.add_script_tag(content=(root/('lib/vault.js' if f=='lib/working-access.js' else f)).read_text())
-        for f in ['lib/vault-onboarding.js','lib/trash-index.js','lib/library-store.js']:
+        for f in ['lib/vault-onboarding.js','lib/trash-index.js','lib/library-store.js','ui/trash-controller.js','ui/snapshot-vault.js']:
             pg.add_script_tag(content=(root/f).read_text())
         pg.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text()+'''
           ChatArchiveVaultOnboarding={...ChatArchiveVaultOnboarding,inspect:async()=>({state:'v2',legacy_state:'absent'})};

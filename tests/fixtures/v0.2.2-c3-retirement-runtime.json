@@ -44,23 +44,27 @@
     },
     "options.html": {
       "u88": "fcca2e4ab874d0a9c5f0c8c013ce212e014e430f387d85bffde48aa711712ffc",
-      "candidate": "63aef02b490933b45599b62fe09bc28c410747841ad46b98986405f664add582"
+      "candidate": "683440798761871e9b82be5dc8abf476c6d748b7478bc5a65928dc71581f0eb7"
     },
     "panel.html": {
       "u88": "db8c851a790205f1eb16073d18189e3e407eb8d7dffd6631ae6e419576d485b4",
-      "candidate": "f569d75072587de3348e0f25b5b5a3c5251949dc5ca12c2bc0604e590e13987f"
+      "candidate": "1472f482b2bed0493296b15a1b22c1d6f02d2f8419b6c6e13393c3f5ed2208d2"
     },
     "panel.js": {
       "u88": "00f45638144084b0173e6b4ac728f2948ec52dddcda05b67b3f03767ec23dceb",
-      "candidate": "d1fa68dbf566e0dcf39d2bb5eed150a055b5250515fff405d7d6684d16af40ef"
+      "candidate": "fff39bdd2d9fbf2a1055c55e302304bb6064973a853e3822399b732925519b44"
     },
     "popup.html": {
       "u88": "329d3b7797273d304590626cb30deca94012a0da1b4143d0ee36105325067b7f",
-      "candidate": "8044068334e991c6a42944c60cb9eda1dda218b90363a225a5c4976bfbd4e8aa"
+      "candidate": "ad13858fd61ba167b5b784d844bbd45385058c89d94aee11ad790e874ef997b0"
     },
     "ui/tools-service.js": {
       "u88": "2a785eaa1bc7872da33e691433fa60bbeaea159834e36a0134890f21c64edd44",
       "candidate": "64ca7371cbf2b92ab490aa0d2b3a2697fe10cf817846bc985efd18a5e8203007"
+    },
+    "ui/working-jobs.js": {
+      "u88": null,
+      "candidate": "c1959f0d7cf129b2e5074654b625a2da25b36ccff0422425d620ac561d86a4af"
     },
     "worker.js": {
       "u88": "39be1d935fdb2d5dc17eeff75b697d35e0b32600502e786f070cafba3805c427",

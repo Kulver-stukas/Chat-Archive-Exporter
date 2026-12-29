@@ -21,6 +21,8 @@ lib/vault-onboarding.js
 lib/vault-transfer.js
 lib/vault-v2-dialogue.js
 lib/vault.js
+ui/snapshot-vault.js
+ui/trash-controller.js
 lib/workspace-snapshot.js
 providers/chatgpt/legacy-v1.js
 ui/migration-flow.js

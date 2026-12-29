@@ -30,7 +30,7 @@ with sync_playwright() as p:
    page.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text() if provider=='chatgpt' else claude)
    if provider=='claude':page.add_script_tag(content=patch)
    page.evaluate('(m)=>{chrome.runtime.getManifest=()=>m;if(!crypto.randomUUID)crypto.randomUUID=()=>"aaaaaaaa-bbbb-4ccc-8ddd-"+String(Math.random()).slice(2,14);}',manifest)
-   if not isolated: scripts.extend(['lib/vault-onboarding.js','lib/trash-index.js','lib/library-store.js'])
+   if not isolated: scripts.extend(['lib/vault-onboarding.js','lib/trash-index.js','lib/library-store.js','ui/trash-controller.js','ui/snapshot-vault.js'])
    for f in scripts:
     if f=='panel.js':continue
     if not isolated and f=='lib/working-access.js':f='lib/vault.js'
@@ -78,7 +78,7 @@ with sync_playwright() as p:
      window.legacyProbes=0;
      const oldHandle=async()=>{legacyProbes++;return {name:'Earlier',kind:'directory',queryPermission:async()=>'granted'};};
      if(provider==='chatgpt'){
-      ChatArchiveVault.restoreWorkspaceDirectory=ChatArchiveVault.restoreDirectory=oldHandle;
+      window.ChatArchiveVault={...ChatArchiveVault,restoreWorkspaceDirectory:oldHandle,restoreDirectory:oldHandle};
      }else{
       const original=CAEProviderStorageProfiles.claude;
       CAEProviderStorageProfiles.claude={...original,writer:()=>({...original.writer(),restoreWorkspaceDirectory:oldHandle,restoreDirectory:oldHandle})};

@@ -47,7 +47,7 @@ with sync_playwright() as p:
    page.set_content(re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>','',raw,flags=re.S))
    page.add_style_tag(content=(root/'styles.css').read_text())
    if provider=='claude':page.add_script_tag(content=claude)
-   for f in scripts+['lib/vault-onboarding.js','lib/trash-index.js','lib/library-store.js']:
+   for f in scripts+['lib/vault-onboarding.js','lib/trash-index.js','lib/library-store.js','ui/trash-controller.js','ui/snapshot-vault.js']:
     if f!='panel.js':page.add_script_tag(content=(root/('lib/vault.js' if f=='lib/working-access.js' else f)).read_text())
    if provider=='chatgpt':page.add_script_tag(content=(root/'tests/ui-fixtures.js').read_text())
    page.evaluate("m=>{chrome.runtime.getManifest=()=>m;if(!crypto.randomUUID)crypto.randomUUID=()=> 'aaaaaaaa-bbbb-4ccc-8ddd-'+String(Math.random()).slice(2,14);}",json.loads((root/'manifest.json').read_text()))

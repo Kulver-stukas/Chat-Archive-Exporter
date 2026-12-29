@@ -47,16 +47,16 @@ function startLegacyPanel() {
   function route(view,remember=true){
     if(!['export','activity','settings','tools','trash','configuration'].includes(view))return;
     if(SURFACE==='popup'&&view==='activity'){openPanel('monitor');return;}
-    if(SURFACE==='popup'&&['migration','configuration'].includes(view)){openPanel(view);return;}
+    if(SURFACE==='popup'&&view==='configuration'){openPanel(view);return;}
     // Service views are local; the popup exposes only their operational subset.
-    previousView=['tools','migration','trash','settings'].includes(uiView)?previousView:uiView;uiView=view;applyModeView(state.mode);
+    previousView=['tools','trash','settings'].includes(uiView)?previousView:uiView;uiView=view;applyModeView(state.mode);
     if(remember&&SURFACE==='panel'&&['activity','configuration'].includes(view))globalThis.CAEUINavigation?.remember('chatgpt',view).catch(()=>{});
     if(view==='settings')refreshLocalEditPolicy?.();
     if(view==='trash')readTrash(true).catch(fail);
-    if(view==='migration'||view==='configuration')document.querySelector('main')?.scrollTo(0,0);
+    if(view==='configuration')document.querySelector('main')?.scrollTo(0,0);
     if(view==='configuration'){if(configurationLive()&&state.directory)requestConfigurationReload();else configurationControls();}
 
-    if(view==='activity'||view==='tools'||view==='settings'||view==='migration'){
+    if(view==='activity'||view==='tools'||view==='settings'){
       refreshManual().catch(fail);refreshSync().catch(fail);refreshLibraryState(true).catch(fail);refreshSharedActivity(true).catch(()=>{});
     }
   }
@@ -141,7 +141,7 @@ function startLegacyPanel() {
   function applyPreferences(){
     document.documentElement.dataset.theme=prefs.theme;
     $('themeSelect').value=prefs.theme;$('autoClosePanel').checked=prefs.autoClosePanel;
-    $('widgetEnabled').checked=prefs.widgetEnabled;if(!pendingRestore()&&!monitor?.draft())$('libraryMonitorOnStart').checked=!migrationHeld()&&(monitor?.appliedStart()??prefs.monitorOnStart);
+    $('widgetEnabled').checked=prefs.widgetEnabled;if(!pendingRestore()&&!monitor?.draft())$('libraryMonitorOnStart').checked=(monitor?.appliedStart()??prefs.monitorOnStart);
     uiRefresh();
   }
   function exportCategoriesSelected(){return EXPORT_FIELDS.some(k=>exportPrefs[k]);}
@@ -1041,8 +1041,7 @@ function startLegacyPanel() {
       button.disabled=!providers.verified(state.scope)||state.currentContextPending;
       if(manualNeedsAccess&&providers.verified(state.scope)&&!state.currentContextPending)button.disabled=false;
       notifyPanelPermission(permission.state);report(permission.state,permission.errorName);
-      if(permission.state==='granted'&&account)
-      if(permission.state==='granted'&&state.sync?.enabled){
+      if(permission.state==='granted'&&account&&state.sync?.enabled){
         await retainGrantedVault(previous!=='granted').catch(error=>
           log('WARNING: Could not confirm Vault handle retention: '+error.message));
       }
@@ -1655,7 +1654,7 @@ function startLegacyPanel() {
     if(b.dir!==r.b.dir)await ChatArchiveVault.verifySameDirectory(r.b.dir,b.dir);
     maintenanceCheck(b);requireReviewedComparison(r);
     if(state.busy||manualSubmitting||manualJob?.active||onboardingBlocked()||maintenanceBusy)
-      throw Error('Finish the active export, migration or maintenance operation first.');
+      throw Error('Finish the active export or maintenance operation first.');
     const reg=await ChatArchiveVault.registeredWorkspace(b.dir,b.account);
     maintenanceCheck(b);requireReviewedComparison(r);
     if(!reg||reg.prefix!==r.report.workspace_prefix)throw Error('Workspace registration changed. Review provider inventory again.');
@@ -1688,7 +1687,7 @@ function startLegacyPanel() {
     try{
       const b=maintenanceBindingNow();
       if(state.busy||manualSubmitting||manualJob?.active||onboardingBlocked()||maintenanceBusy)
-        throw Error('Finish the current operation or migration first.');
+        throw Error('Finish the current operation first.');
       line.textContent='Reviewing provider inventory and saved chat index…';
       const before=Date.now();await ensureListLoaded(true);maintenanceCheck(b);
       inventoryIsFresh(b.account,before);
@@ -1963,7 +1962,7 @@ function startLegacyPanel() {
   });
   // Common Trash UI. The legacy shell supplies only its verified binding,
   // onboarding/maintenance gate and the existing chat/Library refresh hooks.
-  trashController=globalThis.CAEUITrashController.attach({provider:legacyDescriptor.id,legacyProvider:legacyDescriptor.id,writer:()=>ChatArchiveVault,profile:globalThis.ChatArchiveStorageProfile,surface:SURFACE,
+  if(!workingOnly)trashController=globalThis.CAEUITrashController.attach({provider:legacyDescriptor.id,legacyProvider:legacyDescriptor.id,writer:()=>ChatArchiveVault,profile:globalThis.ChatArchiveStorageProfile,surface:SURFACE,
     binding:()=>providers.verified(state.scope)&&!state.currentContextPending?{account:state.scope.accountId,context:contextGeneration,tabId:state.tab?.id,dir:state.directory,permission:state.vaultPermission}:null,
     canWrite:b=>integrityCurrent(b)&&state.vaultPermission==='granted'&&!onboardingBlocked()&&!maintenanceBusy,
     beforeMutation:async b=>maintenanceCheck(b),
