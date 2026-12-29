@@ -19,7 +19,7 @@ required.update(m['action']['default_icon'].values())
 for cs in m['content_scripts']:
     required.update(cs['js']); required.update(cs.get('css', []))
 for page in root.glob('*.html'):
-    required.update(re.findall(r'<script\s+src="([^"]+)"', page.read_text()))
+    required.update(re.findall(r'<script\s+src="([^"]+)"', runtime_bytes(page.name,page.read_bytes()).decode()))
 for call in re.findall(r'importScripts\((.*?)\)', (root/'worker.js').read_text(), re.S):
     required.update(re.findall(r"'([^']+\.js)'", call))
 assert required <= names, required - names

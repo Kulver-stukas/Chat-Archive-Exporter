@@ -6,6 +6,13 @@ import ast,json,os,re
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 claude=next(ast.literal_eval(n.value) for n in ast.parse((root/'tests/shared-archive-ui-browser.py').read_text()).body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='mock' for t in n.targets))
+# The isolated run uses exactly the test and Store runtime projection.
+import sys
+sys.path.insert(0,str(root/'tools'))
+from retirement import runtime_bytes
+def script(path,isolated):
+ data=(root/path).read_bytes()
+ return (runtime_bytes(path,data) if isolated else data).decode()
 manifest=json.loads((root/'manifest.json').read_text())
 version='v'+manifest['version_name']+' ('+manifest['version']+')'
 patch=r'''(()=>{let state={enabled:true,status:'idle',alarmArmed:true,enrollment:'tracked_and_new',queue:0,counts:{saved:4},events:[],scanIntervalMs:120000,settleMs:60000};const send=chrome.runtime.sendMessage;chrome.runtime.sendMessage=async m=>{if((m.type==='CAE_ARCHIVE_JOB'&&m.kind==='monitor'&&m.action==='inspect'))return {ok:true,result:state};if(m.type==='CAE_ARCHIVE_JOB'&&m.kind==='library')return {ok:true,result:{enabled:false,baseline_at:null,job:null,events:[]}};return send(m);};})();'''
@@ -18,7 +25,7 @@ with sync_playwright() as p:
    surface='panel' if isolated else variant
    width=370 if surface=='popup' else 320 if surface=='panel' else 620
    page=b.new_page(viewport={'width':width,'height':900},color_scheme='dark');page.set_default_timeout(8000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-   raw=(root/(surface+'.html')).read_text();scripts=re.findall(r'<script\s+src="([^"]+)"',raw)
+   raw=script(surface+'.html',isolated);scripts=re.findall(r'<script\s+src="([^"]+)"',raw)
    html=re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>','',raw,flags=re.S)
    if surface=="options":
     # Standalone Settings intentionally has no workspace; use the verified source tab.
@@ -35,7 +42,7 @@ with sync_playwright() as p:
     if f=='panel.js':continue
     if not isolated and f=='lib/working-access.js':f='lib/vault.js'
     if provider=='chatgpt' and f in ('lib/vault.js','lib/manual-store.js','lib/library-store.js'):continue
-    page.add_script_tag(content=(root/f).read_text())
+    page.add_script_tag(content=script(f,isolated))
    if provider=='claude':page.evaluate("""()=>{const original=CAEProviderStorageProfiles.claude,h={name:'Fixture Vault'};CAEProviderStorageProfiles.claude={...original,writer:()=>({restoreWorkspaceDirectory:async()=>h,restoreDirectory:async()=>h,permissionState:async()=>({state:'granted'})})};ChatArchiveVaultDiagnostics.appendFor=async()=>{};}""")
    else:page.evaluate("""()=>{ChatArchiveVaultDiagnostics.appendFor=async()=>{};__ui.sync={enabled:true,status:'idle',scope:'active',enrollment:'tracked_and_new',sources:false};CAEPortablePreferences={...CAEPortablePreferences,read:async()=>({}),write:async()=>{}};window.ChatArchiveVaultOnboarding={...window.ChatArchiveVaultOnboarding,inspect:async()=>({state:'v2',legacy_state:'absent'})};}""")
    page.evaluate('''()=>{
@@ -100,7 +107,7 @@ with sync_playwright() as p:
       throw Error('Unexpected service command');
      };
     }""",provider)
-   page.add_script_tag(content=(root/'panel.js').read_text())
+   page.add_script_tag(content=script('panel.js',isolated))
    try:page.wait_for_function("document.querySelector('#scope').textContent.includes('"+('Test workspace' if provider=='chatgpt' else 'Fixture User')+"')")
    except Exception as exc:raise AssertionError((provider,surface,page.locator('#scope').inner_text(),errors)) from exc
    if isolated:
@@ -111,12 +118,12 @@ with sync_playwright() as p:
     page.locator('#modeLibrary').click()
     service('catalogFiles')
     page.locator('[data-catalog-choice]').wait_for()
-    assert page.locator('#libraryArchive').is_hidden()
+    assert page.locator('#libraryArchive').count()==0
     page.locator('#modeConfiguration').click()
     service('viewConfig')
     page.locator('[data-config-section] summary').click()
     assert page.locator('[data-config-section] pre').inner_text()=='<b>Text</b>'
-    assert page.locator('#configurationReload').is_hidden()
+    assert page.locator('#configurationReload').count()==0
     page.locator('#openTools').click()
     page.get_by_role('button',name='Check retained manual jobs').click()
     page.wait_for_function("document.querySelector('[data-held]').textContent.startsWith('2 pending')")
@@ -126,13 +133,14 @@ with sync_playwright() as p:
     page.locator('[data-local-choice=move]').check()
     service('trashMove')
     page.locator('#vaultActionConfirm[open] [value=cancel]').click()
-    assert page.locator('#deleteTrashSelected').is_hidden()
+    assert page.locator('#deleteTrashSelected').count()==0
     assert page.evaluate("serviceCalls.join(',')==='catalogFiles,viewConfig,workspaceReview,workspaceReview'"),page.evaluate("serviceCalls")
+    assert page.locator('#pickFolder,#folderControls,#toolsJournal,#toolsMaintenance,#toolsReconciliation,#reviewWriterClaims,#libraryPickVault').count()==0
     assert not errors,errors
     page.evaluate("window.dispatchEvent(new Event('focus'))")
     page.wait_for_timeout(500)
     assert page.evaluate("legacyProbes===0"),'a v2 handle was queried during startup or focus'
-    assert page.locator('#headerReconnect').is_hidden()
+    assert page.locator('#headerReconnect').count()==0
     assert page.locator('[data-working-vault=previewRebuild]').count()==0
     page.close();print('PASS',provider,'v3-only Library, Configuration, Tools and local Trash cancellation',flush=True)
     continue

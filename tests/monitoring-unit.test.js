@@ -107,3 +107,37 @@ require('../lib/legacy-background-inventory');
   const task=c.queue.shift();assert.equal(task.kind,'projects');assert.equal(task.checkSources,check);
  }
 }
+
+// QA-0069 E03. Chat activation can start a capture before Apply returns.
+// A catalog policy check needs the same writer. No automatic approval retry.
+(async()=>{
+ for(const provider of ['chatgpt','claude']){
+  let row=null,busy=false;
+  const calls=[],current={state:'current'},actual={chat:{enabled:false},library:{enabled:true,catalogV3:true,originals:false,vaultRelation:current}};
+  const unit=monitoringApply({
+   read:async()=>row,write:async(o,v)=>{row=structuredClone(v);},validate:async()=>{},pin:async()=> 'test-root',
+   inspect:async()=>structuredClone(actual),
+   change:async(o,l,d)=>{
+    calls.push(l);
+    if(l==='library'&&d.enabled){
+     assert.equal(o.catalogApproval,'review');
+     if(busy)throw Object.assign(Error(),{code:'VAULT_BUSY'});
+    }
+    if(l==='chat')busy=d.enabled;
+    actual[l]={...d,catalogV3:true,vaultRelation:current,alarmArmed:true};
+   }
+  });
+  const o={provider,account:'test',catalogV3:true,v3Root:'test-root',catalogApproval:'review',
+   desired:{chat:{enabled:true,scope:'workspace',enrollment:'all',sources:false},library:{enabled:true,originals:true}}};
+  assert.equal((await unit.apply(o)).status,'complete');
+  assert.deepEqual(calls,['library','chat']);
+  assert.equal((await unit.apply(o)).status,'complete');assert.equal(calls.length,2);
+  actual.library.originals=false;
+  const conflict=await unit.apply(o);
+  assert.equal(conflict.status,'incomplete');assert.equal(conflict.lanes.library.code,'VAULT_BUSY');
+  assert.deepEqual(calls,['library','chat','library']);
+  calls.length=0;o.desired.chat.enabled=false;
+  assert.equal((await unit.apply(o)).status,'complete');assert.deepEqual(calls,['chat','library']);
+ }
+ console.log('PASS W-88 catalog approval before first chat capture, disable first, independent busy preserved');
+})().catch(e=>{console.error(e);process.exitCode=1;});

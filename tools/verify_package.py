@@ -304,7 +304,7 @@ def smoke(archive, prefix, manifest):
                 print('PASS interrupted OPFS write and IndexedDB handle recovery', flush=True)
                 held = (ROOT / 'tests/c3-startup-browser.js').read_text(encoding='utf-8')
                 assert worker.evaluate(held + '()') == 'retained'
-                print('PASS V-88 MV3 queued legacy alarms suppressed, old IndexedDB jobs and OPFS handles retained', flush=True)
+                print('PASS W-88 MV3 queued legacy alarms suppressed, old IndexedDB jobs and OPFS handles retained', flush=True)
                 writer_receipt_smoke(worker)
                 service_journal_smoke(worker)
                 scenario = (ROOT / 'tests/working-dialogue-browser.js').read_text(encoding='utf-8')

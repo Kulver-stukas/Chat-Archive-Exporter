@@ -26,6 +26,7 @@ ui/trash-controller.js
 lib/workspace-snapshot.js
 providers/chatgpt/legacy-v1.js
 ui/migration-flow.js
+ui/journal-maintenance.js
 """.split())
 
 def distribution(root, files):
@@ -35,9 +36,17 @@ def distribution(root, files):
 # Only these reviewed files may contain conditional sections.
 SECTIONS = {'offscreen.js': 2, 'lib/manual-jobs.js': 16, 'lib/working-vault.js': 5}
 
+SECTIONS.update({'panel.js': 63, 'ui/provider-shell.js': 14, 'panel.html': 19, 'options.html': 17, 'popup.html': 11})
+
 def runtime_bytes(path, data):
     if path not in SECTIONS:
         return data
+    if path.endswith('.html'):
+        begin, end = b'<!-- @historical-begin -->', b'<!-- @historical-end -->'
+        chunks = data.split(begin)
+        if len(chunks)-1 != SECTIONS[path] or end in chunks[0] or any(c.count(end)!=1 for c in chunks[1:]):
+            raise ValueError('Invalid historical HTML sections ' + path)
+        return chunks[0] + b''.join(c.split(end)[1] for c in chunks[1:])
     keep, inside, count = [], False, 0
     for row in data.splitlines(keepends=True):
         if row.strip() == b'// @historical-begin':
@@ -84,4 +93,13 @@ def audit(files):
     need(not any('@historical-' in s for s in code.values()), 'historical section')
     for path in RETIRED:
         need(not any(path in text for text in [worker]+[s for k,s in code.items() if k.endswith('.html')]),path)
+    for page in ('popup.html','panel.html','options.html'):
+        for control in ('pickFolder','headerReconnect','folderControls','snapshotFull','reviewWriterClaims','libraryGrantVault',
+                        'toolsJournal','toolsReconciliation','toolsIntegrity','toolsMaintenance','deleteTrashSelected','configurationOffline'):
+            need(('id="'+control+'"') not in code[page],page+' '+control)
+        for anchor in ('vaultSettings','librarySection','configurationSection','toolsConnection','trashSection'):
+            need(code[page].count('id="'+anchor+'"') == 1, page+' '+anchor)
+    for old in ('restoreWorkspaceDirectory','ChatArchiveLibraryStore','CAEUITrashController','CAEPortablePreferences','selectFolder(','grantVaultAccess('):
+        need(old not in code['panel.js'],old)
+    print('PASS W-88 single service controls on three surfaces')
     print('PASS R01-R12 static distribution checks (not field acceptance)')

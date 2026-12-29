@@ -1,0 +1,34 @@
+{
+  "version": "0.2.2.88",
+  "versionName": "0.2.2 rev.12.25 \u2014 Monitored revision confirmation",
+  "changes": {
+    "lib/archive-job-runtime.js": {
+      "v88": "6fc2980f0a327dc6d9ec3baf880edafd695a29404e3851ee3788264f73a54088",
+      "candidate": "179515f8b397b505ea31c8d3e2e67ad7de03347736c1fca26b910e07c367df9c"
+    },
+    "options.html": {
+      "v88": "683440798761871e9b82be5dc8abf476c6d748b7478bc5a65928dc71581f0eb7",
+      "candidate": "630e1eac45da2bfe41584b1ecb738212e12775bbbb836652a38a5824f671c16c"
+    },
+    "panel.html": {
+      "v88": "1472f482b2bed0493296b15a1b22c1d6f02d2f8419b6c6e13393c3f5ed2208d2",
+      "candidate": "ec966c9757c485ac7ac05fcf9aef867d7f5a9538e642dbf30e202e97fbfc4134"
+    },
+    "panel.js": {
+      "v88": "fff39bdd2d9fbf2a1055c55e302304bb6064973a853e3822399b732925519b44",
+      "candidate": "ed86107f0e8138a053f2a470019c713534be23aa61776e56a792cfd4bbec9a9d"
+    },
+    "popup.html": {
+      "v88": "ad13858fd61ba167b5b784d844bbd45385058c89d94aee11ad790e874ef997b0",
+      "candidate": "fc5c6580277e5dcf147110ecae12f529eea43839b00222d53d3fe10653617c18"
+    },
+    "ui/provider-shell.js": {
+      "v88": "fce749d930fc2b4ead3c378c617bc3f7468cb5f75af86023878d63e022e68190",
+      "candidate": "491020efa8bbf7cdfa8c8eaaafaa54de76fe9c13158b9f11f492a7e66f8edb7d"
+    },
+    "ui/working-jobs.js": {
+      "v88": "c1959f0d7cf129b2e5074654b625a2da25b36ccff0422425d620ac561d86a4af",
+      "candidate": "b3c8a98e44f4cbaeccfbcad3946946a2071714f26b4bba93f5977cf11f2f927d"
+    }
+  }
+}

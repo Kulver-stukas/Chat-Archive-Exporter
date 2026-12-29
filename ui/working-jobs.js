@@ -61,5 +61,5 @@
   return {snapshot,refresh,reset,controls,readLocalTrash:async()=>{},readCatalog:async()=>null,
    submit:async()=>{throw Error('Use the current workspace controls.');}};
  }
- root.CAEUISnapshotVault=Object.freeze({attach});
+ root.CAEUIWorkingJobs=Object.freeze({attach});
 })(globalThis);

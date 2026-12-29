@@ -16,7 +16,7 @@ for cs in manifest['content_scripts']:
  for item in cs['js']:assert item in names,item
 for item in ('ui/state.js','ui/tree.js','ui/chat-list-cache.js','ui/worker-ui.js','options.html','icons/cae-running-16.png'):assert item in names,item
 for page in root.glob('*.html'):
- for item in re.findall(r'<script\s+src="([^"]+)"',page.read_text()):assert item in names,(page.name,item)
+ for item in re.findall(r'<script\s+src="([^"]+)"',runtime_bytes(page.name,page.read_bytes()).decode()):assert item in names,(page.name,item)
 for call in re.findall(r'importScripts\((.*?)\)',(root/'worker.js').read_text(),re.S):
  for item in re.findall(r"'([^']+\.js)'",call):assert item in names,item
 args.output.parent.mkdir(parents=True,exist_ok=True)
