@@ -16,7 +16,7 @@
     },
     "panel.js": {
       "v88": "fff39bdd2d9fbf2a1055c55e302304bb6064973a853e3822399b732925519b44",
-      "candidate": "ed86107f0e8138a053f2a470019c713534be23aa61776e56a792cfd4bbec9a9d"
+      "candidate": "446f22129e2b9924fe6b346e5c27023ab30c965e34f1f56079c3fb19c5c796aa"
     },
     "popup.html": {
       "v88": "ad13858fd61ba167b5b784d844bbd45385058c89d94aee11ad790e874ef997b0",
@@ -24,11 +24,19 @@
     },
     "ui/provider-shell.js": {
       "v88": "fce749d930fc2b4ead3c378c617bc3f7468cb5f75af86023878d63e022e68190",
-      "candidate": "491020efa8bbf7cdfa8c8eaaafaa54de76fe9c13158b9f11f492a7e66f8edb7d"
+      "candidate": "bbea36b14b3cedfedef32375a53247a03a0a04a04e2231f5eeb9ee25df0e3932"
+    },
+    "ui/widget.js": {
+      "v88": "3adc799c31e80e140dfaf339a859c212971477cf65c18a71ec7d20f875e38e89",
+      "candidate": "b276ecaa489c3fb6ae8d5af8aba72e4d8c79f5c42e3d90d868a27f6394db2000"
+    },
+    "ui/worker-ui.js": {
+      "v88": "e4bb622ee373209f8bd0d186b3da233e6e7aa93f8b52e9e196098ddfafdb913c",
+      "candidate": "41c800c9170ad8f0545301491cb42c9edc0252882549005f924cb485b4e1a5bc"
     },
     "ui/working-jobs.js": {
       "v88": "c1959f0d7cf129b2e5074654b625a2da25b36ccff0422425d620ac561d86a4af",
-      "candidate": "b3c8a98e44f4cbaeccfbcad3946946a2071714f26b4bba93f5977cf11f2f927d"
+      "candidate": "f1589ef463c1aa1099404b2fed492c3ec65beb9b7a67a8e833807228b5eaa5a5"
     }
   }
 }

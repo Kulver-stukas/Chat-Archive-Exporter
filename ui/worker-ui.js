@@ -68,6 +68,7 @@
     }
     return verification.get(tabId);
   }
+// @historical-begin
   const historyRetries=new Map();
   async function workspaceHistory(accountId,display,force=false){
     if(workingOnly)return null;
@@ -84,6 +85,7 @@
       library:r.library?{finished_at:r.library.finished_at,summary:A.summary(r.library)}:null}:null;
   }
   // RETIRE IN C (R11). No inventory or scan command on a badge read.
+// @historical-end
   async function pollingState(b){
     if(root.CAEBackgroundHost?.cached)return bounded('Monitoring status',()=>root.CAEBackgroundHost.cached(b.providerId,b.accountId));
     const p=root.CAEBackgroundHost?.port(b.providerId);if(!p?.inspectCached)throw Error('Monitoring status unavailable.');
@@ -91,6 +93,24 @@
   }
   async function readStatus(b,{history=false}={}){
     const identity={provider:b.providerId||providers.legacy.id,workspace:b.accountId};
+    if(workingOnly){
+      // Both projections read the same scoped services. No fallback to
+      // workspace history, the previous chat index or the snapshot queue.
+      const {provider,workspace:account}=identity;
+      const data=await Promise.allSettled([
+        bounded('Manual job status',()=>root.ChatArchiveManualJobs.inspect(account,provider)),
+        bounded('Library status',()=>root.CAEArchiveJobHost.command('library','inspect',
+          {provider,account,catalogV3:true,withCatalog:false})),
+        bounded('Monitoring status',()=>root.CAEBackgroundHost.cached(provider,account))
+      ]);
+      const [job,catalog,monitor]=data.map(r=>r.status==='fulfilled'?r.value:null);
+      const flags={identity,manualKnown:data[0].status==='fulfilled',libraryKnown:data[1].status==='fulfilled',
+        monitorKnown:data[2].status==='fulfilled',trashKnown:true,trash:[]};
+      return provider===providers.legacy.id
+        ?S.fromLegacy(job?.accountId===account?job:null,catalog,monitor,flags)
+        :S.fromPolling(job,monitor,{...flags,librarySupported:true,library:catalog,trashSupported:false});
+    }
+// @historical-begin
     const poll=identity.provider!==providers.legacy.id,librarySupported=workingOnly?!!root.CAEWorkingCatalog:!!root.CAECatalogJobs?.supports(identity.provider);
     const fileStatus=()=>root.CAEWorkingCatalog&&root.CAEArchiveJobHost?
       root.CAEArchiveJobHost.command('library','inspect',{provider:identity.provider,account:b.accountId,withCatalog:false,catalogV3:workingOnly}):
@@ -106,12 +126,15 @@
     if(poll)return S.fromPolling(values[0],values[1],{identity,manualKnown:known[0],monitorKnown:known[1],librarySupported,library:values[2],libraryKnown:known[2],trashSupported:!!root.ChatArchiveTrashJobs,trash:values[3],trashKnown:known[3]});
     const [manual,library,sync,receipts]=values;
     return S.withReceipts(S.fromLegacy(manual?.accountId===b.accountId?manual:null,library,sync,{identity,manualKnown:known[0],libraryKnown:known[1],monitorKnown:known[2],trash:values[4],trashKnown:known[4]}),receipts);
+// @historical-end
   }
   async function chatDirectory(b,V){
     const id=b.providerId||providers.legacy.id;
-    if(root.CAEBackgroundHost?.port?.(id)?.unified)
+    if(workingOnly||root.CAEBackgroundHost?.port?.(id)?.unified)
       return (await root.ChatArchiveManualStore.workingFolders(id,b.accountId))?.dir;
+// @historical-begin
     return V.restoreWorkspaceDirectory(b.accountId);
+// @historical-end
   }
   async function widgetState(sender){
     let b;
@@ -138,6 +161,7 @@
       monitoringSummary:S.monitoringSummary(model),manualSummary:S.manualSummary(model.manual),librarySummary:S.librarySummary(model.library),syncSummary:S.monitorSummary(sync),syncVault:sync.vaultName||'',syncSince:sync.since||null,syncMessage:[sync.message,sync.details?.resourceConflicts>0?'Resource conflicts awaiting recheck: '+sync.details.resourceConflicts+(sync.details.resourceActionRequired!=null?' · '+sync.details.resourceActionRequired+' without verified partial capture':''):'',sync.counts?.activeCaptureConflicts>0?'Unresolved capture conflicts: '+sync.counts.activeCaptureConflicts:''].filter(Boolean).join(' · '),trashSummary:S.trashSummary(model.trash),
       logs:{manual:S.logLines(model.manual.logs,12),inventory:S.logLines(model.library.logs,12),monitoring:S.logLines(sync.logs,16),trash:S.logLines(model.trash.logs,8)}};
   }
+// @historical-begin
   async function vaultChatList(accountId,display){
     if(workingOnly)throw Error('Earlier Vault cache unavailable.');
     const C=root.CAEUIChatListCache;
@@ -167,6 +191,7 @@
     try{mirror=await root.ChatArchiveSyncSpool.readMirror(accountId,prefix);}catch(_e){}
     const result=C.fromIndex(ledger,mirror,accountId,prefix);if(result?.vault){result.vault.integrity=ledger&&integrity||{};result.vault.captureComplete=ledger?capture:{};result.vault.captureCoverage=ledger?coverage:{};result.vault.checkedAt=ledger?checkedAt:{};result.vault.integritySource=ledger?integritySource:{};}return result;
   }
+// @historical-end
   async function ensureWidget(tabId){
     const t=await chrome.tabs.get(tabId);if(!(providers.isLegacyUrl(t?.url)||providers.resolve(t?.url)?.capabilities.pollingMonitoring)||t.discarded)throw Error('Activate a supported provider tab first.');
     await chrome.scripting.executeScript({target:{tabId,frameIds:[0]},files:['lib/content-runtime.js','ui/widget.js'],world:'ISOLATED'});
@@ -209,6 +234,7 @@
         }
         const scopes=new Set([account||manual?.accountId,...chats.keys(),...files.keys()]);
         status=U.indicator([...scopes].map(a=>U.activity(a===manual?.accountId?manual:null,files.get(a),chats.get(a))));
+// @historical-begin
       }else{
       const [m,records,local,account]=await Promise.all([root.ChatArchiveManualJobs.inspect(),root.ChatArchiveLibraryStore.list(),chrome.storage.local.get('cae.background.v2'),focusedBadgeAccount()]);caption=account?'Current workspace':'All workspaces';
       const sync=local['cae.background.v2']?.workspaces||{};
@@ -220,6 +246,7 @@
       status=account
         ?U.activity(m?.accountId===account?m:null,records.find(c=>c.account_id===account),sync[account])
         :U.indicator([U.activity(m,null,null),...records.map(c=>U.activity(null,c,null)),...Object.values(sync).map(c=>U.activity(null,null,c))]);
+// @historical-end
       }
       {const [current]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(current?.id!==focused?.id||current?.url!==focused?.url){iconAgain=true;return;}}
       if(chrome.action?.setIcon)await chrome.action.setIcon({path:{16:'icons/cae-'+status.icon+'-16.png',32:'icons/cae-'+status.icon+'-32.png'}});
@@ -231,7 +258,11 @@
   }
   function scheduleIcon(){clearTimeout(iconTimer);iconTimer=setTimeout(icon,180);}
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local'&&Object.keys(changes).some(k=>['cae.manual-status.v2','cae.library-status.v2','cae.background.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.v3.catalog.monitor.')||k.startsWith('cae.manual-status.v2.')||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')||k.startsWith('cae.v3.catalog.monitor.')||k.startsWith('cae.catalog-job.v1.')))scheduleIcon();
+    if(area==='local'&&Object.keys(changes).some(k=>
+// @historical-begin
+!workingOnly&&(['cae.library-status.v2','cae.background.v2'].includes(k)||k.startsWith('cae.catalog-job.v1.')||k.startsWith('cae.workspace-snapshot.v1.'))||
+// @historical-end
+['cae.manual-status.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.v3.catalog.monitor.')||k.startsWith('cae.manual-status.v2.')||k.startsWith('cae.background-monitor.v1.')))scheduleIcon();
     if(area==='local'&&changes[U.KEY]?.newValue?.widgetEnabled){
       chrome.tabs.query({url:providers.list().filter(p=>p.id===providers.legacy.id||p.capabilities.pollingMonitoring).flatMap(p=>p.hostPatterns)}).then(async tabs=>{
         for(const tab of tabs)if(tab.id&&!tab.discarded)await ensureWidget(tab.id).catch(()=>{});
@@ -252,7 +283,11 @@
       if(message.type==='CAE_UI_BIND'&&!fromPage){
         work=chrome.tabs.get(message.tabId).then(t=>{
           if(providers.resolve(t.url)?.capabilities.pollingMonitoring)return bindTab(t.id).then(()=>({ok:true}));
-          if(providers.isLegacyUrl(t.url)&&message.observed&&root.ChatArchiveLibraryStore.validId(message.accountId))
+          if(providers.isLegacyUrl(t.url)&&message.observed&&(workingOnly?root.ChatArchiveStorageProfile.validAccount(message.accountId):
+// @historical-begin
+root.ChatArchiveLibraryStore.validId(message.accountId)||
+// @historical-end
+false))
             rememberBinding(t.id,{accountId:message.accountId,display:String(message.display||'Workspace').slice(0,150),url:t.url,at:Date.now()});
           return {ok:true};
         });
@@ -262,8 +297,10 @@
         work=openWidgetPanel(sender,message.mode);
       }else if(message.type==='CAE_UI_WIDGET_BIND'&&fromPage){work=widgetState(sender);}
       else if(message.type==='CAE_UI_WIDGET_STATUS'&&fromPage){work=widgetState(sender);}
+// @historical-begin
       else if(message.type==='CAE_UI_CHAT_CACHE'&&!fromPage){work=vaultChatList(message.accountId,message.display);}
       else if(message.type==='CAE_UI_WORKSPACE_HISTORY'&&!fromPage){work=workspaceHistory(message.accountId,message.display,message.force===true);}
+// @historical-end
       else if(['CAE_UI_SHOW_WIDGET','CAE_UI_TOGGLE_WIDGET'].includes(message.type)&&!fromPage){
         work=ensureWidget(message.tabId).then(()=>chrome.tabs.sendMessage(message.tabId,
           {type:message.type==='CAE_UI_TOGGLE_WIDGET'?'CAE_UI_WIDGET_TOGGLE':'CAE_UI_WIDGET_SHOW'},{frameId:0}));

@@ -36,7 +36,7 @@ def distribution(root, files):
 # Only these reviewed files may contain conditional sections.
 SECTIONS = {'offscreen.js': 2, 'lib/manual-jobs.js': 16, 'lib/working-vault.js': 5}
 
-SECTIONS.update({'panel.js': 63, 'ui/provider-shell.js': 14, 'panel.html': 19, 'options.html': 17, 'popup.html': 11})
+SECTIONS.update({'panel.js': 65, 'ui/provider-shell.js': 23, 'panel.html': 19, 'options.html': 17, 'popup.html': 11, 'ui/worker-ui.js': 8})
 
 def runtime_bytes(path, data):
     if path not in SECTIONS:
@@ -101,5 +101,8 @@ def audit(files):
             need(code[page].count('id="'+anchor+'"') == 1, page+' '+anchor)
     for old in ('restoreWorkspaceDirectory','ChatArchiveLibraryStore','CAEUITrashController','CAEPortablePreferences','selectFolder(','grantVaultAccess('):
         need(old not in code['panel.js'],old)
+    for old in ('ChatArchiveLibraryStore','ChatArchiveTrashJobs','ChatArchiveSyncSpool','CAEWorkspaceSnapshot',
+                'restoreWorkspaceDirectory','CAE_UI_WORKSPACE_HISTORY','CAE_UI_CHAT_CACHE'):
+        need(old not in code['ui/worker-ui.js'],old)
     print('PASS W-88 single service controls on three surfaces')
     print('PASS R01-R12 static distribution checks (not field acceptance)')

@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-29 December 2026 · C.2 acceptance open · C.3 distribution · V-88 · QA-0069 · #71
+29 December 2026 · C.2 acceptance open · C.3 interface · W-88 · QA-0070 · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -41,9 +41,11 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **QA-0068** T-88 passed 7 mandatory rows, no failures or blocks. T04 moves to V05.
 - [x] **U-88 · #47 #71 #72 #79** Isolate worker and UI startup from prior bindings and migration. Filter manual recovery, controls and pruning. Ignore obsolete alarm deliveries. Retain previous data in place.
 - [x] **V-88 · #71 #72 #79** Exclude the earlier registration, writer, index, migration and recovery modules from both packages. Verify the installed graph and typed publication.
-- [ ] **QA-0069** Verify clean installation, simultaneous subscriptions, restart, stale Trash actions, copied profile and dormant checkpoints. Keep R09 open.
-- [ ] **Service retirement** Qualify a copy of a previously used profile with dormant jobs. Compare old checkpoint data before and after worker restart. Decide the separate recovery path for earlier mixed ZIPs before removing compatibility code. Check simultaneous subscriptions, interrupted Trash publication and conflicting replicas. No purge authorization.
-- [ ] **C.3 follow-up** Qualify v3 service parity on previously used profiles before removing the remaining compatibility readers and migration hooks. Verify concurrent chat and catalog saves, restart and native grants before retirement.
+- [x] **QA-0069** Record 10 PASS, 0 FAIL, 0 BLOCKED, 1 NOT TESTED. Preserve the E03 contention and E11–E13 baseline discrepancy. See D21.
+- [x] **W-88 · #47 #53 #71 #79** Drop prior controls and cache readers from the packaged UI. Perform catalog admission before starting chat capture on joint enable. Use the current provider scope to bind the widget.
+- [ ] **QA-0070** Check single Apply, widget binding, both provider shells, V → W retention and conditional unattended access.
+- [ ] **Service retirement** Obtain an uninterrupted before/after comparison on a previously used profile. Retest two accounts, interrupted Trash publication, competing writers and replica discrepancies. Older mixed ZIP recovery remains deferred.
+- [ ] **C.3 follow-up** Verify typed status and saved-list coverage independently of the live list. Record unsupported operations and reconcile R01–R12 with field evidence before declaring Standalone complete.
 - [ ] **C.2 exit** Qualify active and finishing conversations, concurrent edits, policy changes during capture, Retry and old checkpoints. Verify native conditions before retiring R04/R05. Reintegrate Project Sources checks with C.3 and verify the separate Library policy. Keep provider deletion handling outside chat capture.
 - [x] **C.3 N-88 · #54 #78** Manual v3 resource inventory, explicit scope, provider placements and coverage, idempotent repeat and verified readback. QA-0063 final 13 PASS, 2 FAIL, 3 BLOCKED, 6 NOT TESTED.
 - [ ] **C.3 inventory acceptance** Compare controlled catalogs with the provider, then qualify direct originals, aliases, byte verification, exclusion changes, large catalogs and durable scheduling. Keep the legacy jobs pinned.

@@ -22,7 +22,7 @@ with sync_playwright() as p:
  assert pg.locator('#cae-inpage-button').is_hidden()
  before=pg.evaluate('__ui.binds')
  for _ in range(3):
-  pg.evaluate("chrome.storage.onChanged.fire({'cae.library-status.v2':{newValue:{}}},'local')");pg.wait_for_timeout(300)
+  pg.evaluate("chrome.storage.onChanged.fire({'cae.v3.catalog.monitor.fixture':{newValue:{}}},'local')");pg.wait_for_timeout(300)
  assert pg.evaluate('__ui.binds')==before,'Job updates use cached UI state, no repeated workspace verification'
  assert pg.evaluate('__ui.starts')==0
  pg.screenshot(path=str(qa/'widget-short.png'))

@@ -58,8 +58,7 @@
     clearTimeout(poll);poll=setTimeout(refresh,250);
    }
   });
-  return {snapshot,refresh,reset,controls,readLocalTrash:async()=>{},readCatalog:async()=>null,
-   submit:async()=>{throw Error('Use the current workspace controls.');}};
+  return {snapshot,refresh,reset,controls};
  }
  root.CAEUIWorkingJobs=Object.freeze({attach});
 })(globalThis);

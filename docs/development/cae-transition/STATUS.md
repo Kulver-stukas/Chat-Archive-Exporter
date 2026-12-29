@@ -1,6 +1,6 @@
 # CAE · Development status
 
-**29 December 2026 · C.3 V-88 · QA-0069** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**29 December 2026 · C.3 W-88 · QA-0070** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
@@ -18,7 +18,9 @@ QA-0063 final supersedes the preliminary totals. 13 PASS, 2 FAIL, 3 BLOCKED, 6 N
 
 O-88 implements explicit original acquisition against a verified inventory. Save a fresh inventory after N-88. Keep monitoring off during the O-88 manual tests. QA-0064 recorded 9 PASS, 1 FAIL, 2 BLOCKED and 12 NOT TESTED. Claude direct links and fresh-file controls passed. Edge M03 and interrupted operation continuity remain open. See [D13](DECISIONS.md).
 
-V-88 implements the technical distribution work from the original stage D within C.3. Use the packaged extension. [D20](DECISIONS.md#d20) tracks the remaining conditions. [QA-0069](QA-0069.md) is pending.
+W-88 removes historical service controls and their handlers from both packages, fixes active tab binding without LibraryStore and orders the two monitoring changes. [QA-0070](QA-0070.md) is pending. [D21](DECISIONS.md#d21) distinguishes distribution checks from acceptance of Standalone.
+
+V-88 implements the technical distribution work from the original stage D within C.3. Use the packaged extension. [D20](DECISIONS.md#d20) tracks the remaining conditions. [QA-0069](QA-0069.md) recorded 10/0/0/1. See [E03 and E11–E13](EVIDENCE.md#qa0069).
 
 U-88 starts with v3 chat and catalog scheduling and a filtered manual queue. Earlier Vault commands, stale alarms and migration sessions cannot select a v3 folder. [D19](DECISIONS.md#d19) records the admission rule. Preserve earlier profiles for upgrade qualification. The shared IndexedDB database retains its original name. No user data conversion or migration is part of this build.
 

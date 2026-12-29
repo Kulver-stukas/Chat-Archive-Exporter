@@ -445,3 +445,14 @@ Use dedicated test fixtures. With all CAE views closed, modify eligible A and ex
 ## 29 December 2026 · QA-0068 · T-88
 
 7 PASS, 0 FAIL, 0 BLOCKED, 1 NOT TESTED. E01–E19 cover ChatGPT on Edge and Claude on Chrome. Library, Configuration, Tools and local Trash worked without v2. Local restore retained the original link. Claude Pause and Resume restored the alarm on an empty queue. T04 was optional and moves to QA-0069 V05. E02 already records one blob before E03 reaches two. This run alone cannot establish the zero baseline. Require a separate baseline in V02. S-88 S03 previously established 0 to 2 with an open page. These results do not qualify an upgrade or unattended permissions.
+
+<a id="qa0069"></a>
+
+## 29 December 2026 · QA-0069 · V-88
+
+The reported matrix and 16 events pass the supplied structural audit. Preserve the original counts of 10 PASS, 0 FAIL, 0 BLOCKED and 1 NOT TESTED.
+
+- Edge E01–E02 confirm two independent Markdown ZIP entries without a Vault and an empty catalog baseline (49 records, 8 source-only entries). E03 recorded an incomplete first Apply with VAULT_BUSY on the library after chat activation. E04 reached the target with a second Apply, one selected chat and two allowed links to two blobs. V03 demonstrates the end result only. A deterministic ordering test covers this interleaving.
+- E05–E06 show safe waiting under prompt followed by one reconnect and an unchanged cycle. V06 was conditional and untested. E07–E09 reject an obsolete second Trash move, then restore once. E10 confirms shutdown.
+- E11–E13 are Chrome upgrade observations despite the fixed Edge column in the original template. One old job stayed pending, no prior folder changes were observed and old alarms stopped. The local digest differed across E11 and E12. A cached earlier worker was observed, but attribution is unproven. E12 and E13 match, demonstrating stability after reload only. No second account or staged payload was exercised. Require a stable pre-update sample for the next transition.
+- Claude E14–E16 show partial metadata, one chat, unchanged repeat and shutdown. Neither browser demonstrates persistent access after all extension pages close in this run.

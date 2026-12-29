@@ -240,3 +240,15 @@ D04 combines retirement with the transition. The original six tasks for Standalo
 6. Require [QA-0069](QA-0069.md) on clean and copied profiles. Missing historical jobs cannot count as an upgrade pass. Check stale Trash, restart and concurrent subscriptions. Preserve R09 and separate unattended access evidence.
 
 V-88 remains an internal .88 build. Readable Vault, recovery of older mixed exports and separate Rebuild Assistant work are deferred. No release or profile conversion is implied.
+
+<a id="d21"></a>
+
+## D21 · 29 December 2026 · W-88 · Standalone interface
+
+The original D is the technical exit of C under D04. Its goal is independent operation without an indexed v2 folder. The product path uses provider adapters, common commands, working access, typed publication and separate services. CSD represents dialogue content. Catalog observations, original blobs, configuration, jobs and Trash retain their own contracts. Direct download does not require an archive. Source still contains historical tests and inactive compatibility sections. Internal database names and shared manual status keys retained for continuity are not a v2 writer.
+
+W-88 omits old connection, inventory, configuration, snapshot, claims, journal, reconciliation, integrity and Trash controls from popup, panel and settings. Only the shared service mounts actions there. The existing isolated Chromium test now loads the shipped projections. Keep compatibility fixtures out of installed paths. The widget reads current manual, catalog and chat state. Bind the ChatGPT tab via the storage profile validator without loading LibraryStore. Remove old chat-index and shared-receipt IPC from the working worker UI.
+
+For a joint enable, revalidate the reviewed catalog before the immediate chat capture can acquire its writer. Keep disables first, real contention visible, independent outcomes and root checks. This is ordered execution, not an atomic multi-service commit. No silent retry of an old approval. Recheck E03 in the field.
+
+R09 still needs paired evidence with a stable baseline. R11 still needs field verification of widget state and account switches. The install audit does not qualify all R01–R12 operations. Compare the working list with the independent saved inventory, verify interrupted operations, permissions, exclusions and replica protection. Keep the unavailable legacy workflows out of normal use. Readable Vault, the optional Rebuild Assistant and broad UX changes remain subsequent work.

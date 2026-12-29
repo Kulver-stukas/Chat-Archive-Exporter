@@ -1065,8 +1065,8 @@ onLocalExport:id=>{if(renderedContext!==contextGeneration||!selectionReady()||st
     })().finally(()=>{if(holderReadyPending===p)holderReadyPending=null;});
     holderReadyPending=p;return p;
   }
-// @historical-end
   function refreshLocalEditPolicy(){if(!CAEArchiveViews.localEditPolicyControl)return;refreshLocalEditPolicy.control ||= CAEArchiveViews.localEditPolicyControl(()=>ChatArchiveVault,()=>({dir:state.directory,account:state.scope?.accountId,ready:!state.currentContextPending&&providers.verified(state.scope)&&state.vaultPermission==='granted'}),status);refreshLocalEditPolicy.control();}
+// @historical-end
   async function refreshVaultStatus(readback='') {
     if(workingOnly){historyUI?.sync();return;}
 // @historical-begin
@@ -1602,7 +1602,15 @@ configurationObserveJob(j);
     try{
       const pending=chrome.runtime.sendMessage({type,...extra});
       // Read requests can expire; never automatically retry a mutating command.
-      const readOnly=['CAE_UI_WORKSPACE_HISTORY','CAE_EXPORT_PREFS_GET','CAE_UI_CHAT_CACHE','CAE_VAULT_DIAGNOSTICS'].includes(type)||type==='CAE_ARCHIVE_JOB'&&['manual','monitor','library','trash','binding'].includes(extra.kind)&&['hydrate','inspect','review','reviewRestored','reviewLocal'].includes(extra.action);
+      const readOnly=[
+// @historical-begin
+'CAE_UI_WORKSPACE_HISTORY',
+// @historical-end
+'CAE_EXPORT_PREFS_GET',
+// @historical-begin
+'CAE_UI_CHAT_CACHE',
+// @historical-end
+'CAE_VAULT_DIAGNOSTICS'].includes(type)||type==='CAE_ARCHIVE_JOB'&&['manual','monitor','library','trash','binding'].includes(extra.kind)&&['hydrate','inspect','review','reviewRestored','reviewLocal'].includes(extra.action);
       const response=readOnly?await deadline(pending,type,12000):await pending;
       if(!response?.ok)throw Object.assign(new Error(response?.error||'No response to '+type+' from the background controller.'),{code:response?.code});
       return response.result;
