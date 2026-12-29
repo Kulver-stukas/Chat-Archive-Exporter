@@ -441,3 +441,7 @@ The [static control list](entry-points.csv) counts every button, input, select, 
 ## Qualification for C
 
 Use dedicated test fixtures. With all CAE views closed, modify eligible A and excluded B and create C. Observe the archive before opening a UI. Under a restricted policy C must remain absent. Under explicit full eligibility C must appear. Confirm A really changed and B did not. Repeat an unchanged cycle. Cover both providers, both browsers, two independent scopes, scoped pause, restart, refusal, reconnect, cooldown and interrupted publication. Then start from a clean root without v2 and compare a known provider inventory, eligible originals, versions exposed by the provider, configuration and links. Record every unresolved object. Drive replicas require separate physical evidence. Projection tests follow C.
+
+## 29 December 2026 · QA-0068 · T-88
+
+7 PASS, 0 FAIL, 0 BLOCKED, 1 NOT TESTED. E01–E19 cover ChatGPT on Edge and Claude on Chrome. Library, Configuration, Tools and local Trash worked without v2. Local restore retained the original link. Claude Pause and Resume restored the alarm on an empty queue. T04 was optional and moves to QA-0069 V05. E02 already records one blob before E03 reaches two. This run alone cannot establish the zero baseline. Require a separate baseline in V02. S-88 S03 previously established 0 to 2 with an open page. These results do not qualify an upgrade or unattended permissions.

@@ -225,3 +225,18 @@ The worker chooses the working profile before registering listeners. Installatio
 The source and Store layouts use the same generation selection. The toolbar reads current job and subscription state. Earlier bindings cannot automatically supply a folder on panel open, focus or storage readback. The job count is limited to pending manual records. It grants no resume authority. Current v3 records still require valid browser access and may wait for confirmation. Reconnection does not opt older jobs in.
 
 Compatibility implementations, shared IDB names, historical diagnostics and old layout fixtures remain for regression and review. Qualification on previously used profiles, explicit disposition of mixed archives and static removal of dormant code from distribution are open. No purge or background conversion is authorized.
+
+<a id="d20"></a>
+
+## D20 · 29 December 2026 · V-88 · Distribution boundary and qualification
+
+D04 combines retirement with the transition. The original six tasks for Standalone now have these checks inside C.3.
+
+1. Only the working host admits saves. No installed v2 registration, writer or automatic recovery of legacy jobs.
+2. Working access checks directory identity without the old index. Chat and catalog schedules use the shared v3 writer. Older mixed jobs stay inactive.
+3. No installed migration, automatic conversion, cleanup of old roots or fallback to their handles. Keep persistent database and alarm identifiers for continuity.
+4. Keep the common v3 service UI and job controls. Earlier migration controls and duplicate controllers leave the installed path. Historical tests and dormant compatibility markup still exist. Full UI cleanup remains separate.
+5. Test and Store packaging omit the former modules. Three shared scripts lose their marked historical sections at packaging time. Verify exact installed bytes, script graph and runtime admission. Never load the development source tree as V-88.
+6. Require [QA-0069](QA-0069.md) on clean and copied profiles. Missing historical jobs cannot count as an upgrade pass. Check stale Trash, restart and concurrent subscriptions. Preserve R09 and separate unattended access evidence.
+
+V-88 remains an internal .88 build. Readable Vault, recovery of older mixed exports and separate Rebuild Assistant work are deferred. No release or profile conversion is implied.

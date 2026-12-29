@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[1]
 source = (root / 'ui/vault-dialog.js').read_text()
 for name in ('panel', 'options', 'popup'):
     html = (root / (name + '.html')).read_text()
-    assert html.index('src="ui/vault-dialog.js"') < html.index('src="ui/snapshot-vault.js"')
+    assert html.index('src="ui/vault-dialog.js"') < html.index('src="ui/working-jobs.js"')
 for name in ('panel.js', 'ui/snapshot-vault.js'):
     controller = (root / name).read_text()
     assert "window.confirm('Change Vault" not in controller
