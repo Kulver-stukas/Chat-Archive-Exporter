@@ -67,14 +67,15 @@ for(const provider of ['chatgpt','claude']){
  assert.equal(requests.at(-1).review[0].keys.join(),'second');
  await press('uploads');assert.equal(requests.length,beforeFiles+1);
  allow=false;const initial=requests.length;await trigger('saveCatalog');assert.equal(requests.length,initial);
- allow=true;await trigger('saveCatalog');assert.equal(requests.at(-1).action,'saveCatalog');assert.equal(requests.at(-1).confirmed,true);
+ allow=true;await trigger('saveCatalog');assert.equal(requests.at(-2).action,'saveCatalog');assert.equal(requests.at(-2).confirmed,true);
+ assert.equal(requests.at(-1).action,'catalogFiles');assert.equal(requests.at(-1).placements,true);
  await trigger('inspectCatalog');assert.equal(requests.at(-1).action,'inspectCatalog');
  await trigger('catalogFiles');
- const check=nodes.find(e=>e.dataset.catalogChoice);
+ const check=nodes.findLast(e=>e.dataset.catalogChoice);
  assert(check);const prior=requests.length;await trigger('catalogFetch');assert.equal(requests.length,prior);
  check.checked=true;check.change();allow=false;await trigger('catalogFetch');assert.equal(requests.length,prior);
- allow=true;await trigger('catalogFetch');assert.equal(requests.at(-1).token,'catalog');
- assert.deepEqual(Array.from(requests.at(-1).keys),['proof']);
+ allow=true;await trigger('catalogFetch');assert.equal(requests.at(-1).action,'catalogFiles');assert.equal(requests.at(-2).token,'catalog');
+ assert.deepEqual(Array.from(requests.at(-2).keys),['proof']);
  await trigger('viewConfig');assert(nodes.some(e=>e.tag==='pre'&&e.textContent==='<b>text</b>'));
  await trigger('trashReview');const local=nodes.find(e=>e.dataset.localChoice==='move');
  local.checked=true;local.change();const start=requests.length;
@@ -83,7 +84,7 @@ for(const provider of ['chatgpt','claude']){
  allow=true;await trigger('trashMove');assert.equal(requests.at(-1).action,'trashChange');
  assert.equal(requests.at(-1).token,'local');assert.equal(requests.at(-1).intent,'move');
  await trigger('trashMove');assert.equal(requests.length,start+1);
- await trigger('liveConfig');assert.equal(requests.at(-1).action,'liveConfig');
+ await trigger('liveConfig');assert.equal(requests.at(-2).action,'liveConfig');assert.equal(requests.at(-1).action,'viewConfig');
  assert(!nodes.some(x=>['monitorStart','monitorPause','monitorStatus'].includes(x.dataset.workingVault)));
  document.body.dataset.developerMode='on';
  const click=async(action,sends=true)=>{
@@ -100,7 +101,7 @@ for(const provider of ['chatgpt','claude']){
  assert(!pickers.includes('cae-v2-source'));
  c.epoch++;update();
  assert.equal(nodes.filter(e=>e.tag==='details'&&!e.dataset.configSection).length,0);
- assert.equal(nodes.filter(e=>e.dataset.configSection).length,1);
+ assert.equal(nodes.filter(e=>e.dataset.configSection).length,2);
  for(const action of ['initialize','open','reconnect','accessProbe','forget']){
   const controls=nodes.filter(e=>e.dataset.v3Action===action);
   assert.equal(controls.length,1);assert.equal(controls[0].dataset.uploadSection,'vaultSettings');

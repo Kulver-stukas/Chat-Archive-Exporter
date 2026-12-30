@@ -35,16 +35,20 @@
    const submit=commands.submitButton();
    submit.dataset.uploadSection=section;
    view.append(submit);
-   fileReview={section,groups,current,items};
+   const selected=()=>items.filter(x=>x.box.checked);
+   fileReview={section,groups,current,items,selected,matches:choice=>items.every(x=>x.box.checked===choice.includes(x))};
   }
-  let catalogReview=null;
+  let catalogReview=null,configuration=null,chooseProject=null;
   const catalogView=document.createElement('fieldset');
   catalogView.hidden=true;catalogView.style.minWidth='0';
   function clearCatalog(){
    catalogReview=null;catalogView.replaceChildren();catalogView.hidden=true;
   }
-  function showCatalog({token,rows,limited,allowed,eligible,excluded}){
+  function showCatalog(result){
    clearCatalog();
+   if(root.CAEWorkspacePages){catalogReview=root.CAEWorkspacePages.files(catalogView,result);return;}
+   // @historical-begin
+   const {token,rows,limited,allowed,eligible,excluded}=result;
    const search=document.createElement('input'),list=document.createElement('div'),summary=document.createElement('p');
    const legend=document.createElement('legend');legend.textContent='Catalog originals · Vault v3';
    search.type='search';search.placeholder='Filter by file or project';search.setAttribute('aria-label',search.placeholder);
@@ -74,6 +78,7 @@
    });
    catalogView.append(legend,search,summary,list,more);catalogView.hidden=false;
    catalogReview={token,selected,rows};page();
+   // @historical-end
   }
   const localList=document.createElement('fieldset'),configView=document.createElement('div');
   localList.hidden=configView.hidden=true;
@@ -82,10 +87,14 @@
    selection=null;localList.replaceChildren();localList.hidden=true;
   }
   function clearConfig(){
-   configView.replaceChildren();configView.hidden=true;
+   configuration=null;chooseProject=null;configView.replaceChildren();configView.hidden=true;
   }
   function showConfig(result){
-   clearConfig();
+   clearConfig();configuration=result;
+   if(root.CAEWorkspacePages)return chooseProject=root.CAEWorkspacePages.configuration(configView,result,(format,section)=>{
+    if(configuration===result&&!configView.hidden&&ready())return commands.downloadConfig(result,format,section);
+   });
+   // @historical-begin
    const close=document.createElement('button');
    close.type='button';close.textContent='Close saved preview';close.addEventListener('click',clearConfig);
    const md=document.createElement('button');
@@ -101,6 +110,7 @@
     details.append(title,text);configView.append(details);
    }
    configView.hidden=false;
+   // @historical-end
   }
   function showLocal({rows,token}){
    clearLocal();
@@ -147,15 +157,16 @@
     }
     if(action==='reviewUploads'||action==='reviewSelected')area.append(filePanel(section));
    }
+   root.CAEWorkspacePages?.arrange(section,area,catalogView,configView,choices);
   }
   return Object.freeze({mount,resetFiles,filePanel,showFiles,catalogView,clearCatalog,showCatalog,
    localList,configView,clearLocal,clearConfig,showConfig,showLocal,filePanels,
-   get selection(){return selection;},get fileReview(){return fileReview;},get catalogReview(){return catalogReview;}});
+   openProject:id=>chooseProject?.(id),get configuration(){return configuration;},get selection(){return selection;},get fileReview(){return fileReview;},get catalogReview(){return catalogReview;}});
  }
  function chats(model){
   const hint=document.getElementById('chatArchiveHint');
   const retained=model.rows.filter(x=>x.localOnly).length;
-  hint.textContent=(retained?retained+' saved chat(s) awaiting provider verification. ':'')+
+  hint.textContent=(model.evidence?model.evidence+' ':'')+(retained?retained+' saved chat(s) awaiting provider verification. ':'')+
     (model.incomplete?'Provider inventory incomplete. ':'')+'Current dialogue contract; graph coverage and unverified originals are reported separately.';
   hint.classList.toggle('hidden',!model.rows.length);
   return root.CAEArchiveViews.chatList(model);

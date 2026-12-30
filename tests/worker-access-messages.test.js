@@ -16,7 +16,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  vm.runInContext(fs.readFileSync(__dirname+'/../worker.js','utf8'),s);
  const message=chrome.runtime.onMessage.listeners[0],connect=chrome.runtime.onConnect.listeners[0];
  const invoke=(msg,sender={id:'self',url:'chrome-extension://self/panel.html'})=>new Promise(resolve=>{assert.equal(message(msg,sender,resolve),true);});
- assert.equal((await invoke({type:'CAE_VAULT_READY',accountId:'account-one'})).code,'LEGACY_REVIEW');assert.deepEqual(routed,[],'a v2 access notification must not wake chat monitoring');assert(s.CAEBackgroundHost.port('chatgpt').unified);
+ assert.equal(message({type:'CAE_VAULT_READY',accountId:'account-one'},{id:'self',url:'chrome-extension://self/panel.html'},()=>{}),false);assert.deepEqual(routed,[],'a v2 access notification must not wake chat monitoring');assert(s.CAEBackgroundHost.port('chatgpt').unified);
  assert.equal(message({type:'CAE_VAULT_READY',accountId:'account-one'},{id:'self',tab:{id:1}},()=>{}),false);
  assert.equal(message({type:'CAE_VAULT_READY',accountId:'account-one'},{id:'other'},()=>{}),false);
  const originalProbe=C.probeAccess;let liveProbeCalled=false;

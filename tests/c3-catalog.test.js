@@ -127,6 +127,8 @@ function sample(provider,account){
   if(provider==='chatgpt')assert.deepEqual(operations.slice(-2).sort(),['assetStart','sourceStart']);
   assert.equal((await port.enumerate('cae.storage.binary')).length,1);
   const originals=await port.enumerate('cae.inventory.original');assert.equal(originals.length,2);
+  const display=await run('catalogFiles',true,{placements:true});
+  assert.equal(display.rows.filter(x=>x.linked).length,2);
   const done=await list(dir);assert.equal((await fetch()).existing,2);assert.equal(reads,3);
   assert.deepEqual(await list(dir),done);
   response.items[0].name='next';await run();await assert.rejects(fetch());

@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-30 December 2026 · C.4 · D exit review · Y-88 · QA-0072 · #71
+30 December 2026 · C.4 · D exit review · Z-88 · QA-0072E · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -47,7 +47,9 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **X-88** Shared manual scheduling, scoped controls, parked records, bounded reads, partial Stop, both installed hosts.
 - [x] **QA-0071** X-88 passed 11 P0 including W → X retention. X06 and X07 not run.
 - [x] **C.4 Y-88 · #79** Shared page contract, views, workspace commands, widget port and package guards.
-- [ ] **QA-0072 A–D** [Runbook](docs/development/cae-transition/QA-0072.md) and [exit review](docs/development/cae-transition/c-exit.md). Reconcile all required results, conditional claims and unresolved risks before E. Readable stays deferred.
+- [x] **QA-0072 A–D** 17 P0 passed on Y. Preserve 12 unrun optional cases.
+- [x] **C4-Z88 · D25** Restore saved Files and Configuration, typed chat evidence, status and control boundaries. Preserve release validator filenames without executable code.
+- [ ] **QA-0072E** [Targeted checks](docs/development/cae-transition/QA-0072E.md). Resolve field discrepancies and review [remaining D criteria](docs/development/cae-transition/c-exit.md) before E. No release.
 - [ ] **Service retirement** Obtain an uninterrupted before/after comparison on a previously used profile. Retest two accounts, interrupted Trash publication, competing writers and replica discrepancies. Older mixed ZIP recovery remains deferred.
 - [ ] **C.3 follow-up** Verify typed status and saved-list coverage independently of the live list. Record unsupported operations and reconcile R01–R12 with field evidence before declaring Standalone complete.
 - [ ] **C.2 exit** Qualify active and finishing conversations, concurrent edits, policy changes during capture, Retry and old checkpoints. Verify native conditions before retiring R04/R05. Reintegrate Project Sources checks with C.3 and verify the separate Library policy. Keep provider deletion handling outside chat capture.

@@ -276,3 +276,13 @@ Start the technical D checks as the [exit review](c-exit.md) under D04. Require 
 Accept D22 within the measured X-88 scope (#82). Before visual work use the existing Current, Chats, Library, Configuration and Trash pages through a shared command contract (#79). Page views receive actions and view data. The controller owns browser ports, operation routing and scope checks. Workspace control owns v3 gestures. Keep browser activation on the initiating page. Widget actions use a local port. Validate the same boundary in both installable packages. Do not introduce another provider implementation or change writer semantics.
 
 Shell composition, provider capabilities, navigation and preferences stay explicit at the edges. Settings and Tools retain their current composition. Diagnostics and Monitor may show operational detail. This exception does not authorize direct publication, adapter access from the views or a parallel monitoring policy. Gemini and Grok remain separate trials. Gate E on review of QA-0072 and remaining C/D risks. Readable is deferred.
+
+<a id="d25"></a>
+
+## D25 · 30 December 2026 · C4-Z88 · scope of the last C/D correction
+
+Accept the measured P0 results on Y, preserve the three observations as separate regressions and require an explicit cold-start control. Defer E and Readable. Keep the existing pages, selection semantics, explicit provider refresh and v3 destinations. Restore list, filter and section workflows on Files and Configuration within the supported CSD data. Never manufacture provider originals, schedules, Memory, readiness or an offline chat from incomplete records (#54 #78 #83).
+
+R01/R02/R11 · Let a shell own a workspace session independently of diagnostic registration. Both shells consume the same chat projection. Read exact live IDs in bounded windows through the existing storage port, scoped to the current workspace and physical folder. Keep visibility, local integrity, capture contract and provider currency separate. Absence requires a successful lookup. A partial response never authorizes a write. Page changes may read saved metadata. Provider reads, download and policy changes remain explicit. No new persistent index. Preserve native permission gestures and job IDs (#47 #79 #81).
+
+R04/R05/R12 · Retire the old parallel control messages. Keep provider activity signals, diagnostics and the scoped job bridge. Use typed progress in the widget. Read back Resume during a slow transition. Reattach detached widget hosts only when shown. Preserve opt-in and per-tab dismissal (#38 #52 #53). R01 packaging removes four unused modules. popup.js and lib/api.js retain comment-only entries for the existing release validator (#48). Changing release automation is out of scope.

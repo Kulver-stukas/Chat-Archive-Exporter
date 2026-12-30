@@ -1,5 +1,9 @@
 """Single policy for the test and Store distributions."""
 RETIRED = frozenset("""
+contracts/vault-schema-v2.js
+lib/config-inventory.js
+lib/library-inventory.js
+lib/meta.js
 lib/archive-jobs.js
 lib/catalog-jobs.js
 lib/dialogue-storage.js
@@ -34,11 +38,14 @@ def distribution(root, files):
 
 # Source retains historical regression paths for direct Node fixtures.
 # Only these reviewed files may contain conditional sections.
-SECTIONS = {'offscreen.js': 2, 'lib/manual-jobs.js': 23, 'lib/working-vault.js': 5}
+SECTIONS = {'ui/page-views.js': 2, 'offscreen.js': 2, 'lib/manual-jobs.js': 23, 'lib/working-vault.js': 5}
 
-SECTIONS.update({'panel.js': 65, 'ui/provider-shell.js': 23, 'panel.html': 19, 'options.html': 17, 'popup.html': 11, 'ui/worker-ui.js': 8})
+SECTIONS.update({'panel.js': 71, 'ui/provider-shell.js': 29, 'panel.html': 19, 'options.html': 17, 'popup.html': 11, 'ui/worker-ui.js': 8})
 
 def runtime_bytes(path, data):
+    # Release validator requires these two filenames. Neither is an entry point.
+    if path in ("popup.js","lib/api.js"):
+        return b"// Retired. No runtime entry point.\n"
     if path not in SECTIONS:
         return data
     if path.endswith('.html'):
@@ -71,6 +78,7 @@ def audit(files):
             raise ValueError('Retirement check: ' + detail)
 
     need(not RETIRED.intersection(files), 'retired module present')
+    need(all(files[p]==b"// Retired. No runtime entry point.\n" for p in ("popup.js","lib/api.js")), "inactive release filenames")
     code = {p: data.decode() for p, data in files.items() if p.endswith(('.js','.html'))}
     worker = code['worker.js']
     checks = {
@@ -113,7 +121,7 @@ def audit(files):
     for page in ('popup.html', 'panel.html', 'options.html'):
         need(code[page].count('src="ui/working-jobs.js"') == 1, 'shared queue UI ' + page)
     for page in ('panel.html','options.html','popup.html'):
-        scripts = ['contracts/pages.js','lib/page-controller.js','ui/page-views.js','ui/workspace-controller.js','ui/tools-service.js','ui/provider-shell.js','panel.js']
+        scripts = ['contracts/pages.js','lib/page-controller.js','ui/workspace-state.js','ui/workspace-pages.js','ui/page-views.js','ui/workspace-controller.js','ui/tools-service.js','ui/provider-shell.js','panel.js']
         offsets = []
         for script in scripts:
             tag = 'src="' + script + '"'
@@ -123,7 +131,8 @@ def audit(files):
     for path in ('panel.js','ui/provider-shell.js'):
         need('CAEPageViews.chats(' in code[path] and 'CAEPageViews.current(' in code[path],path+' views')
         need(all(x not in code[path] for x in ['CAE_GET_CURRENT_CHAT','CAE_LIST', 'CAE_OBSERVE_CONVERSATION', 'chrome.tabs.connect(', 'ChatArchiveManualStore']),path+' boundary')
-    views = [code[f] for f in ('contracts/pages.js','ui/page-views.js','ui/message-list.js','ui/tree.js')]
+    need(all(k not in worker+code['lib/working-host.js'] for k in ['bindingWires','compatibility(', 'CAE_SYNC_PAUSE','CAE_BACKGROUND_PAUSE','CAE_MANUAL_QUICK','CAE_MANUAL_SUBMIT']), 'obsolete command alias')
+    views = [code[f] for f in ('ui/workspace-pages.js','ui/workspace-state.js','contracts/pages.js','ui/page-views.js','ui/message-list.js','ui/tree.js')]
     widget = code['ui/widget.js'].partition('function mountWidget(port){')[2]
     need(widget, 'widget view')
     for view in views+[widget]:

@@ -116,13 +116,15 @@ with sync_playwright() as p:
      button=page.locator('[data-v3-action='+action+']')
      button.click()
     page.locator('#modeLibrary').click()
-    service('catalogFiles')
+    # Opening the page reads only the previously saved catalog.
     page.locator('[data-catalog-choice]').wait_for()
     assert page.locator('#libraryArchive').count()==0
     page.locator('#modeConfiguration').click()
-    service('viewConfig')
-    page.locator('[data-config-section] summary').click()
-    assert page.locator('[data-config-section] pre').inner_text()=='<b>Text</b>'
+    preview=page.locator('#configurationSection .vault-commands pre')
+    preview.wait_for()
+    assert preview.inner_text()=='<b>Text</b>'
+    assert preview.locator('b').count()==0
+    assert page.locator('#configurationSection .configuration-tabs .selected').inner_text()=='Account'
     assert page.locator('#configurationReload').count()==0
     page.locator('#openTools').click()
     page.get_by_role('button',name='Check retained manual jobs').click()

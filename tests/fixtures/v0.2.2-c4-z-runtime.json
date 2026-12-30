@@ -1,0 +1,92 @@
+{
+  "changes": {
+    "contracts/pages.js": {
+      "y88": "417db5c3e18f4673fa85b9dc0563a41a52a49c76a2c13ad5183e57aff72e6342",
+      "candidate": "a45a0b54bbec70865a79a8f46a2c8dfe2634f53031283f4b13cc639b4fbfd2d4"
+    },
+    "contracts/status.js": {
+      "y88": "4e1935de1d04384a9af7acd6dd81d9aab420659fd176ed89117ad402d01da34e",
+      "candidate": "24a4c9bec9b99de6740aa5a1ee980ad8b6c4bd384dbd21129735167d7909bd6e"
+    },
+    "lib/page-controller.js": {
+      "y88": "9683614abda02bb90140e02118936e1742816b506a3a439685dd365ea83de2e0",
+      "candidate": "5d624221d0d57b5f9e647e1394d6024a99484b3cc2f675a6f4c08d44e7ade534"
+    },
+    "lib/working-host.js": {
+      "y88": "62ba846727ba934f428b7b2d91f71e963d2e03473257d26afaa38b22c9526c20",
+      "candidate": "47e573e557799b2dd33069b8eaee77f1f18aa816f870b93fe2f395bba46720e6"
+    },
+    "lib/working-vault.js": {
+      "y88": "aa7ecc16b1747a89e96840c18670547c8df296b8d7f5261165208841d21bc36b",
+      "candidate": "682b49f26ec1ba0dbb1308c0678690d0b5278cc2629d672bfaa1c7fb942c28c6"
+    },
+    "options.html": {
+      "y88": "0be54cdc04a8b9dd14163b121c1eae97f45b4f76a457f766d8cc15f3e0862770",
+      "candidate": "2d8c014770abecd4b6cf5e5a7dcc37e466960a32d75961ec6277d553f9afaf2b"
+    },
+    "panel.html": {
+      "y88": "74c2ad94ad928a156fd3108f2622428644542837f3ca6ff4239f06f0dc163614",
+      "candidate": "e6c23c300f9483eef46165597ecb595d5542e4d6178561c9aa6dfa354176bc83"
+    },
+    "panel.js": {
+      "y88": "61d79b4b9eb719b7bc31b34c51c25e126475252cd4c1dcf929fdd7a9733b96c8",
+      "candidate": "ac0625932da10e94c44c14ec418a0e9c78135df4b98e5f6275f2478c88a343d2"
+    },
+    "popup.html": {
+      "y88": "7f86f7c8de5ce1484d88ce006e97b0f5a7a435d138a30a6bf99f8c8c10f59b0d",
+      "candidate": "bcb3638b55c88675f16fc3773ef0ecfadfd2785a1a183951722ddd068970233a"
+    },
+    "styles.css": {
+      "y88": "06f05fef7a555e68731e0997bac634fa35476bcdee7bc0009bb34cd8133993d2",
+      "candidate": "f2cc057687d5d96a4057b68ae8b93e6887800fec2861ad73a6b3194b771b8b32"
+    },
+    "ui/archive-views.js": {
+      "y88": "45e80cb35fbe2ee908857befae9c4d62ba97d08321cdb9818055a1d1f8116fbd",
+      "candidate": "ac9363af708a49aefd2c3e06aa1236c2a830a1941429b6c64e6b9eb224d40ea4"
+    },
+    "ui/page-views.js": {
+      "y88": "3cabbe42e62ef32598c502bc4b6914d16bdbb4de2d2ed81d80067d8cb8107baa",
+      "candidate": "53286c026fc1aa820c0a57df5e2d9ae5303d10dd82803a5efaa3be65a8440c2b"
+    },
+    "ui/polling-monitor.js": {
+      "y88": "cd85c74b1e6697b6a5f84ca91215972e3b18c9f1fedae180dc3a877f6b15d1e2",
+      "candidate": "3b4dde29f8645107cffc59a127cf3fbf9a5cab5dc5ed23ac64aa030cd2b591cf"
+    },
+    "ui/provider-shell.js": {
+      "y88": "7c1c62e9d031483e02ec055d72248c32de38fec31aa510559f41dd0a94e2f8f5",
+      "candidate": "6c960012671940956e1baaadae298e2244ef5be558e197710d0f22ad021b8458"
+    },
+    "ui/tools-service.js": {
+      "y88": "5b74ad1314598cad07a578be01ae0fc276281e6d3f8c3e601208d88db13c3144",
+      "candidate": "a764b9b8484b5585bd85956501e0dfd653686ff48f3786a4e3b7662d8163ef07"
+    },
+    "ui/widget.js": {
+      "y88": "636ac26b86d413bfc55d60c4ee590cd8f3fbe309f2523b7dba02f491026b2caa",
+      "candidate": "2f4400ede412fff9ab299d27cf01e5ab4adfd089e741311db999ad3b8b9f8e42"
+    },
+    "ui/worker-ui.js": {
+      "y88": "41c800c9170ad8f0545301491cb42c9edc0252882549005f924cb485b4e1a5bc",
+      "candidate": "0159a3c548f29eaea4746825ff7f913f43ac0a43586521d5d311ae22adb191cf"
+    },
+    "ui/working-jobs.js": {
+      "y88": "a5617b6f2001ce1bb8c75125222ca187ca358688373a7eb4a43c8c2fcd6f6692",
+      "candidate": "a41855556cb65c5910766c30ae6ca9f6ff5bb2278abd42b4b9b2633a2e6516de"
+    },
+    "ui/workspace-controller.js": {
+      "y88": "dea6fc533a4e5485e05787a8a0a2f3684c782f406eb2578b3643bfe6c22b5c9a",
+      "candidate": "62114ce47000bfdd923ec4d614c504892d8e150c87fc01525daddc07a6f50234"
+    },
+    "ui/workspace-pages.js": {
+      "y88": null,
+      "candidate": "ae9b952754f7919e34ba3168fb20e29a2c3bb599c8be84829cd1b4087ee59ccd"
+    },
+    "ui/workspace-state.js": {
+      "y88": null,
+      "candidate": "f2d273766eacf1ae23e8f3e55ceb2609fbaba713a5953d42d425bd66eec1d40f"
+    },
+    "worker.js": {
+      "y88": "d215d3fff0b40274bcdadb8a9636e67c1592303a0ec2f9fba0086cfa5e272167",
+      "candidate": "bab16540217ddfd6345ccc8ab4db6365ee886a8e51f501d9f5a48c83e1ba93c2"
+    }
+  }
+}

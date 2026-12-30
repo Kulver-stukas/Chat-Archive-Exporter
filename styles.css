@@ -171,3 +171,14 @@ body[data-workspace-services="v3"] :is(#librarySection,#configurationSection) > 
 
 /* The working profile never presents controls for an unowned v2 job. */
 body[data-vault-generation="3"] :is(#folderControls,#vaultBadge,#headerReconnect,#vaultOnboarding,#postMigrationHint,#toolsMigration,#toolsRetirement,#legacyMigration){display:none!important}
+
+/* Keep working pages scrollable in a narrow side panel. */
+:is(#librarySection,#configurationSection) .vault-commands {min-height:0;max-width:100%;overflow:auto;padding:2px}
+:is(#librarySection,#configurationSection) .vault-commands .row {flex-wrap:wrap;gap:6px}
+#librarySection .vault-commands fieldset {border:0;padding:0;margin:0}
+#librarySection .vault-commands .group-list {max-height:44vh;overflow:auto}
+.vault-commands .workspace-file {display:flex;gap:8px;align-items:flex-start;padding:6px 2px;overflow-wrap:anywhere}
+.vault-commands .workspace-file small {display:block;margin:3px 0}
+.vault-commands details > button {margin:3px 4px 3px 0}
+.vault-commands summary {overflow-wrap:anywhere}
+.vault-commands .configuration-tabs button {overflow-wrap:anywhere}

@@ -56,9 +56,7 @@
     const ids=view.options.rows.filter(c=>(view.options.selection?.()||view.options.selected).has(c.id)).map(c=>c.id);
     if(action&&!ids.length)throw Error('Select chats first.');
     const base=view.value,edit=action?{kind:action,ids}:{kind:'filter',mode:mode.value,from:dates.value==='new'?view.rule.from||Date.now():null};
-    const r=P.editRule(o.provider,base,edit);
-    const count=view.options.rows.filter(c=>P.restriction(r,c)==='eligible').length;
-    if(!await root.CAEUIVaultDialog.ask('Background archive policy',(action?ids.length+' checked chats (including hidden selections). ':'')+count+' of '+view.options.rows.length+' loaded chats pass this filter. Existing enrollment still applies. Save for this workspace?'))return;
+    if(!await P.confirm(o.provider,base,edit,view.options.rows))return;
     if(activeFilter!==view||view.busy||view.options.disabled||!view.options.current())return;
     view.busy=true;
     try{

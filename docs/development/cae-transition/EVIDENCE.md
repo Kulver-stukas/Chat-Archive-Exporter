@@ -509,3 +509,18 @@ Reviewed A.3 selectors, B exit dependencies, Standalone Strategy, prior Claude s
 C4-FIXTURE · The first browser workflow on 219c7c5 failed during setup of the capability report fixture. Its synthetic DOM injected Tools without the extracted workspace module. The Vault dialog fixture had the same dependency. Load the shared contract and controller explicitly and exercise the public attach entry in the browser and Node fixtures. Keep activation, picker, reconnect and provider assertions. The installed runtime is unchanged.
 
 C4-REPORT · 41d34d0 migrated the Vault fixtures but still stopped in capability-report-browser.py. Include all four page modules in this earlier fixture too. The capability report retains its provider, redaction and passive inspection assertions. No change to either installed package.
+
+<a id="qa0072"></a>
+
+## QA-0072 A–D · Y-88 at 9f00704 · 30 December 2026
+
+Matrix and E01–E33 checked against the supplied narrative. Offline audit passed. 17/17 required P0 passed, zero failed or blocked, 12 optional P1 not run. Use CSV event IDs when prose differs. Keep the original three reports in the local evidence bundle only.
+
+- G-E05 and C-E22 reproduced all four empty Vault filters with T present and U absent. D03 verified saved pages and reversible local Trash. ChatGPT selective original transfer and Claude partial inventory have distinct coverage. No Claude original claim from extracted text.
+- E11–E12 and E27–E28 · both interrupted batches continued under the same identity after explicit reconnection. T1 and V1 present once, U1 absent, two paths and two generations. This is not proof of persistent permission or unattended cold wake.
+- E16 and E32 · Pause/Resume alarms changed correctly. Edge had stale UI at 2500 ms. Chrome needed a tab reload for widget display. Y C01 started after manual T. E17 and E33 · alarms, active, pending, parked and X delta zero.
+- Source checks included Standalone Strategy (26 Dec), A.3 selectors and prior Claude selection evidence, QA-0065–0071, Y audit and Issues #26 #38 #47 #48 #52–54 #71 #72 #78–84. The alternative writer and old queues remain isolated. No change to the archived content contract.
+
+## C4-Z88 · engineering evidence
+
+Local regression inventory 271 passing after affected reruns, including real storage fixtures with no provider transport, exact selection, visibility, stale binding, current placements and typed status. Package CRC and retirement guards checked on both variants. Chromium launcher on the authoring host lacks its binary. Use CI for browser evidence, not a simulated field result. QA-0072E remains assigned. No multi-PC, native permission or live widget conclusion follows from these tests.

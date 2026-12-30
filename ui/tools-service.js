@@ -79,12 +79,12 @@
  function attachWorkingVault(...args){
   return root.CAEWorkspaceController.attach(...args);
  }
- function attach({descriptor,context,read,status,selectedChats,onVaultReady,readCurrent=null,capabilityServices={}}){
+ function attach({descriptor,context,read,status,selectedChats,onVaultReady,workspace=null,readCurrent=null,capabilityServices={}}){
   const history=attachHistory({descriptor,context,status}),journal=root.CAEUIJournalMaintenance?.attach({descriptor,context,status});
   const provider=descriptor.id;
-  const syncWorking=attachWorkingVault(provider,context,selectedChats,onVaultReady);
+  const syncWorking=workspace||attachWorkingVault(provider,context,selectedChats,onVaultReady);
   const services={
-   sync(){history?.sync();journal?.sync();syncWorking?.();},
+   sync(){history?.sync();journal?.sync();if(!workspace)syncWorking?.();},
    ready:()=>syncWorking?.ready()===true,
    rootId:()=>syncWorking?.rootId?.()||null,
    save:mode=>syncWorking?.save(mode)

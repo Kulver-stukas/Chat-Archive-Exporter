@@ -16,6 +16,10 @@
  check(!model.catalogReview.selected.size,'filter clears selection');
  model.showConfig({sections:[{title:'text',body:'<b>sample</b>'}]});
  check(model.configView.querySelector('pre').textContent==='<b>sample</b>'&&!model.configView.querySelector('b'),'plain text');
+ model.showConfig({saved:'now',sections:[{scope:'account',title:'Account',body:'A'},{scope:'project',project:'p',title:'Project',body:'P'}]});
+ model.openProject('p');
+ check(model.configView.querySelector('pre').textContent==='P','project selection');
+ check(model.configView.querySelectorAll('.configuration-tabs button:disabled').length===2,'absent sections');
  model.showLocal({token:'review',rows:[{key:'item',name:'item',kind:'chat',trashed:true}]});
  const item=model.localList.querySelector('[data-local-choice=restore]');item.checked=true;item.dispatchEvent(new Event('change'));
  check(model.selection.selected.has('item'),'local restore selection');

@@ -68,7 +68,36 @@
     if(live()){error={message:String(e.message||e),code:safeCode(e),bridgeReason:e.bridgeReason||null};state=null;controls();onChange?.(null);}
    }finally{if(live())schedule();}
   }
-  async function command(type,extra={}){const c=context();if(!valid()||c.blocked||busy)return;const g=++generation;clearTimeout(timer);busy=true;error=null;controls();try{const v=await call(type,c,extra);if(g===generation&&current(c)){publish(v,type!=='scanNow'||!dirty());status(type==='scanNow'?'Inventory check requested.':v.enabled?'Monitoring enabled for verified Workspace.':'Monitoring paused.');return true;}}catch(e){if(current(c)){error={message:String(e.message||e),code:safeCode(e),bridgeReason:e.bridgeReason||null};status(error.message);}}finally{if(g===generation){busy=false;controls();schedule();}}}
+  async function command(type,extra={}){
+   const c=context();if(!valid()||c.blocked||busy)return;
+   const g=++generation,live=()=>g===generation&&current(c);
+   clearTimeout(timer);busy=true;error=null;controls();
+   // Resume can arm the alarm before the expensive tab activation finishes.
+   // Never paint the draft or a storage payload as the effective subscription.
+   const probe=type==='scanNow'?null:setTimeout(async()=>{
+    if(!live()||!busy)return;
+    try{
+     const actual=await call('inspect',c);
+     if(live()&&busy&&actual.enabled===(type==='unpause'))publish(actual,!dirty());
+    }catch{} // The command reply remains authoritative.
+   },350);
+   try{
+    const v=await call(type,c,extra);
+    if(live()){
+     publish(v,type!=='scanNow'||!dirty());
+     status(type==='scanNow'?'Inventory check requested.':v.enabled?'Monitoring enabled for verified Workspace.':'Monitoring paused.');
+     return true;
+    }
+   }catch(e){
+    if(live()){error={message:String(e.message||e),code:safeCode(e),bridgeReason:e.bridgeReason||null};status(error.message);}
+   }finally{
+    clearTimeout(probe);
+    if(g===generation){
+     busy=false;controls();schedule();
+     if(type!=='scanNow'&&live()){clearTimeout(timer);timer=setTimeout(refresh,450);}
+    }
+   }
+  }
   const settings=()=>({scope:enrollmentView().configurable?$('syncScope').value:state?.scope||policy.scopes[0],enrollment:enrollmentView().configurable?$('syncEnrollment').value:state?.enrollment||policy.enrollments[0],sources:$('syncEnabled').checked&&policy.projectSources&&$('syncSources').checked});
   for(const id of ['syncEnabled','syncScope','syncEnrollment','syncSources'])$(id)?.addEventListener('change',controls);
   $('discardMonitoring')?.addEventListener('click',()=>{

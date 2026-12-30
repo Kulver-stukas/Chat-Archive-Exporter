@@ -90,7 +90,15 @@ const {fixture,store}=require('./c1-queue-fixture');
   const row=await scan();assert.equal(row.chats,1);
   const change={intent:'move',token:row.token,keys:[row.rows[0].key],confirmed:true};
   try{
-   assert.deepEqual((await run('viewConfig')).sections,snapshotConfig.sections);
+   const sections=(await run('viewConfig')).sections;
+   assert.ok(sections.every(s=>['account','project','workspace','schedules'].includes(s.scope)));
+   assert.deepEqual(sections.map(({title,body})=>({title,body})),snapshotConfig.sections);
+   const result=await run('chatEvidence',{ids:[ids[0],'missing-1234']});
+   assert.deepEqual(result.rows.map(r=>r.state),['verified','missing']);
+   assert.equal(result.schema,'cae.chat-evidence.v1');
+   assert(!JSON.stringify(result).includes('"content":'));
+   await assert.rejects(run('chatEvidence',{ids,rootId:'foreign'}));
+   await assert.rejects(run('chatEvidence',{ids:[ids[0],ids[0]]}));
    await assert.rejects(run('trashChange',{...change,rootId:'foreign'}));
    await assert.rejects(run('trashChange',{...change,keys:['no-such-key']}));
    await assert.rejects(run('trashChange',{...change,intent:'purge'}));
@@ -104,9 +112,11 @@ const {fixture,store}=require('./c1-queue-fixture');
    assert.equal((await run('trashChange',change)).state,'moved');
    await assert.rejects(run('trashChange',change));
    assert.equal((await scan()).trashed,1);
+   assert.equal((await run('chatEvidence',{ids})).rows[0].state,'trash');
   }finally{global.ChatArchiveJobTransport.forProvider=savedTransport;}
   assert.equal((await run('collectionConfig')).chats,0);
   assert.equal((await run('trashChange',{...change,intent:'restore',token:(await scan()).token})).state,'restored');
+  assert.equal((await run('chatEvidence',{ids})).rows[0].state,'verified');
   assert.equal((await run('collectionConfig')).chats,1);
   store.workingFolders=folders;
   console.log('PASS',provider,'local configuration, reversible v3 Trash, collection filtering, no network');

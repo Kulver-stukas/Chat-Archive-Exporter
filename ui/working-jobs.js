@@ -71,7 +71,7 @@
   const ui=root.CAEUIState,provider=descriptor.id;
   let serial=0,job=null,known=false,poll=null,owner=null;
   const snapshot=()=>({manualJob:job,manualKnown:known,jobKnown:known,job:null,
-   dir:null,candidate:null,permission:'no_handle',repairing:false,trashJobs:[],trashKnown:true});
+   trashJobs:[],trashKnown:true});
   function controls(){
    const retry=job?.active&&['waiting_for_tab','permission_required','authorization_required',
     'storage_error','error','delivery_uncertain','download_failed','retry_wait','typed_paused'].includes(job.status);

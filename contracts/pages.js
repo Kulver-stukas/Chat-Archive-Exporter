@@ -30,12 +30,13 @@
   Object.freeze(names);
  }
  root.CAEPageContract=Object.freeze({
+  session:target=>bind(target,['sync','ready','rootId','permission','save','observe','project','summary','refreshEvidence','openProject']),
   sections:Object.freeze(groups),
   owner:action=>owners.get(action),
   vault:target=>bind(target,['run','batch','retained','workingFolders','bind','clearPayload']),
   operations,reads:target=>bind(target,operations),
   views:target=>bind(target,['current','chats','workspace']),
   workspace:target=>bind(target,['submitButton','downloadConfig']),
-  policy:target=>bind(target,['restrictionKey','restriction','editRule','intervals','read','commit'])
+  policy:target=>bind(target,['restrictionKey','restriction','editRule','intervals','read','confirm','commit'])
  });
 })(globalThis);

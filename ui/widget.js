@@ -2,7 +2,8 @@
  * The v0.1.6.11 content button is always suppressed, including when no widget is shown. */
 globalThis.ChatArchiveContentRuntime(() => {
   'use strict';
-  if(globalThis.__caeWidgetUI){globalThis.__caeWidgetUI.refreshPreferences();return;}
+  const previous=globalThis.__caeWidgetUI;
+  if(previous?.alive?.()){previous.refreshPreferences();return;}
   // Content entry owns the browser port. Mount only consumes events and actions.
   function widgetPort(){
    const KEY='cae.ui.preferences.v2',POS='cae.ui.widget.position.v1';
@@ -155,7 +156,9 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
   }
   function schedule(){clearTimeout(timer);timer=setTimeout(()=>update(false),250);}
   function mount(){
-    if(shown||!document.body||dead)return;
+    if(dead||shown&&host?.isConnected)return;
+    if(!document.body){document.addEventListener('DOMContentLoaded',refreshPreferences,{once:true});return;}
+    if(shown)remove();
     document.getElementById(ID)?.remove();suppressLegacy();
     host=document.createElement('div');host.id=ID;host.dataset.theme=prefs.theme||'auto';shadow=host.attachShadow({mode:'closed'});
     const css=document.createElement('style');css.textContent=style;shadow.append(css);
@@ -184,7 +187,7 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
   }catch{}}
   function incoming(toggle,reply){
     if(toggle&&shown){widgetEvent('dismiss').catch(()=>{});reply({shown:false});return false;}
-    manualShow=true;dismissed=false;mount();reply({shown:true});return false;
+    manualShow=true;dismissed=false;mount();reply({shown:!!host?.isConnected});return false;
   }
   function changes(enabled){
     if(enabled&&!prefs.widgetEnabled)dismissed=false;
@@ -199,14 +202,14 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
   window.addEventListener('resize',place);window.addEventListener('popstate',navigation);
   window.addEventListener('online',()=>update(true));
   if(window.navigation)window.navigation.addEventListener('navigatesuccess',navigation);
-  const life=setInterval(()=>{try{if(!port.alive())throw Error();if(document.visibilityState==='visible')navigation();}
+  const life=setInterval(()=>{try{if(!port.alive())throw Error();if(document.visibilityState==='visible'){if(shown&&!host?.isConnected)mount();navigation();}}
     catch{dead=true;clearInterval(life);clearInterval(statusTicker);remove();}},3000);
   // Visible widget status must survive a dormant/suspended MV3 worker. The
   // content script never owns export jobs or performs inventory/API scans.
   const statusTicker=setInterval(()=>{
     if(shown&&!dead&&document.visibilityState==='visible')update(false);
   },45000);
-  globalThis.__caeWidgetUI={refreshPreferences};refreshPreferences();
+  globalThis.__caeWidgetUI={refreshPreferences,alive:()=>{try{return !dead&&port.alive();}catch{return false;}}};refreshPreferences();
   }
   mountWidget(widgetPort());
 });

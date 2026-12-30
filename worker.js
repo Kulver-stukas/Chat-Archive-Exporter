@@ -38,7 +38,6 @@ function caeMessageContext(sender) {
 
 const admitVaultBinding=(fn)=>globalThis.CAEVaultAccess.bindingAdmission(fn);
 const bindingJobActions=new Set(['unpause','recoverCheckpoint','submit','enable','start','restore','hydrate','refreshOnce','submitArchive','monitor','resume','retry','apply']);
-const bindingWires=new Set(['CAE_SYNC_ENABLE','CAE_SYNC_RECOVER_CHECKPOINT','CAE_MANUAL_QUICK','CAE_MANUAL_SUBMIT','CAE_MANUAL_RETRY','CAE_MANUAL_WAKE','CAE_BACKGROUND_ENABLE']);
 const rootBridgeReason=e=>globalThis.ChatArchiveJobTransport?.bridgeReason?.(e?.bridgeReason)??null;
 let workingService;
 const workingCommands=()=>workingService??=globalThis.CAEWorkingVault.createController({
@@ -94,10 +93,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if(message?.type==='CAE_ARCHIVE_JOB'){
     if(context!=='ui')return false;
     Promise.resolve().then(()=>{const fn=()=>archiveJobs.command(message.kind,message.action,message.options||{});return bindingJobActions.has(message.action)&&message.kind!=='export'?admitVaultBinding(fn):fn();}).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code,bridgeReason:rootBridgeReason(e)}));return true;
-  }
-  if(context==='ui'||context==='chat'&&message.type==='CAE_MANUAL_QUICK'){
-    const run=archiveJobs.compatibility(message,{context,sender,activeTab:async()=>(await chrome.tabs.query({active:true,lastFocusedWindow:true}))[0]?.id});
-    if(run){Promise.resolve().then(()=>bindingWires.has(message.type)?admitVaultBinding(run):run()).then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code,bridgeReason:rootBridgeReason(e)}));return true;}
   }
   if(message?.type?.startsWith('CAE_EXPORT_PREFS_')){
     if(context!=='ui')return false;

@@ -1,4 +1,4 @@
-# C exit and technical D review · Y-88 · 30 December 2026
+# C exit and technical D review · Z-88 · 30 December 2026
 
 ## X-88 entry criteria (historical)
 
@@ -30,3 +30,9 @@ QA-0071 settles the required X cases above, including preservation P01. X06/X07 
 | Later coverage | CUR-05, LIB-03. Broader artifact coverage, aliases, mutable versions and offline reuse require separate work. Silent loss of supported content remains blocking. |
 
 A wrong scope, unexpected write, loss, duplicate, bypass of a protected route or broken P0 blocks acceptance. If evidence is unavailable record the exact gap and decide its disposition before E. No inferred field pass from automated checks. Settings and Tools internals and Monitor diagnostics follow D24.
+
+## Z-88 · D25 · decision after Y
+
+Accept the 17 Y P0 results for their actual setup. Require [QA-0072E](QA-0072E.md) E01–E04 and E00 on both providers. Compare filter membership before and after reversible Trash, checked originals and metadata-only refusal, section and ZIP fidelity, first automatic publication in a genuinely empty archive, effective access, widget and stop. Keep mismatches open until explained or resolved. E05 progress and E06 natural wake are conditional. A missed observation is not a pass. Review open risk with #71 before E.
+
+Keep the original untested P1 rows separate. Large folders, profile changes, persistent permission, Drive replicas, offline export, add-on enrichment and legacy recovery retain their own acceptance criteria. A known wrong write, silent content loss, arbitrary expansion of a user selection or duplicated publication blocks advancement. No Store authorization or Readable work.

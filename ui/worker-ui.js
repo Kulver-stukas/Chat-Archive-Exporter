@@ -265,7 +265,7 @@
 ['cae.manual-status.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.v3.catalog.monitor.')||k.startsWith('cae.manual-status.v2.')||k.startsWith('cae.background-monitor.v1.')))scheduleIcon();
     if(area==='local'&&changes[U.KEY]?.newValue?.widgetEnabled){
       chrome.tabs.query({url:providers.list().filter(p=>p.id===providers.legacy.id||p.capabilities.pollingMonitoring).flatMap(p=>p.hostPatterns)}).then(async tabs=>{
-        for(const tab of tabs)if(tab.id&&!tab.discarded)await ensureWidget(tab.id).catch(()=>{});
+        await Promise.allSettled(tabs.filter(t=>t.id&&!t.discarded).map(t=>ensureWidget(t.id)));
       }).catch(()=>{});
     }
   });

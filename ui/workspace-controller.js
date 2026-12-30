@@ -5,33 +5,69 @@
  const workingViews=new WeakMap();
  function attachWorkingVault(provider,context,selectedChats,onReady=()=>{}){
   const parent=$('toolsDiagnostics');
-  const anchor=$('vaultSettings')||parent;
+  const anchor=$('vaultSettings')||$('currentSection')||parent;
   if(!anchor||!root.CAEPageController.hasStore()||typeof root.showDirectoryPicker!=='function')return;
   if(workingViews.has(anchor))return workingViews.get(anchor);
   const store=root.CAEPageController.vault(provider,context);
-  const {downloadBlob,downloadStatus}=root.CAEUIDiagnosticExport;
+  const {downloadBlob,downloadStatus}=root.CAEUIDiagnosticExport||{
+   async downloadBlob(blob,name){
+    const url=URL.createObjectURL(blob);
+    try{return await chrome.downloads.download({url,filename:name,conflictAction:'uniquify'});}
+    finally{setTimeout(()=>URL.revokeObjectURL(url),300000);}
+   },downloadStatus:(_,label)=>label+' · Download requested.'
+  };
   const access=root.CAEVaultAccess.workingAccess(store,provider);
   const box=document.createElement('section');
   const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;box.append(el);return el;};
   add('h3','Archive diagnostics and recovery');
   const buttons=[],line=add('p','No v3 folder selected.');
   line.setAttribute('role','status');line.style.overflowWrap='anywhere';
-  let binding=null,snapshot=null,busy=false;
+  let binding=null,snapshot=null,busy=false,permission='unverified',project=null;
+  const bound=()=>!!binding&&same(binding.context,context());
+  async function localRead(action,extra={}){
+   const pinned=binding,c=context(),handle=crypto.randomUUID();
+   if(!bound())throw Error('Open the working folder first.');
+   const valid=()=>binding===pinned&&same(c,context());
+   try{
+    await store.bind(handle,pinned.dir);
+    if(!valid())throw Error('Workspace changed.');
+    const reply=await store.run({action,...extra,provider,account:c.accountId,tabId:c.tabId,rootId:pinned.rootId,handle});
+    if(!valid()||!reply?.ok||action==='chatEvidence'&&reply.result?.rootId!==pinned.rootId)
+     throw Error('Saved data unavailable. Review the current folder.');
+    return reply.result;
+   }finally{await store.clearPayload(handle);}
+  }
+  const evidence=root.CAEWorkspaceState?.evidence(ids=>localRead('chatEvidence',{ids}),bound);
+  root.chrome?.storage?.onChanged?.addListener?.((changes,area)=>{
+   if(area!=='local'||!bound())return;
+   const account=binding.context.accountId;
+   if(root.CAEPageController.manualChanged?.(changes,provider,account)||
+    Object.hasOwn(changes,'cae.background-monitor.v1.working-v3.'+JSON.stringify([provider,account]))||
+    Object.hasOwn(changes,root.CAEUIState?.VAULT_CHANGED))evidence?.invalidate();
+  });
   const choices=add('select','');choices.setAttribute('aria-label','Saved message or available file');choices.style.maxWidth='100%';
   const workspace=root.CAEPageViews.workspace({
    submitButton:()=>submit,
-   async downloadConfig(result){
+   async downloadConfig(result,format='md',section=null){
     const block=text=>text.split(/\r?\n/).map(x=>'    '+x).join('\n');
     const text=['# Partial configuration',block(result.saved),...result.sections.map(s=>block(s.title+'\n\n'+s.body))].join('\n\n');
     try{
-     const receipt=await downloadBlob(new Blob([text],{type:'text/markdown;charset=utf-8'}),'cae-v3-configuration.md');
+     const pinned=binding;
+     if(!bound()||result!==workspace.configuration)throw Error();
+     const content=s=>'# Partial configuration\n\n'+block(result.saved+'\n'+s.title+'\n\n'+s.body);
+     const blob=format==='zip'?await root.ChatArchiveZip.makeZip(result.sections.map((s,i)=>({
+      path:String(i+1).padStart(3,'0')+'-'+s.scope+'.md',content:content(s)
+     }))):new Blob([section?content(section):text],{type:'text/markdown;charset=utf-8'});
+     if(!bound()||pinned!==binding||result!==workspace.configuration)throw Error();
+     owner='configurationSection';
+     const receipt=await downloadBlob(blob,'cae-v3-configuration.'+format);
      report(downloadStatus(receipt,'Verified configuration'));
     }catch{report('Could not download the saved configuration.');}
    }
   },()=>updateAvailability.ready());
   const {resetFiles,showFiles,catalogView,clearCatalog,showCatalog,
    localList,clearLocal,clearConfig,showConfig,showLocal}=workspace;
-  function reset(){clearConfig();clearLocal();clearCatalog();resetFiles();snapshot=null;choices.replaceChildren();choices.hidden=true;}
+  function reset(){project=null;evidence?.clear();clearConfig();clearLocal();clearCatalog();resetFiles();snapshot=null;choices.replaceChildren();choices.hidden=true;}
   reset();
   const same=(a,b)=>a?.verified&&b?.verified&&a.tabId===b.tabId&&a.accountId===b.accountId&&a.epoch===b.epoch;
   // Each command has one owner. The file submit button travels with its review.
@@ -102,7 +138,7 @@
      }
      if(action==='forget'){
       if(!await ask('Forget the saved v3 and collection folders for this workspace? Files and background subscriptions are retained.'))return;
-      await remember(null);binding=null;accessLabel('');reset();report('Folders forgotten. Background subscriptions unchanged.');return;
+      await remember(null);binding=null;permission='no_handle';accessLabel('');reset();report('Folders forgotten. Background subscriptions unchanged.');return;
      }
      if(action==='batchStatus'){
       const reply=await timed(store.batch(c),5000,'Status unavailable. Inspect before retry.');
@@ -113,7 +149,9 @@
      if(!fresh&&!same(binding?.context,c))throw Error('Open the v3 folder in Settings first.');
      let dir=binding?.dir,file,placement,saved,destination,checkChoices;
      const changing=action==='trashMove'||action==='trashRestore';
-     if(action==='viewConfig'||action==='liveConfig')clearConfig();
+     if(action==='viewConfig')clearConfig();
+     if(action==='catalogFiles'){clearCatalog();placement={placements:true};}
+     if(action==='savedConfig')placement={localOnly:true};
      if(action==='trashReview'||fresh)clearLocal();
      if(fresh)clearConfig();
      if(changing){
@@ -149,13 +187,13 @@
      if(action==='uploads'){
       const f=workspace.fileReview;
       if(!f||section!==f.section)throw Error('Review saved uploads here first.');
-      const chosen=f.items.filter(x=>x.box.checked);
+      const chosen=f.selected();
       const bytes=chosen.reduce((n,x)=>n+x.file.size,0);
       if(!chosen.length||chosen.length>10||bytes>64*1024*1024)throw Error('Choose 1–10 files up to 64 MiB total.');
       const review=f.groups.map(g=>({chatId:g.chatId,token:g.token,keys:chosen.filter(x=>x.g===g).map(x=>x.file.key)})).filter(x=>x.keys.length);
       if(!await ask('Fetch '+chosen.length+' selected originals ('+bytes+' B) for '+review.length+' saved paths into '+dir.name+'?'))return;
       checkChoices=()=>{
-       if(f!==workspace.fileReview||f.items.some(x=>x.box.checked!==chosen.includes(x)))throw Error('File selection changed.');
+       if(f!==workspace.fileReview||!f.matches(chosen))throw Error('File selection changed.');
        if(!f.current&&JSON.stringify(Array.from(selectedChats()))!==JSON.stringify(f.groups.map(g=>g.chatId)))
         throw Error('Chat selection changed. Review again.');
       };
@@ -238,7 +276,7 @@
       }
       file=await keep(selected);
      }
-     if(['save','restore','inspect'].includes(action))reset();
+     if(action==='restore')reset();
      if(['collection','collectionConfig','readable'].includes(action)&&binding.source)
       placement={...placement,source:await keep(binding.source)};
      if(!fresh||saved){
@@ -280,15 +318,25 @@
      if(!same(c,context())){binding=null;reset();throw Error('Workspace changed. Check the original folder.');}
      if(!response?.ok){if(changing)clearLocal();throw Error(response?.error||'Working Vault unavailable.');}
      const r=response.result;
+     if(action==='liveConfig'||action==='saveCatalog'||['catalogFetch','catalogInclude','catalogExclude','catalogLimit','catalogAll'].includes(action)){
+      const config=action==='liveConfig';
+      if(config)clearConfig();else clearCatalog();
+      try{
+       if(config)showConfig(await localRead('viewConfig'));
+       else showCatalog(await localRead('catalogFiles',{placements:true}));
+      }catch{
+       report('Operation returned '+r.state+'. Reload the saved snapshot to verify.');return;
+      }
+     }
      if(action==='workspaceReview'||action==='trashReview'){
       if(action==='trashReview')showLocal(r);
       report('Vault v3 · '+r.chats+' saved chats · '+r.files+' current catalog originals · '+r.trashed+' in local Trash');return;
      }
      if(changing){
-      clearCatalog();clearLocal();report('Local items '+r.state+' · '+r.count+'. Review again to refresh the list.');return;
+      visited.delete('librarySection');evidence?.invalidate();clearCatalog();clearLocal();report('Local items '+r.state+' · '+r.count+'. Review again to refresh the list.');return;
      }
      if(action==='viewConfig'){
-      showConfig(r);report('Verified partial configuration · '+r.sections.length+' sections · '+r.saved);return;
+      showConfig(r);if(project){workspace.openProject(project);project=null;}report('Verified partial configuration · '+r.sections.length+' sections · '+r.saved);return;
      }
      if(reviewing){
       showFiles(section,r.groups,action==='reviewUploads');
@@ -298,17 +346,16 @@
       showCatalog(r);report('Choose files in the v3 list. No files selected by default.');return;
      }
      if(action==='catalogFetch'){
-      clearCatalog();
       report('Vault v3 · '+r.state+' · '+r.verified+' verified · '+r.newBlobs+' new blobs · '+r.reused+' reused · '+
        r.existing+' already linked · '+r.remaining+' remaining'+(r.code?' · '+r.code+' · Review again before retry.':''));return;
      }
      if(action==='catalogLimit'||action==='catalogAll'){
-      clearCatalog();report('Background scope saved · '+r.state+(r.count?' · '+r.count:'')+'. Enable originals in Settings and confirm the count.');return;
+      report('Background scope saved · '+r.state+(r.count?' · '+r.count:'')+'. Enable originals in Settings and confirm the count.');return;
      }
      if(action==='catalogExclude'||action==='catalogInclude'){
-      clearCatalog();report('Catalog selection '+r.state+' · '+r.count+'. Review again to see exclusions.');return;
+      report('Catalog selection '+r.state+' · '+r.count+'.');return;
      }
-     if(action==='saveCatalog')clearCatalog();
+
      if(action==='saveCatalog'||action==='inspectCatalog'){
       report(r.state==='missing'?'No saved v3 inventory.':
        'Vault v3 · '+r.state+' · '+r.coverage+' inventory · '+r.records+' records · '+r.folders+' folders · '+
@@ -330,7 +377,7 @@
      if(fresh){
       reset();
       if(saved&&saved.rootId!==r.rootId){binding=null;throw Error('Saved root changed. Reconnect refused.');}
-      binding={dir,context:c,rootId:r.rootId,collection:saved?.output||null};
+      visited.clear();binding={dir,context:c,rootId:r.rootId,collection:saved?.output||null};
       accessLabel(dir.name+' · connected');
       if(!saved)try{await remember({dir,rootId:r.rootId});}catch{
       binding=null;accessLabel('binding unavailable',false);
@@ -445,23 +492,23 @@
    const ticket=++generation;
    attempted={...c};
    const valid=()=>ticket===generation&&!busy&&same(c,context());
-   const disconnect=(value,retry)=>{
+   const disconnect=(value,retry,state=retry?'error':'no_handle')=>{
     if(!valid())return;
-    owner='vaultSettings';binding=null;reset();accessLabel(value,retry);
+    owner='vaultSettings';binding=null;permission=state;reset();accessLabel(value,retry);
     report(value?'Vault v3 · '+value:'Initialize an empty folder or open an existing v3 first.');
     updateAvailability(false);
    };
    try{
     const saved=await access.inspect(c.accountId,binding?.dir);
     if(!valid())return;
-    if(!saved.dir||!saved.rootId){if(binding||!banner.hidden)disconnect('',false);return;}
+    if(!saved.dir||!saved.rootId){disconnect('',false);return;}
     const {dir,rootId}=saved;
     if(binding&&(binding.rootId!==rootId||!await sameDir(dir,binding.dir))){
      disconnect('binding changed',true);return;
     }
     if(!valid())return;
-    const permission=saved.permission.state;
-    if(permission!=='granted'){disconnect(dir.name+' · '+permission,true);return;}
+    const observed=saved.permission.state;
+    if(observed!=='granted'){disconnect(dir.name+' · '+observed,true,observed);return;}
     const handle=crypto.randomUUID();
     await store.bind(handle,dir);
     const clear=async()=>{try{await store.clearPayload(handle);}catch{}};
@@ -542,7 +589,28 @@
    }
    area.append(message);host.append(area);
   }
-  let lastReady=false,heldScope;
+  // Opening a page reads only the saved snapshot. No provider or write
+  // command is invoked on route change, focus or reconnection.
+  const visited=new Set();
+  function populate(){
+   if(!bound()){visited.clear();return;}
+   if(busy||document.visibilityState==='hidden')return;
+   for(const [section,action] of [['librarySection','catalogFiles'],['configurationSection','viewConfig']]){
+    const host=$(section);
+    if(!host?.isConnected||host.hidden||host.classList.contains('hidden'))continue;
+    if(visited.has(section))continue;
+    visited.add(section);
+    if(action==='catalogFiles'?workspace.catalogReview:workspace.configuration)continue;
+    void handlers.get(action)();break;
+   }
+  }
+  if(root.MutationObserver){
+   const watch=new MutationObserver(populate);
+   for(const id of ['librarySection','configurationSection']){
+    const host=$(id);if(host)watch.observe(host,{attributes:true,attributeFilter:['class','hidden']});
+   }
+  }
+  let lastReady=false,heldScope,lastAccess;
   function updateAvailability(auto=true){
    const c=context();
    restore.disabled=busy||!c?.verified;
@@ -575,14 +643,40 @@
 
    report(line.textContent);
    const enabled=!!ready&&!busy;
-   if(lastReady!==enabled){lastReady=enabled;Promise.resolve().then(onReady);}
+   const actual=ready?'granted':permission;
+   if(lastReady!==enabled||lastAccess!==actual){
+    lastReady=enabled;lastAccess=actual;Promise.resolve().then(onReady);
+   }
+   if(!ready)visited.clear();
+   if(enabled)Promise.resolve().then(populate);
    if(auto===true&&!busy&&!binding&&c?.verified&&!same(attempted,c))void readback(c);
   }
   updateAvailability.ready=()=>!!binding&&!busy&&same(binding.context,context());
   updateAvailability.rootId=()=>updateAvailability.ready()?binding.rootId:null;
+  updateAvailability.permission=()=>bound()?'granted':permission;
+  updateAvailability.evidence=evidence;
+  updateAvailability.openProject=id=>{
+   if(!bound())return;
+   if(workspace.configuration)workspace.openProject(id);
+   else{project=id;visited.delete('configurationSection');}
+  };
   updateAvailability.save=mode=>handlers.get(mode==='current'?'save':'selected')();
   updateAvailability();
   parent?.append(box);workingViews.set(anchor,updateAvailability);return updateAvailability;
  }
- root.CAEWorkspaceController=Object.freeze({attach:attachWorkingVault});
+ function connect(options){
+  const {descriptor,context,selectedChats,onVaultReady}=options;
+  const workspace=attachWorkingVault(descriptor.id,context,selectedChats,onVaultReady);
+  let diagnostics;
+  try{diagnostics=root.CAEProviderTools?.attach({...options,workspace});}catch{options.status('Diagnostics unavailable.');}
+  if(!workspace)return diagnostics;
+  const evidence=workspace.evidence;
+  return root.CAEPageContract.session({
+   sync(){workspace();diagnostics?.sync();},ready:workspace.ready,rootId:workspace.rootId,
+   save:workspace.save,permission:workspace.permission,openProject:workspace.openProject,
+   observe:(...args)=>evidence?.observe(...args),project:(c,p)=>evidence?.project(c,p)||p,
+   summary:()=>evidence?.summary()||'',refreshEvidence:()=>evidence?.invalidate()
+  });
+ }
+ root.CAEWorkspaceController=Object.freeze({attach:attachWorkingVault,connect});
 })(globalThis);
