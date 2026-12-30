@@ -1,7 +1,7 @@
 // Node 24, run from the checkout root. Mock DOM and Worker only.
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
-const src=['contracts/pages.js','lib/page-controller.js','ui/page-views.js','ui/workspace-controller.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n')+'\n'+fs.readFileSync('ui/tools-service.js','utf8').replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})');
+const src=['contracts/pages.js','lib/page-controller.js','ui/page-views.js','ui/workspace-controller.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n')+'\n'+fs.readFileSync('ui/tools-service.js','utf8');
 (async()=>{
 for(const provider of ['chatgpt','claude']){
  const nodes=[],requests=[],pickers=[],handles=new Map();
@@ -30,12 +30,12 @@ for(const provider of ['chatgpt','claude']){
  vm.runInNewContext(src,ctx);
  const c={currentId:'fixture-chat',verified:true,accountId:'test',epoch:1,tabId:1};
  let selection=['fixture-chat'];
- const update=ctx.CAEProviderTools.attachWorkingVault(provider,()=>({...c}),()=>selection);
+ const update=ctx.CAEWorkspaceController.attach(provider,()=>({...c}),()=>selection);
  document.getElementById('outputFolder').checked=true;
  const count=nodes.length;
  assert(!nodes.some(e=>['save','selected'].includes(e.dataset.v3Action)));
  assert.equal(update.ready(),false);
- assert.equal(ctx.CAEProviderTools.attachWorkingVault(provider,()=>({...c}),()=>['fixture-chat']),update);
+ assert.equal(ctx.CAEWorkspaceController.attach(provider,()=>({...c}),()=>['fixture-chat']),update);
  assert.equal(nodes.length,count);
  assert.deepEqual(nodes.filter(e=>e.dataset.workingVault==='readable').map(e=>e.dataset.format),['md','html']);
  const trigger=async action=>{

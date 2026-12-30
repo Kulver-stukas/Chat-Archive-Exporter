@@ -17,6 +17,11 @@ for name in ('panel.js', 'ui/snapshot-vault.js'):
     assert "kind:'disconnect'" in controller
     assert "CAEUIVaultDialog.chooseDirectory(" in controller
 
+def install_workspace(page):
+    for module in ('contracts/pages.js', 'lib/page-controller.js', 'ui/page-views.js',
+                   'ui/workspace-controller.js', 'ui/tools-service.js'):
+        page.add_script_tag(content=(root/module).read_text())
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('CAE_CHROMIUM_PATH', '/usr/bin/chromium'),
                                headless=True, args=['--no-sandbox'])
@@ -147,7 +152,7 @@ with sync_playwright() as p:
     ui.add_script_tag(content=(root/'contracts/ui-strings.js').read_text())
     ui.add_script_tag(content=source)
     ui.add_script_tag(content=(root/'lib/vault-access.js').read_text())
-    ui.add_script_tag(content=(root/'ui/tools-service.js').read_text().replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})'))
+    install_workspace(ui)
     ui.evaluate("""()=>{
       window.confirm=()=>{throw Error('Native confirm must not be called')};
       if(!crypto.randomUUID)crypto.randomUUID=()=>String(Math.random());
@@ -167,7 +172,7 @@ with sync_playwright() as p:
         return o.action==='collectionConfig'?{ok:false,error:'Configuration missing'}:{ok:true,result:{state:'ok',rootId:'root'}};
       }};
       window.ChatArchiveExportSelection={flushCurrentSelections:async()=>{},archivePolicy:async()=>({stamp:'a'.repeat(64)})};
-      const service=CAEProviderTools.attachWorkingVault('claude',()=>({verified:true,epoch,accountId:'workspace',tabId:7}),()=>['qa-chat-1']);
+      const service=CAEWorkspaceController.attach('claude',()=>({verified:true,epoch,accountId:'workspace',tabId:7}),()=>['qa-chat-1']);
       document.querySelector('#exportSelected').onclick=()=>service.save('all');
     }""")
     def act(area,action):
@@ -208,7 +213,7 @@ with sync_playwright() as p:
         layout.add_style_tag(content=(root/'styles.css').read_text())
         layout.add_script_tag(content=(root/'ui/archive-views.js').read_text())
         layout.add_script_tag(content=(root/'lib/vault-access.js').read_text())
-        layout.add_script_tag(content=(root/'ui/tools-service.js').read_text().replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})'))
+        install_workspace(layout)
         layout.evaluate('''provider=>{
           window.saved=null;
           if(!crypto.randomUUID)crypto.randomUUID=()=>String(Math.random());
@@ -216,7 +221,7 @@ with sync_playwright() as p:
           chrome.runtime={sendMessage:async()=>({ok:true,result:{rootId:'root'}})};
           window.ChatArchiveManualStore={workingFolders:async()=>saved,bind:async()=>{},clearPayload:async()=>{}};
           window.showDirectoryPicker=()=>{throw Error('Unexpected picker')};
-          window.service=CAEProviderTools.attachWorkingVault(provider,()=>({verified:true,epoch:1,accountId:'qa',tabId:7}),()=>[]);
+          window.service=CAEWorkspaceController.attach(provider,()=>({verified:true,epoch:1,accountId:'qa',tabId:7}),()=>[]);
           CAEArchiveViews.mainView('panel','export','all');
         }''',provider)
         assert layout.locator('[data-v3-action=selected], [data-v3-action=save]').count()==0
@@ -246,7 +251,7 @@ with sync_playwright() as p:
             view.set_content(re.sub(r'<script\b.*?</script>|<link[^>]*>', '', src, flags=re.S))
             view.add_style_tag(content=(root/'styles.css').read_text())
             view.add_script_tag(content=(root/'lib/vault-access.js').read_text())
-            view.add_script_tag(content=(root/'ui/tools-service.js').read_text().replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})'))
+            install_workspace(view)
             view.evaluate('''provider=>{
               window.sent=[];window.grant='granted';window.prompts=0;
               if(!crypto.randomUUID)crypto.randomUUID=()=>String(Math.random());
@@ -260,7 +265,7 @@ with sync_playwright() as p:
                sent.push(o);
                return {ok:true,result:{rootId:'root',state:'connected'}};
               }};
-              window.service=CAEProviderTools.attachWorkingVault(provider,()=>({verified:true,epoch:1,accountId:'workspace',tabId:7}),()=>[]);
+              window.service=CAEWorkspaceController.attach(provider,()=>({verified:true,epoch:1,accountId:'workspace',tabId:7}),()=>[]);
             }''',provider)
             view.wait_for_function("document.querySelector('.panel-head').textContent.includes('QA · connected')",timeout=5000)
             assert view.evaluate('window.service.ready()')

@@ -505,3 +505,5 @@ Reconciled the supplied report, matrix and E01–E29. Local audit passed. 11 PAS
 ## C4-Y88 · development evidence
 
 Reviewed A.3 selectors, B exit dependencies, Standalone Strategy, prior Claude selection findings, QA history and Issues against the register. Local Node regression inventory 270/270 including affected reruns after updating four test harnesses for injected ports. C4 checks cover action ownership, scope changes and injected reads. Both package projections have static checks for script order and forbidden dependencies. The browser smoke test and field protocols have distinct scopes. No Y field result is recorded here.
+
+C4-FIXTURE · The first browser workflow on 219c7c5 reached the Vault dialog fixture and failed during setup. Its synthetic DOM injected Tools without the extracted workspace module. Load the shared contract and controller explicitly and exercise the public attach entry in the browser and Node fixtures. Keep activation, picker, reconnect and provider assertions. The installed runtime is unchanged.
