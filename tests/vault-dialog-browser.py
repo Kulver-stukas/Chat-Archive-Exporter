@@ -169,10 +169,14 @@ with sync_playwright() as p:
       window.chrome=window.chrome||{};
       chrome.runtime={sendMessage:async({options:o})=>{
         sent.push(o.action);
+        if(o.action==='viewConfig')return {ok:true,result:{saved:'fixture',sections:[{scope:'account',title:'Account',body:'Test'}]}};
         return o.action==='collectionConfig'?{ok:false,error:'Configuration missing'}:{ok:true,result:{state:'ok',rootId:'root'}};
       }};
       window.ChatArchiveExportSelection={flushCurrentSelections:async()=>{},archivePolicy:async()=>({stamp:'a'.repeat(64)})};
-      const service=CAEWorkspaceController.attach('claude',()=>({verified:true,epoch,accountId:'workspace',tabId:7}),()=>['qa-chat-1']);
+      // No optional diagnostics module participates in ordinary startup.
+      globalThis.CAEProviderTools=undefined;
+      const service=CAEWorkspaceController.connect({descriptor:{id:'claude'},
+        context:()=>({verified:true,epoch,accountId:'workspace',tabId:7}),selectedChats:()=>['qa-chat-1']});
       document.querySelector('#exportSelected').onclick=()=>service.save('all');
     }""")
     def act(area,action):
@@ -197,12 +201,17 @@ with sync_playwright() as p:
     act('configurationSection','collection')
     act('configurationSection','collection')
     act('vaultSettings','reconnect')
-    assert ui.evaluate("sent.join(',')")== 'initialize,collectionConfig,initialize,selected,liveConfig,collection,collection,open'
+    # This synthetic document keeps Configuration visible throughout. Verify
+    # the scoped local reads separately from the exact gesture sequence.
+    ui.wait_for_function("sent.at(-1)==='viewConfig' && sent.includes('open')",timeout=5000)
+    sent=ui.evaluate('sent')
+    assert [a for a in sent if a!='viewConfig']==['initialize','collectionConfig','initialize','selected','liveConfig','collection','collection','open'],sent
+    assert [sent[i-1] for i,a in enumerate(sent) if a=='viewConfig']==['initialize','initialize','liveConfig','open'],sent
     assert ui.evaluate('picks')==5
     ui.locator('#exportSelected').click()
     ui.evaluate('epoch++')
     approve()
-    assert ui.evaluate('sent.length')==8
+    assert ui.evaluate('sent')==sent
     # Render the shipping layout, CSS and navigation instead of relying on
     # synthetic sections alone. Test both provider mounts at panel size.
     import re

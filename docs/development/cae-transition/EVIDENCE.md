@@ -524,3 +524,7 @@ Matrix and E01–E33 checked against the supplied narrative. Offline audit passe
 ## C4-Z88 · engineering evidence
 
 Local regression inventory 271 passing after affected reruns, including real storage fixtures with no provider transport, exact selection, visibility, stale binding, current placements and typed status. Package CRC and retirement guards checked on both variants. Chromium launcher on the authoring host lacks its binary. Use CI for browser evidence, not a simulated field result. QA-0072E remains assigned. No multi-PC, native permission or live widget conclusion follows from these tests.
+
+### Z-88 · browser fixture review
+
+At 1b55ae7 the synthetic dialog harness still expected only the Y gesture sequence. D25 reads saved Configuration when the always-visible fixture is rebound and after Refresh. Assert the exact read positions separately, keep the original write sequence, picker count and stale-epoch prohibition, and exercise session startup without optional Tools registration. No additional live permission or provider action is authorized. See #79 and QA-0072E E03.
