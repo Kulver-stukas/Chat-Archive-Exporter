@@ -36,3 +36,7 @@ A wrong scope, unexpected write, loss, duplicate, bypass of a protected route or
 Accept the 17 Y P0 results for their actual setup. Require [QA-0072E](QA-0072E.md) E01–E04 and E00 on both providers. Compare filter membership before and after reversible Trash, checked originals and metadata-only refusal, section and ZIP fidelity, first automatic publication in a genuinely empty archive, effective access, widget and stop. Keep mismatches open until explained or resolved. E05 progress and E06 natural wake are conditional. A missed observation is not a pass. Review open risk with #71 before E.
 
 Keep the original untested P1 rows separate. Large folders, profile changes, persistent permission, Drive replicas, offline export, add-on enrichment and legacy recovery retain their own acceptance criteria. A known wrong write, silent content loss, arbitrary expansion of a user selection or duplicated publication blocks advancement. No Store authorization or Readable work.
+
+## AA-88 · D26
+
+Z passes the installed v2 retirement checks in the audited composition. See [audit](audit-z88.md). C.4 remains open through [QA-0073](QA-0073.md), including comparable revision evidence, hidden selection, transition states, known configuration text and clean stop. Keep [public readiness](beta-v3-review.md) separate, including unresolved maintenance and production upgrade criteria.

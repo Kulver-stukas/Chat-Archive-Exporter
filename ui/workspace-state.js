@@ -2,6 +2,37 @@
  * current binding. Never promote a missing response to a missing chat. */
 (function(root){
  'use strict';
+ // List timestamps are not always in the same representation as CSD.
+ // Never pass Unix numbers (or malformed numeric text) to Date.parse.
+ function instant(value){
+  const s=typeof value==='string'?value.trim():'';
+  if(typeof value==='number'||/^\d+(?:\.\d+)?$/.test(s)){
+   const n=Number(value);
+   if(!Number.isFinite(n)||n<=0)return NaN;
+   return new Date(n<1e11?n*1000:n).getTime();
+  }
+  const iso=/^(\d{4}-\d\d-\d\d)T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)$/i.exec(s);
+  if(!iso)return NaN;
+  const day=new Date(iso[1]+'T00:00:00Z');
+  return Number.isFinite(day.getTime())&&day.toISOString().startsWith(iso[1])?Date.parse(s):NaN;
+ }
+ function compare(c,m,required){
+  const local=instant(m.updated),remote=instant(c.updated);
+  const time=Number.isFinite(local)&&Number.isFinite(remote);
+  const archive=typeof c.archived==='boolean'&&typeof m.archived==='boolean'&&c.archiveStateKnown!==false;
+  const project=c.projectMembershipKnown!==false&&c.containerObserved!==false;
+  const title=typeof c.title==='string'&&typeof m.title==='string';
+  const type=typeof c.updated==='number'?'number':typeof c.updated==='string'&&/^\d+(?:\.\d+)?$/.test(c.updated.trim())?'numeric-text':Number.isFinite(remote)?'iso':'unknown';
+  const eq=(known,equal)=>known?Number(equal):null;
+  // Only comparison flags may reach diagnostics. No identifiers or raw fields.
+  const checks={type,time:eq(time,local===remote),archive:eq(archive,m.archived===c.archived),
+   project:eq(project,String(m.projectId||'')===String(c.projectId||'')),title:eq(title,m.title===c.title),
+   contract:eq(!!required,m.captureContract===required)};
+  const unknown=!time?'revision time':!archive?'archive state':!project?'project membership':!title?'title':'';
+  const changed=[checks.time,checks.archive,checks.project,checks.title].includes(0);
+  return {checks,currency:changed?'outdated':unknown?'saved':'current',
+   note:unknown?'Cannot fully compare · '+unknown+' unavailable':''};
+ }
  function evidence(read,active){
   let serial=0,token=null,items=new Map(),paint=null,note='',timer;
   function clear(){
@@ -47,16 +78,12 @@
   function project(c,p){
    const r=active()&&items.get(c.id),m=r?.summary;
    const saved=r?.state==='verified';
-   let currency=r?.state==='missing'?'missing':'unknown';
-   if(saved){
-    const local=Date.parse(m.updated),remote=Date.parse(c.updated);
-    currency=Number.isFinite(local)&&Number.isFinite(remote)&&typeof c.archived==='boolean'&&typeof m.archived==='boolean'?
-     local===remote&&m.title===c.title&&m.archived===c.archived&&String(m.projectId||'')===String(c.projectId||'')?'current':'outdated':'saved';
-   }
-   return {...p,currency,indexed:saved,integrity:saved?'verified':null,integrityCheckedAt:r?.at||null,
+   const comparison=saved?compare(c,m,p.requiredCaptureContract):null;
+   const currency=comparison?.currency||(r?.state==='missing'?'missing':'unknown');
+   return {...p,currency,checks:comparison?.checks,indexed:saved,integrity:saved?'verified':null,integrityCheckedAt:r?.at||null,
     integritySource:saved?'vault-v3':null,captureContractRevision:saved?m.captureContract:null,
     captureCoverage:saved?{conversation:!!m.captureContract}:null,captureComplete:null,
-    note:[p.note,r?.state==='trash'?'In local Trash':!r?'Vault status unknown':''].filter(Boolean).join(' · ')};
+    note:[p.note,comparison?.note,r?.state==='trash'?'In local Trash':!r?'Vault status unknown':''].filter(Boolean).join(' · ')};
   }
   return Object.freeze({observe,project,clear,invalidate,summary:()=>note});
  }

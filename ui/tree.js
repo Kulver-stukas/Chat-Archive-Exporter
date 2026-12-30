@@ -28,6 +28,7 @@
       if(group.hint)body.append(el('p','hint group-hint',group.hint));
       for(const item of group.items){
         const row=el('div',kind==='library'?'library-row':'chat-row');row.dataset.itemId=item.id;
+        if(kind!=='library'&&item.checks)row.dataset.revisionCheck=JSON.stringify(item.checks);
         if(item.selectable!==false){
           const b=el('input',kind==='library'?'library-file-checkbox':'chat-checkbox');b.type='checkbox';b.checked=selected.has(item.id);
           b.disabled=disabled||!!item.disabled;b.dataset.focusKey='item:'+item.id;b.dataset.fileId=item.id;

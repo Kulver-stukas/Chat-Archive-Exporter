@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-30 December 2026 · C.4 · D exit review · Z-88 · QA-0072E · #71
+30 December 2026 · C.4 · D exit review · AA-88 · QA-0073 · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -49,7 +49,9 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **C.4 Y-88 · #79** Shared page contract, views, workspace commands, widget port and package guards.
 - [x] **QA-0072 A–D** 17 P0 passed on Y. Preserve 12 unrun optional cases.
 - [x] **C4-Z88 · D25** Restore saved Files and Configuration, typed chat evidence, status and control boundaries. Preserve release validator filenames without executable code.
-- [ ] **QA-0072E** [Targeted checks](docs/development/cae-transition/QA-0072E.md). Resolve field discrepancies and review [remaining D criteria](docs/development/cae-transition/c-exit.md) before E. No release.
+- [x] **QA-0072E reviewed** Z 9 PASS, 1 FAIL, 3 unrun. [Audit](docs/development/cae-transition/audit-z88.md). Retain G-E01 as failed.
+- [ ] **AA-88** [QA-0073](docs/development/cae-transition/QA-0073.md) review row currency, visible selection, configuration fidelity, Resume, access and stop.
+- [ ] Record separate C/D and [Beta v3 decisions](docs/development/cae-transition/beta-v3-review.md). No automatic Store release.
 - [ ] **Service retirement** Obtain an uninterrupted before/after comparison on a previously used profile. Retest two accounts, interrupted Trash publication, competing writers and replica discrepancies. Older mixed ZIP recovery remains deferred.
 - [ ] **C.3 follow-up** Verify typed status and saved-list coverage independently of the live list. Record unsupported operations and reconcile R01–R12 with field evidence before declaring Standalone complete.
 - [ ] **C.2 exit** Qualify active and finishing conversations, concurrent edits, policy changes during capture, Retry and old checkpoints. Verify native conditions before retiring R04/R05. Reintegrate Project Sources checks with C.3 and verify the separate Library policy. Keep provider deletion handling outside chat capture.
@@ -72,6 +74,6 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 
 ## Deferred or conditional
 
-- [ ] After C resume Readable Vault #77 and UX #41 #45 #46 #52. Protect edited destinations and projection dependencies meanwhile. Local editing #39 remains a separate decision.
+- [ ] Proposed after review: migration #72, Readable Vault #77, full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
 - [ ] Keep legacy recovery #56 #72 optional. Retain the evidence for non-recoverable data. Keep Gemini/Grok #59 isolated. Preserve open provider research #40 #55 #64–70, including writable Canvas, shared projects, generated outputs and model metadata. No automatic expansion of permissions or claims.
 - [ ] Preserve older research and backlog entries in the [version index](docs/development/cae-transition/HISTORY.md). An old unchecked box needs current evidence and an owner before reactivation.

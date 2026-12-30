@@ -6,7 +6,7 @@
  const safeCode=e=>typeof e?.code==='string'&&/^[A-Z0-9_]{2,64}$/.test(e.code)?e.code:'UNAVAILABLE';
  function attach({descriptor,context,status,verify,onChange,committed,stageFiles,defaultEnrollment="tracked_and_new",discardFiles=()=>{},fileDirty=()=>false,filePolicy=()=>({known:true,enabled:false}),acceptFiles=()=>{},fileApplying=()=>{}}){
   const policy={...root.CAEUIState.monitorSettingsPolicy(descriptor),projectSources:false};if(!policy.chat||!$('syncSection'))return null;
-  let state=null,busy=false,generation=0,timer=null,error=null;
+  let transition=null,state=null,busy=false,generation=0,timer=null,error=null;
   const text=(id,s)=>{if($(id))$(id).textContent=s;},enable=(id,on)=>{if($(id))$(id).disabled=!on;};
   const current=c=>{const v=context();return c.epoch===v.epoch&&c.scope?.accountId===v.scope?.accountId&&c.tab?.id===v.tab?.id&&c.dir===v.dir;};
   const valid=()=>!!context().scope&&context().editable!==false;
@@ -38,17 +38,22 @@
    enable('syncApply',ready&&(changed||retry&&bound)&&(!activateChat||bound&&enrollment.configurable)&&(!activateFiles||bound));
    text('syncApply',busy?'Applying…':c.restoring?'Apply restored settings':retry&&!changed?'Retry scheduler':!state?.enabled&&$('syncEnabled').checked?'Save and enable':'Apply changes');
    enable('syncPause',editable&&!locked&&(state.enabled||bound&&state.status==='paused'&&enrollment.kind==='current'));
-   text('syncPause',state?.enabled?'Pause':'Resume');
+   const pending=transition&&(state?.enabled!==transition.enabled)?transition.label:'';
+   text('syncPause',pending||(state?.enabled?'Pause':'Resume'));
    const now=Date.now(),last=Math.max(state?.lastScan||0,Date.parse(state?.monitoring?.last_complete_chat_scan||'')||0);
    enable(check.id,editable&&!locked&&state.enabled&&!state.activeWriter&&state.status!=='running'&&
     !(state.retryAt>now||state.nextAttempt>now||last&&now-last<(state.settleMs||60000)));
    enable(diagnostic.id,valid()&&!locked);
    const model=root.CAEUIState.status.monitor(state,{format:'polling'}),label=root.CAEUIState.status.monitorSummary(model);if(hint&&state?.scanIntervalMs)hint.textContent='Polling Beta: checks normally every '+(state.scanIntervalMs/60000)+' min; earlier recheck for settling replies. '+(state.capabilities?.liveSignals==='network_and_navigation_hints'?'Conversation activity and navigation can request an earlier check; completed replies are verified before saving. ':state.capabilities?.liveSignals==='local_navigation_hints'?'Navigation and chat-list changes can request an earlier check; response completion is detected by polling. ':'')+'Completed replies only. Vault v3 includes eligible original uploads. Library and Project Sources share this v3 folder.';root.CAEUIState.paintMonitor(document,model,c.notice||"");if(state?.originals){const x=state.originals;$('effectiveMonitoring').textContent+=' · Last v3 capture: '+x.verified+' verified, '+x.filtered+' filtered, '+(x.missing+x.unchecked)+' unresolved';}
-   line.textContent=(busy?'Applying settings…':label)+(error?'\n'+error.message+' ['+error.code+']':'');line.classList.toggle('hidden',compact&&!!state&&!error&&!busy&&!(state.enabled&&state.alarmArmed===false)&&!state.lastCode);
+   if(pending){
+    text('syncStatus',pending);text('monitorDetails','Waiting for scheduler confirmation.');
+    $('monitorDetails')?.classList.remove('hidden');
+   }
+   line.textContent=pending||(busy?'Applying settings…':label)+(error?'\n'+error.message+' ['+error.code+']':'');line.classList.toggle('hidden',compact&&!!state&&!error&&!busy&&!(state.enabled&&state.alarmArmed===false)&&!state.lastCode);
 
   }
   function publish(v,settings){state=v;if(settings&&!context().restoring){$('syncEnabled').checked=v.enabled;const enrollment=enrollmentView(v);root.CAEUIState.paintMonitorEnrollment(document,enrollment,{reset:true});$('syncScope').value=enrollment.scope||policy.scopes[0];}controls();onChange?.(state);}
-  function reset(){form.reset();generation++;clearTimeout(timer);state=null;error=null;busy=false;fileApplying(false);$('syncEnabled').checked=false;root.CAEUIState.paintMonitorEnrollment(document,enrollmentView(null),{reset:true});controls();onChange?.(state);}
+  function reset(){transition=null;form.reset();generation++;clearTimeout(timer);state=null;error=null;busy=false;fileApplying(false);$('syncEnabled').checked=false;root.CAEUIState.paintMonitorEnrollment(document,enrollmentView(null),{reset:true});controls();onChange?.(state);}
   function schedule(){clearTimeout(timer);if(['monitor','settings'].includes(context().mode))timer=setTimeout(refresh,60000);}
   async function refresh(force=false){
    clearTimeout(timer);
@@ -71,16 +76,21 @@
   async function command(type,extra={}){
    const c=context();if(!valid()||c.blocked||busy)return;
    const g=++generation,live=()=>g===generation&&current(c);
+   transition=type==='scanNow'?null:{enabled:type==='unpause',label:type==='unpause'?'Resuming…':'Pausing…'};
    clearTimeout(timer);busy=true;error=null;controls();
-   // Resume can arm the alarm before the expensive tab activation finishes.
-   // Never paint the draft or a storage payload as the effective subscription.
-   const probe=type==='scanNow'?null:setTimeout(async()=>{
-    if(!live()||!busy)return;
+   // One read in flight. Never replay the mutation or infer enablement from a timer.
+   const expected=transition,delays=[350,400,650,800,1200,2000];
+   let probe,attempt=0,finished=false;
+   const validProbe=()=>!finished&&live()&&busy&&transition===expected;
+   async function inspect(){
+    if(!validProbe())return;
     try{
      const actual=await call('inspect',c);
-     if(live()&&busy&&actual.enabled===(type==='unpause'))publish(actual,!dirty());
-    }catch{} // The command reply remains authoritative.
-   },350);
+     if(validProbe()&&actual.enabled===expected.enabled){publish(actual,!dirty());return;}
+    }catch{} // Only a verified response can settle the displayed state.
+    if(validProbe()&&attempt<delays.length)probe=setTimeout(inspect,delays[attempt++]);
+   }
+   if(expected)probe=setTimeout(inspect,delays[attempt++]);
    try{
     const v=await call(type,c,extra);
     if(live()){
@@ -91,9 +101,9 @@
    }catch(e){
     if(live()){error={message:String(e.message||e),code:safeCode(e),bridgeReason:e.bridgeReason||null};status(error.message);}
    }finally{
-    clearTimeout(probe);
+    finished=true;clearTimeout(probe);
     if(g===generation){
-     busy=false;controls();schedule();
+     transition=null;busy=false;controls();schedule();
      if(type!=='scanNow'&&live()){clearTimeout(timer);timer=setTimeout(refresh,450);}
     }
    }

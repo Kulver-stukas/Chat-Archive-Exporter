@@ -6,6 +6,8 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 
 ## Latest milestones
 
+30 December 2026 · [Z-88](EVIDENCE.md#qa0072e) at 0180f34. [Audit](audit-z88.md) led to [D26](DECISIONS.md#d26).
+
 | Review | Recorded outcome | Remaining owner |
 |---|---|---|
 | A.1 · d2b31af | 37 groups, 46 declarations, 250 native suites passed on the reference | Field limits remain attached to each build |

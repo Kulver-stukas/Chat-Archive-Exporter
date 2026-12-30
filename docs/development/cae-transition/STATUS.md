@@ -1,12 +1,12 @@
 # CAE · Development status
 
-**30 December 2026 · C.4 and D review · Z-88 · QA-0072E** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**30 December 2026 · C.4 / technical D · AA-88 · QA-0073** · #71 #79 #81
 
 [Architecture and regression register](REGISTRY.csv) · [Change procedure](../../../AGENTS.md) · [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
 Development branch `dev/v0.2.2-rev9-capability-contract`. Frozen .88 at 79b98a6. See [history](HISTORY.md) for A, B and earlier C.1 builds.
 
-**Current decision.** [QA-0072](EVIDENCE.md#qa0072) passed 17 P0 on Y, 12 P1 unrun. [D25](DECISIONS.md#d25) corrects Vault evidence, Files and Configuration workflows, control ownership, progress, access and widget status. Run [QA-0072E](QA-0072E.md) before deciding C/D exit. E, Readable and Store submission remain on hold.
+**Current decision.** [Z field evidence](EVIDENCE.md#qa0072e) and [audit](audit-z88.md) require [D26](DECISIONS.md#d26). Review [QA-0073](QA-0073.md) before deciding C/D exit. [Beta v3 comparison](beta-v3-review.md) remains on hold. Proposed order after review: migration, Readable, then UI.
 
 ### Earlier milestones
 
@@ -43,7 +43,7 @@ P-88 moves scheduled catalog observations and explicitly enabled original acquis
 | Role | Current work | Evidence needed |
 |---|---|---|
 | Developer | #53 #52 #81 #78 | Investigate remaining restart defects and real unattended writes before retirement. |
-| QA · now | [QA-0072E](QA-0072E.md) · Z-88 | 10 P0 on two providers, 3 conditional P1. Include first unprimed capture. |
+| QA · now | [QA-0073](QA-0073.md) · AA-88 | 10 P0 and four conditional checks. Report provider-specific gaps. |
 | Manual export | [D22](DECISIONS.md#d22) · #82 first | Admission and Stop passed on X. Retain interrupted handoff, timing and quota follow-up separately from #83 and #84. |
 | QA · background | [S1–S6](a3/access.md) in C.2 | Native access, real idle and alarm wake, queue and marker after retry. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
@@ -67,3 +67,5 @@ The inventory closes with owners and explicit acceptance conditions. The [milest
 29 December 2026 · #71 #80 #79 #82. Consolidated all 37 A.4 operations using A.2 routes, A.3 evidence, the B exit review and C decisions through D23. Baseline X-88 at 3ebb358. Review basis includes the 26 December Standalone Strategy in project Sources. QA-0071 is assigned. Its scenarios in the register are pending field evidence. This administrative change does not alter either package or require a replacement test build.
 
 30 December 2026 · C4-Y88 at parent 3c45ab2. QA-0071 qualifies CUR-03, BAT-02 and JOB-01 at X scope. Preserve historical evidence for all 37 rows. Y implementation references identify pending field checks. The 17 partial operations remain limited as specified individually. See D24 and c-exit.md.
+
+30 December 2026 · D26 at parent 0180f34. QA-0072E 9 PASS, 1 FAIL, 3 unrun. Reconcile Z evidence, shared consumers and AA controls. Retain previous coverage states, including all 17 partial groups, pending review.

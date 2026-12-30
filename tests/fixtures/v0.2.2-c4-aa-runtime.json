@@ -1,0 +1,28 @@
+{
+  "changes": {
+    "ui/archive-views.js": {
+      "z88": "ac9363af708a49aefd2c3e06aa1236c2a830a1941429b6c64e6b9eb224d40ea4",
+      "candidate": "94399f83e9bebe010ed0241e94418609cf86fc927c829f1f8dcf50c2fef55253"
+    },
+    "ui/polling-monitor.js": {
+      "z88": "3b4dde29f8645107cffc59a127cf3fbf9a5cab5dc5ed23ac64aa030cd2b591cf",
+      "candidate": "7607f91a6066ab92a0e68440b43e69c8838216b4226c2099f3bce105faf63cfc"
+    },
+    "ui/tree.js": {
+      "z88": "56a0866ef6f800b6fff8d274435837ac5848327aafe94318ce90ffc8b8917be5",
+      "candidate": "2b6a42814a43c685dc7bdcc68219214468b68cea1ebac01132b823189e24ae34"
+    },
+    "ui/workspace-controller.js": {
+      "z88": "17e8a4f340f94bab2991eb74e5a8ae008059cc8644fcd7d8bcc1ac9e9664ebf7",
+      "candidate": "66c6a3877004d69d422d06f5abfd8739959ed891e9ce1185594780fa4ccc50c5"
+    },
+    "ui/workspace-pages.js": {
+      "z88": "ae9b952754f7919e34ba3168fb20e29a2c3bb599c8be84829cd1b4087ee59ccd",
+      "candidate": "bed21181edfff2da0e1063278565091200b0e9aed3b8105e71a9d4709ffd589c"
+    },
+    "ui/workspace-state.js": {
+      "z88": "f2d273766eacf1ae23e8f3e55ceb2609fbaba713a5953d42d425bd66eec1d40f",
+      "candidate": "063dcb67106c7b85bef3ce192e9a0f3805f8e70d2eb5810d847c62b565ae6253"
+    }
+  }
+}

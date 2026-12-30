@@ -286,3 +286,9 @@ Accept the measured P0 results on Y, preserve the three observations as separate
 R01/R02/R11 · Let a shell own a workspace session independently of diagnostic registration. Both shells consume the same chat projection. Read exact live IDs in bounded windows through the existing storage port, scoped to the current workspace and physical folder. Keep visibility, local integrity, capture contract and provider currency separate. Absence requires a successful lookup. A partial response never authorizes a write. Page changes may read saved metadata. Provider reads, download and policy changes remain explicit. No new persistent index. Preserve native permission gestures and job IDs (#47 #79 #81).
 
 R04/R05/R12 · Retire the old parallel control messages. Keep provider activity signals, diagnostics and the scoped job bridge. Use typed progress in the widget. Read back Resume during a slow transition. Reattach detached widget hosts only when shown. Preserve opt-in and per-tab dismissal (#38 #52 #53). R01 packaging removes four unused modules. popup.js and lib/api.js retain comment-only entries for the existing release validator (#48). Changing release automation is out of scope.
+
+<a id="d26"></a>
+
+## D26 · 30 December 2026 · C4-AA88 · final C/D correction and separate release review
+
+Preserve Z at 0180f34. Keep [G-E01](EVIDENCE.md#qa0072e) failed in its original matrix. Normalize provider times, separate global inventory from per-row evidence, require visible file choices and block hidden consent, use bounded readback on Pause and Resume. No change to archive formats, provider fetch, activation policy, writer, grants or manifest version. Review [QA-0073](QA-0073.md) before technical acceptance and [Beta v3](beta-v3-review.md) separately before publication. This revises the post-C order in D06 for planning only. Migration first, Readable next and full UI work last, subject to that review. #43 #47 #52 #53 #54 #71 #72 #77 #78 #79 #81.

@@ -534,3 +534,17 @@ At 5e81b7f the dialog regression passed. The integrated navigation fixture count
 ### Z-port · final installed API check
 
 Inventory of both projections at 5dad7dc found four exports for an unregistered storage implementation. No distributed consumer was identified. Exclude these compatibility aliases from both artifacts, assert their absence and keep direct historical Node fixtures unchanged. See R03, LEG-01, #48 and D25. Show only section counts, state and dates in normal Configuration refresh and history messages. The audit of the release-only capability diagnostics remains separate.
+
+<a id="qa0072e"></a>
+
+## QA-0072E · Z-88 at 0180f34 · 30 December 2026
+
+[Technical audit](audit-z88.md). Reconciled three anonymized files, 13 rows and 20 ordered events. G 4/5, C 5/5 P0. G-E06, C-E05 and C-E06 not tested. X_delta, check and uncommitted zero throughout. U1 zero where measured (12), B_all zero where measured (4). Original reports retained locally.
+
+- E01–03 G-E01 failed currency before and after local Trash. Saved T, absent U and restore worked. E11–13 Claude passed. Numeric timestamps reproduce the final G state in isolated tests independently of inventory completeness. Actual G field type and transient Needs saving remain unconfirmed.
+- E04–06 and E14–16 tested populated W, 52 items with one original versus a metadata-only refusal, 6/4 configuration sections with CRC and one matching Markdown each. Maintainer separately observed populated Vaults. Empty K had no catalog or settings task. Synthetic Select visible included collapsed rows. No unintended field publication reported.
+- E07–10 and E17–20. First restricted automatic save on empty K in 70/2 s, unchanged repeat, alarm 1/0/1, granted access, widget toggled without reload, both stops clean. Resume 482/3435 ms. E19 still Paused at 2654 ms, one early probe can miss activation. No unattended wake inference.
+
+## C4-AA88 · D26
+
+A3 S1/S2/S4, L1/L2 and C2/C3, earlier QA and Z audit reviewed against the installed build. 273 Node suites passed locally with no failures or timeouts, including c4-aa and c4-aa-files. The latter uses a small DOM model. Compare actual Chromium runs on the final commit and the local evidence bundle. QA-0073 remains assigned. No field result, existing-profile upgrade or public approval inferred.

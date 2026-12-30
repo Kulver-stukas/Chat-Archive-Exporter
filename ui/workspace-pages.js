@@ -59,20 +59,27 @@
    ' · '+eligible+' eligible · '+excluded+' excluded';
   const hint=el('p',scope,'hint');
   let matches=rows,limit=60,shown=[];
+  const groups=new Map(),owners=new Map();
+  const visible=()=>shown.filter(x=>owners.get(x.key)?.open);
+  const hiddenCount=()=>chosen.size-visible().filter(x=>chosen.has(x.key)).length;
   function describe(){
-   const count=shown.filter(x=>chosen.has(x.key)).length;
-   toggle.checked=count>0&&count===shown.length;toggle.indeterminate=count>0&&!toggle.checked;toggle.disabled=!shown.length;
-   summary.textContent=chosen.size+' selected · '+matches.length+' matches · '+
+   const visibleRows=visible(),count=visibleRows.filter(x=>chosen.has(x.key)).length;
+   const hidden=chosen.size-count;
+   toggle.checked=count>0&&count===visibleRows.length;toggle.indeterminate=count>0&&!toggle.checked;toggle.disabled=!visibleRows.length;
+   summary.textContent=chosen.size+' selected · '+(hidden?hidden+' hidden. Expand groups or clear selection. ':'')+matches.length+' matches · '+
     (chosen.size>10?'Reduce to 10 for archiving. ':'')+'Changing filters clears selection.';
   }
   function paint(){
    shown=matches.slice(0,limit);list.replaceChildren();
-   const groups=new Map();
+   const closed=new Set([...groups].filter(([,node])=>!node.open).map(([key])=>key));
+   groups.clear();owners.clear();
    for(const x of shown){
     const group=[x.library?'Library':'',x.folders,x.projects?'Project Sources · '+(x.project||x.projects):''].filter(Boolean).join(' / ')||'Other';
     if(!groups.has(group)){
-     const d=details(group);d.open=true;groups.set(group,d);list.append(d);
+     const d=details(group);d.open=!closed.has(group);groups.set(group,d);
+     d.addEventListener('toggle',()=>{if(groups.get(group)===d)describe();});list.append(d);
     }
+    owners.set(x.key,groups.get(group));
     const row=el('label','','workspace-file'),check=el('input'),body=el('span',x.name);
     check.type='checkbox';check.dataset.catalogChoice='true';check.checked=chosen.has(x.key);
     check.addEventListener('change',()=>{if(check.checked)chosen.add(x.key);else chosen.delete(x.key);describe();});
@@ -96,12 +103,12 @@
    chosen.clear();limit=60;paint();
   }
   toggle.addEventListener('change',()=>{
-   for(const x of shown)if(toggle.checked)chosen.add(x.key);else chosen.delete(x.key);
+   for(const x of visible())if(toggle.checked)chosen.add(x.key);else chosen.delete(x.key);
    paint();
   });
   q.addEventListener('input',filter);filters.addEventListener('change',filter);
   view.append(hint,q,details('Filters',filters),controls,summary,list,more);view.hidden=false;paint();
-  return {token,selected:chosen,rows};
+  return {token,selected:chosen,rows,hiddenCount};
  }
  function configuration(view,result,download){
   const tabs=el('div','','configuration-tabs'),picker=el('div','','stack'),q=input('Find a saved project'),

@@ -217,6 +217,7 @@
       const review=workspace.catalogReview,keys=review?[...review.selected]:[],fetch=action==='catalogFetch';
       const limit=action==='catalogLimit',all=action==='catalogAll';
       if(!review)throw Error('Review catalog originals first.');
+      if(review.hiddenCount?.())throw Error('Expand groups with selected files or clear selection.');
       if(all&&keys.length)throw Error('Clear the selection before resetting the background scope.');
       if(!all&&(!keys.length||keys.length>(fetch?10:10000)))
        throw Error(fetch?'Choose 1–10 files to fetch.':'Choose 1–10,000 files to update the policy.');
@@ -228,13 +229,13 @@
        (action==='catalogExclude'?'Exclude ':'Allow ')+keys.length+' files across Library and Project Sources in this browser workspace? Existing copies remain. Chat settings are separate.';
       if(!await ask(message))return;
       checkChoices=()=>{
-       if(workspace.catalogReview!==review||JSON.stringify(keys)!==JSON.stringify([...review.selected]))
+       if(workspace.catalogReview!==review||review.hiddenCount?.()||JSON.stringify(keys)!==JSON.stringify([...review.selected]))
         throw Error('File selection changed. Review again.');
       };
       placement={keys,token:review.token,confirmed:true};
      }
      if(action==='saveCatalog'){
-      if(!await ask('Scan Library and Project Sources for this workspace and save metadata to '+dir.name+'? Includes file and project names across the workspace, independent of chat workspace.selection. No file downloads or monitoring.'))return;
+      if(!await ask('Scan Library and Project Sources for this workspace and save metadata to '+dir.name+'? Includes file and project names across the workspace, independent of the selected chats. No file downloads or monitoring.'))return;
       placement={confirmed:true};
      }
      if(action==='clearClaim'){
