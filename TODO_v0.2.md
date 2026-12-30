@@ -74,6 +74,7 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 
 ## Deferred or conditional
 
-- [ ] Proposed after review: migration #72, Readable Vault #77, full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
+- [ ] Step 3 · [Migration draft](docs/development/cae-transition/v2-to-v3-migration-module-spec.md) #72 after the C/D and Beta reviews. Review M1 read-only inventory and dry run first. M2 consent, M3 restart-safe rebuild and M4 field qualification remain proposed. No legacy writer or automatic activation.
+- [ ] Steps 4–5 · Readable Vault #77, then full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
 - [ ] Keep legacy recovery #56 #72 optional. Retain the evidence for non-recoverable data. Keep Gemini/Grok #59 isolated. Preserve open provider research #40 #55 #64–70, including writable Canvas, shared projects, generated outputs and model metadata. No automatic expansion of permissions or claims.
 - [ ] Preserve older research and backlog entries in the [version index](docs/development/cae-transition/HISTORY.md). An old unchecked box needs current evidence and an owner before reactivation.
