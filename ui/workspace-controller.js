@@ -335,6 +335,12 @@
      if(changing){
       visited.delete('librarySection');evidence?.invalidate();clearCatalog();clearLocal();report('Local items '+r.state+' · '+r.count+'. Review again to refresh the list.');return;
      }
+     if(action==='liveConfig'){
+      report('Partial configuration · '+r.state+' · '+r.sections+' sections · '+r.saved);return;
+     }
+     if(action==='configHistory'){
+      report(r.total?r.total+' saved revisions · '+r.recent.map(x=>'#'+x.generation+' '+(x.saved||'Time unavailable')).join(' · '):'No saved revisions.');return;
+     }
      if(action==='viewConfig'){
       showConfig(r);if(project){workspace.openProject(project);project=null;}report('Verified partial configuration · '+r.sections.length+' sections · '+r.saved);return;
      }
@@ -343,7 +349,7 @@
       report('Choose files below. Current file choices and chat restrictions apply. No originals fetched.');return;
      }
      if(action==='catalogFiles'){
-      showCatalog(r);report('Choose files in the v3 list. No files selected by default.');return;
+      showCatalog(r);report('Select up to 10 files to archive.');return;
      }
      if(action==='catalogFetch'){
       report('Vault v3 · '+r.state+' · '+r.verified+' verified · '+r.newBlobs+' new blobs · '+r.reused+' reused · '+
@@ -439,7 +445,7 @@
   control('batchStatus','Check batch status','Last resource batch in this workspace. Reinspect the original chat after interruption.');
   control('selected','Save selection to Vault v3','Save complete paths and eligible uploads.');
   control('savedConfig','Download saved configuration','Read verified v3 sections as plain text. May contain private instructions.');
-  control('liveConfig','Save live configuration','Read the provider directly. No saved v2 configuration required.');
+  control('liveConfig','Save live configuration','Read the available provider settings and project instructions.');
   control('initialize','Initialize empty folder','Create an isolated v3 marker in a new, empty directory.');
   control('open','Open existing v3','Verify a previously initialized v3 directory without changing the normal Vault.');
   control('save','Save to Vault v3','Save the active path and eligible uploads.');

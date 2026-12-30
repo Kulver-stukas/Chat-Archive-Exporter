@@ -8,6 +8,10 @@
       "y88": "4e1935de1d04384a9af7acd6dd81d9aab420659fd176ed89117ad402d01da34e",
       "candidate": "24a4c9bec9b99de6740aa5a1ee980ad8b6c4bd384dbd21129735167d7909bd6e"
     },
+    "lib/archive-storage-port.js": {
+      "y88": "699a10f47d08f4d98561536d19695933d8f20b84576966e372702162b1661e17",
+      "candidate": "010662cfc688b442e4218cc6111d853a5ca7aefe81ec5e3d7a488eaeec03dc3d"
+    },
     "lib/page-controller.js": {
       "y88": "9683614abda02bb90140e02118936e1742816b506a3a439685dd365ea83de2e0",
       "candidate": "5d624221d0d57b5f9e647e1394d6024a99484b3cc2f675a6f4c08d44e7ade534"
@@ -74,7 +78,7 @@
     },
     "ui/workspace-controller.js": {
       "y88": "dea6fc533a4e5485e05787a8a0a2f3684c782f406eb2578b3643bfe6c22b5c9a",
-      "candidate": "62114ce47000bfdd923ec4d614c504892d8e150c87fc01525daddc07a6f50234"
+      "candidate": "17e8a4f340f94bab2991eb74e5a8ae008059cc8644fcd7d8bcc1ac9e9664ebf7"
     },
     "ui/workspace-pages.js": {
       "y88": null,

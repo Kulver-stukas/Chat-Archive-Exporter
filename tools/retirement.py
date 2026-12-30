@@ -38,7 +38,7 @@ def distribution(root, files):
 
 # Source retains historical regression paths for direct Node fixtures.
 # Only these reviewed files may contain conditional sections.
-SECTIONS = {'ui/page-views.js': 2, 'offscreen.js': 2, 'lib/manual-jobs.js': 23, 'lib/working-vault.js': 5}
+SECTIONS = {'lib/archive-storage-port.js': 2, 'ui/page-views.js': 2, 'offscreen.js': 2, 'lib/manual-jobs.js': 23, 'lib/working-vault.js': 5}
 
 SECTIONS.update({'panel.js': 71, 'ui/provider-shell.js': 29, 'panel.html': 19, 'options.html': 17, 'popup.html': 11, 'ui/worker-ui.js': 8})
 
@@ -112,6 +112,8 @@ def audit(files):
     for old in ('ChatArchiveLibraryStore','ChatArchiveTrashJobs','ChatArchiveSyncSpool','CAEWorkspaceSnapshot',
                 'restoreWorkspaceDirectory','CAE_UI_WORKSPACE_HISTORY','CAE_UI_CHAT_CACHE'):
         need(old not in code['ui/worker-ui.js'],old)
+    need(not any(name in code['lib/archive-storage-port.js'] for name in
+                 ('CAEVaultV2Dialogue', 'get dialogueBackend()', 'vaultV2:', 'canAppendPartial:', 'snapshotMetadata:')), 'absent storage backend')
     policy = code['lib/manual-queue.js']
     need(worker.count("'lib/manual-queue.js'") == 1 and
          worker.index("'lib/manual-queue.js'") < worker.index("'lib/manual-jobs.js'"), 'manual policy binding')
