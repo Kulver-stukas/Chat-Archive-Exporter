@@ -26,7 +26,8 @@ MODULES = PREFIX + [
     'providers/chatgpt/storage-profile.js', 'providers/claude/storage-profile.js',
     'lib/writer-coordinator.js', 'lib/vault.js', 'providers/chatgpt/job-profile.js',
     'providers/claude/job-profile.js', 'lib/sync-rpc.js', 'lib/job-transport.js',
-    'lib/capability-runtime.js', 'ui/tools-service.js',
+    'lib/capability-runtime.js', 'contracts/pages.js', 'lib/page-controller.js',
+    'ui/page-views.js', 'ui/workspace-controller.js', 'ui/tools-service.js',
 ]
 
 IO = r'''({provider,manifest})=>{
