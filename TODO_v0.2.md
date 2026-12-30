@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-29 December 2026 · C.3 correction · D exit review · X-88 · QA-0071 · #71
+30 December 2026 · C.4 · D exit review · Y-88 · QA-0072 · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -45,7 +45,9 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **W-88 · #47 #53 #71 #79** Drop prior controls and cache readers from the packaged UI. Perform catalog admission before starting chat capture on joint enable. Use the current provider scope to bind the widget.
 - [x] **QA-0070** All seven P0 passed. W04 unrun after permission returned to prompt. Keep #81 open.
 - [x] **X-88** Shared manual scheduling, scoped controls, parked records, bounded reads, partial Stop, both installed hosts.
-- [ ] **QA-0071** Verify independent downloads, overlap, cancellation, repeated saves and W → X retention. Follow the [exit review](docs/development/cae-transition/c-exit.md) for C and D. No Readable work.
+- [x] **QA-0071** X-88 passed 11 P0 including W → X retention. X06 and X07 not run.
+- [x] **C.4 Y-88 · #79** Shared page contract, views, workspace commands, widget port and package guards.
+- [ ] **QA-0072 A–D** [Runbook](docs/development/cae-transition/QA-0072.md) and [exit review](docs/development/cae-transition/c-exit.md). Reconcile all required results, conditional claims and unresolved risks before E. Readable stays deferred.
 - [ ] **Service retirement** Obtain an uninterrupted before/after comparison on a previously used profile. Retest two accounts, interrupted Trash publication, competing writers and replica discrepancies. Older mixed ZIP recovery remains deferred.
 - [ ] **C.3 follow-up** Verify typed status and saved-list coverage independently of the live list. Record unsupported operations and reconcile R01–R12 with field evidence before declaring Standalone complete.
 - [ ] **C.2 exit** Qualify active and finishing conversations, concurrent edits, policy changes during capture, Retry and old checkpoints. Verify native conditions before retiring R04/R05. Reintegrate Project Sources checks with C.3 and verify the separate Library policy. Keep provider deletion handling outside chat capture.
@@ -60,7 +62,7 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 [Contract and acceptance matrix](docs/specifications/manual-export.md) · [W-88 reproduction](docs/development/cae-transition/EVIDENCE.md#manual88). QA-0070 remains unchanged.
 
 - [x] Reproduce disjoint download rejection after simulated restart on the W-88 controller. Separate this from the unclassified attachment failures.
-- [ ] **P0 · #82 #38 #79** Qualify X-88 in both shells. Measure latency by step, verify interruption and uncertain delivery across a real restart, and review combined staged quota. Keep the attachment failure cause open.
+- [ ] **P0 · #82 #38 #79** Retain X-88 P0 evidence in both shells. Measure latency by step, verify interruption and uncertain delivery across a real restart, and review combined staged quota. Keep the attachment failure cause open.
 - [ ] **P1 · #83 #63 #65 #66** Add one read-only preflight, explicit offline entry, local verified reuse and direct download. Confirm unknown or ≥25 network originals. Park on ten successive qualified failures. Check partial and resumed reports.
 - [ ] **P1 · #84 #78 #26** Transfer approved bytes into independent bounded storage before cleanup. Recheck authority and receipts through the shared writer. Prove idempotent recovery and scoped negative observations.
 - [ ] **P1 · #53 #78** Test the existing chat interleaving under sustained arrivals. Extend catalog scheduling and item recovery where needed. Protect both fresh work and historical progress.

@@ -3,7 +3,7 @@ function startLegacyPanel() {
   const $ = id => document.getElementById(id);
   const state = {
     port: null, tab: null, scope: null, mode: 'current', directory: null, currentContextPending:false,
-    chats: [], projects: [], selected: new Set(), selectedProjects:new Set(), collapsed: new Set(), requests: new Map(), nextId: 1,
+    chats: [], projects: [], selected: new Set(), selectedProjects:new Set(), collapsed: new Set(), 
     busy: false, cancel: false, warnings: [], sync: null, syncLoaded: false, syncAccountId: null,
     lastVerifiedWorkspace: null, chatVaultEvidence:null, chatVaultRead:null, chatVaultAt:0, chatVaultAttempt:null,
     connecting: null, listLoading: null, listAccountId: null, listLoadedAt: 0, listCacheLoading: null, listSource: null, listLoadAccount: null,
@@ -13,6 +13,7 @@ function startLegacyPanel() {
     libraryJob: null, sharedActivity:null, libraryLoadError:null, librarySelected: new Set(), libraryCatalogRevision: -1, libraryRefresh: null, librarySubmitting: false,
   };
 
+  const channel=globalThis.CAEPageController.persistent(),readPage=channel.read;
   const SURFACE=document.body.dataset.surface||'panel';
   const U=globalThis.CAEUIState;
   const providers=globalThis.ChatArchiveProviders,legacyDescriptor=providers.legacy;
@@ -199,7 +200,7 @@ function startLegacyPanel() {
   const currentMessages=globalThis.CAECurrentConversation.create({
     runtime:chrome.runtime,
     context:()=>liveMessageEligible()?{...selectionBinding(),providerId:'chatgpt',epoch:contextGeneration}:null,
-    read:b=>call('CAE_GET_CURRENT_CHAT',{chat:messageSelection?.item||{id:b.conversationId},expectedAccountId:b.accountId},null,45000),
+    read:b=>readPage.current({chat:messageSelection?.item||{id:b.conversationId},expectedAccountId:b.accountId},null,45000),
     apply:async(chat,b)=>{
       const previous=messageSelection;
       if(!sameSelectionBinding(b)||chat?.id!==b.conversationId)return;
@@ -303,7 +304,7 @@ function startLegacyPanel() {
   function renderMessageSelection(){
     if(!messageSelection)return;
     const rendered=messageSelection;
-    globalThis.CAEUIMessageList.render({list:$('messageRows'),rows:selectionRows(),chat:rendered.chat,
+    globalThis.CAEPageViews.current({list:$('messageRows'),rows:selectionRows(),chat:rendered.chat,
       expanded:rendered.expanded,isSelected:row=>rendered.selected.has(row.id),isCurrent:()=>messageSelection===rendered,
       onSelect:(row,checked)=>{E.toggleChoice(rendered.selected,rendered.excluded.text,row.id,checked);if(messageReview.acknowledge(rendered))messageStatus();persistCurrentSelection(rendered);refreshMessageSelectionCount();},isFileSelected:f=>rendered.selectedFiles.has(f.id),onFileSelect:(f,checked)=>{E.toggleChoice(rendered.selectedFiles,rendered.excluded.files,f.id,checked);if(messageReview.acknowledge(rendered))messageStatus();persistCurrentSelection(rendered);refreshMessageSelectionCount();}});
     refreshMessageSelectionCount();
@@ -330,7 +331,7 @@ function startLegacyPanel() {
       if(state.currentContextPending||!binding||wanted&&!sameSelectionBinding(wanted,binding))throw Error('The active chat changed. Click Refresh in the intended chat.');
       messageLoadBinding=binding;messageAutoAccount=binding.accountId;
       const item=state.chats.find(c=>c.id===binding.conversationId)||{id:binding.conversationId,title:state.tab?.title||'Current chat'};
-      const chat=await call('CAE_GET_CURRENT_CHAT',{chat:item,expectedAccountId:binding.accountId});
+      const chat=await readPage.current({chat:item,expectedAccountId:binding.accountId});
       if(generation!==messageLoadGeneration)return;
       if(state.currentContextPending||!sameSelectionBinding(binding)||chat?.id!==binding.conversationId)throw Error('The active chat changed while messages were loading.');
       if(!Array.isArray(chat.messages)||!chat.messages.length&&chat.current?.status!=='pending')throw Error('No readable messages were returned. Reload messages to try again.');
@@ -520,24 +521,9 @@ renderStatusNotice();
     if(name==='all')ensureListLoaded().catch(fail);
     if(name==='library')refreshLibraryState(true,true).catch(fail);
   }
-  function call(type, data = {}, progress = null, timeoutMs = 150000) {
-    if (!state.port) return Promise.reject(new Error('No ChatGPT connection. Use Reconnect.'));
-    const id = state.nextId++;
-    return new Promise((resolve, reject) => {
-      const entry = { resolve, reject, progress, timer: setTimeout(() => {
-        state.requests.delete(id); reject(new Error('Export request timed out.'));
-      }, timeoutMs) };
-      state.requests.set(id, entry);
-      try { state.port.postMessage({ id, type, ...data }); }
-      catch (error) { clearTimeout(entry.timer); state.requests.delete(id); reject(error); }
-    });
-  }
   function disconnect() {
     stopLiveMessages();
-    const old=state.port;state.port=null;
-    if (old) try { old.disconnect(); } catch (_err) {}
-    for (const pending of state.requests.values()) { clearTimeout(pending.timer); pending.reject(new Error('ChatGPT tab was disconnected.')); }
-    state.requests.clear();
+    state.port=null;channel.close();
   }
   async function connectActive(auto = false, force = false) {
     const context=contextGeneration;
@@ -581,21 +567,9 @@ if(state.library)renderLibrary();
     disconnect();
     state.tab = tab;
     refreshButtons();
-    try { state.port = chrome.tabs.connect(tab.id, { name: 'CAE_API' }); }
+    try { state.port = channel.open(tab.id); }
     catch (_err) { throw new Error('ChatGPT tab is not accepting connections yet.'); }
     const activePort = state.port;
-    activePort.onMessage.addListener(msg => {
-      if (!msg || !state.requests.has(msg.id)) return;
-      const entry = state.requests.get(msg.id);
-      if (msg.progress) {
-        clearTimeout(entry.timer); entry.timer = setTimeout(() => { state.requests.delete(msg.id); entry.reject(new Error('Export request timed out.')); }, 150000);
-        entry.progress?.(msg.progress); return;
-      }
-      clearTimeout(entry.timer);
-      state.requests.delete(msg.id);
-      if (msg.error) { const error = new Error(msg.error); error.code = msg.errorCode; error.httpStatus = msg.httpStatus; error.retryAfterMs=msg.retryAfterMs; entry.reject(error); }
-      else entry.resolve(msg.result);
-    });
     activePort.onDisconnect.addListener(() => {
       // A missing/unloaded content-script receiver is reported asynchronously
       // here, not necessarily by tabs.connect(). Reading lastError is required
@@ -625,7 +599,7 @@ if(state.library)renderLibrary();
         }
       }
     });
-    const scope = await call('CAE_STATUS', {force:force===true}, null, 25000);
+    const scope = await readPage.session( {force:force===true}, null, 25000);
     if(state.port!==activePort||context!==contextGeneration)return null; // A tab change may invalidate an in-flight reply.
     if(!providers.verified(scope))throw Object.assign(Error('Workspace could not be verified.'),{code:'WORKSPACE_UNVERIFIED'});
     if (state.scope?.accountId && scope.accountId && state.scope.accountId !== scope.accountId) {
@@ -756,13 +730,11 @@ renderLibrary();
     refreshButtons();
   }
   function renderChats(){
-    const rows=visibleWorkspaceChats(),retained=rows.filter(c=>c.localOnly).length;
+    const rows=visibleWorkspaceChats();
     const renderedContext=contextGeneration;
     $('chatProviderState').title='Vault currency and provider archive status are independent.';
-    $('chatArchiveHint').textContent=(retained?retained+' saved chat(s) awaiting provider verification. ':'')+(!state.listComplete&&state.listSource==='live_api'?'Provider inventory incomplete. ':'')+'Current dialogue contract; graph coverage and unverified originals are reported separately.';
-    $('chatArchiveHint').classList.toggle('hidden',!rows.length||!$('chatArchiveHint').textContent.trim());
     const projects=state.projects.filter(p=>ChatArchivePaths.isProject(p.id)).map(p=>({...p,id:ChatArchivePaths.canonical(p.id)}));
-    CAEArchiveViews.chatList({provider:"chatgpt",selection:()=>state.selected,account:state.listAccountId===state.scope?.accountId?state.listAccountId:null,redraw:renderChats,current:()=>renderedContext===contextGeneration&&state.listAccountId===state.scope?.accountId,rows,projects,project:chatProjection,archiveLabel:'Archived (OpenAI)',emptyProjects:false,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,disabled:!selectionReady()||state.busy,onProject:()=>route('configuration'),
+    globalThis.CAEPageViews.chats({incomplete:!state.listComplete&&state.listSource==='live_api',provider:"chatgpt",selection:()=>state.selected,account:state.listAccountId===state.scope?.accountId?state.listAccountId:null,redraw:renderChats,current:()=>renderedContext===contextGeneration&&state.listAccountId===state.scope?.accountId,rows,projects,project:chatProjection,archiveLabel:'Archived (OpenAI)',emptyProjects:false,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,disabled:!selectionReady()||state.busy,onProject:()=>route('configuration'),
 // @historical-begin
 onProject:openConfigurationProject,onMoveRestored:(id,unlisted)=>trashController?.moveRestored(id,unlisted),
 // @historical-end
@@ -831,7 +803,7 @@ onLocalExport:id=>{if(renderedContext!==contextGeneration||!selectionReady()||st
     try {
       status(state.chats.length?'Refreshing conversations; saved list remains available…':'Loading conversations…','export/all');
       const listPort=state.port,listScope=account;
-      const data=await call('CAE_LIST',{},p=>status(p.detail,'export/all'));
+      const data=await readPage.inventory({},p=>status(p.detail,'export/all'));
       if(state.port!==listPort||state.scope?.accountId!==listScope||data.scope?.accountId!==listScope)
         throw Error('Workspace changed. Discarded the old chat list.');
       state.scope=data.scope;state.warnings=data.warnings||[];
@@ -1334,12 +1306,12 @@ configurationObserveJob(j);
         grant:dir=>ChatArchiveVault.hasPermission(dir,true),
         observe:async o=>{
           if(o.mode!=='current')return boundScope; // Worker verifies each remote read.
-          const fresh=await call('CAE_STATUS',{force:true},null,25000);
+          const fresh=await readPage.session({force:true},null,25000);
           const active=sourceTabId?await chrome.tabs.get(sourceTabId):(await chrome.tabs.query({active:true,currentWindow:true}))[0];
           return active?.id===boundTab?fresh:null;
         },
         validateSelection:intent=>E.validate(options.reviewed.chat,intent),
-        storage:M.boundStorage(globalThis.CAEVaultAccess,ChatArchiveManualStore),
+        storage:globalThis.CAEPageController.storage(),
         dispatch:o=>archiveCommand(o.destination==='download'?'export':'manual','submit',{options:o})
       });
       if(boundContext!==contextGeneration||state.scope?.accountId!==boundScope.accountId||state.tab?.id!==boundTab)return j;
@@ -2355,11 +2327,11 @@ configurationObserveJob(j);
       if(after!==before&&after>0)requestConfigurationReload();
     }
 // @historical-end
-    if(area==='local'&&changes['cae.manual-status.v2']){
+    if(area==='local'&&globalThis.CAEPageController.manualChange(changes)){
 // @historical-begin
-configurationObserveJob(changes['cae.manual-status.v2'].newValue);
+configurationObserveJob(globalThis.CAEPageController.manualChange(changes).newValue);
 // @historical-end
-refreshManual(true).catch(()=>{});refreshSharedActivity(true).catch(()=>{});const j=changes['cae.manual-status.v2'].newValue;if(state.mode==='all'&&uiView==='export'){if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')refreshChatAfterCommit().catch(()=>{});else refreshChatVault().catch(()=>{});}
+refreshManual(true).catch(()=>{});refreshSharedActivity(true).catch(()=>{});const j=globalThis.CAEPageController.manualChange(changes).newValue;if(state.mode==='all'&&uiView==='export'){if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')refreshChatAfterCommit().catch(()=>{});else refreshChatVault().catch(()=>{});}
 // @historical-begin
 if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')readTrash(true).catch(()=>{})
 // @historical-end
@@ -2448,11 +2420,11 @@ if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')r
     const verify=async()=>{
       const active=sourceTabId?await chrome.tabs.get(sourceTabId):(await chrome.tabs.query({active:true,currentWindow:true}))[0];
       if(contextGeneration!==generation||!sameSelectionBinding(bound)||state.currentContextPending||active?.id!==bound.tabId||providers.resolve(active.url)?.id!==legacyDescriptor.id)throw Error('Current conversation or workspace changed.');
-      const fresh=await call('CAE_STATUS',{force:true},null,25000);
+      const fresh=await readPage.session({force:true},null,25000);
       if(contextGeneration!==generation||!sameSelectionBinding(bound)||state.currentContextPending||fresh.accountId!==bound.accountId||fresh.currentId!==bound.conversationId||!providers.verified(fresh,bound.accountId))throw Error('Current conversation or workspace changed.');
     };
     const item=state.chats.find(c=>c.id===bound.conversationId)||{id:bound.conversationId,title:state.tab?.title||'Current chat'};
-    const chat=await globalThis.CAEConversationPackage.readVerified({id:bound.conversationId,verify,read:async()=>(await globalThis.CAEConversationObservation.readProjection({providerId:providers.resolve(state.tab?.url)?.id,workspaceId:bound.accountId,conversationId:item.id,purpose:'download',read:()=>call('CAE_OBSERVE_CONVERSATION',{chat:item,expectedAccountId:bound.accountId,scope:'selected_path',purpose:'download',requireCurrent:true})})).chat});
+    const chat=await globalThis.CAEConversationPackage.readVerified({id:bound.conversationId,verify,read:async()=>(await globalThis.CAEConversationObservation.readProjection({providerId:providers.resolve(state.tab?.url)?.id,workspaceId:bound.accountId,conversationId:item.id,purpose:'download',read:()=>readPage.observation({chat:item,expectedAccountId:bound.accountId,scope:'selected_path',purpose:'download',requireCurrent:true})})).chat});
     return {chat,workspace:state.scope.display,workspaceId:bound.accountId,verify};
   }
   historyUI=globalThis.CAEProviderTools?.attach({descriptor:legacyDescriptor,status,onVaultReady:()=>{refreshButtons();refreshLibraryControls();},readCurrent:readCurrentCSD,
@@ -2461,7 +2433,7 @@ if(j&&!j.active&&j.accountId===state.scope?.accountId&&j.destination==='vault')r
     capabilityServices:{reconciliation:{review:reviewReconciliation,refresh:refreshReviewedChats}},
 // @historical-end
     context:()=>({currentId:state.scope?.currentId,branchNode:messageSelection&&sameSelectionBinding(messageSelection)?messageSelection.chat?.branchNode:null,verified:providers.verified(state.scope)&&!state.currentContextPending,connected:!!state.port,vaultBound:!!state.directory,permission:state.vaultPermission,connectionCode:state.lastConnectionCode,monitoring:state.syncLoaded?!!state.sync?.enabled:null,accountId:state.scope?.accountId,tabId:state.tab?.id,epoch:contextGeneration}),
-    read:async b=>{if(!b.connected)throw Error('Provider disconnected.');const result=await call('CAE_PROVIDER_DIAGNOSTICS',{expectedAccountId:b.accountId},null,30000);if(contextGeneration!==b.epoch||state.tab?.id!==b.tabId||!providers.verified(state.scope,b.accountId)||state.currentContextPending)throw Error('Workspace changed.');return result;}});
+    read:async b=>{if(!b.connected)throw Error('Provider disconnected.');const result=await readPage.diagnostics({expectedAccountId:b.accountId},null,30000);if(contextGeneration!==b.epoch||state.tab?.id!==b.tabId||!providers.verified(state.scope,b.accountId)||state.currentContextPending)throw Error('Workspace changed.');return result;}});
   applyModeView(state.mode);
 }
 if(globalThis.CAEProviderShell)globalThis.CAEProviderShell.start(startLegacyPanel).catch(e=>{const n=document.getElementById("status");if(n)n.textContent=String(e.message||e);});else startLegacyPanel();

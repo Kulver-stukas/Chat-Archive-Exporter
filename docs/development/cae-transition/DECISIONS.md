@@ -268,3 +268,11 @@ Use working-host and both installed shells. Preserve durable boundaries, the leg
 Accept the required W-88 field cases. Transfer W04 to conditional X07 under #81. Keep D22 queue policy in the shared manual controller and its pure scheduler. Adapters supply content. Installed shells select an operation by ID. No provider-specific admission or alternate writer. A disjoint download can progress while a failed job retains its selection. Keep the first three manual follow-ups (#83, #84 and conditional research) outside X-88.
 
 Start the technical D checks as the [exit review](c-exit.md) under D04. Require [QA-0071](QA-0071.md) for X-88. Report the results of the installed package audit and outstanding operation evidence separately. No change to the frozen baseline, Store manifest, recovery scope or Readable Vault.
+
+<a id="d24"></a>
+
+## D24 · 30 December 2026 · C.4 · Y-88 · page contracts before E
+
+Accept D22 within the measured X-88 scope (#82). Before visual work use the existing Current, Chats, Library, Configuration and Trash pages through a shared command contract (#79). Page views receive actions and view data. The controller owns browser ports, operation routing and scope checks. Workspace control owns v3 gestures. Keep browser activation on the initiating page. Widget actions use a local port. Validate the same boundary in both installable packages. Do not introduce another provider implementation or change writer semantics.
+
+Shell composition, provider capabilities, navigation and preferences stay explicit at the edges. Settings and Tools retain their current composition. Diagnostics and Monitor may show operational detail. This exception does not authorize direct publication, adapter access from the views or a parallel monitoring policy. Gemini and Grok remain separate trials. Gate E on review of QA-0072 and remaining C/D risks. Readable is deferred.

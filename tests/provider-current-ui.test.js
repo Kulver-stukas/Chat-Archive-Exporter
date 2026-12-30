@@ -6,7 +6,8 @@ assert(start>0&&end>start,'Current UI fixture anchors');
 let now=100000,sequence=0;const timers=new Map(),readCalls=[],uiText={},controls=[];
 const fakeController={...C,create:o=>C.create({...o,now:()=>now,schedule:(fn,ms)=>{const id=++sequence;timers.set(id,{fn,at:now+ms});return id;},cancel:id=>timers.delete(id)})};
 const runtime={id:'extension',sendMessage:async()=>({ok:true}),onMessage:{addListener(){},removeListener(){}}},document={visibilityState:'visible',addEventListener(){}};
-const bind=new Function('root','chrome','document','window','E','readCalls','uiText','controls',String.raw`
+require('../contracts/pages');require('../lib/page-controller');
+const bind=new Function('globalController','root','chrome','document','window','E','readCalls','uiText','controls',String.raw`
  const d={id:'claude'},surface='panel';let scope={currentId:'chat',accountId:'account'},tab={id:1},epoch=1,mode='current',selectorOpen=false,working=false,selectionLoading=false,liveReading=false,currentMessages=null;
  const session={},store={get:async k=>({[k]:structuredClone(session[k])}),set:async o=>Object.assign(session,structuredClone(o))};
  const messageReview=E.createCurrentSelectionState(store,d.id),reviewBinding=()=>({accountId:scope?.accountId,conversationId:scope?.currentId});
@@ -14,6 +15,7 @@ const bind=new Function('root','chrome','document','window','E','readCalls','uiT
  const $=id=>({textContent:uiText[id]||''}),txt=(id,t)=>{uiText[id]=t;},show=()=>{},status=t=>{uiText.status=t;};
  const valid=(e,a)=>epoch===e&&scope.accountId===a,R={resolve:()=>d},activeTab=async()=>({id:tab.id,url:'https://claude.ai/chat/chat'}),binding=async()=>({...scope});
  const rpc=(tabId,type,fields)=>new Promise((resolve,reject)=>readCalls.push({tabId,type,fields,resolve,reject}));
+ root.CAEPageController={tab:id=>globalController.reads((type,data)=>rpc(id,type,data))};
  function persistCurrentSelection(){return messageReview.save(reviewBinding(),chat,selectedMessages,selectedMessageFiles,selectionExclusions);}
  function renderMessages(){renders++;currentControls();}
  function currentControls(){controls.push({liveReading,selectionLoading});currentMessages?.schedule();}
@@ -21,7 +23,7 @@ const bind=new Function('root','chrome','document','window','E','readCalls','uiT
  return {loadMessages,current:currentMessages,get:()=>({chat,selectedMessages,expanded,renders,selectionLoading,liveReading}),
   changeAccount:a=>{scope.accountId=a;epoch++;currentMessages.schedule(0);},hide:()=>{document.visibilityState='hidden';currentMessages.schedule(0);},show:()=>{document.visibilityState='visible';currentMessages.schedule(0);},mode:m=>{mode=m;currentMessages.schedule(0);}};
 `);
-const ui=bind({CAECurrentConversation:fakeController},{runtime},document,{addEventListener(){}},E,readCalls,uiText,controls);
+const ui=bind(CAEPageController,{CAECurrentConversation:fakeController},{runtime},document,{addEventListener(){}},E,readCalls,uiText,controls);
 async function flush(){for(let i=0;i<8;i++)await Promise.resolve();}
 async function advance(ms){now+=ms;for(const [id,t]of[...timers])if(t.at<=now){timers.delete(id);t.fn();}await flush();}
 function reply(chat){readCalls.at(-1).resolve(chat);}

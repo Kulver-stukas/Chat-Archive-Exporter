@@ -1,4 +1,6 @@
-# C exit and technical D review · X-88 · 29 December 2026
+# C exit and technical D review · Y-88 · 30 December 2026
+
+## X-88 entry criteria (historical)
 
 Review the [frozen register](retirement.csv) against both installed packages with tools/retirement.py and tools/verify_package.py. Keep the frozen inventory and compatibility fixtures available for comparison. Historical source inside the repository does not authorize runtime fallback. A successful package check covers reachable files and known routes. Field evidence is narrower than the complete operation inventory.
 
@@ -14,3 +16,17 @@ Review the [frozen register](retirement.csv) against both installed packages wit
 | G02 · shared runtime | Keep shared runtime required by v3. | Defer Readable work and qualification. |
 
 QA-0071 P0 can settle the X-88 field scope. Before signing off C, reconcile remaining operation and recovery evidence against the original inventory. An unrun conditional test is never a pass. Do not open a second transition release for D or treat this as Store acceptance.
+
+## Current assessment · C4-Y88
+
+QA-0071 settles the required X cases above, including preservation P01. X06/X07 were not run. The three candidate operations are integrated for their measured scope. Verify the current distribution against [QA-0072](QA-0072.md). Keep C and technical D under review until results are reconciled.
+
+| Review | Partial operations and decision |
+|---|---|
+| A | BAT-01, BAT-03, LIB-02, CFG-03. Gate on unique known inventory, truthful partial status, bounded selection and no wrong bytes. Cross-generation reuse is conditional. |
+| B | ACC-03, MT-01/02/03, V3-02. Gate on safe continuation or explicit review without loss or duplicate publication. Missing restart proof stays open. Cold, replica and late-file proofs are separate. Do not certify two-PC use on local evidence. |
+| C | ACC-02, MON-02/06. Require functional controls and idempotence. Retain unattended wake, temporary backoff and joint Apply as explicit conditional evidence. A native prompt cannot count as a wake. |
+| D | UI-02, CFG-01/02. Require shared views, truthful snapshots and local isolation. Cross-account proof requires two accounts. |
+| Later coverage | CUR-05, LIB-03. Broader artifact coverage, aliases, mutable versions and offline reuse require separate work. Silent loss of supported content remains blocking. |
+
+A wrong scope, unexpected write, loss, duplicate, bypass of a protected route or broken P0 blocks acceptance. If evidence is unavailable record the exact gap and decide its disposition before E. No inferred field pass from automated checks. Settings and Tools internals and Monitor diagnostics follow D24.

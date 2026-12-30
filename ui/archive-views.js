@@ -21,15 +21,10 @@
  }
  // Only explicit actions change the local capture filter. Never infer inclusion
  // from a manual save or the transient selection used by Export.
- async function editPolicy(provider,account,value,edit){
-  const r=await root.CAEUIState.archiveCommand('monitoring','edit',{provider,account,base:value??null,edit});
-  if(r?.schema!=='cae.monitoring-edit.v1'||r.status!=='saved'||r.kind!==edit.kind)
-   throw Error('Monitoring change could not be verified.');
- }
  let activeFilter=null;
  function restrictions(o){
-  const P=root.ChatArchiveSyncPolicy,anchor=$('chatArchiveHint');
-  if(!P||!anchor?.after||!root.chrome?.storage?.local)return;
+  const P=root.CAEPageController?.policy(),anchor=$('chatArchiveHint');
+  if(!P||!anchor?.after)return;
   const key=o.account&&P.restrictionKey(o.provider,o.account);
   if(activeFilter?.key!==key){
    activeFilter?.box.remove();activeFilter=null;
@@ -43,7 +38,7 @@
    anchor.after(box);
    const view=activeFilter={key,box,options:o};
    async function load(){
-    const value=(await chrome.storage.local.get(key))[key];
+    const value=await P.read(key);
     if(activeFilter!==view)return;
     if(P.restriction(value,{id:'probe'})==='invalid')throw Error('Invalid filter. Review stored settings.');
     view.value=value;
@@ -67,7 +62,7 @@
     if(activeFilter!==view||view.busy||view.options.disabled||!view.options.current())return;
     view.busy=true;
     try{
-     await editPolicy(o.provider,o.account,base,edit);
+     await P.commit(o.provider,o.account,base,edit);
      await load();
     }catch(e){
      if(e.code==='POLICY_CHANGED')await load();
@@ -189,8 +184,8 @@
  let timing=null;
  function backgroundSettings(provider,account,editable){
   if(root.document?.body?.dataset?.surface==='popup')return;
-  const P=root.ChatArchiveSyncPolicy,anchor=$('effectiveMonitoring');
-  if(!P||!anchor?.after||!root.chrome?.storage?.local)return;
+  const P=root.CAEPageController?.policy(),anchor=$('effectiveMonitoring');
+  if(!P||!anchor?.after)return;
   const key=account&&P.restrictionKey(provider,account);
   if(timing&&timing.key!==key){timing.box.remove();timing=null;}
   if(!key)return;
@@ -208,7 +203,7 @@
   save.type='button';save.disabled=true;box.append(info,save);anchor.after(box);
   const t=timing={key,box,save,busy:true,disabled:!editable};
   const load=async()=>{
-   const r=(await chrome.storage.local.get(key))[key];
+   const r=await P.read(key);
    if(t!==timing)return;
    const times=P.intervals(provider,r);
    fields.minutes.value=String(times.chatsMs/60000);
@@ -222,7 +217,7 @@
    try{
     const edit={kind:'intervals'};
     for(const [name,input] of Object.entries(fields))edit[name]=Number(input.value);
-    try{await editPolicy(provider,account,t.value,edit);}
+    try{await P.commit(provider,account,t.value,edit);}
     catch(e){if(e.code==='POLICY_CHANGED')await load();throw e;}
     await load();
     info.textContent+=' · Intervals saved';

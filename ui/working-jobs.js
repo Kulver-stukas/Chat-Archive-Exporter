@@ -118,7 +118,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh();});
   chrome.storage.onChanged.addListener((changes,area)=>{
    const o=scope();
-   if(o&&area==='local'&&Object.hasOwn(changes,'cae.manual-status.v2.'+provider+'.'+o.account)){
+   if(o&&area==='local'&&root.CAEPageController.manualChanged(changes,provider,o.account)){
     clearTimeout(poll);poll=setTimeout(refresh,250);
    }
   });

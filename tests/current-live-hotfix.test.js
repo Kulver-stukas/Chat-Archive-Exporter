@@ -13,6 +13,7 @@ async function runUI(code){
     const binding={accountId:'account',conversationId:'chat',tabId:1};
     const selectorVisible=()=>visible,selectionBinding=()=>binding,sameSelectionBinding=(a,b=binding)=>!!a&&a.accountId===b.accountId&&a.conversationId===b.conversationId&&a.tabId===b.tabId;
     const call=()=>{calls++;return new Promise((resolve,reject)=>{request={resolve,reject};});};
+    const readPage={current:call};
     const renderMessageSelection=()=>{renders++;};const messageStatus=x=>{status=x||'';};const refreshButtons=()=>scheduleLiveMessages();
     `+src.slice(start,end)+String.raw`
     return {setChat:chat=>{messageSelection={...binding,item:{id:'chat'},chat,selected:new Set(['a1']),selectedFiles:new Set(),expanded:new Set(['a1']),excluded:E.emptyOverrides()};},

@@ -1,12 +1,14 @@
 # CAE · Development status
 
-**29 December 2026 · C.3 correction and D audit · X-88 · QA-0071** · #71 · Inventory #80 · Controller work #79 · Native access #81
+**30 December 2026 · C.4 and D review · Y-88 · QA-0072 A–D** · #71 · Inventory #80 · Controller work #79 · Native access #81
 
 [Architecture and regression register](REGISTRY.csv) · [Change procedure](../../../AGENTS.md) · [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
 Development branch `dev/v0.2.2-rev9-capability-contract`. Frozen .88 at 79b98a6. See [history](HISTORY.md) for A, B and earlier C.1 builds.
 
-**Current decision.** [QA-0070](EVIDENCE.md#qa0070) passed all seven required cases. X-88 implements the C.3 queue correction under #82. Begin the [exit review](c-exit.md) with [QA-0071](QA-0071.md). No Readable work or Store submission. [D23](DECISIONS.md#d23) keeps the technical audit separate from field acceptance.
+**Current decision.** [QA-0071](EVIDENCE.md#qa0071) passed all 11 P0 cases. [D24](DECISIONS.md#d24) adds shared page contracts before E. Use [QA-0072](QA-0072.md) and the [exit review](c-exit.md) for Y-88. No Readable work or Store submission.
+
+### Earlier milestones
 
 K-88 at bb83171 passed 16/24 QA-0062 checks. Claude K10 lost two expected original placements after restart. [Results](EVIDENCE.md) distinguish the observed symptom from a possible cause. C.1 acceptance remains open.
 
@@ -41,8 +43,8 @@ P-88 moves scheduled catalog observations and explicitly enabled original acquis
 | Role | Current work | Evidence needed |
 |---|---|---|
 | Developer | #53 #52 #81 #78 | Investigate remaining restart defects and real unattended writes before retirement. |
-| QA · now | [QA-0071](QA-0071.md) · X-88 | No-Vault downloads, independent admission, Stop, passive reads, W → X retention. Preserve the comparison profile. |
-| Manual export | [D22](DECISIONS.md#d22) · #82 first | Use the installed controller reproduction. Prove independent admission, scoped Stop, restart and delivery before adding #83 and #84. |
+| QA · now | [QA-0072](QA-0072.md) · Y-88 | Page parity, known inventory, interrupted jobs, cold reads and monitoring. Preserve the X profile. |
+| Manual export | [D22](DECISIONS.md#d22) · #82 first | Admission and Stop passed on X. Retain interrupted handoff, timing and quota follow-up separately from #83 and #84. |
 | QA · background | [S1–S6](a3/access.md) in C.2 | Native access, real idle and alarm wake, queue and marker after retry. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
 | Auditor | [Dependency checks](retirement.csv), [operation map](a2/operation-paths.csv) and [checks](EVIDENCE.md) | Test the surviving caller and replacement invariant before deleting any dependency. Check the shipped package and old-profile startup. |
@@ -63,3 +65,5 @@ The inventory closes with owners and explicit acceptance conditions. The [milest
 ## Registry history
 
 29 December 2026 · #71 #80 #79 #82. Consolidated all 37 A.4 operations using A.2 routes, A.3 evidence, the B exit review and C decisions through D23. Baseline X-88 at 3ebb358. Review basis includes the 26 December Standalone Strategy in project Sources. QA-0071 is assigned. Its scenarios in the register are pending field evidence. This administrative change does not alter either package or require a replacement test build.
+
+30 December 2026 · C4-Y88 at parent 3c45ab2. QA-0071 qualifies CUR-03, BAT-02 and JOB-01 at X scope. Preserve historical evidence for all 37 rows. Y implementation references identify pending field checks. The 17 partial operations remain limited as specified individually. See D24 and c-exit.md.

@@ -1,0 +1,56 @@
+{
+  "changes": {
+    "contracts/pages.js": {
+      "x88": null,
+      "candidate": "417db5c3e18f4673fa85b9dc0563a41a52a49c76a2c13ad5183e57aff72e6342"
+    },
+    "lib/page-controller.js": {
+      "x88": null,
+      "candidate": "9683614abda02bb90140e02118936e1742816b506a3a439685dd365ea83de2e0"
+    },
+    "options.html": {
+      "x88": "630e1eac45da2bfe41584b1ecb738212e12775bbbb836652a38a5824f671c16c",
+      "candidate": "0be54cdc04a8b9dd14163b121c1eae97f45b4f76a457f766d8cc15f3e0862770"
+    },
+    "panel.html": {
+      "x88": "ec966c9757c485ac7ac05fcf9aef867d7f5a9538e642dbf30e202e97fbfc4134",
+      "candidate": "74c2ad94ad928a156fd3108f2622428644542837f3ca6ff4239f06f0dc163614"
+    },
+    "panel.js": {
+      "x88": "c28414a41dc5782c9a1f8a36543cf0a160822a86adcc686c0cca553dd824179f",
+      "candidate": "61d79b4b9eb719b7bc31b34c51c25e126475252cd4c1dcf929fdd7a9733b96c8"
+    },
+    "popup.html": {
+      "x88": "fc5c6580277e5dcf147110ecae12f529eea43839b00222d53d3fe10653617c18",
+      "candidate": "7f86f7c8de5ce1484d88ce006e97b0f5a7a435d138a30a6bf99f8c8c10f59b0d"
+    },
+    "ui/archive-views.js": {
+      "x88": "cbba00b58ddb9fb5fe05248a7fcc4f76db7b59647c2272bf12549b9e7963fb48",
+      "candidate": "45e80cb35fbe2ee908857befae9c4d62ba97d08321cdb9818055a1d1f8116fbd"
+    },
+    "ui/page-views.js": {
+      "x88": null,
+      "candidate": "3cabbe42e62ef32598c502bc4b6914d16bdbb4de2d2ed81d80067d8cb8107baa"
+    },
+    "ui/provider-shell.js": {
+      "x88": "cadeb48dd422c763e4fc453bab67a447f0b7091d828de9e7d3b88000c56cc19b",
+      "candidate": "7c1c62e9d031483e02ec055d72248c32de38fec31aa510559f41dd0a94e2f8f5"
+    },
+    "ui/tools-service.js": {
+      "x88": "64ca7371cbf2b92ab490aa0d2b3a2697fe10cf817846bc985efd18a5e8203007",
+      "candidate": "5b74ad1314598cad07a578be01ae0fc276281e6d3f8c3e601208d88db13c3144"
+    },
+    "ui/widget.js": {
+      "x88": "b276ecaa489c3fb6ae8d5af8aba72e4d8c79f5c42e3d90d868a27f6394db2000",
+      "candidate": "636ac26b86d413bfc55d60c4ee590cd8f3fbe309f2523b7dba02f491026b2caa"
+    },
+    "ui/working-jobs.js": {
+      "x88": "7d1ae2abaeb72f4fd3463d08a9f29cea014d6f633627c8ce541f9fe0f2e0a6b8",
+      "candidate": "a5617b6f2001ce1bb8c75125222ca187ca358688373a7eb4a43c8c2fcd6f6692"
+    },
+    "ui/workspace-controller.js": {
+      "x88": null,
+      "candidate": "dea6fc533a4e5485e05787a8a0a2f3684c782f406eb2578b3643bfe6c22b5c9a"
+    }
+  }
+}

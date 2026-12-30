@@ -3,7 +3,45 @@
 globalThis.ChatArchiveContentRuntime(() => {
   'use strict';
   if(globalThis.__caeWidgetUI){globalThis.__caeWidgetUI.refreshPreferences();return;}
-  const KEY='cae.ui.preferences.v2',ID='cae-monitor-widget',POS='cae.ui.widget.position.v1';
+  // Content entry owns the browser port. Mount only consumes events and actions.
+  function widgetPort(){
+   const KEY='cae.ui.preferences.v2',POS='cae.ui.widget.position.v1';
+  async function send(type,data={}){
+    let timeout;
+    const request=chrome.runtime.sendMessage({type,...data});
+    try{
+      const readOnly=['CAE_UI_WIDGET_BIND','CAE_UI_WIDGET_STATUS'].includes(type);
+      const r=readOnly?await Promise.race([request,new Promise((_,reject)=>{
+        timeout=setTimeout(()=>reject(Error('Controller status request timed out.')),60000);
+      })]):await request;
+      if(!r?.ok)throw Error(r?.error||'Extension unavailable');return r.result;
+    }finally{clearTimeout(timeout);}
+  }
+
+   const keys=['cae.v3.catalog.monitor.','cae.manual-status.v2.','cae.background-monitor.v1.','cae.workspace-snapshot.v1.','cae.catalog-job.v1.'];
+   return Object.freeze({
+    status:verify=>send(verify?'CAE_UI_WIDGET_BIND':'CAE_UI_WIDGET_STATUS'),
+    open:mode=>send('CAE_UI_WIDGET_EVENT',{action:'open',mode}),
+    dismiss:()=>chrome.runtime.sendMessage({type:'CAE_UI_WIDGET_EVENT',action:'dismiss'}).catch(()=>{}),
+    alive:()=>!!chrome.runtime.id,
+    position:async()=>(await chrome.storage.local.get(POS))[POS]||null,
+    save:position=>chrome.storage.local.set({[POS]:position}),
+    preferences:async()=>(await chrome.storage.local.get(KEY))[KEY]||{},
+    listen(incoming,preferences,schedule){
+     chrome.runtime.onMessage.addListener((m,sender,reply)=>{
+      if(sender.id!==chrome.runtime.id||!['CAE_UI_WIDGET_SHOW','CAE_UI_WIDGET_TOGGLE'].includes(m.type))return false;
+      return incoming(m.type==='CAE_UI_WIDGET_TOGGLE',reply);
+     });
+     chrome.storage.onChanged.addListener((c,area)=>{
+      if(area!=='local')return;
+      if(c[KEY])preferences(c[KEY].newValue?.widgetEnabled);
+      if(Object.keys(c).some(k=>['cae.manual-status.v2','cae.ui.vault-access.v1'].includes(k)||keys.some(p=>k.startsWith(p))))schedule();
+     });
+    }
+   });
+  }
+  function mountWidget(port){
+  const ID='cae-monitor-widget';
   let host=null,shadow=null,shown=false,manualShow=false,dismissed=false,logsOpen=false,prefs={},lastPath=location.href;
   let pending=false,timer=null,dead=false,position=null,drag=null,lastGood=null;
   const style=`
@@ -57,25 +95,14 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
   }
   const get=id=>shadow?.getElementById(id);
   const put=(id,value)=>{const e=get(id);if(e)e.textContent=String(value??'');};
-  async function send(type,data={}){
-    let timeout;
-    const request=chrome.runtime.sendMessage({type,...data});
-    try{
-      const readOnly=['CAE_UI_WIDGET_BIND','CAE_UI_WIDGET_STATUS'].includes(type);
-      const r=readOnly?await Promise.race([request,new Promise((_,reject)=>{
-        timeout=setTimeout(()=>reject(Error('Controller status request timed out.')),60000);
-      })]):await request;
-      if(!r?.ok)throw Error(r?.error||'Extension unavailable');return r.result;
-    }finally{clearTimeout(timeout);}
-  }
   let generation=0;
   function remove(){generation++;pending=false;host?.remove();host=null;shadow=null;shown=false;lastGood=null;suppressLegacy();}
   function widgetEvent(action,mode){
     if(action==='dismiss'){
       dismissed=true;manualShow=false;remove();
-      return chrome.runtime.sendMessage({type:'CAE_UI_WIDGET_EVENT',action}).catch(()=>{});
+      return port.dismiss();
     }
-    if(action==='open')return send('CAE_UI_WIDGET_EVENT',{action,mode});
+    if(action==='open')return port.open(mode);
   }
   const showError=e=>put('error',e?.message||String(e));
   function place(){
@@ -110,7 +137,7 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
     const token=generation,url=location.href;
     const current=()=>token===generation&&shown&&!dead&&location.href===url;
     try{
-      const result=await send(verify?'CAE_UI_WIDGET_BIND':'CAE_UI_WIDGET_STATUS');
+      const result=await port.status(verify);
       if(!current())return;
       if(result?.verified){lastGood=result;render(result);put('error',result.warning||'');}
       else if(lastGood&&result?.reconnecting){
@@ -147,33 +174,32 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
     handle.addEventListener('pointerup',e=>{drag=null;if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);savePosition();});
     handle.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
       e.preventDefault();const r=host.getBoundingClientRect();position={x:r.left+(e.key==='ArrowLeft'?-12:e.key==='ArrowRight'?12:0),y:r.top+(e.key==='ArrowUp'?-12:e.key==='ArrowDown'?12:0)};place();savePosition();});
-    chrome.storage.local.get(POS).then(r=>{position=r[POS]||null;place();}).catch(()=>{});
+    port.position().then(r=>{position=r;place();}).catch(()=>{});
     update(true);
   }
-  function savePosition(){if(position)chrome.storage.local.set({[POS]:position}).catch(()=>{});}
-  async function refreshPreferences(){suppressLegacy();try{const r=await chrome.storage.local.get(KEY);prefs=r[KEY]||{};
+  function savePosition(){if(position)port.save(position).catch(()=>{});}
+  async function refreshPreferences(){suppressLegacy();try{prefs=await port.preferences();
     if(host)host.dataset.theme=prefs.theme||'auto';
     if((prefs.widgetEnabled||manualShow)&&!dismissed)mount();else remove();
   }catch{}}
-  function incoming(m,sender,reply){
-    if(sender.id!==chrome.runtime.id||!['CAE_UI_WIDGET_SHOW','CAE_UI_WIDGET_TOGGLE'].includes(m.type))return false;
-    if(m.type==='CAE_UI_WIDGET_TOGGLE'&&shown){widgetEvent('dismiss').catch(()=>{});reply({shown:false});return false;}
+  function incoming(toggle,reply){
+    if(toggle&&shown){widgetEvent('dismiss').catch(()=>{});reply({shown:false});return false;}
     manualShow=true;dismissed=false;mount();reply({shown:true});return false;
   }
-  function changes(c,area){
-    if(area!=='local')return;
-    if(c[KEY]){if(c[KEY].newValue?.widgetEnabled&&!prefs.widgetEnabled)dismissed=false;else if(!c[KEY].newValue?.widgetEnabled)manualShow=false;refreshPreferences();}
-    if(Object.keys(c).some(k=>['cae.manual-status.v2','cae.ui.vault-access.v1'].includes(k)||k.startsWith('cae.v3.catalog.monitor.')||k.startsWith('cae.manual-status.v2.')||k.startsWith('cae.background-monitor.v1.')||k.startsWith('cae.workspace-snapshot.v1.')||k.startsWith('cae.v3.catalog.monitor.')||k.startsWith('cae.catalog-job.v1.')))schedule();
+  function changes(enabled){
+    if(enabled&&!prefs.widgetEnabled)dismissed=false;
+    else if(!enabled)manualShow=false;
+    refreshPreferences();
   }
   function visible(){if(document.visibilityState==='visible'&&shown)update(true);}
   function focus(){if(shown)update(true);}
   function navigation(){suppressLegacy();if(location.href!==lastPath){lastPath=location.href;generation++;pending=false;if(shown){lastGood=null;render({verified:false,label:'Verifying workspace'});update(true);}}}
-  suppressLegacy();chrome.runtime.onMessage.addListener(incoming);chrome.storage.onChanged.addListener(changes);
+  suppressLegacy();port.listen(incoming,changes,schedule);
   document.addEventListener('visibilitychange',visible);window.addEventListener('focus',focus);
   window.addEventListener('resize',place);window.addEventListener('popstate',navigation);
   window.addEventListener('online',()=>update(true));
   if(window.navigation)window.navigation.addEventListener('navigatesuccess',navigation);
-  const life=setInterval(()=>{try{if(!chrome.runtime.id)throw Error();if(document.visibilityState==='visible')navigation();}
+  const life=setInterval(()=>{try{if(!port.alive())throw Error();if(document.visibilityState==='visible')navigation();}
     catch{dead=true;clearInterval(life);clearInterval(statusTicker);remove();}},3000);
   // Visible widget status must survive a dormant/suspended MV3 worker. The
   // content script never owns export jobs or performs inventory/API scans.
@@ -181,4 +207,6 @@ button.required-action{background:#a65300!important;color:#fff!important;border-
     if(shown&&!dead&&document.visibilityState==='visible')update(false);
   },45000);
   globalThis.__caeWidgetUI={refreshPreferences};refreshPreferences();
+  }
+  mountWidget(widgetPort());
 });

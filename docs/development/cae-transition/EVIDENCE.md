@@ -489,3 +489,19 @@ Supplied matrix, report and twelve events passed the kit audit. Seven PASS, zero
 ## X-88 · Developer verification
 
 Use tests/c3-manual-queue.test.js for parked admission, overlap, recovery, fairness, scoped actions, owned read interruption and late completion. Test selection and output suites exercise cancellation after durable preparation. tests/c3-queue-browser.js exercises scoped IPC and the picker on synthetic records in installed packages. These controls cannot prove the cause of failed originals or live download latency. Field results pending.
+
+<a id="qa0071"></a>
+
+## QA-0071 · X-88 · 30 December 2026
+
+Reconciled the supplied report, matrix and E01–E29. Local audit passed. 11 PASS, 0 FAIL, 0 BLOCKED, 2 NOT TESTED. All P0 passed.
+
+- X01/C01 · popup, panel and options. Both providers delivered Markdown for T and one checked T+U ZIP with two Markdown entries without a Vault.
+- X02/C02 · synthetic parked failure allowed unrelated U once. Cancel dismissal and confirmation were distinct. X03 · ChatGPT overlap rejected, unrelated U waited 1631 ms and took 3174 ms overall alongside ten chats. A single observation sets no latency guarantee.
+- X04 · Stop at 1/10 produced one marked partial ZIP with valid CRC. No further reads or automatic restart on reopen. Fresh U succeeded. This does not test uncertain browser handoff after a crash.
+- X05/C03 · unchanged T and passive service checks preserved the tree. X00/C00 · no active backlog, alarms or reserve writes. P01 · W → X → restart preserved the measured local footprint, counts and R (E27–E29).
+- X06 skipped for quota, earlier W02 evidence retained. X07 skipped after Edge returned to prompt. No inference of persistent permission (#81).
+
+## C4-Y88 · development evidence
+
+Reviewed A.3 selectors, B exit dependencies, Standalone Strategy, prior Claude selection findings, QA history and Issues against the register. Local Node regression inventory 270/270 including affected reruns after updating four test harnesses for injected ports. C4 checks cover action ownership, scope changes and injected reads. Both package projections have static checks for script order and forbidden dependencies. The browser smoke test and field protocols have distinct scopes. No Y field result is recorded here.

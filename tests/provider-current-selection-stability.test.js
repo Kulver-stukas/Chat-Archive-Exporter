@@ -3,7 +3,7 @@
 // substitute renderer. Each read returns an independent API snapshot object.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const E=require('../lib/export-selection.js'),C=require('../lib/current-conversation.js');
-require('../lib/hash.js');
+require('../lib/hash.js');require('../contracts/pages');require('../ui/page-views');
 const A=require('../ui/archive-views.js');
 const source=fs.readFileSync(path.join(__dirname,'../ui/provider-shell.js'),'utf8');
 const a=source.indexOf('  function save(blob,name)'),b=source.indexOf('  async function readCurrentPreview',a);

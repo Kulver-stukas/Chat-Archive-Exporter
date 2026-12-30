@@ -186,11 +186,14 @@ def smoke(archive, prefix, manifest):
                 page.wait_for_function('expected => document.querySelector(".version")?.textContent === expected', arg=expected, timeout=15000)
                 assert not errors, errors
                 print(f'PASS {archive.name}: actual MV3 service worker and panel version', flush=True)
+                pages_probe = (ROOT / 'tests/c4-pages-browser.js').read_text(encoding='utf-8')
                 # Load the actual action document, not the compatibility popup.js.
                 for surface in (manifest['action']['default_popup'], manifest['options_ui']['page'], manifest['side_panel']['default_path']):
                     probe = context.new_page()
                     probe.on('pageerror', lambda err: errors.append(str(err)))
                     probe.goto(worker.url.rsplit('/', 1)[0] + '/' + surface)
+                    assert probe.evaluate(pages_probe + '()')
+                    print('PASS C4 packaged page views', surface, flush=True)
                     checks = probe.evaluate("""async () => {
                         const M=globalThis.CAEManualCommands, out=[];
                         for (const provider of ['chatgpt','claude']) {

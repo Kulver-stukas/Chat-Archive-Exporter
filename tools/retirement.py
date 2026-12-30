@@ -112,5 +112,25 @@ def audit(files):
     need('manual.list(' in code['lib/working-host.js'] and 'manualJobPicker' in code['ui/working-jobs.js'], 'manual queue controls')
     for page in ('popup.html', 'panel.html', 'options.html'):
         need(code[page].count('src="ui/working-jobs.js"') == 1, 'shared queue UI ' + page)
+    for page in ('panel.html','options.html','popup.html'):
+        scripts = ['contracts/pages.js','lib/page-controller.js','ui/page-views.js','ui/workspace-controller.js','ui/tools-service.js','ui/provider-shell.js','panel.js']
+        offsets = []
+        for script in scripts:
+            tag = 'src="' + script + '"'
+            need(code[page].count(tag) == 1, page+' missing or repeated '+script)
+            offsets.append(code[page].index(tag))
+        need(offsets == sorted(offsets), page+' order')
+    for path in ('panel.js','ui/provider-shell.js'):
+        need('CAEPageViews.chats(' in code[path] and 'CAEPageViews.current(' in code[path],path+' views')
+        need(all(x not in code[path] for x in ['CAE_GET_CURRENT_CHAT','CAE_LIST', 'CAE_OBSERVE_CONVERSATION', 'chrome.tabs.connect(', 'ChatArchiveManualStore']),path+' boundary')
+    views = [code[f] for f in ('contracts/pages.js','ui/page-views.js','ui/message-list.js','ui/tree.js')]
+    widget = code['ui/widget.js'].partition('function mountWidget(port){')[2]
+    need(widget, 'widget view')
+    for view in views+[widget]:
+        need(all(x not in view for x in ['chrome.', 'indexedDB', 'fetch(', 'CAEProviderJobProfiles', 'ChatArchiveProviders', 'ChatArchiveSyncPolicy','CAEWorkingMonitor','ChatArchiveManualStore','CAE_WORKING_VAULT','CAE_ARCHIVE_JOB','cae.manual-status']), 'view dependency')
+    for f in ('ui/archive-views.js','ui/workspace-controller.js','ui/tools-service.js'):
+        need(all(x not in code[f] for x in ['CAE_WORKING_VAULT','CAE_WORKING_BATCH_STATUS','ChatArchiveSyncPolicy','ChatArchiveManualStore','cae-v2-source']),f+' control boundary')
+    need('document.' not in code['lib/page-controller.js'], 'DOM in page controller')
+    print('PASS C4 UI contracts, module order and known dependency checks')
     print('PASS X-88 shared manual queue policy and single service controls on three surfaces')
     print('PASS R01-R12 static distribution checks (not field acceptance)')

@@ -63,7 +63,8 @@ async function panel(){
   ChatArchiveManualStore:e.S,exportPrefs:E.DEFAULTS,visibleWorkspaceChats:()=>[e.chat(1),e.chat(2)],markBusy:()=>{},
   acceptedExport:async()=>{},showManual:()=>{},refreshManual:async()=>{},fail:error=>{throw error;},
   archiveCommand:(kind,action,{options})=>e.C.submit(options)};
- const submit=Function(...Object.keys(env),code+'\nreturn exportChats;')(...Object.values(env));
+ require('../contracts/pages');require('../lib/page-controller');
+ const submit=Function('readPage',...Object.keys(env),code+'\nreturn exportChats;')(CAEPageController.reads(()=>{throw Error("Unexpected provider read");}),...Object.values(env));
  const job=await submit(env.visibleWorkspaceChats(),{destination:'download',selectionCount:2});
  assert.equal(job.status,'queued');assert.equal(e.handles.size,0);
  assert.equal((await e.drain()).status,'download_pending');assert.equal(e.root.children.size,0);

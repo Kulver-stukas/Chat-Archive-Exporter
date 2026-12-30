@@ -1,7 +1,7 @@
 // Node 24, run from the checkout root. Mock DOM and Worker only.
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
-const src=fs.readFileSync('ui/tools-service.js','utf8').replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})');
+const src=['contracts/pages.js','lib/page-controller.js','ui/page-views.js','ui/workspace-controller.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n')+'\n'+fs.readFileSync('ui/tools-service.js','utf8').replace('Object.freeze({attach,KEY})','Object.freeze({attach,KEY,attachWorkingVault})');
 (async()=>{
 for(const provider of ['chatgpt','claude']){
  const nodes=[],requests=[],pickers=[],handles=new Map();
