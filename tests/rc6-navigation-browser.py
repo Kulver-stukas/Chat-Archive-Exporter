@@ -55,7 +55,7 @@ with sync_playwright() as p:
         ''')
         if integrated:
             pg.evaluate("""()=>{
-              window.sent=[];
+              window.sent=[];window.evidenceReads=[];
               const dir={name:'W',kind:'directory',queryPermission:async()=>'granted'};
               window.showDirectoryPicker=()=>{throw Error('unexpected picker')};
               ChatArchiveManualStore.workingFolders=async()=>({dir,rootId:'root'});
@@ -65,6 +65,12 @@ with sync_playwright() as p:
                 if(m.kind==='monitoring'&&m.action==='apply'&&m.options.desired.chat.enabled&&m.options.v3Root!=='root')throw Error('Missing v3 pin');
                 if(m.type!=='CAE_WORKING_VAULT')return send(m);
                 if(m.options.passive)return {ok:true,result:{rootId:'root'}};
+                if(m.options.action==='chatEvidence'){
+                  const {rootId,ids,provider,account,archive}=m.options;
+                  evidenceReads.push(rootId==='root'&&provider==='chatgpt'&&account===__ui.scope.accountId&&
+                    !archive&&Array.isArray(ids)&&ids.length>0&&ids.length<=32&&new Set(ids).size===ids.length);
+                  return {ok:true,result:{schema:'cae.chat-evidence.v1',rootId,rows:ids.map(id=>({id,state:'missing'}))}};
+                }
                 sent.push(m.options);
                 return {ok:true,result:{job:'job',state:'queued',total:m.options.ids?.length||1}};
               };
@@ -181,6 +187,7 @@ with sync_playwright() as p:
     pa.locator('#exportSelected').click()
     pa.locator('#vaultActionConfirm [value=confirm]').click()
     pa.wait_for_function("sent.length===2")
+    assert pa.evaluate("evidenceReads.length>0 && evidenceReads.every(Boolean)")
     assert pa.evaluate("sent[1].action==='selected'&&sent[1].ids.length>0&&sent[1].ids.length===sent[1].archive.length")
     assert pa.evaluate("!__ui.manual&&sent.every(o=>o.rootId==='root'&&o.archive.every(h=>h.length===64))")
     assert not err,err

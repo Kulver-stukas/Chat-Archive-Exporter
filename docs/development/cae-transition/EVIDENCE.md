@@ -528,3 +528,5 @@ Local regression inventory 271 passing after affected reruns, including real sto
 ### Z-88 · browser fixture review
 
 At 1b55ae7 the synthetic dialog harness still expected only the Y gesture sequence. D25 reads saved Configuration when the always-visible fixture is rebound and after Refresh. Assert the exact read positions separately, keep the original write sequence, picker count and stale-epoch prohibition, and exercise session startup without optional Tools registration. No additional live permission or provider action is authorized. See #79 and QA-0072E E03.
+
+At 5e81b7f the dialog regression passed. The integrated navigation fixture counted scoped evidence windows as additional save commands. Model the read response, require the bound provider, account, root and 1–32 distinct keys, and still require exactly one Current and one Chats dispatch with their respective selection stamps. See BAT-01 and #79. Field evidence awaits E01.
