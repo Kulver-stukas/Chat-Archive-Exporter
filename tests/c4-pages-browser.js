@@ -5,6 +5,9 @@
  check(C.owner('trashMove')==='trashSection'&&P.policy(),'policy and section ownership');
  const model=V.workspace({submitButton:()=>document.createElement('button'),downloadConfig(){}},()=>false);
  const area=document.createElement('div');
+ // Checkbox activation emits its native change event on a connected control.
+ area.hidden=true;document.body.append(area);
+ try{
  const actions=C.sections.librarySection.map(name=>{
   const b=document.createElement('button');b.dataset.workingVault=name;return b;
  });
@@ -36,4 +39,5 @@
  const item=model.localList.querySelector('[data-local-choice=restore]');item.checked=true;item.dispatchEvent(new Event('change'));
  check(model.selection.selected.has('item'),'local restore selection');
  return true;
+ }finally{area.remove();}
 })

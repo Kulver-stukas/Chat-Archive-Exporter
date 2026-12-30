@@ -548,3 +548,7 @@ Inventory of both projections at 5dad7dc found four exports for an unregistered 
 ## C4-AA88 · D26
 
 A3 S1/S2/S4, L1/L2 and C2/C3, earlier QA and Z audit reviewed against the installed build. 273 Node suites passed locally with no failures or timeouts, including c4-aa and c4-aa-files. The latter uses a small DOM model. Compare actual Chromium runs on the final commit and the local evidence bundle. QA-0073 remains assigned. No field result, existing-profile upgrade or public approval inferred.
+
+### AA-88 · installation fixture
+
+217c2c0 passed 273 suites and the navigation job. The MV3 package probe stopped at the new collapsed-group assertion in a detached fieldset. Connect the isolated test area for native checkbox activation, remove it in finally and retain all selection assertions. The detached QA helper explicitly dispatches change. No shipped script or output behavior changed. See #78 and QA-0073 02.

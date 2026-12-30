@@ -69,3 +69,5 @@ The inventory closes with owners and explicit acceptance conditions. The [milest
 30 December 2026 · C4-Y88 at parent 3c45ab2. QA-0071 qualifies CUR-03, BAT-02 and JOB-01 at X scope. Preserve historical evidence for all 37 rows. Y implementation references identify pending field checks. The 17 partial operations remain limited as specified individually. See D24 and c-exit.md.
 
 30 December 2026 · D26 at parent 0180f34. QA-0072E 9 PASS, 1 FAIL, 3 unrun. Reconcile Z evidence, shared consumers and AA controls. Retain previous coverage states, including all 17 partial groups, pending review.
+
+30 December 2026 · AA harness at 217c2c0. Reviewed LIB-01/02 and UI-01. Browser test fixture only, no feature or contract change. Keep D26 evidence and counts, requalify both packaged surfaces in Actions.
