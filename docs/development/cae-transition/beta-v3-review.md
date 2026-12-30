@@ -1,25 +1,28 @@
-# Beta v3 · release review after QA-0073
+# Beta v3 · самостоятельная приёмка продукта
 
-30 December 2026 · D26 · #71. The maintainer requests comparable complete workflows on ChatGPT and Claude. Compare against the public [Chrome Web Store description](https://chromewebstore.google.com/detail/chat-archive-exporter/jpnelmkbbgpjfnpldfecjffhidffdpjb), 0.2.1 rev.2 (0.2.1.2, 5 December), also #22. GitHub main 0cda482 documents a different source baseline. The Store describes ChatGPT. Claude is a new independent qualification target. No binary equivalence is inferred from copy or from GitHub. Capture the installed Store version and run any direct comparison in separate profiles with independent test data.
+31 декабря 2026 · D27 · #71. Цель — полноценная новая установка для ChatGPT и Claude. Проверять каждого отдельно, на одной и той же версии кандидата. Сравнивать результаты пользователя. Описание прежней версии и [аудит AA](audit-aa88.md) помогают найти пропуски. Совпадение команд, структуры интерфейса и перечня функций прежней версии не требуется.
 
-**Current disposition — HOLD.** Decide technical exit and public replacement separately. AA-88 is an internal candidate. The current provider matrix records evidence and gaps, not a certification. Keep a capability that is genuinely unavailable upstream distinct from a missing adapter, missing proof or loss of accessible content. A public claim needs reproducible evidence for each provider. A release omitting a Store workflow needs a separate explicit scope decision.
+## Матрица проверок
 
-| Baseline operation | ChatGPT | Claude | Remaining evidence before a comparable release |
-|---|---|---|---|
-| Current, selected messages, multi-chat ZIP without Vault | X and Y measured | X and Y measured | 01 on AA, plus project and attachment exports, cancellation and partial errors |
-| Project folders, instructions, source-only and empty projects | Partial catalog and project selection | Partial project knowledge, extracted text possible | Compare actual project membership, originals and control text, including a project with no chat |
-| Code, math, links, citations, reports, rich blocks | CUR-05 partial | Versions and generated outputs partial | Compare representative Markdown and attachment relationships. Never count extracted text as an original |
-| Library uploads, images, generated files, linked copies | Z one 843 B original | Z metadata-only refusal | 02, original readback on both, aliases, failures, changed generations and provider-specific media. Linked alone is insufficient |
-| Account, workspace, projects, schedules, export | Z six sections | Z four sections | 03, compare exact supported instructions, applicable recurrence, settings and reference lists. Exclude Memory |
-| Scheduled chat and resource updates | Z limited first save in 70 s | Z limited first save in 2 s | 04/05, natural wake, retries, full discovery, tracked/new, independent sources and catalog policy. Verify data after closing pages |
-| Trash, integrity, interrupted work, conflict review | Local reversible Trash. Y reconnect | Local reversible Trash. Y reconnect | Verify restore, original identity, permanent local removal coverage or explicit gap, cross-profile isolation, concurrent writers, recovery and replicas |
-| Reuse existing Vault originals | Legacy migration retired | No migration qualification | #72. Protect source, explicit dry run, verified reuse, separate destination, resumability and unrecoverable inventory |
-| Portable readable files after provider closure | Collection paths exist, parity open | Same | #77. Qualify Markdown tree and links, regeneration and protection of external edits. Internal CSD and a manual ZIP alone do not satisfy this workflow |
-| Installation, updating and support | Test-only profile | Test-only profile | Test the actual Store artifact and production roots. Verify release permissions, retained profiles, capability report, privacy and upgrade documentation |
+| Область | Минимальное действие | Критерий |
+|---|---|---|
+| Ручная архивация | Текущий чат, выбор сообщений, несколько чатов, проект, MD/ZIP без Vault и сохранение в v3 | Прочитать результат, сверить порядок, текст, вложения, видимые ответы без текста, код, ссылки и доступные сложные блоки. Пропуски объяснены |
+| Фоновая архивация | Первое сохранение, изменение, сон и пробуждение, повтор, отказ доступа, восстановление, остановка | Независимое чтение диска до открытия CAE. Один новый результат на изменение, отсутствие дублей и посторонних записей, понятный статус |
+| Файлы | Загрузки, сгенерированные материалы, изображения, документы, связанные копии и источники проектов | Большинство оригиналов подтверждено чтением и сверкой байтов. Метаданные и извлечённый текст учитывать отдельно. Проверить повтор и изменившуюся версию |
+| Настройки | Персонализация, инструкции, рабочее пространство, проекты, доступные задачи и интеграции | Большинство доступных значений совпадает с контролем после повторного открытия и экспорта. Проверить многострочный текст. Memory исключена |
+| Надёжность | Закрытие и повторный запуск, смена папки и аккаунта, отмена, прерывание, конфликт, восстановление | Выбор сохраняет границы. Данные открываются после перезапуска. Неполный результат видим. Нет тихой потери, смешения, перезаписи конфликта или ложного успеха |
+| Сравнение с аналогами | Зафиксировать версии и общий набор одинаковых входов по соответствующему провайдеру | Сопоставить фактически читаемое содержимое, оригиналы, настройки, ручную и фоновую работу, отказы и повторы. Объяснить регрессии, показать дополнительное покрытие на конкретных примерах |
 
-## Record two outcomes
+## Как измерять
 
-1. C/D exit requires review of every P0 result, both builds, unresolved safety and data integrity issues, and the disposition of unrun tests. Keep independent native and replica evidence open. A blocking result takes precedence over the total.
-2. Beta v3 requires a row-by-row decision with build, provider, evidence, explicit limitations and disposition. Use PASS, FAIL, BLOCKED, NOT TESTED or documented upstream N/A. Until substantiated, keep HOLD. No automatic publication.
+До прогона зафиксировать состав выборки по классам и поддерживаемые сценарии. Для файлов считать уникальные версии оригиналов, для настроек — отдельные содержательные поля, а не разделы ZIP. Учитывать отдельно связи одного оригинала с несколькими чатами. Публиковать числитель, знаменатель и пробелы по классам. Не объединять провайдеров или настройки с файлами. Не выбирать в знаменатель только обнаруженное адаптером.
 
-Proposed sequence following technical acceptance and the readiness decision: a separate migration module (#72), then Readable Vault (#77), then full UI redesign. Do not reactivate the old writer. Keep functional corrections independent of redesign. If the review uncovers data loss, scope leakage, or broken operations, address these first. Reassess before any Store submission.
+Показывать две доли — от всей целевой выборки и от доступных у провайдера объектов. Исключение из второго знаменателя требует независимого подтверждения недоступности. Неисследованное оставлять в выборке. Memory не входит в целевую выборку. Большинство означает более половины отдельно для файлов и настроек. Одного превышения половины недостаточно для приёмки при систематическом выпадении класса, нарушении обещаний или существенном отставании от применимого аналога.
+
+Для сравнения использовать ранее изученные расширения по их применимому объёму, включая AI Chat Backup и Chat Memo. Вписать фактическую версию, источник свидетельства, условия аккаунта, одинаковые входы и повторяемость. При отсутствии сопоставимого опыта ставить NOT TESTED. Отдельно показать, где CAE даёт больше доступного содержимого или более надёжное восстановление. Прежние исследования помогают выбрать примеры, превосходство ещё предстоит измерить.
+
+Обязательные сценарии должны работать. Любая подтверждённая потеря доступного содержимого без предупреждения, нарушение изоляции, ложная актуальность или запись вне выбора блокирует приёмку. Непроверенную функцию не считать успешной. При отсутствии функции у поставщика фиксировать обоснованное N/A. QA-0074 проверяет только часть этой матрицы.
+
+## Границы решения
+
+Рабочий статус — оценка открыта на обоих провайдерах. Отдельная кнопка для Project Sources, прежний способ выбора пустых проектов и окончательное удаление не обязательны по аналогии с прежней версией. Проверить, можно ли реально сохранить доступное содержимое и управлять им в обещанных пределах. Для нового корня требуется надёжное создание и повторное чтение. Название маркера само по себе не определяет пригодность. Переход со старых профилей, миграция, Readable Vault, полный редизайн и размещение в магазине находятся за пределами оценки.

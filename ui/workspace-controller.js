@@ -682,7 +682,7 @@
    sync(){workspace();diagnostics?.sync();},ready:workspace.ready,rootId:workspace.rootId,
    save:workspace.save,permission:workspace.permission,openProject:workspace.openProject,
    observe:(...args)=>evidence?.observe(...args),project:(c,p)=>evidence?.project(c,p)||p,
-   summary:()=>evidence?.summary()||'',refreshEvidence:()=>evidence?.invalidate()
+   verifyRevision:(...args)=>evidence?.verifyRevision(...args),summary:()=>evidence?.summary()||'',refreshEvidence:()=>evidence?.invalidate()
   });
  }
  root.CAEWorkspaceController=Object.freeze({attach:attachWorkingVault,connect});

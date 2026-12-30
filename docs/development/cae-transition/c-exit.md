@@ -40,3 +40,7 @@ Keep the original untested P1 rows separate. Large folders, profile changes, per
 ## AA-88 · D26
 
 Z passes the installed v2 retirement checks in the audited composition. See [audit](audit-z88.md). C.4 remains open through [QA-0073](QA-0073.md), including comparable revision evidence, hidden selection, transition states, known configuration text and clean stop. Keep [public readiness](beta-v3-review.md) separate, including unresolved maintenance and production upgrade criteria.
+
+## AB-88 · D27
+
+Accept AA package retirement D within its tested bounds. Keep C.4 open on [G-01](audit-aa88.md). Review [QA-0074](QA-0074.md) per provider, including all unresolved states, autonomous wake and folder isolation. Review [fresh-install Beta](beta-v3-review.md) independently. Prior install upgrades and publication are outside the assessment.

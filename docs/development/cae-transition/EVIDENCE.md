@@ -552,3 +552,15 @@ A3 S1/S2/S4, L1/L2 and C2/C3, earlier QA and Z audit reviewed against the instal
 ### AA-88 · installation fixture
 
 217c2c0 passed 273 suites and the navigation job. The MV3 package probe stopped at the new collapsed-group assertion in a detached fieldset. Connect the isolated test area for native checkbox activation, remove it in finally and retain all selection assertions. The detached QA helper explicitly dispatches change. No shipped script or output behavior changed. See #78 and QA-0073 02.
+
+<a id="qa0073"></a>
+
+## QA-0073 · AA-88 at 7fcc5f9 · 30 December 2026
+
+[Audit and correction of acceptance scope](audit-aa88.md). Three original reports retained locally. 9 PASS, 1 FAIL, 4 NOT TESTED, 20 events. All check, uncommitted and X_delta zero. U1 zero in 14 measurements, B_all zero in six.
+
+- E01–03 and E11–13. Both manual downloads and reversible Trash worked. G-01 failed on Edge, ISO time=0 alone, 1000 then 1001, U 0101. Claude Chrome 1010 both times. Synthetic AA comparison reproduced 1001 at ±1 ms, not the initial 1000. Field offset unknown. No inference of content loss.
+- E04–06 and E14–16. Six live groups and 843 B on G. Claude multi-group fixture and metadata-only refusal, no positive original claim. Configuration 6/4 sections, CRC, text and controls passed.
+- E07–10 and E17–20. Resume 371/1254 ms, no stale Paused at 2500 ms, transitions and widget passed. Clean stops. G/C-05 and 06 unrun. No unattended wake or switch inference.
+
+C4-AB88 uses scoped, volatile detail evidence. See D27. QA-0074 is assigned, not measured. Local and CI results are tracked in #71 and the development kit.

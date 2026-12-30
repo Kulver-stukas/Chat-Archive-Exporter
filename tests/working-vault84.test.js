@@ -96,6 +96,7 @@ const {fixture,store}=require('./c1-queue-fixture');
    const result=await run('chatEvidence',{ids:[ids[0],'missing-1234']});
    assert.deepEqual(result.rows.map(r=>r.state),['verified','missing']);
    assert.equal(result.schema,'cae.chat-evidence.v1');
+   assert.match(result.rows[0].semantic,/^[a-f0-9]{64}$/);
    assert(!JSON.stringify(result).includes('"content":'));
    await assert.rejects(run('chatEvidence',{ids,rootId:'foreign'}));
    await assert.rejects(run('chatEvidence',{ids:[ids[0],ids[0]]}));

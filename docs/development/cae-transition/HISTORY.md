@@ -74,3 +74,7 @@ Use this index to find a previous decision or a test. T identifies a backlog sec
 Keep STATUS as the current pointer, the roadmap as the sequence and TODO as the actionable list. When an item changes, edit its active row, retain its ID and update the owning issue. At a milestone summarize only what changed, the proved scope and remaining owner. Pin superseded text to its previous Git commit. Reuse this index and the existing directory. Archive parts should follow version or topic boundaries. Do not copy earlier full documents into new milestone notes. The local handoff includes offline parts whose concatenation reproduces both originals byte for byte.
 
 For an exact checkout use `git show 309768836edef942b8c4cb657e490a522ba821a3:TODO_v0.2.md` or the same command with the roadmap path above. Preserve that revision when maintaining branch history.
+
+## AA-88 → AB-88 · 31 December 2026
+
+AA at 7fcc5f9, migration draft at 20b7030. [AA findings](audit-aa88.md) and [D27](DECISIONS.md#d27). AB adds explicit read-only verification for a mismatched timestamp. [QA-0074](QA-0074.md) pending.

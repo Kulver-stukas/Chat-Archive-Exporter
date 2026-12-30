@@ -30,7 +30,7 @@
   Object.freeze(names);
  }
  root.CAEPageContract=Object.freeze({
-  session:target=>bind(target,['sync','ready','rootId','permission','save','observe','project','summary','refreshEvidence','openProject']),
+  session:target=>bind(target,['sync','ready','rootId','permission','save','observe','project','verifyRevision','summary','refreshEvidence','openProject']),
   sections:Object.freeze(groups),
   owner:action=>owners.get(action),
   vault:target=>bind(target,['run','batch','retained','workingFolders','bind','clearPayload']),

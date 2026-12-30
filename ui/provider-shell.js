@@ -232,6 +232,22 @@ if(savedRead?.view===view)return savedRead.task;const e=epoch,a=scope?.accountId
   function useEvidence(saved){if(saved?.registered!==true){catalogAvailable=false;for(const [id,r]of Object.entries(archivedChats))archivedChats[id]={...r,integrity:'unverified',captureComplete:null,captureCoverage:null};return;}catalogAvailable=true;archivedChats=saved.chats||{};}
   function chatCurrency(c){const a=archivedChats[c.id];if(!catalogAvailable)return 'unknown';if(!a)return inventorySource==='live_api'?'missing':'unknown';if(a.deleted)return 'unknown';if(c.localOnly||inventorySource!=='live_api')return 'saved';const timestamp=Date.parse(a.updated),revision=Date.parse(c.updated);if(!Number.isFinite(timestamp)||!Number.isFinite(revision))return 'unknown';return timestamp===revision&&a.title===c.title&&String(a.projectId||'')===String(c.projectId||'')&&a.archived===c.archived?'current':'outdated';}
 // @historical-end
+  async function verifyListedChat(id){
+   const list=inventory,a=scope?.accountId,e=epoch;
+   const c=rows().find(x=>x.id===id);
+   if(!c||!a||inventorySource!=='live_api'||working||inventoryLoading||!historyUI?.ready?.())return;
+   const same=()=>valid(e,a)&&inventory===list&&inventorySource==='live_api'&&!inventoryLoading;
+   const ok=await historyUI.verifyRevision(c,d.dialogueCaptureRevision,async()=>{
+    if(!same())throw Error('Refresh the list.');
+    const {observation}=await root.CAEConversationObservation.readProjection({
+     providerId:d.id,workspaceId:a,conversationId:id,purpose:'archive',
+     read:()=>request('observation',{chat:{id},scope:'selected_path',purpose:'archive'})
+    });
+    if(!same())throw Error('Refresh the list.');
+    return observation;
+   });
+   if(same())status(ok?'Saved active path verified.':'Revision not confirmed. Review the chat or refresh the list.','export/all');
+  }
   function chatProjection(c){
 // @historical-begin
    if(document.body.dataset.vaultGeneration!=='3')return chatRow(c);
@@ -260,7 +276,7 @@ if(config)renderConfig();
 }
   function renderChats(){const all=rows(),renderedEpoch=epoch;
    historyUI?.observe?.(all,inventorySource==='live_api',renderChats);
-   root.CAEPageViews.chats({evidence:historyUI?.summary?.(),incomplete:inventorySource==='live_api'&&inventory?.complete!==true,provider:d.id,account:scope?.accountId,redraw:renderChats,current:()=>renderedEpoch===epoch&&!!scope,rows:all,projects:inventory?.projects||[],project:chatProjection,archiveLabel:'Archived ('+d.displayName+')',emptyProjects:false,selected,collapsed,collapseInitialized:archiveCollapseInitialized,disabled:working||!selectionReady(),onProject:openProject,onMoveRestored:(id,unlisted)=>vault?.moveRestored(id,unlisted),onLocalExport:id=>{if(renderedEpoch!==epoch||!selectionReady()||working)return;const c=rows().find(x=>x.id===id);if(!root.CAEUIState.canDownloadSavedMarkdown(c,c&&localArchiveAvailable(c)))return;submitDownload('all',[{id:c.id,title:c.title,localArchive:true}],{...prefs,completeConversation:true},{documentFormat:'markdown'}).catch(e=>status(e.message));},onToggle:id=>{collapsed.has(id)?collapsed.delete(id):collapsed.add(id);renderChats();},onSelect:(ids,on)=>{if(renderedEpoch!==epoch||!selectionReady()||working)return;for(const id of ids)on?selected.add(id):selected.delete(id);saveSelection('chats');renderChats();}});archiveCollapseInitialized=true;const count=all.length;txt('listSummary',inventorySource==='live_api'?`${inventory.items.length} current chats in ${inventory.projects?.length||0} projects. Limited inventory.`:`${count} saved chats; checking provider for updates…`);countSelection();}
+   root.CAEPageViews.chats({evidence:historyUI?.summary?.(),incomplete:inventorySource==='live_api'&&inventory?.complete!==true,provider:d.id,account:scope?.accountId,redraw:renderChats,current:()=>renderedEpoch===epoch&&!!scope,onVerify:verifyListedChat,rows:all,projects:inventory?.projects||[],project:chatProjection,archiveLabel:'Archived ('+d.displayName+')',emptyProjects:false,selected,collapsed,collapseInitialized:archiveCollapseInitialized,disabled:working||!selectionReady(),onProject:openProject,onMoveRestored:(id,unlisted)=>vault?.moveRestored(id,unlisted),onLocalExport:id=>{if(renderedEpoch!==epoch||!selectionReady()||working)return;const c=rows().find(x=>x.id===id);if(!root.CAEUIState.canDownloadSavedMarkdown(c,c&&localArchiveAvailable(c)))return;submitDownload('all',[{id:c.id,title:c.title,localArchive:true}],{...prefs,completeConversation:true},{documentFormat:'markdown'}).catch(e=>status(e.message));},onToggle:id=>{collapsed.has(id)?collapsed.delete(id):collapsed.add(id);renderChats();},onSelect:(ids,on)=>{if(renderedEpoch!==epoch||!selectionReady()||working)return;for(const id of ids)on?selected.add(id):selected.delete(id);saveSelection('chats');renderChats();}});archiveCollapseInitialized=true;const count=all.length;txt('listSummary',inventorySource==='live_api'?`${inventory.items.length} current chats in ${inventory.projects?.length||0} projects. Limited inventory.`:`${count} saved chats; checking provider for updates…`);countSelection();}
   function countSelection(){const canWrite=historyUI?.ready?.(),v=visible().filter(x=>chatDelivery(x)),ids=v.map(x=>x.id),coverage=root.CAEUIState.selectionCoverage(selected,chatIds(),ids),hidden=coverage.hidden.length,unresolved=coverage.unresolved.length;txt('selectedCount',selected.size+' chats selected'+(hidden?` (${hidden} hidden by filters)`:'')+(unresolved?` (${unresolved} not currently verified; excluded from this export)`:'') );enable('exportSelected',selectionReady()&&selected.size>unresolved&&!working&&(!$('outputFolder').checked||canWrite));enable('clearSelection',selectionReady()&&!working&&selected.size>0);txt('exportSelected',unresolved?($('outputFolder').checked?'Save verified selection to Vault v3':'Download verified selection ZIP'):($('outputFolder').checked?'Save selection to Vault v3':'Download selection ZIP'));const selection=root.CAEUIState.selection(ids,selected);$('selectAll').checked=selection.checked;$('selectAll').indeterminate=selection.mixed;$('selectAll').disabled=!selectionReady()||working||!ids.length;}
   function count(){countSelection();}
 // @historical-begin

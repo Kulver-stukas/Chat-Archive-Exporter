@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-30 December 2026 · C.4 · D exit review · AA-88 · QA-0073 · #71
+31 December 2026 · C.4 · AB-88 · QA-0074 · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -50,8 +50,9 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **QA-0072 A–D** 17 P0 passed on Y. Preserve 12 unrun optional cases.
 - [x] **C4-Z88 · D25** Restore saved Files and Configuration, typed chat evidence, status and control boundaries. Preserve release validator filenames without executable code.
 - [x] **QA-0072E reviewed** Z 9 PASS, 1 FAIL, 3 unrun. [Audit](docs/development/cae-transition/audit-z88.md). Retain G-E01 as failed.
-- [ ] **AA-88** [QA-0073](docs/development/cae-transition/QA-0073.md) review row currency, visible selection, configuration fidelity, Resume, access and stop.
-- [ ] Record separate C/D and [Beta v3 decisions](docs/development/cae-transition/beta-v3-review.md). No automatic Store release.
+- [x] AA-88 [QA-0073](docs/development/cae-transition/EVIDENCE.md#qa0073) reviewed. D accepted within technical scope. G-01 remains open.
+- [ ] Step 1 · AB-88 [QA-0074](docs/development/cae-transition/QA-0074.md) #9 #43 #71 #81. Review 01, wake, switch, stop and decide C/D.
+- [ ] Step 2 · [Beta v3](docs/development/cae-transition/beta-v3-review.md) #53 #54 #78 #79. Freeze representative samples separately for both providers. Verify manual and unattended capture, readback, majority of files and settings, isolation, recovery and comparison with reference tools. No Store or upgrade prerequisite.
 - [ ] **Service retirement** Obtain an uninterrupted before/after comparison on a previously used profile. Retest two accounts, interrupted Trash publication, competing writers and replica discrepancies. Older mixed ZIP recovery remains deferred.
 - [ ] **C.3 follow-up** Verify typed status and saved-list coverage independently of the live list. Record unsupported operations and reconcile R01–R12 with field evidence before declaring Standalone complete.
 - [ ] **C.2 exit** Qualify active and finishing conversations, concurrent edits, policy changes during capture, Retry and old checkpoints. Verify native conditions before retiring R04/R05. Reintegrate Project Sources checks with C.3 and verify the separate Library policy. Keep provider deletion handling outside chat capture.

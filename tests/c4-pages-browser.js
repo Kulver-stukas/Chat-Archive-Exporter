@@ -38,6 +38,14 @@
  model.showLocal({token:'review',rows:[{key:'item',name:'item',kind:'chat',trashed:true}]});
  const item=model.localList.querySelector('[data-local-choice=restore]');item.checked=true;item.dispatchEvent(new Event('change'));
  check(model.selection.selected.has('item'),'local restore selection');
+ const probe=document.createElement('div');area.append(probe);
+ let observed='';
+ const sample={id:'sample',title:'T',checks:{detail:'unchecked',bits:'1001'}};
+ CAEUITree.render(probe,{groups:[{id:'g',name:'Group',items:[sample]}],selected:new Set(),collapsed:new Set(),onVerify:id=>{observed=id;}});
+ const btn=probe.querySelector('button[data-focus-key="verify:sample"]');
+ check(btn&&btn.type==='button','revision action');
+ btn.click();check(observed==='sample','revision callback');
+ check(JSON.parse(probe.querySelector('.chat-row').dataset.revisionCheck).bits==='1001','one projection');
  return true;
  }finally{area.remove();}
 })

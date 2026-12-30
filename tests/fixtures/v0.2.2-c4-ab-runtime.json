@@ -1,0 +1,32 @@
+{
+  "changes": {
+    "contracts/pages.js": {
+      "aa88": "a45a0b54bbec70865a79a8f46a2c8dfe2634f53031283f4b13cc639b4fbfd2d4",
+      "candidate": "c873d2ee246d15b48794c74d9b2ba34ebdf67194f6b49d047b83a044b2ea118a"
+    },
+    "lib/working-vault.js": {
+      "aa88": "682b49f26ec1ba0dbb1308c0678690d0b5278cc2629d672bfaa1c7fb942c28c6",
+      "candidate": "6cf90c19b69db069a3f1882b1621db8de075cbc1a3f85c6ac1fd39b819507118"
+    },
+    "ui/archive-views.js": {
+      "aa88": "94399f83e9bebe010ed0241e94418609cf86fc927c829f1f8dcf50c2fef55253",
+      "candidate": "ae215fe6f3f5a5e7e82f8c7d7b5301d2b9b35316715fa1695b9a67598116a1a5"
+    },
+    "ui/provider-shell.js": {
+      "aa88": "6c960012671940956e1baaadae298e2244ef5be558e197710d0f22ad021b8458",
+      "candidate": "856f957a3ef0069eb247b31897a5206cc84762c5c55f300244a646272f27dc5c"
+    },
+    "ui/tree.js": {
+      "aa88": "2b6a42814a43c685dc7bdcc68219214468b68cea1ebac01132b823189e24ae34",
+      "candidate": "f97c5ef9ecefbc4ccf510292acacf02b4ceaba4519ddf227af8e551b0b742ac9"
+    },
+    "ui/workspace-controller.js": {
+      "aa88": "66c6a3877004d69d422d06f5abfd8739959ed891e9ce1185594780fa4ccc50c5",
+      "candidate": "af32c1ae63eb631c14c6a168923daf64f8e381ef7126dd652b55c10c1c05ae97"
+    },
+    "ui/workspace-state.js": {
+      "aa88": "063dcb67106c7b85bef3ce192e9a0f3805f8e70d2eb5810d847c62b565ae6253",
+      "candidate": "87c4fb4c7b29fab19751bf9ab080afaa31ff8b389177b14d1864e62fc46d35d6"
+    }
+  }
+}

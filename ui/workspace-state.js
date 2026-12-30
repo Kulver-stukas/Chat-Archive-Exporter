@@ -30,6 +30,11 @@
    contract:eq(!!required,m.captureContract===required)};
   const unknown=!time?'revision time':!archive?'archive state':!project?'project membership':!title?'title':'';
   const changed=[checks.time,checks.archive,checks.project,checks.title].includes(0);
+  if(time){
+   const delta=local-remote,n=Math.abs(delta);
+   checks.order=delta===0?'equal':delta>0?'vault-newer':'list-newer';
+   checks.gap=n===0?'zero':n===1?'one-ms':n<1000?'subsecond':n<60000?'seconds':'long';
+  }
   return {checks,currency:changed?'outdated':unknown?'saved':'current',
    note:unknown?'Cannot fully compare · '+unknown+' unavailable':''};
  }
@@ -75,17 +80,60 @@
     }
    })();
   }
+  // An explicit, single-row read. Never infer currency from clock proximity.
+  const key=(c,contract)=>JSON.stringify([c.id,c.updated,c.title,c.projectId,c.archived,contract]);
+  const eligible=v=>v?.time===0&&['archive','project','title','contract'].every(k=>v[k]===1);
+  let pending=null;
+  async function verifyRevision(c,contract,fetchDetail){
+   const ticket=serial,row=items.get(c.id),stamp=key(c,contract);
+   if(pending||!active()||row?.state!=='verified'||!eligible(compare(c,row.summary,contract).checks))return false;
+   const valid=()=>active()&&serial===ticket&&row===items.get(c.id)&&key(c,contract)===stamp;
+   pending=row;delete row.confirmation;
+   try{
+    paint?.();
+    if(!valid())return false;
+    const detail=await fetchDetail();
+    if(!valid())return false;
+    const result=await read([c.id]),head=result?.rows?.[0];
+    if(!valid())return false;
+    if(result?.schema!=='cae.chat-evidence.v1'||result.rows.length!==1||head?.id!==c.id||
+       head.state!=='verified'||head.revision!==row.revision||head.semantic!==row.semantic){
+     invalidate();return false;
+    }
+    const t=instant(detail?.revision?.providerUpdated);
+    const outcome=!Number.isFinite(t)?'unknown':t<instant(c.updated)?'older':
+     t!==instant(head.summary.updated)?'changed':
+     !/^[a-f0-9]{64}$/.test(head.semantic)||detail.revision.semanticSha256!==head.semantic?'different':'matched';
+    row.confirmation={stamp,outcome};
+    return outcome==='matched';
+   }catch{
+    if(valid())row.confirmation={stamp,outcome:'unknown'};
+    return false;
+   }finally{
+    pending=null;if(valid())paint?.();
+   }
+  }
   function project(c,p){
    const r=active()&&items.get(c.id),m=r?.summary;
    const saved=r?.state==='verified';
    const comparison=saved?compare(c,m,p.requiredCaptureContract):null;
+   if(eligible(comparison?.checks)){
+    const confirmation=r.confirmation;
+    const outcome=pending===r?'checking':confirmation?.stamp===key(c,p.requiredCaptureContract)?confirmation.outcome:'unchecked';
+    comparison.checks.detail=outcome;
+    if(outcome==='matched')comparison.currency='current';
+    comparison.note=({matched:'Active path verified against provider',older:'Provider detail is older than the list. Refresh later.',
+     checking:'Checking active path…',changed:'Provider revision differs',different:'Active path differs from saved copy',
+     unknown:'Verification unavailable. Refresh and retry.',unchecked:'List and saved timestamps differ'})[outcome];
+   }
+   if(comparison)comparison.checks.generation=serial;
    const currency=comparison?.currency||(r?.state==='missing'?'missing':'unknown');
    return {...p,currency,checks:comparison?.checks,indexed:saved,integrity:saved?'verified':null,integrityCheckedAt:r?.at||null,
     integritySource:saved?'vault-v3':null,captureContractRevision:saved?m.captureContract:null,
     captureCoverage:saved?{conversation:!!m.captureContract}:null,captureComplete:null,
     note:[p.note,comparison?.note,r?.state==='trash'?'In local Trash':!r?'Vault status unknown':''].filter(Boolean).join(' · ')};
   }
-  return Object.freeze({observe,project,clear,invalidate,summary:()=>note});
+  return Object.freeze({observe,project,verifyRevision,clear,invalidate,summary:()=>note});
  }
  root.CAEWorkspaceState=Object.freeze({evidence});
 })(globalThis);

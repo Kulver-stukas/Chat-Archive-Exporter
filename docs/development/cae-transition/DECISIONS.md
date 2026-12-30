@@ -292,3 +292,9 @@ R04/R05/R12 · Retire the old parallel control messages. Keep provider activity 
 ## D26 · 30 December 2026 · C4-AA88 · final C/D correction and separate release review
 
 Preserve Z at 0180f34. Keep [G-E01](EVIDENCE.md#qa0072e) failed in its original matrix. Normalize provider times, separate global inventory from per-row evidence, require visible file choices and block hidden consent, use bounded readback on Pause and Resume. No change to archive formats, provider fetch, activation policy, writer, grants or manifest version. Review [QA-0073](QA-0073.md) before technical acceptance and [Beta v3](beta-v3-review.md) separately before publication. This revises the post-C order in D06 for planning only. Migration first, Readable next and full UI work last, subject to that review. #43 #47 #52 #53 #54 #71 #72 #77 #78 #79 #81.
+
+## D27 · 31 December 2026 · C4-AB88 · verified revision and standalone Beta v3
+
+#9 #43 #71 #79 #81. Preserve AA G-01 FAIL. D distribution checks accepted within scope. C.4 awaits QA-0074. For a time-only mismatch allow one explicit scoped provider observation of the active path. Require validated identity, matching contract, unchanged verified Vault head, exact detail timestamp and semantic digest. An older detail cannot confirm a newer list. No tolerance window, background fetch, writer, new grant or persisted proof. Clear on session or evidence reset. Keep time=0 observable separately from detail confirmation.
+
+Supersede the Store replacement test in D26. Assess fresh-install manual and unattended operation, majority file and settings coverage, fidelity, isolation, reliability and comparison with applicable reference tools per provider. No Store submission, upgrade, mandatory legacy command set or compatibility work in that assessment. Then consider migration, Readable and redesign.
