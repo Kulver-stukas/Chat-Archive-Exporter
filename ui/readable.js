@@ -25,11 +25,11 @@
  function action(id,fn){
   $(id).onclick=async()=>{
    stop=false;
-   for(const x of document.querySelectorAll('button,input'))x.disabled=x.id!=='stop';
+   for(const x of document.querySelectorAll('button,input'))if(!x.closest?.('#mirrorRows'))x.disabled=x.id!=='stop';
    $('stop').hidden=id!=='run';
    try{await fn()}catch(e){status(e.name==='AbortError'?'Cancelled.':e.name==='SyntaxError'?'Invalid v3 source.':e.message)}
    finally{
-    for(const x of document.querySelectorAll('button,input'))x.disabled=false;
+    for(const x of document.querySelectorAll('button,input'))if(!x.closest?.('#mirrorRows'))x.disabled=false;
     $('stop').hidden=true;$('run').disabled=!out;$('output').disabled=!source;
    }
   };
@@ -74,20 +74,27 @@ document.getElementById('listMirrors').onclick=async()=>{
    title.textContent=provider+' · '+dir.name+' → '+output.name+' · '+targetId.slice(0,8);
    section.append(title,status);host.append(section);
    const query=async(h,mode)=>{try{return await h.queryPermission({mode})}catch{return 'unavailable'}};
+   let sequence=0,off=false;
+   const controls=[];
    async function run(action){
+    const ticket=++sequence;
     status.textContent='Checking…';
     try{
      const r=await chrome.runtime.sendMessage({type:'CAE_LOCAL_MIRROR',action,provider,account,targetId});
      const [w,m]=await Promise.all([query(dir,'read'),query(output,'readwrite')]);
-     status.textContent=[r.state,'Working '+w,'Mirror '+m,'Last attempt '+date(r.attempt)+' ('+(r.trigger||'—')+')','Last success '+date(r.last),r.residual?'Private copies in .retired':''].filter(Boolean).join(' · ');
-    }catch{status.textContent='Status unavailable. Check mirrors again.'}
+     if(ticket!==sequence)return;
+     off=r.enabled===false||r.state==='off';
+     for(const b of controls)b.disabled=off;
+     status.textContent=[off?'off':r.state,'Run '+(r.run||0),off?'paused':(r.phase||'idle')+' · '+(r.completed||0)+' chats · '+(r.interruptions||0)+' interrupted','Working '+w,'Mirror '+m,'Last attempt '+date(r.attempt)+' ('+(r.trigger||'—')+')','Last success '+date(r.last),r.residual?'Private copies in .retired':''].filter(Boolean).join(' · ');
+    }catch{if(ticket===sequence)status.textContent='Status unavailable. Check mirrors again.'}
    }
    function button(text,fn){
     const b=document.createElement('button');b.textContent=text;section.append(b);
-    b.onclick=async()=>{b.disabled=true;try{await fn()}catch{status.textContent='Access not restored. Check folder permissions.'}finally{b.disabled=false}};
+    controls.push(b);
+    b.onclick=async()=>{if(off)return;b.disabled=true;try{await fn()}catch{status.textContent='Access not restored. Check folder permissions.'}finally{b.disabled=off}};
    }
    for(const [label,h,mode] of [['Working',dir,'read'],['Mirror',output,'readwrite']]){
-    button('Allow '+label,async()=>{await h.requestPermission({mode});await run('status')});
+    button('Allow '+label,async()=>{const grant=await h.requestPermission({mode});await run(grant==='granted'?'refresh':'status')});
    }
    button('Update now',()=>run('refresh'));button('Disable',()=>run('disable'));
    await run('status');

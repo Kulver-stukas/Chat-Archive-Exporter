@@ -74,12 +74,16 @@
    const button=document.getElementById('openTrash');
    if(button){button.title=value?'Trash · new local items':'Trash';button.setAttribute('aria-label',button.title)}
   }
-  async function badge(value){
+  async function badge(value,reviewed){
    const key=badgeKey(),area=root.chrome?.storage?.local;
    if(!key||!area)return;
    try{
     if(value===undefined)value=(await area.get(key))[key];
-    else if(value)await area.set({[key]:true});else await area.remove(key);
+    else if(!value){
+     const latest=(await area.get(key))[key];
+     if(latest&&latest!==true&&latest!==reviewed)return;
+     await area.remove(key);
+    }
     if(key===badgeKey())paintBadge(value);
    }catch{}
   }
@@ -349,11 +353,11 @@
       }
      }
      if(action==='workspaceReview'||action==='trashReview'){
-      if(action==='trashReview'){showLocal(r);void badge(false)}
+      if(action==='trashReview'){showLocal(r);await badge(false,r.trashRevision)}
       report('Vault v3 · '+r.chats+' saved chats · '+r.files+' current catalog originals · '+r.trashed+' in local Trash');return;
      }
      if(changing){
-      void badge(r.state==='moved');
+      await badge();
       visited.delete('librarySection');evidence?.invalidate();clearCatalog();clearLocal();report('Local items '+r.state+' · '+r.count+'. Review again to refresh the list.');return;
      }
      if(action==='liveConfig'){
@@ -609,7 +613,7 @@
     mode.onchange=()=>{for(const input of [projects,...Object.values(flags)])input.disabled=mode.value==='full'};
     mode.onchange();
     const note=document.createElement('p');
-    note.textContent='Check Status before changing a mirror. Enable applies the displayed options to the selected folder. Use a dedicated empty folder for a new mirror. Updates every two minutes while Chrome runs. Removed copies stay in .retired. Local edits stop updates.';
+    note.textContent='Chrome remembers the folders. Choose Allow on every visit if offered for background access. Check Status before changing a mirror. Enable applies the displayed options to the selected folder. Use a dedicated empty folder for a new mirror. Updates every two minutes while Chrome runs. Removed copies stay in .retired. Local edits stop updates.';
     box.append(note);
     for(const [action,text] of [['enable','Enable mirror…'],['status','Status'],['refresh','Update now'],['disable','Disable']]){
      const b=document.createElement('button');b.type='button';b.className='small';b.textContent=text;

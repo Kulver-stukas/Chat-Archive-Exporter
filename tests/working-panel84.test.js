@@ -20,8 +20,11 @@ for(const provider of ['chatgpt','claude']){
   showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id,kind:"directory",queryPermission:async()=>"granted"};},
   chrome:{storage:{local:{get:async()=>savedMarks,set:async x=>Object.assign(savedMarks,x),remove:async k=>delete savedMarks[k]}},runtime:{sendMessage:async({options:o})=>{
    requests.push({...o,folder:handles.get(o.file)?.name});
-   if(o.action==='trashChange')return {ok:true,result:{state:'moved',count:1}};
-   if(o.action==='workspaceReview')return {ok:true,result:{token:'local',rows:[{key:'key',kind:'chat',name:'Example',trashed:false}],chats:1,files:0,trashed:0}};
+   if(o.action==='trashChange'){
+    savedMarks['cae.trash.new.'+JSON.stringify([provider,o.account,o.rootId])]='review-revision';
+    return {ok:true,result:{state:'moved',count:1}};
+   }
+   if(o.action==='workspaceReview')return {ok:true,result:{token:'local',trashRevision:'review-revision',rows:[{key:'key',kind:'chat',name:'Example',trashed:false}],chats:1,files:0,trashed:0}};
    if(o.action==='viewConfig')return {ok:true,result:{saved:'today',sections:[{title:'Style',body:'<b>text</b>'}]}};
    if(o.action==='catalogFiles')return {ok:true,result:{token:'catalog',rows:[{key:'proof',name:'file',project:'P',projects:1,library:true}]}};
    if(o.action==='accessProbe')return {ok:true,result:{worker:'prompt',stored:'granted',same:true}};

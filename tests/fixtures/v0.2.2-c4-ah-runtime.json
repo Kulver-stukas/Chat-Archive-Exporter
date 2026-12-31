@@ -1,0 +1,28 @@
+{
+  "changes": {
+    "lib/readable-mirror.js": {
+      "ag88": "0add92892e087879c40ef95c5cc7324f190ff2518fbddf4b8bbf1765118a77a7",
+      "candidate": "264ea1213de18054d1ac6183dfc91124cfe87560ab0ef1f6b2910b8ea842b304"
+    },
+    "lib/working-vault.js": {
+      "ag88": "a7cf736c4ea906dcda5c756f9107c3796c2a7ce4af9efcfe376bc8b1fba101cb",
+      "candidate": "a05cb968087f3126b6fba436948c267b15a2b4436f8026b89512b7c333c2f00b"
+    },
+    "readable.html": {
+      "ag88": "6eb3f5a788ae9280cfd50997f634d1eebd77689c926d8ad58c0e464603ea871a",
+      "candidate": "ca1a5eaff158ebaddcb3b618cfb4bdeff8a89b3cbcc1b892d7e6bd8dc4beb5ec"
+    },
+    "ui/readable.js": {
+      "ag88": "d87eef9edeb0df47b29eb1fdf9dd96cabec9a02d30bc99451b2dd0bbe3e8a95a",
+      "candidate": "3f2df32f44cd0971496cfb37127a0b92cbd95d56a40f9d198c2f8859df6ec7d6"
+    },
+    "ui/workspace-controller.js": {
+      "ag88": "6139ec9be2e9bb1b837ffe22a2ab0067111dc3f1f48ca5246fef7cb9be922c50",
+      "candidate": "ea38043d54d00ef7bf9ad5485de8bc3b5abbabb35acd4562afd5e8599a7492ee"
+    },
+    "worker.js": {
+      "ag88": "23f19ce98800366dd70ee525444771c5c6323da0647e74d49e4eb10a6ca46dc2",
+      "candidate": "bf897dfc469ecff8798dba330690ef562f6f9a914737fe38302649ca8fffc03e"
+    }
+  }
+}

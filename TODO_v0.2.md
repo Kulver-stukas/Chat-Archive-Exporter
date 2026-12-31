@@ -1,12 +1,19 @@
 # CAE · Engineering backlog
 
-1 January 2027 · AG-88 · Readable Vault · QA-0076 deferred · #71
+1 January 2027 · AH-88 · Readable Vault · QA-0076 deferred · #71
+
+
+## AH-88 · D37 · #77 #47 #43
+
+QA-0080 Chrome 159 · 8 PASS, 3 FAIL, 1 BLOCKED, 3 NOT TESTED. Autonomous updates verified with persistent grants. One-time setup, no separate permission workflow. AH1 off, AH2 local notification, AH3 progress, AH4 incremental Trash, AH5 resume, AH6 restart/upgrade, AH7 QA.
+- [ ] QA-0081 before UX. Verify disabled state across reload, ChatGPT marker and both pages, byte-exact restore, startup without reselection. New-reply case still open.
+- [ ] Before RC qualify portable reconciliation, remote deletion evidence, direct placements, scaling, real interruption and Edge.
 
 
 ## AG-88 · D36 · #77 #47 #43
 
 QA-0079 partial (6 pass, 4 fail, 4 blocked, 3 untested). AG1 neutral Snapshot, AG2 independent grants and run evidence, AG3 offline Disable, AG4 scoped local Trash notification and remote audit, AG5 Trash/restore propagation, AG6 residual and conflict diagnostics, AG7 automated disk checks.
-- [ ] QA-0080 on both providers before UX. Prove detached updates, grant recovery, marker, preserved edits and last alarm removal.
+- [x] QA-0080 reviewed. See D37 for unresolved cases.
 - [ ] Before RC qualify provider deletion evidence, existing target reconciliation, direct attachments, scale, interrupted writes and Edge. Keep retired backups private.
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
@@ -90,7 +97,7 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 
 - [x] Step 3 · [AD-88 M1–M3](docs/development/cae-transition/ad88-m3.md). Accepted under D34, QA-0077 9/9.
 - [ ] M4 · Extend Claude, Edge, Drive, competing writes, upgrade and detached reader checks. Keep #57 research optional.
-- [ ] Step 4 · Qualify AG-88 with QA-0080 #77, then full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
+- [ ] Step 4 · Qualify AH-88 with QA-0081 #77, then full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
 - [ ] Keep legacy recovery #56 #72 optional. Retain the evidence for non-recoverable data. Keep Gemini/Grok #59 isolated. Preserve open provider research #40 #55 #64–70, including writable Canvas, shared projects, generated outputs and model metadata. No automatic expansion of permissions or claims.
 - [ ] Preserve older research and backlog entries in the [version index](docs/development/cae-transition/HISTORY.md). An old unchecked box needs current evidence and an owner before reactivation.
 

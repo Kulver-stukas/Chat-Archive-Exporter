@@ -114,3 +114,7 @@ AE-88 4c39b89 accepted as Snapshot only. AF1–AF7 combined candidate, RD-01 and
 ## D36 · AG88 · 2027-01-01
 
 AF b9746248 evaluated. AG1–AG7 combined local access, alarm evidence, scoped notification, residual status and QA automation. No schema migration. Existing AF alarm name retained for cleanup.
+
+## D37 · AH88 · 1 January 2027
+
+AG 37aeb35e field review. AH1–AH7 combined. Persistent off, revision-aware notification, checkpointed local page reuse, restart and upgrade handling, QA-0081. Keep AF alarm name and legacy IDB binding keys.

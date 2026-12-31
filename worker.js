@@ -188,9 +188,13 @@ function startBackground(){
   }).finally(()=>{boot=null;});
   return boot;
 }
-chrome.runtime.onStartup.addListener(()=>startBackground().catch(console.warn));
+function resumeLocalMirrors(reason){
+  globalThis.CAEReadableMirror?.sweep(reason).catch(console.warn);
+}
+chrome.runtime.onStartup.addListener(()=>{startBackground().catch(console.warn);resumeLocalMirrors('startup')});
 chrome.runtime.onInstalled.addListener(info=>{
   startBackground().catch(console.warn);
+  if(info?.reason==='update')resumeLocalMirrors('update');
   if(['install','update'].includes(info?.reason))
     globalThis.ChatArchiveTabBootstrap?.eligibleOpenTabs().catch(()=>{});
 });

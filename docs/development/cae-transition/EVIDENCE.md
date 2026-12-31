@@ -632,3 +632,7 @@ AF-88 supplement #77 #85. M3R replay (not the 74-chat QA-0078 archive) yielded 1
 ## QA-0079 · D36
 
 [Results](QA-0079-results.csv) · [AF audit](audit-af88.md) · [QA-0080](QA-0080.md). Native 6 PASS, 4 FAIL, 4 BLOCKED, 3 NOT TESTED. Local simulations cover denied output, target mismatch, last alarm removal and local Trash badge. No native AG acceptance.
+
+## QA-0080 · D37
+
+[Results](QA-0080-results.csv) · [Claude events](QA-0080-events-C.csv) · [audit](audit-ag88.md) · [QA-0081](QA-0081.md). 8 PASS, 3 FAIL, 1 BLOCKED, 3 NOT TESTED. AH in-memory FSA replay of M3R, not the QA-0080 root. Interrupted after 24/73, resumed 49. Trash 73 → 72 with zero conversation payload reads, restore 72 → 73 with two reads of one conversation. Active digest map matched initial output. Native AH grant and lifecycle acceptance pending.

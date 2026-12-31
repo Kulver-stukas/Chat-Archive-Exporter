@@ -338,3 +338,7 @@ Move the former import controller and wizard to tests/history. Use the already d
 ## D36 · AG88 · 2027-01-01
 
 #77 #43 #47 #79. Keep local snapshot and management available without a provider. Limit offline controls to existing target status, permission recovery, refresh and disable. Enrollment still verifies active workspace. No automatic permission prompts. Separate retired bytes from freshness. Restore scoped local Trash notification. Remote observation needs separate evidence. See audit-af88.md.
+
+## D37 · AH88 · 1 January 2027
+
+#77 #43 #47 #79. One-time setup within the same browser profile and extension identity. Restore bindings automatically on worker/browser startup and extension update. Never enroll a new destination implicitly. No separate recurring access checks for the user. Request permission only on explicit action after grant loss. Keep automatic recovery local. See audit-ag88.md and QA-0081.md.
