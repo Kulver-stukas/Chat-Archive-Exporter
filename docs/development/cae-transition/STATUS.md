@@ -83,3 +83,5 @@ The inventory closes with owners and explicit acceptance conditions. The [milest
 31 December 2026 · AD88-M1 base 8e3c2aa. D30 supersedes QA-0076 ordering. MIG-01 local reader, LEG-01 historical isolation, UI and manual consumers reviewed. No readiness upgrade.
 
 31 December 2026 · AD88-M3 base 6576a59. MIG-01/02/03 and UI, binding, catalog, configuration, shared job storage and legacy boundaries reviewed.
+
+D32 · AD88-M3R base c12900d. MIG-01/02/03 UI-01 ACC-01/03 BAT-03 LIB-02. Partial M4 evidence. Resume the unchanged M3 plan in the same profile. No Beta verdict.

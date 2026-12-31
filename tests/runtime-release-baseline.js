@@ -10,12 +10,18 @@ const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
  const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),runtimePaths=scan().sort();
+ const m3r88=require('./fixtures/v0.2.2-c4-m3r-runtime.json');
+ for(const [p,h] of Object.entries(m3r88.changes)){
+  assert(runtimePaths.includes(p));assert.notEqual(h.m388,h.candidate);
+  assert.equal(sha(p),h.candidate,'Unreviewed M3R88 delta: '+p);
+ }
+ const atM3R88=p=>Object.hasOwn(m3r88.changes,p)?m3r88.changes[p].m388:sha(p);
  const m388=require('./fixtures/v0.2.2-c4-m3-runtime.json');
  for(const [p,h] of Object.entries(m388.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.m188,h.candidate);
-  assert.equal(sha(p),h.candidate,'Unreviewed M388 delta: '+p);
+  assert.equal(atM3R88(p),h.candidate,'Unreviewed M388 delta: '+p);
  }
- const atM388=p=>Object.hasOwn(m388.changes,p)?m388.changes[p].m188:sha(p);
+ const atM388=p=>Object.hasOwn(m388.changes,p)?m388.changes[p].m188:atM3R88(p);
  const m188=require('./fixtures/v0.2.2-c4-m1-runtime.json');
  for(const [p,h] of Object.entries(m188.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.ad88,h.candidate);
@@ -285,7 +291,7 @@ function verify(){
   assert(runtimePaths.includes(p));assert.notEqual(h.rev74,h.candidate);
   assert.equal(before76(p),h.candidate,'Unreviewed .75 delta: '+p);
  }
- const devPaths=runtimePaths.filter(p=>m388.changes[p]?.m188!==null&&m188.changes[p]?.ad88!==null&&ad88.changes[p]?.ac88!==null&&ac88.changes[p]?.ab88!==null&&ab88.changes[p]?.aa88!==null&&aa88.changes[p]?.z88!==null&&z88.changes[p]?.y88!==null&&y88.changes[p]?.x88!==null&&x88.changes[p]?.w88!==null&&v88.changes[p]?.u88!==null&&b1.changes[p]?.rev88!==null&&rev81.changes[p]?.rev80!==null&&rev79.changes[p]?.rev78!==null&&rev75.changes[p]?.rev74!==null);
+ const devPaths=runtimePaths.filter(p=>m3r88.changes[p]?.m388!==null&&m388.changes[p]?.m188!==null&&m188.changes[p]?.ad88!==null&&ad88.changes[p]?.ac88!==null&&ac88.changes[p]?.ab88!==null&&ab88.changes[p]?.aa88!==null&&aa88.changes[p]?.z88!==null&&z88.changes[p]?.y88!==null&&y88.changes[p]?.x88!==null&&x88.changes[p]?.w88!==null&&v88.changes[p]?.u88!==null&&b1.changes[p]?.rev88!==null&&rev81.changes[p]?.rev80!==null&&rev79.changes[p]?.rev78!==null&&rev75.changes[p]?.rev74!==null);
  const before75=p=>Object.hasOwn(rev75.changes,p)?rev75.changes[p].rev74:before76(p);
  const rev74=require('./fixtures/v0.2.2-rev12.15.2-runtime.json');
  for(const [p,h] of Object.entries(rev74.changes)){

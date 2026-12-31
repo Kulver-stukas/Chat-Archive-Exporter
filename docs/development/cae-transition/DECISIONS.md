@@ -318,3 +318,7 @@ Move the former import controller and wizard to tests/history. Use the already d
 ## D31 · AD88-M3 · 31 December 2026
 
 #71 #72 #56 #57 #79. Owner grouped M1–M3. Use a separate foreground page, one verified workspace, explicit metadata scopes, immutable selection and a fresh physical v3 root. Keep the D30 offline page. The host reads through existing profiles and uses the common typed writer, provider graph capture and original links. One checkpoint owner per destination, CAS, separate staged payload and proof transactions, explicit restart only. Preserve v2, local effects and unresolved outcomes. No subscription import, automatic activation or trusted binary reuse from v2. Require M4 field evidence before release conclusions. See [scope](ad88-m3.md).
+
+## D32 · AD88-M3R · 31 December 2026
+
+#72 #56 #71. Keep D31 plan identity, evidence rules and original checkpoint schema. Only a validated graph for the intended identity with provider-active evidence and unconfirmed dialogue coverage may be deferred. No placeholder, verified claim or automatic fallback. Preserve pending work ahead of retries. Repeat explicit consent and recheck all receipts. Scope, format, access, integrity and ownership errors still stop the run. Allow explicit bulk selection of eligible originals after catalog selection only. Never expand a saved plan. Distinguish remembered roots from the source/destination pair. Preserve separation in both directions.

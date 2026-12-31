@@ -1,0 +1,28 @@
+{
+  "changes": {
+    "lib/migrations/rebuild-plan.js": {
+      "m388": "e3650244d69e41207f00ab443ca7aa78524d6a1e94cfdc74a1e92a05278fa5ba",
+      "candidate": "ddd9e746368783a5863a9bf836b018f2557778ab6823499583dea1cbdfaea40f"
+    },
+    "lib/migrations/rebuild-store.js": {
+      "m388": "ef7187910e86f7f8b7a34565bfdefa2173465700e4d8aedf7d79fedf88595ad9",
+      "candidate": "45c5a388fad59a4084b7b3f61ae7211eefdafcd6e51a1e1dc1d0f26d8b305081"
+    },
+    "lib/migrations/v2-to-v3-host-bridge.js": {
+      "m388": "6168827cd1653436a59bba0b09439f48af97501a27f642186dcf4c691da5f8a3",
+      "candidate": "7bc2c7de541c5f492695c8b94ade488aa41d3917c8fc2ea835ef00abdbb4b4b6"
+    },
+    "lib/migrations/v2-to-v3-orchestrator.js": {
+      "m388": "da314db3d733e9d41e98c8f8d7edc74c6c2511c3c42f9d8a4b1a14bdeb1519cf",
+      "candidate": "38c6fabe98814c144b4684821a68e824a8dc1ee7689d6b67042d39becc04770a"
+    },
+    "rebuild.html": {
+      "m388": "cc31791861678094fdf9d8c716bc6c6d2001144c512ede9c67f0b5607ea79826",
+      "candidate": "e6cd5e0695b4e11322a50cdb9b11b817321041d64c7c06f410cff271022a2494"
+    },
+    "ui/rebuild.js": {
+      "m388": "e3b911230e6cad7b954d6b91e69ea8bb35f19a72c5a4418156a406925cbe7bc9",
+      "candidate": "5a77aaac357a5fcddcc268b509e2f17f530300189e3f0ca88cac873afad37ce8"
+    }
+  }
+}

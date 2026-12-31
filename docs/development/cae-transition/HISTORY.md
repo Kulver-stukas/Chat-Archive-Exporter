@@ -94,3 +94,7 @@ AD88-PREP 8e3c2aa → AD88-M1. [D30](DECISIONS.md#d30). One candidate, no furthe
 ## AD88-M3 · 31 December 2026
 
 AD88-M1 landed at 6576a59. [D31](ad88-m3.md) combines provider comparison, separate root, selection and receipt recovery. No manual queue or startup replay route. M4 remains open.
+
+## AD88-M3R · 31 December 2026
+
+D31 at c12900d. Field recovery at 8/87 blocked in capture. D32 separates unresolved chat evidence from operational errors, refreshes the current tab checkpoint, and distinguishes source and destination collisions. Pending M4 replay on the original profile.

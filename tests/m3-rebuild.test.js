@@ -37,7 +37,27 @@ async function scenario(provider){
  }};
  const signal=new AbortController().signal;
  const open=()=>H.open({source,target,workspace,options:{},store,remote,signal});
- await assert.rejects(H.separate(source,source));
+ // Valid v2 registration is independent from later physical root checks.
+ const nested=await source.getDirectoryHandle('other-v3',{create:true});
+ const current=newDir(),outside=newDir();
+ const workspaceAgain=(await H.inventory(source))[0];
+ assert.equal(workspaceAgain.account,account);
+ for(const [remembered,reason] of [[source,'SOURCE_BOUND'],[nested,'SOURCE_BOUND'],[target,'TARGET_BOUND']]){
+  ChatArchiveManualStore.boundRoots=async()=>[remembered];
+  await assert.rejects(open(),{code:reason,relation:remembered===nested?'contains':'same'});
+  assert.equal(target.children.size,0);
+ }
+ current.children.set('nested',source);
+ ChatArchiveManualStore.boundRoots=async()=>[current];
+ await assert.rejects(open(),{code:'SOURCE_BOUND',relation:'inside'});
+ current.children.clear();
+ ChatArchiveManualStore.boundRoots=async()=>[{}];
+ await assert.rejects(open(),{code:'ROOT_UNVERIFIED'});
+ ChatArchiveManualStore.boundRoots=async()=>[current];
+ await H.separate(source,outside);
+ ChatArchiveManualStore.boundRoots=async()=>[];
+ await source.removeEntry('other-v3');
+ await assert.rejects(H.separate(source,source),{code:'ROOT_OVERLAP'});
  await assert.rejects(H.separate(source,await source.getDirectoryHandle('.cae')));
  await assert.rejects(H.separate(await source.getDirectoryHandle('.cae'),source));
  const op='chat/'+cid;
@@ -48,6 +68,21 @@ async function scenario(provider){
  await assert.rejects(host.execute(plan,()=>{}),{code:'STALE_PLAN'});
  assert.equal(target.children.size,0);rev--;
  host=await open();
+ // Real adapter graph with a deliberately unconfirmed active path.
+ const original=remote.read;
+ for(const value of [false,null]){
+  const partial=structuredClone(d),graph=partial.content.data;
+  graph.paths.find(x=>x.leaf===graph.active).coverage.dialogue=value;
+  partial.coverage.dialogue=value;
+  const doc=CAEArtifactObservation.make({...partial,providerUpdated:partial.revision.providerUpdated});
+  remote.read=async k=>k==='observation'?doc:original(k);
+  const r=await host.execute(host.preview([op]),()=>{});
+  assert.equal(r.counts.failed,1);assert.equal(r.records,0);assert.equal(proofs.size,0);
+  assert.equal(r.retry[0].reason,value===false?'DIALOGUE_INCOMPLETE':'DIALOGUE_UNKNOWN');
+  assert.equal((await list(target)).filter(x=>x.endsWith('csd.json')).length,0);
+  host=await open();
+ }
+ remote.read=original;
  const accepted=host.preview([op]);
  await assert.rejects(host.execute(accepted,()=>{}),/quota/);
  await assert.rejects(host.execute(accepted,()=>{}),{code:'STALE_ACTION'});

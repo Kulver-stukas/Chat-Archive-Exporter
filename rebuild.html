@@ -9,7 +9,7 @@ button,summary{cursor:pointer}button:disabled{opacity:.52;cursor:default}button.
 label{display:block;margin:.45rem 0}input,progress{accent-color:var(--brand)}input{margin-right:.6rem}
 footer{position:sticky;bottom:.6rem;box-shadow:0 .4rem 2rem #0001}progress{width:100%}details{padding:.5rem 0;border-top:1px solid var(--line)}.scroll{max-height:19rem;overflow:auto}pre{white-space:pre-wrap}
 </style></head><body>
-<small>CHAT ARCHIVE EXPORTER　 /　 AD-88 · M3</small>
+<small>CHAT ARCHIVE EXPORTER　 /　 AD-88 · M3R</small>
 <h1>Rebuild a Working Vault</h1>
 <p>Keep your v2 archive. Rebuild one workspace at a time in a separate local folder. Pause other writers and sync. Cloud placeholders can download during inspection.</p>
 <section><h2>1　Choose folders</h2>
@@ -22,13 +22,13 @@ footer{position:sticky;bottom:.6rem;box-shadow:0 .4rem 2rem #0001}progress{width
 <label><input type="checkbox" id="discard">I understand that this cannot be undone.</label><button id="forget">Forget checkpoint</button></details>
 </section>
 <section><h2>2　Compare with the provider</h2>
-<p>Open a signed-in tab for the selected workspace. Compare reads the chat list and any categories checked below. Your local paths and texts stay on this device.</p>
+<p>Keep a signed-in provider tab open in this profile. It can stay in the background. The side panel is not required. Compare reads the chat list and any categories checked below. Your local paths and texts stay on this device.</p>
 <label><input id="catalog" type="checkbox">Read Library and Project Sources metadata</label>
 <label><input id="config" type="checkbox">Read supported settings, personalization and project instructions (partial, no Memory)</label>
 <button class="primary" id="compare" disabled>Compare with provider</button></section>
 <section id="review" hidden><h2>3　Review scope</h2><p id="coverage"></p>
 <details><summary>Previous background settings</summary><pre id="policy"></pre></details>
-<p>No subscriptions, filters or jobs will be imported. Only checked items will be requested. Chats include available branches. File bytes require separate selection.</p>
+<p>No subscriptions, filters or jobs will be imported. Only checked items will be requested. Chats include available branches. A chat with unconfirmed dialogue coverage will be left unwritten and listed for retry. File bytes require separate selection.</p>
 <div id="choices"></div>
 <p id="size"></p>
 <button id="plan">Prepare plan</button></section>
@@ -36,7 +36,7 @@ footer{position:sticky;bottom:.6rem;box-shadow:0 .4rem 2rem #0001}progress{width
 <p id="summary"></p><p>Rechecks the plan, requests write access to the destination and stores resume data including the current item in this browser. The working folder stays disconnected. Keep v2 for historical or edited content.</p>
 <label><input id="consent" type="checkbox">I approve these provider reads and writes to the displayed destination.</label>
 <button class="primary" disabled id="start">Start rebuild</button></section>
-<section hidden id="result"><h2>Reconciliation</h2><p id="totals"></p><details><summary>Local results by path · private</summary><pre class="scroll" id="details"></pre></details></section>
+<section hidden id="result"><h2>Reconciliation</h2><p id="totals"></p><pre id="retry" class="scroll"></pre><details><summary>Local results by path · private</summary><pre class="scroll" id="details"></pre></details></section>
 <footer><div role="status" id="status">Ready. No folder selected.</div><progress hidden></progress><button id="stop" hidden>Stop after current operation</button></footer>
 <script src="contracts/capability-catalog.js"></script>
 <script src="contracts/capabilities.js"></script>

@@ -9,7 +9,7 @@ const show=(id,on)=>$(id).hidden=!on;
 function reset(){
  host=null;plan=null;rows=[];$('choices').replaceChildren();
  for(const id of ['review','approval','result'])show(id,false);
- $('details').textContent='';$('consent').checked=false;
+ $('retry').textContent='';$('details').textContent='';$('consent').checked=false;
 }
 function controls(){
  for(const el of document.querySelectorAll('input,button,select'))el.disabled=busy||el.dataset.fixed==='1';
@@ -19,7 +19,13 @@ function controls(){
  $('forget').disabled=busy||!$('discard').checked;
  $('stop').disabled=false;show('stop',busy);
 }
-const errors={STALE_PLAN:'The source or provider inventory changed. Review a new plan. An earlier session cannot be expanded.',
+const errors={
+ PICK_CANCELLED:'Folder selection cancelled. No transfer started.',
+ ROOT_OVERLAP:'Source and destination must be separate folders. Neither may contain the other.',
+ SOURCE_BOUND:'The v2 source overlaps a remembered Vault, output or job folder. Use a separate local copy of v2.',
+ TARGET_BOUND:'The destination overlaps a remembered Vault, output or job folder. Choose a separate destination.',
+ ROOT_UNVERIFIED:'Cannot verify folder separation. Check access to both folders and remembered folders.',
+ STALE_PLAN:'The source or provider inventory changed. Review a new plan. An earlier session cannot be expanded.',
  SOURCE_CHANGED:'The source changed. Inspect it again.',WAIT_TAB:'Open a signed-in tab for this workspace and compare again.',
  TARGET_NOT_EMPTY:'Choose an empty destination or the original session folder.',TARGET_OWNER:'This destination belongs to another source or workspace.',
  FOREIGN_RECORD:'Unexpected record. Preserve both folders for review.',STALE_ACTION:'Another operation changed the checkpoint. Reselect both folders.',
@@ -30,8 +36,10 @@ async function task(label,fn){
  busy=true;controls();status(label);
  try{await fn()}
  catch(e){
-  const code=e.name==='AbortError'||controller?.signal.aborted?'STOPPED':e.code;
-  status(errors[code]||('Stopped · '+(/^[A-Z0-9_]{2,60}$/i.test(code||'')?code:e.name)+'. Preserve both folders. Reselect them to review or resume.'));
+  const code=e.name==='AbortError'?'PICK_CANCELLED':controller?.signal.aborted?'STOPPED':e.code;
+  const relation={same:'same folder',contains:'contains the other folder',inside:'inside the other folder'}[e.relation];
+  const which={ROOT_OVERLAP:'v2 relative to destination',SOURCE_BOUND:'v2 relative to remembered folder',TARGET_BOUND:'destination relative to remembered folder'}[code];
+  status(which&&relation?code+' · '+which+' · '+relation+'. '+errors[code]:errors[code]||('Stopped · '+(/^[A-Z0-9_]{2,60}$/i.test(code||'')?code:e.name)+'. Preserve both folders. Reselect them to review or resume.'));
   reset();
  }finally{busy=false;bar.hidden=true;controls()}
 }
@@ -81,6 +89,7 @@ function size(){
 }
 function changed(){
  const enabled=rows.some(x=>x.key==='catalog'&&x.box.checked);
+ for(const b of document.querySelectorAll('button'))if(b.dataset.originals)b.dataset.fixed=prior||!enabled?'1':'0';
  for(const x of rows)if(x.file){
   if(!enabled)x.box.checked=false;
   x.box.dataset.fixed=prior||!enabled?'1':'0';
@@ -99,8 +108,10 @@ function render(v){
   const d=document.createElement('details'),s=document.createElement('summary'),div=document.createElement('div');
   s.textContent=title+' ('+items.length+')';d.open=items.length<8;div.className='scroll';d.append(s);out.append(d);
   const boxes=[];
-  if(!prior&&items.length>1&&!items[0].file)for(const [label,value] of [['Select group',true],['Clear group',false]]){
-   const b=document.createElement('button');b.textContent=label;b.onclick=()=>{for(const x of boxes)x.checked=value;changed()};d.append(b);
+  if(!prior&&items.length>1)for(const [label,value] of [['Select group',true],['Clear group',false]]){
+   const b=document.createElement('button');b.textContent=items[0].file?(value?'Select all eligible originals':'Clear originals'):label;
+   if(items[0].file)b.dataset.originals='1';
+   b.onclick=()=>{for(const x of boxes)if(!x.disabled)x.checked=value;changed()};d.append(b);
   }
   for(const x of items){
    const l=document.createElement('label'),box=document.createElement('input');
@@ -135,13 +146,30 @@ $('consent').onchange=controls;
 $('start').onclick=()=>task('Requesting access…',async()=>{
  if(!plan||!$('consent').checked)return;
  CAERebuildProcess.requireOK(await target.requestPermission({mode:'readwrite'})==='granted','VAULT_PERMISSION_REQUIRED');
- const r=await host.execute(plan,(phase,n,total)=>{
-  bar.hidden=false;bar.max=total;bar.value=n;status(phase+' · '+n+' / '+total);
- });
- clearTarget();show('result',true);
+ let r;
+ try{
+  r=await host.execute(plan,(phase,n,total)=>{
+   bar.hidden=false;bar.max=total;bar.value=n;status(phase+' · '+n+' / '+total);
+  });
+ }finally{
+  // A failed or stopped run can have committed durable changes in this very tab.
+  // Reload for a fresh preview only. Execution still requires a new plan and CAS.
+  try{
+   const latest=await session.load();
+   if(latest){
+    prior=latest;
+    for(const k of ['config','catalog']){$(k).checked=prior.options[k];$(k).dataset.fixed='1'}
+    $('prior').textContent='Saved session · '+(await session.proofs(prior)).size+' of '+prior.selection.length+' verified. Compare again to retry the rest.';
+    $('discard').checked=false;show('forgetBox',true);
+   }
+  }catch{clearTarget();throw Error('Checkpoint read failed')}
+ }
+ if(r.retry.length)reset();else clearTarget();
+ show('result',true);
+ $('retry').textContent=r.retry.map(x=>x.reason+' · '+x.title+' · '+x.id.slice(-8)).join('\n');
  $('totals').textContent=r.records+' operations verified · '+r.graphs+' complete and '+r.partialGraphs+' partial or uncertain graphs · '+r.links+' original links · '+r.uniqueBytes+' unique bytes. Legacy positions · '+JSON.stringify(r.counts);
  $('details').textContent=r.positions.map(x=>x.status+' · '+x.path).join('\n');
- status('Selected records verified. Historical coverage remains partial. Keep the v2 folder.');
+ status(r.retry.length?'Partial · '+r.retry.length+' chats deferred, no records written for them. Compare again to retry.':'Selected records verified. Historical coverage remains partial. Keep the v2 folder.');
 });
 $('stop').onclick=()=>{controller?.abort();status('Stopping…')};
 controls();
