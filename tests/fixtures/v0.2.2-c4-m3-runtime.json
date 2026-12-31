@@ -1,0 +1,44 @@
+{
+  "changes": {
+    "inventory-v2.html": {
+      "m188": "5dc32a2116696b840b5083c38abfb21d713278261cc8ef94ab7bad812cc45ee9",
+      "candidate": "710f96046f846d400e09e1ee3cd5b9dd25efc89ed2e4593a56598f5c48431da5"
+    },
+    "lib/manual-store.js": {
+      "m188": "479b9b9382dd46dd6d023e589573813419d061daa86aec850e073314e86e24ff",
+      "candidate": "ffc8d7e67a8bf311f58c81e26cb15848d7b5e838c64d5141697f8e57738f6f9e"
+    },
+    "lib/migrations/rebuild-plan.js": {
+      "m188": null,
+      "candidate": "e3650244d69e41207f00ab443ca7aa78524d6a1e94cfdc74a1e92a05278fa5ba"
+    },
+    "lib/migrations/rebuild-store.js": {
+      "m188": null,
+      "candidate": "ef7187910e86f7f8b7a34565bfdefa2173465700e4d8aedf7d79fedf88595ad9"
+    },
+    "lib/migrations/v2-reader.js": {
+      "m188": "3ebdb45a8fff11a90ba88575498323e28247218eddaed1e7993a1443ce80f08f",
+      "candidate": "a644a5967ad771fd278c7123508f813f863313c9cee2996a7dc54934dcde5b64"
+    },
+    "lib/migrations/v2-to-v3-host-bridge.js": {
+      "m188": null,
+      "candidate": "6168827cd1653436a59bba0b09439f48af97501a27f642186dcf4c691da5f8a3"
+    },
+    "lib/migrations/v2-to-v3-orchestrator.js": {
+      "m188": null,
+      "candidate": "da314db3d733e9d41e98c8f8d7edc74c6c2511c3c42f9d8a4b1a14bdeb1519cf"
+    },
+    "lib/working-vault.js": {
+      "m188": "6cf90c19b69db069a3f1882b1621db8de075cbc1a3f85c6ac1fd39b819507118",
+      "candidate": "ade9f9163fbf0e011cc119107f341371d348ddabed16c73fed4a117e00554328"
+    },
+    "rebuild.html": {
+      "m188": null,
+      "candidate": "cc31791861678094fdf9d8c716bc6c6d2001144c512ede9c67f0b5607ea79826"
+    },
+    "ui/rebuild.js": {
+      "m188": null,
+      "candidate": "e3b911230e6cad7b954d6b91e69ea8bb35f19a72c5a4418156a406925cbe7bc9"
+    }
+  }
+}

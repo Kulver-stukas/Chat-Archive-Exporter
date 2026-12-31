@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-31 December 2026 · AD-88 · M1 · QA-0076 deferred · #71
+31 December 2026 · AD-88 · M1–M3 · QA-0076 deferred · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -81,7 +81,8 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 
 ## Deferred or conditional
 
-- [ ] Step 3 · [Migration draft](docs/development/cae-transition/v2-to-v3-migration-module-spec.md) #72 under D30. Complete independently consented provider comparison and target isolation next. M2 consent, M3 restart-safe rebuild and M4 field qualification remain proposed. No legacy writer or automatic activation.
+- [x] Step 3 · [AD-88 M1–M3](docs/development/cae-transition/ad88-m3.md). Candidate under D31.
+- [ ] M4 · qualify both providers, physical grants, old profile, conflict refusal, resume, reopen without migration. Keep #57 research optional.
 - [ ] Steps 4–5 · Readable Vault #77, then full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
 - [ ] Keep legacy recovery #56 #72 optional. Retain the evidence for non-recoverable data. Keep Gemini/Grok #59 isolated. Preserve open provider research #40 #55 #64–70, including writable Canvas, shared projects, generated outputs and model metadata. No automatic expansion of permissions or claims.
 - [ ] Preserve older research and backlog entries in the [version index](docs/development/cae-transition/HISTORY.md). An old unchecked box needs current evidence and an owner before reactivation.

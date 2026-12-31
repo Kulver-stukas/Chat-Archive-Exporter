@@ -194,6 +194,15 @@ def smoke(archive, prefix, manifest):
                     assert not errors, errors
                     inventory.close()
                     print('PASS M1 installed page, read-only picker contract, OPFS local edit, unchanged files and cancellation', flush=True)
+                if (extension / 'rebuild.html').is_file():
+                    wizard = context.new_page()
+                    wizard.on('pageerror', lambda err: errors.append(str(err)))
+                    wizard.goto(worker.url.rsplit('/', 1)[0] + '/rebuild.html')
+                    graph = json.loads(subprocess.check_output(['node','-e',"console.log(JSON.stringify(require('./tests/fsa-v3-fixture').capture('claude').artifact))"],cwd=ROOT))
+                    assert wizard.evaluate((ROOT / 'tests/m3-browser.js').read_text(encoding='utf-8'),graph)
+                    assert not errors, errors
+                    wizard.close()
+                    print('PASS M3 installed host, synthetic API, native OPFS + IndexedDB, stop/resume, graph, configuration, linked binary and repeat',flush=True)
                 pages_probe = (ROOT / 'tests/c4-pages-browser.js').read_text(encoding='utf-8')
                 # Load the actual action document, not the compatibility popup.js.
                 for surface in (manifest['action']['default_popup'], manifest['options_ui']['page'], manifest['side_panel']['default_path']):

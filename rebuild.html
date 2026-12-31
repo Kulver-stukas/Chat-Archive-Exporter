@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rebuild Vault · Chat Archive Exporter</title>
+<style>
+:root{font:16px/1.5 system-ui;color-scheme:light dark;--ink:light-dark(#17353c,#dceeed);--brand:light-dark(#00685e,#72d8c5);--line:light-dark(#cedcd9,#48605c);color:var(--ink);background:light-dark(#f6f8f7,#172325)}
+body{max-width:56rem;margin:3rem auto;padding:0 1rem 6rem}section,footer{background:light-dark(white,#203032);padding:1rem 1.4rem;border:1px solid var(--line);border-radius:1rem;margin:1rem 0;overflow-wrap:anywhere}
+h1,h2,p{margin:.5rem 0}h2{font-size:1.12rem}small,a,summary{color:var(--brand)}small{letter-spacing:.09em}button,select{padding:.6rem .9rem;margin:.35rem .3rem .35rem 0;color:inherit;font:inherit;border:1px solid var(--line);border-radius:.6rem;background:transparent;max-width:100%}
+button,summary{cursor:pointer}button:disabled{opacity:.52;cursor:default}button.primary{background:#00685e;color:white}
+label{display:block;margin:.45rem 0}input,progress{accent-color:var(--brand)}input{margin-right:.6rem}
+footer{position:sticky;bottom:.6rem;box-shadow:0 .4rem 2rem #0001}progress{width:100%}details{padding:.5rem 0;border-top:1px solid var(--line)}.scroll{max-height:19rem;overflow:auto}pre{white-space:pre-wrap}
+</style></head><body>
+<small>CHAT ARCHIVE EXPORTER　 /　 AD-88 · M3</small>
+<h1>Rebuild a Working Vault</h1>
+<p>Keep your v2 archive. Rebuild one workspace at a time in a separate local folder. Pause other writers and sync. Cloud placeholders can download during inspection.</p>
+<section><h2>1　Choose folders</h2>
+<button id="source">Read v2 folder</button><span id="from"></span>
+<p><select id="space" aria-label="Workspace" disabled></select></p>
+<button id="target" disabled>Choose v3 destination</button><span id="to"></span>
+<p>Use an empty folder. To resume, choose the same two folders and workspace in this browser profile. Keep this tab open while running.</p>
+<p id="prior"></p>
+<details id="forgetBox" hidden><summary>Discard local resume data</summary><p>This removes the plan, pending content and proofs from this browser. It leaves both folders intact. A nonempty folder cannot be resumed afterwards.</p>
+<label><input type="checkbox" id="discard">I understand that this cannot be undone.</label><button id="forget">Forget checkpoint</button></details>
+</section>
+<section><h2>2　Compare with the provider</h2>
+<p>Open a signed-in tab for the selected workspace. Compare reads the chat list and any categories checked below. Your local paths and texts stay on this device.</p>
+<label><input id="catalog" type="checkbox">Read Library and Project Sources metadata</label>
+<label><input id="config" type="checkbox">Read supported settings, personalization and project instructions (partial, no Memory)</label>
+<button class="primary" id="compare" disabled>Compare with provider</button></section>
+<section id="review" hidden><h2>3　Review scope</h2><p id="coverage"></p>
+<details><summary>Previous background settings</summary><pre id="policy"></pre></details>
+<p>No subscriptions, filters or jobs will be imported. Only checked items will be requested. Chats include available branches. File bytes require separate selection.</p>
+<div id="choices"></div>
+<p id="size"></p>
+<button id="plan">Prepare plan</button></section>
+<section hidden id="approval"><h2>4　Confirm rebuild</h2>
+<p id="summary"></p><p>Rechecks the plan, requests write access to the destination and stores resume data including the current item in this browser. The working folder stays disconnected. Keep v2 for historical or edited content.</p>
+<label><input id="consent" type="checkbox">I approve these provider reads and writes to the displayed destination.</label>
+<button class="primary" disabled id="start">Start rebuild</button></section>
+<section hidden id="result"><h2>Reconciliation</h2><p id="totals"></p><details><summary>Local results by path · private</summary><pre class="scroll" id="details"></pre></details></section>
+<footer><div role="status" id="status">Ready. No folder selected.</div><progress hidden></progress><button id="stop" hidden>Stop after current operation</button></footer>
+<script src="contracts/capability-catalog.js"></script>
+<script src="contracts/capabilities.js"></script>
+<script src="contracts/provider.js"></script>
+<script src="providers/chatgpt/capabilities.js"></script>
+<script src="providers/claude/capabilities.js"></script>
+<script src="providers/chatgpt/descriptor.js"></script>
+<script src="providers/claude/descriptor.js"></script>
+<script src="providers/registry.js"></script>
+<script src="contracts/resources.js"></script>
+<script src="contracts/storage-writer.js"></script>
+<script src="contracts/vault-layout.js"></script>
+<script src="providers/chatgpt/storage-profile.js"></script>
+<script src="providers/claude/storage-profile.js"></script>
+<script src="providers/chatgpt/job-profile.js"></script>
+<script src="providers/claude/job-profile.js"></script>
+<script src="lib/job-transport.js"></script>
+<script src="lib/archive-job-runtime.js"></script>
+<script src="lib/archive-job-diagnostics.js"></script>
+<script src="lib/archive-storage-port.js"></script>
+<script src="lib/export-selection.js"></script>
+<script src="lib/export-preferences.js"></script>
+<script src="lib/csd-markup.js"></script>
+<script src="lib/structured-document.js"></script>
+<script src="lib/csd-core.js"></script>
+<script src="lib/csd-preview.js"></script>
+<script src="contracts/artifact-observation.js"></script>
+<script src="lib/conversation-observation.js"></script>
+<script src="lib/csd-artifact.js"></script>
+<script src="lib/conversation-package.js"></script>
+<script src="lib/markdown-primitives.js"></script>
+<script src="providers/chatgpt/markdown-profile.js"></script>
+<script src="lib/markdown.js"></script>
+<script src="lib/normalize.js"></script>
+<script src="providers/chatgpt/config-inventory.js"></script>
+<script src="lib/hash.js"></script>
+<script src="lib/paths.js"></script>
+<script src="lib/configuration-document.js"></script>
+<script src="providers/chatgpt/configuration-profile.js"></script>
+<script src="providers/chatgpt/project-metadata.js"></script>
+<script src="providers/claude/configuration-profile.js"></script>
+<script src="lib/configuration-reader.js"></script>
+<script src="lib/configuration-writer.js"></script>
+<script src="lib/sources.js"></script>
+<script src="lib/writer-coordinator.js"></script>
+<script src="lib/working-access.js"></script>
+<script src="lib/vault-access.js"></script>
+<script src="lib/sync-policy.js"></script>
+<script src="lib/sync-rpc.js"></script>
+<script src="lib/tab-bootstrap.js"></script>
+<script src="lib/manual-store.js"></script>
+<script src="providers/chatgpt/library-inventory.js"></script>
+<script src="lib/resource-catalog.js"></script>
+<script src="lib/readable-vault.js"></script>
+<script src="lib/vault-v3-fsa.js"></script>
+<script src="lib/readable-vault-fsa.js"></script>
+<script src="lib/vault-v3-runtime.js"></script>
+<script src="lib/working-vault.js"></script>
+<script src="lib/migrations/v2-reader.js"></script>
+<script src="lib/migrations/v2-to-v3-orchestrator.js"></script>
+<script src="lib/migrations/rebuild-plan.js"></script>
+<script src="lib/migrations/rebuild-store.js"></script>
+<script src="lib/migrations/v2-to-v3-host-bridge.js"></script>
+<script src="ui/rebuild.js"></script>
+</body></html>

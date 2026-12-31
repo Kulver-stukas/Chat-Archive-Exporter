@@ -1,12 +1,12 @@
 # CAE · Development status
 
-**31 December 2026 · AD-88 · local M1** · #71 #72 #81
+**31 December 2026 · AD-88 · M1–M3** · #71 #72 #81
 
 [Architecture and regression register](REGISTRY.csv) · [Change procedure](../../../AGENTS.md) · [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
 Development branch `dev/v0.2.2-rev9-capability-contract`. Frozen .88 at 79b98a6. See [history](HISTORY.md) for A, B and earlier C.1 builds.
 
-**Current decision.** [D29](DECISIONS.md#d29) accepts [C/D](audit-ac88.md) within scope. [QA-0075](EVIDENCE.md#qa0075) confirms autonomous publication, not alarm attribution. [D30](DECISIONS.md#d30) defers QA-0076. [AD-88](ad88-m1.md) adds local inventory only.
+**Current decision.** [D29](DECISIONS.md#d29) accepts [C/D](audit-ac88.md) within scope. [QA-0075](EVIDENCE.md#qa0075) confirms autonomous publication, not alarm attribution. [D30](DECISIONS.md#d30) defers QA-0076. [D31](ad88-m3.md) combines M1–M3. M4 pending.
 
 ### Earlier milestones
 
@@ -81,3 +81,5 @@ The inventory closes with owners and explicit acceptance conditions. The [milest
 31 December 2026 · D29 AD88-PREP parent 200acfc. Registry review LEG-01, JOB-01, manual queue consumers, UI and monitoring. QA-0075 closes G-01. Keep earlier limits and historical cases.
 
 31 December 2026 · AD88-M1 base 8e3c2aa. D30 supersedes QA-0076 ordering. MIG-01 local reader, LEG-01 historical isolation, UI and manual consumers reviewed. No readiness upgrade.
+
+31 December 2026 · AD88-M3 base 6576a59. MIG-01/02/03 and UI, binding, catalog, configuration, shared job storage and legacy boundaries reviewed.
