@@ -1,6 +1,13 @@
 # CAE · Development status
 
-**31 December 2026 · AF-88 · Readable mirror** · #71 #72 #81
+**1 January 2027 · AG-88 · Readable mirror** · #71 #72 #81
+
+
+## AG-88 · D36 · #77 #47 #43
+
+QA-0079 partial (6 pass, 4 fail, 4 blocked, 3 untested). AG1 neutral Snapshot, AG2 independent grants and run evidence, AG3 offline Disable, AG4 scoped local Trash notification and remote audit, AG5 Trash/restore propagation, AG6 residual and conflict diagnostics, AG7 automated disk checks.
+- [ ] QA-0080 on both providers before UX. Prove detached updates, grant recovery, marker, preserved edits and last alarm removal.
+- [ ] Before RC qualify provider deletion evidence, existing target reconciliation, direct attachments, scale, interrupted writes and Edge. Keep retired backups private.
 
 [Architecture and regression register](REGISTRY.csv) · [Change procedure](../../../AGENTS.md) · [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 

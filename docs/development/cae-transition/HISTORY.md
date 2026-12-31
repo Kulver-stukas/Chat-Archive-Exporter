@@ -110,3 +110,7 @@ M3S 0f2ec84 accepted for development. AE opens RD-01 offline generation. No rele
 ## D35 · AF88-R1 · 31 December 2026
 
 AE-88 4c39b89 accepted as Snapshot only. AF1–AF7 combined candidate, RD-01 and RD-02. See audit-ae88 and QA-0079.
+
+## D36 · AG88 · 2027-01-01
+
+AF b9746248 evaluated. AG1–AG7 combined local access, alarm evidence, scoped notification, residual status and QA automation. No schema migration. Existing AF alarm name retained for cleanup.

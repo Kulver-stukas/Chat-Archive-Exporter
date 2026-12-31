@@ -628,3 +628,7 @@ An isolated replay of the earlier M3R copy through a simulated File System Acces
 [QA-0078](QA-0078-results.csv) and [audit](audit-ae88.md). B1 C6, D32–34, #43 #63 #72 #77. Initial generic rejection reproduced under typed archiving. Synthetic current, batch and monitor selection with both providers retained the verified graph, advanced to a newer path and skipped a repeat. Standalone mirror tests exercised setup denial, offline reconciliation, stable path, Trash, restore, edits and disable. Local M3R replay through the projection journal wrote 161 files then reused 161 (73 chats, 11 originals, 3712306 unique bytes, one configuration). No native alarm or browser grant claim. QA-0079 pending.
 
 AF-88 supplement #77 #85. M3R replay (not the 74-chat QA-0078 archive) yielded 1 CSV, 1 MD, 2 TXT, 2 PNG, 4 WebP, 1 deliberately inert SVG.bin. Local checker verified 11 links and digest suffixes. No direct placements in this sample. Added synthetic selection, format, untracked output and filename tests. Existing connection gaps recorded in ae88-readable.md. Browser qualification remains open.
+
+## QA-0079 · D36
+
+[Results](QA-0079-results.csv) · [AF audit](audit-af88.md) · [QA-0080](QA-0080.md). Native 6 PASS, 4 FAIL, 4 BLOCKED, 3 NOT TESTED. Local simulations cover denied output, target mismatch, last alarm removal and local Trash badge. No native AG acceptance.

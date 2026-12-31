@@ -46,7 +46,14 @@ const workingCommands=()=>workingService??=globalThis.CAEWorkingVault.createCont
 });
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const context=caeMessageContext(sender);
-  if(!context||message?.target)return false;
+  if((!context&&message?.type!=='CAE_LOCAL_MIRROR')||message?.target)return false;
+  if(message?.type==='CAE_LOCAL_MIRROR'&&sender.id===chrome.runtime.id&&sender.url===chrome.runtime.getURL('readable.html')&&['disable','refresh','status'].includes(message.action)){
+    const {action,provider,account,targetId}=message;
+    if(!targetId)return false;
+    globalThis.CAEReadableMirror.command({action,provider,account,targetId}).then(sendResponse,e=>sendResponse({state:e.code||'MIRROR_ERROR'}));
+    return true;
+  }
+  if(!context)return false;
   if(message?.type==='CAE_MIRROR'&&context==='ui'){
     globalThis.CAEReadableMirror.command(message.options).then(sendResponse,e=>sendResponse({state:e.code||'MIRROR_ERROR'}));
     return true;

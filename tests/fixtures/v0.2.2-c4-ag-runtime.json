@@ -1,0 +1,40 @@
+{
+  "changes": {
+    "lib/readable-mirror.js": {
+      "af88": "3f886dd8bfacc2e7ea4ba59ae051d3d7c20d5a32f1ab93f966f03feafc465b51",
+      "candidate": "0add92892e087879c40ef95c5cc7324f190ff2518fbddf4b8bbf1765118a77a7"
+    },
+    "options.html": {
+      "af88": "7d1dae8daa0304f567aec98cc0648b6b053a886b6be234bff6491ab4d6fa2371",
+      "candidate": "6b3fdc441a404127ec690ce87aa005fc8c100b66a7aa44b9d887b5e58206114d"
+    },
+    "panel.html": {
+      "af88": "03b72e67b603075fc00a098bda094303d72f771149755a6685d7e533644957e0",
+      "candidate": "4defd7f848e0b862ecb32d71dffa4f8829eca0edee3c1110409dddded10ffb92"
+    },
+    "popup.html": {
+      "af88": "80013bb6bef2ca9103ab3fa1428d8012665ab4b9d7a584a56dd43de82774ed0e",
+      "candidate": "ba2261397003b806144a8993598ce642e505ba4bb6968015b4f1a3477ecf95f7"
+    },
+    "readable.html": {
+      "af88": "9a9854c1e57a67bec621bb220c35cbe854933e8f7510a5a3648170b9e4d21b79",
+      "candidate": "6eb3f5a788ae9280cfd50997f634d1eebd77689c926d8ad58c0e464603ea871a"
+    },
+    "ui/provider-shell.js": {
+      "af88": "856f957a3ef0069eb247b31897a5206cc84762c5c55f300244a646272f27dc5c",
+      "candidate": "e0cde3d9dbc381ab296d944c66c9d4a0dda4f88825da44b6492a15781ea9ed20"
+    },
+    "ui/readable.js": {
+      "af88": "9e0179a4af73b6b3b2ff66f9d2b293a526d2e7997791946534aa9b50d01d7f5b",
+      "candidate": "d87eef9edeb0df47b29eb1fdf9dd96cabec9a02d30bc99451b2dd0bbe3e8a95a"
+    },
+    "ui/workspace-controller.js": {
+      "af88": "c85b29d769ffa0478d5275b3f32ae47f0edc555049be0ba3e10b02cc7958d3f5",
+      "candidate": "6139ec9be2e9bb1b837ffe22a2ab0067111dc3f1f48ca5246fef7cb9be922c50"
+    },
+    "worker.js": {
+      "af88": "ad2dc4636dbf01cb08605765fd77a5fe4607886378ab5194fde99297fe25a33b",
+      "candidate": "23f19ce98800366dd70ee525444771c5c6323da0647e74d49e4eb10a6ca46dc2"
+    }
+  }
+}

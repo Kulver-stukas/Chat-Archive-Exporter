@@ -67,7 +67,26 @@
   },()=>updateAvailability.ready());
   const {resetFiles,showFiles,catalogView,clearCatalog,showCatalog,
    localList,clearLocal,clearConfig,showConfig,showLocal}=workspace;
-  function reset(){project=null;evidence?.clear();clearConfig();clearLocal();clearCatalog();resetFiles();snapshot=null;choices.replaceChildren();choices.hidden=true;}
+  const badgeKey=()=>binding&&'cae.trash.new.'+JSON.stringify([provider,binding.context.accountId,binding.rootId]);
+  function paintBadge(value){
+   const mark=document.getElementById('trashNewMark');
+   mark?.classList?.toggle('hidden',!value);
+   const button=document.getElementById('openTrash');
+   if(button){button.title=value?'Trash · new local items':'Trash';button.setAttribute('aria-label',button.title)}
+  }
+  async function badge(value){
+   const key=badgeKey(),area=root.chrome?.storage?.local;
+   if(!key||!area)return;
+   try{
+    if(value===undefined)value=(await area.get(key))[key];
+    else if(value)await area.set({[key]:true});else await area.remove(key);
+    if(key===badgeKey())paintBadge(value);
+   }catch{}
+  }
+  root.chrome?.storage?.onChanged?.addListener((changes,area)=>{
+   const key=badgeKey();if(area==='local'&&key&&changes[key])paintBadge(changes[key].newValue);
+  });
+  function reset(){paintBadge(false);project=null;evidence?.clear();clearConfig();clearLocal();clearCatalog();resetFiles();snapshot=null;choices.replaceChildren();choices.hidden=true;}
   reset();
   const same=(a,b)=>a?.verified&&b?.verified&&a.tabId===b.tabId&&a.accountId===b.accountId&&a.epoch===b.epoch;
   // Each command has one owner. The file submit button travels with its review.
@@ -330,10 +349,11 @@
       }
      }
      if(action==='workspaceReview'||action==='trashReview'){
-      if(action==='trashReview')showLocal(r);
+      if(action==='trashReview'){showLocal(r);void badge(false)}
       report('Vault v3 · '+r.chats+' saved chats · '+r.files+' current catalog originals · '+r.trashed+' in local Trash');return;
      }
      if(changing){
+      void badge(r.state==='moved');
       visited.delete('librarySection');evidence?.invalidate();clearCatalog();clearLocal();report('Local items '+r.state+' · '+r.count+'. Review again to refresh the list.');return;
      }
      if(action==='liveConfig'){
@@ -384,7 +404,7 @@
      if(fresh){
       reset();
       if(saved&&saved.rootId!==r.rootId){binding=null;throw Error('Saved root changed. Reconnect refused.');}
-      visited.clear();binding={dir,context:c,rootId:r.rootId,collection:saved?.output||null};
+      visited.clear();binding={dir,context:c,rootId:r.rootId,collection:saved?.output||null};void badge();
       accessLabel(dir.name+' · connected');
       if(!saved)try{await remember({dir,rootId:r.rootId});}catch{
       binding=null;accessLabel('binding unavailable',false);
@@ -535,7 +555,7 @@
     const unchanged=binding&&same(binding.context,c)&&binding.rootId===rootId&&await sameDir(dir,binding.dir);
     if(!valid())return;
     if(!unchanged){
-     reset();binding={dir,rootId,context:{...c},collection:latest.output||null};
+     reset();binding={dir,rootId,context:{...c},collection:latest.output||null};void badge();
      owner='vaultSettings';report(dir.name+' · connected');
     }
     accessLabel(dir.name+' · connected');updateAvailability(false);
@@ -595,7 +615,7 @@
      const b=document.createElement('button');b.type='button';b.className='small';b.textContent=text;
      b.onclick=async()=>{
       const c=context(),pin=binding;
-      if(!c?.verified||!same(pin?.context,c)){status.textContent='Connect the workspace and Working Vault first.';return}
+      if(!c?.verified||(!['status','disable'].includes(action)&&!same(pin?.context,c))){status.textContent='Connect the workspace and Working Vault first.';return}
       let handle;box.disabled=true;
       try{
        if(action==='enable'){
@@ -605,13 +625,13 @@
         handle=crypto.randomUUID();await store.bind(handle,out);
        }
        status.textContent='Checking…';
-       const result=await root.chrome.runtime.sendMessage({type:'CAE_MIRROR',options:{provider,account:c.accountId,tabId:c.tabId,rootId:pin.rootId,action,handle,mode:mode.value,format:format.value,projects:projects.value,...Object.fromEntries(Object.entries(flags).map(([k,v])=>[k,v.checked]))}});
+       const result=await root.chrome.runtime.sendMessage({type:'CAE_MIRROR',options:{provider,account:c.accountId,tabId:c.tabId,rootId:pin?.rootId,action,handle,mode:mode.value,format:format.value,projects:projects.value,...Object.fromEntries(Object.entries(flags).map(([k,v])=>[k,v.checked]))}});
        if(same(c,context())&&result.policy){
         mode.value=result.policy.mode;format.value=result.policy.format;projects.value=result.policy.projects.join(', ');
         for(const [k,v] of Object.entries(flags))v.checked=result.policy[k];
         mode.onchange();
        }
-       status.textContent=same(c,context())?result.state+(result.last?' · last success '+new Date(result.last).toLocaleString()+' · '+result.written+' written':''):'Workspace changed.';
+       status.textContent=same(c,context())?result.state+(result.residual?' · private backups retained':'')+(result.state==='WAITING_FOR_ACCESS'?' · Working '+result.sourceAccess+' · Mirror '+result.outputAccess+' · Manage mirrors to restore access':'')+(result.last?' · last success '+new Date(result.last).toLocaleString()+' · '+result.written+' written':''):'Workspace changed.';
       }catch{status.textContent='Cancelled or unavailable. Check mirror status.'}
       finally{box.disabled=false;if(handle)await store.clearPayload(handle)}
      };

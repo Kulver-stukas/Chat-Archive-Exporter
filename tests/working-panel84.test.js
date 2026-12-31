@@ -5,7 +5,9 @@ const src=['contracts/pages.js','lib/page-controller.js','ui/page-views.js','ui/
 (async()=>{
 for(const provider of ['chatgpt','claude']){
  const nodes=[],requests=[],pickers=[],handles=new Map();
- const hosts=new Map();
+ const hosts=new Map(),savedMarks={};let dot=false;
+ hosts.set('openTrash',{setAttribute(){}});
+ hosts.set('trashNewMark',{classList:{toggle:(cls,hidden)=>dot=!hidden}});
  const document={getElementById:id=>{if(!hosts.has(id))hosts.set(id,{append(){}});return hosts.get(id);},body:{dataset:{developerMode:'on'}},createElement:tag=>{
   const e={tag,style:{},dataset:{},setAttribute(){},append(){},replaceChildren(){},addEventListener(k,v){this[k]=v;}};
   nodes.push(e);return e;
@@ -16,8 +18,9 @@ for(const provider of ['chatgpt','claude']){
  const ctx={ChatArchiveExportSelection:{flushCurrentSelections:async()=>{},archivePolicy:async()=>({stamp:'a'.repeat(64)})},CAEVaultAccess:require('../lib/vault-access.js'),addEventListener:(k,f)=>events[k]=f,document,crypto,setTimeout,clearTimeout,confirm:()=>assert.fail('native dialog'),CAEUIVaultDialog:{ask:async(t,m,perform)=>allow?perform():null},
   ChatArchiveManualStore:{workingFolders:async(p,a,v)=>v===undefined?pins.get(p+a):pins.set(p+a,v),bind:(id,h)=>handles.set(id,h),clearPayload:id=>handles.delete(id)},
   showDirectoryPicker:async({id})=>{pickers.push(id);return {name:id,kind:"directory",queryPermission:async()=>"granted"};},
-  chrome:{runtime:{sendMessage:async({options:o})=>{
+  chrome:{storage:{local:{get:async()=>savedMarks,set:async x=>Object.assign(savedMarks,x),remove:async k=>delete savedMarks[k]}},runtime:{sendMessage:async({options:o})=>{
    requests.push({...o,folder:handles.get(o.file)?.name});
+   if(o.action==='trashChange')return {ok:true,result:{state:'moved',count:1}};
    if(o.action==='workspaceReview')return {ok:true,result:{token:'local',rows:[{key:'key',kind:'chat',name:'Example',trashed:false}],chats:1,files:0,trashed:0}};
    if(o.action==='viewConfig')return {ok:true,result:{saved:'today',sections:[{title:'Style',body:'<b>text</b>'}]}};
    if(o.action==='catalogFiles')return {ok:true,result:{token:'catalog',rows:[{key:'proof',name:'file',project:'P',projects:1,library:true}]}};
@@ -84,6 +87,8 @@ for(const provider of ['chatgpt','claude']){
  allow=true;await trigger('trashMove');assert.equal(requests.at(-1).action,'trashChange');
  assert.equal(requests.at(-1).token,'local');assert.equal(requests.at(-1).intent,'move');
  await trigger('trashMove');assert.equal(requests.length,start+1);
+ assert(dot);assert.equal(Object.keys(savedMarks).length,1);
+ await trigger('trashReview');assert(!dot);assert.equal(Object.keys(savedMarks).length,0);
  await trigger('liveConfig');assert.equal(requests.at(-2).action,'liveConfig');assert.equal(requests.at(-1).action,'viewConfig');
  assert(!nodes.some(x=>['monitorStart','monitorPause','monitorStatus'].includes(x.dataset.workingVault)));
  document.body.dataset.developerMode='on';

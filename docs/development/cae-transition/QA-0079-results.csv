@@ -1,0 +1,18 @@
+case,priority,status,browser,elapsed_seconds,counts,error_code,notes_redacted
+X-01,P0,PASS,Chrome 159.0.8154.113,,chats=1;gens=2;items=2->4,,Migrated chat updated cleanly from Chats; gen 1 preserved; repeat created no extra generation; no COVERAGE_DOWNGRADE or WORKSPACE_CHANGED
+G-01,P0,FAIL,Chrome 159.0.8154.113,,chats=74;links=11;bytes=3712306;config=1;written=163->0,LINK_INERT_NO_PROVIDER_TAB,Export readable snapshot link is inert outside active provider tab (provider-shell.js:108); direct URL open succeeds offline and repeat writes 0; qa0079 PASS
+G-02,P0,PASS,Chrome 159.0.8154.113,,chats=74;links=11;bytes=3712306;config=1;written=163,,Full mirror enabled on M_gpt; Status current; qa0079 PASS; S_gpt unchanged
+G-03,P0,FAIL,Chrome 159.0.8154.113,300,w_gens=3;m_updated=0;retired=0,VAULT_PERMISSION_REQUIRED,After saving gen 3 to W and closing tab and panel mirror did not update over 5 min; Status after reconnect reported VAULT_PERMISSION_REQUIRED
+G-04,P0,PASS,Chrome 159.0.8154.113,,selective_written=3;full_written=0;retired=91;md=74;html=0,REVIEW_RESIDUAL,Disable->off; Selective @unassigned Markdown moved excluded and HTML files to .retired; Full mirror returned REVIEW_RESIDUAL; format stayed Markdown-only (qa0079 md PASS)
+G-05,P0,BLOCKED,Chrome 159.0.8154.113,,local_edit_preserved=1,VAULT_PERMISSION_REQUIRED,Update now returned VAULT_PERMISSION_REQUIRED after FSA permission loss before UNTRACKED_OUTPUT or LOCAL_EDIT check; Trash orange indicator not shown
+G-00,P0,PASS,Chrome 159.0.8154.113,,s_unchanged=1,,ChatGPT mirror disabled to off; control snapshot S_gpt unchanged
+C-01,P0,FAIL,Chrome 159.0.8154.113,,chats=1;links=0;bytes=0;config=0;written=4->0,LINK_INERT_NO_PROVIDER_TAB,Same inert link defect outside provider tab; direct URL open without options succeeded and repeat wrote 0; qa0079 PASS
+C-02,P0,PASS,Chrome 159.0.8154.113,,chats=1;links=0;bytes=0;config=0;written=4,,Full mirror enabled on M_claude; Status current; qa0079 PASS
+C-03,P0,BLOCKED,Chrome 159.0.8154.113,,,PROVIDER_READONLY,Claude test workspace is read-only on provider side; cannot add new reply to T
+C-04,P0,BLOCKED,Chrome 159.0.8154.113,,,PROVIDER_READONLY,Claude test workspace is read-only on provider side; cannot modify T in W
+C-05,P0,BLOCKED,Chrome 159.0.8154.113,,,VAULT_PERMISSION_REQUIRED,Claude Working Vault in prompt state after tab reopen; Update now blocked pending reconnect
+C-00,P0,FAIL,Chrome 159.0.8154.113,,alarms=1;s_unchanged=1;w_unchanged=1,DISABLE_REQUIRES_VAULT_CONNECT,Disable failed with Connect the workspace and Working Vault first while W was in prompt state; cae.readable.af88 alarm remained active
+F-01,P0,PASS,Chrome 159.0.8154.113,,links=11;bytes=3712306;isolated=1;webp=4;png=2;txt=2;csv=1;md=1,,All 11 originals verified by qa0079; exact extension mix including .svg.bin; all 4 WebP valid RIFF/WEBP; parentheses and tilde filenames handled cleanly
+D-01,P1,NOT TESTED,Chrome 159.0.8154.113,,,,Deferred due to P0 blockers
+R-01,P1,NOT TESTED,Chrome 159.0.8154.113,,,,Deferred due to P0 blockers
+X-02,P1,NOT TESTED,,,,,Edge not tested in this run

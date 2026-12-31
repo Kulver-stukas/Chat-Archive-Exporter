@@ -12,7 +12,7 @@ class Links(HTMLParser):
         self.links=[]
     def handle_starttag(self,tag,attrs):
         if tag=='a': self.links.append(dict(attrs)['href'])
-def check(root):
+def check(root,fmt='both'):
     h=hashlib.sha256()
     require(root.is_dir())
     for file in sorted(root.rglob('*')):
@@ -39,7 +39,7 @@ def check(root):
             digest=re.search(r'-([a-f0-9]{64})[.][a-z0-9.]+$',f.name)
             require(digest and sha(f.read_bytes())==digest[1])
         if f.name.startswith('chat-'):
-            formats={'md','html'} if len(sys.argv)<3 or sys.argv[2]=='both' else {sys.argv[2]}
+            formats={'md','html'} if fmt=='both' else {fmt}
             require({p.split('.')[-1] for p in paths if p.rsplit('.',1)[0]==item.rsplit('.',1)[0]}==formats)
             for asset in re.findall(r'\.\./Attachments/(asset-[a-f0-9]{64}\.\w+)',f.read_text(encoding='utf8')):
                 require(sha((root/'Attachments'/asset).read_bytes())==Path(asset).stem[6:])
@@ -52,5 +52,5 @@ def check(root):
                 originalLinks=len(originals),uniqueBytes=sum((root/p).stat().st_size for p in set(originals)),
                 attachments=len(seen),localOnly=h.hexdigest())
 if __name__=='__main__':
-    try:print('PASS',json.dumps(check(Path(sys.argv[1]))))
+    try:print('PASS',json.dumps(check(Path(sys.argv[1]),sys.argv[2] if len(sys.argv)>2 else 'both')))
     except Exception:print('FAIL. Check local folder, links and integrity.');sys.exit(1)

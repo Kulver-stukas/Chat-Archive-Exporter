@@ -108,7 +108,7 @@
   for(const n of document.querySelectorAll('button,input,select,textarea')){
    n.disabled=!allowed.has(n.id);if(n.disabled)n.title='Activate a supported provider tab first.';
   }
-  for(const n of document.querySelectorAll('a[href],summary')){n.inert=true;n.setAttribute('aria-disabled','true');}
+  for(const n of document.querySelectorAll('a[href],summary')){if(n.getAttribute?.('href')==='readable.html'){n.inert=false;n.removeAttribute('aria-disabled');continue}n.inert=true;n.setAttribute('aria-disabled','true');}
   function view(settings){
    document.body.dataset.uiView=settings?'settings':'export';document.body.dataset.mode='current';
    for(const n of document.querySelectorAll('[data-view]'))n.classList.add('hidden');

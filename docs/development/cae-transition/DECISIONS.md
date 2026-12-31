@@ -334,3 +334,7 @@ Move the former import controller and wizard to tests/history. Use the already d
 ## D35 · AF88-R1 · 31 December 2026
 
 #43 #77 #72. Keep Snapshot independent of open tabs. Enable persistent projection only for a verified active provider workspace, pinned Working root and dedicated separate output. Subsequent reads are local. Separate projection categories from capture rules. Individual exceptions deferred to UX. One-way projection only. Preserve D34. For immutable first-generation graphs, allow a strictly newer, complete, provider-confirmed archive path with verified archive and project metadata. Require initial publication proof. Keep prior graph in its original generation, never claim a refreshed graph. Reject equal-time replacement, loss of mandatory coverage and local revision conflicts. No retention or deletion authority over Working records.
+
+## D36 · AG88 · 2027-01-01
+
+#77 #43 #47 #79. Keep local snapshot and management available without a provider. Limit offline controls to existing target status, permission recovery, refresh and disable. Enrollment still verifies active workspace. No automatic permission prompts. Separate retired bytes from freshness. Restore scoped local Trash notification. Remote observation needs separate evidence. See audit-af88.md.
