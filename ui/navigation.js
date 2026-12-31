@@ -1,6 +1,6 @@
 /* Common browser-local navigation. Only explicit main-tab choices persist. */
 (function(root){'use strict';
- const MAIN=new Set(['current','all','library','configuration','monitor']),SERVICE=new Set(['tools','settings','trash','migration']);
+ const MAIN=new Set(['current','all','library','configuration','monitor']),SERVICE=new Set(['tools','settings','trash']);
  const normalize=m=>m==='activity'?'monitor':m;
  const key=p=>'cae.ui.navigation.v1.'+p;
  const valid=p=>typeof p==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(p);

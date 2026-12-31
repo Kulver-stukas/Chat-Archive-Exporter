@@ -48,3 +48,7 @@ Accept AA package retirement D within its tested bounds. Keep C.4 open on [G-01]
 ## AC-88 · D28
 
 D technical distribution accepted in scope. C.4 pending [G-01](QA-0075.md) positive and negative field evidence. Keep [AB isolation and shutdown](EVIDENCE.md#qa0074) results on AB. Evaluate actual wake, restart, service isolation, fidelity and representative coverage during step 2. Do not infer C.1–C.3 field closure from a verified button.
+
+## D29 · [AC-88 audit](audit-ac88.md)
+
+Accept C/D within scope. G-01 closed. Preserve G/C-05 BLOCKED for trigger attribution. QA-0076 is a separate product assessment on AC.

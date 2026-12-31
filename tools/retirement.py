@@ -38,7 +38,7 @@ def distribution(root, files):
 
 # Source retains historical regression paths for direct Node fixtures.
 # Only these reviewed files may contain conditional sections.
-SECTIONS = {'lib/archive-storage-port.js': 2, 'ui/page-views.js': 2, 'offscreen.js': 2, 'lib/manual-jobs.js': 23, 'lib/working-vault.js': 5}
+SECTIONS = {'lib/archive-storage-port.js': 2, 'ui/page-views.js': 2, 'offscreen.js': 2, 'lib/manual-jobs.js': 33, 'lib/working-vault.js': 5}
 
 SECTIONS.update({'panel.js': 71, 'ui/provider-shell.js': 29, 'panel.html': 19, 'options.html': 17, 'popup.html': 11, 'ui/worker-ui.js': 8})
 
@@ -85,7 +85,7 @@ def audit(files):
         'R01': all(page in code for page in ('popup.html','panel.html','options.html')),
         'R02': 'CAE_WORKING_VAULT' in worker and 'lib/working-access.js' in worker,
         'R03': 'vault-v2' not in code['lib/vault-v3-runtime.js'] and
-               all(k not in code['lib/manual-jobs.js'] for k in ['.openStore(', 'stepMigration(', 'CAEDialogueStorage','acquireVaultGuard(']),
+               all(k not in code['lib/manual-jobs.js'] for k in ['.openStore(', 'stepMigration(', 'migrationPlan', 'plan.entries', 'MIGRATION_MONITORING', 'Legacy import accepted', 'CAEDialogueStorage','acquireVaultGuard(']),
         'R04': 'lib/working-monitor.js' in worker and 'lib/workspace-snapshot.js' not in worker,
         'R05': 'lib/sync.js' not in worker and 'restoreWorkspaceDirectory' not in code['offscreen.js'],
         'R06': 'lib/working-catalog.js' in worker and 'lib/library-jobs.js' not in worker,

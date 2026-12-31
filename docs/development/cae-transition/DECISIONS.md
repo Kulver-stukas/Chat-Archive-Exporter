@@ -304,3 +304,7 @@ Supersede the Store replacement test in D26. Assess fresh-install manual and una
 #9 #43 #71 #79 #81. Preserve [AB results](EVIDENCE.md#qa0074). Wire the explicit D27 check through the ChatGPT list renderer. The clicked live row identifies the dialogue even when the current tab shows another chat. Require the same inventory, connection, verified workspace and tab around the detail read. Continue checking the local head and content. No clock tolerance, automatic reads, writes, manifest or access changes. Claude uses its existing route.
 
 Start independent Beta assessment now. Keep C.4 open for a witnessed G-01 mismatch and both outcomes. D retirement remains accepted only within package scope. Require separate evidence for unattended wake and broad product coverage. Fix and retest material gaps before starting migration #72, followed by Readable #77 and full UI redesign. No publication decision.
+
+## D29 · 31 December 2026 · AD88-PREP · AC acceptance and distribution cleanup
+
+#9 #43 #47 #71 #72 #79 #81. Accept C/D within [audited scope](audit-ac88.md). Keep G/C-05 BLOCKED for trigger attribution only. [QA-0076](QA-0076.md) qualifies independent Beta readiness on unmodified AC-88. AD preparation runs in parallel. Remove legacy migration admission, planning and navigation from distribution. Preserve inactive records and working queue guards. Historical source fixtures remain isolated under D19–21. No new migration reader, installation change or writer. M1 follows review of coverage and required fixes. Readable and full UI follow migration.

@@ -1,0 +1,12 @@
+{
+  "changes": {
+    "lib/manual-jobs.js": {
+      "ac88": "b7f00a764dbf5b2af37415a00cdf31da83e58885eb5c0e8861011e2ccfb2d599",
+      "candidate": "4e9e1824f61a406af2f8fdb330ead2a81d673139f98d79599b8859686ae756f9"
+    },
+    "ui/navigation.js": {
+      "ac88": "48451cbdfe8208ad92aa1f6a6645b2b52f4165a3ae334dd86e147a568b317b08",
+      "candidate": "08852476213eac639e943f13307a6f0f7908ccd25bd338fd33643cb6169d425e"
+    }
+  }
+}

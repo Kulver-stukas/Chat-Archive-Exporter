@@ -6,7 +6,7 @@ sys.path.insert(0,'tools')
 from build_label import build_version_name
 m=json.load(open('manifest.json'))
 before=dict(m)
-assert build_version_name(m)=='0.2.2 rev.12.25 — AC-88'
+assert build_version_name(m)=='0.2.2 rev.12.25 — AD-88'
 assert build_version_name(m,'B3-88')=='0.2.2 rev.12.25 — B3-88'
 for bad in ['B3-87','B 3-88','../D-88','', 'F-88 — extra']:
  try: build_version_name(m,bad)

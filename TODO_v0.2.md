@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-31 December 2026 · C.4 · AC-88 · QA-0075 · #71
+31 December 2026 · QA-0076 on AC-88 · AD-88 preparation · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -52,7 +52,11 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] **QA-0072E reviewed** Z 9 PASS, 1 FAIL, 3 unrun. [Audit](docs/development/cae-transition/audit-z88.md). Retain G-E01 as failed.
 - [x] AA-88 [QA-0073](docs/development/cae-transition/EVIDENCE.md#qa0073) reviewed. D accepted within technical scope. G-01 remains open.
 - [x] Step 1 · [AB field review](docs/development/cae-transition/EVIDENCE.md#qa0074). AC-88 connects the missing verification action. Technical D retained.
-- [ ] C.4 and start of step 2 · [QA-0075](docs/development/cae-transition/QA-0075.md) #9 #43 #71 #81. Observe unchanged mismatch → matched and real change → 1001. Qualify alarm wake separately per provider. Check shutdown. Keep unresolved results open.
+- [x] [QA-0075 and C/D audit](docs/development/cae-transition/audit-ac88.md) #9 #43 #71. G-01 and shutdown passed. Both autonomous writes observed.
+- [ ] #81 Keep G/C-05 BLOCKED for independent alarm attribution. Avoid a repeat without additional instrumentation.
+- [ ] [QA-0076](docs/development/cae-transition/QA-0076.md) on AC-88. Require original bytes on Claude and field-level settings evidence on both.
+- [x] AD88-PREP #72 #79. Exclude former migration job construction and navigation from the packaged runtime. Preserve prior job isolation.
+- [ ] AD follow-up. Separate historical wizard and worker test fixtures before deleting their source dependencies. Recheck queues on a disposable old profile. No conversion.
 - [ ] Step 2 · [Beta v3](docs/development/cae-transition/beta-v3-review.md) #53 #54 #78 #79. Freeze representative samples separately for both providers. Verify manual and unattended capture, readback, majority of files and settings, isolation, recovery and comparison with reference tools. No Store or upgrade prerequisite.
 - [ ] **Service retirement** Obtain an uninterrupted before/after comparison on a previously used profile. Retest two accounts, interrupted Trash publication, competing writers and replica discrepancies. Older mixed ZIP recovery remains deferred.
 - [ ] **C.3 follow-up** Verify typed status and saved-list coverage independently of the live list. Record unsupported operations and reconcile R01–R12 with field evidence before declaring Standalone complete.

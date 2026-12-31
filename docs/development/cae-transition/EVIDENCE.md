@@ -577,3 +577,14 @@ Three redacted files checked with the supplied validator. 5 PASS, 1 FAIL, 2 NOT 
 * G-00/C-00 PASS E11/E22, widget off, no pending subscriptions, alarms or jobs. G-05/C-05 NOT TESTED. Shutdown does not demonstrate alarm wake.
 
 D28 C4-AC88. New panel regression fails on AB with the missing control and passes on AC source and unpacked test package. It exercises the real list render, views, tree, click and local evidence logic with simulated browser, transport and head. The earlier tree-only fixture supplied the callback directly. [QA-0075](QA-0075.md) is assigned with no field result. See #71 and kit checks for regression and build results.
+
+<a id="qa0075"></a>
+
+## QA-0075 · AC-88 · 200acfc · 31 December 2026
+
+Three redacted inputs revalidated. 13 events, 3 PASS, 2 BLOCKED, no FAIL. Every event reports zero check, X_delta, U1 and uncommitted. Structure and privacy pattern checks alone cannot establish a PASS.
+
+* Edge ChatGPT G-01 PASS E01–07. Visible enabled verification at time=0, 1001 → matched 1010 without publication. Trash 0000, restored matched 1010. Live edit E05 list-newer/long → changed 1001. E06–07 vault-newer/seconds → matched 1010, generations 1 → 2 → 2. Closes the AB missing action.
+* G-05 E08–09 and Chrome Claude C-05 E11–12 BLOCKED. Both observed idle and restart without debugger, UI closed, T3 on disk, no U. Generations 2 → 3 and 1 → 2. The passive target list cannot distinguish alarms from provider-tab activity. Retain that gap separately.
+* G-00 E10 and C-00 E13 PASS. No subscriptions, alarms, queued, parked or retained jobs. Widget off.
+* No independent coverage matrix in these reports. [QA-0076](QA-0076.md) pending on AC. [Audit](audit-ac88.md). AD88-PREP packaged guard and historical manual migration tests passed locally. See #71 for CI disposition. No AD field run.

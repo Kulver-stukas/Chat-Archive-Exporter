@@ -82,3 +82,7 @@ AA at 7fcc5f9, migration draft at 20b7030. [AA findings](audit-aa88.md) and [D27
 ## AB-88 → AC-88 · 31 December 2026
 
 AB 335131c [field results](EVIDENCE.md#qa0074). [D28](DECISIONS.md#d28) connects the ChatGPT verification control. Targeted retest and unattended wake start the [independent assessment](beta-v3-review.md). No new migration work.
+
+## AC-88 → AD-88 preparation · 31 December 2026
+
+[AC at 200acfc](audit-ac88.md) closes C/D within scope. D29 separates field Beta assessment on AC from old import cleanup on AD. No conversion or automatic resume.
