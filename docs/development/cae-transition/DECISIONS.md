@@ -298,3 +298,9 @@ Preserve Z at 0180f34. Keep [G-E01](EVIDENCE.md#qa0072e) failed in its original 
 #9 #43 #71 #79 #81. Preserve AA G-01 FAIL. D distribution checks accepted within scope. C.4 awaits QA-0074. For a time-only mismatch allow one explicit scoped provider observation of the active path. Require validated identity, matching contract, unchanged verified Vault head, exact detail timestamp and semantic digest. An older detail cannot confirm a newer list. No tolerance window, background fetch, writer, new grant or persisted proof. Clear on session or evidence reset. Keep time=0 observable separately from detail confirmation.
 
 Supersede the Store replacement test in D26. Assess fresh-install manual and unattended operation, majority file and settings coverage, fidelity, isolation, reliability and comparison with applicable reference tools per provider. No Store submission, upgrade, mandatory legacy command set or compatibility work in that assessment. Then consider migration, Readable and redesign.
+
+## D28 · 31 December 2026 · C4-AC88 · ChatGPT verification and standalone qualification
+
+#9 #43 #71 #79 #81. Preserve [AB results](EVIDENCE.md#qa0074). Wire the explicit D27 check through the ChatGPT list renderer. The clicked live row identifies the dialogue even when the current tab shows another chat. Require the same inventory, connection, verified workspace and tab around the detail read. Continue checking the local head and content. No clock tolerance, automatic reads, writes, manifest or access changes. Claude uses its existing route.
+
+Start independent Beta assessment now. Keep C.4 open for a witnessed G-01 mismatch and both outcomes. D retirement remains accepted only within package scope. Require separate evidence for unattended wake and broad product coverage. Fix and retest material gaps before starting migration #72, followed by Readable #77 and full UI redesign. No publication decision.

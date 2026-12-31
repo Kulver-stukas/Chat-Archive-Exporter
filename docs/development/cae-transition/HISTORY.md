@@ -78,3 +78,7 @@ For an exact checkout use `git show 309768836edef942b8c4cb657e490a522ba821a3:TOD
 ## AA-88 → AB-88 · 31 December 2026
 
 AA at 7fcc5f9, migration draft at 20b7030. [AA findings](audit-aa88.md) and [D27](DECISIONS.md#d27). AB adds explicit read-only verification for a mismatched timestamp. [QA-0074](QA-0074.md) pending.
+
+## AB-88 → AC-88 · 31 December 2026
+
+AB 335131c [field results](EVIDENCE.md#qa0074). [D28](DECISIONS.md#d28) connects the ChatGPT verification control. Targeted retest and unattended wake start the [independent assessment](beta-v3-review.md). No new migration work.

@@ -1,12 +1,12 @@
 # CAE · Development status
 
-**31 December 2026 · C.4 / technical D · AB-88 · QA-0074** · #71 #79 #81
+**31 December 2026 · C.4 / technical D · AC-88 · QA-0075** · #71 #79 #81
 
 [Architecture and regression register](REGISTRY.csv) · [Change procedure](../../../AGENTS.md) · [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
 Development branch `dev/v0.2.2-rev9-capability-contract`. Frozen .88 at 79b98a6. See [history](HISTORY.md) for A, B and earlier C.1 builds.
 
-**Current decision.** [AA audit](audit-aa88.md) and [QA-0073 results](EVIDENCE.md#qa0073) accept D within scope. [D27](DECISIONS.md#d27) keeps C.4 open through [QA-0074](QA-0074.md). [Standalone Beta assessment](beta-v3-review.md) precedes migration, Readable and full UI.
+**Current decision.** [AA audit](audit-aa88.md) and [QA-0073 results](EVIDENCE.md#qa0073) accept D within scope. [AB field results](EVIDENCE.md#qa0074) keep C.4 open. [D28](DECISIONS.md#d28) starts step 2 with G-01 and wake checks. [Standalone Beta assessment](beta-v3-review.md) precedes migration, Readable and full UI.
 
 ### Earlier milestones
 
@@ -43,7 +43,7 @@ P-88 moves scheduled catalog observations and explicitly enabled original acquis
 | Role | Current work | Evidence needed |
 |---|---|---|
 | Developer | #53 #52 #81 #78 | Investigate remaining restart defects and real unattended writes before retirement. |
-| QA · now | [QA-0074](QA-0074.md) · AB-88 | G/C 01, 05, 06, 00. No field results yet. |
+| QA · now | [QA-0075](QA-0075.md) · AC-88 | G-01, G/C 05 and 00. Qualify independent Beta workflows separately. |
 | Manual export | [D22](DECISIONS.md#d22) · #82 first | Admission and Stop passed on X. Retain interrupted handoff, timing and quota follow-up separately from #83 and #84. |
 | QA · background | [S1–S6](a3/access.md) in C.2 | Native access, real idle and alarm wake, queue and marker after retry. |
 | Provider researcher | [Claims](a3/claims.csv) and [case ledger](a3/evidence.csv) | #54 project and Skill identity, #78 generated and late files, exact versions and aliases. Separate partial results from inaccessible samples. |
@@ -75,3 +75,5 @@ The inventory closes with owners and explicit acceptance conditions. The [milest
 30 December 2026 · AA harness at 217c2c0. Reviewed LIB-01/02 and UI-01. Browser test fixture only, no feature or contract change. Keep D26 evidence and counts, requalify both packaged surfaces in Actions.
 
 31 December 2026 · D27 C4-AB88 at parent 20b7030. Reconcile AA on 7fcc5f9. Revisit BAT-01, CUR-04, TR-01, shared UI, monitoring, Files and Configuration. Retain partial evidence until independent qualification.
+
+31 December 2026 · D28 C4-AC88 base 335131c. Reviewed AB field evidence, #9 #43 #71 #79 #81 and D27. BAT-01, UI-01/03 and CUR-04/BAT-02/03/TR-01 depend on scoped live rows. Reconcile ACC-01/02, MON-01/02/03/06, LIB-01 and CFG-01/02 for R/S and shutdown only. Retain prior field limits.

@@ -44,3 +44,7 @@ Z passes the installed v2 retirement checks in the audited composition. See [aud
 ## AB-88 · D27
 
 Accept AA package retirement D within its tested bounds. Keep C.4 open on [G-01](audit-aa88.md). Review [QA-0074](QA-0074.md) per provider, including all unresolved states, autonomous wake and folder isolation. Review [fresh-install Beta](beta-v3-review.md) independently. Prior install upgrades and publication are outside the assessment.
+
+## AC-88 · D28
+
+D technical distribution accepted in scope. C.4 pending [G-01](QA-0075.md) positive and negative field evidence. Keep [AB isolation and shutdown](EVIDENCE.md#qa0074) results on AB. Evaluate actual wake, restart, service isolation, fidelity and representative coverage during step 2. Do not infer C.1–C.3 field closure from a verified button.

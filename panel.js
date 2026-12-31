@@ -757,13 +757,39 @@ renderLibrary();
     $('selectAll').checked=v.checked;$('selectAll').indeterminate=v.mixed;$('selectAll').disabled=!selectionReady()||state.busy||!ids.length;
     refreshButtons();
   }
+  // The listed chat may differ from the active tab's conversation. Bind the
+  // explicit read to the rendered inventory and workspace, never to currentId.
+  async function verifyListedChat(id,rows,generation){
+    const account=state.listAccountId,tabId=state.tab?.id,port=state.port;
+    const c=rows.find(x=>x.id===id);
+    const same=()=>generation===contextGeneration&&rows===state.chats&&state.listSource==='live_api'&&
+      account===state.listAccountId&&account===state.scope?.accountId&&tabId===state.tab?.id&&port===state.port&&
+      selectionReady()&&!state.busy&&!state.listLoading&&historyUI?.ready?.();
+    if(!c||!account||!tabId||!same())return;
+    const check=async()=>{
+      const active=sourceTabId?await chrome.tabs.get(sourceTabId):(await chrome.tabs.query({active:true,currentWindow:true}))[0];
+      if(!same()||active?.id!==tabId||providers.resolve(active.url)?.id!==legacyDescriptor.id)throw Error('Refresh the list.');
+      const fresh=await readPage.session({force:true},null,25000);
+      if(!same()||fresh?.accountId!==account||!providers.verified(fresh,account))throw Error('Workspace changed.');
+    };
+    const ok=await historyUI.verifyRevision(c,legacyDescriptor.dialogueCaptureRevision,async()=>{
+      await check();
+      const {observation}=await globalThis.CAEConversationObservation.readProjection({
+        providerId:legacyDescriptor.id,workspaceId:account,conversationId:id,purpose:'archive',
+        read:()=>readPage.observation({chat:{id},expectedAccountId:account,scope:'selected_path',purpose:'archive'})
+      });
+      await check();
+      return observation;
+    });
+    if(same())status(ok?'Saved active path verified.':'Revision not confirmed. Review the chat or refresh the list.','export/all');
+  }
   function renderChats(){
     const rows=visibleWorkspaceChats();
     historyUI?.observe?.(rows,state.listSource==='live_api'&&state.listAccountId===state.scope?.accountId,renderChats);
     const renderedContext=contextGeneration;
     $('chatProviderState').title='Vault currency and provider archive status are independent.';
     const projects=globalThis.CAEPageController.projects(state.projects);
-    globalThis.CAEPageViews.chats({evidence:historyUI?.summary?.(),incomplete:!state.listComplete&&state.listSource==='live_api',provider:"chatgpt",selection:()=>state.selected,account:state.listAccountId===state.scope?.accountId?state.listAccountId:null,redraw:renderChats,current:()=>renderedContext===contextGeneration&&state.listAccountId===state.scope?.accountId,rows,projects,project:chatProjection,archiveLabel:'Archived (OpenAI)',emptyProjects:false,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,disabled:!selectionReady()||state.busy,onProject:id=>{historyUI?.openProject?.(id);route('configuration');},
+    globalThis.CAEPageViews.chats({evidence:historyUI?.summary?.(),incomplete:!state.listComplete&&state.listSource==='live_api',provider:"chatgpt",selection:()=>state.selected,account:state.listAccountId===state.scope?.accountId?state.listAccountId:null,redraw:renderChats,current:()=>renderedContext===contextGeneration&&state.listAccountId===state.scope?.accountId,rows,projects,project:chatProjection,onVerify:id=>verifyListedChat(id,rows,renderedContext),archiveLabel:'Archived (OpenAI)',emptyProjects:false,selected:new Set([...state.selected,...[...state.selectedProjects].map(id=>'project:'+id)]),collapsed:state.collapsed,collapseInitialized:state.archiveCollapseInitialized,disabled:!selectionReady()||state.busy,onProject:id=>{historyUI?.openProject?.(id);route('configuration');},
 // @historical-begin
 onProject:openConfigurationProject,onMoveRestored:(id,unlisted)=>trashController?.moveRestored(id,unlisted),
 // @historical-end

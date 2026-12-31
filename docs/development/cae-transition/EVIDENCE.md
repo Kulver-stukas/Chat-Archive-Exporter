@@ -564,3 +564,16 @@ A3 S1/S2/S4, L1/L2 and C2/C3, earlier QA and Z audit reviewed against the instal
 - E07–10 and E17–20. Resume 371/1254 ms, no stale Paused at 2500 ms, transitions and widget passed. Clean stops. G/C-05 and 06 unrun. No unattended wake or switch inference.
 
 C4-AB88 uses scoped, volatile detail evidence. See D27. QA-0074 is assigned, not measured. Local and CI results are tracked in #71 and the development kit.
+
+<a id="qa0074"></a>
+
+## QA-0074 · AB-88 at 335131c · 31 December 2026
+
+Three redacted files checked with the supplied validator. 5 PASS, 1 FAIL, 2 NOT TESTED, 22 events. All report zero check, X_delta, U1 and uncommitted. Validation checks structure and common identifiers. It does not establish field success.
+
+* G-01 FAIL. E01 generation 13 → 15 overlaps the filter sweep despite stable=1. Visible 0001 versus model 1001 is inconclusive. E02 steady at 1001. E05 list-newer/long after editing. E06–07 vault-newer/seconds after save. Only time differed, detail stayed unchecked. The shipped ChatGPT panel omitted onVerify, so the tree had no action. This explains the missing control. The provider timestamp difference and whether the unchanged detail matches remain separate field questions.
+* C-01 PASS. E12–18 equal timestamps gave 1010 on unchanged rows. E16 confirmed changed and retained 1001. No unchanged mismatch was exercised on Claude. Both providers restored locally and advanced generations 1 → 2 → 2 on change and repeat.
+* G-06/C-06 PASS. E08–10 and E19–21 verified R → empty S including reopen → R unchanged. 52/1 inventory rows and 6/4 configuration sections, no originals downloaded. These counts cannot measure original or settings coverage. No affirmative matched proof existed to test its removal. No account change.
+* G-00/C-00 PASS E11/E22, widget off, no pending subscriptions, alarms or jobs. G-05/C-05 NOT TESTED. Shutdown does not demonstrate alarm wake.
+
+D28 C4-AC88. New panel regression fails on AB with the missing control and passes on AC source and unpacked test package. It exercises the real list render, views, tree, click and local evidence logic with simulated browser, transport and head. The earlier tree-only fixture supplied the callback directly. [QA-0075](QA-0075.md) is assigned with no field result. See #71 and kit checks for regression and build results.
