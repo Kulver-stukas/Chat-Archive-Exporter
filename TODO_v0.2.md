@@ -102,3 +102,7 @@ QA-0077 9/9. AD-88 M1–M3 accepted. #72 M4 outstanding before release — Edge,
 - [ ] Implement [independent projection policy](docs/development/cae-transition/readable-projection-policy.md): single dynamic target, Disabled/Full/Selective, scope/categories, local incremental reconciliation and lifecycle safety before 0.2.3 RC.
 - [ ] Add individual exclusions during UI redesign; preserve offline snapshot and provider-tab configuration boundary.
 - [ ] Contract supports independent target identity now; defer multiple targets to Editable Vault / Pro-tier.
+
+## Existing Vault reconnection · approved 31 December 2026
+
+- [ ] Audit [existing Vault reconnection and reconciliation](docs/development/cae-transition/existing-vault-reconciliation.md) before full UI redesign; qualify safe Working and Readable reconnection before 0.2.3 RC. Cover paused connection, read-only plan, revision and deletion retention, policy review, stale replicas and conflict-safe projection. Coordinate with M4 and AF-88/QA-0079.
