@@ -1,0 +1,36 @@
+{
+  "changes": {
+    "lib/migrations/v2-to-v3-host-bridge.js": {
+      "m3r88": "7bc2c7de541c5f492695c8b94ade488aa41d3917c8fc2ea835ef00abdbb4b4b6",
+      "candidate": "6dca319667f31a592f1e884e29e3a828611230d40ac81091bede4dd7b5f4c48b"
+    },
+    "lib/working-vault.js": {
+      "m3r88": "ade9f9163fbf0e011cc119107f341371d348ddabed16c73fed4a117e00554328",
+      "candidate": "744135e70b8734ebd70dbed9e4bee3ed222b3a78e542a62ca96448519e2fddf2"
+    },
+    "providers/chatgpt/api.js": {
+      "m3r88": "2178faf0432397f82f5f15ca5038df247e7a81b62413b9dc831354fab78bf093",
+      "candidate": "b360f2151e8bad506ec850ae867479f62b40aa9b0354a7b52e2de25bbf258cbb"
+    },
+    "providers/chatgpt/normalize.js": {
+      "m3r88": "1a51b26f09e71051e1ec6b85f0ab90ac330ebf89ec257c495514f099d163707c",
+      "candidate": "56318f1521ecb43086df63324fd715e9b2aa13c3868d4b7069e4d4381fa0fa8a"
+    },
+    "rebuild.html": {
+      "m3r88": "e6cd5e0695b4e11322a50cdb9b11b817321041d64c7c06f410cff271022a2494",
+      "candidate": "c472c7e25c07de2bacb4efe924f5d5cbcefba9769d313e20b91cb2fa278d3c07"
+    },
+    "ui/rebuild.js": {
+      "m3r88": "5a77aaac357a5fcddcc268b509e2f17f530300189e3f0ca88cac873afad37ce8",
+      "candidate": "cce8a203335d8c8745751982f8f17c6c6b4dd245218cbbe0c9a3e2eb6b1ff6e6"
+    },
+    "ui/workspace-pages.js": {
+      "m3r88": "bed21181edfff2da0e1063278565091200b0e9aed3b8105e71a9d4709ffd589c",
+      "candidate": "ea52462b8e841cf592c1f984181f2e2e422a556aef53b1e440302bde9159ec71"
+    },
+    "ui/workspace-state.js": {
+      "m3r88": "87c4fb4c7b29fab19751bf9ab080afaa31ff8b389177b14d1864e62fc46d35d6",
+      "candidate": "784bfa820dcdcb120aa3fb1bec8fd0505c78ddb78bf82b6a9ec4e0526ee78d00"
+    }
+  }
+}

@@ -322,3 +322,7 @@ Move the former import controller and wizard to tests/history. Use the already d
 ## D32 · AD88-M3R · 31 December 2026
 
 #72 #56 #71. Keep D31 plan identity, evidence rules and original checkpoint schema. Only a validated graph for the intended identity with provider-active evidence and unconfirmed dialogue coverage may be deferred. No placeholder, verified claim or automatic fallback. Preserve pending work ahead of retries. Repeat explicit consent and recheck all receipts. Scope, format, access, integrity and ownership errors still stop the run. Allow explicit bulk selection of eligible originals after catalog selection only. Never expand a saved plan. Distinguish remembered roots from the source/destination pair. Preserve separation in both directions.
+
+## D33 · AD88-M3S · 31 December 2026
+
+#72 #56 #71. D32 still applies. Preserve voice transcripts as utterances and audio references independently of binary availability. Reject incomplete pagination as graph proof. An explicit export of available active text from a validated deferred observation stays outside the writer, checkpoint and reconciliation counts. Separate dialogue evidence from currency and selected-path contract. Count inventory placements by row. Never infer original integrity from a label.

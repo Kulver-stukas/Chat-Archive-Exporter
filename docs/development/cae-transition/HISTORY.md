@@ -98,3 +98,7 @@ AD88-M1 landed at 6576a59. [D31](ad88-m3.md) combines provider comparison, separ
 ## AD88-M3R · 31 December 2026
 
 D31 at c12900d. Field recovery at 8/87 blocked in capture. D32 separates unresolved chat evidence from operational errors, refreshes the current tab checkpoint, and distinguishes source and destination collisions. Pending M4 replay on the original profile.
+
+## AD88-M3S · base c53bf0d · 31 December 2026
+
+M3R field follow-up. 86/87 operations verified. One deferred voice conversation. M3S changes shared ChatGPT normalization, verified chat evidence, Files summary and wizard diagnostics. No checkpoint, manifest permission or schema migration. See D33 and QA-0077.

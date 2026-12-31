@@ -55,8 +55,13 @@
   toggle.type='checkbox';label.append(toggle,' Select visible');
   const chosen=new Set(),more=button('Show more',()=>{limit+=60;paint();});
   controls.append(label,button('Clear all',()=>{chosen.clear();paint();}));
+  const linked=rows.filter(x=>x.linked===true);
+  const bytes=linked.every(x=>Number.isSafeInteger(x.size)&&x.size>=0)?linked.reduce((n,x)=>n+x.size,0):null;
+  const remaining=rows.filter(x=>x.linked===false&&!x.reason&&!x.excluded).length;
   const scope=(coverage||'Saved')+' inventory · '+rows.length+' files · '+(limited?allowed+' chosen':'All eligible in scope')+
-   ' · '+eligible+' eligible · '+excluded+' excluded';
+   ' · '+eligible+' eligible · '+excluded+' excluded · '+linked.length+' linked originals'+
+   (bytes===null?'':' ('+bytes.toLocaleString()+' B listed, before deduplication)')+
+   ' · '+remaining+' available to archive · '+rows.filter(x=>x.reason).length+' unavailable';
   const hint=el('p',scope,'hint');
   let matches=rows,limit=60,shown=[];
   const groups=new Map(),owners=new Map();
@@ -83,7 +88,7 @@
     const row=el('label','','workspace-file'),check=el('input'),body=el('span',x.name);
     check.type='checkbox';check.dataset.catalogChoice='true';check.checked=chosen.has(x.key);
     check.addEventListener('change',()=>{if(check.checked)chosen.add(x.key);else chosen.delete(x.key);describe();});
-    const note=[x.origin,x.size==null?'Unknown size':x.size+' B',x.linked?'Linked':x.linked===false?'Not linked':'',
+    const note=[x.origin,x.size==null?'Unknown size':x.size+' B',x.linked?'Linked · saved reference':x.linked===false?'Not linked':'',
      x.reason,x.excluded?'Excluded':'',limited&&x.background?'On background list':''].filter(Boolean).join(' · ');
     body.append(el('small',note,'hint'));row.append(check,body);groups.get(group).append(row);
    }

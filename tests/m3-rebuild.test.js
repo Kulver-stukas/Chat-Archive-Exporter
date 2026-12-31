@@ -78,6 +78,8 @@ async function scenario(provider){
   remote.read=async k=>k==='observation'?doc:original(k);
   const r=await host.execute(host.preview([op]),()=>{});
   assert.equal(r.counts.failed,1);assert.equal(r.records,0);assert.equal(proofs.size,0);
+  assert.ok(r.retry[0].detail);
+  assert.equal(JSON.parse(r.retry[0].partialText).complete,false);
   assert.equal(r.retry[0].reason,value===false?'DIALOGUE_INCOMPLETE':'DIALOGUE_UNKNOWN');
   assert.equal((await list(target)).filter(x=>x.endsWith('csd.json')).length,0);
   host=await open();

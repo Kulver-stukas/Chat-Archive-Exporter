@@ -27,11 +27,17 @@
     f.pushSourceFragment(fragments,ordinal,disposition,reason,label);
     const text=disposition==='excluded'?'':f.FRAGMENT_NOTICE;return {body:text,text};
   }
+  const voiceKind='real_time_user_audio_video_asset_pointer';
+  const transcript=p=>partKind(p)==='audio_transcription'&&typeof p.text==='string'&&p.text.trim()&&!excludedPart(p);
   function partToMd(part,ordinal,fragments,budget,separator='\n') {
     if(++budget.count>20000||ordinal.length>16)throw Object.assign(Error('Source part traversal limit.'),{code:'OBSERVATION_LIMIT'});
     if(typeof part==='string')return {body:part,text:part};
     if(!part||typeof part!=='object'||excludedPart(part))return fragmentFor(part,ordinal,fragments);
     const kind=partKind(part);
+    if(kind==='audio_transcription')return transcript(part)?{body:part.text,text:part.text}:fragmentFor(part,ordinal,fragments);
+    if(kind===voiceKind&&budget.voiceText&&part.audio_asset_pointer?.content_type==='audio_asset_pointer'&&
+       !part.video_container_asset_pointer&&!part.frames_asset_pointers?.length)
+      return {body:'[Voice recording · original not embedded]',text:''};
     if(kind!==null&&!textKinds.has(kind)&&!mediaKinds.has(kind))return fragmentFor(part,ordinal,fragments);
     const media=kind==='audio_asset_pointer'||part.audio_asset_pointer?'Audio':kind==='video_frame'||part.video_frame?'Video frame':kind==='image_asset_pointer'||part.asset_pointer||part.image_url?'Image':null;
     if(media)return {body:'['+media+' omitted: binary media is not included]',text:''};
@@ -78,7 +84,9 @@
   }
   function inspectPayload(message){
     const content=message.content||{},fragments=[],budget={count:0};let rows;
-    if(excludedPart(content)||partKind(content)!==null&&!textKinds.has(partKind(content))&&!mediaKinds.has(partKind(content)))rows=[fragmentFor(content,[0],fragments)];
+    budget.voiceText=Array.isArray(content.parts)&&content.parts.some(p=>p&&typeof p==='object'&&transcript(p));
+    if(partKind(content)==='audio_transcription')rows=[partToMd(content,[0],fragments,budget)];
+    else if(excludedPart(content)||partKind(content)!==null&&!textKinds.has(partKind(content))&&!mediaKinds.has(partKind(content)))rows=[fragmentFor(content,[0],fragments)];
     else {const nested=Array.isArray(content.parts)?content.parts:Array.isArray(content.content)?content.content:null;
       rows=nested?.length?nested.map((p,i)=>partToMd(p,[i],fragments,budget)): [partToMd(content,[0],fragments,budget)];}
     const dil=!fragments.length&&dilSource(message,rows);
@@ -488,6 +496,12 @@
       if(!part||typeof part!=='object'||depth>12||++visited>20000)return;
       if(Array.isArray(part)){for(const p of part)walk(p,depth+1);return;}
       const kind=partKind(part);
+      if(kind===voiceKind&&!excludedPart(part)){
+        walk(part.audio_asset_pointer,depth+1);
+        walk(part.frames_asset_pointers,depth+1);
+        walk(part.video_container_asset_pointer,depth+1);
+        return;
+      }
       if(excludedPart(part)||kind&&!textKinds.has(kind)&&!mediaKinds.has(kind))return;
       if(part.asset_pointer||part.audio_asset_pointer||part.file_id||
          /^(image_asset_pointer|audio_asset_pointer|file|file_asset_pointer|video_frame)$/.test(kind)){
@@ -818,7 +832,7 @@
       if(!['user','assistant'].includes(role)||excludedPart(m.content)||['analysis','justify','confidence','commentary'].includes(channel)||recipient&&recipient!=='all'||['thoughts','reasoning_recap','code','execution_output'].includes(type))continue;
       if(!normalized.has(id)){const observed=inspectPayload(m);if(observed.fragments.length&&observed.fragments.every(f=>f.disposition==='excluded'))continue;}
       visible++;lastRole=role;
-      if(!['text','multimodal_text'].includes(type)&&!(mediaKinds.has(type)&&c.messages.some(x=>x.id===id&&x.attachments?.length))||!normalized.has(id)||m.status&&m.status!=='finished_successfully')complete=false;
+      if(!transcript(m.content)&&!['text','multimodal_text'].includes(type)&&!(mediaKinds.has(type)&&c.messages.some(x=>x.id===id&&x.attachments?.length))||!normalized.has(id)||m.status&&m.status!=='finished_successfully')complete=false;
     }
     if(c.messages.some(m=>['user','assistant'].includes(m.role)&&F().hasSourceGap(m.sourceFragments))||!visible||lastRole!=='assistant'||raw.is_generating===true&&leaf===raw.current_node||c.transient===true)complete=false;
     const last=raw.mapping[leaf]?.message;

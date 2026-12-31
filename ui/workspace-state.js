@@ -130,7 +130,7 @@
    const currency=comparison?.currency||(r?.state==='missing'?'missing':'unknown');
    return {...p,currency,checks:comparison?.checks,indexed:saved,integrity:saved?'verified':null,integrityCheckedAt:r?.at||null,
     integritySource:saved?'vault-v3':null,captureContractRevision:saved?m.captureContract:null,
-    captureCoverage:saved?{conversation:!!m.captureContract}:null,captureComplete:null,
+    captureCoverage:saved?{...r.coverage,conversation:r.coverage?r.coverage.dialogue:!!m.captureContract}:null,captureComplete:null,
     note:[p.note,comparison?.note,r?.state==='trash'?'In local Trash':!r?'Vault status unknown':''].filter(Boolean).join(' · ')};
   }
   return Object.freeze({observe,project,verifyRevision,clear,invalidate,summary:()=>note});

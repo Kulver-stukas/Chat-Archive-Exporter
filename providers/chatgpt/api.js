@@ -448,10 +448,18 @@
     if(raw.is_deleted===true)return {id,state:'deleted',http_status:200};
     return {id,state:raw.is_archived===true?'archived':'active',http_status:200};
   }
+  function requireConversationTree(raw){
+    // A list page cannot certify branch topology, even if the final turn is present.
+    if(raw?.page_info?.has_previous_page||raw?.page_info?.has_next_page)
+      throw Object.assign(Error('Conversation response is paginated.'),{code:'CONVERSATION_PAGED'});
+    if(Array.isArray(raw?.messages)&&!raw.mapping)
+      throw Object.assign(Error('Conversation lacks verified branch topology.'),{code:'GRAPH_UNAVAILABLE'});
+  }
   async function getChat(item, expectedAccountId = '', options = {}) {
     const s = await status();
     if (expectedAccountId && expectedAccountId !== s.accountId) throw new Error('Workspace changed; export stopped.');
     const raw = await getJSON(`/backend-api/conversation/${encodeURIComponent(item.id)}`, 0, {...options, expectedAccountId,freshObservation:true});
+    requireConversationTree(raw);
     if(options.currentView&&((raw?.conversation_id||raw?.id)!==item.id||!raw.current_node||!raw.mapping?.[raw.current_node]||
       raw.is_temporary===true||raw.is_temporary_chat===true||raw.temporary===true||
       raw.workspace_id&&raw.workspace_id!==expectedAccountId||raw.account_id&&raw.account_id!==expectedAccountId))
@@ -501,6 +509,7 @@
     check(await status(true));
     if(purpose!=='graph'){const result=await getChat(item,expectedAccountId,{currentView:purpose==='current',observationPurpose:purpose,verifyFreshScope:true});check(await status(true));return result;}
     const raw=await getJSON('/backend-api/conversation/'+encodeURIComponent(item.id),0,{expectedAccountId,verifyFreshScope:true});
+    requireConversationTree(raw);
     const result=ChatArchiveChatGPTNormalize.observeConversation(raw,item.id,expectedAccountId,{scope,hints:{id:item.id,origin:location.origin}});
     globalThis.ChatArchiveProviderContracts.assertFreshRevision(result.metadata,item.updated);
     check(await status(true));return result;

@@ -604,3 +604,11 @@ m3-rebuild.test.js passed on both synthetic scopes using the v3 backend. Interru
 M4 ChatGPT on c12900d. After changing source the same destination passed. A physical overlap with a remembered handle is plausible but unconfirmed. The supplied destination contained eight valid first-generation records (one catalog and seven conversations), no original or configuration, no ninth payload. Repeated INCOMPLETE_GRAPH before staging. Source records, API detail and browser descriptor database were unavailable. No claim of source corruption or provider deletion. No private artifacts committed.
 
 Reviewed S7 L3, prior R5, graph discussion 29, #72 #56 #71 #79 and D31. Tests exercise reader success with subsequent admission failure, both nesting directions, unverified identity, partial and unknown dialogue, retry and receipt recovery. Installed OPFS case uses a synthetic provider. Field qualification pending.
+
+## AD88-M3S · D33 · 31 December 2026
+
+#72 #56 #71. M3R field sample, source selectors S7 L3 and D31–32. 73 graphs, 11 links, 3712306 unique bytes, one catalog and one configuration. Historical positions 19 partial, two legacy-only and ten unknown. The original mixed-root rejection remains unattributed. Test remembered nested folders separately.
+
+Two equal ChatGPT web responses contained one page of 11 messages with an earlier page indicated. A local reconstruction of that segment reproduced ten unresolved turns before the fix. M3S retained five audio references and dialogue coverage on the segment. No full live graph or original audio claim. The extension continues using its tree endpoint. Flat pages are rejected rather than joined into a fictitious tree. No private fixture included.
+
+QA-0077 pending. Local Node suites cover synthetic voice, migration, incomplete manual JSON, controls and projection. Installed Chrome and live provider acceptance remain open.

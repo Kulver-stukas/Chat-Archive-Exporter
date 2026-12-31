@@ -86,3 +86,7 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [ ] Steps 4–5 · Readable Vault #77, then full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
 - [ ] Keep legacy recovery #56 #72 optional. Retain the evidence for non-recoverable data. Keep Gemini/Grok #59 isolated. Preserve open provider research #40 #55 #64–70, including writable Canvas, shared projects, generated outputs and model metadata. No automatic expansion of permissions or claims.
 - [ ] Preserve older research and backlog entries in the [version index](docs/development/cae-transition/HISTORY.md). An old unchecked box needs current evidence and an owner before reactivation.
+
+## AD88-M3S · 31 December 2026 · #72 #56 #71
+
+D33 follows c53bf0d. Run QA-0077 on a copy of the M3R result, one voice chat and isolated M4 checks. Verify Claude and the mixed-root control. Qualify full provider pagination only with complete topology evidence. Binary voice retrieval remains unverified. Keep QA-0076 deferred and retain v2. Readable Vault follows migration qualification.

@@ -21,6 +21,9 @@ function controls(){
 }
 const errors={
  PICK_CANCELLED:'Folder selection cancelled. No transfer started.',
+ CONVERSATION_PAGED:'Only part of the conversation was returned. No complete graph available.',
+ GRAPH_UNAVAILABLE:'Conversation has no verified branch tree.',
+ READABLE_EVIDENCE:'Folder safety check failed. Inspect remembered Vault and output folders for overlap. Keep the source intact.',
  ROOT_OVERLAP:'Source and destination must be separate folders. Neither may contain the other.',
  SOURCE_BOUND:'The v2 source overlaps a remembered Vault, output or job folder. Use a separate local copy of v2.',
  TARGET_BOUND:'The destination overlaps a remembered Vault, output or job folder. Choose a separate destination.',
@@ -166,7 +169,19 @@ $('start').onclick=()=>task('Requesting access…',async()=>{
  }
  if(r.retry.length)reset();else clearTarget();
  show('result',true);
- $('retry').textContent=r.retry.map(x=>x.reason+' · '+x.title+' · '+x.id.slice(-8)).join('\n');
+ $('retry').textContent=r.retry.map(x=>x.reason+' · '+(x.detail||'Review dialogue')+' · '+x.title+' · '+x.id.slice(-8)).join('\n');
+ for(const [i,x] of r.retry.entries()){
+  if(!x.partialText)continue;
+  const link=document.createElement('button');
+  link.textContent='Download partial text #'+(i+1)+' · private JSON, outside Vault';
+  link.onclick=()=>{
+   const url=URL.createObjectURL(new Blob([x.partialText],{type:'application/json'}));
+   try{
+    const a=document.createElement('a');a.download='CAE-incomplete-'+(i+1)+'.json';a.href=url;a.click();
+   }finally{setTimeout(()=>URL.revokeObjectURL(url),30000)}
+  };
+  $('retry').append(document.createElement('br'),link);
+ }
  $('totals').textContent=r.records+' operations verified · '+r.graphs+' complete and '+r.partialGraphs+' partial or uncertain graphs · '+r.links+' original links · '+r.uniqueBytes+' unique bytes. Legacy positions · '+JSON.stringify(r.counts);
  $('details').textContent=r.positions.map(x=>x.status+' · '+x.path).join('\n');
  status(r.retry.length?'Partial · '+r.retry.length+' chats deferred, no records written for them. Compare again to retry.':'Selected records verified. Historical coverage remains partial. Keep the v2 folder.');
