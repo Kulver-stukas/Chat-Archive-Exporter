@@ -15,3 +15,7 @@ Model a projection target as an independently identified binding with source sco
 
 ## Delivery and acceptance
 Before full UI redesign define the contract and implement single-target dynamic projection, modes/category policy and incremental reconciliation before 0.2.3 RC; individual exclusions during UI redesign. Coordinate with AF-88/QA-0079 without claiming existing QA results. Test offline snapshot, matching-tab configuration, detached local updates, no extra provider calls, backfill, unchanged repeat, pause/resume, category/project exclusions and attachment dependencies, source Trash, format change, interruption, wrong-root refusal and unexpected edits. Verify future target identity isolation at contract level only. Existing release gates remain.
+
+## Existing target reconnection
+
+Apply [existing Vault reconnection and reconciliation](existing-vault-reconciliation.md) before resuming a previously managed target. Validate source identity, manifest and checkpoint; protect edits and untracked files. This is a mandatory RC gate.
