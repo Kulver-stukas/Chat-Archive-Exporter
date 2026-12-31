@@ -19,3 +19,11 @@ See [independent projection policy](readable-projection-policy.md) for dynamic s
 ## QA-0078 supplemental field evidence
 
 [Source-to-projection file fidelity](qa0078-readable-file-fidelity.md): 11/11 byte-identical originals, 98/98 receipt payload checks, 3/11 incorrect physical extensions despite correct source MIME/name. AF-88 / QA-0079 follow-up; do not equate HTML download with filesystem usability.
+
+## AF-88 implementation and reconnection audit · D35
+
+Affected RD-01, RD-02, ACC-01, TR-01. Reviewed #77 policy and fidelity comments, #85 diagnostic, policy and reconciliation specifications through d7e1fe9. Test via QA-0079. Capture policy unchanged. Profile-local IDB holds one destination per workspace with target UUID, directory handles, source root, policy hash, pending digests, original mapping and managed paths. Default explicit Full includes configuration. Selective accepts exact project IDs and @unassigned. Unknown standalone origins require both binary classes. Both navigation indexes remain. Library membership is separate from direct placements. Individual exceptions deferred to UX.
+
+Working reconnect in lib/vault-access.js and ui/workspace-controller.js compares saved handle, permission and root ID. It does not implement a portable offline review of all previous capture rules, divergent replicas, historical gaps and provider deletion evidence. Readable enable in lib/readable-mirror.js checks active identity, root, separation, profile checkpoint and tracked file hashes. An unknown nonempty destination is refused. A disabled target can be reused within its profile. Choosing another destination replaces the disabled binding. No cross-profile adoption or signed portable manifest. An unchanged generation may skip checks for up to one hour. Update now forces review. Journal recovery is per file, not an atomic tree transaction. Use an exclusive local folder. Retired bytes remain private and trigger REVIEW_RESIDUAL. An interrupted empty file may require fresh output.
+
+Before RC require the full existing-vault-reconciliation.md flow including paused discovery, dry-run plan, explicit approval, stale replica tests, policy review, portable ownership validation and recovery. Native grant persistence, lifecycle, direct attachments, Edge and scaling remain unqualified. Snapshot repeats never sanitize earlier output.

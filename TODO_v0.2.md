@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-31 December 2026 · AE-88 · Readable Vault · QA-0076 deferred · #71
+31 December 2026 · AF-88 · Readable Vault · QA-0076 deferred · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -83,7 +83,7 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 
 - [x] Step 3 · [AD-88 M1–M3](docs/development/cae-transition/ad88-m3.md). Accepted under D34, QA-0077 9/9.
 - [ ] M4 · Extend Claude, Edge, Drive, competing writes, upgrade and detached reader checks. Keep #57 research optional.
-- [ ] Step 4 · Qualify AE-88 with QA-0078 #77, then full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
+- [ ] Step 4 · Qualify AF-88 with QA-0079 #77, then full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
 - [ ] Keep legacy recovery #56 #72 optional. Retain the evidence for non-recoverable data. Keep Gemini/Grok #59 isolated. Preserve open provider research #40 #55 #64–70, including writable Canvas, shared projects, generated outputs and model metadata. No automatic expansion of permissions or claims.
 - [ ] Preserve older research and backlog entries in the [version index](docs/development/cae-transition/HISTORY.md). An old unchecked box needs current evidence and an owner before reactivation.
 
@@ -96,6 +96,10 @@ D33 follows c53bf0d. Run QA-0077 on a copy of the M3R result, one voice chat and
 QA-0077 9/9. AD-88 M1–M3 accepted. #72 M4 outstanding before release — Edge, profile upgrade, parallel writers, two Drive replicas, extended Claude and detached reader. Retain v2. Track binary voice, pagination and deferred QA-0076 separately.
 
 #77 AE-88 combines R1 existing collection audit, R2 local verification and indexes, R3 Markdown and offline HTML, R4 attachments, catalog and optional configuration, R5 repeat, interruption and edit safety. R6 QA-0078 on both providers precedes full UI redesign. Preserve #83 direct export.
+
+## D35 · AF88-R1 · 31 December 2026
+
+AE-88 closes as [static snapshot](docs/development/cae-transition/audit-ae88.md). AF1–AF7 implement a combined candidate. AF1 graph transition, AF2 independent Snapshot and provider-gated mirror, AF3 stable manifest, AF4 periodic local reconciliation, AF5 visibility, conflict detection and retirement, AF6 saved catalog and configuration, AF7 status and retries. Test [QA-0079](docs/development/cae-transition/QA-0079.md) before UX redesign. Open items include native worker lifecycle, concurrent roots, scaling, interrupted writes, WORKSPACE_CHANGED, attachment coverage and Edge. Projection policy implemented for categories and project IDs. Individual exceptions deferred to UX. See reconnection audit in ae88-readable.md. M4 and QA-0076 remain open.
 
 ## Readable projection policy · approved 31 December 2026 · #77
 

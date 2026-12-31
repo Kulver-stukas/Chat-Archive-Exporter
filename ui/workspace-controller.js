@@ -572,6 +572,53 @@
    message.className='hint';message.style.overflowWrap='anywhere';message.setAttribute('role','status');
    messages.set(section,message);
    workspace.mount(section,area,buttons,choices);
+   if(section==='vaultSettings'&&root.chrome?.runtime?.sendMessage){
+    const box=document.createElement('fieldset'),legend=document.createElement('legend'),status=document.createElement('p');
+    legend.textContent='Readable Vault · local mirror';box.append(legend);
+    const option=text=>{const label=document.createElement('label'),input=document.createElement('input');
+     input.type='checkbox';label.append(input,' '+text);box.append(label);return input};
+    function select(items){
+     const el=document.createElement('select');
+     for(const [value,text] of items){const opt=document.createElement('option');opt.value=value;opt.textContent=text;el.append(opt)}
+     box.append(el);return el;
+    }
+    const mode=select([['full','Full mirror · includes private configuration'],['selective','Selective mirror']]);
+    const format=select([['both','HTML + Markdown'],['md','Markdown pages'],['html','HTML pages']]);
+    const projects=document.createElement('input');projects.placeholder='Project IDs, @unassigned (blank = all)';box.append(projects);
+    const flags={chats:option('Conversations'),uploads:option('Uploads'),generated:option('Generated files'),library:option('Standalone Library'),sources:option('Project sources'),instructions:option('Project instructions'),config:option('Global configuration')};
+    mode.onchange=()=>{for(const input of [projects,...Object.values(flags)])input.disabled=mode.value==='full'};
+    mode.onchange();
+    const note=document.createElement('p');
+    note.textContent='Check Status before changing a mirror. Enable applies the displayed options to the selected folder. Use a dedicated empty folder for a new mirror. Updates every two minutes while Chrome runs. Removed copies stay in .retired. Local edits stop updates.';
+    box.append(note);
+    for(const [action,text] of [['enable','Enable mirror…'],['status','Status'],['refresh','Update now'],['disable','Disable']]){
+     const b=document.createElement('button');b.type='button';b.className='small';b.textContent=text;
+     b.onclick=async()=>{
+      const c=context(),pin=binding;
+      if(!c?.verified||!same(pin?.context,c)){status.textContent='Connect the workspace and Working Vault first.';return}
+      let handle;box.disabled=true;
+      try{
+       if(action==='enable'){
+        if(mode.value==='full'&&!root.confirm('Project all saved chats, available files, project instructions and private configuration into this local folder?'))return;
+        const out=await root.showDirectoryPicker({mode:'readwrite',id:'cae-mirror'});
+        if(!same(c,context())||pin!==binding)throw Error('Workspace changed.');
+        handle=crypto.randomUUID();await store.bind(handle,out);
+       }
+       status.textContent='Checking…';
+       const result=await root.chrome.runtime.sendMessage({type:'CAE_MIRROR',options:{provider,account:c.accountId,tabId:c.tabId,rootId:pin.rootId,action,handle,mode:mode.value,format:format.value,projects:projects.value,...Object.fromEntries(Object.entries(flags).map(([k,v])=>[k,v.checked]))}});
+       if(same(c,context())&&result.policy){
+        mode.value=result.policy.mode;format.value=result.policy.format;projects.value=result.policy.projects.join(', ');
+        for(const [k,v] of Object.entries(flags))v.checked=result.policy[k];
+        mode.onchange();
+       }
+       status.textContent=same(c,context())?result.state+(result.last?' · last success '+new Date(result.last).toLocaleString()+' · '+result.written+' written':''):'Workspace changed.';
+      }catch{status.textContent='Cancelled or unavailable. Check mirror status.'}
+      finally{box.disabled=false;if(handle)await store.clearPayload(handle)}
+     };
+     box.append(b);
+    }
+    status.setAttribute('role','status');box.append(status);area.append(box);
+   }
    if(section==='toolsConnection'&&document.body.dataset.vaultGeneration==='3'){
     const review=document.createElement('button'),summary=document.createElement('p');
     summary.dataset.held='true';

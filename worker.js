@@ -6,7 +6,7 @@ importScripts('lib/export-selection.js','lib/export-preferences.js','lib/csd-mar
 importScripts('lib/readable-vault.js','lib/vault-v3-fsa.js','lib/readable-vault-fsa.js','lib/vault-v3-runtime.js','lib/working-vault.js');
 importScripts('contracts/background.js','lib/background-host.js','lib/background-monitor.js','lib/background-activity.js','providers/chatgpt/background-profile.js','providers/claude/background-profile.js','lib/background-services.js');
 importScripts('providers/chatgpt/activity-profile.js','providers/claude/activity-profile.js','lib/activity-hub.js','lib/network-activity.js','lib/working-catalog.js','lib/working-host.js','lib/capability-runtime.js','contracts/ui-strings.js','contracts/status.js','lib/common-activity.js');
-importScripts('ui/navigation.js');
+importScripts('ui/navigation.js','lib/readable-mirror.js');
 const background=globalThis.CAEBackgroundHostFactory.create({registry:globalThis.ChatArchiveProviders,ports:globalThis.CAEBackgroundServices.createPorts({unified:true}),
  getTab:id=>chrome.tabs.get(id)});
 globalThis.CAEBackgroundHost=background;
@@ -47,6 +47,10 @@ const workingCommands=()=>workingService??=globalThis.CAEWorkingVault.createCont
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const context=caeMessageContext(sender);
   if(!context||message?.target)return false;
+  if(message?.type==='CAE_MIRROR'&&context==='ui'){
+    globalThis.CAEReadableMirror.command(message.options).then(sendResponse,e=>sendResponse({state:e.code||'MIRROR_ERROR'}));
+    return true;
+  }
   if(message?.type==='CAE_WORKING_BATCH_STATUS'){
     if(context!=='ui')return false;
     workingCommands().status(message).then(progress=>sendResponse({progress}),()=>sendResponse({progress:{state:'unavailable'}}));
@@ -134,6 +138,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   operation().then(result=>sendResponse({ok:true,result}),e=>sendResponse({ok:false,error:String(e?.message||e),code:e?.code==='VAULT_BUSY'?'VAULT_BUSY':undefined}));return true;
 });
 chrome.alarms.onAlarm.addListener(a=>{
+ if(a.name==='cae.readable.af88'){globalThis.CAEReadableMirror.sweep().catch(console.warn);return;}
  archiveJobs.alarm(a.name).catch(console.warn);
 });
 chrome.downloads.onChanged.addListener(d=>archiveJobs.downloadChanged(d).catch(console.warn));
@@ -170,6 +175,7 @@ chrome.windows.onFocusChanged.addListener(async id=>{
 // Alarm admission is fixed when the host is constructed, before this promise.
 let boot;
 function startBackground(){
+  globalThis.CAEReadableMirror?.schedule().catch(console.warn);
   if(!boot)boot=archiveJobs.startup().then(results=>{
     for(const r of results)if(r.status==='rejected')console.warn('Archive startup incomplete',r.reason?.code||'UNAVAILABLE');
   }).finally(()=>{boot=null;});

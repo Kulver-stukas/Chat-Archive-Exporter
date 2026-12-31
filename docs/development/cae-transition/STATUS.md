@@ -1,12 +1,12 @@
 # CAE · Development status
 
-**31 December 2026 · AE-88 · Readable Vault R1–R5** · #71 #72 #81
+**31 December 2026 · AF-88 · Readable mirror** · #71 #72 #81
 
 [Architecture and regression register](REGISTRY.csv) · [Change procedure](../../../AGENTS.md) · [Backlog](../../../TODO_v0.2.md) · [Roadmap](../0.2.2-architecture-completion-roadmap.md) · [Decisions](DECISIONS.md) · [Version history](HISTORY.md)
 
 Development branch `dev/v0.2.2-rev9-capability-contract`. Frozen .88 at 79b98a6. See [history](HISTORY.md) for A, B and earlier C.1 builds.
 
-**Current decision.** [D29](DECISIONS.md#d29) accepts [C/D](audit-ac88.md) within scope. [QA-0075](EVIDENCE.md#qa0075) confirms autonomous publication, not alarm attribution. [D30](DECISIONS.md#d30) defers QA-0076. [D31](ad88-m3.md) combines M1–M3. [D34](audit-ad88.md) accepts M1–M3. M4 pending. [AE-88](ae88-readable.md) awaits [QA-0078](QA-0078.md).
+**Current decision.** [D29](DECISIONS.md#d29) accepts [C/D](audit-ac88.md) within scope. [QA-0075](EVIDENCE.md#qa0075) confirms autonomous publication, not alarm attribution. [D30](DECISIONS.md#d30) defers QA-0076. [D31](ad88-m3.md) combines M1–M3. [D34](audit-ad88.md) accepts M1–M3. M4 pending. [AE-88](ae88-readable.md) accepted for snapshots under D35.
 
 ### Earlier milestones
 
@@ -95,3 +95,7 @@ D33 follows c53bf0d. Run QA-0077 on a copy of the M3R result, one voice chat and
 QA-0077 9/9. AD-88 M1–M3 accepted. #72 M4 outstanding before release — Edge, profile upgrade, parallel writers, two Drive replicas, extended Claude and detached reader. Retain v2. Track binary voice, pagination and deferred QA-0076 separately.
 
 #77 AE-88 combines R1 existing collection audit, R2 local verification and indexes, R3 Markdown and offline HTML, R4 attachments, catalog and optional configuration, R5 repeat, interruption and edit safety. R6 QA-0078 on both providers precedes full UI redesign. Preserve #83 direct export.
+
+## D35 · AF88-R1 · 31 December 2026
+
+AE-88 closes as [static snapshot](audit-ae88.md). AF1–AF7 implement a combined candidate. AF1 graph transition, AF2 independent Snapshot and provider-gated mirror, AF3 stable manifest, AF4 periodic local reconciliation, AF5 visibility, conflict detection and retirement, AF6 saved catalog and configuration, AF7 status and retries. Test [QA-0079](QA-0079.md) before UX redesign. Open items include native worker lifecycle, concurrent roots, scaling, interrupted writes, WORKSPACE_CHANGED, attachment coverage and Edge. Projection policy implemented for categories and project IDs. Individual exceptions deferred to UX. See reconnection audit in ae88-readable.md. M4 and QA-0076 remain open.

@@ -330,3 +330,7 @@ Move the former import controller and wizard to tests/history. Use the already d
 ## D34 · AD88-close / AE88-R1–R5 · 31 December 2026
 
 #71 #72 #77. Accept M1–M3 development under QA-0077. Preserve D32 and D33. Keep M4 open. Use B1 C6 and D06 for offline read-only projection. Preserve collection mode. Opt in to configuration and originals. Verify current members, respect Trash, publish index last and retain prior files.
+
+## D35 · AF88-R1 · 31 December 2026
+
+#43 #77 #72. Keep Snapshot independent of open tabs. Enable persistent projection only for a verified active provider workspace, pinned Working root and dedicated separate output. Subsequent reads are local. Separate projection categories from capture rules. Individual exceptions deferred to UX. One-way projection only. Preserve D34. For immutable first-generation graphs, allow a strictly newer, complete, provider-confirmed archive path with verified archive and project metadata. Require initial publication proof. Keep prior graph in its original generation, never claim a refreshed graph. Reject equal-time replacement, loss of mandatory coverage and local revision conflicts. No retention or deletion authority over Working records.

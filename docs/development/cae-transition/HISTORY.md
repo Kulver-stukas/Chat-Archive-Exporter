@@ -106,3 +106,7 @@ M3R field follow-up. 86/87 operations verified. One deferred voice conversation.
 ## D34 · AD88-close / AE88-R1–R5 · 31 December 2026
 
 M3S 0f2ec84 accepted for development. AE opens RD-01 offline generation. No release verdict.
+
+## D35 · AF88-R1 · 31 December 2026
+
+AE-88 4c39b89 accepted as Snapshot only. AF1–AF7 combined candidate, RD-01 and RD-02. See audit-ae88 and QA-0079.

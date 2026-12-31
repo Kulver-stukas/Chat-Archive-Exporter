@@ -1,0 +1,61 @@
+'use strict';
+const {assert,A,C,F,access,runtime,fixtures,newDir,list,writer}=require('./fsa-v3-fixture');
+require('../lib/working-vault');
+const rows=new Map(),alarms=new Set();
+let verified=true,binding,output;
+global.ChatArchiveManualStore={directory:async k=>k==='picker'?output:rows.get(k),
+ workingFolders:async()=>binding,mirrors:async()=>[...rows.values()],saveMirror:async r=>rows.set(r.key,r)};
+global.ChatArchiveJobTransport={forProvider:()=>({verifyTab:async()=>{if(!verified)throw Error('signed out');return {rpc:{close(){}}}}})};
+global.chrome={...global.chrome,tabs:{get:async()=>({active:true})},alarms:{get:async k=>alarms.has(k),create:async k=>alarms.add(k),clear:async k=>alarms.delete(k)}};
+require('../lib/readable-mirror');
+const M=CAEReadableMirror;
+const name=(n,v)=>CAEWorkingVault.originalName(n,'text/plain',F.encode(v),'a'.repeat(64));
+assert(name('test (1)~.csv','a,b').endsWith('.csv'));
+assert(name('test (1)~.csv','a,b').startsWith('test (1)~-'));
+assert(name('CON.md','sample').endsWith('.md'));
+assert(!name('../bad.md','sample').includes('/'));
+assert(name('bad.svg','<svg>').endsWith('.svg.bin'));
+assert(name('bad.md','<script>').endsWith('.bin'));
+(async()=>{
+ for(const provider of ['chatgpt','claude']){
+  const record=append=>fixtures.captureArchive(provider,{browserScope:true,append,updatedAt:append?'2026-12-12T12:00:01Z':undefined});
+  const id=record(false).artifact.identity,dir=newDir(),ac=access(provider,dir);
+  global.CAEProviderJobProfiles={[provider]:{writer:()=>writer(provider)}};
+  await F.initialize(ac,id);const port=await runtime().bind(id,ac),first=await port.publish(record(false));
+  output=newDir();binding={dir,rootId:(await F.opened(id,ac)).rootId};
+  const act=(action,opts={})=>M.command({action,provider,account:id.workspaceId,tabId:1,rootId:binding.rootId,handle:'picker',config:true,library:true,...opts});
+  verified=false;await assert.rejects(act('enable'),/signed out/);
+  verified=true;assert.equal((await act('enable')).state,'current');assert(alarms.has(M.alarm));
+  verified=false;
+  const names=await list(output),path=names.find(p=>p.startsWith('Chats/')&&p.endsWith('.md')),md=output.children.get('Chats').children.get(path.split('/')[1]);
+  const old=md.data;
+  const second=await port.publish(record(true),{expectedRevision:first.revision});
+  assert.equal(second.status,'saved');await M.sweep();
+  assert.notDeepEqual(md.data,old);assert.deepEqual(await list(output),names);
+  await M.sweep();assert.equal((await act('status')).written,0);
+  const trash=async(items,previous=null)=>{
+   const kind='cae.local.trash',identity={...id,kind,artifactId:'workspace-trash'};
+   return port.publish(C.encode(A.make({identity,coverage:Object.fromEntries(A.dimensions.map(k=>[k,null])),content:{type:kind,version:1,data:{items}},metadata:{source:'local',previous}})),{expectedRevision:previous});
+  };
+  const moved=await trash([{key:A.digest(['chat',id]),kind:'chat',artifactId:id.artifactId,revision:second.revision,name:'Test'}]);
+  await M.sweep();assert(!(await list(output)).includes(path));assert(output.children.has('.retired'));
+  await trash([],moved.revision);await M.sweep();assert((await list(output)).includes(path));
+  verified=true;
+  const selective={mode:'selective',format:'md',chats:true,projects:'@unassigned'};
+  await act('enable',selective);
+  assert(!(await list(output)).some(x=>x.startsWith('Chats/')&&x.endsWith('.html')));
+  assert((await list(output)).includes(path));
+  await act('enable',{...selective,chats:false});
+  assert(!(await list(output)).includes(path));
+  assert.equal((await act('enable')).state,'REVIEW_RESIDUAL');
+  assert((await list(output)).includes(path));
+  const extra=await output.getFileHandle('notes.txt',{create:true});extra.data=F.encode('preserve');
+  assert.equal((await act('refresh')).state,'UNTRACKED_OUTPUT');assert.equal(F.decode(extra.data),'preserve');
+  await output.removeEntry('notes.txt');
+  const edited=output.children.get('Chats').children.get(path.split('/')[1]);
+  edited.data=F.encode('user text');
+  assert.equal((await act('refresh')).state,'LOCAL_EDIT');assert.equal(F.decode(edited.data),'user text');
+  await act('disable');assert(!alarms.size);
+  console.log('PASS mirror',provider,'tab gate, offline update, zero writes, Trash, Restore, edits, disable');
+ }
+})().catch(e=>{console.error(e);process.exitCode=1});

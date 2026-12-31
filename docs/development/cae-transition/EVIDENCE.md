@@ -622,3 +622,9 @@ QA-0077 pending. Local Node suites cover synthetic voice, migration, incomplete 
 280 Node suites passed during development, including the 5000-generation inventory. Focused reruns after project naming changes covered 31 suites, plus the build label and runtime baseline. The offline UI fixture covers both providers, disjoint roots, interruption before index publication, retry, unchanged repeat, and refusal of edited Markdown and main.html.
 
 An isolated replay of the earlier M3R copy through a simulated File System Access API produced 73 conversations, 11 original links (3712306 unique bytes), zero direct placements and one configuration. First pass wrote 161 files. Second pass skipped all 161. The offline output checker passed. No claim about the newer 74-chat copy or native browser grants. Both normal and migration-free distributions passed static verification. QA-0078 pending.
+
+## D35 · AF88-R1 · 31 December 2026
+
+[QA-0078](QA-0078-results.csv) and [audit](audit-ae88.md). B1 C6, D32–34, #43 #63 #72 #77. Initial generic rejection reproduced under typed archiving. Synthetic current, batch and monitor selection with both providers retained the verified graph, advanced to a newer path and skipped a repeat. Standalone mirror tests exercised setup denial, offline reconciliation, stable path, Trash, restore, edits and disable. Local M3R replay through the projection journal wrote 161 files then reused 161 (73 chats, 11 originals, 3712306 unique bytes, one configuration). No native alarm or browser grant claim. QA-0079 pending.
+
+AF-88 supplement #77 #85. M3R replay (not the 74-chat QA-0078 archive) yielded 1 CSV, 1 MD, 2 TXT, 2 PNG, 4 WebP, 1 deliberately inert SVG.bin. Local checker verified 11 links and digest suffixes. No direct placements in this sample. Added synthetic selection, format, untracked output and filename tests. Existing connection gaps recorded in ae88-readable.md. Browser qualification remains open.

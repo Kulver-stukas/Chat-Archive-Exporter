@@ -1,0 +1,44 @@
+{
+  "changes": {
+    "lib/manual-store.js": {
+      "ae88": "ffc8d7e67a8bf311f58c81e26cb15848d7b5e838c64d5141697f8e57738f6f9e",
+      "candidate": "a86cc71a2ece1bdf3e0ec0dfff2d3abc87ac23d07bfe4fd291deb68b820e68b6"
+    },
+    "lib/readable-mirror.js": {
+      "ae88": null,
+      "candidate": "3f886dd8bfacc2e7ea4ba59ae051d3d7c20d5a32f1ab93f966f03feafc465b51"
+    },
+    "lib/vault-v3-runtime.js": {
+      "ae88": "fff1f4490984b31c043612318979c05f422ad9c804645b8bebc750d358d548c8",
+      "candidate": "b1bb4034edb40509b313ef798808cd92edc9661748d1dc98794c77287b8aba70"
+    },
+    "lib/working-vault.js": {
+      "ae88": "1ed2d319aed52e84eaf8e4feeb814f3a3b4f81e08e632cbfb1891f2e4839f255",
+      "candidate": "a7cf736c4ea906dcda5c756f9107c3796c2a7ce4af9efcfe376bc8b1fba101cb"
+    },
+    "options.html": {
+      "ae88": "dce018032d0c925602119531888d67d5a8b4802f9765ce25bcc0a9842a6fb717",
+      "candidate": "7d1dae8daa0304f567aec98cc0648b6b053a886b6be234bff6491ab4d6fa2371"
+    },
+    "panel.html": {
+      "ae88": "b35f8e9016ca5157b86d5d32e764701c34fd8354836c964cadf64fef4c5b2031",
+      "candidate": "03b72e67b603075fc00a098bda094303d72f771149755a6685d7e533644957e0"
+    },
+    "popup.html": {
+      "ae88": "eebe62f97ec39fbc710b11ec41403eb7ee1eb917c7c9cf4f17c8a15472dae034",
+      "candidate": "80013bb6bef2ca9103ab3fa1428d8012665ab4b9d7a584a56dd43de82774ed0e"
+    },
+    "readable.html": {
+      "ae88": "094399b1303b70ecdb11033930f3a41c8a13aa3c111fdc0ed6bdbc144ddf0480",
+      "candidate": "9a9854c1e57a67bec621bb220c35cbe854933e8f7510a5a3648170b9e4d21b79"
+    },
+    "ui/workspace-controller.js": {
+      "ae88": "af32c1ae63eb631c14c6a168923daf64f8e381ef7126dd652b55c10c1c05ae97",
+      "candidate": "c85b29d769ffa0478d5275b3f32ae47f0edc555049be0ba3e10b02cc7958d3f5"
+    },
+    "worker.js": {
+      "ae88": "bab16540217ddfd6345ccc8ab4db6365ee886a8e51f501d9f5a48c83e1ba93c2",
+      "candidate": "ad2dc4636dbf01cb08605765fd77a5fe4607886378ab5194fde99297fe25a33b"
+    }
+  }
+}
