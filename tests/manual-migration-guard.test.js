@@ -104,5 +104,5 @@ const run=async function runMigrationGuardRegression(source,baseline=null){
   ok(!f.guard&&!f.locked,'foreign-claim failure releases local fixture guard');
   return {assertions};
 };
-const source=fs.readFileSync(path.join(__dirname,'../lib/manual-jobs.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'./history/manual-jobs.js'),'utf8');
 run(source).then(r=>console.log('PASS: manual migration guard',JSON.stringify(r))).catch(e=>{console.error(e);process.exitCode=1;});

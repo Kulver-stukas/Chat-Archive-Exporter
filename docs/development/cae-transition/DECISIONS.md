@@ -308,3 +308,9 @@ Start independent Beta assessment now. Keep C.4 open for a witnessed G-01 mismat
 ## D29 · 31 December 2026 · AD88-PREP · AC acceptance and distribution cleanup
 
 #9 #43 #47 #71 #72 #79 #81. Accept C/D within [audited scope](audit-ac88.md). Keep G/C-05 BLOCKED for trigger attribution only. [QA-0076](QA-0076.md) qualifies independent Beta readiness on unmodified AC-88. AD preparation runs in parallel. Remove legacy migration admission, planning and navigation from distribution. Preserve inactive records and working queue guards. Historical source fixtures remain isolated under D19–21. No new migration reader, installation change or writer. M1 follows review of coverage and required fixes. Readable and full UI follow migration.
+
+## D30 · AD88-M1 · 31 December 2026
+
+#71 #72 #56 #57 #79. Owner deferred QA-0076 for budget. Keep AC and its protocol available, no Beta verdict. Supersede the D29 sequencing prerequisite. Proceed with isolated local v2 inventory and prepare migration ahead of Readable Vault. Batch changes until a real environment is needed for a decision.
+
+Move the former import controller and wizard to tests/history. Use the already distributed AD working queue as source. Do not delete retained records or resume old tasks. The existing retirement exclusion for the former UI path remains. Settings opens a separate local page. Explicit read selection of a v2 root permits scanning registered ChatGPT and Claude workspaces in it. No service registration, provider session, target, persistent state, write or reusable authorization in M1. See [M1](ad88-m1.md).

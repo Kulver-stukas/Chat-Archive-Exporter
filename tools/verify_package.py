@@ -186,6 +186,14 @@ def smoke(archive, prefix, manifest):
                 page.wait_for_function('expected => document.querySelector(".version")?.textContent === expected', arg=expected, timeout=15000)
                 assert not errors, errors
                 print(f'PASS {archive.name}: actual MV3 service worker and panel version', flush=True)
+                if 'inventory-v2.html' in {f.name for f in extension.iterdir()}:
+                    inventory = context.new_page()
+                    inventory.on('pageerror', lambda err: errors.append(str(err)))
+                    inventory.goto(worker.url.rsplit('/', 1)[0] + '/inventory-v2.html')
+                    assert inventory.evaluate((ROOT / 'tests/m1-browser.js').read_text(encoding='utf-8') + '()')
+                    assert not errors, errors
+                    inventory.close()
+                    print('PASS M1 installed page, read-only picker contract, OPFS local edit, unchanged files and cancellation', flush=True)
                 pages_probe = (ROOT / 'tests/c4-pages-browser.js').read_text(encoding='utf-8')
                 # Load the actual action document, not the compatibility popup.js.
                 for surface in (manifest['action']['default_popup'], manifest['options_ui']['page'], manifest['side_panel']['default_path']):

@@ -588,3 +588,7 @@ Three redacted inputs revalidated. 13 events, 3 PASS, 2 BLOCKED, no FAIL. Every 
 * G-05 E08–09 and Chrome Claude C-05 E11–12 BLOCKED. Both observed idle and restart without debugger, UI closed, T3 on disk, no U. Generations 2 → 3 and 1 → 2. The passive target list cannot distinguish alarms from provider-tab activity. Retain that gap separately.
 * G-00 E10 and C-00 E13 PASS. No subscriptions, alarms, queued, parked or retained jobs. Widget off.
 * No independent coverage matrix in these reports. [QA-0076](QA-0076.md) pending on AC. [Audit](audit-ac88.md). AD88-PREP packaged guard and historical manual migration tests passed locally. See #71 for CI disposition. No AD field run.
+
+## AD88-M1 · 31 December 2026 · parent 8e3c2aa
+
+#71 #72 #79. Reviewed S7 L3, D19–21, old registration and index producer, R5 discrepancy and QA-0075 limits. M1 test generated a v2 tree with the historical writer. One chat and four metadata records verified. A second synthetic Claude workspace exercised same-name files, equal-size edits, other length, local restore, Trash, missing file and index, and unindexed file. Scope violation, changed control, cancellation, lost permission and wrong root rejected. In-memory snapshots unchanged. Direct historical guards and working queue tests passed. Installed smoke uses disposable Chromium OPFS with a substituted picker. See CI and local kit for results. No live customer folder, Drive placeholder or profile upgrade evidence. QA-0076 deferred, not passed.

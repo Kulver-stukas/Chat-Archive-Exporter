@@ -38,7 +38,7 @@ def distribution(root, files):
 
 # Source retains historical regression paths for direct Node fixtures.
 # Only these reviewed files may contain conditional sections.
-SECTIONS = {'lib/archive-storage-port.js': 2, 'ui/page-views.js': 2, 'offscreen.js': 2, 'lib/manual-jobs.js': 33, 'lib/working-vault.js': 5}
+SECTIONS = {'lib/archive-storage-port.js': 2, 'ui/page-views.js': 2, 'offscreen.js': 2, 'lib/working-vault.js': 5}
 
 SECTIONS.update({'panel.js': 71, 'ui/provider-shell.js': 29, 'panel.html': 19, 'options.html': 17, 'popup.html': 11, 'ui/worker-ui.js': 8})
 

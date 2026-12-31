@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vault v2 inventory · Chat Archive Exporter</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui;--teal:light-dark(#00685e,#74dfca);--line:light-dark(#ccd9d8,#425756)}
+body{max-width:52rem;margin:5vh auto;padding:0 1.25rem 4rem}
+header,section{border-bottom:1px solid var(--line);padding:1rem 0}
+small,h2{color:var(--teal)}h1{font-size:1.9rem;margin:.35rem 0}h2{font-size:1.2rem}
+button{border:1px solid var(--teal);color:var(--teal);font:inherit;padding:.5rem 1rem;border-radius:.5rem;background:none;margin:.25rem .4rem .25rem 0;cursor:pointer}
+#pick{background:#00685e;color:white}button:disabled{opacity:.5;cursor:default}
+progress{width:100%;accent-color:var(--teal)}#status{font-weight:600}td,th{border-bottom:1px solid var(--line);padding:.4rem;text-align:left}td{text-align:right}table{border-collapse:collapse;width:100%}summary{cursor:pointer;margin-top:1rem}section{overflow-wrap:anywhere}
+</style></head><body>
+<header><small>CHAT ARCHIVE EXPORTER　/　M1 · READ ONLY</small>
+<h1>Vault v2 inventory</h1>
+<p>Choose the top-level v2 folder containing .cae. This checks all registered ChatGPT and Claude workspaces, including file contents. Cloud placeholders may download. Use a local copy with no active writers.</p>
+<p>No provider requests, changes to your Vault, or v3 connection. Results stay in this tab. Closing it clears the report.</p>
+<button id="pick">Choose v2 folder</button><button id="cancel" disabled>Cancel</button><button id="clear" disabled>Clear report</button>
+</header>
+<p id="status" role="status">Ready to inspect a local folder.</p>
+<progress hidden></progress><main></main>
+<script src="lib/hash.js"></script><script src="lib/migrations/v2-reader.js"></script><script src="ui/inventory-v2.js"></script>
+</body></html>

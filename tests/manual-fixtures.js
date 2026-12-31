@@ -23,7 +23,7 @@ class Dir{
  async queryPermission(){return this.granted?'granted':'prompt';}
  async isSameEntry(x){return x===this;}
 }
-function createEnvironment({sessionRecovery=false,synthetic=false}={}){
+function createEnvironment({sessionRecovery=false,synthetic=false,working=false}={}){
  const fake=createFakeIndexedDB(),handles=new Map(),root=new Dir(),storage={},session={},calls=[],wireCalls=[],alarms=new Map(),downloads=[];
  let now=Date.parse('2026-11-12T02:00:00Z'),box,controller,err=null;
  const account='workspace-one',pid='g-p-11111111111111111111111111111111';
@@ -99,7 +99,7 @@ function createEnvironment({sessionRecovery=false,synthetic=false}={}){
      box.CAEProviderJobProfiles={fixture:{descriptor:d,matches:d.matchesUrl,verified:(s,a)=>C.verifiedScope(s,'fixture',a),wire:{status:'CAE_STATUS',observation:'CAE_OBSERVE_CONVERSATION'},exportResources:'none'}};
      box.ChatArchiveVault=undefined;box.ChatArchiveStorageProfile=undefined;box.CAEProviderStorageProfiles={};box.ChatArchiveJobProfile=undefined;
    }
-   vm.runInContext(fs.readFileSync(path.join(base,'lib/manual-jobs.js'),'utf8'),box);
+   vm.runInContext(fs.readFileSync(path.join(base,working?'lib/manual-jobs.js':'tests/history/manual-jobs.js'),'utf8'),box);
    controller=box.ChatArchiveManualJobs;env.box=box;env.C=controller;env.S=box.ChatArchiveManualStore;
    return controller;
  };

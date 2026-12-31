@@ -1,0 +1,36 @@
+{
+  "changes": {
+    "inventory-v2.html": {
+      "ad88": null,
+      "candidate": "5dc32a2116696b840b5083c38abfb21d713278261cc8ef94ab7bad812cc45ee9"
+    },
+    "lib/manual-jobs.js": {
+      "ad88": "4e9e1824f61a406af2f8fdb330ead2a81d673139f98d79599b8859686ae756f9",
+      "candidate": "3bed8fb07462cabc44f5a910b745788cc53ba1bea3e7ed936dbfce455e5491c0"
+    },
+    "lib/migrations/v2-reader.js": {
+      "ad88": null,
+      "candidate": "3ebdb45a8fff11a90ba88575498323e28247218eddaed1e7993a1443ce80f08f"
+    },
+    "options.html": {
+      "ad88": "2d8c014770abecd4b6cf5e5a7dcc37e466960a32d75961ec6277d553f9afaf2b",
+      "candidate": "8800d31df1957bbddd0af7d6d91e396e06bbb8e54fdd155df6f8ea24cf11906b"
+    },
+    "panel.html": {
+      "ad88": "e6c23c300f9483eef46165597ecb595d5542e4d6178561c9aa6dfa354176bc83",
+      "candidate": "0fb1d8795f52070fb9ece0d305f0f0fcb697fc3e223b39b48fab763bd39fda40"
+    },
+    "popup.html": {
+      "ad88": "bcb3638b55c88675f16fc3773ef0ecfadfd2785a1a183951722ddd068970233a",
+      "candidate": "c4e087ac57f9d5253c6298075b1a4cade447e88fd2819f3da272794bbb260ffa"
+    },
+    "ui/inventory-v2.js": {
+      "ad88": null,
+      "candidate": "93b22ed89fdb614111386e70c189361034fcf9e37250dbd45b42f411ca5e92d5"
+    },
+    "ui/migration-flow.js": {
+      "ad88": "a08e67b8312c498fca74399fa620b774a38f26b5b70776ef3e497d56a32ef19a",
+      "candidate": "d0c386b99953c6b9387c166a804c6bd0eff4bce3f9412b6aac961c469e9ce533"
+    }
+  }
+}

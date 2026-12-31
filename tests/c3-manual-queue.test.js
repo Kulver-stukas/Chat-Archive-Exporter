@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),{createEnvironment}=require('./manual-fixtures');
-const setup=()=>{const e=createEnvironment();e.C.selectWorkingQueues();return e;};
+const setup=()=>{const e=createEnvironment({working:true});e.C.selectWorkingQueues();return e;};
 const options=(e,key,ids)=>e.opts('manual-control-'+key,ids.map(id=>e.chat(id)),'download');
 const submit=(e,key,ids)=>e.C.submit(options(e,key,ids));
 const edit=async(e,id,values)=>e.S.put(Object.assign(await e.S.get(id),values));

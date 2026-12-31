@@ -198,7 +198,7 @@ async function physicalMismatch(throwOnRead){
   console.log('PASS dialogue storage: retained checkpoint, one fetch after',throwOnRead?'read exception':'digest mismatch');
 }
 (async()=>{
-  const source=name=>require('node:fs').readFileSync(require.resolve('../lib/'+name+'.js'),'utf8');
+  const source=name=>require('node:fs').readFileSync(require.resolve(name==='manual-jobs'?'./history/manual-jobs.js':'../lib/'+name+'.js'),'utf8');
   for(const controller of ['manual-jobs','workspace-snapshot']){
     assert.doesNotMatch(source(controller),/\.vaultV2\b|['"]vault\.v2['"]/);
     assert.match(source(controller),/CAEDialogueStorage\.item\(/);

@@ -86,3 +86,7 @@ AB 335131c [field results](EVIDENCE.md#qa0074). [D28](DECISIONS.md#d28) connects
 ## AC-88 → AD-88 preparation · 31 December 2026
 
 [AC at 200acfc](audit-ac88.md) closes C/D within scope. D29 separates field Beta assessment on AC from old import cleanup on AD. No conversion or automatic resume.
+
+## AD-88 · local M1 · 31 December 2026
+
+AD88-PREP 8e3c2aa → AD88-M1. [D30](DECISIONS.md#d30). One candidate, no further label increment. Fixture separation and local read-only inventory. No conversion.

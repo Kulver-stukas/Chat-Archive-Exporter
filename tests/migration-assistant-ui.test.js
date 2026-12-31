@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const base=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(base,p),'utf8');
-const MF=require('../ui/migration-flow.js');
+const MF=require('./history/migration-flow.js');
 const code=read('tests/fixtures/u88-migration-controller.txt');
 assert(!read('panel.js').includes('CAEMigrationFlow'));
 const exercise=async function exercise(MF,code,read){

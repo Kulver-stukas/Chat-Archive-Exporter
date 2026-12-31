@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-31 December 2026 · QA-0076 on AC-88 · AD-88 preparation · #71
+31 December 2026 · AD-88 · M1 · QA-0076 deferred · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -54,10 +54,11 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 - [x] Step 1 · [AB field review](docs/development/cae-transition/EVIDENCE.md#qa0074). AC-88 connects the missing verification action. Technical D retained.
 - [x] [QA-0075 and C/D audit](docs/development/cae-transition/audit-ac88.md) #9 #43 #71. G-01 and shutdown passed. Both autonomous writes observed.
 - [ ] #81 Keep G/C-05 BLOCKED for independent alarm attribution. Avoid a repeat without additional instrumentation.
-- [ ] [QA-0076](docs/development/cae-transition/QA-0076.md) on AC-88. Require original bytes on Claude and field-level settings evidence on both.
+- [ ] Deferred by owner · [QA-0076](docs/development/cae-transition/QA-0076.md) on AC-88. Require original bytes on Claude and field-level settings evidence on both.
 - [x] AD88-PREP #72 #79. Exclude former migration job construction and navigation from the packaged runtime. Preserve prior job isolation.
-- [ ] AD follow-up. Separate historical wizard and worker test fixtures before deleting their source dependencies. Recheck queues on a disposable old profile. No conversion.
-- [ ] Step 2 · [Beta v3](docs/development/cae-transition/beta-v3-review.md) #53 #54 #78 #79. Freeze representative samples separately for both providers. Verify manual and unattended capture, readback, majority of files and settings, isolation, recovery and comparison with reference tools. No Store or upgrade prerequisite.
+- [x] AD88-M1 · isolate historical wizard and import execution under tests/history, preserve working queue guards. Add [read-only inventory](docs/development/cae-transition/ad88-m1.md).
+- [ ] #72 Validate external directory grants and representative legacy variants at a combined field checkpoint. Keep full previous-profile qualification open.
+- [ ] Deferred step 2 · [Beta v3](docs/development/cae-transition/beta-v3-review.md) #53 #54 #78 #79. Freeze representative samples separately for both providers. Verify manual and unattended capture, readback, majority of files and settings, isolation, recovery and comparison with reference tools. No Store or upgrade prerequisite.
 - [ ] **Service retirement** Obtain an uninterrupted before/after comparison on a previously used profile. Retest two accounts, interrupted Trash publication, competing writers and replica discrepancies. Older mixed ZIP recovery remains deferred.
 - [ ] **C.3 follow-up** Verify typed status and saved-list coverage independently of the live list. Record unsupported operations and reconcile R01–R12 with field evidence before declaring Standalone complete.
 - [ ] **C.2 exit** Qualify active and finishing conversations, concurrent edits, policy changes during capture, Retry and old checkpoints. Verify native conditions before retiring R04/R05. Reintegrate Project Sources checks with C.3 and verify the separate Library policy. Keep provider deletion handling outside chat capture.
@@ -80,7 +81,7 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 
 ## Deferred or conditional
 
-- [ ] Step 3 · [Migration draft](docs/development/cae-transition/v2-to-v3-migration-module-spec.md) #72 after the C/D and Beta reviews. Review M1 read-only inventory and dry run first. M2 consent, M3 restart-safe rebuild and M4 field qualification remain proposed. No legacy writer or automatic activation.
+- [ ] Step 3 · [Migration draft](docs/development/cae-transition/v2-to-v3-migration-module-spec.md) #72 under D30. Complete independently consented provider comparison and target isolation next. M2 consent, M3 restart-safe rebuild and M4 field qualification remain proposed. No legacy writer or automatic activation.
 - [ ] Steps 4–5 · Readable Vault #77, then full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
 - [ ] Keep legacy recovery #56 #72 optional. Retain the evidence for non-recoverable data. Keep Gemini/Grok #59 isolated. Preserve open provider research #40 #55 #64–70, including writable Canvas, shared projects, generated outputs and model metadata. No automatic expansion of permissions or claims.
 - [ ] Preserve older research and backlog entries in the [version index](docs/development/cae-transition/HISTORY.md). An old unchecked box needs current evidence and an owner before reactivation.
