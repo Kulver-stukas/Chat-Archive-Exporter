@@ -96,3 +96,9 @@ D33 follows c53bf0d. Run QA-0077 on a copy of the M3R result, one voice chat and
 QA-0077 9/9. AD-88 M1–M3 accepted. #72 M4 outstanding before release — Edge, profile upgrade, parallel writers, two Drive replicas, extended Claude and detached reader. Retain v2. Track binary voice, pagination and deferred QA-0076 separately.
 
 #77 AE-88 combines R1 existing collection audit, R2 local verification and indexes, R3 Markdown and offline HTML, R4 attachments, catalog and optional configuration, R5 repeat, interruption and edit safety. R6 QA-0078 on both providers precedes full UI redesign. Preserve #83 direct export.
+
+## Readable projection policy · approved 31 December 2026 · #77
+
+- [ ] Implement [independent projection policy](docs/development/cae-transition/readable-projection-policy.md): single dynamic target, Disabled/Full/Selective, scope/categories, local incremental reconciliation and lifecycle safety before 0.2.3 RC.
+- [ ] Add individual exclusions during UI redesign; preserve offline snapshot and provider-tab configuration boundary.
+- [ ] Contract supports independent target identity now; defer multiple targets to Editable Vault / Pro-tier.
