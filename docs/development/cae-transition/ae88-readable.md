@@ -15,3 +15,7 @@ R6 field qualification follows QA-0078. Separate tracks cover direct downloads #
 ## Forward requirement (approved 31 December 2026)
 
 See [independent projection policy](readable-projection-policy.md) for dynamic single-target projection, selection and reconciliation. This extends the static snapshot, not its QA claims. Multiple targets are deferred to Editable Vault / Pro-tier; contract must permit them.
+
+## QA-0078 supplemental field evidence
+
+[Source-to-projection file fidelity](qa0078-readable-file-fidelity.md): 11/11 byte-identical originals, 98/98 receipt payload checks, 3/11 incorrect physical extensions despite correct source MIME/name. AF-88 / QA-0079 follow-up; do not equate HTML download with filesystem usability.
