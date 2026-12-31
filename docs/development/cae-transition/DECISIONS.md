@@ -326,3 +326,7 @@ Move the former import controller and wizard to tests/history. Use the already d
 ## D33 · AD88-M3S · 31 December 2026
 
 #72 #56 #71. D32 still applies. Preserve voice transcripts as utterances and audio references independently of binary availability. Reject incomplete pagination as graph proof. An explicit export of available active text from a validated deferred observation stays outside the writer, checkpoint and reconciliation counts. Separate dialogue evidence from currency and selected-path contract. Count inventory placements by row. Never infer original integrity from a label.
+
+## D34 · AD88-close / AE88-R1–R5 · 31 December 2026
+
+#71 #72 #77. Accept M1–M3 development under QA-0077. Preserve D32 and D33. Keep M4 open. Use B1 C6 and D06 for offline read-only projection. Preserve collection mode. Opt in to configuration and originals. Verify current members, respect Trash, publish index last and retain prior files.

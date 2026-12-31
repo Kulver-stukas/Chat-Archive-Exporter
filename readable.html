@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'"><title>Readable Vault · Chat Archive Exporter</title>
+<style>
+:root{font:16px/1.5 system-ui;color-scheme:light dark;--ink:light-dark(#17353c,#dceeed);--brand:light-dark(#00685e,#72d8c5);--line:light-dark(#cedcd9,#48605c);color:var(--ink);background:light-dark(#f6f8f7,#172325)}
+body{max-width:56rem;margin:3rem auto;padding:0 1rem 6rem}section,footer{background:light-dark(white,#203032);padding:1rem 1.4rem;border:1px solid var(--line);border-radius:1rem;margin:1rem 0;overflow-wrap:anywhere}
+h1,h2,p{margin:.5rem 0}h2{font-size:1.12rem}small,a,summary{color:var(--brand)}small{letter-spacing:.09em}button,select{padding:.6rem .9rem;margin:.35rem .3rem .35rem 0;color:inherit;font:inherit;border:1px solid var(--line);border-radius:.6rem;background:transparent;max-width:100%}
+button,summary{cursor:pointer}button:disabled{opacity:.52;cursor:default}button.primary{background:#00685e;color:white}
+label{display:block;margin:.45rem 0}input,progress{accent-color:var(--brand)}input{margin-right:.6rem}
+footer{position:sticky;bottom:.6rem;box-shadow:0 .4rem 2rem #0001}progress{width:100%}details{padding:.5rem 0;border-top:1px solid var(--line)}.scroll{max-height:19rem;overflow:auto}pre{white-space:pre-wrap}
+</style></head><body>
+<small>CHAT ARCHIVE EXPORTER　 /　 AE-88</small>
+<h1>Readable Vault</h1><p>Build local HTML and Markdown from the latest saved path of each conversation. No provider connection. Pause other writers and sync first.</p>
+<section><h2>1　Working Vault v3</h2><button id="source">Open read only</button> <span id="who"></span></section>
+<section><h2>2　Separate output folder</h2><p>Use an empty folder or this workspace’s previous Readable output. Files are private. Older copies remain on disk, even after moving items to Trash.</p>
+<button id="output" disabled>Choose output</button> <span id="where"></span></section>
+<section><h2>3　Contents</h2><p>Chats include verified attachments on the active path. Other branches stay in the Working Vault.</p>
+<p><label><input type="checkbox" id="library"> Include saved file inventory and linked originals</label></p>
+<p><label><input type="checkbox" id="config"> Include saved settings and private instructions</label></p>
+<p>Open main.html after completion. Only open trusted attachments. To omit previously exported material, use a new folder.</p>
+<button id="run" disabled>Build Readable Vault</button><button id="stop" hidden>Stop</button></section>
+<footer role="status" id="status">Choose a local v3 folder.</footer>
+<script src="contracts/capability-catalog.js"></script>
+<script src="contracts/capabilities.js"></script>
+<script src="contracts/provider.js"></script>
+<script src="providers/chatgpt/capabilities.js"></script>
+<script src="providers/claude/capabilities.js"></script>
+<script src="providers/chatgpt/descriptor.js"></script>
+<script src="providers/claude/descriptor.js"></script>
+<script src="providers/registry.js"></script>
+<script src="contracts/resources.js"></script>
+<script src="contracts/storage-writer.js"></script>
+<script src="contracts/vault-layout.js"></script>
+<script src="providers/chatgpt/storage-profile.js"></script>
+<script src="providers/claude/storage-profile.js"></script>
+<script src="providers/chatgpt/job-profile.js"></script>
+<script src="providers/claude/job-profile.js"></script>
+<script src="lib/job-transport.js"></script>
+<script src="lib/archive-job-runtime.js"></script>
+<script src="lib/archive-job-diagnostics.js"></script>
+<script src="lib/archive-storage-port.js"></script>
+<script src="lib/export-selection.js"></script>
+<script src="lib/export-preferences.js"></script>
+<script src="lib/csd-markup.js"></script>
+<script src="lib/structured-document.js"></script>
+<script src="lib/csd-core.js"></script>
+<script src="lib/csd-preview.js"></script>
+<script src="contracts/artifact-observation.js"></script>
+<script src="lib/conversation-observation.js"></script>
+<script src="lib/csd-artifact.js"></script>
+<script src="lib/conversation-package.js"></script>
+<script src="lib/markdown-primitives.js"></script>
+<script src="providers/chatgpt/markdown-profile.js"></script>
+<script src="lib/markdown.js"></script>
+<script src="lib/normalize.js"></script>
+<script src="providers/chatgpt/config-inventory.js"></script>
+<script src="lib/hash.js"></script>
+<script src="lib/paths.js"></script>
+<script src="lib/configuration-document.js"></script>
+<script src="providers/chatgpt/configuration-profile.js"></script>
+<script src="providers/chatgpt/project-metadata.js"></script>
+<script src="providers/claude/configuration-profile.js"></script>
+<script src="lib/configuration-reader.js"></script>
+<script src="lib/configuration-writer.js"></script>
+<script src="lib/sources.js"></script>
+<script src="lib/writer-coordinator.js"></script>
+<script src="lib/working-access.js"></script>
+<script src="lib/vault-access.js"></script>
+<script src="lib/sync-policy.js"></script>
+<script src="lib/sync-rpc.js"></script>
+<script src="lib/tab-bootstrap.js"></script>
+<script src="lib/manual-store.js"></script>
+<script src="providers/chatgpt/library-inventory.js"></script>
+<script src="lib/resource-catalog.js"></script>
+<script src="lib/readable-vault.js"></script>
+<script src="lib/vault-v3-fsa.js"></script>
+<script src="lib/readable-vault-fsa.js"></script>
+<script src="lib/vault-v3-runtime.js"></script>
+<script src="lib/working-vault.js"></script>
+<script src="ui/readable.js"></script>
+</body></html>

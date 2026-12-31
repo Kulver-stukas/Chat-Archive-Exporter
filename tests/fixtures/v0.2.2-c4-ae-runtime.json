@@ -1,0 +1,32 @@
+{
+  "changes": {
+    "lib/readable-vault.js": {
+      "m3s88": "cf9031f89577583984fcb820839847d0ecdc8668d7e8f73989005c6a5d429198",
+      "candidate": "98af8d05023a4dc672ddad99f0b2dfa41ed52510047c0323367fdcf38da4d80a"
+    },
+    "lib/working-vault.js": {
+      "m3s88": "744135e70b8734ebd70dbed9e4bee3ed222b3a78e542a62ca96448519e2fddf2",
+      "candidate": "1ed2d319aed52e84eaf8e4feeb814f3a3b4f81e08e632cbfb1891f2e4839f255"
+    },
+    "options.html": {
+      "m3s88": "8800d31df1957bbddd0af7d6d91e396e06bbb8e54fdd155df6f8ea24cf11906b",
+      "candidate": "dce018032d0c925602119531888d67d5a8b4802f9765ce25bcc0a9842a6fb717"
+    },
+    "panel.html": {
+      "m3s88": "0fb1d8795f52070fb9ece0d305f0f0fcb697fc3e223b39b48fab763bd39fda40",
+      "candidate": "b35f8e9016ca5157b86d5d32e764701c34fd8354836c964cadf64fef4c5b2031"
+    },
+    "popup.html": {
+      "m3s88": "c4e087ac57f9d5253c6298075b1a4cade447e88fd2819f3da272794bbb260ffa",
+      "candidate": "eebe62f97ec39fbc710b11ec41403eb7ee1eb917c7c9cf4f17c8a15472dae034"
+    },
+    "readable.html": {
+      "m3s88": null,
+      "candidate": "094399b1303b70ecdb11033930f3a41c8a13aa3c111fdc0ed6bdbc144ddf0480"
+    },
+    "ui/readable.js": {
+      "m3s88": null,
+      "candidate": "9e0179a4af73b6b3b2ff66f9d2b293a526d2e7997791946534aa9b50d01d7f5b"
+    }
+  }
+}

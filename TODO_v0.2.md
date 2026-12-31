@@ -1,6 +1,6 @@
 # CAE · Engineering backlog
 
-31 December 2026 · AD-88 · M3R · QA-0076 deferred · #71
+31 December 2026 · AE-88 · Readable Vault · QA-0076 deferred · #71
 
 [Status](docs/development/cae-transition/STATUS.md) · [Roadmap](docs/development/0.2.2-architecture-completion-roadmap.md) · [Decisions](docs/development/cae-transition/DECISIONS.md) · [Version history and carried work](docs/development/cae-transition/HISTORY.md)
 
@@ -81,12 +81,18 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 
 ## Deferred or conditional
 
-- [x] Step 3 · [AD-88 M1–M3](docs/development/cae-transition/ad88-m3.md). Candidate under D31.
-- [ ] M4 · D32 retry at 8/87, check root diagnostics and explicit bulk originals, qualify both providers, physical grants, old profile, conflict refusal, resume, reopen without migration. Keep #57 research optional.
-- [ ] Steps 4–5 · Readable Vault #77, then full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
+- [x] Step 3 · [AD-88 M1–M3](docs/development/cae-transition/ad88-m3.md). Accepted under D34, QA-0077 9/9.
+- [ ] M4 · Extend Claude, Edge, Drive, competing writes, upgrade and detached reader checks. Keep #57 research optional.
+- [ ] Step 4 · Qualify AE-88 with QA-0078 #77, then full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
 - [ ] Keep legacy recovery #56 #72 optional. Retain the evidence for non-recoverable data. Keep Gemini/Grok #59 isolated. Preserve open provider research #40 #55 #64–70, including writable Canvas, shared projects, generated outputs and model metadata. No automatic expansion of permissions or claims.
 - [ ] Preserve older research and backlog entries in the [version index](docs/development/cae-transition/HISTORY.md). An old unchecked box needs current evidence and an owner before reactivation.
 
 ## AD88-M3S · 31 December 2026 · #72 #56 #71
 
 D33 follows c53bf0d. Run QA-0077 on a copy of the M3R result, one voice chat and isolated M4 checks. Verify Claude and the mixed-root control. Qualify full provider pagination only with complete topology evidence. Binary voice retrieval remains unverified. Keep QA-0076 deferred and retain v2. Readable Vault follows migration qualification.
+
+## D34 · AD88-close / AE88-R1–R5 · 31 December 2026
+
+QA-0077 9/9. AD-88 M1–M3 accepted. #72 M4 outstanding before release — Edge, profile upgrade, parallel writers, two Drive replicas, extended Claude and detached reader. Retain v2. Track binary voice, pagination and deferred QA-0076 separately.
+
+#77 AE-88 combines R1 existing collection audit, R2 local verification and indexes, R3 Markdown and offline HTML, R4 attachments, catalog and optional configuration, R5 repeat, interruption and edit safety. R6 QA-0078 on both providers precedes full UI redesign. Preserve #83 direct export.

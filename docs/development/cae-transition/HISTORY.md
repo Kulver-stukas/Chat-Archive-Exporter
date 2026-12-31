@@ -102,3 +102,7 @@ D31 at c12900d. Field recovery at 8/87 blocked in capture. D32 separates unresol
 ## AD88-M3S · base c53bf0d · 31 December 2026
 
 M3R field follow-up. 86/87 operations verified. One deferred voice conversation. M3S changes shared ChatGPT normalization, verified chat evidence, Files summary and wizard diagnostics. No checkpoint, manifest permission or schema migration. See D33 and QA-0077.
+
+## D34 · AD88-close / AE88-R1–R5 · 31 December 2026
+
+M3S 0f2ec84 accepted for development. AE opens RD-01 offline generation. No release verdict.

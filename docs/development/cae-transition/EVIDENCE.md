@@ -612,3 +612,13 @@ Reviewed S7 L3, prior R5, graph discussion 29, #72 #56 #71 #79 and D31. Tests ex
 Two equal ChatGPT web responses contained one page of 11 messages with an earlier page indicated. A local reconstruction of that segment reproduced ten unresolved turns before the fix. M3S retained five audio references and dialogue coverage on the segment. No full live graph or original audio claim. The extension continues using its tree endpoint. Flat pages are rejected rather than joined into a fictitious tree. No private fixture included.
 
 QA-0077 pending. Local Node suites cover synthetic voice, migration, incomplete manual JSON, controls and projection. Installed Chrome and live provider acceptance remain open.
+
+## D34 · AD88-close / AE88-R1–R5 · 31 December 2026
+
+[QA-0077 results](QA-0077-results.csv) and [audit](audit-ad88.md). Nine PASS reported. No unredacted input committed. See B1 C6, QA-0043, D06, D27, D33 and #77. Separate AE field evidence required.
+
+## AE88-R1R5 · local checks · 31 December 2026
+
+280 Node suites passed during development, including the 5000-generation inventory. Focused reruns after project naming changes covered 31 suites, plus the build label and runtime baseline. The offline UI fixture covers both providers, disjoint roots, interruption before index publication, retry, unchanged repeat, and refusal of edited Markdown and main.html.
+
+An isolated replay of the earlier M3R copy through a simulated File System Access API produced 73 conversations, 11 original links (3712306 unique bytes), zero direct placements and one configuration. First pass wrote 161 files. Second pass skipped all 161. The offline output checker passed. No claim about the newer 74-chat copy or native browser grants. Both normal and migration-free distributions passed static verification. QA-0078 pending.
