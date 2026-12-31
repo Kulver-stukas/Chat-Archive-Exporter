@@ -106,3 +106,5 @@ QA-0077 9/9. AD-88 M1–M3 accepted. #72 M4 outstanding before release — Edge,
 ## Existing Vault reconnection · approved 31 December 2026
 
 - [ ] Audit [existing Vault reconnection and reconciliation](docs/development/cae-transition/existing-vault-reconciliation.md) before full UI redesign; qualify safe Working and Readable reconnection before 0.2.3 RC. Cover paused connection, read-only plan, revision and deletion retention, policy review, stale replicas and conflict-safe projection. Coordinate with M4 and AF-88/QA-0079.
+
+- [ ] AF-88 / QA-0079: [Readable filesystem usability and format fidelity](docs/development/cae-transition/qa0078-readable-file-fidelity.md). Source-to-output 11/11 byte equality, 3/11 wrong extensions; audit naming and active-format safety, qualify physical files and Markdown/HTML links.
