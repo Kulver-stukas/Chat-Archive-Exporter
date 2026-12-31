@@ -11,3 +11,7 @@ R4 includes active-path placements. Files and configuration require separate sel
 R5 revalidates source heads and output bytes before replacing the stamped main.html. Skip equal bytes. Stop on unexpected edits. Repeat after interruption. Preserve earlier versions and unindexed output. No deletion, edit import or provider access. Exclusive local use required. No OS-level atomic snapshot across folders, no cross-device arbitration. Reopening a prior output with narrower scope does not remove private material. Use fresh output before sharing.
 
 R6 field qualification follows QA-0078. Separate tracks cover direct downloads #83, full UI redesign and later editing.
+
+## Forward requirement (approved 31 December 2026)
+
+See [independent projection policy](readable-projection-policy.md) for dynamic single-target projection, selection and reconciliation. This extends the static snapshot, not its QA claims. Multiple targets are deferred to Editable Vault / Pro-tier; contract must permit them.
