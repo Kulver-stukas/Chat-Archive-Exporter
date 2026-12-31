@@ -1,0 +1,9 @@
+checkpoint,provider,enabled,off,storedOff,trigger,state,attemptCount,interrupted,completed,durationMs,alarm,consistent
+after_chrome_restart_3m,chatgpt,true,false,false,alarm,WAITING_FOR_ACCESS,9,0,0,19,true,true
+after_chrome_restart_3m,claude,true,false,false,alarm,WAITING_FOR_ACCESS,6,0,0,2,true,true
+after_allow_grant,chatgpt,true,false,false,alarm,current,13,0,0,2890,true,true
+after_allow_grant,claude,true,false,false,alarm,current,10,0,0,222,true,true
+before_disable,chatgpt,true,false,false,alarm,WAITING_FOR_ACCESS,20,0,0,18,true,true
+before_disable,claude,true,false,false,alarm,WAITING_FOR_ACCESS,17,0,0,2,true,true
+after_disable_reopen,chatgpt,false,true,true,alarm,off,20,0,0,18,false,true
+after_disable_reopen,claude,false,true,true,alarm,off,17,0,0,2,false,true

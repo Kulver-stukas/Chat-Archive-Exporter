@@ -636,3 +636,9 @@ AF-88 supplement #77 #85. M3R replay (not the 74-chat QA-0078 archive) yielded 1
 ## QA-0080 · D37
 
 [Results](QA-0080-results.csv) · [Claude events](QA-0080-events-C.csv) · [audit](audit-ag88.md) · [QA-0081](QA-0081.md). 8 PASS, 3 FAIL, 1 BLOCKED, 3 NOT TESTED. AH in-memory FSA replay of M3R, not the QA-0080 root. Interrupted after 24/73, resumed 49. Trash 73 → 72 with zero conversation payload reads, restore 72 → 73 with two reads of one conversation. Active digest map matched initial output. Native AH grant and lifecycle acceptance pending.
+
+## QA-0081 · D38
+
+[Results](QA-0081-results.csv) · [Status](QA-0081-status-summary.csv) · [Audit](audit-ah88.md). G/C-00 PASS, G/C-startup and G-03/04 BLOCKED, D-01 R-01 X-02 NOT TESTED. The report records 150 s of disk stability. No separate watcher traces supplied. QA-0080 Claude evidence and AH replay remain separate.
+
+UX-0 reviewed A3 S4/S5 B1 C6 X1/X2, D35–37, QA-0079–81, Tools-UX-spec-073 and #1 #36–38 #41 #45–47 #50 #52 #71 #77 #79 #81 #83 #85. Checked packaged templates, route ownership and commands. Node PASS c4-pages, provider-navigation, ah88-lifecycle, af88-mirror, working-panel84, c3-ui-access, ui-context, ui-state, ui-worker, shared-archive-ui, vault-ui-readback, provider-current-ui. Browser scripts current-selector-layout-browser.py and rc6-navigation-browser.py blocked at Chromium launch (missing /usr/lib/chromium/chromium). No pixel, hit-test or live provider claim.

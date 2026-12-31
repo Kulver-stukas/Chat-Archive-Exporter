@@ -1,12 +1,22 @@
 # CAE · Development status
 
-**1 January 2027 · AH-88 · Readable mirror** · #71 #72 #81
+**1 January 2027 · UX-0 · Interface audit** · #71 #72 #81
+
+
+## D38 · Step 4 closed as prototype · Step 5 active
+
+[AH audit](audit-ah88.md) · [UX audit and proposals](ux-audit-ah88.md) · [34-command map](ux-command-map.csv)
+- [x] QA-0081 reviewed. 2 PASS, 0 FAIL, 4 BLOCKED, 3 NOT TESTED. No release decision.
+- [x] UX-0 source audit. UI-01/02/03, ACC-01/02, RD-01/02, TR-01. No runtime changes.
+- [ ] UX-1 proposed first. Shared navigation and compact header, Vault with inline write recovery, offline snapshot and safe Change/Disconnect. Measure baseline first. Repeat startup with same ID, G-03 and G-04.
+- [ ] UX-2 downloads and archive actions, lists, Configuration and individual projection exclusions. UX-3 Settings, Monitor, Tools, Trash and widget. Preserve provider-specific limits.
+- [ ] RC gates remain open under existing IDs. #85 reconnection, #81 access, D-01, R-01, Edge and scale. Keep M4 and deferred QA-0076 visible.
 
 
 ## AH-88 · D37 · #77 #47 #43
 
 QA-0080 Chrome 159 · 8 PASS, 3 FAIL, 1 BLOCKED, 3 NOT TESTED. Autonomous updates verified with persistent grants. One-time setup, no separate permission workflow. AH1 off, AH2 local notification, AH3 progress, AH4 incremental Trash, AH5 resume, AH6 restart/upgrade, AH7 QA.
-- [ ] QA-0081 before UX. Verify disabled state across reload, ChatGPT marker and both pages, byte-exact restore, startup without reselection. New-reply case still open.
+- [x] QA-0081 reviewed in D38. Blocked cases retained for RC.
 - [ ] Before RC qualify portable reconciliation, remote deletion evidence, direct placements, scaling, real interruption and Edge.
 
 
@@ -20,7 +30,7 @@ QA-0079 partial (6 pass, 4 fail, 4 blocked, 3 untested). AG1 neutral Snapshot, A
 
 Development branch `dev/v0.2.2-rev9-capability-contract`. Frozen .88 at 79b98a6. See [history](HISTORY.md) for A, B and earlier C.1 builds.
 
-**Current decision.** [D29](DECISIONS.md#d29) accepts [C/D](audit-ac88.md) within scope. [QA-0075](EVIDENCE.md#qa0075) confirms autonomous publication, not alarm attribution. [D30](DECISIONS.md#d30) defers QA-0076. [D31](ad88-m3.md) combines M1–M3. [D34](audit-ad88.md) accepts M1–M3. M4 pending. [AE-88](ae88-readable.md) accepted for snapshots under D35.
+**Prior decisions.** [D29](DECISIONS.md#d29) accepts [C/D](audit-ac88.md) within scope. [QA-0075](EVIDENCE.md#qa0075) confirms autonomous publication, not alarm attribution. [D30](DECISIONS.md#d30) defers QA-0076. [D31](ad88-m3.md) combines M1–M3. [D34](audit-ad88.md) accepts M1–M3. M4 pending. [AE-88](ae88-readable.md) accepted for snapshots under D35.
 
 ### Earlier milestones
 

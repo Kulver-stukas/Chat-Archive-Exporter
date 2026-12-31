@@ -1,0 +1,35 @@
+Command,AH owner,Proposed destination,Acceptance condition
+initialize,vaultSettings,Vault / Working,Check workspace and root. Explain effect on jobs.
+open,vaultSettings,Vault / Working,Check workspace and root. Explain effect on jobs.
+reconnect,vaultSettings,Vault / Working,Check workspace and root. Explain effect on jobs.
+forget,vaultSettings,Vault / Disconnect,Explain retained data and actual subscription status.
+accessProbe,vaultSettings,Vault / Working,Inline status only. Do not prompt on navigation.
+reviewUploads,currentSection,Current,Identify active revision and unavailable uploads.
+reviewSelected,allSection,Chats,Keep scoped selection and explain missing resources.
+saveCatalog,librarySection,Files / Update and save,Identify the full workspace metadata write before confirmation.
+inspectCatalog,librarySection,Files,Show availability and distinguish inventory from bytes.
+catalogFiles,librarySection,Files,Show availability and distinguish inventory from bytes.
+catalogFetch,librarySection,Files,Show availability and distinguish inventory from bytes.
+catalogExclude,librarySection,Files / Background scope,Show effect on future capture. Never change mirror membership implicitly.
+catalogInclude,librarySection,Files / Background scope,Show effect on future capture. Never change mirror membership implicitly.
+catalogLimit,librarySection,Files / Background scope,Show effect on future capture. Never change mirror membership implicitly.
+catalogAll,librarySection,Files / Background scope,Show effect on future capture. Never change mirror membership implicitly.
+inspect,librarySection,Files / Chat resources,Pin exact saved revision.
+versions,librarySection,Files / Chat resources,Explain network and representation bounds.
+append,librarySection,Files / Chat resources,Confirm exact placement and source.
+liveConfig,configurationSection,Configuration / Update and save,"Provider read and partial snapshot write, no Memory."
+viewConfig,configurationSection,Configuration,"Show scope, saved time and partial sections."
+savedConfig,configurationSection,Configuration,"Show scope, saved time and partial sections."
+configHistory,configurationSection,Configuration,"Show scope, saved time and partial sections."
+collection,configurationSection,Vault / Export collection,"Preserve old destination, semantics and private configuration consent until equivalence proven."
+collectionConfig,configurationSection,Vault / Export collection,"Preserve old destination, semantics and private configuration consent until equivalence proven."
+changeOutput,configurationSection,Vault / Export collection,"Preserve old destination, semantics and private configuration consent until equivalence proven."
+batchStatus,manualActivity,Monitor / Manual,"Distinguish accepted, running and committed."
+trashReview,trashSection,Trash,Local visibility only. Revalidate review revision.
+trashMove,trashSection,Trash,Local visibility only. Revalidate review revision.
+trashRestore,trashSection,Trash,Local visibility only. Revalidate review revision.
+workspaceReview,toolsConnection,Vault / Summary,"Local read only, no provider calls."
+reviewClaim,toolsConnection,Tools / Recovery,Read claims before proposing a recovery.
+clearClaim,toolsConnection,Tools / Recovery,"Require evidence and confirmation, never automatic."
+inventory,toolsConnection,Tools / Maintenance,Explicit scope and worker-side guards.
+replicaReview,toolsConnection,Tools / Maintenance,Explicit scope and worker-side guards.

@@ -118,3 +118,7 @@ AF b9746248 evaluated. AG1–AG7 combined local access, alarm evidence, scoped n
 ## D37 · AH88 · 1 January 2027
 
 AG 37aeb35e field review. AH1–AH7 combined. Persistent off, revision-aware notification, checkpointed local page reuse, restart and upgrade handling, QA-0081. Keep AF alarm name and legacy IDB binding keys.
+
+## D38 · AH88-close / UX-0 · 1 January 2027
+
+c24a0207 closes Readable Vault prototype after QA-0081. New ID installation. No same-ID upgrade proof. Start [interface audit](ux-audit-ah88.md) and [command map](ux-command-map.csv). Documentation only, no runtime change.

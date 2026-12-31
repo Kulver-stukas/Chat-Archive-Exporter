@@ -1,12 +1,22 @@
 # CAE · Engineering backlog
 
-1 January 2027 · AH-88 · Readable Vault · QA-0076 deferred · #71
+1 January 2027 · UX-0 · Interface audit · QA-0076 deferred · #71
+
+
+## D38 · Step 4 closed as prototype · Step 5 active
+
+[AH audit](docs/development/cae-transition/audit-ah88.md) · [UX audit and proposals](docs/development/cae-transition/ux-audit-ah88.md) · [34-command map](docs/development/cae-transition/ux-command-map.csv)
+- [x] QA-0081 reviewed. 2 PASS, 0 FAIL, 4 BLOCKED, 3 NOT TESTED. No release decision.
+- [x] UX-0 source audit. UI-01/02/03, ACC-01/02, RD-01/02, TR-01. No runtime changes.
+- [ ] UX-1 proposed first. Shared navigation and compact header, Vault with inline write recovery, offline snapshot and safe Change/Disconnect. Measure baseline first. Repeat startup with same ID, G-03 and G-04.
+- [ ] UX-2 downloads and archive actions, lists, Configuration and individual projection exclusions. UX-3 Settings, Monitor, Tools, Trash and widget. Preserve provider-specific limits.
+- [ ] RC gates remain open under existing IDs. #85 reconnection, #81 access, D-01, R-01, Edge and scale. Keep M4 and deferred QA-0076 visible.
 
 
 ## AH-88 · D37 · #77 #47 #43
 
 QA-0080 Chrome 159 · 8 PASS, 3 FAIL, 1 BLOCKED, 3 NOT TESTED. Autonomous updates verified with persistent grants. One-time setup, no separate permission workflow. AH1 off, AH2 local notification, AH3 progress, AH4 incremental Trash, AH5 resume, AH6 restart/upgrade, AH7 QA.
-- [ ] QA-0081 before UX. Verify disabled state across reload, ChatGPT marker and both pages, byte-exact restore, startup without reselection. New-reply case still open.
+- [x] QA-0081 reviewed in D38. Blocked cases retained for RC.
 - [ ] Before RC qualify portable reconciliation, remote deletion evidence, direct placements, scaling, real interruption and Edge.
 
 
@@ -97,7 +107,7 @@ This file lists active work and explicit deferrals. Replace completed detail wit
 
 - [x] Step 3 · [AD-88 M1–M3](docs/development/cae-transition/ad88-m3.md). Accepted under D34, QA-0077 9/9.
 - [ ] M4 · Extend Claude, Edge, Drive, competing writes, upgrade and detached reader checks. Keep #57 research optional.
-- [ ] Step 4 · Qualify AH-88 with QA-0081 #77, then full UX #41 #45 #46 #52. Preserve old data. Editing #39 separate.
+- [x] Step 4 · AH-88 functional prototype closed D38 #77. Editing #39 separate.
 - [ ] Keep legacy recovery #56 #72 optional. Retain the evidence for non-recoverable data. Keep Gemini/Grok #59 isolated. Preserve open provider research #40 #55 #64–70, including writable Canvas, shared projects, generated outputs and model metadata. No automatic expansion of permissions or claims.
 - [ ] Preserve older research and backlog entries in the [version index](docs/development/cae-transition/HISTORY.md). An old unchecked box needs current evidence and an owner before reactivation.
 
@@ -117,12 +127,13 @@ AE-88 closes as [static snapshot](docs/development/cae-transition/audit-ae88.md)
 
 ## Readable projection policy · approved 31 December 2026 · #77
 
-- [ ] Implement [independent projection policy](docs/development/cae-transition/readable-projection-policy.md): single dynamic target, Disabled/Full/Selective, scope/categories, local incremental reconciliation and lifecycle safety before 0.2.3 RC.
+- [ ] Complete RC qualification of the implemented [independent projection policy](docs/development/cae-transition/readable-projection-policy.md): single dynamic target, Disabled/Full/Selective, scope/categories, local incremental reconciliation and lifecycle safety before 0.2.3 RC.
 - [ ] Add individual exclusions during UI redesign; preserve offline snapshot and provider-tab configuration boundary.
 - [ ] Contract supports independent target identity now; defer multiple targets to Editable Vault / Pro-tier.
 
 ## Existing Vault reconnection · approved 31 December 2026
 
-- [ ] Audit [existing Vault reconnection and reconciliation](docs/development/cae-transition/existing-vault-reconciliation.md) before full UI redesign; qualify safe Working and Readable reconnection before 0.2.3 RC. Cover paused connection, read-only plan, revision and deletion retention, policy review, stale replicas and conflict-safe projection. Coordinate with M4 and AF-88/QA-0079.
+- [x] Initial audit of [existing Vault reconnection and reconciliation](docs/development/cae-transition/existing-vault-reconciliation.md) recorded in ae88-readable.md.
+- [ ] Qualify safe Working and Readable reconnection before 0.2.3 RC. Cover paused connection, read-only plan, revision and deletion retention, policy review, stale replicas and conflict-safe projection. Coordinate with M4 and AF-88/QA-0079.
 
-- [ ] AF-88 / QA-0079: [Readable filesystem usability and format fidelity](docs/development/cae-transition/qa0078-readable-file-fidelity.md). Source-to-output 11/11 byte equality, 3/11 wrong extensions; audit naming and active-format safety, qualify physical files and Markdown/HTML links.
+- [ ] Finish Explorer and Obsidian checks after QA-0080 F-01 format PASS. Original AF-88 / QA-0079 evidence for [Readable filesystem usability and format fidelity](docs/development/cae-transition/qa0078-readable-file-fidelity.md). Source-to-output 11/11 byte equality, 3/11 wrong extensions; audit naming and active-format safety, qualify physical files and Markdown/HTML links.
