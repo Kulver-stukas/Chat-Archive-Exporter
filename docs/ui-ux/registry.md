@@ -60,3 +60,5 @@
 [UX-1.2g · Trash](sp1-trash.md) · S-44, S-50, TR-01.
 
 [UX-1.2h · Popup → Vault](discussions.md#sp-1--ux-12h--popup--vault) · P-18–28.
+
+- 2027-01-02 · [SP-1, итог](sp1-final.md) · [AH-88 и UX-1.2h, 63 позиции](sp1-audit.csv).
