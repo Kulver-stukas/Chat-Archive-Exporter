@@ -3,6 +3,12 @@
 1 January 2027 · D39 · Side Panel design audit · QA-0076 deferred · #71
 
 
+## RC blockers · complete selections and automatic attachment recovery
+
+- [ ] **Complete user selections.** Remove fixed user-facing count and aggregate batch cutoffs for supported manual downloads, Working saves, Library, uploads and bulk actions. Accept a single complete selection, preserve identities and scope across paged discovery, bounded work units, restart and multipart output. Show total, completed, pending and explicit exceptions. Never silently trim input or require manual reselection to continue.
+- [ ] **Automatic attachment catch-up.** Persist unresolved eligible originals after manual and scheduled Working capture. Retry without a new conversation revision or an open panel. Track identity, revision, policy, reason and retry state. Recheck account, permission, exclusions, Trash and scope before writing. Back off transient failures, surface blocked and permanently unavailable items, avoid duplicates and unrelated generation changes. Never silently expand explicit selection or launch unsolicited browser downloads.
+- [ ] **RC sign-off requires both providers.** Test old boundaries and larger selections, an unchanged chat with more than ten originals and over 64 MiB total, access loss, restart, rate limiting, exclusion and deletion mid-retry. Verify hashes, output totals and no starvation. A partial, blocked or untested case cannot establish full acceptance. See [boundary matrix](docs/ui-ux/ah88-limits.md).
+
 ## RC blocker · LIB-01 / LIB-02 · Library and Project Sources
 
 - [ ] Restore usable Library coverage before RC. One selection across automatic batches, large originals, durable Stop / Resume, explicit partial results and inventory JSON export. Preserve exclusions, identity and verified byte reuse.
