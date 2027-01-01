@@ -97,6 +97,8 @@ The inventory closes with owners and explicit acceptance conditions. The [milest
 
 ## Registry history
 
+- 2027-01-01 · D39 [UX-1.2 review](../../ui-ux/ux-1.2.md). Documentation of an external mockup only. Reviewed UI-01/02/03, ACC-01/02, RD-01/02, TR-01 and D39 issue register. No feature contract, runtime, QA or release state changed. Registry rows retained.
+
 30 December 2026 · D26 step 3 · [Migration draft](v2-to-v3-migration-module-spec.md) · #72 #56 #57. Reviewed LEG-01 at 7fcc5f9 against S7, L3, RES-0028 R5 and QA-0070/71. Planning only. Keep the former route retired. No new operation, change to AA-88 or QA-0073 result.
 
 29 December 2026 · #71 #80 #79 #82. Consolidated all 37 A.4 operations using A.2 routes, A.3 evidence, the B exit review and C decisions through D23. Baseline X-88 at 3ebb358. Review basis includes the 26 December Standalone Strategy in project Sources. QA-0071 is assigned. Its scenarios in the register are pending field evidence. This administrative change does not alter either package or require a replacement test build.
