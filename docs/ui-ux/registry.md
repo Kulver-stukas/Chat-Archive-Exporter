@@ -1,5 +1,6 @@
 # Реестр UI/UX
 
+[SP-1 · первая порция, UX-1.2a](discussions.md#sp1-first) · #41 #45 #19 #43 #79
 [UX-1.2 · проверка SP-1–5 и временные команды](ux-1.2.md)
 [Порядок работы](README.md) · [Обсуждения](discussions.md) · [Аудит панели](side-panel.md) · [Действия](actions.csv) · [Исходная ведомость](baseline.csv)
 

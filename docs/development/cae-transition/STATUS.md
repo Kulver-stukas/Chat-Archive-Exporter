@@ -97,6 +97,8 @@ The inventory closes with owners and explicit acceptance conditions. The [milest
 
 ## Registry history
 
+- 2027-01-01 · [SP-1 first review](../../ui-ux/discussions.md). External prototype only, no runtime, feature status or regression verdict change. Reviewed D39 mapping, UI-01/03, TR-01, RD-02 and AH download paths. Provider-side deletion evidence still open.
+
 - 2027-01-01 · D39 [UX-1.2 review](../../ui-ux/ux-1.2.md). Documentation of an external mockup only. Reviewed UI-01/02/03, ACC-01/02, RD-01/02, TR-01 and D39 issue register. No feature contract, runtime, QA or release state changed. Registry rows retained.
 
 30 December 2026 · D26 step 3 · [Migration draft](v2-to-v3-migration-module-spec.md) · #72 #56 #57. Reviewed LEG-01 at 7fcc5f9 against S7, L3, RES-0028 R5 and QA-0070/71. Planning only. Keep the former route retired. No new operation, change to AA-88 or QA-0073 result.
