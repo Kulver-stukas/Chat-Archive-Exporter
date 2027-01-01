@@ -62,3 +62,5 @@
 [UX-1.2h · Popup → Vault](discussions.md#sp-1--ux-12h--popup--vault) · P-18–28.
 
 - 2027-01-02 · [SP-1, итог](sp1-final.md) · [AH-88 и UX-1.2h, 63 позиции](sp1-audit.csv).
+
+- 2027-01-02 · [UX-1.3 · SP-2, очереди, локализация](ux-1.3.md).
