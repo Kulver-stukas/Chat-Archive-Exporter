@@ -3,13 +3,19 @@
 1 January 2027 · D39 · Side Panel design audit · QA-0076 deferred · #71
 
 
+## RC blocker · LIB-01 / LIB-02 · Library and Project Sources
+
+- [ ] Restore usable Library coverage before RC. One selection across automatic batches, large originals, durable Stop / Resume, explicit partial results and inventory JSON export. Preserve exclusions, identity and verified byte reuse.
+- [ ] Qualify ChatGPT against rev.2 capability (up to 512 MiB per eligible original, 1 GiB logical batch, 15,000 input IDs). Qualify Claude on supported originals and explicit metadata-only refusals. Internal transfer chunks may be smaller.
+- [ ] Verify manual and scheduled paths, large catalogs, chat upload leftovers and Readable file integrity using the [limits and acceptance matrix](docs/ui-ux/ah88-limits.md). No silent truncation or false deletion. Both LIB and TR gates require evidence before RC.
+
 ## RC blocker · TR-01 · ChatGPT and Claude · #19 #85
 
 - [ ] Restore [provider deletion handling](docs/ui-ux/trash-lifecycle.md) for chats and files. Distinguish reliable evidence from incomplete inventory, permission loss, archived chats, account changes and remaining project links. Preserve evidence, hide pending items in ordinary views and withdraw current mirror output. Report delayed withdrawal.
 - [ ] Keep local Working removal (exclude capture and projection) distinct from Readable removal (projection only). Support detached archive restore and explicit revision-checked permanent purge with shared-byte protection, restart recovery and an accurate cleanup report.
 - [ ] Block RC until both providers have recorded positive and negative tests, including reappearance, interrupted operations, stale Review and mirror permission loss. Local QA-0080/81 alone cannot close this gate.
 
-- [ ] Triage [rev.2 gaps](docs/ui-ux/rev2-v3-gaps.md) separately. Review large Library originals, batch continuation, inventory JSON, portable preferences, maintenance equivalents and obsolete handlers.
+- [ ] Triage [rev.2 gaps](docs/ui-ux/rev2-v3-gaps.md) separately. Review portable preferences, maintenance equivalents and obsolete handlers.
 
 ## D39
 
