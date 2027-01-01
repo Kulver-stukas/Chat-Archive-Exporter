@@ -52,3 +52,5 @@
 [UX-1.2c · ограничения AH-88 и приёмка Library](ah88-limits.md) · LIB-01/02 · обязательны для RC.
 
 [UX-1.2d · Current, Configuration, Monitor и сверка S-25–37](sp1-views.md) · обсуждение SP-1 продолжается.
+
+[UX-1.2e · Tools](discussions.md#sp-1--ux-12e--tools) · S-42, S-43, S-47, S-62, S-63.
