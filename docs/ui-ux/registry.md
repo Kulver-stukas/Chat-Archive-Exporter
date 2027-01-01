@@ -56,3 +56,5 @@
 [UX-1.2e · Tools](discussions.md#sp-1--ux-12e--tools) · S-42, S-43, S-47, S-62, S-63.
 
 [UX-1.2f · Vault, Settings, Tools](sp1-services.md) · S-38–43, S-47, S-54–59, S-62–63.
+
+[UX-1.2g · Trash](sp1-trash.md) · S-44, S-50, TR-01.
