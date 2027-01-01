@@ -1,0 +1,42 @@
+# Реестр UI/UX
+
+[Порядок работы](README.md) · [Обсуждения](discussions.md) · [Аудит панели](side-panel.md) · [Действия](actions.csv) · [Исходная ведомость](baseline.csv)
+
+## Планы и технические документы
+
+- [TODO этапа 5](../../TODO_v0.2.md#d39) · [Roadmap](../development/0.2.2-architecture-completion-roadmap.md#d39) · [Состояние](../development/cae-transition/STATUS.md) · [Решения D35–39](../development/cae-transition/DECISIONS.md#d39-ui).
+- [Реестр функций](../development/cae-transition/REGISTRY.csv) · [История](../development/cae-transition/HISTORY.md) · [Проверки](../development/cae-transition/EVIDENCE.md). Основные ID — UI-01/02/03, ACC-01/02, RD-01/02, TR-01.
+- [UX-0](../development/cae-transition/ux-audit-ah88.md) · [34 команды](../development/cae-transition/ux-command-map.csv) · [Аудит AH](../development/cae-transition/audit-ah88.md) · [QA-0081](../development/cae-transition/QA-0081-results.csv).
+- [Политика проекции](../development/cae-transition/readable-projection-policy.md) · [Подключение существующего архива](../development/cae-transition/existing-vault-reconciliation.md) · [Качество файлов](../development/cae-transition/qa0078-readable-file-fidelity.md).
+
+## Связанные Issues
+
+Выборка по темам на 2027-01-01. Текущие статусы проверять на GitHub. Закрытые обсуждения остаются источником требований.
+
+| Раздел | Issue | Состояние при обзоре |
+|---|---|---|
+| Навигация и общий UI | [#1 · v0.1.7 UX/UI: Popup-first workflow, Side Panel for selection (freeze v0.1.6.11)](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/1) | closed |
+| Навигация и общий UI | [#4 · Deferred UX backlog (formerly v0.1.10) — after v0.2.0 architecture](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/4) | open |
+| Навигация и общий UI | [#10 · UI backlog: ATT and STOP status indicators for user intervention and writer contention](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/10) | open |
+| Хранилище и сервис | [#19 · Next release: durable queued Trash restore and permanent purge](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/19) | open |
+| Контекст и доступ | [#35 · Claude: refresh organization evidence safely in long-lived SPA tabs](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/35) | open |
+| Настройки и виджет | [#36 · SETTINGS-01 — Unify Library monitoring Apply changes semantics across providers](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/36) | open |
+| Выгрузка и прогресс | [#37 · UX-EXPORT-01 — Keep Chats/Files selection view after accepted export](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/37) | open |
+| Выгрузка и прогресс | [#38 · UX-PROGRESS-01 — Show long-running operation progress and defer export auto-close until browser handoff](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/38) | open |
+| Навигация и общий UI | [#41 · UX-SERVICE-02 — Common Monitor and hierarchical Tools / Service panels](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/41) | open |
+| Выгрузка и прогресс | [#43 · ARCHIVE-COVERAGE-01 — Independent revision currency, capture coverage and bounded partial observations](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/43) | open |
+| Навигация и общий UI | [#45 · UX-LAYOUT-01 — Keep Chats and Files actions reachable and clear stale section notices](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/45) | open |
+| Навигация и общий UI | [#46 · I18N-01 — Separate typed outcomes from UI strings and verify locale catalogs in packages](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/46) | open |
+| Хранилище и сервис | [#47 · SERVICE-PORT-01 — Move Vault maintenance commands and read models out of both UI controllers](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/47) | open |
+| Сборка и этапы | [#48 · BUILD-PROFILES-01 — Verify tested artifact identity, provider isolation and portable package paths](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/48) | open |
+| Контекст и доступ | [#50 · UX-VAULT-01 — Restore explicit Vault opening and safe Change / Disconnect workflow](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/50) | open |
+| Настройки и виджет | [#52 · UX-WIDGET-01 — Keep dismissal tab-local and expose scoped monitoring actions](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/52) | open |
+| Контекст и доступ | [#58 · Centralized Permission Management and Non-blocking QA Execution](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/58) | open |
+| Сборка и этапы | [#71 · CAE transition · AD-88 combined migration candidate, M4 next, QA-0076 deferred](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/71) | open |
+| Контекст и доступ | [#73 · 0.2.2.85 · Side panel confirmations, reusable v3 handles and observable resource batches](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/73) | open |
+| Хранилище и сервис | [#77 · .87 · Validate Readable index before any output and qualify native writes](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/77) | open |
+| Навигация и общий UI | [#79 · B · Decouple UI and providers from operation control without adding features](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/79) | open |
+| Контекст и доступ | [#81 · C · Prove unattended folder access and recovery after all CAE pages close](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/81) | open |
+| Выгрузка и прогресс | [#82 · P0 · Unblock independent manual downloads and recover parked work across restarts](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/82) | open |
+| Выгрузка и прогресс | [#83 · Manual export · Plan offline, Vault-first and fresh downloads before attachment acquisition](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/83) | open |
+| Контекст и доступ | [#85 · Existing Vault Reconnection & Reconciliation — mandatory RC gate](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/85) | open |

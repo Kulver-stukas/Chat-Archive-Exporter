@@ -1,7 +1,16 @@
 # CAE · Development status
 
-**1 January 2027 · UX-0 · Interface audit** · #71 #72 #81
+**1 January 2027 · D39 · Side Panel design audit** · #71 #72 #81
 
+
+## D39
+
+[UI/UX register](../../ui-ux/registry.md) · [Side Panel audit](../../ui-ux/side-panel.md) · [Action matrix](../../ui-ux/actions.csv) · [Discussion log](../../ui-ux/discussions.md)
+
+- [x] Step 5 design review. Map AH-88 and UX-1.1 by Side Panel action first. D39 supersedes the earlier review order. No runtime change.
+- [ ] Agree panel context, shared rows, four capture/projection combinations and independent Working/Mirror evidence. Resolve #85 before reconnect implementation.
+- [ ] Map non-developer tab workflows to their owning panel sections with instructions. Keep local snapshot and existing mirror management provider-independent. Retain opt-in Developer mode, choose layout.
+- [ ] Derive frequent Popup shortcuts and widget observation from agreed panel actions. Qualify both providers and keep D38 release gates open.
 
 ## D38 · Step 4 closed as prototype · Step 5 active
 

@@ -122,3 +122,7 @@ AG 37aeb35e field review. AH1–AH7 combined. Persistent off, revision-aware not
 ## D38 · AH88-close / UX-0 · 1 January 2027
 
 c24a0207 closes Readable Vault prototype after QA-0081. New ID installation. No same-ID upgrade proof. Start [interface audit](ux-audit-ah88.md) and [command map](ux-command-map.csv). Documentation only, no runtime change.
+
+## D39 · 2027-01-01 · UX-1.1
+
+D38 d6169285 follows AH-88 c24a0207. Added [UI/UX workspace](../../ui-ux/README.md), preserved comparison IDs and linked panel actions to shortcuts, observations and AH commands. Design only. Earlier diagnostic removal proposals superseded by opt-in Developer mode.

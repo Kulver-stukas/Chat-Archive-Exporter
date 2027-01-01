@@ -346,3 +346,7 @@ Move the former import controller and wizard to tests/history. Use the already d
 ## D38 · AH88-close / UX-0 · 1 January 2027
 
 Maintainer closes step 4 as a functional prototype. No upgrade of blocked cases to PASS. #77 #81 #85 remain RC work. Start step 5 with UX audit #41 #45 #46 #47 #50 #52. Retain Popup, operational Side Panel and optional shared Settings tab. Give Vault a separate entry. Distinguish W write authorization from mirror read access. Preserve offline Snapshot and independent projection. Detailed arrangements and sequence in [UX-0](ux-audit-ah88.md) are proposals.
+
+## D39 UI
+
+2027-01-01 · Step 5 · #41 #50 #52 #77 #85. Side Panel owns the action model. Derive Popup shortcuts and widget observation per action. Only the relevant panel section initiates user workflows in dedicated tabs, with prerequisite guidance. This entry rule excludes Developer mode, which remains opt-in. Layout open. Preserve local operation without a provider where supported. Capture and projection have four combinations. Working and Mirror evidence are separate from policy and from each other. See [discussion and open questions](../../ui-ux/discussions.md). No runtime change.
