@@ -58,3 +58,5 @@
 [UX-1.2f · Vault, Settings, Tools](sp1-services.md) · S-38–43, S-47, S-54–59, S-62–63.
 
 [UX-1.2g · Trash](sp1-trash.md) · S-44, S-50, TR-01.
+
+[UX-1.2h · Popup → Vault](discussions.md#sp-1--ux-12h--popup--vault) · P-18–28.
