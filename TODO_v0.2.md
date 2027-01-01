@@ -3,6 +3,14 @@
 1 January 2027 · D39 · Side Panel design audit · QA-0076 deferred · #71
 
 
+## RC blocker · TR-01 · ChatGPT and Claude · #19 #85
+
+- [ ] Restore [provider deletion handling](docs/ui-ux/trash-lifecycle.md) for chats and files. Distinguish reliable evidence from incomplete inventory, permission loss, archived chats, account changes and remaining project links. Preserve evidence, hide pending items in ordinary views and withdraw current mirror output. Report delayed withdrawal.
+- [ ] Keep local Working removal (exclude capture and projection) distinct from Readable removal (projection only). Support detached archive restore and explicit revision-checked permanent purge with shared-byte protection, restart recovery and an accurate cleanup report.
+- [ ] Block RC until both providers have recorded positive and negative tests, including reappearance, interrupted operations, stale Review and mirror permission loss. Local QA-0080/81 alone cannot close this gate.
+
+- [ ] Triage [rev.2 gaps](docs/ui-ux/rev2-v3-gaps.md) separately. Review large Library originals, batch continuation, inventory JSON, portable preferences, maintenance equivalents and obsolete handlers.
+
 ## D39
 
 [UI/UX register](docs/ui-ux/registry.md) · [Side Panel audit](docs/ui-ux/side-panel.md) · [Action matrix](docs/ui-ux/actions.csv) · [Discussion log](docs/ui-ux/discussions.md)
