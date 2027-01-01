@@ -42,3 +42,7 @@
 | Выгрузка и прогресс | [#82 · P0 · Unblock independent manual downloads and recover parked work across restarts](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/82) | open |
 | Выгрузка и прогресс | [#83 · Manual export · Plan offline, Vault-first and fresh downloads before attachment acquisition](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/83) | open |
 | Контекст и доступ | [#85 · Existing Vault Reconnection & Reconciliation — mandatory RC gate](https://github.com/Kulver-stukas/Chat-Archive-Exporter/issues/85) | open |
+
+## SP-1 · S-44, S-50, TR-01 · #19, #85
+
+[Удаление у провайдера, локальная корзина и исключение из зеркала](trash-lifecycle.md) · открыто.
