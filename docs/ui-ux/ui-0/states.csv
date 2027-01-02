@@ -1,0 +1,17 @@
+state,owner,values,fields
+session,Session,detached verifying ready stale,provider account workspace epoch capabilities
+vault,Access,disconnected checking ready readOnly needsAccess conflict,root bindingRevision read write reason
+current,Capture,empty loading ready stale failed,conversation revision path messageIds attachments
+chats,Capture,empty loading partial ready stale failed,items groups cursor inventoryRevision coverage
+files,Catalog,empty loading partial ready stale failed,items aliases cursor inventoryRevision coverage
+policy,Policy,unset active suspended conflict,captureMode members exclusions projectionRules revision
+configuration,Config,empty loading partial ready failed,sections coverage snapshotId savedAt
+jobs,Jobs,queued running pausing paused cooldown waitingAccess waitingTab cancelling cancelled failed deliveryUncertain completed,jobId kind done total failures retryAt actions revision
+monitor,Monitor,off starting active pausing paused cooldown waitingAccess waitingTab failed,channel appliedRevision lastRun nextRun reasons
+trash,Trash,empty ready pending conflict,items origin unseenThrough revision
+readable,Projection,off checking current pending waitingAccess conflict failed,binding sourceRevision outputRevision lastCheck reason
+integrity,Integrity,unknown checking partial verified conflict failed,subject generation receipts cursor reason
+migration,Migration,idle inspecting planned running paused partial complete failed,planId checkpoint completed deferred reason
+preferences,Settings,default loaded applying failed,locale theme density widget keepOpen revision
+diagnostics,Support,idle collecting ready failed,issueId subject severity code allowedActions
+delivery,Browser,idle requested ready denied cancelled failed,purpose grantRef expiresAt

@@ -646,3 +646,7 @@ UX-0 reviewed A3 S4/S5 B1 C6 X1/X2, D35–37, QA-0079–81, Tools-UX-spec-073 an
 ## D39 · 2027-01-01 · design review
 
 Inputs: AH-88 package, D38 UX-0, A3 X1/X2 and session claims, QA-0081 results, user-supplied UX-1.1 HTML, 122-row comparison and subsequent maintainer decisions. [Issue and document index](../../ui-ux/registry.md). [Static audit](../../ui-ux/side-panel.md). No new provider, browser, permission, performance or release evidence. The four BLOCKED and three NOT TESTED cases from QA-0081 remain unchanged. Documentation and regression checks recorded with commit.
+
+## D40 · 2027-01-02 · UI0-RC-01
+
+D38/39, A3 X1/X2 and identity.session, source 38 Standalone, UX-1.3c, AH package, QA-0081. Issue searches architecture/UI/legacy incl. closed, comments on #41 #50 #52 #71 #77 #85 and historical fixes. No exhaustive external commit replay. [Inventory](../../ui-ux/ui-0/rc.md) matched 148 JS/HTML files byte for byte. check.py cross-references passed. Existing c3-manual-queue, c4-pages, ui-context, shared-archive-ui, provider-navigation Node tests passed. No live browser or Store test, no new runtime. QA-0081 BLOCKED remains unchanged.

@@ -1,6 +1,8 @@
 # CAE · Development status
 
-**1 January 2027 · D39 · Side Panel design audit** · #71 #72 #81
+**2 January 2027 · D40 · UI-0 design and RC inventory** · #71 #41
+
+[UI-0](../../ui-ux/ui-0/README.md) · [AH-88](../../ui-ux/ui-0/rc.md). Next UI-1 and RC-A. QA-0076 deferred. No runtime changes.
 
 
 ## D39

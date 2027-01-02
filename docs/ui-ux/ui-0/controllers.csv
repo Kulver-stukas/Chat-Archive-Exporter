@@ -1,0 +1,26 @@
+module,decision,retain,extract_or_replace
+page-views,keep,граница представлений,заменить привязки к конкретным DOM id
+workspace-state,keep,сравнение ревизий и защита от поздних результатов,инъекция чтения и инвалидирования
+provider-view,keep,проекции и фильтрация,локализация и сериализация отдельно
+chat-list-cache,keep,кэш метаданных,адаптер хранения и явная неполнота
+tree,split,модель узлов и выбор,единый компонент списка и доступность
+archive-views,split,группы и фильтры,состояние выбора и DOM отдельно
+workspace-pages,split,правила видимости и данные каталога,лимиты перенести в планировщик
+message-list,split,выбор сообщений и вложений,разметка Current
+navigation,split,одноразовые намерения и область окна,Chrome и фокус в адаптер
+polling-monitor,split,черновик и применённые параметры,команды подписок и UI
+catalog-monitor,split,область оригиналов,события каталога вместо прямого storage
+working-jobs,split,допустимые переходы и неопределённая доставка,порт Jobs и карточки
+tools-service,split,санитизация и сбор отчёта,clipboard downloads и UI отдельно
+widget,split,граница widgetPort и mountWidget,общая проекция событий без бизнес-логики
+worker-ui,split,управление badge и окнами,изолировать браузерные эффекты от состояния
+state,split,чистые преобразования,убрать paint-функции и прямой RPC из модели
+vault-dialog,split,условия выбора,жест и picker в адаптер
+inventory-v2,split,read-only сценарий,оставить отдельную страницу и изолировать picker
+rebuild,split,план и возобновление,хранить checkpoint вне контроллера
+readable,split,локальные операции,раздельные разрешения и события
+workspace-controller,replace,проверки прав и scope как тесты,диспетчер по доменам вместо кнопок
+provider-shell,replace,проверки контекста и capability,единое подключение с panel.js
+panel.js,replace,проверки поколения и состояния сессии,общий bootstrap для обоих провайдеров
+lib/page-controller.js,split,адаптер чтения и существующие RPC,транспорт за портом с версией
+contracts/pages.js,keep,белый список и bind,отвязать имена команд от секций

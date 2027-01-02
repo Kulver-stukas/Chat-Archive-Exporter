@@ -126,3 +126,7 @@ c24a0207 closes Readable Vault prototype after QA-0081. New ID installation. No 
 ## D39 · 2027-01-01 · UX-1.1
 
 D38 d6169285 follows AH-88 c24a0207. Added [UI/UX workspace](../../ui-ux/README.md), preserved comparison IDs and linked panel actions to shortcuts, observations and AH commands. Design only. Earlier diagnostic removal proposals superseded by opt-in Developer mode.
+
+## D40 · 2027-01-02 · UI0-RC-01
+
+From b20b4eb, following UX-1.3c and D39. Design and static inventory only. New UI-1–6 and RC-A–D plan. AH package unchanged.

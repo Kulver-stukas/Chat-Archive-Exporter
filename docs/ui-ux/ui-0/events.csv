@@ -1,0 +1,20 @@
+event,producer,target,payload,handling
+session.changed,Session,session,entityId revision changedFields,invalidate
+vault.changed,Access,vault,entityId revision changedFields,invalidate
+current.changed,Capture,current,entityId revision changedFields,invalidate
+chats.changed,Capture,chats,entityId revision changedFields,invalidate
+files.changed,Catalog,files,entityId revision changedFields,invalidate
+policy.changed,Policy,policy,entityId revision changedFields,invalidate
+configuration.changed,Config,configuration,entityId revision changedFields,invalidate
+jobs.changed,Jobs,jobs,entityId revision changedFields,invalidate
+monitor.changed,Monitor,monitor,entityId revision changedFields,invalidate
+trash.changed,Trash,trash,entityId revision changedFields,invalidate
+readable.changed,Projection,readable,entityId revision changedFields,invalidate
+integrity.changed,Integrity,integrity,entityId revision changedFields,invalidate
+migration.changed,Migration,migration,entityId revision changedFields,invalidate
+preferences.changed,Settings,preferences,entityId revision changedFields,invalidate
+diagnostics.changed,Support,diagnostics,entityId revision changedFields,invalidate
+delivery.changed,Browser,delivery,entityId revision changedFields,invalidate
+jobs.progress,Jobs,jobs,jobId done total failures,merge
+diagnostics.raised,Support,diagnostics,issueId subject code,invalidate
+session.invalidated,Session,session,epoch reason,reset

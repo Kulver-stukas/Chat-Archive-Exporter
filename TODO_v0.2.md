@@ -1,6 +1,22 @@
 # CAE · Engineering backlog
 
-1 January 2027 · D39 · Side Panel design audit · QA-0076 deferred · #71
+2 January 2027 · D40 · UI-0 / AH-88 RC audit · #71 · QA-0076 deferred
+
+## D40 · Step 5 · UI and parallel RC track
+
+[UI contract](docs/ui-ux/ui-0/README.md) · [RC inventory](docs/ui-ux/ui-0/rc.md) · [Exit checks](docs/ui-ux/ui-0/risks.csv). Supersedes the tentative UX-1/2/3 implementation order only.
+
+- [x] UI-0 · Design baseline UX-1.3c, operation and lifecycle registries, controller dispositions. Static review only.
+- [ ] UI-1 · Shared view models and localized components on fake ports. Test keyboard, 320 px, short Popup and long translations. First live read jobs.batchStatus on both providers.
+- [ ] UI-2 · Monitor, access, task replay, uncertain delivery and staged discard. Verify interruption and two windows.
+- [ ] UI-3 · Current, Chats, Files, Configuration. Include empty projects, resource placements, filters, complete selections and configuration history.
+- [ ] UI-4 · Vault, Settings, Tools, Trash and page launchers. Test offline snapshot, explicit grants, archive copies and recovery. Preserve separate Developer gates.
+- [ ] UI-5 · Popup and widget from the same model. No secondary job ownership. Check single-use navigation and reopen.
+- [ ] UI-6 · Trace every old entry to a tested handler or retirement. Run both providers, same-ID restart, G-03/G-04, scale and restore checks. Remove outdated routes only after parity.
+- [ ] RC-A · A01–05 · isolation and identity first. Prove old bindings cannot target another account.
+- [ ] RC-B · A06–10 · provider contracts, complete selection and batch recovery before UI-3 acceptance.
+- [ ] RC-C · A11–15, A19 · migrate controller by controller alongside UI-1–5. Resolve portable settings and local export reachability.
+- [ ] RC-D · A16–18 · after parity separate historical fixtures. Audit test and Store builds, preserve read-only migration. Keep existing RC blockers open.
 
 
 ## RC blockers · complete selections and automatic attachment recovery
@@ -37,8 +53,6 @@
 [AH audit](docs/development/cae-transition/audit-ah88.md) · [UX audit and proposals](docs/development/cae-transition/ux-audit-ah88.md) · [34-command map](docs/development/cae-transition/ux-command-map.csv)
 - [x] QA-0081 reviewed. 2 PASS, 0 FAIL, 4 BLOCKED, 3 NOT TESTED. No release decision.
 - [x] UX-0 source audit. UI-01/02/03, ACC-01/02, RD-01/02, TR-01. No runtime changes.
-- [ ] UX-1 proposed first. Shared navigation and compact header, Vault with inline write recovery, offline snapshot and safe Change/Disconnect. Measure baseline first. Repeat startup with same ID, G-03 and G-04.
-- [ ] UX-2 downloads and archive actions, lists, Configuration and individual projection exclusions. UX-3 Settings, Monitor, Tools, Trash and widget. Preserve provider-specific limits.
 - [ ] RC gates remain open under existing IDs. #85 reconnection, #81 access, D-01, R-01, Edge and scale. Keep M4 and deferred QA-0076 visible.
 
 

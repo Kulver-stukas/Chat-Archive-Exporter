@@ -350,3 +350,7 @@ Maintainer closes step 4 as a functional prototype. No upgrade of blocked cases 
 ## D39 UI
 
 2027-01-01 · Step 5 · #41 #50 #52 #77 #85. Side Panel owns the action model. Derive Popup shortcuts and widget observation per action. Only the relevant panel section initiates user workflows in dedicated tabs, with prerequisite guidance. This entry rule excludes Developer mode, which remains opt-in. Layout open. Preserve local operation without a provider where supported. Capture and projection have four combinations. Working and Mirror evidence are separate from policy and from each other. See [discussion and open questions](../../ui-ux/discussions.md). No runtime change.
+
+## D40 UI-0 · 2 January 2027
+
+#71 #41 #50 #52 #77 #85. Maintain D39. Freeze UX-1.3c for contract design. Views own DOM, scoped ports carry data, commands and events. Browser gestures stay local. UI-0 v1 is a proposed contract, no runtime approval or field qualification. Audit AH separately from excluded source history. [Plan](../../ui-ux/ui-0/README.md).
