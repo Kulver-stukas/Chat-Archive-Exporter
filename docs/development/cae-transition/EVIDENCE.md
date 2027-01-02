@@ -650,3 +650,9 @@ Inputs: AH-88 package, D38 UX-0, A3 X1/X2 and session claims, QA-0081 results, u
 ## D40 · 2027-01-02 · UI0-RC-01
 
 D38/39, A3 X1/X2 and identity.session, source 38 Standalone, UX-1.3c, AH package, QA-0081. Issue searches architecture/UI/legacy incl. closed, comments on #41 #50 #52 #71 #77 #85 and historical fixes. No exhaustive external commit replay. [Inventory](../../ui-ux/ui-0/rc.md) matched 148 JS/HTML files byte for byte. check.py cross-references passed. Existing c3-manual-queue, c4-pages, ui-context, shared-archive-ui, provider-navigation Node tests passed. No live browser or Store test, no new runtime. QA-0081 BLOCKED remains unchanged.
+
+## D41 · UI1-RCA-01 · 2 January 2027
+
+Base 7f6ac45, D38–40, A3 identity.session X1/X2, source 38, QA-0081 and UX-1.3c. Reviewed #46 #74 #75 #82 alongside earlier #41 #50 #52 #71 #77 #85 and ownership fixes. No exhaustive replay of linked history. Changed features UI-01–04, JOB-01, ACC-01–03, MON-01–03/06, DG-01, V3-01/02. [Scope, A01–05 and remaining checks](../../ui-ux/ui-1.md).
+
+First regression 277 passed and 6 failed. Added explicit UI1 reviewed hash layer over immutable AH-88 and root-aware fixture including negative cases. Second run 284 passed, no failures or timeouts. UI-0 structure and transition register passed. ui1.test.js exercises both providers through page-controller with simulated Chrome transport. Worker access, diagnostics and B3 separately tested. Test package 215 files and Store validation package 180. Offline Qt WebEngine DOM check reached nine sections RU/Claude at nominal 320 px and rendered 8 saved, 1 skipped, 2 remaining. Minimal platform lacked normal font rendering, so visual acceptance remains open. No installed Chrome session, real folder or provider exercise. Prior BLOCKED cases unchanged.

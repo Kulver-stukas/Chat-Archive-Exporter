@@ -1,5 +1,11 @@
 # CAE · Development status
 
+**2 January 2027 · D41 · UI-1 and RC-A in progress** · #71 #46
+
+[Candidate and next checks](../../ui-ux/ui-1.md) · [Audit request](../../ui-ux/Gemini-Neon-UI1-RCA.md). Chrome qualification pending. QA-0076 deferred.
+
+## Previous status
+
 **2 January 2027 · D40 · UI-0 design and RC inventory** · #71 #41
 
 [UI-0](../../ui-ux/ui-0/README.md) · [AH-88](../../ui-ux/ui-0/rc.md). Next UI-1 and RC-A. QA-0076 deferred. No runtime changes.

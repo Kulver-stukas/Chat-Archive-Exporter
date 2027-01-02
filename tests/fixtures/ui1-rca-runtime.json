@@ -1,0 +1,60 @@
+{
+  "changes": {
+    "lib/page-controller.js": {
+      "ah88": "5d624221d0d57b5f9e647e1394d6024a99484b3cc2f675a6f4c08d44e7ade534",
+      "candidate": "9d8f228d0cbcdecf044a0f99ef817eb5cee53ef01b71ca67f2cd188502f1a14a"
+    },
+    "lib/vault-access.js": {
+      "ah88": "05fb278940946f1988766ea3fe84278658cbb746a0174e277b0a2bb1cf449642",
+      "candidate": "72ac66fff178b6292c40b98b6f67352398a564cafdc73bd5675b428f976a9cce"
+    },
+    "lib/vault-diagnostics.js": {
+      "ah88": "b1dcfb5b906fabc15908f7e6219ab51698c41329728861e2c936bcd257e32f12",
+      "candidate": "d2244afa98fc1eb1c9933bbf9725693cc1ce135f72f45fd62b7e1356e8e08ea3"
+    },
+    "lib/working-host.js": {
+      "ah88": "47e573e557799b2dd33069b8eaee77f1f18aa816f870b93fe2f395bba46720e6",
+      "candidate": "f74ef2eb2a0fd5dcc2abe26f35461a3c8eabf454b688dcb5b226b21d6a6afa0f"
+    },
+    "lib/working-vault.js": {
+      "ah88": "a05cb968087f3126b6fba436948c267b15a2b4436f8026b89512b7c333c2f00b",
+      "candidate": "6f62cf5b2dbe21769d1de48940ada4e386d0c9e97883d6207490208e0cfd1b97"
+    },
+    "panel.html": {
+      "ah88": "4defd7f848e0b862ecb32d71dffa4f8829eca0edee3c1110409dddded10ffb92",
+      "candidate": "6802fc29681cda4a543685fec820636b86c2d1788a11d78225b3094705749e2d"
+    },
+    "panel.js": {
+      "ah88": "a98b27753f3086ce49cade84250cfadc85f5da8186d491f14c88139ea55d5ee0",
+      "candidate": "438d6031bda3ac9ee5034149c51a3c760ba95d3aef1379193a9e3379b9c8fbd8"
+    },
+    "providers/claude/storage-profile.js": {
+      "ah88": "f15611aa08b5cf5b40887570812910211821752e5a76c5d886577c3b8c9f705e",
+      "candidate": "1f321d4f1bb9c243486e93d19fbf3b07885473b6f4db35e4c2445e3359fc9a31"
+    },
+    "ui/workspace-controller.js": {
+      "ah88": "ea38043d54d00ef7bf9ad5485de8bc3b5abbabb35acd4562afd5e8599a7492ee",
+      "candidate": "139f14374599a9ea5815209ea3d2e6d6df8ccab84dbde25965ecc08c966fb1d7"
+    },
+    "worker.js": {
+      "ah88": "bf897dfc469ecff8798dba330690ef562f6f9a914737fe38302649ca8fffc03e",
+      "candidate": "af6097dc60dd0e4413dc45e5fe03cccb997b3928034dd7985aa6c8d954d95a93"
+    },
+    "ui/next/locale.js": {
+      "ah88": null,
+      "candidate": "9b49c35f5402b0904c4619154f132a0890211625c94dbb7bf806e6c751378e44"
+    },
+    "ui/next/port.js": {
+      "ah88": null,
+      "candidate": "71cdaf6b6904f79c2c5349120b51d0e427a72f3ad7bc6ab48fdced2e23d202dd"
+    },
+    "ui/next/live.js": {
+      "ah88": null,
+      "candidate": "4f3b10649b0461e1d403a28b0ea31537ab5d243d6f2cfac7f989268f5ed9e787"
+    },
+    "ui/next/batch.js": {
+      "ah88": null,
+      "candidate": "a40b465ad189d44b93a837db62eac2ea45568983cf67748ace8ac798d902e44a"
+    }
+  }
+}

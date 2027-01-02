@@ -164,7 +164,7 @@
       await remember(null);binding=null;permission='no_handle';accessLabel('');reset();report('Folders forgotten. Background subscriptions unchanged.');return;
      }
      if(action==='batchStatus'){
-      const reply=await timed(store.batch(c),5000,'Status unavailable. Inspect before retry.');
+      const reply=await timed(store.batch({...c,rootId:binding?.rootId}),5000,'Status unavailable. Inspect before retry.');
       if(!same(c,context()))throw Error('Workspace changed.');
       report('Last workspace batch · '+JSON.stringify(reply?.progress||{state:'unknown'}));return;
      }
@@ -330,7 +330,7 @@
       let alive=true,started=Date.now();
       const poll=async()=>{
        try{
-        const r=await store.batch(c);
+        const r=await store.batch({...c,rootId:binding?.rootId});
         if(alive&&same(c,context())&&r?.progress?.operationId===operationId)
          report(label+' · '+Math.floor((Date.now()-started)/1000)+' s · '+JSON.stringify(r.progress));
        }catch{}
@@ -689,7 +689,9 @@
    }
   }
   let lastReady=false,heldScope,lastAccess;
+  let syncBatch;
   function updateAvailability(auto=true){
+   syncBatch?.();
    const c=context();
    restore.disabled=busy||!c?.verified;
    if(attempted&&!same(attempted,c)){generation++;attempted=null;accessLabel('');}
@@ -731,6 +733,13 @@
   }
   updateAvailability.ready=()=>!!binding&&!busy&&same(binding.context,context());
   updateAvailability.rootId=()=>updateAvailability.ready()?binding.rootId:null;
+  const monitor=$('manualActivity');
+  if(monitor&&root.CAEUI1?.live&&document.body.dataset.surface==='panel'){
+   const host=document.createElement('section');
+   host.id='ui1Batch';monitor.append(host);
+   const lang=root.navigator?.language?.startsWith('ru')?'ru':'en';
+   syncBatch=root.CAEUI1.mountBatch(host,root.CAEUI1.live(provider,context,updateAvailability.rootId,store),lang,'live');
+  }
   updateAvailability.permission=()=>bound()?'granted':permission;
   updateAvailability.evidence=evidence;
   updateAvailability.openProject=id=>{

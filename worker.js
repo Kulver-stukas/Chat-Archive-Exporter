@@ -14,7 +14,7 @@ globalThis.CAEWorkingCatalog=globalThis.CAEWorkingCatalogFactory.create();
 const archiveJobs=globalThis.CAEArchiveJobs.create({workingOnly:true,workingCatalog:globalThis.CAEWorkingCatalog,registry:globalThis.ChatArchiveProviders,background,manual:globalThis.ChatArchiveManualJobs,store:globalThis.ChatArchiveManualStore});
 globalThis.CAEArchiveJobHost=archiveJobs;
 const capabilityRuntime=globalThis.CAECapabilityRuntime.create({registry:globalThis.ChatArchiveProviders,background});
-const legacyBackground=globalThis.ChatArchiveProviders.legacy.id;
+
 const activity=globalThis.CAEActivityHub.create({registry:globalThis.ChatArchiveProviders,contract:globalThis.CAEBackgroundContract,
   getTab:id=>chrome.tabs.get(id),watch:(id,message)=>chrome.tabs.sendMessage(id,message,{frameId:0}),
   notify:message=>chrome.runtime.sendMessage(message),background});
@@ -116,10 +116,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message?.type === 'CAE_OPEN_PANEL') {
     if(context!=='chat')return false;
-    const tabId=sender.tab?.id;
+    const tabId=sender.tab?.id, originProvider=globalThis.ChatArchiveProviders.resolve(sender.url);
+    if(!originProvider||!Number.isInteger(sender.tab?.windowId))return false;
     if(!tabId){sendResponse({ok:false,error:'ChatGPT tab not found.'});return false;}
     const opened=chrome.sidePanel.open({tabId});
-    chrome.storage.session.set({['cae.ui.intent.'+sender.tab.windowId]:{providerId:'chatgpt',windowId:sender.tab.windowId,mode:message.mode==='all'?'all':'current',at:Date.now(),nonce:crypto.randomUUID()}}).catch(()=>{});
+    chrome.storage.session.set({['cae.ui.intent.'+sender.tab.windowId]:{providerId:originProvider.id,windowId:sender.tab.windowId,mode:message.mode==='all'?'all':'current',at:Date.now(),nonce:crypto.randomUUID()}}).catch(()=>{});
     opened.then(()=>sendResponse({ok:true}),e=>sendResponse({ok:false,error:e.message}));return true;
   }
   const commands=new Set(['CAE_SYNC_HELLO','CAE_SYNC_SIGNAL','CAE_VAULT_DIAGNOSTICS','CAE_ENSURE_TAB']);
@@ -206,19 +207,26 @@ startBackground().catch(console.warn);
 chrome.runtime.onConnect.addListener(port=>{
   if(port.name!=='cae-panel-lifecycle'||port.sender?.id!==chrome.runtime.id||
     caeMessageContext(port.sender)!=='ui')return;
-  let account=null,lastSignature='',lastAt=0;
+  let lifecycle=null,account=null,lastSignature='',lastAt=0;
   port.onMessage.addListener(msg=>{
     if(msg?.type!=='bind'||typeof msg.accountId!=='string'||!/^[a-zA-Z0-9_-]{3,120}$/.test(msg.accountId))return;
-    const signature=msg.accountId+'|'+String(msg.permission);
+    // v1 senders were exclusively the ChatGPT panel. A v2 binding must name its port.
+    const registry=globalThis.ChatArchiveProviders;
+    const id=msg.v===undefined&&msg.provider===undefined?registry.legacy.id:msg.v===2?msg.provider:null;
+    if(!id||!registry.get(id)||lifecycle&&lifecycle.id!==id)return;
+    const selected=background.port(id);
+    if(!selected||typeof selected.probeAccess!=='function')return;
+    lifecycle=selected;
+    const signature=id+'|'+msg.accountId+'|'+String(msg.permission);
     if(signature===lastSignature&&Date.now()-lastAt<15000)return;
     const event=account===msg.accountId?'panel_state':'panel_open';
     account=msg.accountId;lastSignature=signature;lastAt=Date.now();
-    background.port(legacyBackground).probeAccess(account,event,{panelState:msg.permission,
+    lifecycle.probeAccess(account,event,{panelState:msg.permission,
       panelErrorName:typeof msg.errorName==='string'?msg.errorName.slice(0,60):null,userActivation:msg.userActivation===true}).catch(()=>{});
   });
   port.onDisconnect.addListener(()=>{
     const ignored=chrome.runtime.lastError?.message; // acknowledge expected close
-    if(account)background.port(legacyBackground).probeAccess(account,'panel_disconnect').catch(()=>{});
+    if(account)lifecycle.probeAccess(account,'panel_disconnect').catch(()=>{});
   });
 });
 

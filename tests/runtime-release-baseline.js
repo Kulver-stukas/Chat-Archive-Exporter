@@ -10,12 +10,19 @@ const sha=p=>hash(fs.readFileSync(path.join(root,p)));
 function scan(dir=''){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(x=>{const p=dir?dir+'/'+x.name:x.name;return x.isDirectory()?(/^(tests|tools|docs|\.git|\.github|dist)$/.test(p)?[]:scan(p)):/\.(js|html|css|json|png|svg)$/.test(p)?[p]:[];});}
 function verify(){
  const dev=require('./fixtures/v0.2.2-rev12.15-dev-runtime.json'),runtimePaths=scan().sort();
+ const ui1=require('./fixtures/ui1-rca-runtime.json').changes;
+ for(const [p,h] of Object.entries(ui1)){
+  assert(runtimePaths.includes(p));assert.notEqual(h.ah88,h.candidate);
+  assert.equal(sha(p),h.candidate,'Unreviewed UI1 delta: '+p);
+  if(h.ah88===null)runtimePaths.splice(runtimePaths.indexOf(p),1);
+ }
+ const atUI1=p=>Object.hasOwn(ui1,p)?ui1[p].ah88:sha(p);
  const ah88=require('./fixtures/v0.2.2-c4-ah-runtime.json');
  for(const [p,h] of Object.entries(ah88.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.ag88,h.candidate);
-  assert.equal(sha(p),h.candidate,'Unreviewed AH88 delta: '+p);
+  assert.equal(atUI1(p),h.candidate,'Unreviewed AH88 delta: '+p);
  }
- const atAH88=p=>Object.hasOwn(ah88.changes,p)?ah88.changes[p].ag88:sha(p);
+ const atAH88=p=>Object.hasOwn(ah88.changes,p)?ah88.changes[p].ag88:atUI1(p);
  const ag88=require('./fixtures/v0.2.2-c4-ag-runtime.json');
  for(const [p,h] of Object.entries(ag88.changes)){
   assert(runtimePaths.includes(p));assert.notEqual(h.af88,h.candidate);

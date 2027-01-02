@@ -130,3 +130,7 @@ D38 d6169285 follows AH-88 c24a0207. Added [UI/UX workspace](../../ui-ux/README.
 ## D40 · 2027-01-02 · UI0-RC-01
 
 From b20b4eb, following UX-1.3c and D39. Design and static inventory only. New UI-1–6 and RC-A–D plan. AH package unchanged.
+
+## D41 · UI1-RCA-01 · 2 January 2027
+
+7f6ac45 → UI1-RCA-01 · test label UI1-88, version unchanged. Resource status read, localized fixture, initial changes for A01–05. UI-1 and RC-A open. No Store release.

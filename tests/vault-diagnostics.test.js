@@ -19,5 +19,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  assert.equal((await d.report()).events.at(-1).event,'event_269');
  const s2={chrome,console};s2.globalThis=s2;vm.runInNewContext(fs.readFileSync(__dirname+'/../lib/vault-diagnostics.js','utf8'),s2);
  assert.equal((await s2.ChatArchiveVaultDiagnostics.report()).events.length,240,'restart retains diagnostic history');
+ await d.appendFor('chatgpt','claude_abc','panel_open',{});await d.appendFor('claude','abc','panel_state',{});
+ assert.deepEqual(Array.from((await d.reportFor('chatgpt','claude_abc')).events,x=>x.event),['panel_open']);
+ assert.deepEqual(Array.from((await d.reportFor('claude','abc')).events,x=>x.event),['panel_state']);
  console.log('PASS: allowlisted access diagnostics, state-change retention, dedupe, 240-entry bound, workspace aliases, restart');
 })().catch(e=>{console.error(e);process.exitCode=1;});

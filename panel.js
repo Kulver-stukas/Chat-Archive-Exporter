@@ -1070,7 +1070,7 @@ onLocalExport:id=>{if(renderedContext!==contextGeneration||!selectionReady()||st
           // Reconnect only on a later genuine UI event; no keepalive loop.
         });
       }
-      lifecyclePort.postMessage({type:'bind',accountId:state.scope.accountId,permission,
+      lifecyclePort.postMessage({type:'bind',v:2,provider:legacyDescriptor.id,accountId:state.scope.accountId,permission,
         errorName:state.vaultErrorName||null,userActivation:navigator.userActivation?.isActive===true});
     }catch(_){lifecyclePort=null;}
   }

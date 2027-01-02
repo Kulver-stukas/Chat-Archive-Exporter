@@ -33,6 +33,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  port.onMessage.listeners[0]({type:'bind',accountId:'account-one',permission:'granted'});
  port.onDisconnect.listeners[0]();await Promise.resolve();
  assert(probes.some(x=>x.e==='panel_disconnect'&&x.id==='account-one'));assert.equal(acknowledged,1);
+ const next={...port,onMessage:event(),onDisconnect:event()};connect(next);
+ const bind=msg=>next.onMessage.listeners[0]({type:'bind',v:2,accountId:'account-two',permission:'granted',...msg});
+ bind({});bind({provider:'unknown'});assert(!probes.some(x=>x.id==='account-two'));
+ bind({provider:'chatgpt'});next.onDisconnect.listeners[0]();await Promise.resolve();assert(probes.some(x=>x.id==='account-two'&&x.e==='panel_disconnect'));
  const bad={...port,sender:{id:'self',url:'https://chatgpt.com/'},onMessage:event()};connect(bad);assert.equal(bad.onMessage.listeners.length,0);
  console.log('PASS: worker access message routes, content-script isolation, panel lifecycle events and checked lastError');
 })().catch(e=>{console.error(e);process.exitCode=1;});

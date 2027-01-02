@@ -354,3 +354,7 @@ Maintainer closes step 4 as a functional prototype. No upgrade of blocked cases 
 ## D40 UI-0 · 2 January 2027
 
 #71 #41 #50 #52 #77 #85. Maintain D39. Freeze UX-1.3c for contract design. Views own DOM, scoped ports carry data, commands and events. Browser gestures stay local. UI-0 v1 is a proposed contract, no runtime approval or field qualification. Audit AH separately from excluded source history. [Plan](../../ui-ux/ui-0/README.md).
+
+## D41 · UI1-RCA-01 · 2 January 2027
+
+D41 #71 #46. Only jobs.batchStatus connects the new panel component to Working Vault. Guard both sides of the read by scope and reject ambiguous history. Keep all other new actions on a separate test adapter. Retain existing AH routes through acceptance. [Boundaries and checks](../../ui-ux/ui-1.md).

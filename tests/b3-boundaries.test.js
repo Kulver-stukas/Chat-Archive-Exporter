@@ -114,10 +114,12 @@ async function batches(){
  let calls=0;
  const controller=W.createController({profiles:{p:{storage:()=>({validAccount:a=>a==='a'})}},session,
    execute:async()=>{calls++;return {state:'partial',remaining:1};},clear:check});
- const o={action:'uploads',provider:'p',account:'a',operationId:'test'};
+ const o={action:'uploads',provider:'p',account:'a',operationId:'test',rootId:'test-root'};
  await assert.rejects(controller.submit({...o,account:'b'}),/scope/);
  assert.equal(calls,0);await controller.submit(o);
  const progress=await controller.status(o);
+ assert.equal((await controller.status({...o,rootId:'other'})).state,'unavailable');
+ assert.equal((await controller.status({...o,rootId:undefined})).state,'unavailable');
  assert.deepEqual([progress.stage,progress.state,progress.remaining],['settled','partial',1]);
 }
 (async()=>{
