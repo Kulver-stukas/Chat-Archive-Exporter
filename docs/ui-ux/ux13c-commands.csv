@@ -1,0 +1,41 @@
+AH-88,Название,В прежних 34,UX-1.3c,Маршрут или ближайшая точка,Необходимая проверка
+viewConfig,View saved configuration,да,Вход,Configuration,Показать причины частичного покрытия
+workspaceReview,Check saved workspace,да,Часть,Vault → Details,Сводка на данных макета без охвата и ошибок проверки
+trashReview,Review saved items and Trash,да,Вход,Trash и ⋮,Различать локальное перемещение и событие провайдера
+trashMove,Move selected to local Trash,да,Вход,Trash и ⋮,Различать локальное перемещение и событие провайдера
+trashRestore,Restore selected locally,да,Вход,Trash и ⋮,Различать локальное перемещение и событие провайдера
+catalogFiles,Review catalog originals,да,Вход,Files → Reload,Различать метаданные и оригиналы
+catalogFetch,Fetch checked catalog originals,да,Часть,Files → Queue,Нет разбора результата по алиасам и пакетам
+catalogLimit,Limit background to checked files,да,Вход,Files → Auto,Проверить исключения и будущие файлы
+catalogAll,Reset background scope to all eligible,да,Вход,Files → Auto,Проверить исключения и будущие файлы
+catalogExclude,Exclude checked files,да,Часть,Files → Policy,Нет доказательства распространения на алиасы
+catalogInclude,Allow checked files,да,Часть,Files → Policy,Нет доказательства распространения на алиасы
+saveCatalog,Save Library and Project Sources inventory to v3,да,Вход,Files → Refresh,Объяснять запись метаданных всего workspace
+inspectCatalog,Check saved v3 inventory,да,Часть,Files → Check inventory,Показаны счётчики без разбора нарушений
+accessProbe,Check v3 access,да,Часть,Tools → Workspace,Раздельно чтение и запись в панели и worker
+reconnect,Reconnect saved v3,да,Вход,Vault → Reconnect,Сверить прежний корень и папку коллекции
+changeOutput,Change collection folder,да,Вход,Vault → Collections,Новый выбор при следующей сборке
+forget,Forget v3 folders,да,Вход,Vault → Forget,Не удалять файлы и не обещать остановку подписок
+batchStatus,Check batch status,да,Нет,Monitor → Queue,Нет явного запроса последней партии ресурсов после переоткрытия
+selected,Save selection to Vault v3,нет,Вход,Chats → Save,Проверять ревизии всех выбранных
+savedConfig,Download saved configuration,да,Вход,Configuration → Download all as TXT,"В макете partExport, а savedConfig перечитывает. Связывать по смыслу"
+liveConfig,Save live configuration,да,Вход,Configuration,Показать причины частичного покрытия
+initialize,Initialize empty folder,да,Вход,Vault → Create,Отдельная пустая папка
+open,Open existing v3,да,Часть,Vault → Open,Нет разбора расходящихся копий
+save,Save to Vault v3,нет,Вход,Current → Save,Полная активная ветка с доступными вложениями
+inspect,Inspect saved path,да,Часть,Files → ⋮ → runFile,"Команда у строки каталога заканчивается уведомлением. Нужны путь чата, ревизия, позиция и выбор источника"
+versions,Fetch Frame versions and extracted text,да,Часть,Files → ⋮ → runFile,"Команда у строки каталога заканчивается уведомлением. Нужны путь чата, ревизия, позиция и выбор источника"
+reviewUploads,Review saved uploads,да,Часть,Current / Chats → Saved uploads,Два фиксированных примера без привязки к сообщениям
+reviewSelected,Review selected chats’ uploads,да,Часть,Current / Chats → Saved uploads,Два фиксированных примера без привязки к сообщениям
+uploads,Fetch selected originals,нет,Часть,Review → Fetch selected,Вместо задания запись в лог. Остались пределы 30 путей и 10 файлов
+append,Add selected representation,да,Часть,Files → ⋮ → runFile,"Команда у строки каталога заканчивается уведомлением. Нужны путь чата, ревизия, позиция и выбор источника"
+configHistory,Configuration history,да,Часть,Configuration → History,Нет выбора и проверки до 10 ревизий
+collectionConfig,Build collection with configuration,да,Вход,Vault → Collections,Один диалог с явным флажком частных настроек
+collection,Build collection,да,Вход,Vault → Collections,Один диалог с явным флажком частных настроек
+replicaReview,Check current chat receipts,да,Часть,Tools → Integrity,Нет курсора продолжения и сравнения квитанций
+reviewClaim,Check v3 writer claims,да,Часть,Tools → Recovery,Нет доказательства владельца и неизменности проверенного состояния
+clearClaim,Remove reviewed empty claim,да,Часть,Tools → Recovery,Нет доказательства владельца и неизменности проверенного состояния
+inventory,Check generations / continue,да,Часть,Tools → Integrity,Нет курсора продолжения и сравнения квитанций
+review,Review retention,нет,Часть,Tools → Developer,"Только предпросмотр. Проверить выбор поколения, зависимостей и назначения"
+restore,Restore exact generation,нет,Часть,Tools → Developer,"Только предпросмотр. Проверить выбор поколения, зависимостей и назначения"
+readable,Obsidian Markdown / Offline HTML,нет,Часть,Tools → Developer,"Только предпросмотр. Проверить выбор поколения, зависимостей и назначения"
